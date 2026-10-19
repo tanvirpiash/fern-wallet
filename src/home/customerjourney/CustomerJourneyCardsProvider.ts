@@ -9,13 +9,9 @@ import { PlannedPaymentRuleDao } from '@ivy/data/db/dao/read/PlannedPaymentRuleD
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { Gradient, Green, GreenLight, Ivy, Orange, Red } from '@ivy/design/l0_system/Colors';
 import { injectable } from '@ivy/di/Hilt';
-import { LocalDate } from '@ivy/java/time';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { MainTab } from '@ivy/legacy/data/model/MainTab';
-import type { Navigation } from '@ivy/navigation/Navigation';
-import { EditPlannedScreen, PieChartStatisticScreen, PollScreen } from '@ivy/navigation/Screens';
-import { PollRepository } from '@ivy/poll/data/PollRepository';
-import { PollId } from '@ivy/poll/data/model/PollModel';
+import { EditPlannedScreen, PieChartStatisticScreen } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { AddTransactionWidgetCompact } from '@ivy/widget/transaction/AddTransactionWidgetCompact';
 import { CustomerJourneyCardModel, CustomerJourneyDeps } from './CustomerJourneyCardModel';
@@ -27,15 +23,13 @@ export class CustomerJourneyCardsProvider {
   );
   static readonly layer: Layer.Layer<CustomerJourneyCardsProvider> = injectable(
     CustomerJourneyCardsProvider.Tag,
-    () =>
-      [TransactionRepository, PlannedPaymentRuleDao, SharedPrefs, IvyWalletCtx, PollRepository, TimeProvider] as const,
-    (transactionRepository, plannedPaymentRuleDao, sharedPrefs, ivyContext, pollRepository, timeProvider) =>
+    () => [TransactionRepository, PlannedPaymentRuleDao, SharedPrefs, IvyWalletCtx, TimeProvider] as const,
+    (transactionRepository, plannedPaymentRuleDao, sharedPrefs, ivyContext, timeProvider) =>
       new CustomerJourneyCardsProvider(
         transactionRepository,
         plannedPaymentRuleDao,
         sharedPrefs,
         ivyContext,
-        pollRepository,
         timeProvider,
       ),
   );
@@ -45,7 +39,7 @@ export class CustomerJourneyCardsProvider {
     private readonly plannedPaymentRuleDao: PlannedPaymentRuleDao,
     private readonly sharedPrefs: SharedPrefs,
     private readonly ivyContext: IvyWalletCtx,
-    private readonly pollRepository: PollRepository,
+    // NOTE(port): Kotlin `pollRepository` omitted — poll feature dropped (user decision 2026-10-19).
     private readonly timeProvider: TimeProvider,
   ) {}
 
@@ -54,7 +48,6 @@ export class CustomerJourneyCardsProvider {
       const trnCount = (yield* this.transactionRepository.countHappenedTransactions()).value;
       const plannedPaymentsCount = yield* this.plannedPaymentRuleDao.countPlannedPayments();
       const deps = CustomerJourneyDeps({
-        pollRepository: this.pollRepository,
         timeProvider: this.timeProvider,
       });
 
@@ -96,7 +89,7 @@ export class CustomerJourneyCardsProvider {
         CustomerJourneyCardsProvider.addPlannedPaymentCard(),
         CustomerJourneyCardsProvider.didYouKnow_pinAddTransactionWidgetCard(),
         CustomerJourneyCardsProvider.didYouKnow_expensesPieChart(),
-        CustomerJourneyCardsProvider.voteCard(),
+        // NOTE(port): Kotlin `voteCard()` omitted — poll feature dropped (user decision 2026-10-19).
       ];
     }
     return CustomerJourneyCardsProvider.activeCards;
@@ -185,35 +178,6 @@ export class CustomerJourneyCardsProvider {
       hasDismiss: true,
       onAction: (_nav, _ivyContext, ivyActivity) => {
         ivyActivity.reviewIvyWallet(/* dismissReviewCard = */ true);
-      },
-    });
-  }
-
-  // @Suppress("MaxLineLength", "NoImplicitFunctionReturnType")
-  private static voteCard(): CustomerJourneyCardModel {
-    return CustomerJourneyCardModel({
-      id: 'vote_card',
-      // to users that haven't voted
-      condition: (trnCount, _plannedPaymentsCount, _ivyContext, deps) =>
-        Effect.gen(function* () {
-          const expiry = LocalDate.of(2025, 7, 28);
-          return (
-            trnCount > 3 &&
-            // set expiration
-            deps.timeProvider.localDateNow().isBefore(expiry) &&
-            !(yield* deps.pollRepository.hasVoted(PollId.PaidIvy))
-          );
-        }),
-      title: 'How much are you willing to pay for Ivy Wallet?',
-      description:
-        "Google Play requires us to update Ivy Wallet to target API level 35 (Android 15). We'd like to know if you will be interested to pay on a subscription basis so we can maintain the app.",
-      cta: 'Vote',
-      ctaIcon: R.drawable.ic_telegram_24dp,
-      hasDismiss: false,
-      background: Gradient.solid(Ivy),
-      // navigate to PollScreen
-      onAction: (navigation: Navigation, _ivyContext, _rootScreen) => {
-        navigation.navigateTo(PollScreen);
       },
     });
   }

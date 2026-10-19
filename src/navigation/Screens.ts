@@ -261,11 +261,7 @@ export interface DisclaimerScreen extends ScreenBase {
 
 export const DisclaimerScreen: DisclaimerScreen = { _tag: 'DisclaimerScreen', isLegacy: false };
 
-export interface PollScreen extends ScreenBase {
-  readonly _tag: 'PollScreen';
-}
-
-export const PollScreen: PollScreen = { _tag: 'PollScreen', isLegacy: false };
+// NOTE(port): Kotlin `data object PollScreen` omitted — the poll feature is dropped (user decision 2026-10-19).
 
 export interface DriveBackupScreen extends ScreenBase {
   readonly _tag: 'DriveBackupScreen';

@@ -26,6 +26,9 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 - **Effect v4 used fully** (DI, async, errors, Stream, Schema). expo-sqlite (PGlite declined: not RN-supported, breaks schema compat).
 - Debug builds: applicationId suffix `.expo` by default (side-by-side, separate data); `FERN_DEBUG_SUFFIX=.debug` replaces the Kotlin debug build.
 - Work is iterative: one lead context window per iteration, checkpoint in this file at the end of each.
+- **Poll dropped (user, 2026-10-19):** no Firestore backend; its only entry point (Home vote card) expired 2025-07-28.
+  `src/poll/**`, `PollScreen` (route + Fern screen), the vote card and `pollRepository` deps are removed (`NOTE(port)` at
+  each spot); `scripts/gen-pkgmap.mjs` skips `feature/poll/*` (`DROPPED_MODULES`), so wave E skips `PollScreenshotTest`.
 - Commits: the Expo project has its own git repo (`fern-wallet-expo/.git`, branch master); commit at every iteration checkpoint.
 
 ## Iterations
@@ -34,7 +37,7 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 | 1 | Foundation runtime + waves A (foundations) and B (legacy) | all A/B reports logged, gaps fixed, tsc count recorded | ✅ **done** — tsc: 1 error (expected, D1), vitest 13/13 |
 | 2 | Wave C (9 feature units) — **logic only** (scope changed mid-run to Fresh UI) + TS 7/oxlint/oxfmt | all C reports logged (incl. "UI contract"), gaps fixed, tsc count recorded | ✅ **done** — tsc (TS 7): 4 errors (expected, D1), vitest 13/13, oxlint 0 errors |
 | 3 | Fresh design system (`docs/porting/DESIGN.md` + `src/fern/ui/**`) + D1 app shell (logic, nav graph, widgets) + tsc to zero | design system with showcase screen, app boots, `npx tsc --noEmit` clean, `expo export` builds | ✅ **done** — tsc 0 errors, lint 0 errors, vitest 17/17, `expo export --platform android` bundles (2278 modules); not yet run on a device |
-| 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ✅ **done** (2026-10-19) — all 25 nav-graph branches render Fern screens (`src/fern/screens/**`, 63 files ≈ 12.5k lines) + `@ivy/fern/components`; tsc 0, lint 0 errors, vitest 17/17, `expo export` OK; **not yet run on a device** |
+| 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ✅ **done** (2026-10-19) — all 25 nav-graph branches render Fern screens (24 after the poll drop) (`src/fern/screens/**`, 63 files ≈ 12.5k lines) + `@ivy/fern/components`; tsc 0, lint 0 errors, vitest 17/17, `expo export` OK; **not yet run on a device** |
 | 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ⏳ **next** |
 | 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ⏳ |
 
@@ -97,7 +100,7 @@ and let compaction happen; resume from "Next steps".
 ## Open issues / deferred runtime work
 - **User decisions pending (iteration 4):** (1) app links/T&C/privacy/GitHub URLs still point to Ivy (`Constants`) while
   the brand text says "Fern Wallet" — keep, or set Fern URLs? (2) no Fern logo asset (`assets/*` = Ivy logo; onboarding
-  uses a leaf-icon `BrandMark`) — provide a logo or keep the icon mark? (3) poll (no Firestore) — drop or add a backend?
+  uses a leaf-icon `BrandMark`) — provide a logo or keep the icon mark?
 - **Fern UI consolidation (polish):** agents worked around the same gaps locally — promote into `@ivy/fern/ui` /
   `components` and delete the local copies: grouped rows for FlatList (`GroupedRow`/`RowGroup`/`groupedRowStyle`/
   `FieldGroup` in misc, settings, edit), blocking `ProgressDialog`/`BlockingProgress` (settings, loans, reports, edit),
@@ -125,7 +128,7 @@ and let compaction happen; resume from "Next steps".
   → extract a shared helper; no `@js-joda/locale` → `MMM` (month-name) date parsing impossible (CSV import of "Jan" dates
   fails; add @js-joda/locale + locale data in iteration 5 with the CSV tests); `ButtonDefaults.outlinedButtonColors()` = `{}`.
 - Runtime gaps (C9): `ListSerializer(T)` for top-level JSON arrays in `@ivy/kotlinx/serialization`; HttpClient lacks Ktor
-  `parameter(...)` (query params appended by hand); no Firebase/Firestore (poll voting fails — decide: drop poll or add a backend).
+  `parameter(...)` (query params appended by hand); no Firebase/Firestore (poll dropped, see decisions).
 - ~~`rootScreen()` provider~~ FIXED in D1 (`LocalRootScreen` in IvyComposeApp.tsx, provided by RootActivity).
 - Box can't align multiple roots emitted by a component child without a full-size wrapper (B5/EditBottomSheet used measured offsets). Consider `pointerEvents='box-none'` support in ModifiedView later.
 - No `Modifier.layout {}`; approximations marked `NOTE(port)` (B3/B4/B5).
@@ -139,7 +142,7 @@ and let compaction happen; resume from "Next steps".
 
 ## Iteration 4 log (screen agents → lead merges nav graph)
 Screens live in `src/fern/screens/<area>/` (main, edit, transactions, reports, loans, onboarding, settings, misc).
-- ✅ (h) misc: Search, Features, Attributions, Contributors, Releases, Poll — wired. No VM bugs. Search Pay/Get →
+- ✅ (h) misc: Search, Features, Attributions, Contributors, Releases (Poll built, then dropped by user) — wired. No VM bugs. Search Pay/Get →
   opens the planned trn (Kotlin passed a no-op). Gaps → polish: `TopBar({content})` slot, `TransactionHistoryList.onPayOrGet`
   optional + `emptyIcon`, grouped-list primitive (`GroupedRow` local in misc/shared.tsx), `RadioRow`/non-pressable
   `Radio`, `Avatar`, `Badge`, SkeletonRow variants, icons GitFork/Users/Rocket/Vote/ToggleRight (local `MiscIcons`).

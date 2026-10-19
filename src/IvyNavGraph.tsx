@@ -3,7 +3,6 @@ import { composable } from '@ivy/compose/runtime';
 import { AttributionsScreenImpl } from '@ivy/fern/screens/misc/AttributionsScreen';
 import { ContributorsScreenImpl } from '@ivy/fern/screens/misc/ContributorsScreen';
 import { FeaturesScreenImpl } from '@ivy/fern/screens/misc/FeaturesScreen';
-import { PollScreen } from '@ivy/fern/screens/misc/PollScreen';
 import { ReleasesScreenImpl } from '@ivy/fern/screens/misc/ReleasesScreen';
 import { SearchScreen } from '@ivy/fern/screens/misc/SearchScreen';
 import { DriveBackupScreen } from '@ivy/fern/screens/settings/DriveBackupScreen';
@@ -117,9 +116,6 @@ function screenContent(screen: Screen): ReactNode {
     case 'DisclaimerScreen':
       // DisclaimerScreenImpl()
       return <DisclaimerScreenImpl />;
-    case 'PollScreen':
-      // PollScreen()
-      return <PollScreen />;
     case 'DriveBackupScreen':
       // DriveBackupScreen()
       return <DriveBackupScreen />;

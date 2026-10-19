@@ -173,17 +173,6 @@ main	feature/planned-payments	feature/planned-payments/src/main/java/com/ivy/pla
 main	feature/planned-payments	feature/planned-payments/src/main/java/com/ivy/planned/list/PlannedPaymentsScreenEvent.kt	src/planned/list/PlannedPaymentsScreenEvent.ts	7
 main	feature/planned-payments	feature/planned-payments/src/main/java/com/ivy/planned/list/PlannedPaymentsScreenState.kt	src/planned/list/PlannedPaymentsScreenState.ts	23
 main	feature/planned-payments	feature/planned-payments/src/main/java/com/ivy/planned/list/PlannedPaymentsViewModel.kt	src/planned/list/PlannedPaymentsViewModel.tsx	157
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/data/PollRepositoryImpl.kt	src/poll/impl/data/PollRepositoryImpl.ts	66
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/di/PollModule.kt	src/poll/impl/di/PollModule.ts	15
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/domain/VoteUseCase.kt	src/poll/impl/domain/VoteUseCase.ts	26
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/ui/composables/PollContent.kt	src/poll/impl/ui/composables/PollContent.tsx	82
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/ui/composables/VoteCard.kt	src/poll/impl/ui/composables/VoteCard.tsx	83
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/ui/composables/VotedContent.kt	src/poll/impl/ui/composables/VotedContent.tsx	52
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/ui/PollScreen.kt	src/poll/impl/ui/PollScreen.tsx	78
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/ui/PollStateEvent.kt	src/poll/impl/ui/PollStateEvent.ts	28
-main	feature/poll/impl	feature/poll/impl/src/main/java/com/ivy/poll/impl/ui/PollViewModel.kt	src/poll/impl/ui/PollViewModel.tsx	111
-main	feature/poll/public	feature/poll/public/src/main/kotlin/com/ivy/poll/data/model/PollModel.kt	src/poll/data/model/PollModel.ts	23
-main	feature/poll/public	feature/poll/public/src/main/kotlin/com/ivy/poll/data/PollRepository.kt	src/poll/data/PollRepository.ts	16
 main	feature/releases	feature/releases/src/main/java/com/ivy/releases/ReleaseInfo.kt	src/releases/ReleaseInfo.ts	11
 main	feature/releases	feature/releases/src/main/java/com/ivy/releases/ReleasesContentParser.kt	src/releases/ReleasesContentParser.ts	28
 main	feature/releases	feature/releases/src/main/java/com/ivy/releases/ReleasesDataSource.kt	src/releases/ReleasesDataSource.ts	41
@@ -710,7 +699,6 @@ test	feature/drive-backup	feature/drive-backup/src/test/java/com/ivy/drivebackup
 test	feature/exchange-rates	feature/exchange-rates/src/test/java/com/ivy/exchangerates/ExchangeRatesScreenPaparazziTest.kt	src/exchangerates/ExchangeRatesScreenPaparazziTest.test.ts	21
 test	feature/home	feature/home/src/test/java/com/ivy/home/HomePaparazziTest.kt	src/home/HomePaparazziTest.test.ts	21
 test	feature/loans	feature/loans/src/test/java/com/ivy/loans/LoanScreenPaparazziTest.kt	src/loans/LoanScreenPaparazziTest.test.ts	22
-test	feature/poll/impl	feature/poll/impl/src/test/java/com/ivy/poll/impl/ui/PollScreenshotTest.kt	src/poll/impl/ui/PollScreenshotTest.test.ts	49
 test	feature/releases	feature/releases/src/test/java/com/ivy/releases/ReleasesContentParserTest.kt	src/releases/ReleasesContentParserTest.test.ts	58
 test	feature/reports	feature/reports/src/test/java/com/ivy/report/ReportPaparazziTest.kt	src/report/ReportPaparazziTest.test.ts	30
 test	feature/search	feature/search/src/test/java/com/ivy/search/SearchPaparazziTest.kt	src/search/SearchPaparazziTest.test.ts	21

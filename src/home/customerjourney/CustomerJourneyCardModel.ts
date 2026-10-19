@@ -4,7 +4,6 @@ import type { Gradient } from '@ivy/design/l0_system/Colors';
 import type { RootScreen } from '@ivy/domain/RootScreen';
 import type { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import type { Navigation } from '@ivy/navigation/Navigation';
-import type { PollRepository } from '@ivy/poll/data/PollRepository';
 
 /** @Immutable */
 export interface CustomerJourneyCardModel {
@@ -36,7 +35,7 @@ export function CustomerJourneyCardModel(
 
 /** @Immutable */
 export interface CustomerJourneyDeps {
-  readonly pollRepository: PollRepository;
+  // NOTE(port): Kotlin `pollRepository` omitted — poll feature dropped (user decision 2026-10-19).
   readonly timeProvider: TimeProvider;
 }
 

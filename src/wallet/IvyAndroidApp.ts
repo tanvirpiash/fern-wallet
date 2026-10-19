@@ -31,7 +31,6 @@ import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewMod
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
 import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
 import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
-import { PollViewModel } from '@ivy/poll/impl/ui/PollViewModel';
 import { ReleasesViewModel } from '@ivy/releases/ReleasesViewModel';
 import { ReportViewModel } from '@ivy/reports/ReportViewModel';
 import { SearchViewModel } from '@ivy/search/SearchViewModel';
@@ -129,7 +128,6 @@ export class IvyAndroidApp {
       AttributionsViewModel.deps,
       ContributorsViewModel.deps,
       ReleasesViewModel.deps,
-      PollViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }

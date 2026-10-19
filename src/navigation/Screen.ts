@@ -22,7 +22,6 @@ import type {
   ContributorsScreen,
   ReleasesScreen,
   DisclaimerScreen,
-  PollScreen,
   DriveBackupScreen,
 } from './Screens';
 
@@ -56,7 +55,6 @@ export type Screen =
   | ContributorsScreen
   | ReleasesScreen
   | DisclaimerScreen
-  | PollScreen
   | DriveBackupScreen;
 
 export interface ScreenBase {

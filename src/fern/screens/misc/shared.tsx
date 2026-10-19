@@ -1,5 +1,5 @@
 /**
- * Area-local helpers for the "misc" Fresh UI screens (search, features, attributions, contributors, releases, poll).
+ * Area-local helpers for the "misc" Fresh UI screens (search, features, attributions, contributors, releases).
  *
  * - Extra Lucide glyphs that the curated `Icons` set doesn't have yet (deep imports, like `@ivy/fern/ui/icons`).
  * - `GroupedRow`: one row of a card-grouped list rendered item-by-item (FlatList friendly).
@@ -11,7 +11,6 @@ import GitForkIcon from 'lucide-react-native/icons/git-fork';
 import RocketIcon from 'lucide-react-native/icons/rocket';
 import ToggleRightIcon from 'lucide-react-native/icons/toggle-right';
 import UsersIcon from 'lucide-react-native/icons/users';
-import VoteIcon from 'lucide-react-native/icons/vote';
 import { Divider, SkeletonRow, useFern, type FernIcon } from '@ivy/fern/ui';
 
 export const MiscIcons = {
@@ -19,7 +18,6 @@ export const MiscIcons = {
   Release: RocketIcon,
   Toggle: ToggleRightIcon,
   People: UsersIcon,
-  Vote: VoteIcon,
 } as const satisfies Record<string, FernIcon>;
 
 export type GroupPosition = 'single' | 'first' | 'middle' | 'last';

@@ -27,12 +27,19 @@ function walk(dir, out = []) {
   return out;
 }
 
+// Kotlin modules deliberately not ported (user decisions, see docs/porting/STATUS.md).
+const DROPPED_MODULES = new Set([
+  'feature/poll/impl', // poll dropped 2026-10-19: no Firestore backend, the only entry (vote card) expired 2025-07-28
+  'feature/poll/public',
+]);
+
 const rows = [];
 for (const file of walk(SRC)) {
   const rel = path.relative(SRC, file);
   const m = /^(.*?)\/src\/(main|test|androidTest)\//.exec(rel);
   if (!m) continue;
   const module = m[1];
+  if (DROPPED_MODULES.has(module)) continue;
   const kind = m[2];
   const text = fs.readFileSync(file, 'utf8');
   const pkg = /^package\s+([\w.]+)/m.exec(text)?.[1] ?? '';
@@ -40,7 +47,10 @@ for (const file of walk(SRC)) {
   const base = path.basename(file, '.kt');
   const isUi = /@Composable/.test(text);
   const ext = kind === 'main' ? (isUi ? '.tsx' : '.ts') : isUi ? '.test.tsx' : '.test.ts';
-  const ts = path.join('src', pkgPath, base + ext);
+  let ts = path.join('src', pkgPath, base + ext);
+  // keep the extension the port actually uses (e.g. a non-@Composable Kotlin file that became a .tsx component)
+  const alt = ts.endsWith('x') ? ts.slice(0, -1) : ts + 'x';
+  if (!fs.existsSync(path.join(ROOT, ts)) && fs.existsSync(path.join(ROOT, alt))) ts = alt;
   const lines = text.split('\n').length;
   rows.push([kind, module, rel, ts, lines]);
 }
