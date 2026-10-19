@@ -7,12 +7,12 @@ app/src/main/java/com/ivy/wallet/migrations/impl/DisableGitHubAutoBackupMigratio
 app/src/main/java/com/ivy/wallet/migrations/Migration.kt	src/wallet/migrations/Migration.ts	8
 app/src/main/java/com/ivy/wallet/migrations/MigrationsManager.kt	src/wallet/migrations/MigrationsManager.ts	56
 app/src/main/java/com/ivy/wallet/PaymentTileService.kt	src/wallet/PaymentTileService.ts	50
-app/src/main/java/com/ivy/wallet/RootActivity.kt	src/wallet/RootActivity.ts	467
+app/src/main/java/com/ivy/wallet/RootActivity.kt	src/wallet/RootActivity.tsx	467
 app/src/main/java/com/ivy/wallet/RootViewModel.kt	src/wallet/RootViewModel.ts	208
 app/src/main/java/com/ivy/wallet/ui/applocked/AppLockedScreen.kt	src/wallet/ui/applocked/AppLockedScreen.tsx	150
-widget/add-transaction/src/main/java/com/ivy/widget/transaction/AddTransactionWidget.kt	src/widget/transaction/AddTransactionWidget.ts	65
+widget/add-transaction/src/main/java/com/ivy/widget/transaction/AddTransactionWidget.kt	src/widget/transaction/AddTransactionWidget.tsx	65
 widget/add-transaction/src/main/java/com/ivy/widget/transaction/AddTransactionWidgetClick.kt	src/widget/transaction/AddTransactionWidgetClick.ts	70
-widget/add-transaction/src/main/java/com/ivy/widget/transaction/AddTransactionWidgetCompact.kt	src/widget/transaction/AddTransactionWidgetCompact.ts	62
+widget/add-transaction/src/main/java/com/ivy/widget/transaction/AddTransactionWidgetCompact.kt	src/widget/transaction/AddTransactionWidgetCompact.tsx	62
 widget/balance/src/main/java/com/ivy/widget/balance/WalletBalanceWidget.kt	src/widget/balance/WalletBalanceWidget.tsx	195
 widget/balance/src/main/java/com/ivy/widget/balance/WalletBalanceWidgetContent.kt	src/widget/balance/WalletBalanceWidgetContent.tsx	204
 widget/shared-base/src/main/java/com/ivy/widget/WidgetBase.kt	src/widgets/WidgetBase.ts	38

@@ -1,0 +1,157 @@
+/**
+ * Fern charts: Donut (tappable segments, center content) and Legend.
+ */
+import type { ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { G, Path } from 'react-native-svg';
+import { ColorDot, FText, Tappable } from './primitives';
+import { useFern } from './theme/FernTheme';
+
+export interface DonutSegment {
+  readonly key: string;
+  readonly value: number;
+  /** `#RRGGBB` (user color via `argbToHex`, or `colors.chart[i]`) */
+  readonly color: string;
+  readonly label?: string;
+}
+
+const GAP_RAD = 0.035;
+
+function point(cx: number, cy: number, r: number, a: number): string {
+  return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+}
+
+function sectorPath(cx: number, cy: number, R: number, r: number, a0: number, a1: number): string {
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return [
+    `M ${point(cx, cy, R, a0)}`,
+    `A ${R} ${R} 0 ${large} 1 ${point(cx, cy, R, a1)}`,
+    `L ${point(cx, cy, r, a1)}`,
+    `A ${r} ${r} 0 ${large} 0 ${point(cx, cy, r, a0)}`,
+    'Z',
+  ].join(' ');
+}
+
+/**
+ * `selectedKey` enlarges that segment and fades the others; `onSelect(key | null)` toggles. `children` render in the
+ * hole (total, selected amount…).
+ */
+export function Donut({
+  segments,
+  size = 240,
+  thickness = 28,
+  selectedKey = null,
+  onSelect,
+  children,
+  style,
+}: {
+  segments: readonly DonutSegment[];
+  size?: number;
+  thickness?: number;
+  selectedKey?: string | null;
+  onSelect?: (key: string | null) => void;
+  children?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const { colors } = useFern();
+  const total = segments.reduce((s, x) => s + Math.max(0, x.value), 0);
+  const cx = size / 2;
+  const cy = size / 2;
+  const R = size / 2 - 6;
+  const r = R - thickness;
+  const visible = segments.filter((s) => s.value > 0);
+  const gap = visible.length > 1 ? GAP_RAD : 0;
+
+  const sweeps = visible.map((s) => (s.value / total) * Math.PI * 2);
+  const arcs = visible.map((s, i) => {
+    const start = -Math.PI / 2 + sweeps.slice(0, i).reduce((a, b) => a + b, 0);
+    return { s, a0: start + gap / 2, a1: start + sweeps[i] - gap / 2, sweep: sweeps[i] };
+  });
+
+  return (
+    <View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style]}>
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        {total <= 0 ? (
+          <Path d={sectorPath(cx, cy, R, r, -Math.PI / 2, Math.PI * 1.5 - 0.0001)} fill={colors.surfaceAlt} />
+        ) : (
+          <G>
+            {arcs.map(({ s, a0, a1, sweep }) => {
+              const selected = selectedKey === s.key;
+              const dim = selectedKey != null && !selected;
+              const grow = selected ? 6 : 0;
+              const d =
+                sweep >= Math.PI * 2 - 0.001
+                  ? `${sectorPath(cx, cy, R + grow, r, -Math.PI / 2, Math.PI / 2)} ${sectorPath(cx, cy, R + grow, r, Math.PI / 2, Math.PI * 1.5)}`
+                  : sectorPath(cx, cy, R + grow, r - grow / 2, a0, Math.max(a0 + 0.001, a1));
+              return (
+                <Path
+                  key={s.key}
+                  d={d}
+                  fill={s.color}
+                  opacity={dim ? 0.32 : 1}
+                  onPress={onSelect ? () => onSelect(selected ? null : s.key) : undefined}
+                />
+              );
+            })}
+          </G>
+        )}
+      </Svg>
+      <View style={{ width: r * 2 - 16, alignItems: 'center' }} pointerEvents="box-none">
+        {children}
+      </View>
+    </View>
+  );
+}
+
+/** Legend rows for donut segments: dot, label, value text and share. */
+export function Legend({
+  segments,
+  formatValue,
+  selectedKey = null,
+  onSelect,
+}: {
+  segments: readonly DonutSegment[];
+  formatValue: (value: number) => string;
+  selectedKey?: string | null;
+  onSelect?: (key: string | null) => void;
+}): ReactNode {
+  const { colors, radius, space } = useFern();
+  const total = segments.reduce((s, x) => s + Math.max(0, x.value), 0);
+  return (
+    <View style={{ gap: space.xs }}>
+      {segments.map((s) => {
+        const selected = selectedKey === s.key;
+        const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
+        return (
+          <Tappable
+            key={s.key}
+            onPress={onSelect ? () => onSelect(selected ? null : s.key) : undefined}
+            disabled={!onSelect}
+            scale={false}
+            accessibilityLabel={`${s.label ?? s.key} ${formatValue(s.value)} ${pct} percent`}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.m,
+              paddingHorizontal: space.m,
+              paddingVertical: space.s + 2,
+              borderRadius: radius.m,
+              backgroundColor: selected ? colors.surfaceAlt : 'transparent',
+            }}
+          >
+            <ColorDot color={s.color} size={12} />
+            <FText variant="body" numberOfLines={1} style={{ flex: 1 }}>
+              {s.label ?? s.key}
+            </FText>
+            <FText variant="amountS" color="textMuted">
+              {pct}%
+            </FText>
+            <FText variant="amountM" style={{ minWidth: 72, textAlign: 'right' }}>
+              {formatValue(s.value)}
+            </FText>
+          </Tappable>
+        );
+      })}
+    </View>
+  );
+}

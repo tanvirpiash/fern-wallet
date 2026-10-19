@@ -4,7 +4,7 @@ import type * as Layer from 'effect/Layer';
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { injectable } from '@ivy/di/Hilt';
-import { appRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
+import { appRuntime } from '@ivy/di/AppRuntime';
 import { Context as AndroidContext } from '@ivy/android/content/Context';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { timeNowLocal, toEpochSeconds } from '@ivy/legacy/utils/DateExt';
@@ -100,14 +100,24 @@ export class TransactionReminderLogic {
  * app start (e.g. from the app entry point). The worker is built through the app runtime (Hilt graph).
  */
 function runTransactionReminderWorker(taskName: string): Promise<BackgroundTask.BackgroundTaskResult> {
-  if (!isAppRuntimeReady()) return Promise.resolve(BackgroundTask.BackgroundTaskResult.Failed);
-  return appRuntime().runPromise(
-    Effect.gen(function* () {
-      const appContext = yield* AndroidContext.Tag;
-      const factory = yield* TransactionReminderWorker_AssistedFactory.Tag;
-      return yield* factory.create(appContext, { taskName }).doWork();
-    }).pipe(Effect.provide(TransactionReminderWorker_AssistedFactory.layer), Effect.provide(AndroidContext.layer)),
-  );
+  // NOTE(port, D1): headless start — build the app runtime (IvyAndroidApp.onCreate) when the task runs while the app
+  // is closed. Dynamic import: IvyAndroidApp imports the whole DI graph (incl. this module), a static import would
+  // create an import cycle at module init.
+  return import('@ivy/wallet/IvyAndroidApp')
+    .then(({ ensureAppRuntime }) => ensureAppRuntime())
+    .then(() =>
+      appRuntime().runPromise(
+        Effect.gen(function* () {
+          const appContext = yield* AndroidContext.Tag;
+          const factory = yield* TransactionReminderWorker_AssistedFactory.Tag;
+          return yield* factory.create(appContext, { taskName }).doWork();
+        }).pipe(Effect.provide(TransactionReminderWorker_AssistedFactory.layer), Effect.provide(AndroidContext.layer)),
+      ),
+    )
+    .catch((e: unknown) => {
+      console.error(`[runTransactionReminderWorker] failed`, e);
+      return BackgroundTask.BackgroundTaskResult.Failed;
+    });
 }
 
 for (const taskName of [TransactionReminderLogic.UNIQUE_WORK_NAME_V2, TransactionReminderLogic.UNIQUE_WORK_NAME_TEST]) {

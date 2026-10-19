@@ -1,0 +1,151 @@
+/**
+ * Amount entry: `useAmountInput` (state), `AmountDisplay` (big localized amount + live result) and `Keypad`.
+ *
+ *   const amount = useAmountInput({ initial: 12.5 });
+ *   <AmountDisplay input={amount} currency="EUR" />
+ *   <Keypad onKey={amount.press} />
+ *   … onSave(amount.value)
+ */
+import * as Haptics from 'expo-haptics';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { localDecimalSeparator, localGroupingSeparator } from '@ivy/legacy/utils/AmountFormatting';
+import { Icons } from '../icons';
+import { FText, Icon, Tappable } from '../primitives';
+import { useFern } from '../theme/FernTheme';
+import { evaluate, formatExpression, fromNumber, hasOperator, pressKey, type AmountKey } from './calc';
+
+export interface AmountInput {
+  /** canonical expression ('.' decimal point) */
+  readonly expression: string;
+  /** localized expression for display */
+  readonly display: string;
+  /** evaluated amount, or null when empty/invalid */
+  readonly value: number | null;
+  /** localized result while the expression contains an operator, else null */
+  readonly preview: string | null;
+  readonly press: (key: AmountKey) => void;
+  readonly set: (amount: number | null) => void;
+}
+
+export function useAmountInput({
+  initial = null,
+  decimals = 2,
+}: { initial?: number | null; decimals?: number } = {}): AmountInput {
+  const [expression, setExpression] = useState(() => fromNumber(initial, decimals));
+  const press = useCallback((key: AmountKey) => setExpression((e) => pressKey(e, key, decimals)), [decimals]);
+  const set = useCallback((amount: number | null) => setExpression(fromNumber(amount, decimals)), [decimals]);
+  return useMemo(() => {
+    const dec = localDecimalSeparator();
+    const group = localGroupingSeparator();
+    const value = evaluate(expression);
+    const preview =
+      hasOperator(expression) && value != null ? formatExpression(fromNumber(value, decimals), dec, group) : null;
+    return { expression, display: formatExpression(expression, dec, group), value, preview, press, set };
+  }, [expression, decimals, press, set]);
+}
+
+export function AmountDisplay({
+  input,
+  currency,
+  placeholder = '0',
+  tone = 'text',
+  style,
+}: {
+  input: AmountInput;
+  currency: string;
+  placeholder?: string;
+  /** amount color: e.g. `'income'` / `'expense'` while editing a typed transaction */
+  tone?: 'text' | 'income' | 'expense' | 'transfer';
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const { space } = useFern();
+  const empty = input.expression === '';
+  return (
+    <View style={[{ alignItems: 'center', gap: space.xs, paddingVertical: space.m }, style]}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s, maxWidth: '100%' }}>
+        <FText
+          variant="amountXL"
+          color={empty ? 'textSubtle' : tone}
+          numberOfLines={1}
+          style={{ flexShrink: 1 }}
+          accessibilityLabel={`${input.display || placeholder} ${currency}`}
+        >
+          {empty ? placeholder : input.display}
+        </FText>
+        <FText variant="h3" color="textMuted">
+          {currency}
+        </FText>
+      </View>
+      <FText variant="amountS" color="textMuted" style={{ opacity: input.preview ? 1 : 0 }}>
+        = {input.preview ?? ' '}
+      </FText>
+    </View>
+  );
+}
+
+interface KeyDef {
+  readonly key: AmountKey;
+  readonly label?: string;
+  readonly op?: boolean;
+}
+
+const ROWS: readonly (readonly KeyDef[])[] = [
+  [{ key: '7' }, { key: '8' }, { key: '9' }, { key: 'divide', label: '÷', op: true }],
+  [{ key: '4' }, { key: '5' }, { key: '6' }, { key: 'times', label: '×', op: true }],
+  [{ key: '1' }, { key: '2' }, { key: '3' }, { key: 'minus', label: '−', op: true }],
+  [{ key: 'dot' }, { key: '0' }, { key: 'back' }, { key: 'plus', label: '+', op: true }],
+];
+
+export function Keypad({
+  onKey,
+  operators = true,
+  style,
+}: {
+  onKey: (key: AmountKey) => void;
+  /** show the calculator column (+ − × ÷) */
+  operators?: boolean;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const { colors, radius, space } = useFern();
+  const tap = (k: AmountKey): void => {
+    void Haptics.selectionAsync().catch(() => undefined);
+    onKey(k);
+  };
+  return (
+    <View style={[{ gap: space.s }, style]}>
+      {ROWS.map((row, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: space.s }}>
+          {row
+            .filter((k) => operators || !k.op)
+            .map((k) => (
+              <Tappable
+                key={k.key}
+                onPress={() => tap(k.key)}
+                onLongPress={k.key === 'back' ? () => tap('clear') : undefined}
+                accessibilityLabel={
+                  k.key === 'back' ? 'Delete' : k.key === 'dot' ? 'Decimal separator' : (k.label ?? k.key)
+                }
+                style={{
+                  flex: 1,
+                  height: 56,
+                  borderRadius: radius.m,
+                  backgroundColor: k.op ? colors.primarySoft : colors.surfaceAlt,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {k.key === 'back' ? (
+                  <Icon icon={Icons.Backspace} size={22} color="text" />
+                ) : (
+                  <FText variant="h2" color={k.op ? 'onPrimarySoft' : 'text'} tabular>
+                    {k.key === 'dot' ? localDecimalSeparator() : (k.label ?? k.key)}
+                  </FText>
+                )}
+              </Tappable>
+            ))}
+        </View>
+      ))}
+    </View>
+  );
+}

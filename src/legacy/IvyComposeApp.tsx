@@ -1,10 +1,12 @@
 import type { Context } from '@ivy/android/content/Context';
 import { LocalContext, LocalView, type RootView } from '@ivy/compose/platform';
+import { compositionLocalOf } from '@ivy/compose/runtime';
 import type { IvyContext } from '@ivy/design/IvyContext';
 import type { IvyDesign } from '@ivy/design/api/IvyDesign';
 import { ivyContext } from '@ivy/design/api/IvyUI';
 import { IvyWalletDesign } from '@ivy/design/api/systems/IvyWalletDesign';
 import type { RootScreen } from '@ivy/domain/RootScreen';
+import { error } from '@ivy/kotlin/Kotlin';
 import type { IvyWalletCtx } from './IvyWalletCtx';
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
@@ -31,12 +33,14 @@ export function rootActivity(): Context {
 }
 
 /**
- * NOTE(port): Kotlin casts the activity (`LocalContext.current`) to `RootScreen`. The runtime's `LocalContext`
- * holds the application `Context`, so this only works where the app provides its `RootScreen` implementation
- * through `LocalContext` (see the final port report: runtime gap).
+ * NOTE(port): the root `RootScreen` (Kotlin: the activity, `LocalContext.current as RootScreen`). React Native has no
+ * Activity in `LocalContext`, so the app root (`RootActivity.tsx`) provides its `RootScreen` implementation here.
  */
+export const LocalRootScreen = compositionLocalOf<RootScreen>(() => error('No LocalRootScreen'));
+
+/** NOTE(port): Kotlin casts the activity (`LocalContext.current`) to `RootScreen`; reads `LocalRootScreen` instead. */
 export function rootScreen(): RootScreen {
-  return LocalContext.current as unknown as RootScreen;
+  return LocalRootScreen.current;
 }
 
 // @Preview IvyWalletComponentPreview omitted (preview-only helper)

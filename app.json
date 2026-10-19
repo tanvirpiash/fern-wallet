@@ -73,10 +73,9 @@
         "react-native-android-widget",
         {
           "fonts": [
-            "./assets/fonts/raleway_bold.ttf",
-            "./assets/fonts/raleway_extrabold.ttf",
-            "./assets/fonts/opensans_bold.ttf",
-            "./assets/fonts/opensans_semibold.ttf"
+            "./assets/fonts/Manrope_600SemiBold.ttf",
+            "./assets/fonts/Manrope_700Bold.ttf",
+            "./assets/fonts/Manrope_800ExtraBold.ttf"
           ],
           "widgets": [
             {

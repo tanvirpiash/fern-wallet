@@ -1,0 +1,422 @@
+/**
+ * Fern design-system showcase (debug only). Opened with the deep link `fernwallet://showcase` in dev builds.
+ * Every component in `@ivy/fern/ui` appears here; keep it in sync when adding components.
+ */
+import { useState, type ReactNode } from 'react';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  AmountDisplay,
+  Banner,
+  BottomNav,
+  Button,
+  Card,
+  Checkbox,
+  Chip,
+  ColorDot,
+  Col,
+  Dialog,
+  Divider,
+  Donut,
+  EmptyState,
+  Fab,
+  FernThemeProvider,
+  FText,
+  IconButton,
+  Icons,
+  ItemIcon,
+  Keypad,
+  Legend,
+  ListRow,
+  MoneyText,
+  PeriodSelector,
+  ProgressBar,
+  Radio,
+  Row,
+  SearchField,
+  SectionHeader,
+  Segmented,
+  Sheet,
+  SkeletonRow,
+  Switch,
+  TextField,
+  TopBar,
+  useAmountInput,
+  useFern,
+  type DonutSegment,
+  type FernColors,
+  type FernMode,
+} from '@ivy/fern/ui';
+
+export function DesignShowcase(): ReactNode {
+  const parent = useFern();
+  const [mode, setMode] = useState<FernMode>(parent.mode);
+  return (
+    <FernThemeProvider mode={mode}>
+      <ShowcaseBody mode={mode} onMode={setMode} />
+    </FernThemeProvider>
+  );
+}
+
+const SWATCHES: readonly (keyof FernColors)[] = [
+  'bg',
+  'surface',
+  'surfaceAlt',
+  'border',
+  'text',
+  'textMuted',
+  'primary',
+  'primarySoft',
+  'accent',
+  'accentSoft',
+  'income',
+  'expense',
+  'transfer',
+  'danger',
+];
+
+const CATEGORY_DEMO = [
+  { key: 'food', label: 'Groceries', icon: 'groceries', color: 0xff2e9e6b, value: 412.4 },
+  { key: 'home', label: 'Rent', icon: 'house', color: 0xff5b6ee1, value: 950 },
+  { key: 'fun', label: 'Restaurants', icon: 'restaurant', color: 0xffe0794a, value: 186.2 },
+  { key: 'move', label: 'Transport', icon: 'transport', color: 0xffc9a227, value: 74.9 },
+  { key: 'pet', label: 'Pets', icon: 'pet', color: 0xffcf5c8e, value: 58 },
+] as const;
+
+function hex(argb: number): string {
+  return `#${(argb & 0xffffff).toString(16).padStart(6, '0')}`;
+}
+
+function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) => void }): ReactNode {
+  const { colors, space, radius } = useFern();
+  const insets = useSafeAreaInsets();
+  const [tab, setTab] = useState<'home' | 'accounts'>('home');
+  const [type, setType] = useState<'EXPENSE' | 'INCOME' | 'TRANSFER'>('EXPENSE');
+  const [chips, setChips] = useState<readonly string[]>(['food']);
+  const [toggle, setToggle] = useState(true);
+  const [checked, setChecked] = useState(false);
+  const [radio, setRadio] = useState(0);
+  const [title, setTitle] = useState('');
+  const [query, setQuery] = useState('');
+  const [sheet, setSheet] = useState(false);
+  const [dialog, setDialog] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const amount = useAmountInput({ initial: 24.5 });
+
+  const segments: DonutSegment[] = CATEGORY_DEMO.map((c) => ({
+    key: c.key,
+    label: c.label,
+    value: c.value,
+    color: hex(c.color),
+  }));
+  const total = CATEGORY_DEMO.reduce((s, c) => s + c.value, 0);
+  const sel = CATEGORY_DEMO.find((c) => c.key === selected);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <TopBar
+        title="Fern"
+        subtitle="Design system"
+        large
+        actions={
+          <IconButton
+            icon={mode === 'light' ? Icons.Moon : Icons.Sun}
+            label="Theme"
+            onPress={() => onMode(mode === 'light' ? 'dark' : mode === 'dark' ? 'amoled' : 'light')}
+            variant="tonal"
+          />
+        }
+      />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: insets.bottom + 120 }}>
+        <Segmented
+          options={[
+            { value: 'light', label: 'Light', icon: Icons.Sun },
+            { value: 'dark', label: 'Dark', icon: Icons.Moon },
+            { value: 'amoled', label: 'AMOLED' },
+          ]}
+          value={mode}
+          onChange={onMode}
+        />
+
+        {/* hero */}
+        <Card tone="surface" padding="xl" style={{ marginTop: space.xl, gap: space.s }}>
+          <FText variant="overline" color="textMuted">
+            Total balance
+          </FText>
+          <MoneyText amount={12480.36} currency="EUR" size="XL" />
+          <Row gap="xl" style={{ marginTop: space.s }}>
+            <Col gap="xxs">
+              <FText variant="caption" color="textMuted">
+                Income
+              </FText>
+              <MoneyText amount={3200} currency="EUR" kind="income" size="M" />
+            </Col>
+            <Col gap="xxs">
+              <FText variant="caption" color="textMuted">
+                Expenses
+              </FText>
+              <MoneyText amount={1681.5} currency="EUR" kind="expense" size="M" />
+            </Col>
+          </Row>
+        </Card>
+        <PeriodSelector
+          label="October 2026"
+          onPrevious={() => undefined}
+          onNext={() => undefined}
+          onPress={() => undefined}
+          style={{ marginTop: space.l }}
+        />
+
+        <SectionHeader title="Color" />
+        <Row wrap gap="s">
+          {SWATCHES.map((k) => (
+            <View key={k} style={{ width: 72, gap: space.xs }}>
+              <View
+                style={{
+                  height: 44,
+                  borderRadius: radius.m,
+                  backgroundColor: colors[k] as string,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                }}
+              />
+              <FText variant="caption" color="textMuted" numberOfLines={1}>
+                {k}
+              </FText>
+            </View>
+          ))}
+        </Row>
+
+        <SectionHeader title="Type" />
+        <Col gap="s">
+          <FText variant="display">1,234.56</FText>
+          <FText variant="h1">Heading one</FText>
+          <FText variant="h2">Heading two</FText>
+          <FText variant="h3">Heading three</FText>
+          <FText variant="body">Body — calm notebook copy for descriptions and hints.</FText>
+          <FText variant="bodyStrong">Body strong</FText>
+          <FText variant="label">Label</FText>
+          <FText variant="caption" color="textMuted">
+            Caption
+          </FText>
+          <FText variant="overline" color="textMuted">
+            Overline
+          </FText>
+        </Col>
+
+        <SectionHeader title="Buttons" />
+        <Col gap="m">
+          <Button label="Add transaction" icon={Icons.Add} onPress={() => setSheet(true)} fullWidth />
+          <Row gap="s" wrap>
+            <Button label="Secondary" variant="secondary" onPress={() => undefined} />
+            <Button label="Tonal" variant="tonal" onPress={() => undefined} />
+            <Button label="Ghost" variant="ghost" onPress={() => undefined} />
+          </Row>
+          <Row gap="s" wrap>
+            <Button label="Delete" variant="danger" icon={Icons.Delete} onPress={() => setDialog(true)} size="s" />
+            <Button label="Saving" loading onPress={() => undefined} size="s" />
+            <Button label="Disabled" disabled onPress={() => undefined} size="s" />
+          </Row>
+          <Row gap="s">
+            <IconButton icon={Icons.Search} label="Search" onPress={() => undefined} />
+            <IconButton icon={Icons.Edit} label="Edit" onPress={() => undefined} variant="tonal" />
+            <IconButton icon={Icons.Check} label="Done" onPress={() => undefined} variant="filled" />
+            <IconButton icon={Icons.More} label="More" onPress={() => undefined} variant="outline" />
+            <Fab icon={Icons.Add} label="New budget" onPress={() => undefined} extended />
+          </Row>
+        </Col>
+
+        <SectionHeader title="Selection" />
+        <Col gap="m">
+          <Segmented
+            options={[
+              { value: 'EXPENSE', label: 'Expense', icon: Icons.Expense },
+              { value: 'INCOME', label: 'Income', icon: Icons.Income },
+              { value: 'TRANSFER', label: 'Transfer', icon: Icons.Transfer },
+            ]}
+            value={type}
+            onChange={setType}
+          />
+          <Row gap="s" wrap>
+            {CATEGORY_DEMO.map((c) => {
+              const on = chips.includes(c.key);
+              return (
+                <Chip
+                  key={c.key}
+                  label={c.label}
+                  selected={on}
+                  leading={<ColorDot color={c.color} />}
+                  onPress={() => setChips(on ? chips.filter((k) => k !== c.key) : [...chips, c.key])}
+                />
+              );
+            })}
+            <Chip label="Filter" icon={Icons.Filter} onRemove={() => undefined} />
+          </Row>
+          <Card padding={0}>
+            <ListRow
+              title="Lock app"
+              subtitle="Ask for fingerprint or PIN on start"
+              icon={Icons.Lock}
+              trailing={<Switch value={toggle} onChange={setToggle} label="Lock app" />}
+            />
+            <Divider inset={68} />
+            <ListRow
+              title="I agree to the terms"
+              leading={<Checkbox checked={checked} onChange={setChecked} label="Agree" />}
+            />
+            <Divider inset={68} />
+            {['Monthly', 'Weekly'].map((l, i) => (
+              <ListRow
+                key={l}
+                title={l}
+                leading={<Radio selected={radio === i} onPress={() => setRadio(i)} label={l} />}
+                onPress={() => setRadio(i)}
+              />
+            ))}
+          </Card>
+        </Col>
+
+        <SectionHeader title="Inputs" />
+        <Col gap="l">
+          <SearchField value={query} onChangeText={setQuery} placeholder="Search transactions" />
+          <TextField
+            label="Title"
+            value={title}
+            onChangeText={setTitle}
+            placeholder="e.g. Weekly groceries"
+            icon={Icons.Edit}
+            hint="Shown in your history"
+          />
+          <TextField
+            label="Name"
+            value=""
+            onChangeText={() => undefined}
+            placeholder="Account name"
+            error="Name can't be empty"
+          />
+        </Col>
+
+        <SectionHeader title="Lists" action="See all" onAction={() => undefined} />
+        <Card padding={0}>
+          {CATEGORY_DEMO.slice(0, 3).map((c, i) => (
+            <View key={c.key}>
+              {i > 0 && <Divider inset={72} />}
+              <ListRow
+                leading={<ItemIcon iconName={c.icon} color={c.color} />}
+                title={c.label}
+                subtitle={i === 0 ? 'Cash · Today' : 'Revolut · Yesterday'}
+                trailing={<MoneyText amount={c.value} currency="EUR" kind={i === 2 ? 'income' : 'expense'} />}
+                onPress={() => undefined}
+              />
+            </View>
+          ))}
+          <Divider inset={72} />
+          <ListRow
+            title="Unknown icon"
+            subtitle="Falls back to a Lucide glyph"
+            leading={<ItemIcon iconName="nope" color={null} />}
+            chevron
+            onPress={() => undefined}
+          />
+          <Divider inset={72} />
+          <ListRow title="Currency" icon={Icons.Coins} value="EUR" chevron onPress={() => undefined} />
+          <Divider inset={72} />
+          <ListRow title="Delete all data" icon={Icons.Delete} destructive onPress={() => setDialog(true)} />
+        </Card>
+        <SkeletonRow />
+
+        <SectionHeader title="Feedback" />
+        <Col gap="m">
+          <Banner
+            tone="warning"
+            title="2 payments overdue"
+            message="Rent and Internet are past their due date."
+            action="Review"
+            onAction={() => undefined}
+          />
+          <Banner tone="success" title="Backup complete" onDismiss={() => undefined} />
+          <Banner tone="danger" title="Couldn't reach Google Drive" message="Check your connection and try again." />
+          <Card style={{ gap: space.s }}>
+            <Row justify="space-between">
+              <FText variant="bodyStrong">Food budget</FText>
+              <FText variant="amountS" color="textMuted">
+                412 / 500 EUR
+              </FText>
+            </Row>
+            <ProgressBar progress={0.82} />
+            <Row justify="space-between">
+              <FText variant="bodyStrong">Fun budget</FText>
+              <FText variant="amountS" color="danger">
+                186 / 150 EUR
+              </FText>
+            </Row>
+            <ProgressBar progress={1.24} />
+          </Card>
+          <Card padding={0}>
+            <EmptyState
+              icon={Icons.Receipt}
+              title="No transactions yet"
+              message="Add your first expense to see where your money goes."
+              action="Add expense"
+              onAction={() => setSheet(true)}
+            />
+          </Card>
+        </Col>
+
+        <SectionHeader title="Chart" />
+        <Card style={{ alignItems: 'center', gap: space.l }}>
+          <Donut segments={segments} selectedKey={selected} onSelect={setSelected}>
+            <FText variant="caption" color="textMuted" align="center">
+              {sel ? sel.label : 'Spent'}
+            </FText>
+            <MoneyText amount={sel ? sel.value : total} currency="EUR" size="L" align="center" />
+          </Donut>
+          <View style={{ alignSelf: 'stretch' }}>
+            <Legend
+              segments={segments}
+              selectedKey={selected}
+              onSelect={setSelected}
+              formatValue={(v) => v.toFixed(0)}
+            />
+          </View>
+        </Card>
+      </ScrollView>
+
+      <BottomNav
+        items={[
+          { key: 'home', label: 'Home', icon: Icons.Home },
+          { key: 'accounts', label: 'Accounts', icon: Icons.Wallet },
+        ]}
+        selected={tab}
+        onSelect={setTab}
+        centerAction={{ icon: Icons.Add, label: 'Add transaction', onPress: () => setSheet(true) }}
+      />
+
+      <Sheet
+        visible={sheet}
+        onDismiss={() => setSheet(false)}
+        title="Amount"
+        subtitle="Groceries · Cash"
+        headerAction={<ItemIcon iconName="groceries" color={0xff2e9e6b} size="s" />}
+        footer={<Button label="Save" onPress={() => setSheet(false)} fullWidth disabled={amount.value == null} />}
+      >
+        <AmountDisplay
+          input={amount}
+          currency="EUR"
+          tone={type === 'INCOME' ? 'income' : type === 'EXPENSE' ? 'expense' : 'transfer'}
+        />
+        <Keypad onKey={amount.press} />
+      </Sheet>
+
+      <Dialog
+        visible={dialog}
+        onDismiss={() => setDialog(false)}
+        title="Delete all data?"
+        message="This removes every account, category and transaction from this device. It can't be undone."
+        confirmLabel="Delete"
+        destructive
+        onConfirm={() => setDialog(false)}
+      />
+    </View>
+  );
+}

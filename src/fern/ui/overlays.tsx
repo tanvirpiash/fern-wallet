@@ -1,0 +1,323 @@
+/**
+ * Fern overlays: Sheet (bottom sheet) and Dialog. Both render in an RN `Modal` (own window, React context kept),
+ * close on hardware back, and animate in/out themselves — keep them mounted and drive them with `visible`.
+ *
+ *   <Sheet visible={open} onDismiss={() => setOpen(false)} title="New category"
+ *          footer={<Button label="Save" onPress={save} fullWidth />}>
+ *     …form…
+ *   </Sheet>
+ */
+import { useEffect, useState, type ReactNode } from 'react';
+import { Dimensions, Keyboard, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
+import { Button } from './actions';
+import { FText } from './primitives';
+import { useFern } from './theme/FernTheme';
+
+/** Keeps the overlay mounted while it animates out; `progress` goes 0 → 1 → 0. */
+function usePresence(visible: boolean, duration: number): { mounted: boolean; progress: SharedValue<number> } {
+  const [mounted, setMounted] = useState(visible);
+  // mount immediately when shown (state adjusted during render, React's documented pattern)
+  if (visible && !mounted) setMounted(true);
+  const progress = useSharedValue(0);
+  useEffect(() => {
+    if (visible) {
+      progress.set(withTiming(1, { duration, easing: Easing.out(Easing.cubic) }));
+    } else {
+      progress.set(
+        withTiming(0, { duration: duration * 0.8, easing: Easing.in(Easing.cubic) }, (done) => {
+          if (done) scheduleOnRN(setMounted, false);
+        }),
+      );
+    }
+  }, [visible, duration, progress]);
+  return { mounted, progress };
+}
+
+function useKeyboardHeight(active: boolean): number {
+  const [h, setH] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const show = Keyboard.addListener('keyboardDidShow', (e) => setH(e.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setH(0));
+    return () => {
+      show.remove();
+      hide.remove();
+      setH(0);
+    };
+  }, [active]);
+  return h;
+}
+
+// ---------------------------------------------------------------- Sheet
+
+export interface SheetProps {
+  visible: boolean;
+  onDismiss: () => void;
+  title?: string;
+  subtitle?: string;
+  /** right side of the header (e.g. a delete IconButton) */
+  headerAction?: ReactNode;
+  /** sticky bottom area (primary action) */
+  footer?: ReactNode;
+  /** wrap content in a ScrollView (default true) */
+  scroll?: boolean;
+  /** back/scrim/drag close it (default true) */
+  dismissible?: boolean;
+  children?: ReactNode;
+}
+
+const DISMISS_DISTANCE = 120;
+const DISMISS_VELOCITY = 900;
+
+export function Sheet({
+  visible,
+  onDismiss,
+  title,
+  subtitle,
+  headerAction,
+  footer,
+  scroll = true,
+  dismissible = true,
+  children,
+}: SheetProps): ReactNode {
+  const { colors, radius, space, motion, elevation } = useFern();
+  const insets = useSafeAreaInsets();
+  const { mounted, progress } = usePresence(visible, motion.slow);
+  const [height, setHeight] = useState(Dimensions.get('window').height);
+  const drag = useSharedValue(0);
+  // NOTE: verify on device that the Modal window doesn't also resize for the IME (would double the offset).
+  const keyboard = useKeyboardHeight(mounted);
+
+  useEffect(() => {
+    if (visible) drag.set(0);
+  }, [visible, drag]);
+
+  const pan = usePanGesture({
+    enabled: dismissible,
+    activeOffsetY: 8,
+    onUpdate: (e) => {
+      'worklet';
+      drag.set(Math.max(0, e.translationY));
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      if (e.translationY > DISMISS_DISTANCE || e.velocityY > DISMISS_VELOCITY) {
+        scheduleOnRN(onDismiss);
+      } else {
+        drag.set(withSpring(0, motion.spring.snappy));
+      }
+    },
+  });
+
+  const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const sheet = useAnimatedStyle(() => ({
+    transform: [{ translateY: interpolate(progress.value, [0, 1], [height, 0]) + drag.value }],
+  }));
+
+  if (!mounted) return null;
+  return (
+    <Modal
+      transparent
+      visible
+      statusBarTranslucent
+      navigationBarTranslucent
+      animationType="none"
+      onRequestClose={() => {
+        if (dismissible) onDismiss();
+      }}
+    >
+      <GestureHandlerRootView style={StyleSheet.absoluteFill}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={dismissible ? onDismiss : undefined}
+            accessibilityLabel="Close"
+          />
+        </Animated.View>
+        <Animated.View
+          onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+          style={[
+            {
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: keyboard,
+              maxHeight: '92%',
+              backgroundColor: colors.surfaceRaised,
+              borderTopLeftRadius: radius.xl,
+              borderTopRightRadius: radius.xl,
+              ...elevation.overlay,
+            },
+            sheet,
+          ]}
+        >
+          <GestureDetector gesture={pan}>
+            <View style={{ paddingTop: space.s, paddingHorizontal: space.gutter }}>
+              <View
+                style={{
+                  alignSelf: 'center',
+                  width: 40,
+                  height: 4,
+                  borderRadius: 2,
+                  backgroundColor: colors.borderStrong,
+                  marginBottom: space.m,
+                }}
+              />
+              {(title != null || headerAction) && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingBottom: space.m }}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    {title != null && <FText variant="h2">{title}</FText>}
+                    {subtitle != null && (
+                      <FText variant="body" color="textMuted">
+                        {subtitle}
+                      </FText>
+                    )}
+                  </View>
+                  {headerAction}
+                </View>
+              )}
+            </View>
+          </GestureDetector>
+          {scroll ? (
+            <ScrollView
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={{
+                paddingHorizontal: space.gutter,
+                paddingBottom: footer ? space.l : insets.bottom + space.xl,
+              }}
+              keyboardShouldPersistTaps="handled"
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View
+              style={{
+                paddingHorizontal: space.gutter,
+                paddingBottom: footer ? space.l : insets.bottom + space.xl,
+                flexShrink: 1,
+              }}
+            >
+              {children}
+            </View>
+          )}
+          {footer && (
+            <View
+              style={{
+                paddingHorizontal: space.gutter,
+                paddingTop: space.m,
+                paddingBottom: (keyboard > 0 ? 0 : insets.bottom) + space.m,
+                borderTopWidth: 1,
+                borderTopColor: colors.border,
+              }}
+            >
+              {footer}
+            </View>
+          )}
+        </Animated.View>
+      </GestureHandlerRootView>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------- Dialog
+
+export interface DialogProps {
+  visible: boolean;
+  onDismiss: () => void;
+  title: string;
+  message?: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  cancelLabel?: string;
+  /** confirm in `danger` color (deletes) */
+  destructive?: boolean;
+  loading?: boolean;
+  children?: ReactNode;
+}
+
+/** Confirmations only (delete, restore, discard). Forms go in a `Sheet`. */
+export function Dialog({
+  visible,
+  onDismiss,
+  title,
+  message,
+  confirmLabel,
+  onConfirm,
+  cancelLabel = 'Cancel',
+  destructive,
+  loading,
+  children,
+}: DialogProps): ReactNode {
+  const { colors, radius, space, motion, elevation } = useFern();
+  const { mounted, progress } = usePresence(visible, motion.base);
+  const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const card = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
+  }));
+  if (!mounted) return null;
+  return (
+    <Modal
+      transparent
+      visible
+      statusBarTranslucent
+      navigationBarTranslucent
+      animationType="none"
+      onRequestClose={onDismiss}
+    >
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} accessibilityLabel="Close" />
+      </Animated.View>
+      <View
+        style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: space.xxl }]}
+        pointerEvents="box-none"
+      >
+        <Animated.View
+          accessibilityRole="alert"
+          style={[
+            {
+              width: '100%',
+              maxWidth: 360,
+              backgroundColor: colors.surfaceRaised,
+              borderRadius: radius.xl,
+              padding: space.xxl,
+              gap: space.m,
+              ...elevation.overlay,
+            },
+            card,
+          ]}
+        >
+          <FText variant="h3">{title}</FText>
+          {message && (
+            <FText variant="body" color="textMuted">
+              {message}
+            </FText>
+          )}
+          {children}
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: space.s, marginTop: space.s }}>
+            <Button label={cancelLabel} onPress={onDismiss} variant="ghost" size="s" />
+            <Button
+              label={confirmLabel}
+              onPress={onConfirm}
+              variant={destructive ? 'danger' : 'primary'}
+              size="s"
+              loading={loading}
+            />
+          </View>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}

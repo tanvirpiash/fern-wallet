@@ -33,8 +33,8 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 |---|---|---|---|
 | 1 | Foundation runtime + waves A (foundations) and B (legacy) | all A/B reports logged, gaps fixed, tsc count recorded | ✅ **done** — tsc: 1 error (expected, D1), vitest 13/13 |
 | 2 | Wave C (9 feature units) — **logic only** (scope changed mid-run to Fresh UI) + TS 7/oxlint/oxfmt | all C reports logged (incl. "UI contract"), gaps fixed, tsc count recorded | ✅ **done** — tsc (TS 7): 4 errors (expected, D1), vitest 13/13, oxlint 0 errors |
-| 3 | Fresh design system (`docs/porting/DESIGN.md` + `src/fern/ui/**`) + D1 app shell (logic, nav graph, widgets) + tsc to zero | design system with showcase screen, app boots, `npx tsc --noEmit` clean, `expo export` builds | ⏳ **next** |
-| 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ⏳ |
+| 3 | Fresh design system (`docs/porting/DESIGN.md` + `src/fern/ui/**`) + D1 app shell (logic, nav graph, widgets) + tsc to zero | design system with showcase screen, app boots, `npx tsc --noEmit` clean, `expo export` builds | ✅ **done** — tsc 0 errors, lint 0 errors, vitest 17/17, `expo export --platform android` bundles (2278 modules); not yet run on a device |
+| 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ⏳ **next** |
 | 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ⏳ |
 | 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ⏳ |
 
@@ -68,7 +68,15 @@ and let compaction happen; resume from "Next steps".
 | C7-edit-categories-budgets | 17 / 4268 | ✅ logic (10 ported, 3 mixed, 4 UI header-only), 1 expected tsc error (D1 `WalletBalanceWidget`) | CategoryData/DisplayBudget attach Reorderable methods; `EditTransactionViewModel` (`_loadedTransaction`, merged overloads `getDisplayLoanHelper(trans?)`, `associateTagToTransaction(tag, id?)`); `EditTransactionViewEvent.TagEvent` namespace + `isTagEvent`; `BudgetModalData` (in BudgetModal.tsx); `calculateTotalRemainingBudget` exported; category search matches `String(name)` (Kotlin toString quirk kept) |
 | C8-settings-drive-rates | 22 / 3826 | ✅ logic (16 ported, 6 UI header-only), 1 expected tsc error (D1 `WalletBalanceWidget`); untested on device | Drive: google-signin v16 (`signInSilently`/`getTokens`, scope drive.appdata, no webClientId), `PendingIntent = { launch(): Promise<ActivityResult> }`, `authorizationFromIntent` → Effect, own fetch `HttpClient` (`DriveHttpClient` key) in DriveBackupModule; auto-backup = expo-background-task 24h (**import `@ivy/drivebackup/work/DriveAutoBackupWorker` at startup**); `noBackupFilesDir` computed locally |
 | C9-small-features | 39 / 2584 | ✅ logic (29 ported, 10 UI header-only), 0 tsc errors | `PollId` is a class-enum in `src/poll/data/model/PollModel.ts`; `PollRepositoryImpl.vote` always fails (no Firestore; kept as the Kotlin failure branch); local list serializers `IvyWalletRepositoryDataSource.ContributorDtoList`, `ReleasesDataSource.ReleaseDtoList`; *ScreenImpl not exported yet (fresh UI) |
-| D1-app-widgets | 17 / 1790 | ⏳ lead (iteration 3) | see Iteration 3 plan below |
+| D1-app-widgets | 17 / 1790 | ✅ (iteration 3) | `RootActivity.tsx` = app root (`RootActivityHost` in App.tsx): SafeAreaProvider > locals (`LocalRootScreen`, `LocalIvyContext`, `LocalTime*`) > `FernRoot` > AppLockedGate/NavigationRoot(IvyNavGraph); dev deep link `fernwallet://showcase` → DesignShowcase. `RootViewModel.appLocked` = `mutableStateOf`, VM held by the RootActivity object (not the screen store). `IvyAndroidApp.appLayer()` merges all VM deps; **`ensureAppRuntime()`** (idempotent) is awaited by the root, widget task handler and both background tasks (dynamic import to avoid an init cycle). IvyNavGraph renders `FreshPlaceholder` per screen. Widgets: react-native-android-widget, Fern visuals, clicks = `OPEN_URI` deep links. Biometrics: expo-local-authentication. AppLockedScreen = fresh Fern design. PaymentTileService = shape only (tile comes from `plugins/withFernAndroid.js`). |
+
+## Device verification backlog (needs a dev build: `npx expo run:android`; no device was available in iteration 3)
+- Showcase (`adb shell am start -a android.intent.action.VIEW -d fernwallet://showcase`): fonts, light/dark/AMOLED, ripple +
+  press scale, Segmented thumb, Switch, Sheet drag-to-dismiss, **Sheet + keyboard** (it offsets by the keyboard height;
+  if the Modal window also resizes for the IME the offset doubles → drop `useKeyboardHeight`), Dialog, Donut taps.
+- App lock (biometric prompt, FLAG_SECURE on blur, 60 s inactivity), back button exits at root, deep links while running.
+- Widgets (render, light/dark, click deep links, balance refresh), reminder + Drive auto-backup headless starts,
+  `expo-sharing` with SAF `content://` URIs from `createNewFile`.
 
 ## Lessons for every new agent prompt (wave C+)
 1. Modals / anything built on IvyModal or EditBottomSheet → declare with **`overlayComposable`** (PORTING.md §7).
@@ -89,9 +97,8 @@ and let compaction happen; resume from "Next steps".
   screen with scope `drive.appdata`; Android OAuth clients for `com.fernwallet.app` (release + Play signing SHA-1) and
   debug `com.fernwallet.app.expo` (+ `.debug` if used) with the debug keystore SHA-1. No webClientId. app.json plugin
   entry works as is; needs a dev build. `DEVELOPER_ERROR` = unregistered package/SHA-1.
-- **Headless background tasks (C8/B1):** tasks return `Failed` when `isAppRuntimeReady()` is false (app closed) → D1
-  must build the AppRuntime in a headless start, or reminders/auto-backup never run while the app is closed. Drive
-  auto-backup loses WorkManager constraints (network/battery) and retry/backoff.
+- **Headless background tasks (C8/B1):** FIXED in D1 — tasks and the widget handler await `ensureAppRuntime()`. Still:
+  Drive auto-backup loses WorkManager constraints (network/battery) and retry/backoff.
 - Runtime gaps (C8): `Context.noBackupFilesDir` missing; two HttpClients (Ktor-port `get()` only + Drive's fetch
   client) → merge into one runtime client (with `parameter()` for C9).
 - Runtime gaps (C1): opencsv-like parser exists twice as private code (`CSVImporter.ts` `opencsvReadAll`, `ReadCsvUseCase`)
@@ -99,7 +106,7 @@ and let compaction happen; resume from "Next steps".
   fails; add @js-joda/locale + locale data in iteration 5 with the CSV tests); `ButtonDefaults.outlinedButtonColors()` = `{}`.
 - Runtime gaps (C9): `ListSerializer(T)` for top-level JSON arrays in `@ivy/kotlinx/serialization`; HttpClient lacks Ktor
   `parameter(...)` (query params appended by hand); no Firebase/Firestore (poll voting fails — decide: drop poll or add a backend).
-- `rootScreen()` has no real provider yet → D1 must provide a `LocalRootScreen`-style accessor implementing `RootScreen` (openUrlInBrowser, shareCSVFile, shareZipFile, pinWidget, reviewIvyWallet, …).
+- ~~`rootScreen()` provider~~ FIXED in D1 (`LocalRootScreen` in IvyComposeApp.tsx, provided by RootActivity).
 - Box can't align multiple roots emitted by a component child without a full-size wrapper (B5/EditBottomSheet used measured offsets). Consider `pointerEvents='box-none'` support in ModifiedView later.
 - No `Modifier.layout {}`; approximations marked `NOTE(port)` (B3/B4/B5).
 - `DecimalFormat(-0.0)` → now prints `-0.00` like Java (FIXED). `KeyboardActions.onAny` (ADDED). `OutlinedIconButton.shape` + `IconButtonDefaults.outlinedIconButtonBorder` + `BorderStroke.copy` (ADDED).
@@ -110,32 +117,33 @@ and let compaction happen; resume from "Next steps".
 - colorToHSV duplicated in design + theme; MutableInteractionSource placeholder type in @ivy/design/utils/Compose — dedupe later.
 - drawColoredShadow approximated with `shadow` (no custom offsets/blur).
 
-## Next steps — Iteration 3 (start here)
-Iteration 2 closed 2026-10-19: all 9 C units logic-only ✅; `npm run typecheck` (TS 7.0.2, ~1 s) = **4 errors, all expected
-D1 modules** (`@ivy/wallet/di/AppBindingsModule`, `@ivy/widget/transaction/AddTransactionWidgetCompact`,
-`@ivy/widget/balance/WalletBalanceWidget` ×2); `npm test` 13/13; `npm run lint` 0 errors (≈12 advisory warnings);
-`npm run lint:types` (type-aware, advisory) 24 errors — reviewed: false positives from deliberate runtime patterns
-(value-class `toString`, explicit-`this` Reorderable methods, class spreads in TextStyle).
+## Next steps — Iteration 4 (start here)
+Iteration 3 closed 2026-10-19: Fern design system (`docs/porting/DESIGN.md`, `src/fern/ui/**` ≈ 35 components, barrel
+`@ivy/fern/ui`, showcase `src/fern/showcase/DesignShowcase.tsx`, calculator tests `test/fern-calc.test.ts`); D1 app shell
+✅; AppLockedScreen in Fern. Gates: `npm run typecheck` 0, `npm run lint` 0 errors (≈11 legacy warnings), `npm test`
+17/17, `npx expo export --platform android` OK. New deps: `@expo-google-fonts/manrope` (deep imports per weight),
+`lucide-react-native` (deep imports `lucide-react-native/icons/<name>` in `src/fern/ui/icons.ts` — **check the `.mjs` exists
+in `dist/esm/icons`, some `.d.ts` names are stale aliases**).
 
-1. Read `docs/porting/UI_CONTRACTS.md` (every screen's VM/state/events) and skim the Kotlin screens for what each shows.
-2. **Design system** (lead, high effort, own design sense — see "Iteration 3 plan" below): write `docs/porting/DESIGN.md`,
-   implement `src/fern/ui/**` on the `src/compose` runtime, add a showcase screen. Don't reuse frozen legacy UI.
-3. **D1** app shell (logic part 1:1: RootActivity/RootViewModel, AppBindingsModule, widgets, migrations, nav graph) with
-   screens pointing at fresh-UI placeholders; build the AppRuntime in headless task starts too.
-4. Gate: `npm run typecheck` 0 errors, `npm run lint` 0 errors, `npm test` green, `npx expo export --platform android` builds.
-5. Commit, update this file → iteration 3 ✅, write iteration-4 first action (parallel fresh-screen agents per area,
-   prompts must include DESIGN.md + the unit's UI contract).
+Fern decisions to keep: plain RN components (no `src/compose` Modifier layer in fresh UI; screens are still
+`composable(...)` for MobX); sheets/dialogs = RN `Modal` (context kept, back closes them); Reanimated shared values are
+written with `.set()` (React-compiler lint rule); hooks only, no `remember` in new UI code except where a VM API needs it.
 
-Tooling (since iteration 2): `npm run typecheck | lint | lint:types | format | format:check | test`. oxlint config
-`.oxlintrc.json` turns off rules that clash with port conventions (`_tag`, side-effect augmentation imports, FRP `then`,
-capitalized data-class factories, generators without yield, Kotlin shadowing/unused params) and exempts `src/compose/**`
-from hooks/React-compiler rules (its hooks have Compose names like `remember`). Note: `react/rules-of-hooks` only knows
-`use*` names, so it does **not** catch `remember`/`LaunchedEffect` in conditionals — review that by hand.
-`unicorn/no-empty-file` is off only while fresh-UI placeholders exist → re-enable in iteration 4.
-Runtime fix in iteration 2: `TextAlign`/`KeyboardType`/`ContentScale` enums had duplicate string values
-(`Start === Left`, `Password === Text`, `FillWidth === Crop`) → now distinct Compose names mapped to RN at the use site.
+1. **Shared domain components first** (one agent, `src/fern/components/**`): TransactionRow (+ upcoming/overdue
+   section with pay/skip), AccountCard/AccountRow, CategoryRow, BudgetCard, LoanCard, CurrencyPicker sheet, IconPicker +
+   ColorPicker sheets, AccountPicker/CategoryPicker sheets, PeriodChooser sheet (replaces `ChoosePeriodModalData`
+   flows), AmountSheet (AmountDisplay + Keypad), TagPicker. Inputs: data models in `src/data/model/**` /
+   `src/legacy/datamodel/**`, the VM states in UI_CONTRACTS.md. Add each to the showcase.
+2. **Screen agents in parallel** (after 1), one per area, each replacing its `FreshPlaceholder` branches in
+   `src/IvyNavGraph.tsx` (lead merges the nav graph edits — tell agents to only report the branch line): (a) Main + Home +
+   Accounts (C4), (b) EditTransaction + Categories + Budgets (C7), (c) Transactions + Planned (C6), (d) Reports + PieChart
+   (C5), (e) Loans + Balance (C3), (f) Onboarding + Disclaimer + Import/CSV (C2/C1), (g) Settings + Drive + ExchangeRates
+   (C8), (h) small features (C9). Prompt = DESIGN.md (binding) + the area's UI_CONTRACTS.md section + Kotlin screen paths
+   as functional reference + "don't touch src/fern/ui (report gaps), no legacy UI imports".
+3. Re-enable `unicorn/no-empty-file` when the UI-only header placeholders are filled or deleted.
+4. Gate: typecheck/lint/test/export green; every nav-graph branch renders its fresh screen. Commit, update this file.
 
-## Iteration 3 plan (lead: Fresh design system, then D1 + integration)
+## Iteration 3 plan (done — kept for reference)
 - **Design system first** (Fresh UI decision): write `docs/porting/DESIGN.md` (visual direction, tokens: color light/dark,
   type scale, spacing, radii, elevation, motion; component inventory derived from what the Kotlin screens need —
   buttons, inputs, amount keypad/calculator, list rows, cards, chips, bottom sheets/dialogs, pickers, top bars, tab bar,
