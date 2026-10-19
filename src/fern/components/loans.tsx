@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { LoanType } from '@ivy/data/model/LoanType';
-import { Card, ColorDot, FText, ItemIcon, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
+import { Badge, Card, ColorDot, FText, ItemIcon, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { humanReadableType } from '@ivy/legacy/LoanExt';
 import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
@@ -24,7 +24,7 @@ export interface LoanCardProps {
 }
 
 export function LoanCard({ data, account, onPress, onLongPress, style }: LoanCardProps): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const loan = data.loan;
   const borrowed = loan.type === LoanType.BORROW;
   const currency = data.currencyCode ?? getDefaultFIATCurrency().currencyCode;
@@ -46,18 +46,7 @@ export function LoanCard({ data, account, onPress, onLongPress, style }: LoanCar
             </View>
           )}
         </View>
-        <View
-          style={{
-            paddingHorizontal: space.s,
-            paddingVertical: space.xxs,
-            borderRadius: radius.pill,
-            backgroundColor: borrowed ? colors.expenseSoft : colors.incomeSoft,
-          }}
-        >
-          <FText variant="overline" color={borrowed ? 'expense' : 'income'}>
-            {humanReadableType(loan)}
-          </FText>
-        </View>
+        <Badge label={humanReadableType(loan)} tone={borrowed ? 'expense' : 'income'} size="s" />
       </View>
       <MoneyText amount={leftToPay} currency={currency} size="L" />
       <ProgressBar progress={Math.min(1, data.percentPaid)} tone="income" />

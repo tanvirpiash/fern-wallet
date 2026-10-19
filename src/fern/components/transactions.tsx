@@ -26,16 +26,19 @@ import type { Category } from '@ivy/data/model/Category';
 import {
   Button,
   ColorDot,
-  Divider,
   EmptyState,
   FText,
+  GroupedRow,
+  groupPosition as positionInGroup,
   Icon,
   Icons,
   ItemIcon,
   MoneyText,
+  SkeletonRow,
   Tappable,
   useFern,
   type FernIcon,
+  type GroupPosition,
   type MoneyKind,
 } from '@ivy/fern/ui';
 import type { LocalDate } from '@ivy/java/time';
@@ -61,30 +64,6 @@ export function isDateDivider(item: TransactionHistoryItem): item is Transaction
   return item._tag === 'TransactionHistoryDateDivider';
 }
 
-// ---------------------------------------------------------------- grouped surfaces
-
-/** Where a row sits in a visual group (rows of one day / one section share a card). */
-export type GroupPosition = 'single' | 'first' | 'middle' | 'last';
-
-function useGroupStyle(pos: GroupPosition): ViewStyle {
-  const { colors, radius } = useFern();
-  const top = pos === 'single' || pos === 'first';
-  const bottom = pos === 'single' || pos === 'last';
-  return {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderTopWidth: top ? 1 : 0,
-    borderBottomWidth: bottom ? 1 : 0,
-    borderTopLeftRadius: top ? radius.l : 0,
-    borderTopRightRadius: top ? radius.l : 0,
-    borderBottomLeftRadius: bottom ? radius.l : 0,
-    borderBottomRightRadius: bottom ? radius.l : 0,
-    overflow: 'hidden',
-  };
-}
-
 // ---------------------------------------------------------------- TransactionRow
 
 export interface TransactionRowProps {
@@ -105,7 +84,7 @@ export interface TransactionRowProps {
   onAccountPress?: (account: Account) => void;
   /** tap on the category name (Kotlin badge → `TransactionsScreen(categoryId)`) */
   onCategoryPress?: (category: Category) => void;
-  /** card shape inside a grouped list (default `'single'`: a card of its own) */
+  /** card shape inside a grouped list (`GroupPosition` from `@ivy/fern/ui`; default `'single'`: a card of its own) */
   groupPosition?: GroupPosition;
   style?: StyleProp<ViewStyle>;
 }
@@ -226,7 +205,6 @@ export function TransactionRow({
   style,
 }: TransactionRowProps): ReactNode {
   const { space } = useFern();
-  const group = useGroupStyle(groupPosition);
   const { converter, provider, formatter } = timeServices();
 
   const account = accounts.find((a) => a.id === trn.accountId) ?? null;
@@ -256,8 +234,7 @@ export function TransactionRow({
   const pressable = onPress != null && account != null;
 
   return (
-    <View style={[group, style]}>
-      {groupPosition === 'middle' || groupPosition === 'last' ? <Divider inset={space.l + 44 + space.m} /> : null}
+    <GroupedRow position={groupPosition} dividerInset={space.l + 44 + space.m} style={style}>
       <Tappable
         onPress={pressable ? () => onPress(trn) : undefined}
         disabled={!pressable}
@@ -361,7 +338,7 @@ export function TransactionRow({
           </View>
         )}
       </Tappable>
-    </View>
+    </GroupedRow>
   );
 }
 
@@ -537,12 +514,6 @@ export type HistoryListItem =
       readonly first: boolean;
     };
 
-function positions(count: number, i: number): GroupPosition {
-  if (count === 1) return 'single';
-  if (i === 0) return 'first';
-  return i === count - 1 ? 'last' : 'middle';
-}
-
 /** Flattens sections + history into list rows (pure; exported for tests and custom lists). */
 export function buildHistoryItems(
   history: readonly TransactionHistoryItem[],
@@ -555,7 +526,7 @@ export function buildHistoryItems(
     out.push({ kind: 'due', key: `${which}_section`, which, section: s });
     if (s.expanded) {
       s.trns.forEach((trn, i) =>
-        out.push({ kind: 'trn', key: `${which[0]}:${trn.id}`, trn, pos: positions(s.trns.length, i) }),
+        out.push({ kind: 'trn', key: `${which[0]}:${trn.id}`, trn, pos: positionInGroup(i, s.trns.length) }),
       );
     }
   };
@@ -564,7 +535,7 @@ export function buildHistoryItems(
 
   let run: Transaction[] = [];
   const flush = (): void => {
-    run.forEach((trn, i) => out.push({ kind: 'trn', key: `h:${trn.id}`, trn, pos: positions(run.length, i) }));
+    run.forEach((trn, i) => out.push({ kind: 'trn', key: `h:${trn.id}`, trn, pos: positionInGroup(i, run.length) }));
     run = [];
   };
   history.forEach((it, index) => {
@@ -596,7 +567,8 @@ export interface TransactionHistoryListProps {
   showAccountColors?: boolean;
   /** Kotlin: every item opens `EditTransactionScreen` — use `openTransaction(nav, trn)` */
   onTransactionPress: (transaction: Transaction) => void;
-  onPayOrGet: (transaction: Transaction) => void;
+  /** planned payment "Pay"/"Get" (no button when omitted) */
+  onPayOrGet?: (transaction: Transaction) => void;
   onSkip?: (transaction: Transaction) => void;
   /** overdue "Skip all" */
   onSkipAll?: (transactions: readonly Transaction[]) => void;
@@ -612,6 +584,10 @@ export interface TransactionHistoryListProps {
   /** default `R.string.no_transactions` */
   emptyTitle?: string;
   emptyMessage?: string;
+  /** empty-state icon (default `Icons.Receipt`) */
+  emptyIcon?: FernIcon;
+  /** nothing loaded yet: skeleton rows instead of the empty state */
+  loading?: boolean;
   /** space below the last item (default 120: clears a FAB / bottom bar) */
   bottomInset?: number;
   listRef?: Ref<FlatList<HistoryListItem>>;
@@ -622,7 +598,8 @@ export interface TransactionHistoryListProps {
 /**
  * The transaction history as a FlatList: Upcoming and Overdue collapsible sections (planned payments with Pay/Get and
  * Skip, "Skip all" for overdue), then the history grouped by day under date dividers, and an `EmptyState` when there
- * is nothing at all. Use it inside `<Screen padded={false}>`; it pads itself with the gutter.
+ * is nothing at all (skeleton rows while `loading`). Use it inside `<Screen padded={false}>`; it pads itself with
+ * the gutter.
  */
 export function TransactionHistoryList({
   history,
@@ -644,6 +621,8 @@ export function TransactionHistoryList({
   ListFooterComponent,
   emptyTitle,
   emptyMessage,
+  emptyIcon = Icons.Receipt,
+  loading = false,
   bottomInset = 120,
   listRef,
   flatListProps,
@@ -710,11 +689,20 @@ export function TransactionHistoryList({
       ListHeaderComponent={ListHeaderComponent ?? undefined}
       ListFooterComponent={ListFooterComponent ?? undefined}
       ListEmptyComponent={
-        <EmptyState
-          icon={Icons.Receipt}
-          title={emptyTitle ?? stringResource(R.string.no_transactions)}
-          message={emptyMessage}
-        />
+        loading ? (
+          <View style={{ gap: space.xs, paddingTop: space.l }}>
+            <SkeletonRow />
+            <SkeletonRow />
+            <SkeletonRow />
+            <SkeletonRow />
+          </View>
+        ) : (
+          <EmptyState
+            icon={emptyIcon}
+            title={emptyTitle ?? stringResource(R.string.no_transactions)}
+            message={emptyMessage}
+          />
+        )
       }
       keyboardShouldPersistTaps="handled"
       {...flatListProps}

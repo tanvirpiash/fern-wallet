@@ -1,7 +1,7 @@
 // UI: Fresh UI (Fern). Functional reference: Kotlin `feature/reports` ReportScreen (the layout is new; VM, state and
 // events are the 1:1 port in src/reports).
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import type { Context } from '@ivy/android/content/Context';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
@@ -24,14 +24,13 @@ import {
   IconButton,
   Icons,
   MoneyText,
+  ProgressDialog,
   Screen,
   SectionHeader,
-  Spinner,
   Switch,
   Tappable,
   TopBar,
   useFern,
-  withAlpha,
 } from '@ivy/fern/ui';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { toImmutableList } from '@ivy/kotlin/collections';
@@ -60,7 +59,7 @@ const ReportUI = composable(function ReportUI({
   onEvent: (event: ReportScreenEvent) => void;
 }): ReactNode {
   const nav = navigation();
-  const { colors, space } = useFern();
+  const { space } = useFern();
   // NOTE(port): the VM's export casts its `context` to `RootScreen` (`shareCSVFile`); the app root provides it here.
   const root = rootScreen();
   const allAccounts = useAllAccounts();
@@ -157,27 +156,12 @@ const ReportUI = composable(function ReportUI({
         onTagSearch={(data) => onEvent(ReportScreenEvent.OnTagSearch({ data }))}
       />
 
-      {state.loading && (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              backgroundColor: withAlpha(colors.bg, 0.86),
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: space.l,
-            },
-          ]}
-          // consume touches while the report is generated (Kotlin overlay)
-          onStartShouldSetResponder={() => true}
-          accessibilityLiveRegion="polite"
-        >
-          <Spinner />
-          <FText variant="bodyStrong" color="textMuted">
-            {stringResource(R.string.generating_report)}
-          </FText>
-        </View>
-      )}
+      {/* Kotlin's blocking "generating report" overlay; back still leaves the screen like it did there */}
+      <ProgressDialog
+        visible={state.loading}
+        title={stringResource(R.string.generating_report)}
+        onRequestClose={() => nav.onBackPressed()}
+      />
     </Screen>
   );
 });

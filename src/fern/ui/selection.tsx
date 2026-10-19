@@ -1,11 +1,12 @@
 /**
- * Fern selection controls: Chip, Segmented, Switch, Checkbox, Radio.
+ * Fern selection controls: Chip, Segmented, Switch, Checkbox, Radio, RadioRow.
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
+import { ListRow } from './lists';
 import { FText, Icon, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
 
@@ -15,6 +16,7 @@ export interface ChipProps {
   label: string;
   selected?: boolean;
   onPress?: () => void;
+  onLongPress?: () => void;
   /** a leading icon or a node (e.g. `<ColorDot />`) */
   icon?: FernIcon;
   leading?: ReactNode;
@@ -23,13 +25,16 @@ export interface ChipProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function Chip({ label, selected, onPress, icon, leading, onRemove, style }: ChipProps): ReactNode {
+/** 36 dp tall; the touch target is 48 dp (vertical hit slop). */
+export function Chip({ label, selected, onPress, onLongPress, icon, leading, onRemove, style }: ChipProps): ReactNode {
   const { colors, radius } = useFern();
   const fg = selected ? colors.onPrimarySoft : colors.text;
   return (
     <Tappable
       onPress={onPress}
-      disabled={!onPress}
+      onLongPress={onLongPress}
+      disabled={!onPress && !onLongPress}
+      hitSlop={{ top: 6, bottom: 6 }}
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
@@ -81,11 +86,14 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  disabled,
   style,
 }: {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (v: T) => void;
+  /** shows the value but ignores taps (dimmed) */
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors, radius, motion, elevation } = useFern();
@@ -113,6 +121,7 @@ export function Segmented<T extends string>({
           backgroundColor: colors.surfaceAlt,
           padding: pad,
           flexDirection: 'row',
+          opacity: disabled ? 0.45 : 1,
         },
         style,
       ]}
@@ -143,6 +152,7 @@ export function Segmented<T extends string>({
           <Tappable
             key={o.value}
             onPress={() => onChange(o.value)}
+            disabled={disabled}
             scale={false}
             rippleColor="transparent"
             accessibilityRole="tab"
@@ -258,16 +268,34 @@ export function Checkbox({
   );
 }
 
+/** A radio dot. Without `onPress` it is display-only (inside a pressable row, e.g. `RadioRow`). */
 export function Radio({
   selected,
   onPress,
   label,
 }: {
   selected: boolean;
-  onPress: () => void;
+  onPress?: () => void;
   label?: string;
 }): ReactNode {
   const { colors } = useFern();
+  const ring: ViewStyle = {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: selected ? colors.primary : colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  };
+  const dot = selected && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary }} />;
+  if (!onPress) {
+    return (
+      <View style={ring} importantForAccessibility="no-hide-descendants">
+        {dot}
+      </View>
+    );
+  }
   return (
     <Tappable
       onPress={onPress}
@@ -276,17 +304,48 @@ export function Radio({
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
-      style={{
-        width: 24,
-        height: 24,
-        borderRadius: 12,
-        borderWidth: 2,
-        borderColor: selected ? colors.primary : colors.borderStrong,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      style={ring}
     >
-      {selected && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary }} />}
+      {dot}
     </Tappable>
+  );
+}
+
+// ---------------------------------------------------------------- RadioRow
+
+/** A single-choice row: the whole row selects, the radio dot sits on the right (sort orders, options). */
+export function RadioRow({
+  title,
+  subtitle,
+  icon,
+  leading,
+  selected,
+  onPress,
+  disabled,
+  style,
+}: {
+  title: string;
+  subtitle?: string | null;
+  /** a plain icon in a neutral tile */
+  icon?: FernIcon;
+  leading?: ReactNode;
+  selected: boolean;
+  onPress: () => void;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  return (
+    <ListRow
+      title={title}
+      subtitle={subtitle}
+      icon={icon}
+      leading={leading}
+      trailing={<Radio selected={selected} />}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      style={style}
+    />
   );
 }

@@ -6,11 +6,23 @@ import type { AttributionItem } from '@ivy/attributions/AttributionItem';
 import { AttributionsViewModel } from '@ivy/attributions/AttributionsViewModel';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
-import { EmptyState, Icon, Icons, ListRow, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
+import {
+  EmptyState,
+  GroupedRow,
+  groupPosition,
+  Icon,
+  Icons,
+  ListRow,
+  Screen,
+  SectionHeader,
+  TopBar,
+  useFern,
+  type GroupPosition,
+} from '@ivy/fern/ui';
 import { rootScreen } from '@ivy/legacy/IvyComposeApp';
 import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import { R } from '@ivy/R';
-import { displayUrl, GroupedRow, groupPosition, type GroupPosition } from './shared';
+import { displayUrl } from './shared';
 
 type AttributionListItem =
   | { readonly kind: 'header'; readonly key: string; readonly name: string; readonly first: boolean }

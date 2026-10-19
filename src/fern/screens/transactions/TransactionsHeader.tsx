@@ -6,9 +6,9 @@ import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
 import {
+  Badge,
   Button,
   Card,
-  Chip,
   FText,
   Icon,
   Icons,
@@ -134,11 +134,7 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
       </View>
 
       {p.periodLocked ? (
-        <Chip
-          label={p.periodLabel}
-          leading={<Icon icon={Icons.Calendar} size={16} color="textMuted" />}
-          style={{ alignSelf: 'center' }}
-        />
+        <Badge label={p.periodLabel} icon={Icons.Calendar} style={{ alignSelf: 'center' }} />
       ) : (
         <PeriodSelector
           label={p.periodLabel}

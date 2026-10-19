@@ -6,10 +6,6 @@ import { Locale } from '@ivy/java/util';
 import type { DevicePreferences } from '@ivy/ui/time/DevicePreferences';
 import { FormatMoneyUseCase } from './FormatMoneyUseCase';
 
-// NOTE(port): the Hilt binding modules pull the whole UI graph (React Native) into Node; this test doesn't use DI.
-vi.mock('@ivy/ui/di/IvyUiBindings', () => ({ IvyUiBindings: {} }));
-vi.mock('@ivy/domain/di/IvyCoreBindingsModule', () => ({ IvyCoreBindingsModule: {} }));
-
 describe('FormatMoneyUseCaseTest', () => {
   const features = {} as { showDecimalNumber: unknown };
   const devicePreferences = { locale: vi.fn() };

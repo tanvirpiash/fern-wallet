@@ -1,8 +1,8 @@
 /**
  * Smoke test for the `runTest` ViewModel harness (src/ui/testing/ComposeViewModelTest.ts) on a real feature
  * ViewModel: `DisclaimerViewModel`, constructed directly with fake dependencies (no Kotlin counterpart).
- * `LegalRepository`'s module is mocked because its import graph (datastore → `react-native`, `Context` → native Expo
- * modules) can't load on Node; the ViewModel only needs the instance passed to its constructor.
+ * The real `LegalRepository` module loads on Node through the shared stubs (vitest.config.mts); the ViewModel only
+ * needs the fake instance passed to its constructor.
  */
 import * as Effect from 'effect/Effect';
 import { describe, expect, it, vi } from 'vitest';
@@ -11,10 +11,6 @@ import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
 import { DisclaimerViewEvent } from '@ivy/disclaimer/DisclaimerViewState';
 import type { Navigation } from '@ivy/navigation/Navigation';
 import { runTest } from '@ivy/ui/testing/ComposeViewModelTest';
-
-vi.mock('@ivy/data/repository/LegalRepository', () => ({
-  LegalRepository: class LegalRepository {},
-}));
 
 function fakes() {
   const navigation = { back: vi.fn(() => true) };

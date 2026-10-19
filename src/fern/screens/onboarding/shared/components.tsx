@@ -7,7 +7,6 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { stringResource } from '@ivy/compose/resources';
 import { Button, Chip, ColorDot, FText, Icon, Icons, TopBar, useFern, type FernIcon } from '@ivy/fern/ui';
 import { R } from '@ivy/R';
-import { AreaIcons } from './icons';
 
 // ---------------------------------------------------------------- text helpers
 
@@ -38,7 +37,7 @@ export function BrandMark({ size = 96 }: { size?: number }): ReactNode {
         justifyContent: 'center',
       }}
     >
-      <Icon icon={AreaIcons.Leaf} size={Math.round(size * 0.5)} color={colors.onPrimary} strokeWidth={2} />
+      <Icon icon={Icons.Leaf} size={Math.round(size * 0.5)} color={colors.onPrimary} strokeWidth={2} />
     </View>
   );
 }
@@ -108,27 +107,27 @@ export function FlowTopBar({
   step?: number;
   stepCount?: number;
 }): ReactNode {
-  const { colors, space } = useFern();
+  const { space } = useFern();
   return (
-    <View style={{ backgroundColor: colors.bg }}>
-      <TopBar
-        title={title}
-        onBack={onBack}
-        backIcon={backIcon}
-        actions={
-          hasSkip && onSkip ? (
-            <Button label={stringResource(R.string.skip)} onPress={onSkip} variant="ghost" size="s" />
-          ) : undefined
-        }
-      />
-      {step != null && (
-        <StepProgress
-          step={step}
-          count={stepCount}
-          style={{ paddingHorizontal: space.gutter, paddingBottom: space.s }}
-        />
-      )}
-    </View>
+    <TopBar
+      title={title}
+      onBack={onBack}
+      backIcon={backIcon}
+      actions={
+        hasSkip && onSkip ? (
+          <Button label={stringResource(R.string.skip)} onPress={onSkip} variant="ghost" size="s" />
+        ) : undefined
+      }
+      bottom={
+        step != null ? (
+          <StepProgress
+            step={step}
+            count={stepCount}
+            style={{ paddingHorizontal: space.gutter, paddingBottom: space.s }}
+          />
+        ) : undefined
+      }
+    />
   );
 }
 

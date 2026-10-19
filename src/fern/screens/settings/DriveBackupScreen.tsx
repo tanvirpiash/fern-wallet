@@ -27,6 +27,7 @@ import {
   Icon,
   IconButton,
   Icons,
+  ListGroup,
   ListRow,
   Screen,
   SectionHeader,
@@ -39,7 +40,6 @@ import {
 } from '@ivy/fern/ui';
 import { screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import { R } from '@ivy/R';
-import { RowGroup, SettingsIcons } from './shared';
 
 type OnEvent = (event: DriveBackupUiEvent) => void;
 
@@ -136,11 +136,7 @@ function ConnectionCard({
     case 'Disconnected':
       return (
         <Card style={{ marginTop: space.l, gap: space.l }}>
-          <CardHeader
-            icon={SettingsIcons.CloudOff}
-            tone="neutral"
-            title={stringResource(R.string.drive_backup_intro_title)}
-          />
+          <CardHeader icon={Icons.CloudOff} tone="neutral" title={stringResource(R.string.drive_backup_intro_title)} />
           <FText variant="body" color="textMuted">
             {stringResource(R.string.drive_backup_intro)}
           </FText>
@@ -186,7 +182,7 @@ function ConnectionCard({
       return (
         <Card style={{ marginTop: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           <CardHeader
-            icon={SettingsIcons.CloudDone}
+            icon={Icons.CloudDone}
             tone="primary"
             title={
               connection.email != null
@@ -309,7 +305,7 @@ function BackupsList({ uiState, onEvent }: { uiState: DriveBackupUiState; onEven
     return <EmptyState icon={Icons.Cloud} title={stringResource(R.string.drive_backup_empty)} />;
   }
   return (
-    <RowGroup>
+    <ListGroup>
       {uiState.backups.map((backup) => (
         <BackupRow
           key={backup.id}
@@ -318,7 +314,7 @@ function BackupsList({ uiState, onEvent }: { uiState: DriveBackupUiState; onEven
           onRestore={() => onEvent(DriveBackupUiEvent.RestoreClick({ backup }))}
         />
       ))}
-    </RowGroup>
+    </ListGroup>
   );
 }
 
@@ -339,7 +335,7 @@ function BackupRow({
       trailing={
         <Button
           label={stringResource(R.string.drive_backup_restore)}
-          icon={SettingsIcons.Restore}
+          icon={Icons.Restore}
           variant="tonal"
           size="s"
           onPress={onRestore}

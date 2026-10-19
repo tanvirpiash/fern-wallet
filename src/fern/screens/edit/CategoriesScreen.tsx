@@ -17,12 +17,14 @@ import {
   ReorderSheet,
 } from '@ivy/fern/components';
 import {
+  Card,
   EmptyState,
   Fab,
+  GroupedRow,
+  groupPosition,
   IconButton,
   Icons,
-  ListRow,
-  Radio,
+  RadioRow,
   Screen,
   SearchField,
   Sheet,
@@ -35,7 +37,7 @@ import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoo
 import type { CategoriesScreen as CategoriesScreenData } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { SortOrder } from '@ivy/wallet/domain/data/SortOrder';
-import { EditIcons, groupedRowStyle, modalDataOf } from './parts';
+import { modalDataOf } from './parts';
 
 /** Kotlin `CategoriesScreen(screen)`. */
 export const CategoriesScreen = composable(function CategoriesScreen(_props: {
@@ -46,7 +48,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(_props: {
   const onEvent = (event: E): void => viewModel.onEvent(event);
 
   const nav = navigation();
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const [query, setQuery] = useState('');
 
   const compact = state.compactCategoriesModeEnabled;
@@ -62,7 +64,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(_props: {
     const reorder = (): void => onEvent(E.OnReorderModalVisible({ visible: true }));
     if (compact) {
       return (
-        <View style={groupedRowStyle(index, categories.length, colors, radius.l)}>
+        <GroupedRow position={groupPosition(index, categories.length)} dividerInset={space.l + 44 + space.m}>
           <CategoryRow
             category={item.category}
             stats={item}
@@ -71,7 +73,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(_props: {
             onPress={open}
             onLongPress={reorder}
           />
-        </View>
+        </GroupedRow>
       );
     }
     return (
@@ -97,12 +99,12 @@ export const CategoriesScreen = composable(function CategoriesScreen(_props: {
           actions={
             <>
               <IconButton
-                icon={EditIcons.SortBy}
+                icon={Icons.SortBy}
                 label={stringResource(R.string.sort_by)}
                 onPress={() => onEvent(E.OnSortOrderModalVisible({ visible: true }))}
               />
               <IconButton
-                icon={EditIcons.Reorder}
+                icon={Icons.Reorder}
                 label={stringResource(R.string.reorder)}
                 onPress={() => onEvent(E.OnReorderModalVisible({ visible: true }))}
               />
@@ -132,20 +134,12 @@ export const CategoriesScreen = composable(function CategoriesScreen(_props: {
         }
         ListEmptyComponent={
           loading ? (
-            <View
-              style={{
-                backgroundColor: colors.surface,
-                borderRadius: radius.l,
-                borderWidth: 1,
-                borderColor: colors.border,
-                overflow: 'hidden',
-              }}
-            >
+            <Card padding={0} style={{ overflow: 'hidden' }}>
               <SkeletonRow />
               <SkeletonRow />
               <SkeletonRow />
               <SkeletonRow />
-            </View>
+            </Card>
           ) : query.trim() !== '' ? (
             <EmptyState icon={Icons.Search} title="No matching categories" message={`Nothing matches "${query}".`} />
           ) : (
@@ -205,7 +199,7 @@ const SORT_ICONS: Record<string, FernIcon> = {
   DEFAULT: Icons.Star,
   BALANCE_AMOUNT: Icons.Coins,
   EXPENSES: Icons.Expense,
-  ALPHABETICAL: EditIcons.SortBy,
+  ALPHABETICAL: Icons.SortBy,
 };
 
 /** Kotlin `SortModal`: tapping an order applies it and closes. */
@@ -227,19 +221,11 @@ function SortSheet({
     <Sheet visible={visible} onDismiss={onDismiss} title={stringResource(R.string.sort_by)}>
       <View style={{ gap: space.xxs }}>
         {items.map((it) => (
-          <ListRow
+          <RadioRow
             key={it.name}
             title={it.displayName}
             icon={SORT_ICONS[it.name] ?? Icons.Sort}
-            trailing={
-              <Radio
-                selected={it === selected}
-                onPress={() => {
-                  onSelect(it);
-                  onDismiss();
-                }}
-              />
-            }
+            selected={it === selected}
             onPress={() => {
               onSelect(it);
               onDismiss();

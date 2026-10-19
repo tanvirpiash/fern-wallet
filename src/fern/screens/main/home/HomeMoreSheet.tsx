@@ -51,10 +51,11 @@ function themeIcon(theme: Theme): FernIcon {
     case Theme.LIGHT:
       return Icons.Sun;
     case Theme.DARK:
-    case Theme.AMOLED_DARK:
       return Icons.Moon;
+    case Theme.AMOLED_DARK:
+      return Icons.ThemeAmoled;
     case Theme.AUTO:
-      return Icons.Palette;
+      return Icons.ThemeAuto;
   }
 }
 

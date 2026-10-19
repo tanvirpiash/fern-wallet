@@ -12,6 +12,7 @@ import { composable } from '@ivy/compose/runtime';
 import { LoanType } from '@ivy/data/model/LoanType';
 import { openAccountTransactions, timeServices } from '@ivy/fern/components';
 import {
+  Badge,
   Card,
   ColorDot,
   Dialog,
@@ -24,6 +25,7 @@ import {
   ItemIcon,
   MoneyText,
   ProgressBar,
+  ProgressDialog,
   Screen,
   SectionHeader,
   Skeleton,
@@ -48,7 +50,7 @@ import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { LoanEditSheet } from './LoanEditSheet';
 import { LoanRecordSheet } from './LoanRecordSheet';
-import { BlockingProgress, initialRecordKind, recordKind } from './shared';
+import { initialRecordKind, recordKind } from './shared';
 
 type DetailsEvent = Parameters<LoanDetailsViewModel['onEvent']>[0];
 
@@ -201,7 +203,7 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
         onConfirm={() => onEvent(DeleteLoanModalEvent.OnDeleteLoan)}
       />
 
-      <BlockingProgress
+      <ProgressDialog
         visible={showWait}
         title={stringResource(R.string.confirm_account_change)}
         message={stringResource(R.string.confirm_account_loan_change)}
@@ -253,18 +255,7 @@ function LoanHeaderCard({
             {loan.name}
           </FText>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, flexWrap: 'wrap' }}>
-            <View
-              style={{
-                paddingHorizontal: space.s,
-                paddingVertical: space.xxs,
-                borderRadius: radius.pill,
-                backgroundColor: borrowed ? colors.expenseSoft : colors.incomeSoft,
-              }}
-            >
-              <FText variant="overline" color={borrowed ? 'expense' : 'income'}>
-                {humanReadableType(loan)}
-              </FText>
-            </View>
+            <Badge label={humanReadableType(loan)} tone={borrowed ? 'expense' : 'income'} size="s" />
             {loan.dateTime != null && (
               <FText variant="caption" color="textMuted">
                 {formatter.format(loan.dateTime, TimeFormatter.Style.DateOnly({ includeWeekDay: false }))}
@@ -378,45 +369,6 @@ function KindTile({ kind }: { kind: 'income' | 'expense' | 'transfer' | 'neutral
   );
 }
 
-function Badge({
-  label,
-  leading,
-  tone = 'neutral',
-  onPress,
-}: {
-  label: string;
-  leading?: ReactNode;
-  tone?: 'neutral' | 'accent';
-  onPress?: () => void;
-}): ReactNode {
-  const { colors, radius, space } = useFern();
-  const style = {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: space.xs,
-    paddingHorizontal: space.s,
-    height: 26,
-    borderRadius: radius.pill,
-    backgroundColor: tone === 'accent' ? colors.accentSoft : colors.surfaceAlt,
-  };
-  const body = (
-    <>
-      {leading}
-      <FText variant="caption" color={tone === 'accent' ? 'onAccentSoft' : 'text'} numberOfLines={1}>
-        {label}
-      </FText>
-    </>
-  );
-  if (onPress) {
-    return (
-      <Tappable onPress={onPress} hitSlop={8} accessibilityLabel={label} style={style}>
-        {body}
-      </Tappable>
-    );
-  }
-  return <View style={style}>{body}</View>;
-}
-
 function LoanRecordRow({
   loan,
   record,
@@ -464,13 +416,7 @@ function LoanRecordRow({
               onPress={() => onAccountClick(account)}
             />
           )}
-          {r.interest && (
-            <Badge
-              label={stringResource(R.string.interest)}
-              tone="accent"
-              leading={<Icon icon={Icons.Percent} size={12} color="onAccentSoft" />}
-            />
-          )}
+          {r.interest && <Badge label={stringResource(R.string.interest)} tone="accent" icon={Icons.Percent} />}
         </View>
       )}
     </Card>

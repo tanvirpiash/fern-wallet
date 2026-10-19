@@ -1,5 +1,5 @@
 /**
- * Fern overlays: Sheet (bottom sheet) and Dialog. Both render in an RN `Modal` (own window, React context kept),
+ * Fern overlays: Sheet (bottom sheet), Dialog and ProgressDialog. All render in an RN `Modal` (own window, React context kept),
  * close on hardware back, and animate in/out themselves — keep them mounted and drive them with `visible`.
  *
  *   <Sheet visible={open} onDismiss={() => setOpen(false)} title="New category"
@@ -22,6 +22,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Button } from './actions';
+import { Spinner } from './feedback';
 import { FText } from './primitives';
 import { useFern } from './theme/FernTheme';
 
@@ -244,6 +245,8 @@ export interface DialogProps {
   /** confirm in `danger` color (deletes) */
   destructive?: boolean;
   loading?: boolean;
+  /** confirm can't be pressed yet (e.g. until a typed name matches) */
+  confirmDisabled?: boolean;
   children?: ReactNode;
 }
 
@@ -258,6 +261,7 @@ export function Dialog({
   cancelLabel = 'Cancel',
   destructive,
   loading,
+  confirmDisabled,
   children,
 }: DialogProps): ReactNode {
   const { colors, radius, space, motion, elevation } = useFern();
@@ -314,8 +318,80 @@ export function Dialog({
               variant={destructive ? 'danger' : 'primary'}
               size="s"
               loading={loading}
+              disabled={confirmDisabled}
             />
           </View>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------- ProgressDialog
+
+/**
+ * Blocking "please wait" card for long, non-cancellable work (Kotlin `ProgressModal`: export, loan recalculation,
+ * report generation). No buttons; the scrim doesn't close it and hardware back does nothing unless `onRequestClose`
+ * is given. Spinners are only for blocking work like this.
+ */
+export function ProgressDialog({
+  visible,
+  title,
+  message,
+  onRequestClose,
+}: {
+  visible: boolean;
+  title: string;
+  message?: string;
+  /** hardware back while it shows (default: ignored) */
+  onRequestClose?: () => void;
+}): ReactNode {
+  const { colors, radius, space, motion, elevation } = useFern();
+  const { mounted, progress } = usePresence(visible, motion.base);
+  const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const card = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
+  }));
+  if (!mounted) return null;
+  return (
+    <Modal
+      transparent
+      visible
+      statusBarTranslucent
+      navigationBarTranslucent
+      animationType="none"
+      onRequestClose={() => onRequestClose?.()}
+    >
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]} />
+      <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: space.xxl }]}>
+        <Animated.View
+          accessibilityRole="progressbar"
+          accessibilityLabel={title}
+          accessibilityLiveRegion="polite"
+          style={[
+            {
+              width: '100%',
+              maxWidth: 360,
+              backgroundColor: colors.surfaceRaised,
+              borderRadius: radius.xl,
+              padding: space.xxl,
+              gap: space.l,
+              alignItems: 'center',
+              ...elevation.overlay,
+            },
+            card,
+          ]}
+        >
+          <Spinner />
+          <FText variant="h3" align="center">
+            {title}
+          </FText>
+          {message != null && (
+            <FText variant="body" color="textMuted" align="center">
+              {message}
+            </FText>
+          )}
         </Animated.View>
       </View>
     </Modal>

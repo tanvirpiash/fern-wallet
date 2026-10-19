@@ -18,7 +18,7 @@ import {
   TransactionHistoryList,
   timeServices,
 } from '@ivy/fern/components';
-import { Dialog, Screen, SkeletonRow, useFern } from '@ivy/fern/ui';
+import { Dialog, Screen, useFern } from '@ivy/fern/ui';
 import { HomeEvent } from '@ivy/home/HomeEvent';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { rootScreen, ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
@@ -32,17 +32,6 @@ import { HomeMoreSheet } from './HomeMoreSheet';
 
 /** how far the list scrolls before the bar swaps the greeting for the compact balance (Kotlin `expanded`) */
 const COLLAPSE_AFTER_DP = 64;
-
-function HistorySkeleton(): ReactNode {
-  return (
-    <View>
-      <SkeletonRow />
-      <SkeletonRow />
-      <SkeletonRow />
-      <SkeletonRow />
-    </View>
-  );
-}
 
 export const HomeTab = composable(function HomeTab(): ReactNode {
   const viewModel = screenScopedViewModel(HomeViewModel);
@@ -170,11 +159,8 @@ export const HomeTab = composable(function HomeTab(): ReactNode {
         ListHeaderComponent={header}
         emptyMessage={stringResource(R.string.no_transactions_description, periodLong)}
         bottomInset={space.xxl}
-        flatListProps={{
-          onScroll,
-          scrollEventThrottle: 32,
-          ...(loaded ? {} : { ListEmptyComponent: <HistorySkeleton /> }),
-        }}
+        loading={!loaded}
+        flatListProps={{ onScroll, scrollEventThrottle: 32 }}
       />
 
       <HomeMoreSheet

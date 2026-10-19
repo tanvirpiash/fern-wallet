@@ -9,6 +9,7 @@ export * from './categories';
 export { ALL_ITEM_COLORS, COLOR_SECTIONS, DEFAULT_ITEM_COLOR, sameArgb, type ColorSection } from './data/colors';
 export { ICON_SECTIONS, type IconSection } from './data/icons';
 export * from './editSheets';
+export * from './fields';
 export {
   accountInfo,
   openAccountTransactions,
@@ -16,6 +17,7 @@ export {
   openTransaction,
   timeServices,
   useOpenSession,
+  useStickyValue,
   type AccountInfo,
   type AnyAccount,
   type TimeServices,

@@ -11,11 +11,6 @@ import type { Account } from '@ivy/legacy/datamodel/Account';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 
-/** `#RRGGBB` → signed ARGB int (what `ItemIcon` / `ColorDot` take for user colors). */
-export function hexToArgb(hex: string): number {
-  return parseInt(`FF${hex.replace('#', '').slice(0, 6)}`, 16) | 0;
-}
-
 /** Kotlin `PercentText`: `amount / total * 100` with 2 decimals, `0` when the total is 0. */
 export function percentOf(amount: number, total: number): string {
   return total !== 0 ? `${format((amount / total) * 100, 2)}%` : '0%';

@@ -16,7 +16,17 @@ import { useState, type ReactNode } from 'react';
 import { stringResource } from '@ivy/compose/resources';
 import { LoanRecordType } from '@ivy/base/model/LoanRecordType';
 import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import { AccountEditSheet, AccountPicker, AmountSheet, timeServices } from '@ivy/fern/components';
+import {
+  AccountEditSheet,
+  AccountField,
+  AccountPicker,
+  AmountField,
+  AmountSheet,
+  DateTimeField,
+  FormLabel,
+  timeServices,
+  useStickyValue,
+} from '@ivy/fern/components';
 import { Button, Card, Dialog, Divider, IconButton, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
 import type { Instant } from '@ivy/java/time';
 import type { Account } from '@ivy/legacy/datamodel/Account';
@@ -27,7 +37,7 @@ import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/mode
 import { CreateLoanRecordData } from '@ivy/wallet/domain/deprecated/logic/model/CreateLoanRecordData';
 import { EditLoanRecordData } from '@ivy/wallet/domain/deprecated/logic/model/EditLoanRecordData';
 import type { LoanRecordModalData } from '@ivy/wallet/ui/theme/modal/LoanRecordModal';
-import { AccountField, AmountField, DateTimeFields, FieldLabel, ToggleRow, useStickyModal } from './shared';
+import { ToggleRow } from './shared';
 
 export interface LoanRecordSheetProps {
   /** `state.loanRecordModalData`: null = closed, `loanRecord == null` = create */
@@ -45,7 +55,7 @@ export interface LoanRecordSheetProps {
 }
 
 export function LoanRecordSheet(props: LoanRecordSheetProps): ReactNode {
-  const data = useStickyModal(props.modal);
+  const data = useStickyValue(props.modal);
   if (data == null) return null;
   return <LoanRecordSheetBody key={data.id} {...props} data={data} visible={props.modal != null} />;
 }
@@ -196,7 +206,7 @@ function LoanRecordSheetBody({
           }}
         />
 
-        <FieldLabel>{stringResource(R.string.enter_record_amount_uppercase)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.enter_record_amount_uppercase)}</FormLabel>
         <AmountField
           amount={amount}
           currency={currencyCode}
@@ -204,7 +214,7 @@ function LoanRecordSheetBody({
           onPress={() => setAmountOpen(true)}
         />
 
-        <FieldLabel>{stringResource(R.string.associated_account)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.associated_account)}</FormLabel>
         <AccountField account={selectedAcc} onPress={() => setAccountPickerOpen(true)} />
 
         <Card padding={0} style={{ marginTop: space.m }}>
@@ -238,10 +248,10 @@ function LoanRecordSheetBody({
           )}
         </Card>
 
-        <FieldLabel>Date</FieldLabel>
-        <DateTimeFields dateTime={converter.toLocalDateTime(dateTime)} onSetDate={onSetDate} onSetTime={onSetTime} />
+        <FormLabel>Date</FormLabel>
+        <DateTimeField dateTime={converter.toLocalDateTime(dateTime)} onSetDate={onSetDate} onSetTime={onSetTime} />
 
-        <FieldLabel>{stringResource(R.string.note)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.note)}</FormLabel>
         <TextField
           value={note}
           onChangeText={setNote}

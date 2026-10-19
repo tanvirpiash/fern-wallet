@@ -9,7 +9,6 @@ import type { ImportType } from '@ivy/legacy/domain/deprecated/logic/csv/model/I
 import { rootScreen } from '@ivy/legacy/IvyComposeApp';
 import { R } from '@ivy/R';
 import { FlowTopBar, StepHeading } from '../shared/components';
-import { AreaIcons } from '../shared/icons';
 import { AppLogo } from './AppLogo';
 import { importInstructions, type InstructionLink, type InstructionStep } from './instructions';
 
@@ -134,7 +133,7 @@ function StepItem({
 
 function LinkCard({ link, onPress }: { link: InstructionLink; onPress: () => void }): ReactNode {
   const { colors, radius, space } = useFern();
-  const icon = link.kind === 'video' ? AreaIcons.Video : link.kind === 'article' ? AreaIcons.Article : Icons.File;
+  const icon = link.kind === 'video' ? Icons.Play : link.kind === 'article' ? Icons.Book : Icons.File;
   return (
     <Tappable
       onPress={onPress}

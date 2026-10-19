@@ -33,8 +33,9 @@ function sectorPath(cx: number, cy: number, R: number, r: number, a0: number, a1
 }
 
 /**
- * `selectedKey` enlarges that segment and fades the others; `onSelect(key | null)` toggles. `children` render in the
- * hole (total, selected amount…).
+ * `selectedKey` enlarges that segment and fades the others; `onSelect(key | null)` toggles, `onLongPress(key)` gets a
+ * long press on a segment. `children` render in the hole (total, selected amount…). Screen readers get the chart as
+ * one image ("Food 40%, Rent 35%…", or `accessibilityLabel`) with one "select" action per segment.
  */
 export function Donut({
   segments,
@@ -42,6 +43,8 @@ export function Donut({
   thickness = 28,
   selectedKey = null,
   onSelect,
+  onLongPress,
+  accessibilityLabel,
   children,
   style,
 }: {
@@ -50,6 +53,9 @@ export function Donut({
   thickness?: number;
   selectedKey?: string | null;
   onSelect?: (key: string | null) => void;
+  onLongPress?: (key: string) => void;
+  /** overrides the generated "label share%" summary */
+  accessibilityLabel?: string;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
@@ -63,6 +69,15 @@ export function Donut({
   const gap = visible.length > 1 ? GAP_RAD : 0;
 
   const sweeps = visible.map((s) => (s.value / total) * Math.PI * 2);
+  const summary =
+    accessibilityLabel ??
+    (total > 0
+      ? visible.map((s) => `${s.label ?? s.key} ${Math.round((s.value / total) * 100)}%`).join(', ')
+      : 'Empty chart');
+  const a11yActions = onSelect
+    ? visible.map((s) => ({ name: `select:${s.key}`, label: `Select ${s.label ?? s.key}` }))
+    : undefined;
+
   const arcs = visible.map((s, i) => {
     const start = -Math.PI / 2 + sweeps.slice(0, i).reduce((a, b) => a + b, 0);
     return { s, a0: start + gap / 2, a1: start + sweeps[i] - gap / 2, sweep: sweeps[i] };
@@ -70,32 +85,48 @@ export function Donut({
 
   return (
     <View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style]}>
-      <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        {total <= 0 ? (
-          <Path d={sectorPath(cx, cy, R, r, -Math.PI / 2, Math.PI * 1.5 - 0.0001)} fill={colors.surfaceAlt} />
-        ) : (
-          <G>
-            {arcs.map(({ s, a0, a1, sweep }) => {
-              const selected = selectedKey === s.key;
-              const dim = selectedKey != null && !selected;
-              const grow = selected ? 6 : 0;
-              const d =
-                sweep >= Math.PI * 2 - 0.001
-                  ? `${sectorPath(cx, cy, R + grow, r, -Math.PI / 2, Math.PI / 2)} ${sectorPath(cx, cy, R + grow, r, Math.PI / 2, Math.PI * 1.5)}`
-                  : sectorPath(cx, cy, R + grow, r - grow / 2, a0, Math.max(a0 + 0.001, a1));
-              return (
-                <Path
-                  key={s.key}
-                  d={d}
-                  fill={s.color}
-                  opacity={dim ? 0.32 : 1}
-                  onPress={onSelect ? () => onSelect(selected ? null : s.key) : undefined}
-                />
-              );
-            })}
-          </G>
-        )}
-      </Svg>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={summary}
+        accessibilityActions={a11yActions}
+        onAccessibilityAction={(e) => {
+          const name = e.nativeEvent.actionName;
+          if (onSelect && name.startsWith('select:')) {
+            const key = name.slice('select:'.length);
+            onSelect(selectedKey === key ? null : key);
+          }
+        }}
+        style={{ position: 'absolute', width: size, height: size }}
+      >
+        <Svg width={size} height={size}>
+          {total <= 0 ? (
+            <Path d={sectorPath(cx, cy, R, r, -Math.PI / 2, Math.PI * 1.5 - 0.0001)} fill={colors.surfaceAlt} />
+          ) : (
+            <G>
+              {arcs.map(({ s, a0, a1, sweep }) => {
+                const selected = selectedKey === s.key;
+                const dim = selectedKey != null && !selected;
+                const grow = selected ? 6 : 0;
+                const d =
+                  sweep >= Math.PI * 2 - 0.001
+                    ? `${sectorPath(cx, cy, R + grow, r, -Math.PI / 2, Math.PI / 2)} ${sectorPath(cx, cy, R + grow, r, Math.PI / 2, Math.PI * 1.5)}`
+                    : sectorPath(cx, cy, R + grow, r - grow / 2, a0, Math.max(a0 + 0.001, a1));
+                return (
+                  <Path
+                    key={s.key}
+                    d={d}
+                    fill={s.color}
+                    opacity={dim ? 0.32 : 1}
+                    onPress={onSelect ? () => onSelect(selected ? null : s.key) : undefined}
+                    onLongPress={onLongPress ? () => onLongPress(s.key) : undefined}
+                  />
+                );
+              })}
+            </G>
+          )}
+        </Svg>
+      </View>
       <View style={{ width: r * 2 - 16, alignItems: 'center' }} pointerEvents="box-none">
         {children}
       </View>

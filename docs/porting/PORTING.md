@@ -339,7 +339,8 @@ export const AccountCard = composable(function AccountCard({ account, modifier =
 
 ## 8. Quality bar
 
-- `npx tsc --noEmit` must report **no errors in the files you own**. Errors that only come from not-yet-ported modules (`Cannot find module '@ivy/…'`) are expected during the parallel port. Don't create stubs for other people's files.
+- `npm run typecheck` (app program `tsconfig.app.json` without Node types, then the whole project incl. tests) must report
+  **no errors**. Don't create stubs for other people's files.
 - Don't use `any`, except where noted in the runtime. Prefer exact types mirroring Kotlin.
 - Don't use `// @ts-ignore`. Use `// NOTE(port): …` to explain any deviation.
 - Keep each file's top-level order and names identical to Kotlin, so reviews can diff side by side.
@@ -365,8 +366,35 @@ Kotlin unit tests are ported 1:1 to **vitest** (`npm test`), next to the code: `
 - Mocks: mockk `mockk<T>()` / `every { }` / `coEvery { }` / `coVerify { }` → `vi.fn()` objects typed as the service
   shape (`{ findAll: vi.fn(() => Effect.succeed([...])) } as unknown as T` is acceptable in tests only), `verify`
   → `expect(fn).toHaveBeenCalledWith(...)`. `relaxed = true` → fill the methods the test reaches.
-- Node has no native Expo modules: stubs live in `test/stubs/*` and are aliased in `vitest.config.mts`.
-  `expo-sqlite` runs on `node:sqlite` there (androidTest DB tests run as plain vitest tests).
+- Node has no native Expo / React Native modules: stubs live in `test/stubs/*` and are aliased in `vitest.config.mts`,
+  so any logic / ViewModel module (Hilt graph, `Context`, `@ivy/R`, Room, DataStore) imports on Node **without
+  per-test `vi.mock`s** (`test/viewmodel-imports.test.ts` guards this). Use `vi.mock` only for behaviour a test needs.
+  - `expo-sqlite` runs on `node:sqlite` (androidTest DB tests run as plain vitest tests); `expo-file-system` on
+    `node:fs` (shared per-worker sandbox); `expo-sqlite/kv-store`, `expo-crypto`, `expo-localization` (en-US),
+    `expo-application` are small in-memory fakes.
+  - `react-native` (`test/stubs/react-native.ts`): components are host elements named after themselves
+    (`<View>` → `'View'`, via `test/stubs/host.ts`) so react-test-renderer trees stay readable; `FlatList` renders
+    every item; APIs are inert Android defaults (`Platform.OS = 'android'`, 411×891 dp @2.625x, light scheme,
+    `AppState` active). Spy on them (`vi.spyOn(Linking, 'openURL')`) to assert calls. Same pattern for
+    `react-native-svg` / `-safe-area-context` (zero insets) / `-gesture-handler` / `-worklets` / `-android-widget`,
+    `@react-native-community/datetimepicker`, `@react-native-google-signin/google-signin` (user cancels).
+  - `react-native-reanimated`: animations jump to their target (`withTiming(v)` → `v`, callbacks fire at once),
+    `useAnimatedStyle(fn)` evaluates `fn`, shared values are `{ value }`, layout animations are chainable no-ops.
+  - Other Expo modules are inert (`expo-linking` with a real `parse`, `-local-authentication` no biometrics,
+    `-notifications`, `-background-task`, `-task-manager`, `-status-bar`, `-font` loaded, `-splash-screen`;
+    one-call modules `-haptics` / `-intent-launcher` / `-screen-capture` / `-sharing` / `-store-review` /
+    `-document-picker` share `test/stubs/expo-misc.ts`, the user cancels every picker).
+  - Metro asset `require('…/x.png' | '.ttf' | …)` becomes `{ uri: 'file:///abs/path' }` (vite plugin
+    `nativeAssets`); `@expo-google-fonts/*` and `lucide-react-native` are inlined so their imports hit the stubs.
+  - `__DEV__` is `true`.
+  - Vite's module runner treats a module that exports `then` as a thenable and hangs its importers; the plugin
+    `thenableExports` renames `src/frp/Composition*.ts`'s `then` to `__then` **in the test build only**.
+  - When `src/` starts importing a new native package or API member, extend the stub (keep it inert and typed).
+- TypeScript: `tsconfig.json` is the whole project (app + tests, Node types; editors and `oxlint --type-aware` use
+  it); `tsconfig.app.json` is the app alone with `types: []` and without tests / test-only helpers (`*.test.ts(x)`,
+  `src/**/testing/**`, `src/data/Arb*.ts`, `src/data/TestResourceUtil.ts`, `src/domain/{ArbTransactionsUtil,ValueUtil}.ts`,
+  `src/domain/model/StatSummaryAssertion.ts`), so app code can't use Node APIs. `npm run typecheck` runs both. A new
+  test-only helper (plain name, PKGMAP kind `test`) goes into `tsconfig.app.json`'s `exclude`.
 - **A failing test is a port bug until proven otherwise**: fix the ported source 1:1 with Kotlin (log it), never weaken
   the test. If the Kotlin behavior itself is what the test checks and JS can't match it (e.g. Double formatting),
   keep the test, adapt minimally and add `// NOTE(port): …`.

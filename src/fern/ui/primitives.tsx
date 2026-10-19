@@ -8,6 +8,7 @@ import {
   View,
   type AccessibilityRole,
   type GestureResponderEvent,
+  type Insets,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
@@ -208,7 +209,8 @@ export interface TappableProps {
   borderless?: boolean;
   rippleColor?: string;
   style?: StyleProp<ViewStyle>;
-  hitSlop?: number;
+  /** extra touch area around the view (dp, or per side) */
+  hitSlop?: number | Insets;
   accessibilityLabel?: string;
   accessibilityRole?: AccessibilityRole;
   accessibilityState?: { selected?: boolean; checked?: boolean; disabled?: boolean };
@@ -334,5 +336,115 @@ export function ColorDot({
         borderColor: colors.surface,
       }}
     />
+  );
+}
+
+// ---------------------------------------------------------------- badge
+
+export type BadgeTone = 'neutral' | 'primary' | 'accent' | 'danger' | 'income' | 'expense' | 'transfer';
+
+/**
+ * A small pill for tags, types and statuses ("Borrowed", "#travel", "Required"). `size="s"` uses the overline style
+ * (type labels on cards). With `onPress` it becomes tappable (48 dp touch target through hit slop).
+ */
+export function Badge({
+  label,
+  tone = 'neutral',
+  size = 'm',
+  icon,
+  leading,
+  onPress,
+  style,
+}: {
+  label: string;
+  tone?: BadgeTone;
+  /** `m`: 26 dp, caption text; `s`: compact, overline text */
+  size?: 's' | 'm';
+  icon?: FernIcon;
+  /** a node before the label (e.g. `<ColorDot />`); wins over `icon` */
+  leading?: ReactNode;
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const { colors, radius, space } = useFern();
+  const palette: Record<BadgeTone, { bg: string; fg: ColorRef }> = {
+    neutral: { bg: colors.surfaceAlt, fg: 'text' },
+    primary: { bg: colors.primarySoft, fg: 'onPrimarySoft' },
+    accent: { bg: colors.accentSoft, fg: 'onAccentSoft' },
+    danger: { bg: colors.dangerSoft, fg: 'danger' },
+    income: { bg: colors.incomeSoft, fg: 'income' },
+    expense: { bg: colors.expenseSoft, fg: 'expense' },
+    transfer: { bg: colors.transferSoft, fg: 'transfer' },
+  };
+  const { bg, fg } = palette[tone];
+  const base: ViewStyle = {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingHorizontal: space.s,
+    borderRadius: radius.pill,
+    backgroundColor: bg,
+    ...(size === 'm' ? { height: 26 } : { paddingVertical: space.xxs }),
+  };
+  const body = (
+    <>
+      {leading ?? (icon ? <Icon icon={icon} size={12} color={fg} strokeWidth={2.6} /> : null)}
+      <FText variant={size === 'm' ? 'caption' : 'overline'} color={fg} numberOfLines={1}>
+        {label}
+      </FText>
+    </>
+  );
+  if (onPress) {
+    return (
+      <Tappable onPress={onPress} hitSlop={{ top: 11, bottom: 11 }} accessibilityLabel={label} style={[base, style]}>
+        {body}
+      </Tappable>
+    );
+  }
+  return <View style={[base, style]}>{body}</View>;
+}
+
+// ---------------------------------------------------------------- avatar
+
+/**
+ * A round avatar: the first letter of `name`, or `icon` when there is no name (profile, people).
+ * Brand-soft tint; `size` in dp (default 48).
+ */
+export function Avatar({
+  name,
+  icon,
+  size = 48,
+  style,
+}: {
+  name?: string | null;
+  /** shown when `name` is blank */
+  icon: FernIcon;
+  size?: number;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const { colors } = useFern();
+  const initial = name != null && name.trim() !== '' ? name.trim().charAt(0).toUpperCase() : null;
+  return (
+    <View
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: colors.primarySoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        style,
+      ]}
+    >
+      {initial != null ? (
+        <FText variant={size >= 56 ? 'h2' : size >= 40 ? 'h3' : 'label'} color="onPrimarySoft">
+          {initial}
+        </FText>
+      ) : (
+        <Icon icon={icon} size={Math.round(size * 0.46)} color="onPrimarySoft" />
+      )}
+    </View>
   );
 }

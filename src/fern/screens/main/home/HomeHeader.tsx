@@ -84,7 +84,7 @@ export function HomeTopBar({
                   accessibilityLabel="Balance"
                   style={{ alignSelf: 'flex-start', paddingVertical: space.xs }}
                 >
-                  <MoneyText amount={balance} currency={currency} size="L" hidden={hideBalance} />
+                  <MoneyText amount={balance} currency={currency} size="L" hidden={hideBalance} compact />
                 </Tappable>
               </Animated.View>
             )}
@@ -133,7 +133,7 @@ function FlowCard({
           {label}
         </FText>
       </View>
-      <MoneyText amount={amount} currency={currency} kind={kind} size="M" showSign={false} hidden={hidden} />
+      <MoneyText amount={amount} currency={currency} kind={kind} size="M" showSign={false} hidden={hidden} compact />
     </Card>
   );
 }
@@ -183,7 +183,7 @@ export function HomeSummary({
           </FText>
           {hideBalance && <Icon icon={Icons.Show} size={14} color="textMuted" />}
         </View>
-        <MoneyText amount={balance} currency={currency} size="XL" hidden={hideBalance} align="center" />
+        <MoneyText amount={balance} currency={currency} size="XL" hidden={hideBalance} align="center" compact />
       </Tappable>
 
       <PeriodSelector

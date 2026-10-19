@@ -92,6 +92,8 @@ export function TopBar({
   large,
   border,
   transparent,
+  content,
+  bottom,
 }: {
   title?: string;
   subtitle?: string;
@@ -104,6 +106,10 @@ export function TopBar({
   /** hairline under the bar (when content scrolls under it) */
   border?: boolean;
   transparent?: boolean;
+  /** replaces the title area between back and actions (e.g. a `SearchField`) */
+  content?: ReactNode;
+  /** extra row under the bar, inside it (step progress, tabs, filters) */
+  bottom?: ReactNode;
 }): ReactNode {
   const { colors, space } = useFern();
   const insets = useSafeAreaInsets();
@@ -121,12 +127,13 @@ export function TopBar({
       >
         {onBack ? <IconButton icon={backIcon} label="Back" onPress={onBack} /> : <View style={{ width: space.m }} />}
         <View style={{ flex: 1, paddingHorizontal: space.xs }}>
-          {!large && title != null && (
+          {content}
+          {content == null && !large && title != null && (
             <FText variant="h3" numberOfLines={1}>
               {title}
             </FText>
           )}
-          {!large && subtitle != null && (
+          {content == null && !large && subtitle != null && (
             <FText variant="caption" color="textMuted" numberOfLines={1}>
               {subtitle}
             </FText>
@@ -144,6 +151,7 @@ export function TopBar({
           )}
         </View>
       )}
+      {bottom}
     </View>
   );
 }
@@ -236,18 +244,24 @@ export function BottomNav<T extends string>({
 
 // ---------------------------------------------------------------- PeriodSelector
 
-/** "‹  October 2026  ›" — prev/next plus a tappable label that opens the period chooser. */
+/**
+ * "‹  October 2026  ›" — prev/next plus a tappable label that opens the period chooser. `showArrows={false}` keeps only
+ * the label (periods that can't be stepped, e.g. a custom range).
+ */
 export function PeriodSelector({
   label,
   onPrevious,
   onNext,
   onPress,
+  showArrows = true,
   style,
 }: {
   label: string;
   onPrevious: () => void;
   onNext: () => void;
   onPress?: () => void;
+  /** show the ‹ › steps (default true) */
+  showArrows?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors, radius, space } = useFern();
@@ -267,7 +281,7 @@ export function PeriodSelector({
         style,
       ]}
     >
-      <IconButton icon={Icons.ChevronLeft} label="Previous period" onPress={onPrevious} size={36} />
+      {showArrows && <IconButton icon={Icons.ChevronLeft} label="Previous period" onPress={onPrevious} size={36} />}
       <Tappable
         onPress={onPress}
         disabled={!onPress}
@@ -285,7 +299,7 @@ export function PeriodSelector({
           {label}
         </FText>
       </Tappable>
-      <IconButton icon={Icons.ChevronRight} label="Next period" onPress={onNext} size={36} />
+      {showArrows && <IconButton icon={Icons.ChevronRight} label="Next period" onPress={onNext} size={36} />}
     </View>
   );
 }

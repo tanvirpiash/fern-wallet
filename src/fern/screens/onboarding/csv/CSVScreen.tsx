@@ -17,7 +17,6 @@ import { R } from '@ivy/R';
 import { ImportProgressView } from '../import/ImportProgressView';
 import { ImportResultView } from '../import/ImportResultView';
 import { trimIndent } from '../shared/components';
-import { AreaIcons } from '../shared/icons';
 import { CsvPreview } from './CsvPreview';
 import { AmountMultiplierEditor, DateMetadataEditor, MappingCard, TypeMetadataEditor } from './MappingCard';
 
@@ -100,7 +99,7 @@ const ImportUI = composable(function ImportUI({
               justifyContent: 'center',
             }}
           >
-            <Icon icon={AreaIcons.Spreadsheet} size={22} color="onPrimarySoft" />
+            <Icon icon={Icons.Spreadsheet} size={22} color="onPrimarySoft" />
           </View>
           <View style={{ flex: 1, gap: space.xxs }}>
             <FText variant="bodyStrong">

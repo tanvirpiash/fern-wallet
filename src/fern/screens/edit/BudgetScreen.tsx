@@ -31,7 +31,6 @@ import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoo
 import type { BudgetScreen as BudgetScreenData } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { BudgetEditSheet } from './BudgetEditSheet';
-import { EditIcons } from './parts';
 
 /** Kotlin `BudgetScreen(screen)`. */
 export const BudgetScreen = composable(function BudgetScreen(_props: { screen: BudgetScreenData }): ReactNode {
@@ -40,7 +39,7 @@ export const BudgetScreen = composable(function BudgetScreen(_props: { screen: B
   const onEvent = (event: E): void => viewModel.onEvent(event);
 
   const nav = navigation();
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   // the VM publishes the time range last, after everything else has loaded
   const loading = state.timeRange == null;
 
@@ -77,7 +76,7 @@ export const BudgetScreen = composable(function BudgetScreen(_props: { screen: B
           onBack={() => nav.back()}
           actions={
             <IconButton
-              icon={EditIcons.Reorder}
+              icon={Icons.Reorder}
               label={stringResource(R.string.reorder)}
               onPress={() => onEvent(E.OnReorderModalVisible({ visible: true }))}
               disabled={state.budgets.length === 0}
@@ -97,19 +96,11 @@ export const BudgetScreen = composable(function BudgetScreen(_props: { screen: B
         ListHeaderComponent={loading ? undefined : <BudgetHeader state={state} />}
         ListEmptyComponent={
           loading ? (
-            <View
-              style={{
-                backgroundColor: colors.surface,
-                borderRadius: radius.l,
-                borderWidth: 1,
-                borderColor: colors.border,
-                overflow: 'hidden',
-              }}
-            >
+            <Card padding={0} style={{ overflow: 'hidden' }}>
               <SkeletonRow />
               <SkeletonRow />
               <SkeletonRow />
-            </View>
+            </Card>
           ) : (
             <EmptyState
               icon={Icons.Budget}

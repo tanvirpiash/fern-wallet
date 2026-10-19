@@ -4,9 +4,19 @@
     "strict": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
+    "types": ["node"],
     "paths": {
       "@ivy/*": ["./src/*"]
     }
   },
-  "include": ["index.ts", "src/**/*.ts", "src/**/*.tsx", "expo-env.d.ts"]
+  "include": [
+    "index.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "test/**/*.ts",
+    "test/**/*.tsx",
+    "vitest.config.mts",
+    "expo-env.d.ts"
+  ],
+  "exclude": ["node_modules", "android", "ios", "test/resources/**"]
 }

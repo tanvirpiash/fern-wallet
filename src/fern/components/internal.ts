@@ -98,6 +98,18 @@ export function useOpenSession(visible: boolean): number {
   return session;
 }
 
+/**
+ * The last non-null `value`. Sheets driven by `XModalData | null` keep rendering the last data while they animate out
+ * (`visible = modal != null`); key the form by `data.id` so a new opening starts fresh while VM-side updates of the
+ * same modal (date/time picked) keep the user's edits.
+ */
+export function useStickyValue<T>(value: T | null): T | null {
+  const [last, setLast] = useState<T | null>(value);
+  // state adjusted during render (React's documented pattern for "derive from changed props")
+  if (value != null && value !== last) setLast(value);
+  return value ?? last;
+}
+
 // ---------------------------------------------------------------- navigation
 
 /** Kotlin `onTransactionClick`: every history item (planned ones too) opens `EditTransactionScreen`. */

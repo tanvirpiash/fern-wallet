@@ -6,9 +6,20 @@ import { composable } from '@ivy/compose/runtime';
 import { FeaturesUiEvent } from '@ivy/features/FeaturesUiEvent';
 import type { FeatureItemViewState } from '@ivy/features/FeaturesUiState';
 import { FeaturesViewModel } from '@ivy/features/FeaturesViewModel';
-import { EmptyState, ListRow, Screen, SectionHeader, Switch, TopBar, useFern } from '@ivy/fern/ui';
+import {
+  EmptyState,
+  GroupedRow,
+  groupPosition,
+  Icons,
+  ListRow,
+  Screen,
+  SectionHeader,
+  Switch,
+  TopBar,
+  useFern,
+  type GroupPosition,
+} from '@ivy/fern/ui';
 import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import { GroupedRow, groupPosition, MiscIcons, type GroupPosition } from './shared';
 
 type FeatureListItem =
   | { readonly kind: 'header'; readonly key: string; readonly name: string; readonly first: boolean }
@@ -57,7 +68,7 @@ export const FeaturesScreenImpl = composable(function FeaturesScreenImpl(): Reac
         data={data}
         keyExtractor={(it) => it.key}
         contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.xxl }}
-        ListEmptyComponent={<EmptyState icon={MiscIcons.Toggle} title="No features to configure" />}
+        ListEmptyComponent={<EmptyState icon={Icons.Toggle} title="No features to configure" />}
         renderItem={({ item }) =>
           item.kind === 'header' ? (
             <SectionHeader title={item.name} style={item.first ? { paddingTop: space.s } : undefined} />

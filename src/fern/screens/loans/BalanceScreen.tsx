@@ -11,7 +11,6 @@ import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { PeriodChooser, timeServices } from '@ivy/fern/components';
 import {
-  Button,
   Card,
   FText,
   Icon,
@@ -45,25 +44,15 @@ export const BalanceScreen = composable(function BalanceScreen(_props: { screen:
 
   return (
     <Screen scroll topBar={<TopBar title="Balance" onBack={() => nav.back()} backIcon={Icons.Close} />}>
-      {state.period.month != null ? (
-        <PeriodSelector
-          label={periodLabel}
-          onPrevious={() => onEvent(BalanceEvent.OnPreviousMonth)}
-          onNext={() => onEvent(BalanceEvent.OnNextMonth)}
-          onPress={() => setPeriodOpen(true)}
-          style={{ marginTop: space.s }}
-        />
-      ) : (
-        // Kotlin `PeriodSelector`: the ‹ › month steps only exist for month periods
-        <Button
-          label={periodLabel}
-          icon={Icons.CalendarRange}
-          variant="secondary"
-          size="s"
-          onPress={() => setPeriodOpen(true)}
-          style={{ marginTop: space.s, alignSelf: 'center' }}
-        />
-      )}
+      {/* Kotlin `PeriodSelector`: the ‹ › month steps only exist for month periods */}
+      <PeriodSelector
+        label={periodLabel}
+        showArrows={state.period.month != null}
+        onPrevious={() => onEvent(BalanceEvent.OnPreviousMonth)}
+        onNext={() => onEvent(BalanceEvent.OnNextMonth)}
+        onPress={() => setPeriodOpen(true)}
+        style={{ marginTop: space.s }}
+      />
 
       {/* now */}
       <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.xxxl, paddingBottom: space.xxl }}>

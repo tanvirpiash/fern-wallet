@@ -248,7 +248,9 @@ const LocalColorScheme = compositionLocalOf<ColorScheme>(() => lightColorScheme(
 const LocalTypography = compositionLocalOf<Typography>(() => Typography());
 const LocalShapes = compositionLocalOf<Shapes>(() => Shapes());
 
-export const MaterialTheme = Object.assign(
+// NOTE: `Object.defineProperties`, not `Object.assign` — `assign` would invoke the getters once at module load (reading a
+// composition local outside render, which throws) instead of copying them as live accessors.
+export const MaterialTheme = Object.defineProperties(
   function MaterialTheme({
     colorScheme,
     typography,
@@ -277,17 +279,20 @@ export const MaterialTheme = Object.assign(
     );
   },
   {
-    get colorScheme(): ColorScheme {
-      return LocalColorScheme.current;
-    },
-    get typography(): Typography {
-      return LocalTypography.current;
-    },
-    get shapes(): Shapes {
-      return LocalShapes.current;
-    },
+    colorScheme: { get: (): ColorScheme => LocalColorScheme.current },
+    typography: { get: (): Typography => LocalTypography.current },
+    shapes: { get: (): Shapes => LocalShapes.current },
   },
-);
+) as ((props: {
+  colorScheme?: ColorScheme;
+  typography?: Typography;
+  shapes?: Shapes;
+  children?: ReactNode;
+}) => ReactNode) & {
+  readonly colorScheme: ColorScheme;
+  readonly typography: Typography;
+  readonly shapes: Shapes;
+};
 
 // ---------------------------------------------------------------- Surface
 

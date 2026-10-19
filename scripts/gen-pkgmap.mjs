@@ -59,7 +59,12 @@ for (const file of walk(SRC)) {
   const alt = ts.endsWith('x') ? ts.slice(0, -1) : ts + 'x';
   if (!fs.existsSync(path.join(ROOT, ts)) && fs.existsSync(path.join(ROOT, alt))) ts = alt;
   const lines = text.split('\n').length;
-  rows.push([kind, module, rel, ts, lines]);
+  // status: `ported`, `fresh-ui` (a @Composable UI file or a legacy design-system file (`com.ivy.design.*`) with no TS
+  // counterpart: the legacy UI was deleted in iteration 6, screens are designed fresh in src/fern, see
+  // docs/porting/STATUS.md "Fresh UI"), or `missing` (a gap to look at).
+  const isDesign = pkg === 'com.ivy.design' || pkg.startsWith('com.ivy.design.');
+  const status = fs.existsSync(path.join(ROOT, ts)) ? 'ported' : isUi || isDesign ? 'fresh-ui' : 'missing';
+  rows.push([kind, module, rel, ts, lines, status]);
 }
 rows.sort((a, b) => (a[0] + a[2]).localeCompare(b[0] + b[2]));
 
@@ -71,9 +76,12 @@ for (const r of rows) {
 }
 fs.writeFileSync(
   path.join(ROOT, 'docs/porting/PKGMAP.tsv'),
-  'kind\tmodule\tkotlin\ttypescript\tlines\n' + rows.map((r) => r.join('\t')).join('\n') + '\n',
+  'kind\tmodule\tkotlin\ttypescript\tlines\tstatus\n' + rows.map((r) => r.join('\t')).join('\n') + '\n',
 );
 const main = rows.filter((r) => r[0] === 'main');
+const count = (st) => rows.filter((r) => r[5] === st).length;
+console.log(`ported: ${count('ported')}, fresh-ui: ${count('fresh-ui')}, missing: ${count('missing')}`);
+for (const r of rows.filter((r) => r[5] === 'missing')) console.log(`  missing: ${r[3]} <- ${r[2]}`);
 console.log(
   `main: ${main.length} files / ${main.reduce((s, r) => s + r[4], 0)} lines; tests: ${rows.length - main.length} files`,
 );

@@ -19,6 +19,7 @@ import {
   useOpenSession,
 } from '@ivy/fern/components';
 import {
+  Badge,
   Banner,
   Button,
   Chip,
@@ -27,11 +28,12 @@ import {
   IconButton,
   Icons,
   ItemIcon,
+  ListGroup,
   MoneyText,
+  ProgressDialog,
   Screen,
   Segmented,
   Sheet,
-  Spinner,
   Tappable,
   TextField,
   TopBar,
@@ -53,7 +55,7 @@ import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { SUGGESTIONS_LIMIT } from '@ivy/wallet/domain/deprecated/logic/SmartTitleSuggestionsLogic';
 import type { CategoryModalData } from '@ivy/wallet/ui/theme/modal/edit/CategoryModal';
-import { EditIcons, FieldGroup, FieldIcon, FieldRow, modalDataOf } from './parts';
+import { FieldRow, modalDataOf } from './parts';
 
 type Picker = 'amount' | 'account' | 'toAccount' | 'category' | 'tags' | 'description' | 'exchangeRate' | null;
 
@@ -319,6 +321,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
           <Segmented
             value={type}
             onChange={(newTransactionType) => onEvent(E.OnSetTransactionType({ newTransactionType }))}
+            disabled={busy}
             options={[
               { value: TransactionType.EXPENSE, label: stringResource(R.string.expense), icon: Icons.Expense },
               { value: TransactionType.INCOME, label: stringResource(R.string.income), icon: Icons.Income },
@@ -358,7 +361,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         </Tappable>
 
         {/* ---------------------------------------------------------------- accounts */}
-        <FieldGroup>
+        <ListGroup inset={72}>
           <FieldRow
             label={accountLabel}
             value={state.account?.name ?? stringResource(R.string.account)}
@@ -367,7 +370,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
               state.account != null ? (
                 <ItemIcon iconName={state.account.icon ?? 'account'} color={state.account.color} />
               ) : (
-                <FieldIcon icon={Icons.Wallet} />
+                <ItemIcon iconName={null} color={null} neutral fallback={Icons.Wallet} />
               )
             }
             onPress={() => setOpen('account')}
@@ -382,25 +385,25 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                 state.toAccount != null ? (
                   <ItemIcon iconName={state.toAccount.icon ?? 'account'} color={state.toAccount.color} />
                 ) : (
-                  <FieldIcon icon={Icons.Transfer} />
+                  <ItemIcon iconName={null} color={null} neutral fallback={Icons.Transfer} />
                 )
               }
               onPress={() => setOpen('toAccount')}
               disabled={busy}
             />
           )}
-        </FieldGroup>
+        </ListGroup>
 
         {/* ---------------------------------------------------------------- exchange rate */}
         {showExchangeCard && (
-          <FieldGroup>
+          <ListGroup inset={72}>
             <FieldRow
               label={stringResource(R.string.exchange_rate)}
               value={`1 ${state.currency} = ${format(
                 exchange.exchangeRate,
                 IvyCurrency.getDecimalPlaces(exchangeToCurrency),
               )} ${exchangeToCurrency}`}
-              leading={<FieldIcon icon={Icons.Coins} />}
+              leading={<ItemIcon iconName={null} color={null} neutral fallback={Icons.Coins} />}
               onPress={() => setOpen('exchangeRate')}
               disabled={busy}
               trailing={
@@ -412,7 +415,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                 />
               }
             />
-          </FieldGroup>
+          </ListGroup>
         )}
 
         {/* ---------------------------------------------------------------- title */}
@@ -455,7 +458,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         </View>
 
         {/* ---------------------------------------------------------------- details */}
-        <FieldGroup>
+        <ListGroup inset={72}>
           <FieldRow
             label={stringResource(R.string.choose_category)}
             value={state.category?.name.value ?? stringResource(R.string.add_category)}
@@ -464,7 +467,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
               state.category != null ? (
                 <ItemIcon iconName={state.category.icon?.id ?? 'category'} color={state.category.color.value} />
               ) : (
-                <FieldIcon icon={Icons.Categories} />
+                <ItemIcon iconName={null} color={null} neutral fallback={Icons.Categories} />
               )
             }
             onPress={() => setOpen('category')}
@@ -480,24 +483,12 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                   : `${selectedTagIds.length} tags`
             }
             placeholder={selectedTagIds.length === 0}
-            leading={<FieldIcon icon={Icons.Tags} />}
+            leading={<ItemIcon iconName={null} color={null} neutral fallback={Icons.Tags} />}
             below={
               selectedTagNames.length > 0 ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: space.xs }}>
                   {selectedTagNames.map((name) => (
-                    <View
-                      key={name}
-                      style={{
-                        paddingHorizontal: space.s,
-                        paddingVertical: 2,
-                        borderRadius: radius.pill,
-                        backgroundColor: colors.accentSoft,
-                      }}
-                    >
-                      <FText variant="caption" color="onAccentSoft">
-                        {name}
-                      </FText>
-                    </View>
+                    <Badge key={name} label={name} tone="accent" />
                   ))}
                 </View>
               ) : undefined
@@ -510,20 +501,20 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
             value={state.description ?? stringResource(R.string.add_description)}
             placeholder={state.description == null}
             valueLines={4}
-            leading={<FieldIcon icon={EditIcons.Description} />}
+            leading={<ItemIcon iconName={null} color={null} neutral fallback={Icons.Note} />}
             onPress={() => setOpen('description')}
             disabled={busy}
           />
-        </FieldGroup>
+        </ListGroup>
 
         {/* ---------------------------------------------------------------- dates */}
         {(state.dueDate != null || showDateTime) && (
-          <FieldGroup>
+          <ListGroup inset={72}>
             {state.dueDate != null && (
               <FieldRow
                 label={stringResource(R.string.planned_for)}
                 value={formatter.formatLocal(state.dueDate, TimeFormatter.Style.DateOnly({ includeWeekDay: false }))}
-                leading={<FieldIcon icon={Icons.Planned} color="accent" />}
+                leading={<ItemIcon iconName={null} color={null} neutral tint="accent" fallback={Icons.Planned} />}
                 onPress={pickDueDate}
                 disabled={busy}
               />
@@ -539,7 +530,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                   paddingVertical: space.m,
                 }}
               >
-                <FieldIcon icon={Icons.Calendar} />
+                <ItemIcon iconName={null} color={null} neutral fallback={Icons.Calendar} />
                 <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
                   {stringResource(R.string.created_on)}
                 </FText>
@@ -551,7 +542,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                 <Chip label={timeText} icon={Icons.Clock} onPress={busy ? undefined : () => onEvent(E.OnChangeTime)} />
               </View>
             )}
-          </FieldGroup>
+          </ListGroup>
         )}
 
         {showAddPlanned && (
@@ -689,19 +680,11 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
       />
 
       {/* Kotlin `ProgressModal`: loan data is recalculated in the background */}
-      <Sheet
+      <ProgressDialog
         visible={busy}
-        onDismiss={() => {}}
-        dismissible={false}
         title={stringResource(R.string.confirm_account_change)}
-      >
-        <View style={{ alignItems: 'center', gap: space.l, paddingVertical: space.l }}>
-          <Spinner />
-          <FText variant="body" color="textMuted" align="center">
-            {stringResource(R.string.confirm_account_loan_change)}
-          </FText>
-        </View>
-      </Sheet>
+        message={stringResource(R.string.confirm_account_loan_change)}
+      />
     </Screen>
   );
 });

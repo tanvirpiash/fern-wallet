@@ -1,7 +1,7 @@
 /**
  * An import source's app logo (`ImportType.logo()` drawable, original colors) in a neutral tile.
- * NOTE: rendered through the compose `Image` shim (`@ivy/compose/image`), the only drawable renderer; the fern
- * `ItemIcon` always tints and has no neutral look (known gap).
+ * NOTE: rendered through the compose `Image` shim (`@ivy/compose/image`), the only drawable renderer: `ItemIcon`
+ * (`neutral` included) always tints its drawable, and these logos keep their own colors.
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';

@@ -46,7 +46,8 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 | 3 | Fresh design system (`docs/porting/DESIGN.md` + `src/fern/ui/**`) + D1 app shell (logic, nav graph, widgets) + tsc to zero | design system with showcase screen, app boots, `npx tsc --noEmit` clean, `expo export` builds | ✅ **done** — tsc 0 errors, lint 0 errors, vitest 17/17, `expo export --platform android` bundles (2278 modules); not yet run on a device |
 | 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ✅ **done** (2026-10-19) — all 25 nav-graph branches render Fern screens (22 after dropping Poll, Contributors, Releases) (`src/fern/screens/**`, 63 files ≈ 12.5k lines) + `@ivy/fern/components`; tsc 0, lint 0 errors, vitest 17/17, `expo export` OK; **not yet run on a device** |
 | 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ✅ **done** (2026-10-19) — 49 PKGMAP test files (Paparazzi dropped) + 3 new regression tests; vitest 46 files / 489 tests green (3 consecutive runs); **0 port bugs found**; runtime: localized date parsing; tsc 0, lint 0 errors, oxfmt clean, `expo export` OK |
-| 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ⏳ **next** |
+| 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ✅ **done except the CI run** (2026-10-19) — legacy UI deleted (178 files), Fern UI consolidated, test infra split, prebuild clean, expo-doctor 20/20, CI + README written; typecheck 0 (app + project), lint 0 errors, vitest 47 files / 497 tests, `expo export` OK. **CI/APK not run: no GitHub remote** |
+| 7 | Device verification: push to GitHub (CI APK), install, walk the device backlog, fix runtime bugs | APK installs, backlog walked | ⏳ **next** — needs the user (remote + device) |
 
 ### How to start the next iteration (for the user)
 Start a **new Claude Code session** (or `/clear` in this one) and send:
@@ -105,21 +106,11 @@ and let compaction happen; resume from "Next steps".
 9. Positional-arg extension functions with skipped optional middle args → pass `undefined`.
 
 ## Open issues / deferred runtime work
-- **Fern UI consolidation (polish):** agents worked around the same gaps locally — promote into `@ivy/fern/ui` /
-  `components` and delete the local copies: grouped rows for FlatList (`GroupedRow`/`RowGroup`/`groupedRowStyle`/
-  `FieldGroup` in misc, settings, edit), blocking `ProgressDialog`/`BlockingProgress` (settings, loans, reports, edit),
-  `Badge`/`Pill` (misc, loans, LoanCard), icons (~40 local deep imports in `*/shared*`/`parts.tsx`/`MiscIcons`),
-  `TopBar` content/bottom slots, `Dialog.confirmDisabled`, `Segmented.disabled`, `PeriodSelector.showArrows`,
-  `TransactionHistoryList` `loading`/optional `onPayOrGet`/`emptyIcon`, `AmountSheet.decimals`, edit-sheet `initial`
-  prefill + keep-props-while-closing, export `IconNameField`/`FormLabel`, `DateTimeField`/`AccountField`, `Avatar`,
-  `Chip` 48 dp touch + `onLongPress`, neutral `ItemIcon`, `Donut` long-press/a11y, `MoneyText.compact`, `RadioRow`.
-  Also delete the header-only `// UI: not ported 1:1` placeholder files and re-enable `unicorn/no-empty-file`.
+- ~~Fern UI consolidation~~ DONE in iteration 6 (leftovers in the iteration-6 log).
 - VM gaps found by screen agents (fresh UI works around them): no loading flags (Categories/Budgets/PieChart/Transactions
   guess); `EditPlannedScreenState` lacks `baseCurrency`; PieChart state lacks accounts/categories (loaded locally);
   `LoanDetailsViewModel` `waitModalVisible` never cleared (Kotlin bug).
-- **Legacy modal data types are part of the VM contracts** (`LoanModalData`, `LoanRecordModalData`, `AccountModalData`,
-  `CategoryModalData`, `ChoosePeriodModalData`, … in `src/wallet/ui/theme/modal/**`, frozen legacy UI). Before deleting
-  legacy UI (iteration 6), move these data types into non-UI files.
+- ~~Legacy modal data types inside legacy UI files~~ DONE in iteration 6 (files slimmed to the data types).
 - **OAuth for Drive (C8, user action needed before Drive works):** Google Cloud project → enable Drive API, consent
   screen with scope `drive.appdata`; Android OAuth clients for `com.fernwallet.app` (release + Play signing SHA-1) and
   debug `com.fernwallet.app.expo` (+ `.debug` if used) with the debug keystore SHA-1. No webClientId. app.json plugin
@@ -134,18 +125,13 @@ and let compaction happen; resume from "Next steps".
 - Runtime gaps (C9): `ListSerializer(T)` for top-level JSON arrays in `@ivy/kotlinx/serialization`; HttpClient lacks Ktor
   `parameter(...)` (query params appended by hand); no Firebase/Firestore (poll dropped, see decisions).
 - ~~`rootScreen()` provider~~ FIXED in D1 (`LocalRootScreen` in IvyComposeApp.tsx, provided by RootActivity).
-- Box can't align multiple roots emitted by a component child without a full-size wrapper (B5/EditBottomSheet used measured offsets). Consider `pointerEvents='box-none'` support in ModifiedView later.
-- No `Modifier.layout {}`; approximations marked `NOTE(port)` (B3/B4/B5).
+- ~~Box multi-root alignment / no `Modifier.layout {}` (B3–B5 legacy UI)~~ obsolete: that UI was deleted in iteration 6.
 - `DecimalFormat(-0.0)` → now prints `-0.00` like Java (FIXED). `KeyboardActions.onAny` (ADDED). `OutlinedIconButton.shape` + `IconButtonDefaults.outlinedIconButtonBorder` + `BorderStroke.copy` (ADDED).
 - ~~`@ivy/java/time` lacks ISO_*/RFC_1123 and AM/PM parsing~~ FIXED in iteration 5 (E2).
 - `KSerializerImpl.encodeToString` prints JS numbers (backup has its own exact encoder); `Field.map(valueSpec)` missing (local serializer in ExchangeRatesResponse); Charset/UTF-16 + HttpClient live in data files — could move to runtime.
 - ~~`ComposeViewModelTest.runTest` TODO~~ / ~~model-testing fixtures~~ DONE in iteration 5 (react-test-renderer, fast-check).
-- Test infra (polish): Hilt binding modules / Context.ts / `@ivy/R` eagerly import react-native + png/ttf `require`s, so
-  tests `vi.mock` them locally → a shared `react-native` + asset stub in `vitest.config.mts` would let VM tests run without
-  mocks. `src/data/TestResourceUtil.ts` has `/// <reference types="node" />` (Node types leak into the app program) →
-  separate `tsconfig.test.json`. Optional parity: `RoomDatabase.open` schema validation after migrate (Kotlin Room does).
-- colorToHSV duplicated in design + theme; MutableInteractionSource placeholder type in @ivy/design/utils/Compose — dedupe later.
-- drawColoredShadow approximated with `shadow` (no custom offsets/blur).
+- ~~Test infra (shared stubs, test tsconfig)~~ DONE in iteration 6. Optional parity: `RoomDatabase.open` schema
+  validation after migrate (Kotlin Room does).
 
 ## Iteration 4 log (screen agents → lead merges nav graph)
 Screens live in `src/fern/screens/<area>/` (main, edit, transactions, reports, loans, onboarding, settings, misc).
@@ -246,7 +232,67 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 - Lead gate: `.oxfmtrc.json` ignores `test/resources/**` (UTF-16 backups); formatted the new files; vitest 489/489 ×3,
   tsc 0, oxlint 0 errors (2 warnings: empty classes), oxfmt clean, `expo export --platform android` OK.
 
-## Next steps — Iteration 6 (start here)
+## Iteration 6 log (done 2026-10-19)
+- Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
+  impossible; CI config is written but can't be run until the repo has a GitHub remote.
+- Parallel agents: (1) Fern UI consolidation (`src/fern/**`), (2) test infra (stubs, `tsconfig.test.json`),
+  (3) prebuild check + `.github/workflows/ci.yml` + README. Lead: legacy UI deletion.
+- Legacy UI analysis (import graph): 183 legacy files (incl. 56 header-only placeholders); only 17 directly needed by
+  kept code (modal data types, color constants, `IvyContext`/`IvyUI` locals, `IvyColorPicker` colors) → slim those to
+  data/logic only, delete the rest.
+- ✅ Lead: legacy UI deleted (user approved; `git rm` of 178 files: `src/design/**` except below, `src/wallet/ui/**`
+  except `applocked/` + slim modal data files, `src/legacy/ui/**`, `src/legacy/legacy/ui/**`, `src/domain/legacy/ui/**`,
+  `src/ui/component/**`, `RememberScrollPosition`, `PaparazziScreenshotTest`, `navigation/IvyPreview`, and the 56
+  header-only placeholders). Slimmed to data/logic (same paths, `.ts`): modal data types (`ChoosePeriodModal` (+
+  `MonthYear`), `edit/AccountModal`, `edit/CategoryModal`, `LoanModal`, `LoanRecordModal`, `RecurringRuleModal`),
+  `design/l0_system/Colors.ts` + `wallet/ui/theme/IvyColors.ts` (theme-dependent `Gradient.black()`, `pureBlur`,
+  `mediumBlur`, `gradientExpenses`, `gradientCutBackground*` augmentations removed), `design/api/IvyUI.ts` (only the
+  composition locals + `ivyContext()`); kept as is: `design/IvyContext.ts`, `design/IvyColorPicker.ts`.
+  `IvyComposeApp.appDesign()` removed; `ComposeExt` got the `MutableInteractionSource`/`Insets`/`WindowInsets*` types
+  inline. `unicorn/no-empty-file` re-enabled. **PKGMAP has a `status` column** (`ported` 549 / `fresh-ui` 172 /
+  `missing` 0; `fresh-ui` = @Composable or `com.ivy.design.*` file without a TS counterpart).
+- ✅ Lead: **runtime bug fixed** (found by the test agent): `src/compose/material3.tsx` `MaterialTheme =
+  Object.assign(fn, { get colorScheme() … })` evaluated the getters at module load (composition local read outside
+  render → throws on Node; on device it froze/threw depending on import order) → `Object.defineProperties`. The 3 test
+  workaround mocks removed; smoke test now also imports Home + Settings VMs.
+- ✅ (1) Fern UI consolidation: promoted into `@ivy/fern/ui` (`icons.ts` +20 icons, `lists.tsx` `GroupedRow`/
+  `groupPosition`/`ListGroup`, `ItemIcon.neutral/tint`, `MoneyText.compact`; `primitives.tsx` `Badge`, `Avatar`;
+  `selection.tsx` `Chip.onLongPress` + 48 dp, `Segmented.disabled`, `RadioRow`; `navigation.tsx` `TopBar.content/bottom`,
+  `PeriodSelector.showArrows`; `overlays.tsx` `Dialog.confirmDisabled`, `ProgressDialog`; `charts.tsx` Donut
+  long-press/a11y) and `@ivy/fern/components` (`fields.tsx` `FormLabel`/`IconNameField`/`AmountField`/`AccountField`/
+  `DateTimeField`, `useStickyValue`, `AmountSheet.decimals/requirePositive`, edit sheets `initial` + keep props while
+  closing, `TransactionHistoryList.loading/onPayOrGet?/emptyIcon`). Local copies deleted (`settings/shared.tsx`,
+  `onboarding/shared/icons.ts`, most of `misc/shared`, `edit/parts`, `loans/shared`). Behaviour: Transactions' type-name
+  delete dialog disables Delete until the name matches (Kotlin parity); Home amounts `compact` (Kotlin parity).
+  Left: `Legend` 2-decimal %, `BottomNav` center swipe, `SkeletonRow` variants, `Keypad` ± key, `ListRow` selected look;
+  local `ToggleRow`/`FieldRow`/`AppLogo` kept on purpose. DESIGN.md + COMPONENTS.md updated.
+- ✅ (2) Test infra: shared stubs in `test/stubs/*` (react-native + svg/safe-area/reanimated/gesture-handler/worklets/
+  android-widget/datetimepicker/google-signin, expo-linking/local-auth/background-task/task-manager/notifications,
+  `expo-misc.ts`, `expo-ui.ts`), vite plugin for asset `require`s, `__DEV__`; vite plugin renames the FRP `then` export
+  in tests only (vite's module runner treats a module exporting `then` as a thenable → hang). **tsconfig split:**
+  `tsconfig.json` = whole project (app + tests, Node types; editors + type-aware lint), `tsconfig.app.json` = app only
+  (`types: []`, excludes tests/test helpers); `npm run typecheck` runs both. `test/**` is now type-checked. PORTING §9.
+- ✅ (3) Prebuild/CI/README: prebuild clean (applicationId, `.expo` debug suffix, minSdk 28, Hermes V1, widgets, tile,
+  shortcuts). Fixes in `app.json`/`plugins/withFernAndroid.js`: release builds now use the SIGNING_* key (they always
+  used the debug key) and fall back to the debug key with a warning; signing mod idempotent; debug-variant
+  `shortcuts.xml` with the suffixed package; `jsEngine` removed (SDK 58 schema); `expo-notifications` plugin + new
+  `assets/notification-icon.png`; `blockedPermissions: SYSTEM_ALERT_WINDOW`. expo-doctor 20/20, `expo install --check`
+  OK. `.github/workflows/ci.yml` (replaces `apk.yml`): checks job (Node 24) + android job (JDK 17, prebuild,
+  `assembleRelease`, APK artifact; secrets `SIGNING_KEYSTORE` (base64), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`,
+  `SIGNING_KEY_PASSWORD`; without them a debug-key-signed release APK `…-debugkey-<sha>`). actionlint clean.
+  `README.md` written (no Ivy links).
+
+## Next steps — Iteration 7 (start here)
+**Needs the user first:** (a) a GitHub remote for `fern-wallet-expo` + push, then the 4 signing secrets (optional);
+(b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) **LICENSE decision** — the file
+is the Expo template's MIT (650 Industries) but Ivy Wallet is GPL-3.0, so the port should almost certainly be GPL-3.0.
+1. Watch the first CI run (nothing was ever built with Gradle locally); fix build failures in `app.json`/plugins.
+2. Install the APK (or `npx expo run:android`), walk the device verification backlog above, fix runtime bugs.
+3. Remaining polish (optional): runtime gaps in open issues (HttpClient merge, shared opencsv parser,
+   `ListSerializer`), the Fern gaps left in the iteration-6 log, the 29 lint warnings.
+4. Gate: APK installs and the backlog is walked. Commit, update this file.
+
+## Iteration 6 plan (done — kept for reference)
 1. **Device run first** if a device/emulator is available: `npx expo run:android`, walk the device backlog above.
 2. **Polish:** move legacy modal data types out of `src/wallet/ui/theme/modal/**` into non-UI files, then delete the
    frozen legacy UI (`src/design`, `src/ui` legacy components, legacy theme/components/modals) and the header-only

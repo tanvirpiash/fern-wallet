@@ -1,10 +1,7 @@
 import type { Context } from '@ivy/android/content/Context';
 import { LocalContext, LocalView, type RootView } from '@ivy/compose/platform';
 import { compositionLocalOf } from '@ivy/compose/runtime';
-import type { IvyContext } from '@ivy/design/IvyContext';
-import type { IvyDesign } from '@ivy/design/api/IvyDesign';
 import { ivyContext } from '@ivy/design/api/IvyUI';
-import { IvyWalletDesign } from '@ivy/design/api/systems/IvyWalletDesign';
 import type { RootScreen } from '@ivy/domain/RootScreen';
 import { error } from '@ivy/kotlin/Kotlin';
 import type { IvyWalletCtx } from './IvyWalletCtx';
@@ -47,11 +44,5 @@ export function rootScreen(): RootScreen {
 
 // @Preview IvyWalletPreview omitted (preview-only helper)
 
-/** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export function appDesign(context: IvyWalletCtx): IvyDesign {
-  return new (class extends IvyWalletDesign {
-    override context(): IvyContext {
-      return context;
-    }
-  })();
-}
+// NOTE(port): `appDesign(context)` (built the legacy `IvyWalletDesign` theme) was removed with the legacy UI in
+// iteration 6 (Fresh UI).

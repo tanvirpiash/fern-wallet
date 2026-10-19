@@ -71,23 +71,29 @@ outer layout. They take plain props. Screens are `composable(...)` (MobX observe
 | Foundation | `FernRoot`, `FernThemeProvider`, `useFern`, `fernModeOf` | root wrapper (app shell renders it once) |
 | | `FText` | all text: `variant`, `color` (token name or raw), `tabular`, `align`, `numberOfLines` |
 | | `Icon`, `Icons` | Lucide icons (curated set in `icons.ts`, deep-imported). `<Icon icon={Icons.Back} />` |
-| | `ItemIcon` | user category/account icon in a tinted tile (`iconName`, `color` ARGB int, `size` s/m/l) |
+| | `ItemIcon` | user category/account icon in a tinted tile (`iconName`, `color` ARGB int, `size` s/m/l, `fallback` glyph); `neutral` = plain `surfaceAlt` tile with `tint` ink (no user color: "Unspecified", form fields) |
 | | `ColorDot`, `argbToHex`, `onColor` | user colors |
+| | `Badge` | small pill: `label`, `tone` (neutral/primary/accent/danger/income/expense/transfer), `size` `m` (26 dp, caption) / `s` (overline, type labels), `icon` or `leading`, optional `onPress` (48 dp hit slop) — tags, loan types, statuses |
+| | `Avatar` | round initial of `name`, or `icon` when blank (`size` dp, default 48) — profile |
 | | `Divider`, `Gap`, `Row`, `Col` | layout helpers (`Row gap="s"`) |
-| Surfaces | `Card` (`onPress`, `tone`: surface/soft/primary/outline), `Tappable` (ripple + press scale) | |
+| Surfaces | `Card` (`onPress`, `tone`: surface/soft/primary/outline), `Tappable` (ripple + press scale, `hitSlop` number or per side) | |
 | Actions | `Button` (`primary`/`secondary`/`tonal`/`ghost`/`danger`, sizes `s`/`m`/`l`, `icon`, `loading`, `fullWidth`) | one `primary` per screen area |
 | | `IconButton` (`plain`/`tonal`/`filled`/`outline`) | needs `label` (a11y) |
 | | `Fab` (round or extended) | screen's create action |
-| Selection | `Chip` (`selected`, `leading`), `Segmented` (2–4 options, animated thumb), `Switch`, `Checkbox`, `Radio` | |
+| Selection | `Chip` (`selected`, `leading`/`icon`, `onPress`, `onLongPress`, `onRemove`; 36 dp tall, 48 dp touch), `Segmented` (2–4 options, animated thumb, `disabled`), `Switch`, `Checkbox`, `Radio` (display-only without `onPress`) | |
+| | `RadioRow` (`title`, `subtitle`, `icon`/`leading`, `selected`, `onPress`) | single-choice lists (sort orders, options); whole row selects |
 | Inputs | `TextField` (label, hint, error, leading/trailing, multiline), `SearchField` | |
 | | `AmountDisplay`, `Keypad`, `useAmountInput` (calculator: `+ − × ÷ =`, backspace, locale decimal) | amount entry sheets |
-| Lists | `ListRow` (leading/title/subtitle/trailing/chevron), `SectionHeader` (overline + action), `MoneyText` | |
-| Feedback | `EmptyState`, `Banner` (info/success/warning/danger), `Skeleton`, `Spinner`, `ProgressBar` (budgets: over 100% turns `danger`) | |
-| Navigation | `Screen` (safe areas, bg, keyboard), `TopBar` (back, title, actions; `large`), `BottomNav` (tabs + center action) | |
-| | `PeriodSelector` (‹ label › pill) | month/period screens |
+| Lists | `ListRow` (leading/icon/title/subtitle/value/trailing/chevron, `accessibilityRole`/`State`), `SectionHeader` (overline + action), `MoneyText` (`compact` shortens ≥ 100k to `350k`/`1.25m`, Kotlin `shortenBigNumbers`) | |
+| | `ListGroup` (`inset` 68 default / 72 for 44 dp tiles / 16 for text rows, `tone`) | a static card of rows with hairlines; falsy children skipped |
+| | `GroupedRow` (`position`, `dividerInset`) + `groupPosition(index, count)` + `GroupPosition` | card groups rendered row by row in a `FlatList` (one item per row) |
+| Feedback | `EmptyState`, `Banner` (info/success/warning/danger), `Skeleton`, `SkeletonRow`, `Spinner`, `ProgressBar` (budgets: over 100% turns `danger`) | |
+| Navigation | `Screen` (safe areas, bg, keyboard), `TopBar` (back, title, actions; `large`; `content` replaces the title area, e.g. a `SearchField`; `bottom` adds a row under the bar, e.g. step progress), `BottomNav` (tabs + center action) | |
+| | `PeriodSelector` (‹ label › pill; `showArrows={false}` = label only) | month/period screens |
 | Overlays | `Sheet` (bottom sheet: drag to dismiss, back closes, keyboard aware, `title`, `footer`) | all pickers and edit forms |
-| | `Dialog` (title, message, confirm/cancel, `destructive`) | confirmations only |
-| Charts | `Donut` (segments, selection, center label), `Legend` | pie/report |
+| | `Dialog` (title, message, confirm/cancel, `destructive`, `confirmDisabled`, `children`) | confirmations only |
+| | `ProgressDialog` (`title`, `message`, `onRequestClose`) | blocking non-cancellable work (Kotlin `ProgressModal`): no buttons, back ignored unless `onRequestClose` |
+| Charts | `Donut` (segments, selection, `onLongPress(key)`, center label; a11y: one image with a "label n%" summary + a select action per segment), `Legend` | pie/report |
 
 ### Patterns iteration 4 must follow
 - **Screens**: `<Screen>` + `<TopBar title onBack={() => nav.back()} />`. Content scrolls under a fixed top bar.
@@ -97,10 +103,15 @@ outer layout. They take plain props. Screens are `composable(...)` (MobX observe
 - **Pickers** (account, category, currency, color, icon, period, date): a `Sheet` with a list or grid.
   Date and time use the native Android picker through `ivyWalletCtx().datePicker(…)` / `timePicker(…)` (wired by the app shell to `DateTimePickerAndroid`), not a custom one.
 - **Lists**: group with `SectionHeader`. Rows are `ListRow` or a domain row built from it (TransactionRow,
-  AccountRow). Use `FlatList` for long lists (transactions), not `ScrollView`.
+  AccountRow). Use `FlatList` for long lists (transactions), not `ScrollView`. Card groups: `ListGroup` for a fixed
+  set of rows, `GroupedRow` + `groupPosition` when a FlatList renders the group row by row. Never re-create the
+  rounded-ends border math in a screen.
 - **Amounts**: always `MoneyText` (sign, color by type, hidden balance `••••`, currency code after the number).
 - **Empty and loading**: every list has an `EmptyState`. Loading uses `Skeleton` rows in the list's shape. Spinners are
-  only for blocking actions.
+  only for blocking actions, and a blocking action that must not be interrupted uses `ProgressDialog`.
+- **Icons**: only from `Icons` (`src/fern/ui/icons.ts`). Need a new glyph? Add it there (deep import
+  `lucide-react-native/icons/<name>`, check that `node_modules/lucide-react-native/dist/esm/icons/<name>.mjs` exists:
+  some `.d.ts` names are stale aliases) with a semantic name. No deep imports in screens.
 - **Hardware back**: `Sheet` and `Dialog` close themselves. Screens rely on the shell (`navigation.onBackPressed()`).
 - **Accessibility**: icon-only buttons need `label`. Amounts read as text. Contrast is at least 4.5:1 for text (tokens are tuned for it).
 - **Domain components** (TransactionRow, AccountCard, CategoryRow, BudgetCard, LoanCard, IconPicker, ColorPicker,

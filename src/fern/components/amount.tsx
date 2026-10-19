@@ -34,6 +34,10 @@ export interface AmountSheetProps {
   confirmLabel?: string;
   /** when false, an empty amount confirms as 0 (default true: confirm needs an amount) */
   requireValue?: boolean;
+  /** confirm needs an amount > 0 (exchange rates) */
+  requirePositive?: boolean;
+  /** max decimals; default: the currency's (fiat 2, crypto up to 8). Exchange rates use 12 (Kotlin `decimalCountMax`) */
+  decimals?: number;
 }
 
 export function AmountSheet(props: AmountSheetProps): ReactNode {
@@ -53,12 +57,14 @@ function AmountSheetBody({
   tone = 'text',
   confirmLabel,
   requireValue = true,
+  requirePositive = false,
+  decimals: decimalsProp,
 }: AmountSheetProps): ReactNode {
   const { space } = useFern();
-  const decimals = Math.min(IvyCurrency.getDecimalPlaces(currency), 8);
+  const decimals = decimalsProp ?? Math.min(IvyCurrency.getDecimalPlaces(currency), 8);
   const input = useAmountInput({ initial: initialAmount === 0 ? null : initialAmount, decimals });
   const value = input.value;
-  const canConfirm = !requireValue || value != null;
+  const canConfirm = requirePositive ? value != null && value > 0 : !requireValue || value != null;
   const confirm = (): void => {
     onConfirm(value ?? 0);
     onDismiss();

@@ -12,8 +12,10 @@ import { TagId as TagIdOf, type Tag, type TagId } from '@ivy/data/model/Tag';
 import {
   AccountCard,
   AccountEditSheet,
+  AccountField,
   AccountPicker,
   AccountRow,
+  AmountField,
   AmountSheet,
   BudgetCard,
   CategoryEditSheet,
@@ -22,7 +24,10 @@ import {
   ColorPicker,
   CurrencyPicker,
   DateDividerRow,
+  DateTimeField,
   DueSectionHeader,
+  FormLabel,
+  IconNameField,
   IconPicker,
   isDateDivider,
   isTransaction,
@@ -78,6 +83,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
   const [amount, setAmount] = useState(24.5);
   const [tags, setTags] = useState<readonly Tag[]>(data.tags);
   const [tagQuery, setTagQuery] = useState('');
+  const [fieldName, setFieldName] = useState('Groceries');
   const [selectedTags, setSelectedTags] = useState<readonly TagId[]>([data.tags[0].id]);
   const [order, setOrder] = useState(data.accountsData);
   const close = (): void => setOpen(null);
@@ -243,6 +249,31 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
           />
         ))}
       </Col>
+
+      <SectionHeader title="Domain · Form fields" />
+      <IconNameField
+        icon={icon}
+        defaultIcon="category"
+        color={color}
+        name={fieldName}
+        onName={setFieldName}
+        placeholder="Name"
+        autoFocus={false}
+        onPickIcon={() => setOpen('icon')}
+      />
+      <FormLabel>Amount</FormLabel>
+      <AmountField amount={amount} currency={currency} label="Amount" onPress={() => setOpen('amount')} />
+      <FormLabel>Account</FormLabel>
+      <AccountField
+        account={data.accounts.find((a) => a.id === accountId) ?? null}
+        onPress={() => setOpen('account')}
+      />
+      <FormLabel>Date</FormLabel>
+      <DateTimeField
+        dateTime={timeServices().provider.localNow()}
+        onSetDate={() => say('Pick date')}
+        onSetTime={() => say('Pick time')}
+      />
 
       <SectionHeader title="Domain · Pickers & sheets" />
       <Banner tone="info" title={log} />
@@ -412,6 +443,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
         visible={open === 'newCategory' || open === 'editCategory'}
         onDismiss={close}
         category={open === 'editCategory' ? data.categories[2] : null}
+        initial={{ name: fieldName, color, icon }}
         onCreate={(d) => say(`CreateCategoryData: ${d.name} icon=${d.icon ?? '-'}`)}
         onEdit={(c) => say(`EditCategory: ${c.name.value} icon=${c.icon?.id ?? '-'}`)}
       />

@@ -11,12 +11,6 @@ import { IvyTimeFormatter } from './IvyTimeFormatter';
 
 import Style = TimeFormatter.Style;
 
-// NOTE(port): the Hilt binding modules pull the whole UI graph (React Native) into Node; this test doesn't use DI.
-// `@ivy/R` is reduced to its strings because the generated drawables/fonts `require()` binary assets.
-vi.mock('@ivy/ui/di/IvyUiBindings', () => ({ IvyUiBindings: {} }));
-vi.mock('@ivy/domain/di/IvyCoreBindingsModule', () => ({ IvyCoreBindingsModule: {} }));
-vi.mock('@ivy/R', async () => ({ R: { string: (await import('@ivy/R/string')).string } }));
-
 describe('IvyTimeFormatterTest', () => {
   const timeProvider = { localDateNow: vi.fn() };
   const converter = { toLocalDateTime: vi.fn() };

@@ -3,17 +3,19 @@
  * manual overrides (removable) and automatic rates, tap a rate to override it, add a manual rate.
  */
 import { useState, type ReactNode } from 'react';
-import { FlatList, View, type StyleProp, type ViewStyle } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import type { RateUi } from '@ivy/exchangerates/data/RateUi';
 import { ExchangeRatesViewModel } from '@ivy/exchangerates/ExchangeRatesViewModel';
 import { RatesEvent } from '@ivy/exchangerates/RatesEvent';
+import { AmountSheet } from '@ivy/fern/components';
 import {
-  Divider,
   EmptyState,
   Fab,
   FText,
+  GroupedRow,
+  groupPosition,
   Icon,
   IconButton,
   Icons,
@@ -23,24 +25,23 @@ import {
   Tappable,
   TopBar,
   useFern,
+  type GroupPosition,
 } from '@ivy/fern/ui';
 import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import { R } from '@ivy/R';
-import { AddRateSheet, formatRate, RateSheet } from './ExchangeRatesSheets';
-
-type Pos = 'single' | 'first' | 'middle' | 'last';
+import { AddRateSheet, formatRate, RATE_DECIMALS } from './ExchangeRatesSheets';
 
 type Item =
   | { readonly kind: 'header'; readonly key: string; readonly title: string }
-  | { readonly kind: 'rate'; readonly key: string; readonly rate: RateUi; readonly manual: boolean; readonly pos: Pos }
+  | {
+      readonly kind: 'rate';
+      readonly key: string;
+      readonly rate: RateUi;
+      readonly manual: boolean;
+      readonly pos: GroupPosition;
+    }
   | { readonly kind: 'hint'; readonly key: string; readonly text: string }
   | { readonly kind: 'empty'; readonly key: string; readonly title: string; readonly message?: string };
-
-function positionOf(i: number, n: number): Pos {
-  if (n === 1) return 'single';
-  if (i === 0) return 'first';
-  return i === n - 1 ? 'last' : 'middle';
-}
 
 function rateItems(rates: readonly RateUi[], manual: boolean): Item[] {
   return rates.map((rate, i) => ({
@@ -49,7 +50,7 @@ function rateItems(rates: readonly RateUi[], manual: boolean): Item[] {
     key: `${manual ? 'm' : 'a'}:${rate.from}:${rate.to}:${i}`,
     rate,
     manual,
-    pos: positionOf(i, rates.length),
+    pos: groupPosition(i, rates.length),
   }));
 }
 
@@ -151,11 +152,19 @@ export const ExchangeRatesScreen = composable(function ExchangeRatesScreen(): Re
         }
       />
 
-      <RateSheet
+      {/* Kotlin `AmountModal(decimalCountMax = 12)`: rates need far more decimals than money */}
+      <AmountSheet
         visible={editOpen}
         onDismiss={() => setEditOpen(false)}
-        rate={rateToUpdate}
-        onConfirm={(rate, newRate) => onEvent(RatesEvent.UpdateRate({ rate, newRate }))}
+        title={rateToUpdate != null ? `${rateToUpdate.from} → ${rateToUpdate.to}` : undefined}
+        subtitle={rateToUpdate != null ? `1 ${rateToUpdate.from} =` : undefined}
+        currency={rateToUpdate?.to ?? ''}
+        initialAmount={rateToUpdate?.rate ?? null}
+        decimals={RATE_DECIMALS}
+        requirePositive
+        onConfirm={(newRate) => {
+          if (rateToUpdate != null) onEvent(RatesEvent.UpdateRate({ rate: rateToUpdate, newRate }));
+        }}
       />
       <AddRateSheet
         visible={addOpen}
@@ -176,31 +185,15 @@ function RateRow({
   onRemove,
 }: {
   rate: RateUi;
-  pos: Pos;
+  pos: GroupPosition;
   onPress: () => void;
   /** manual overrides only */
   onRemove?: () => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
-  const top = pos === 'single' || pos === 'first';
-  const bottom = pos === 'single' || pos === 'last';
-  const shell: StyleProp<ViewStyle> = {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderTopWidth: top ? 1 : 0,
-    borderBottomWidth: bottom ? 1 : 0,
-    borderTopLeftRadius: top ? radius.l : 0,
-    borderTopRightRadius: top ? radius.l : 0,
-    borderBottomLeftRadius: bottom ? radius.l : 0,
-    borderBottomRightRadius: bottom ? radius.l : 0,
-    overflow: 'hidden',
-  };
+  const { space } = useFern();
   const rateText = formatRate(rate.rate);
   return (
-    <View style={shell}>
-      {!top && <Divider inset={space.l} />}
+    <GroupedRow position={pos} dividerInset={space.l}>
       <Tappable
         onPress={onPress}
         scale={false}
@@ -232,6 +225,6 @@ function RateRow({
           <IconButton icon={Icons.Close} label={`Remove ${rate.from} → ${rate.to} override`} onPress={onRemove} />
         )}
       </Tappable>
-    </View>
+    </GroupedRow>
   );
 }

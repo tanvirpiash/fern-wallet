@@ -1,7 +1,6 @@
 /**
- * Exchange-rate sheets: edit one rate (Kotlin `AmountModal` with `decimalCountMax = 12`) and add a manual rate
- * (Kotlin `AddRateModal`). Rates need far more decimals than money, so these use the Fern amount primitives directly
- * instead of `AmountSheet` (whose decimals follow the currency, max 8).
+ * Exchange-rate helpers and the add-rate sheet (Kotlin `AddRateModal`: base currency → a picked currency + a rate
+ * keypad with 12 decimals). Editing one rate is a plain `AmountSheet` with `decimals={RATE_DECIMALS}`.
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
@@ -32,48 +31,6 @@ export const RATE_DECIMALS = 12;
 export function formatRate(rate: number): string {
   const decimals = Math.abs(rate) >= 1 ? 4 : 8;
   return formatExpression(fromNumber(rate, decimals), localDecimalSeparator(), localGroupingSeparator());
-}
-
-// ---------------------------------------------------------------- edit rate
-
-export interface RateSheetProps {
-  visible: boolean;
-  onDismiss: () => void;
-  rate: RateUi | null;
-  onConfirm: (rate: RateUi, newRate: number) => void;
-}
-
-export function RateSheet(props: RateSheetProps): ReactNode {
-  const session = useOpenSession(props.visible);
-  return <RateSheetBody key={session} {...props} />;
-}
-
-function RateSheetBody({ visible, onDismiss, rate, onConfirm }: RateSheetProps): ReactNode {
-  const input = useAmountInput({ initial: rate?.rate ?? null, decimals: RATE_DECIMALS });
-  const value = input.value;
-  const valid = rate != null && value != null && value > 0;
-  return (
-    <Sheet
-      visible={visible}
-      onDismiss={onDismiss}
-      title={rate != null ? `${rate.from} → ${rate.to}` : undefined}
-      subtitle={rate != null ? `1 ${rate.from} =` : undefined}
-      footer={
-        <Button
-          label={stringResource(R.string.set)}
-          onPress={() => {
-            if (rate != null && value != null) onConfirm(rate, value);
-            onDismiss();
-          }}
-          disabled={!valid}
-          fullWidth
-        />
-      }
-    >
-      <AmountDisplay input={input} currency={rate?.to ?? ''} />
-      <Keypad onKey={input.press} />
-    </Sheet>
-  );
 }
 
 // ---------------------------------------------------------------- add rate

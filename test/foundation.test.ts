@@ -61,9 +61,9 @@ describe('java.text', () => {
 describe('java.time formatting', () => {
   it('formats text fields', () => {
     const dt = LocalDateTime.of(2024, 3, 5, 14, 7);
-    expect(dt.format(DateTimeFormatter.ofPattern('dd MMM, yyyy HH:mm', Locale.US))).toBe('05 Mar, 2024 14:07');
-    expect(dt.format(DateTimeFormatter.ofPattern('EEE, dd MMM', Locale.US))).toBe('Tue, 05 Mar');
-    expect(dt.format(DateTimeFormatter.ofPattern('yyyyMMdd-HHmm'))).toBe('20240305-1407');
+    expect(DateTimeFormatter.ofPattern('dd MMM, yyyy HH:mm', Locale.US).format(dt)).toBe('05 Mar, 2024 14:07');
+    expect(DateTimeFormatter.ofPattern('EEE, dd MMM', Locale.US).format(dt)).toBe('Tue, 05 Mar');
+    expect(DateTimeFormatter.ofPattern('yyyyMMdd-HHmm').format(dt)).toBe('20240305-1407');
   });
 });
 

@@ -1,8 +1,7 @@
 /**
  * NOTE(port): `fun Modifier.consumeClicks/clickableNoIndication/drawColoredShadow` are added to
  * `ModifierImpl.prototype` (PORTING.md "Prototype-augmented extensions"). Callers must
- * `import '@ivy/legacy/utils/ComposeExt';`. `clickableNoIndication` has the same signature as the one in
- * `@ivy/design/utils/Compose` (both Kotlin files declare it), so either import provides it.
+ * `import '@ivy/legacy/utils/ComposeExt';`.
  */
 import { PixelRatio } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,17 +10,39 @@ import { DisposableEffect, remember, rememberUpdatedState } from '@ivy/compose/r
 import { TextFieldValue, TextRange } from '@ivy/compose/textinput';
 import { ModifierImpl } from '@ivy/compose/ui/Modifier';
 import { RoundedCornerShape, type ComposeColor, type Dp } from '@ivy/compose/ui/graphics';
-import type { MutableInteractionSource } from '@ivy/design/utils/Compose';
-import type { Insets, WindowInsetsCompat, WindowInsetsType } from '@ivy/design/utils/Insets';
 import { navigation } from '@ivy/navigation/NavigationRoot';
 
-export type { MutableInteractionSource } from '@ivy/design/utils/Compose';
+/**
+ * NOTE(port): `androidx.compose.foundation.interaction.MutableInteractionSource` isn't in the Compose runtime;
+ * indication/ripple state isn't modelled, so it's an opaque token here. (It lived in the legacy
+ * `@ivy/design/utils/Compose`, deleted with the legacy UI in iteration 6.)
+ */
+export interface MutableInteractionSource {
+  readonly __interactionSource?: never;
+}
+
+/** NOTE(port): `androidx.core.graphics.Insets` stand-in, px values (was in the deleted legacy `@ivy/design/utils/Insets`). */
+export interface Insets {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+/** NOTE(port): the `WindowInsetsCompat.Type` values the app uses. */
+export type WindowInsetsType = 'statusBars' | 'navigationBars' | 'ime';
+
+/** NOTE(port): `androidx.core.view.WindowInsetsCompat` stand-in. */
+export interface WindowInsetsCompat {
+  getInsets(type: WindowInsetsType): Insets;
+  isVisible(type: WindowInsetsType): boolean;
+}
 
 /**
  * @deprecated Old design system. Use `:ivy-design` and Material3
  *
- * NOTE(port): a hook (uses `useSafeAreaInsets`). `WindowInsetsCompat`/`Insets` are the stand-ins from
- * `@ivy/design/utils/Insets` (system bars from react-native-safe-area-context, IME from the keyboard height);
+ * NOTE(port): a hook (uses `useSafeAreaInsets`). `WindowInsetsCompat`/`Insets` are the stand-ins above
+ * (system bars from react-native-safe-area-context, IME from the keyboard height);
  * values are in px like Android.
  */
 export function windowInsets(): WindowInsetsCompat {

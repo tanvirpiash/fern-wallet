@@ -7,7 +7,6 @@ import { Banner, Card, FText, Icon, Icons, Screen, useFern, type FernIcon } from
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { R } from '@ivy/R';
 import { FlowTopBar, StepHeading } from '../shared/components';
-import { AreaIcons } from '../shared/icons';
 
 export function ChoosePathStep({
   onClose,
@@ -28,7 +27,7 @@ export function ChoosePathStep({
       <View style={{ gap: space.m, marginTop: space.xxl }}>
         <PathCard
           tone="soft"
-          icon={AreaIcons.Sprout}
+          icon={Icons.Sprout}
           title={stringResource(R.string.start_fresh)}
           subtitle="Pick your currency, accounts and categories."
           onPress={onStartFresh}

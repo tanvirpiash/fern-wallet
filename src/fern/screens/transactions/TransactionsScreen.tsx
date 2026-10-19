@@ -2,7 +2,6 @@
 // (events, modals, navigation targets); the layout is the new design.
 import * as Effect from 'effect/Effect';
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
@@ -19,7 +18,7 @@ import {
   timeServices,
   TransactionHistoryList,
 } from '@ivy/fern/components';
-import { Dialog, IconButton, Icons, Screen, SkeletonRow, TextField, TopBar, useFern } from '@ivy/fern/ui';
+import { Dialog, IconButton, Icons, Screen, TextField, TopBar } from '@ivy/fern/ui';
 import { toDisplayLong, toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
@@ -63,7 +62,6 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
   const state = viewModel.uiState();
   const nav = navigation();
   const ivyContext = ivyWalletCtx();
-  const { space } = useFern();
 
   LaunchedEffect([], () =>
     Effect.sync(() => {
@@ -79,7 +77,6 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
   // Kotlin `deleteModal3Visible` (the "type the name" confirmation), local too.
   const [confirmNameVisible, setConfirmNameVisible] = useState(false);
   const [confirmText, setConfirmText] = useState('');
-  const [confirmError, setConfirmError] = useState(false);
 
   const { account, category } = state;
   const time = timeServices();
@@ -142,7 +139,6 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
     onEvent(TransactionsEvent.UpdateAccountDeletionState({ confirmationText: '' }));
     setConfirmNameVisible(false);
     setConfirmText('');
-    setConfirmError(false);
     onEvent(TransactionsEvent.OnDeleteModal1Visible({ delete: false }));
   };
 
@@ -224,19 +220,7 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
         ListHeaderComponent={header}
         emptyTitle={stringResource(R.string.no_transactions)}
         emptyMessage={stringResource(R.string.no_transactions_for_period, periodLong)}
-        flatListProps={
-          loading
-            ? {
-                ListEmptyComponent: (
-                  <View style={{ gap: space.xs, paddingTop: space.l }}>
-                    <SkeletonRow />
-                    <SkeletonRow />
-                    <SkeletonRow />
-                  </View>
-                ),
-              }
-            : undefined
-        }
+        loading={loading}
       />
 
       {/* Delete: step 1 (Kotlin DeleteModal) */}
@@ -266,12 +250,10 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
         }
         confirmLabel={stringResource(R.string.delete)}
         destructive
+        // Kotlin: the button stays disabled until the typed name matches
+        confirmDisabled={!state.enableDeletionButton}
         onConfirm={() => {
-          // NOTE: `Dialog` has no disabled confirm; Kotlin disabled the button until the name matched.
-          if (!state.enableDeletionButton) {
-            setConfirmError(true);
-            return;
-          }
+          if (!state.enableDeletionButton) return;
           onEvent(TransactionsEvent.Delete({ screen }));
           closeNameConfirmation();
         }}
@@ -280,11 +262,9 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
           value={confirmText}
           onChangeText={(text) => {
             setConfirmText(text);
-            setConfirmError(false);
             onEvent(TransactionsEvent.UpdateAccountDeletionState({ confirmationText: text }));
           }}
           label={account != null ? stringResource(R.string.account_name) : stringResource(R.string.category_name)}
-          error={confirmError ? 'The name does not match' : null}
           autoCapitalize="none"
           autoFocus
         />

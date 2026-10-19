@@ -8,6 +8,8 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AmountDisplay,
+  Avatar,
+  Badge,
   Banner,
   BottomNav,
   Button,
@@ -23,16 +25,21 @@ import {
   Fab,
   FernThemeProvider,
   FText,
+  GroupedRow,
+  groupPosition,
   IconButton,
   Icons,
   ItemIcon,
   Keypad,
   Legend,
+  ListGroup,
   ListRow,
   MoneyText,
   PeriodSelector,
   ProgressBar,
+  ProgressDialog,
   Radio,
+  RadioRow,
   Row,
   SearchField,
   SectionHeader,
@@ -102,6 +109,10 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
   const [query, setQuery] = useState('');
   const [sheet, setSheet] = useState(false);
   const [dialog, setDialog] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
+  const [progress, setProgress] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [sort, setSort] = useState<'date' | 'amount'>('date');
   const [selected, setSelected] = useState<string | null>(null);
   const amount = useAmountInput({ initial: 24.5 });
 
@@ -119,27 +130,37 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
       <TopBar
         title="Fern"
         subtitle="Design system"
-        large
+        large={!searching}
+        onBack={searching ? () => setSearching(false) : undefined}
+        // `content` replaces the title area (search mode); `bottom` adds a row under the bar
+        content={
+          searching ? <SearchField value={query} onChangeText={setQuery} placeholder="Search" autoFocus /> : undefined
+        }
         actions={
-          <IconButton
-            icon={mode === 'light' ? Icons.Moon : Icons.Sun}
-            label="Theme"
-            onPress={() => onMode(mode === 'light' ? 'dark' : mode === 'dark' ? 'amoled' : 'light')}
-            variant="tonal"
+          <>
+            {!searching && <IconButton icon={Icons.Search} label="Search" onPress={() => setSearching(true)} />}
+            <IconButton
+              icon={mode === 'light' ? Icons.Moon : Icons.Sun}
+              label="Theme"
+              onPress={() => onMode(mode === 'light' ? 'dark' : mode === 'dark' ? 'amoled' : 'light')}
+              variant="tonal"
+            />
+          </>
+        }
+        bottom={
+          <Segmented
+            options={[
+              { value: 'light', label: 'Light', icon: Icons.Sun },
+              { value: 'dark', label: 'Dark', icon: Icons.Moon },
+              { value: 'amoled', label: 'AMOLED', icon: Icons.ThemeAmoled },
+            ]}
+            value={mode}
+            onChange={onMode}
+            style={{ marginHorizontal: space.gutter, marginBottom: space.m }}
           />
         }
       />
       <ScrollView contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: insets.bottom + 120 }}>
-        <Segmented
-          options={[
-            { value: 'light', label: 'Light', icon: Icons.Sun },
-            { value: 'dark', label: 'Dark', icon: Icons.Moon },
-            { value: 'amoled', label: 'AMOLED' },
-          ]}
-          value={mode}
-          onChange={onMode}
-        />
-
         {/* hero */}
         <Card tone="surface" padding="xl" style={{ marginTop: space.xl, gap: space.s }}>
           <FText variant="overline" color="textMuted">
@@ -167,6 +188,14 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
           onNext={() => undefined}
           onPress={() => undefined}
           style={{ marginTop: space.l }}
+        />
+        <PeriodSelector
+          label="1 Jan – 15 Mar 2026"
+          showArrows={false}
+          onPrevious={() => undefined}
+          onNext={() => undefined}
+          onPress={() => undefined}
+          style={{ marginTop: space.s }}
         />
 
         <SectionHeader title="Color" />
@@ -239,6 +268,15 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
             value={type}
             onChange={setType}
           />
+          <Segmented
+            options={[
+              { value: 'EXPENSE', label: 'Expense' },
+              { value: 'INCOME', label: 'Income' },
+            ]}
+            value="EXPENSE"
+            onChange={() => undefined}
+            disabled
+          />
           <Row gap="s" wrap>
             {CATEGORY_DEMO.map((c) => {
               const on = chips.includes(c.key);
@@ -249,6 +287,7 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
                   selected={on}
                   leading={<ColorDot color={c.color} />}
                   onPress={() => setChips(on ? chips.filter((k) => k !== c.key) : [...chips, c.key])}
+                  onLongPress={() => setChips([c.key])}
                 />
               );
             })}
@@ -276,6 +315,20 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
               />
             ))}
           </Card>
+          <ListGroup inset={68}>
+            <RadioRow
+              title="Newest first"
+              icon={Icons.Calendar}
+              selected={sort === 'date'}
+              onPress={() => setSort('date')}
+            />
+            <RadioRow
+              title="Largest amount"
+              icon={Icons.Sort}
+              selected={sort === 'amount'}
+              onPress={() => setSort('amount')}
+            />
+          </ListGroup>
         </Col>
 
         <SectionHeader title="Inputs" />
@@ -327,6 +380,46 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
         </Card>
         <SkeletonRow />
 
+        <SectionHeader title="Grouped lists" />
+        <Col gap="m">
+          <ListGroup inset={16}>
+            <ListRow title="ListGroup" subtitle="A static card of rows with hairlines" />
+            {checked && <ListRow title="Conditional row" subtitle="Falsy children are skipped" />}
+            <ListRow title="Last row" value="68 / 72 / 16 inset" />
+          </ListGroup>
+          <View>
+            {CATEGORY_DEMO.slice(0, 3).map((c, i) => (
+              <GroupedRow key={c.key} position={groupPosition(i, 3)} dividerInset={72}>
+                <ListRow
+                  leading={<ItemIcon iconName={c.icon} color={c.color} />}
+                  title={c.label}
+                  subtitle="GroupedRow · one FlatList item each"
+                />
+              </GroupedRow>
+            ))}
+          </View>
+          <Row gap="s" wrap>
+            <ItemIcon iconName={null} color={null} neutral fallback={Icons.Wallet} />
+            <ItemIcon iconName={null} color={null} neutral tint="accent" fallback={Icons.Planned} />
+            <ItemIcon iconName={null} color={null} neutral tint="textMuted" />
+            <Avatar name="Ana" icon={Icons.User} />
+            <Avatar icon={Icons.User} />
+            <Avatar name="Fern" icon={Icons.User} size={56} />
+          </Row>
+          <Row gap="s" wrap>
+            <Badge label="Borrowed" tone="expense" size="s" />
+            <Badge label="Lent" tone="income" size="s" />
+            <Badge label="#travel" tone="accent" />
+            <Badge label="Parsed" tone="primary" icon={Icons.Check} />
+            <Badge label="Required" tone="danger" />
+            <Badge label="Cash" leading={<ColorDot color={0xff2e9e6b} size={8} />} onPress={() => undefined} />
+          </Row>
+          <Row gap="l">
+            <MoneyText amount={1250000} currency="EUR" size="L" compact />
+            <MoneyText amount={350400} currency="EUR" size="L" kind="expense" compact />
+          </Row>
+        </Col>
+
         <SectionHeader title="Feedback" />
         <Col gap="m">
           <Banner
@@ -338,6 +431,12 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
           />
           <Banner tone="success" title="Backup complete" onDismiss={() => undefined} />
           <Banner tone="danger" title="Couldn't reach Google Drive" message="Check your connection and try again." />
+          <Button
+            label="Blocking progress (back closes the demo)"
+            variant="secondary"
+            onPress={() => setProgress(true)}
+            fullWidth
+          />
           <Card style={{ gap: space.s }}>
             <Row justify="space-between">
               <FText variant="bodyStrong">Food budget</FText>
@@ -419,7 +518,17 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
         message="This removes every account, category and transaction from this device. It can't be undone."
         confirmLabel="Delete"
         destructive
+        confirmDisabled={confirmText !== 'DELETE'}
         onConfirm={() => setDialog(false)}
+      >
+        <TextField value={confirmText} onChangeText={setConfirmText} placeholder="Type DELETE" autoCapitalize="none" />
+      </Dialog>
+
+      <ProgressDialog
+        visible={progress}
+        title="Exporting data"
+        message="This can take a moment."
+        onRequestClose={() => setProgress(false)}
       />
     </View>
   );

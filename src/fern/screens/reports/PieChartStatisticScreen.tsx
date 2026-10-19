@@ -8,14 +8,7 @@ import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import type { Category } from '@ivy/data/model/Category';
-import {
-  openTransaction,
-  PeriodChooser,
-  periodChooserProps,
-  timeServices,
-  TransactionRow,
-  type GroupPosition,
-} from '@ivy/fern/components';
+import { openTransaction, PeriodChooser, periodChooserProps, timeServices, TransactionRow } from '@ivy/fern/components';
 import {
   argbToHex,
   Button,
@@ -24,6 +17,7 @@ import {
   EmptyState,
   Fab,
   FText,
+  groupPosition,
   Icon,
   Icons,
   ItemIcon,
@@ -36,6 +30,7 @@ import {
   TopBar,
   useFern,
   type DonutSegment,
+  type GroupPosition,
 } from '@ivy/fern/ui';
 import { Unit } from '@ivy/kotlin/Kotlin';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
@@ -51,7 +46,7 @@ import { PieChartStatisticEvent } from '@ivy/piechart/PieChartStatisticEvent';
 import type { PieChartStatisticState } from '@ivy/piechart/PieChartStatisticState';
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
 import { R } from '@ivy/R';
-import { hexToArgb, moneyKindOf, percentOf, useAllAccounts } from './shared';
+import { moneyKindOf, percentOf, useAllAccounts } from './shared';
 
 const UNSPECIFIED_KEY = '__unspecified__';
 
@@ -63,12 +58,6 @@ function keyOf(ca: CategoryAmount): string {
 type Item =
   | { readonly kind: 'category'; readonly key: string; readonly ca: CategoryAmount }
   | { readonly kind: 'trn'; readonly key: string; readonly trn: Transaction; readonly pos: GroupPosition };
-
-function groupPos(count: number, i: number): GroupPosition {
-  if (count === 1) return 'single';
-  if (i === 0) return 'first';
-  return i === count - 1 ? 'last' : 'middle';
-}
 
 export const PieChartStatisticScreen = composable(function PieChartStatisticScreen({
   screen,
@@ -103,7 +92,6 @@ const PieChartUI = composable(function PieChartUI({
   const isExpense = state.transactionType === TransactionType.EXPENSE;
   const typeLabel = isExpense ? stringResource(R.string.expenses) : stringResource(R.string.income);
   const loading = state.baseCurrency === '';
-  const unspecifiedArgb = hexToArgb(colors.textSubtle);
   const colorOf = (ca: CategoryAmount): string =>
     ca.category != null ? argbToHex(ca.category.color.value).slice(0, 7) : colors.textSubtle;
 
@@ -145,7 +133,9 @@ const PieChartUI = composable(function PieChartUI({
     items.push({ kind: 'category', key: `c:${keyOf(ca)}`, ca });
     if (selectedKey != null && keyOf(ca) === selectedKey) {
       const trns = ca.associatedTransactions;
-      trns.forEach((trn, i) => items.push({ kind: 'trn', key: `t:${trn.id}`, trn, pos: groupPos(trns.length, i) }));
+      trns.forEach((trn, i) =>
+        items.push({ kind: 'trn', key: `t:${trn.id}`, trn, pos: groupPosition(i, trns.length) }),
+      );
     }
   }
 
@@ -269,10 +259,11 @@ const PieChartUI = composable(function PieChartUI({
           borderColor: isSelected ? color : colors.border,
         }}
       >
-        <ItemIcon
-          iconName={ca.category?.icon?.id ?? (ca.category == null ? null : 'category')}
-          color={ca.category?.color.value ?? unspecifiedArgb}
-        />
+        {ca.category != null ? (
+          <ItemIcon iconName={ca.category.icon?.id ?? 'category'} color={ca.category.color.value} />
+        ) : (
+          <ItemIcon iconName={null} color={null} neutral tint="textMuted" />
+        )}
         <View style={{ flex: 1, gap: space.xs }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
             <FText variant="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>

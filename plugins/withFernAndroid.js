@@ -11,6 +11,9 @@ const { AndroidConfig, withAndroidManifest, withAppBuildGradle, withDangerousMod
 
 const DRAWABLES = ['ic_expense', 'ic_income', 'ic_transfer', 'ic_launcher_foreground'];
 
+/** Debug applicationId suffix (see withFernSigning). Empty string = no suffix. */
+const debugSuffix = () => process.env.FERN_DEBUG_SUFFIX ?? '.expo';
+
 const SHORTCUTS = [
   { id: 'sc_add_expense', icon: 'ic_expense', label: 'add_expense', type: 'EXPENSE' },
   { id: 'sc_add_income', icon: 'ic_income', label: 'add_income', type: 'INCOME' },
@@ -25,7 +28,8 @@ const SHORTCUT_LABELS = {
   account_transfers: 'Account transfers',
 };
 
-function shortcutsXml(pkg, scheme) {
+/** `pkg` = applicationId (debug: with suffix), `ns` = Kotlin namespace of MainActivity. */
+function shortcutsXml(pkg, ns, scheme) {
   const items = SHORTCUTS.map(
     (s) => `    <shortcut
         android:shortcutId="${s.id}"
@@ -37,7 +41,7 @@ function shortcutsXml(pkg, scheme) {
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="${pkg}"
-            android:targetClass="${pkg}.MainActivity"
+            android:targetClass="${ns}.MainActivity"
             android:data="${scheme}://add-transaction?add_transaction_type_extra=${s.type}" />
     </shortcut>`,
   );
@@ -90,7 +94,18 @@ const withFernResources = (config) =>
       for (const d of DRAWABLES) {
         fs.copyFileSync(path.join(__dirname, 'android', `${d}.xml`), path.join(res, 'drawable', `${d}.xml`));
       }
-      fs.writeFileSync(path.join(res, 'xml', 'shortcuts.xml'), shortcutsXml(pkg, scheme));
+      fs.writeFileSync(path.join(res, 'xml', 'shortcuts.xml'), shortcutsXml(pkg, pkg, scheme));
+      // Shortcut intents name the target package explicitly, and a debug build's applicationId carries the
+      // suffix — so the debug variant gets its own copy (src/debug overrides src/main), otherwise the debug
+      // shortcuts would open the release app (or nothing).
+      const debugXml = path.join(cfg.modRequest.platformProjectRoot, 'app/src/debug/res/xml');
+      const suffix = debugSuffix();
+      if (suffix) {
+        fs.mkdirSync(debugXml, { recursive: true });
+        fs.writeFileSync(path.join(debugXml, 'shortcuts.xml'), shortcutsXml(`${pkg}${suffix}`, pkg, scheme));
+      } else {
+        fs.rmSync(path.join(debugXml, 'shortcuts.xml'), { force: true });
+      }
       fs.writeFileSync(
         path.join(res, 'values', 'fern_shortcuts.xml'),
         `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n${Object.entries(SHORTCUT_LABELS)
@@ -130,17 +145,25 @@ const withFernManifest = (config) =>
 
 /**
  * Signing like the Kotlin app: debug builds use the repo's `credentials/debug.jks` (same key as
- * ../debug.jks) so APKs can be updated in place, release builds read SIGNING_* env vars.
+ * ../debug.jks) so APKs can be updated in place, release builds read SIGNING_* env vars:
+ *  - SIGNING_STORE_FILE (absolute, or relative to the project root; default `credentials/sign.jks`)
+ *  - SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD
+ * Without SIGNING_STORE_PASSWORD a release build falls back to the debug key (with a Gradle warning) so
+ * `assembleRelease` works locally and in CI forks without secrets — such an APK is not for distribution.
  * Debug applicationId suffix: `FERN_DEBUG_SUFFIX` (default ".expo" — installs next to the Kotlin build,
  * with separate data). Set FERN_DEBUG_SUFFIX=".debug" to replace the Kotlin debug build and take over its data.
  */
+const SIGNING_MARKER = '// fern-signing';
+
 const withFernSigning = (config) =>
   withAppBuildGradle(config, (cfg) => {
     let gradle = cfg.modResults.contents;
-    const suffix = process.env.FERN_DEBUG_SUFFIX ?? '.expo';
+    const suffix = debugSuffix();
+    // Idempotent: prebuild without --clean re-applies mods to the already-modified file.
+    if (gradle.includes(SIGNING_MARKER)) return cfg;
     gradle = gradle.replace(
       /signingConfigs\s*\{\s*debug\s*\{[^}]*\}/,
-      `signingConfigs {
+      `signingConfigs { ${SIGNING_MARKER}
         debug {
             storeFile file('../../credentials/debug.jks')
             storePassword 'IVY7834!DEbug'
@@ -148,11 +171,21 @@ const withFernSigning = (config) =>
             keyPassword 'IVY7834!DEbug'
         }
         release {
-            storeFile file(System.getenv('SIGNING_STORE_FILE') ?: '../../credentials/sign.jks')
+            storeFile new File(projectRoot).toPath().resolve(System.getenv('SIGNING_STORE_FILE') ?: 'credentials/sign.jks').toFile()
             storePassword System.getenv('SIGNING_STORE_PASSWORD')
             keyAlias System.getenv('SIGNING_KEY_ALIAS')
             keyPassword System.getenv('SIGNING_KEY_PASSWORD')
         }`,
+    );
+    // The template signs `release` with the debug config; use the release config when secrets are present.
+    gradle = gradle.replace(
+      /(buildTypes\s*\{[\s\S]*?release\s*\{[^}]*?)signingConfig signingConfigs\.debug/,
+      `$1if (System.getenv('SIGNING_STORE_PASSWORD')) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn('Fern: SIGNING_STORE_PASSWORD not set, release build is signed with the debug key')
+                signingConfig signingConfigs.debug
+            }`,
     );
     if (suffix && !gradle.includes('applicationIdSuffix')) {
       gradle = gradle.replace(

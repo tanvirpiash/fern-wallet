@@ -19,12 +19,18 @@ import { LoanType } from '@ivy/data/model/LoanType';
 import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
 import {
   AccountEditSheet,
+  AccountField,
   AccountPicker,
+  AmountField,
   AmountSheet,
   ColorSwatches,
+  DateTimeField,
   DEFAULT_ITEM_COLOR,
+  FormLabel,
+  IconNameField,
   IconPicker,
   timeServices,
+  useStickyValue,
 } from '@ivy/fern/components';
 import { Button, Card, Dialog, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
 import type { Instant, LocalDateTime } from '@ivy/java/time';
@@ -36,15 +42,7 @@ import { R } from '@ivy/R';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { CreateLoanData } from '@ivy/wallet/domain/deprecated/logic/model/CreateLoanData';
 import type { LoanModalData } from '@ivy/wallet/ui/theme/modal/LoanModal';
-import {
-  AccountField,
-  AmountField,
-  DateTimeFields,
-  FieldLabel,
-  IconNameRow,
-  ToggleRow,
-  useStickyModal,
-} from './shared';
+import { ToggleRow } from './shared';
 
 export interface LoanEditSheetProps {
   /** `state.loanModalData`: null = closed, `loan == null` = create */
@@ -63,7 +61,7 @@ export interface LoanEditSheetProps {
 }
 
 export function LoanEditSheet(props: LoanEditSheetProps): ReactNode {
-  const data = useStickyModal(props.modal);
+  const data = useStickyValue(props.modal);
   if (data == null) return null;
   return <LoanEditSheetBody key={data.id} {...props} data={data} visible={props.modal != null} />;
 }
@@ -168,7 +166,7 @@ function LoanEditSheetBody({
           />
         }
       >
-        <IconNameRow
+        <IconNameField
           icon={icon}
           defaultIcon="loan"
           color={color}
@@ -179,7 +177,7 @@ function LoanEditSheetBody({
           onPickIcon={() => setIconOpen(true)}
         />
 
-        <FieldLabel>{stringResource(R.string.loan_type)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.loan_type)}</FormLabel>
         <Segmented
           options={LOAN_TYPES.map((t) => ({
             value: t,
@@ -190,7 +188,7 @@ function LoanEditSheetBody({
           onChange={setType}
         />
 
-        <FieldLabel>{stringResource(R.string.enter_loan_amount_uppercase)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.enter_loan_amount_uppercase)}</FormLabel>
         <AmountField
           amount={amount}
           currency={currencyCode}
@@ -198,7 +196,7 @@ function LoanEditSheetBody({
           onPress={() => setAmountOpen(true)}
         />
 
-        <FieldLabel>{stringResource(R.string.associated_account)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.associated_account)}</FormLabel>
         <AccountField account={selectedAcc} onPress={() => setAccountPickerOpen(true)} />
 
         <Card padding={0} style={{ marginTop: space.m }}>
@@ -210,13 +208,13 @@ function LoanEditSheetBody({
           />
         </Card>
 
-        <FieldLabel>Date</FieldLabel>
-        <DateTimeFields dateTime={dateTime} onSetDate={onSetDate} onSetTime={onSetTime} />
+        <FormLabel>Date</FormLabel>
+        <DateTimeField dateTime={dateTime} onSetDate={onSetDate} onSetTime={onSetTime} />
 
-        <FieldLabel>{stringResource(R.string.choose_color)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.choose_color)}</FormLabel>
         <ColorSwatches selected={color} onSelect={setColor} />
 
-        <FieldLabel>{stringResource(R.string.note)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.note)}</FormLabel>
         <View>
           <TextField
             value={note}

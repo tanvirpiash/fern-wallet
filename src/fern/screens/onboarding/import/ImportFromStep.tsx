@@ -9,7 +9,6 @@ import { navigation } from '@ivy/navigation/NavigationRoot';
 import { CSVScreen } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { FlowTopBar, StepHeading } from '../shared/components';
-import { AreaIcons } from '../shared/icons';
 import { AppLogo } from './AppLogo';
 
 export function ImportFromStep({
@@ -53,7 +52,7 @@ export function ImportFromStep({
               justifyContent: 'center',
             }}
           >
-            <Icon icon={AreaIcons.Spreadsheet} size={22} color="onPrimarySoft" />
+            <Icon icon={Icons.Spreadsheet} size={22} color="onPrimarySoft" />
           </View>
           <View style={{ flex: 1, gap: space.xxs }}>
             <FText variant="bodyStrong">{stringResource(R.string.manual_csv_import)}</FText>

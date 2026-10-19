@@ -1,15 +1,17 @@
 /**
- * Fern list building blocks: ItemIcon (user icons), MoneyText, ListRow, SectionHeader.
+ * Fern list building blocks: ItemIcon (user icons), MoneyText, ListRow, SectionHeader and the grouped-list pieces
+ * (`ListGroup` for static cards of rows, `GroupedRow` + `groupPosition` for card groups rendered row by row in a
+ * FlatList).
  */
-import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon as ComposeIcon, drawableIdentifier, painterResource } from '@ivy/compose/image';
 import { Color } from '@ivy/compose/ui/graphics';
 import { Modifier } from '@ivy/compose/ui/Modifier';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
+import { format, shortenAmount, shouldShortAmount } from '@ivy/legacy/utils/AmountFormatting';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
-import { argbToHex, FText, Icon, onColor, Tappable, type ColorRef } from './primitives';
+import { argbToHex, Card, Divider, FText, Icon, onColor, resolveColor, Tappable, type ColorRef } from './primitives';
 import { useFern } from './theme/FernTheme';
 import type { FernType } from './theme/tokens';
 
@@ -32,23 +34,30 @@ export function customIconDrawable(iconName: string | null, size: ItemIconSize):
 /**
  * A user's category/account icon in a rounded tile tinted with the item's color.
  * `color` is the stored ARGB int (null → brand tint). `fallback` is shown when the icon name is unknown.
+ * `neutral` draws a plain `surfaceAlt` tile with `tint` ink instead (no user color: "Unspecified", form fields).
  */
 export function ItemIcon({
   iconName,
   color,
   size = 'm',
   fallback = Icons.Categories,
+  neutral,
+  tint = 'text',
   style,
 }: {
   iconName: string | null;
   color: number | null;
   size?: ItemIconSize;
   fallback?: FernIcon;
+  /** neutral tile (ignores `color`) */
+  neutral?: boolean;
+  /** ink of a neutral tile (default `text`); a token name or `#RRGGBB` */
+  tint?: ColorRef;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors, radius } = useFern();
-  const bg = color != null ? argbToHex(color).slice(0, 7) : colors.primarySoft;
-  const fg = color != null ? onColor(bg) : colors.onPrimarySoft;
+  const bg = neutral ? colors.surfaceAlt : color != null ? argbToHex(color).slice(0, 7) : colors.primarySoft;
+  const fg = neutral ? resolveColor(colors, tint) : color != null ? onColor(bg) : colors.onPrimarySoft;
   const drawable = customIconDrawable(iconName, size === 'l' ? 'l' : size === 'm' ? 'm' : 's');
   const tile = TILE[size];
   return (
@@ -68,7 +77,7 @@ export function ItemIcon({
       {drawable ? (
         <ComposeIcon
           painter={painterResource(drawable)}
-          tint={Color(parseInt(`FF${fg.slice(1)}`, 16))}
+          tint={Color(parseInt(`FF${fg.slice(1, 7)}`, 16))}
           modifier={Modifier.size(GLYPH[size])}
         />
       ) : (
@@ -88,7 +97,8 @@ const CURRENCY_VARIANT: Record<MoneySize, FernType> = { XL: 'h3', L: 'label', M:
 
 /**
  * An amount with its currency. `kind` sets sign and color (income `+`, expense `−`); `neutral` keeps the value's own
- * sign. `hidden` masks it (hide-balance setting).
+ * sign. `hidden` masks it (hide-balance setting). `compact` shortens big amounts (≥ 100k) to `1.25m` / `350k`
+ * (Kotlin `shortenBigNumbers`).
  */
 export function MoneyText({
   amount,
@@ -98,6 +108,7 @@ export function MoneyText({
   colored = kind !== 'neutral',
   showSign = kind === 'income' || kind === 'expense',
   hidden,
+  compact,
   color,
   align = 'left',
   style,
@@ -110,6 +121,8 @@ export function MoneyText({
   colored?: boolean;
   showSign?: boolean;
   hidden?: boolean;
+  /** shorten amounts ≥ 100k (`1.25m`, `350k`) */
+  compact?: boolean;
   /** overrides the kind color */
   color?: ColorRef;
   align?: 'left' | 'right' | 'center';
@@ -118,13 +131,13 @@ export function MoneyText({
   const { space } = useFern();
   const ink: ColorRef = color ?? (colored && kind !== 'neutral' ? kind : 'text');
   const sign = showSign ? (kind === 'income' ? '+' : kind === 'expense' ? '−' : '') : amount < 0 ? '−' : '';
-  const value = hidden ? '••••' : `${sign}${format(Math.abs(amount), currency)}`;
+  const abs = Math.abs(amount);
+  const number = compact && shouldShortAmount(abs) ? shortenAmount(abs) : format(abs, currency);
+  const value = hidden ? '••••' : `${sign}${number}`;
   return (
     <View
       accessible
-      accessibilityLabel={
-        hidden ? 'Hidden amount' : `${sign === '−' ? 'minus ' : ''}${format(Math.abs(amount), currency)} ${currency}`
-      }
+      accessibilityLabel={hidden ? 'Hidden amount' : `${sign === '−' ? 'minus ' : ''}${number} ${currency}`}
       style={[
         {
           flexDirection: 'row',
@@ -163,6 +176,9 @@ export interface ListRowProps {
   onPress?: () => void;
   onLongPress?: () => void;
   disabled?: boolean;
+  /** default `button` (e.g. `radio` / `switch` for selection rows) */
+  accessibilityRole?: AccessibilityRole;
+  accessibilityState?: { selected?: boolean; checked?: boolean };
   style?: StyleProp<ViewStyle>;
 }
 
@@ -178,6 +194,8 @@ export function ListRow({
   onPress,
   onLongPress,
   disabled,
+  accessibilityRole,
+  accessibilityState,
   style,
 }: ListRowProps): ReactNode {
   const { colors, radius, space } = useFern();
@@ -237,6 +255,8 @@ export function ListRow({
         disabled={disabled}
         scale={false}
         accessibilityLabel={title}
+        accessibilityRole={accessibilityRole}
+        accessibilityState={accessibilityState}
         style={rowStyle}
       >
         {body}
@@ -289,5 +309,92 @@ export function SectionHeader({
         </Tappable>
       )}
     </View>
+  );
+}
+
+// ---------------------------------------------------------------- grouped lists
+
+/** Where a row sits in a card group (`'single'` = a card of its own). */
+export type GroupPosition = 'single' | 'first' | 'middle' | 'last';
+
+/** The position of row `index` in a group of `count` rows. */
+export function groupPosition(index: number, count: number): GroupPosition {
+  if (count <= 1) return 'single';
+  if (index === 0) return 'first';
+  return index === count - 1 ? 'last' : 'middle';
+}
+
+/**
+ * One row of a card group rendered item by item (FlatList friendly): the first row rounds the top corners, the last
+ * the bottom ones, rows after the first get an inset hairline on top. Build the positions with `groupPosition`.
+ *
+ *   renderItem={({ item }) => <GroupedRow position={item.pos} dividerInset={72}><ListRow … /></GroupedRow>}
+ */
+export function GroupedRow({
+  position,
+  dividerInset = 0,
+  style,
+  children,
+}: {
+  position: GroupPosition;
+  /** left inset of the hairline above this row (line it up with the row text) */
+  dividerInset?: number;
+  style?: StyleProp<ViewStyle>;
+  children?: ReactNode;
+}): ReactNode {
+  const { colors, radius } = useFern();
+  const top = position === 'single' || position === 'first';
+  const bottom = position === 'single' || position === 'last';
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderLeftWidth: 1,
+          borderRightWidth: 1,
+          borderTopWidth: top ? 1 : 0,
+          borderBottomWidth: bottom ? 1 : 0,
+          borderTopLeftRadius: top ? radius.l : 0,
+          borderTopRightRadius: top ? radius.l : 0,
+          borderBottomLeftRadius: bottom ? radius.l : 0,
+          borderBottomRightRadius: bottom ? radius.l : 0,
+          overflow: 'hidden',
+        },
+        style,
+      ]}
+    >
+      {!top && <Divider inset={dividerInset} />}
+      {children}
+    </View>
+  );
+}
+
+/**
+ * A card of rows (`ListRow`s, form rows) with inset hairlines between them. Falsy children (conditional rows) are
+ * skipped, so dividers only sit between rendered rows. For long lists use `GroupedRow` in a FlatList.
+ */
+export function ListGroup({
+  children,
+  inset = 68,
+  tone = 'surface',
+  style,
+}: {
+  children?: ReactNode;
+  /** divider indent (default 68: row padding 16 + icon tile 40 + gap 12; 72 for 44 dp tiles, 16 for text rows) */
+  inset?: number;
+  tone?: 'surface' | 'alt';
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const rows = Children.toArray(children).filter(isValidElement);
+  return (
+    <Card padding={0} tone={tone} style={[{ overflow: 'hidden' }, style]}>
+      {rows.map((row, i) => (
+        <Fragment key={row.key ?? i}>
+          {i > 0 && <Divider inset={inset} />}
+          {row}
+        </Fragment>
+      ))}
+    </Card>
   );
 }

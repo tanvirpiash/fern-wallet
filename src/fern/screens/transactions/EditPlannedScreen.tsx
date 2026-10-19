@@ -21,12 +21,12 @@ import {
   Card,
   Chip,
   Dialog,
-  Divider,
   FText,
   Icon,
   IconButton,
   Icons,
   ItemIcon,
+  ListGroup,
   ListRow,
   MoneyText,
   Screen,
@@ -240,7 +240,7 @@ const EditPlannedContent = composable(function EditPlannedContent({
         />
 
         {/* Details */}
-        <Card padding={0} style={{ overflow: 'hidden' }}>
+        <ListGroup inset={space.l}>
           <ListRow
             leading={
               <ItemIcon
@@ -256,23 +256,19 @@ const EditPlannedContent = composable(function EditPlannedContent({
             onPress={() => setAccountPickerVisible(true)}
           />
           {type !== TransactionType.TRANSFER && (
-            <>
-              <Divider inset={space.l} />
-              <ListRow
-                leading={
-                  state.category != null ? (
-                    <ItemIcon iconName={state.category.icon?.id ?? null} color={state.category.color.value} size="s" />
-                  ) : undefined
-                }
-                icon={state.category == null ? Icons.Categories : undefined}
-                title={state.category?.name.value ?? stringResource(R.string.add_category)}
-                subtitle={state.category != null ? stringResource(R.string.choose_category) : null}
-                chevron
-                onPress={() => onEvent(E.OnCategoryModalVisible({ visible: true }))}
-              />
-            </>
+            <ListRow
+              leading={
+                state.category != null ? (
+                  <ItemIcon iconName={state.category.icon?.id ?? null} color={state.category.color.value} size="s" />
+                ) : undefined
+              }
+              icon={state.category == null ? Icons.Categories : undefined}
+              title={state.category?.name.value ?? stringResource(R.string.add_category)}
+              subtitle={state.category != null ? stringResource(R.string.choose_category) : null}
+              chevron
+              onPress={() => onEvent(E.OnCategoryModalVisible({ visible: true }))}
+            />
           )}
-          <Divider inset={space.l} />
           {ruleSet && state.startDate != null ? (
             <ListRow
               icon={state.oneTime ? Icons.Planned : Icons.Recurring}
@@ -294,7 +290,6 @@ const EditPlannedContent = composable(function EditPlannedContent({
               onPress={showRecurringRuleModal}
             />
           )}
-          <Divider inset={space.l} />
           <ListRow
             icon={Icons.File}
             title={
@@ -306,7 +301,7 @@ const EditPlannedContent = composable(function EditPlannedContent({
             chevron
             onPress={() => onEvent(E.OnDescriptionModalVisible({ visible: true }))}
           />
-        </Card>
+        </ListGroup>
 
         {type === TransactionType.TRANSFER && (
           <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>

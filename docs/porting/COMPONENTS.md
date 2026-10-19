@@ -13,14 +13,13 @@ ViewModel. Read the source for details. This is the API summary.
 ```ts
 isTransaction(item: TransactionHistoryItem): item is Transaction        // _tag === 'Transaction'
 isDateDivider(item): item is TransactionHistoryDateDivider
-type GroupPosition = 'single' | 'first' | 'middle' | 'last'
 interface TransactionRowProps {
   transaction: Transaction; accounts: readonly Account[]; categories: readonly Category[]; baseCurrency: string;
   showAccountColor?: boolean;                        // shouldShowAccountSpecificColorInTransactions
   onPress?: (t: Transaction) => void;                // only fires when the account still exists (Kotlin)
   onPayOrGet?: (t) => void; onSkip?: (t) => void;    // buttons shown when dueDate != null && dateTime == null
   onAccountPress?: (a: Account) => void; onCategoryPress?: (c: Category) => void;
-  groupPosition?: GroupPosition; style?;
+  groupPosition?: GroupPosition /* from @ivy/fern/ui */; style?;
 }
 interface DateDividerRowProps { date: LocalDate; income: number; expenses: number; baseCurrency: string; first?: boolean; style? }
 interface DueSectionData { trns: readonly Transaction[]; expanded: boolean; income: number; expenses: number }
@@ -32,18 +31,20 @@ buildHistoryItems(history, upcoming: DueSectionData|null, overdue: DueSectionDat
 interface TransactionHistoryListProps {
   history: readonly TransactionHistoryItem[]; upcoming?: DueSection | null; overdue?: DueSection | null;
   baseCurrency: string; accounts: readonly Account[]; categories: readonly Category[]; showAccountColors?: boolean;
-  onTransactionPress: (t: Transaction) => void; onPayOrGet: (t) => void; onSkip?: (t) => void;
+  onTransactionPress: (t: Transaction) => void; onPayOrGet?: (t) => void /* no Pay/Get button when omitted */; onSkip?: (t) => void;
   onSkipAll?: (ts: readonly Transaction[]) => void;   // overdue only, like Kotlin
   onUpcomingExpandedChange?: (e: boolean) => void; onOverdueExpandedChange?: (e: boolean) => void;
   onAccountPress?: (a: Account) => void; onCategoryPress?: (c: Category) => void;
   ListHeaderComponent?: ReactElement | null; ListFooterComponent?: ReactElement | null;
-  emptyTitle?: string /* default R.string.no_transactions */; emptyMessage?: string;
+  emptyTitle?: string /* default R.string.no_transactions */; emptyMessage?: string; emptyIcon?: FernIcon /* Receipt */;
+  loading?: boolean /* skeleton rows instead of the empty state */;
   bottomInset?: number /* default 120 */; listRef?: Ref<FlatList<HistoryListItem>>;
   flatListProps?: Omit<FlatListProps<HistoryListItem>, 'data'|'renderItem'|'keyExtractor'>;
 }
 ```
 - `TransactionHistoryList` is a FlatList: use it inside `<Screen padded={false}>` (it adds the gutter). Each day's rows
-  are grouped into one card under a date divider; `EmptyState` when everything is empty.
+  are grouped into one card under a date divider (`GroupedRow`); `EmptyState` when everything is empty, skeleton rows
+  while `loading` (Home: base currency not loaded yet; Transactions: account/category not loaded yet).
 - Upcoming/overdue: Home passes `state.upcoming`/`state.overdue` (`LegacyDueSection`) as they are. Transactions passes
   `{ trns: state.upcoming, expanded: state.upcomingExpanded, income: state.upcomingIncome, expenses: state.upcomingExpenses }`.
   Search passes neither.
@@ -105,8 +106,10 @@ Kotlin `ChoosePeriodModal` logic 1:1. On Set it calls `ivyWalletCtx().updateSele
 ## AmountSheet (`amount.tsx`)
 ```ts
 { visible; onDismiss; currency: string; initialAmount?: number|null; onConfirm: (amount: number) => void; title?; subtitle?;
-  allowNegative?: boolean; tone?: 'text'|'income'|'expense'|'transfer'; confirmLabel?; requireValue?: boolean /* default true */ }
+  allowNegative?: boolean; tone?: 'text'|'income'|'expense'|'transfer'; confirmLabel?; requireValue?: boolean /* default true */;
+  requirePositive?: boolean /* confirm needs > 0 */; decimals?: number /* default: currency decimals, max 8 */ }
 ```
+Exchange rates: `decimals={RATE_DECIMALS /* 12, Kotlin decimalCountMax */} requirePositive`.
 
 ## TagPicker (`tags.tsx`) — maps 1:1 onto EditTransaction `TagEvent`s
 ```ts
@@ -119,15 +122,31 @@ Kotlin `ChoosePeriodModal` logic 1:1. On Set it calls `ivyWalletCtx().updateSele
 ```ts
 AccountEditSheetProps { visible; onDismiss; account: LegacyAccount|null /* null = create */; baseCurrency: string; balance?: number;
   adjustBalanceMode?: boolean; forceNonZeroBalance?: boolean; autoFocus?: boolean;
+  initial?: { name?; color?: number; icon?: string|null; currency? } /* create prefill */;
   onCreate: (data: CreateAccountData) => void; onEdit?: (account: LegacyAccount, newBalance: number) => void }
 accountEditPropsFrom(modal: AccountModalData|null)   // → visible/account/baseCurrency/balance/adjustBalanceMode/forceNonZeroBalance/autoFocus
 CategoryEditSheetProps { visible; onDismiss; category: Category|null; autoFocus?: boolean;
+  initial?: { name?; color?: number; icon?: string|null } /* create prefill */;
   onCreate: (data: CreateCategoryData) => void; onEdit?: (updatedCategory: Category) => void }
 categoryEditPropsFrom(modal: CategoryModalData|null)
 ```
+- While closing (`visible` false) the sheets keep the account/category they opened with, so the title doesn't flip
+  to "New …" when the caller's modal data turns null during the exit animation (TagPicker's tag editor too).
 Output matches the legacy modals exactly (`CreateAccountData` with ComposeColor; edited account
 `{...account, name, currency, includeInBalance, icon, color: toArgb}` + balance; edited category
 `{...category, name: NotBlankTrimmedString, color: ColorInt, icon: IconAsset}`).
+
+## Form fields (`fields.tsx`)
+```ts
+FormLabel { children: string }                                   // muted section label in a form
+IconNameField { icon: string|null; defaultIcon: string; color: number /*ARGB*/; name; onName(name); placeholder;
+  autoFocus: boolean; onPickIcon() }                             // icon tile (+ pencil) and name TextField
+AmountField { amount: number; currency; label /* a11y */; onPress() }      // big amount → open AmountSheet
+AccountField { account: LegacyAccount|null; onPress() }                     // selected account or "Choose account"
+DateTimeField { dateTime: LocalDateTime; onSetDate(); onSetTime() }         // date (weekday) + time tiles
+```
+Used by the account/category edit sheets and the loan / loan-record sheets. The screen opens the native pickers
+(`ivyWalletCtx().datePicker(…)` or a VM event such as `OnChangeDate`).
 
 ## ReorderSheet (`reorder.tsx`)
 ```ts
@@ -139,7 +158,9 @@ Drag by grip (RNGH pan) or ↑/↓ buttons (also a11y actions). Save returns the
 
 ## Other
 `timeServices()` → `{converter, provider, formatter}` from the app runtime (the `LocalTime*` locals live in the legacy
-design layer, don't use them in fresh UI). `useOpenSession(visible)`.
+design layer, don't use them in fresh UI). `useOpenSession(visible)` (key a form so each opening starts from the
+props). `useStickyValue(modal)` (the last non-null `XModalData`: a VM-driven sheet keeps its content while it animates
+out; key its body by `data.id`).
 
 ## Data type sources
 `Transaction`, `TransactionHistoryItem` `@ivy/base/legacy` · `TransactionHistoryDateDivider` `@ivy/wallet/domain/data` ·
@@ -149,6 +170,8 @@ design layer, don't use them in fresh UI). `useOpenSession(visible)`.
 `@ivy/loans/loan/data/DisplayLoan` · `TimePeriod` `@ivy/legacy/data/model/TimePeriod` · `IvyCurrency`
 `@ivy/wallet/domain/data/IvyCurrency` · `CreateAccountData`/`CreateCategoryData` `@ivy/wallet/domain/deprecated/logic/model`.
 
-## Known `@ivy/fern/ui` gaps (worked around locally)
-`Chip` has no `onLongPress`; `ItemIcon` has no neutral look; `Keypad` has no ± key; `ListRow` has no `selected` state;
-no reorderable list primitive (lives in ReorderSheet).
+## Known `@ivy/fern/ui` gaps
+`Keypad` has no ± key (AmountSheet uses a tonal "+/−" button); `ListRow` has no `selected` look (pickers tint the row
+themselves); no reorderable list primitive (lives in ReorderSheet); `ItemIcon` always tints drawables (import-source
+logos render untinted through the compose `Image` shim, `onboarding/import/AppLogo.tsx`); `Legend` rounds shares to
+whole percents.

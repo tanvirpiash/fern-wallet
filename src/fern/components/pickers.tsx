@@ -184,11 +184,6 @@ const ICON_ITEMS: readonly IconItem[] = ICON_SECTIONS.flatMap((s) => {
   return rows;
 });
 
-/** `#RRGGBB` → opaque ARGB int (so `ItemIcon` can draw neutral tiles). */
-function hexToArgb(hex: string): number {
-  return parseInt(`FF${hex.slice(1, 7)}`, 16) | 0;
-}
-
 export interface IconPickerProps {
   visible: boolean;
   onDismiss: () => void;
@@ -204,7 +199,6 @@ export interface IconPickerProps {
 export function IconPicker({ visible, onDismiss, selected, color, onSelect }: IconPickerProps): ReactNode {
   const { colors, radius, space } = useFern();
   const height = useListHeight(0.7);
-  const neutral = hexToArgb(colors.surfaceAlt);
   return (
     <Sheet visible={visible} onDismiss={onDismiss} title={stringResource(R.string.choose_icon)} scroll={false}>
       <FlatList
@@ -239,7 +233,7 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
                       borderColor: on ? colors.primary : 'transparent',
                     }}
                   >
-                    <ItemIcon iconName={name} color={on ? (color ?? neutral) : neutral} />
+                    <ItemIcon iconName={name} color={on ? color : null} neutral={!on || color == null} />
                   </Tappable>
                 );
               })}

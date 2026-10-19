@@ -11,28 +11,13 @@
  */
 import * as Result from 'effect/Result';
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { Color } from '@ivy/compose/ui/graphics';
 import type { Category } from '@ivy/data/model/Category';
 import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
 import { IconAsset } from '@ivy/data/model/primitive/IconAsset';
 import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import {
-  Button,
-  Card,
-  FText,
-  Icon,
-  Icons,
-  ItemIcon,
-  ListRow,
-  MoneyText,
-  Sheet,
-  Switch,
-  Tappable,
-  TextField,
-  useFern,
-} from '@ivy/fern/ui';
+import { Button, Card, Icons, ListRow, Sheet, Switch, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import { R } from '@ivy/R';
@@ -43,80 +28,13 @@ import type { AccountModalData } from '@ivy/wallet/ui/theme/modal/edit/AccountMo
 import type { CategoryModalData } from '@ivy/wallet/ui/theme/modal/edit/CategoryModal';
 import { AmountSheet } from './amount';
 import { DEFAULT_ITEM_COLOR } from './data/colors';
+import { AmountField, FormLabel, IconNameField } from './fields';
 import { useOpenSession } from './internal';
 import { ColorSwatches, CurrencyPicker, IconPicker } from './pickers';
 
 /** `Color(argb).toArgb()` — the signed int the Kotlin app stored. */
 function normalizeArgb(argb: number): number {
   return Color(argb).toArgb();
-}
-
-// ---------------------------------------------------------------- shared form parts
-
-/** Icon tile (opens the icon picker) + name field. */
-function IconNameRow({
-  icon,
-  defaultIcon,
-  color,
-  name,
-  onName,
-  placeholder,
-  autoFocus,
-  onPickIcon,
-}: {
-  icon: string | null;
-  defaultIcon: string;
-  color: number;
-  name: string;
-  onName: (v: string) => void;
-  placeholder: string;
-  autoFocus: boolean;
-  onPickIcon: () => void;
-}): ReactNode {
-  const { colors, radius, space } = useFern();
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-      <Tappable
-        onPress={onPickIcon}
-        accessibilityLabel={stringResource(R.string.choose_icon)}
-        style={{ borderRadius: radius.m }}
-      >
-        <ItemIcon iconName={icon ?? defaultIcon} color={color} />
-        <View
-          style={{
-            position: 'absolute',
-            right: -2,
-            bottom: -2,
-            width: 18,
-            height: 18,
-            borderRadius: 9,
-            backgroundColor: colors.surfaceRaised,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon icon={Icons.Edit} size={11} color="textMuted" />
-        </View>
-      </Tappable>
-      <TextField
-        value={name}
-        onChangeText={onName}
-        placeholder={placeholder}
-        autoFocus={autoFocus}
-        autoCapitalize="sentences"
-        style={{ flex: 1 }}
-      />
-    </View>
-  );
-}
-
-function FieldLabel({ children }: { children: string }): ReactNode {
-  const { space } = useFern();
-  return (
-    <FText variant="label" color="textMuted" style={{ marginTop: space.xl, marginBottom: space.s }}>
-      {children}
-    </FText>
-  );
 }
 
 // ---------------------------------------------------------------- AccountEditSheet
@@ -136,6 +54,8 @@ export interface AccountEditSheetProps {
   forceNonZeroBalance?: boolean;
   /** focus the name field on open (default true; Kotlin `autoFocusKeyboard`) */
   autoFocus?: boolean;
+  /** create only: prefill the form (e.g. an onboarding suggestion) */
+  initial?: { name?: string; color?: number; icon?: string | null; currency?: string };
   onCreate: (data: CreateAccountData) => void;
   /** edited account (name, currency, color, icon, includeInBalance) + the balance from the form */
   onEdit?: (account: Account, newBalance: number) => void;
@@ -167,20 +87,25 @@ export function AccountEditSheet(props: AccountEditSheetProps): ReactNode {
 function AccountEditSheetBody({
   visible,
   onDismiss,
-  account,
+  account: accountProp,
   baseCurrency,
   balance: initialBalance = 0,
   adjustBalanceMode = false,
   forceNonZeroBalance = false,
   autoFocus = true,
+  initial,
   onCreate,
   onEdit,
 }: AccountEditSheetProps): ReactNode {
-  const { colors, radius, space } = useFern();
-  const [name, setName] = useState(account?.name ?? '');
-  const [color, setColor] = useState(account?.color ?? DEFAULT_ITEM_COLOR);
-  const [icon, setIcon] = useState<string | null>(account?.icon ?? null);
-  const [currency, setCurrency] = useState(account?.currency ?? baseCurrency);
+  const { space } = useFern();
+  // The body is keyed by the open session: keep the account it opened with while the sheet animates out, so the
+  // title doesn't flip to "New account" when the caller's modal data turns null.
+  const [openedAccount] = useState(accountProp);
+  const account = visible ? accountProp : openedAccount;
+  const [name, setName] = useState(account?.name ?? initial?.name ?? '');
+  const [color, setColor] = useState(account?.color ?? initial?.color ?? DEFAULT_ITEM_COLOR);
+  const [icon, setIcon] = useState<string | null>(account != null ? account.icon : (initial?.icon ?? null));
+  const [currency, setCurrency] = useState(account?.currency ?? initial?.currency ?? baseCurrency);
   const [balance, setBalance] = useState(initialBalance);
   const [includeInBalance, setIncludeInBalance] = useState(account?.includeInBalance ?? true);
   const [iconOpen, setIconOpen] = useState(false);
@@ -234,7 +159,7 @@ function AccountEditSheetBody({
           />
         }
       >
-        <IconNameRow
+        <IconNameField
           icon={icon}
           defaultIcon="account"
           color={color}
@@ -245,26 +170,16 @@ function AccountEditSheetBody({
           onPickIcon={() => setIconOpen(true)}
         />
 
-        <FieldLabel>{stringResource(R.string.choose_color)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.choose_color)}</FormLabel>
         <ColorSwatches selected={color} onSelect={setColor} />
 
-        <FieldLabel>{stringResource(R.string.enter_account_balance)}</FieldLabel>
-        <Tappable
+        <FormLabel>{stringResource(R.string.enter_account_balance)}</FormLabel>
+        <AmountField
+          amount={balance}
+          currency={currency}
+          label={stringResource(R.string.enter_account_balance)}
           onPress={() => setAmountOpen(true)}
-          accessibilityLabel={stringResource(R.string.enter_account_balance)}
-          style={{
-            borderRadius: radius.l,
-            backgroundColor: colors.surfaceAlt,
-            paddingHorizontal: space.l,
-            paddingVertical: space.l,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: space.m,
-          }}
-        >
-          <MoneyText amount={balance} currency={currency} size="L" style={{ flex: 1 }} />
-          <Icon icon={Icons.Edit} size={18} color="textMuted" />
-        </Tappable>
+        />
 
         <Card padding={0} style={{ marginTop: space.m }}>
           <ListRow
@@ -328,6 +243,8 @@ export interface CategoryEditSheetProps {
   category: Category | null;
   /** focus the name field on open (default true; Kotlin `autoFocusKeyboard`) */
   autoFocus?: boolean;
+  /** create only: prefill the form (e.g. an onboarding suggestion) */
+  initial?: { name?: string; color?: number; icon?: string | null };
   onCreate: (data: CreateCategoryData) => void;
   /** the edited category (name, color, icon) */
   onEdit?: (updatedCategory: Category) => void;
@@ -352,14 +269,20 @@ export function CategoryEditSheet(props: CategoryEditSheetProps): ReactNode {
 function CategoryEditSheetBody({
   visible,
   onDismiss,
-  category,
+  category: categoryProp,
   autoFocus = true,
+  initial,
   onCreate,
   onEdit,
 }: CategoryEditSheetProps): ReactNode {
-  const [name, setName] = useState(category?.name.value ?? '');
-  const [color, setColor] = useState(category?.color.value ?? DEFAULT_ITEM_COLOR);
-  const [icon, setIcon] = useState<string | null>(category?.icon?.id ?? null);
+  // keep the category the sheet opened with while it animates out (see AccountEditSheetBody)
+  const [openedCategory] = useState(categoryProp);
+  const category = visible ? categoryProp : openedCategory;
+  const [name, setName] = useState(category?.name.value ?? initial?.name ?? '');
+  const [color, setColor] = useState(category?.color.value ?? initial?.color ?? DEFAULT_ITEM_COLOR);
+  const [icon, setIcon] = useState<string | null>(
+    category != null ? (category.icon?.id ?? null) : (initial?.icon ?? null),
+  );
   const [iconOpen, setIconOpen] = useState(false);
 
   const save = (): void => {
@@ -394,7 +317,7 @@ function CategoryEditSheetBody({
           />
         }
       >
-        <IconNameRow
+        <IconNameField
           icon={icon}
           defaultIcon="category"
           color={color}
@@ -404,7 +327,7 @@ function CategoryEditSheetBody({
           autoFocus={autoFocus}
           onPickIcon={() => setIconOpen(true)}
         />
-        <FieldLabel>{stringResource(R.string.choose_color)}</FieldLabel>
+        <FormLabel>{stringResource(R.string.choose_color)}</FormLabel>
         <ColorSwatches selected={color} onSelect={setColor} />
       </Sheet>
 

@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Button, Chip, FText, Icon, Icons, Segmented, TextField, useFern } from '@ivy/fern/ui';
+import { Badge, Button, Chip, FText, Icons, Segmented, TextField, useFern } from '@ivy/fern/ui';
 import {
   DateMetadata,
   type ColumnMapping,
@@ -113,27 +113,14 @@ export function MappingCard<M>({
 }
 
 function StatusPill({ required, success }: { required: boolean; success: boolean }): ReactNode {
-  const { colors, radius, space } = useFern();
-  const bg = success ? colors.primarySoft : required ? colors.dangerSoft : colors.surfaceAlt;
-  const fg = success ? colors.onPrimarySoft : required ? colors.danger : colors.textMuted;
   const label = success ? 'Parsed' : required ? 'Required' : 'Optional';
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.xs,
-        paddingHorizontal: space.s,
-        height: 24,
-        borderRadius: radius.pill,
-        backgroundColor: bg,
-      }}
-    >
-      {success && <Icon icon={Icons.Check} size={14} color={fg} strokeWidth={2.6} />}
-      <FText variant="caption" color={fg}>
-        {label}
-      </FText>
-    </View>
+    <Badge
+      label={label}
+      tone={success ? 'primary' : required ? 'danger' : 'neutral'}
+      icon={success ? Icons.Check : undefined}
+      size="m"
+    />
   );
 }
 

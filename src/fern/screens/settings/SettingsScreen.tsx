@@ -9,12 +9,15 @@ import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { CurrencyPicker } from '@ivy/fern/components';
 import {
+  Avatar,
   Card,
   Dialog,
   FText,
   Icon,
   Icons,
+  ListGroup,
   ListRow,
+  ProgressDialog,
   Screen,
   SectionHeader,
   Switch,
@@ -37,7 +40,6 @@ import { R } from '@ivy/R';
 import { SettingsEvent } from '@ivy/settings/SettingsEvent';
 import { SettingsViewModel } from '@ivy/settings/SettingsViewModel';
 import { NameSheet, StartDayOfMonthSheet } from './SettingsSheets';
-import { BlockingProgress, RowGroup, SettingsIcons } from './shared';
 
 type Overlay = 'none' | 'currency' | 'name' | 'startDay' | 'deleteAll' | 'deleteAllFinal';
 
@@ -90,22 +92,22 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
 
       {/* ---------------------------------------------------------------- import & export */}
       <SectionHeader title={stringResource(R.string.import_export)} />
-      <RowGroup>
+      <ListGroup>
         <ListRow
-          icon={SettingsIcons.Csv}
+          icon={Icons.Spreadsheet}
           title={stringResource(R.string.export_to_csv)}
           subtitle={stringResource(R.string.do_not_use_for_backup_purposes)}
           onPress={() => onEvent(SettingsEvent.ExportToCsv({ rootScreen: root }))}
           chevron
         />
         <ListRow
-          icon={SettingsIcons.Shield}
+          icon={Icons.ShieldCheck}
           title={stringResource(R.string.backup_data)}
           onPress={() => onEvent(SettingsEvent.BackupData({ rootScreen: root }))}
           chevron
         />
         <ListRow
-          icon={SettingsIcons.Drive}
+          icon={Icons.Drive}
           title={stringResource(R.string.google_drive_backup)}
           onPress={() => nav.navigateTo(DriveBackupScreen)}
           chevron
@@ -116,11 +118,11 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
           onPress={() => nav.navigateTo(ImportScreen({ launchedFromOnboarding: false }))}
           chevron
         />
-      </RowGroup>
+      </ListGroup>
 
       {/* ---------------------------------------------------------------- app settings */}
       <SectionHeader title={stringResource(R.string.app_settings)} />
-      <RowGroup>
+      <ListGroup>
         <ListRow
           icon={themeIcon(uiState.currentTheme)}
           title={themeLabel(uiState.currentTheme)}
@@ -144,7 +146,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
           chevron
         />
         <ListRow
-          icon={SettingsIcons.StartDay}
+          icon={Icons.CalendarDays}
           title={stringResource(R.string.start_date_of_month)}
           value={`${startDateOfMonth}`}
           onPress={() => setOverlay('startDay')}
@@ -156,10 +158,10 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
           onPress={() => nav.navigateTo(FeaturesScreen)}
           chevron
         />
-      </RowGroup>
+      </ListGroup>
 
       <SectionHeader title="Privacy & display" />
-      <RowGroup>
+      <ListGroup>
         {switchRow('lock', Icons.Fingerprint, stringResource(R.string.lock_app), uiState.lockApp, (lockApp) =>
           onEvent(SettingsEvent.SetLockApp({ lockApp })),
         )}
@@ -195,31 +197,31 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
             onEvent(SettingsEvent.SetTransfersAsIncomeExpense({ treatTransfersAsIncomeExpense })),
           stringResource(R.string.transfers_as_income_expense_description),
         )}
-      </RowGroup>
+      </ListGroup>
 
       {/* ---------------------------------------------------------------- other */}
       {/* NOTE: rate/share, the Ivy GitHub/Telegram/issue links, T&C/privacy, Releases and Contributors are removed
           (user decision 2026-10-19: no Ivy links in Fern; those screens showed Ivy's GitHub data). */}
       <SectionHeader title={stringResource(R.string.other)} />
-      <RowGroup>
+      <ListGroup>
         <ListRow
-          icon={SettingsIcons.Attributions}
+          icon={Icons.Book}
           title={stringResource(R.string.attributions)}
           onPress={() => nav.navigateTo(AttributionsScreen)}
           chevron
         />
-      </RowGroup>
+      </ListGroup>
 
       {/* ---------------------------------------------------------------- danger zone */}
       <SectionHeader title={stringResource(R.string.danger_zone)} />
-      <RowGroup>
+      <ListGroup>
         <ListRow
           icon={Icons.Delete}
           title={stringResource(R.string.delete_all_user_data)}
           destructive
           onPress={() => setOverlay('deleteAll')}
         />
-      </RowGroup>
+      </ListGroup>
 
       {/* ---------------------------------------------------------------- version */}
       <FText
@@ -274,7 +276,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
           onEvent(SettingsEvent.DeleteAllUserData);
         }}
       />
-      <BlockingProgress
+      <ProgressDialog
         visible={uiState.progressState}
         title={stringResource(R.string.exporting_data)}
         message={stringResource(R.string.exporting_data_description)}
@@ -300,7 +302,6 @@ function ProfileCard({
 }): ReactNode {
   const { colors, space } = useFern();
   const displayName = name.trim() !== '' ? name : stringResource(R.string.anonymous);
-  const initial = name.trim() !== '' ? name.trim().charAt(0).toUpperCase() : null;
   return (
     <Card padding={0} style={[{ overflow: 'hidden' }, style]}>
       <Tappable
@@ -309,24 +310,7 @@ function ProfileCard({
         accessibilityLabel={`${stringResource(R.string.edit_name)}: ${displayName}`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.l, padding: space.l }}
       >
-        <View
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 28,
-            backgroundColor: colors.primarySoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {initial != null ? (
-            <FText variant="h2" color="onPrimarySoft">
-              {initial}
-            </FText>
-          ) : (
-            <Icon icon={SettingsIcons.User} size={26} color="onPrimarySoft" />
-          )}
-        </View>
+        <Avatar name={name} icon={Icons.User} size={56} />
         <View style={{ flex: 1, gap: 2 }}>
           <FText variant="overline" color="textMuted">
             {stringResource(R.string.account_uppercase)}
@@ -371,9 +355,9 @@ function themeIcon(theme: Theme): FernIcon {
     case Theme.DARK:
       return Icons.Moon;
     case Theme.AMOLED_DARK:
-      return SettingsIcons.ThemeAmoled;
+      return Icons.ThemeAmoled;
     case Theme.AUTO:
-      return SettingsIcons.ThemeAuto;
+      return Icons.ThemeAuto;
   }
 }
 

@@ -6,10 +6,9 @@ import { View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { stringResource } from '@ivy/compose/resources';
-import { Button, Card, FText, Icon, useFern } from '@ivy/fern/ui';
+import { Button, Card, FText, Icon, Icons, useFern } from '@ivy/fern/ui';
 import { R } from '@ivy/R';
 import { BrandMark } from '../shared/components';
-import { AreaIcons } from '../shared/icons';
 
 export function SplashLoginStep({
   splash,
@@ -62,7 +61,7 @@ export function SplashLoginStep({
         >
           <Card tone="alt" style={{ gap: space.s }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-              <Icon icon={AreaIcons.ShieldCheck} size={18} color="primary" />
+              <Icon icon={Icons.ShieldCheck} size={18} color="primary" />
               <FText variant="overline" color="textMuted">
                 {stringResource(R.string.enter_with_offline_account)}
               </FText>
@@ -74,7 +73,7 @@ export function SplashLoginStep({
 
           <Button
             label={stringResource(R.string.offline_account)}
-            icon={AreaIcons.ShieldCheck}
+            icon={Icons.ShieldCheck}
             onPress={onOfflineLogin}
             size="l"
             fullWidth

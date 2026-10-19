@@ -26,12 +26,10 @@ import {
   Dialog,
   EmptyState,
   FText,
-  Icon,
   IconButton,
   Icons,
   SearchField,
   Sheet,
-  Tappable,
   TextField,
   useFern,
 } from '@ivy/fern/ui';
@@ -110,9 +108,10 @@ export function TagPicker({
           {tags.map((tag) => {
             const on = isSelected(tag);
             return (
-              <TagChip
+              <Chip
                 key={tag.id.value}
-                tag={tag}
+                label={`#${tag.name.value}`}
+                icon={Icons.Tag}
                 selected={on}
                 onPress={() => (on ? onDeselect(tag) : onSelect(tag))}
                 onLongPress={!selectOnly && (onEdit || onDelete) ? () => setEditor({ tag }) : undefined}
@@ -154,48 +153,6 @@ export function TagPicker({
   );
 }
 
-/** A `Chip` look-alike that also takes a long-press (`Chip` has no `onLongPress`). */
-function TagChip({
-  tag,
-  selected,
-  onPress,
-  onLongPress,
-}: {
-  tag: Tag;
-  selected: boolean;
-  onPress: () => void;
-  onLongPress?: () => void;
-}): ReactNode {
-  const { colors, radius } = useFern();
-  const label = `#${tag.name.value}`;
-  const fg = selected ? colors.onPrimarySoft : colors.text;
-  return (
-    <Tappable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      style={{
-        height: 36,
-        paddingLeft: 10,
-        paddingRight: 14,
-        borderRadius: radius.pill,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        backgroundColor: selected ? colors.primarySoft : colors.surface,
-        borderWidth: 1,
-        borderColor: selected ? colors.primarySoft : colors.border,
-      }}
-    >
-      <Icon icon={selected ? Icons.Check : Icons.Tag} size={16} color={fg} />
-      <FText variant="label" color={fg} numberOfLines={1}>
-        {label}
-      </FText>
-    </Tappable>
-  );
-}
-
 // ---------------------------------------------------------------- create / rename
 
 function TagEditSheet(props: {
@@ -212,7 +169,7 @@ function TagEditSheet(props: {
 
 function TagEditSheetBody({
   visible,
-  tag,
+  tag: tagProp,
   onDismiss,
   onCreate,
   onEdit,
@@ -225,6 +182,9 @@ function TagEditSheetBody({
   onEdit: (oldTag: Tag, newTag: Tag) => void;
   onDelete?: (tag: Tag) => void;
 }): ReactNode {
+  // keep the tag the sheet opened with while it animates out (the title must not flip to "Tag Name")
+  const [openedTag] = useState(tagProp);
+  const tag = visible ? tagProp : openedTag;
   const [name, setName] = useState(tag?.name.value ?? '');
   // Kotlin AddOrEditTagModal: edit keeps the tag and replaces its name; create sends the raw name
   const save = (): void => {

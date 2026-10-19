@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { openTransaction, TransactionHistoryList, type HistoryListItem } from '@ivy/fern/components';
-import { IconButton, Icons, SearchField, useFern } from '@ivy/fern/ui';
+import { Icons, SearchField, TopBar, useFern } from '@ivy/fern/ui';
 import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import type { SearchScreen as SearchScreenData } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
@@ -40,27 +40,17 @@ export const SearchScreen = composable(function SearchScreen({ screen }: { scree
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View
-        style={{
-          paddingTop: insets.top + space.s,
-          paddingBottom: space.m,
-          paddingLeft: space.s,
-          paddingRight: space.gutter,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: space.xs,
-          backgroundColor: colors.bg,
-        }}
-      >
-        <IconButton icon={Icons.Back} label="Back" onPress={() => nav.back()} />
-        <SearchField
-          value={query}
-          onChangeText={onQueryChange}
-          placeholder={stringResource(R.string.search_transactions)}
-          autoFocus
-          style={{ flex: 1 }}
-        />
-      </View>
+      <TopBar
+        onBack={() => nav.back()}
+        content={
+          <SearchField
+            value={query}
+            onChangeText={onQueryChange}
+            placeholder={stringResource(R.string.search_transactions)}
+            autoFocus
+          />
+        }
+      />
       <TransactionHistoryList
         listRef={listRef}
         history={uiState.transactions}
@@ -75,6 +65,7 @@ export const SearchScreen = composable(function SearchScreen({ screen }: { scree
         onPayOrGet={(t) => openTransaction(nav, t)}
         bottomInset={insets.bottom + space.xxl}
         flatListProps={{ keyboardDismissMode: 'on-drag' }}
+        emptyIcon={blankQuery ? Icons.Search : undefined}
         emptyTitle={blankQuery ? 'Search your transactions' : undefined}
         emptyMessage={
           blankQuery
