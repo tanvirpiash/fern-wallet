@@ -6,12 +6,14 @@ import type { LucideIcon } from 'lucide-react-native';
 import ArrowDownLeftIcon from 'lucide-react-native/icons/arrow-down-left';
 import ArrowLeftIcon from 'lucide-react-native/icons/arrow-left';
 import ArrowLeftRightIcon from 'lucide-react-native/icons/arrow-left-right';
+import ArrowRightIcon from 'lucide-react-native/icons/arrow-right';
 import ArrowUpDownIcon from 'lucide-react-native/icons/arrow-up-down';
 import ArrowUpRightIcon from 'lucide-react-native/icons/arrow-up-right';
 import BanknoteIcon from 'lucide-react-native/icons/banknote';
 import BellIcon from 'lucide-react-native/icons/bell';
 import CalendarIcon from 'lucide-react-native/icons/calendar';
 import CalendarClockIcon from 'lucide-react-native/icons/calendar-clock';
+import CalendarRangeIcon from 'lucide-react-native/icons/calendar-range';
 import ChartColumnIcon from 'lucide-react-native/icons/chart-column';
 import ChartPieIcon from 'lucide-react-native/icons/chart-pie';
 import CheckIcon from 'lucide-react-native/icons/check';
@@ -44,6 +46,7 @@ import GripVerticalIcon from 'lucide-react-native/icons/grip-vertical';
 import HandCoinsIcon from 'lucide-react-native/icons/hand-coins';
 import HeartIcon from 'lucide-react-native/icons/heart';
 import HouseIcon from 'lucide-react-native/icons/house';
+import InfinityIcon from 'lucide-react-native/icons/infinity';
 import InfoIcon from 'lucide-react-native/icons/info';
 import LandmarkIcon from 'lucide-react-native/icons/landmark';
 import LanguagesIcon from 'lucide-react-native/icons/languages';
@@ -52,6 +55,7 @@ import ListIcon from 'lucide-react-native/icons/list';
 import LockKeyholeIcon from 'lucide-react-native/icons/lock-keyhole';
 import MinusIcon from 'lucide-react-native/icons/minus';
 import MoonIcon from 'lucide-react-native/icons/moon';
+import PaletteIcon from 'lucide-react-native/icons/palette';
 import PencilIcon from 'lucide-react-native/icons/pencil';
 import PercentIcon from 'lucide-react-native/icons/percent';
 import PiggyBankIcon from 'lucide-react-native/icons/piggy-bank';
@@ -81,6 +85,7 @@ export type FernIcon = LucideIcon;
 
 export const Icons = {
   Back: ArrowLeftIcon,
+  ArrowRight: ArrowRightIcon,
   Close: XIcon,
   Add: PlusIcon,
   Minus: MinusIcon,
@@ -96,6 +101,7 @@ export const Icons = {
   Delete: TrashIcon,
   Copy: CopyIcon,
   Calendar: CalendarIcon,
+  CalendarRange: CalendarRangeIcon,
   Clock: ClockIcon,
   Wallet: WalletIcon,
   Tag: TagIcon,
@@ -153,6 +159,8 @@ export const Icons = {
   Coins: CoinsIcon,
   Banknote: BanknoteIcon,
   Layers: LayersIcon,
+  AllTime: InfinityIcon,
+  Palette: PaletteIcon,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof Icons;

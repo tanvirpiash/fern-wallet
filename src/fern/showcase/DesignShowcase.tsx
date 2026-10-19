@@ -1,6 +1,7 @@
 /**
  * Fern design-system showcase (debug only). Opened with the deep link `fernwallet://showcase` in dev builds.
- * Every component in `@ivy/fern/ui` appears here; keep it in sync when adding components.
+ * Every component in `@ivy/fern/ui` appears here, and every domain component of `@ivy/fern/components` (via
+ * `DomainShowcase`); keep it in sync when adding components.
  */
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -47,6 +48,7 @@ import {
   type FernColors,
   type FernMode,
 } from '@ivy/fern/ui';
+import { DomainShowcase } from './DomainShowcase';
 
 export function DesignShowcase(): ReactNode {
   const parent = useFern();
@@ -380,6 +382,8 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
             />
           </View>
         </Card>
+
+        <DomainShowcase />
       </ScrollView>
 
       <BottomNav
