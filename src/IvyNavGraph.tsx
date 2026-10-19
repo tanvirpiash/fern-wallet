@@ -1,9 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { composable } from '@ivy/compose/runtime';
 import { AttributionsScreenImpl } from '@ivy/fern/screens/misc/AttributionsScreen';
-import { ContributorsScreenImpl } from '@ivy/fern/screens/misc/ContributorsScreen';
 import { FeaturesScreenImpl } from '@ivy/fern/screens/misc/FeaturesScreen';
-import { ReleasesScreenImpl } from '@ivy/fern/screens/misc/ReleasesScreen';
 import { SearchScreen } from '@ivy/fern/screens/misc/SearchScreen';
 import { DriveBackupScreen } from '@ivy/fern/screens/settings/DriveBackupScreen';
 import { ExchangeRatesScreen } from '@ivy/fern/screens/settings/ExchangeRatesScreen';
@@ -107,12 +105,6 @@ function screenContent(screen: Screen): ReactNode {
     case 'AttributionsScreen':
       // AttributionsScreenImpl()
       return <AttributionsScreenImpl />;
-    case 'ContributorsScreen':
-      // ContributorsScreenImpl()
-      return <ContributorsScreenImpl />;
-    case 'ReleasesScreen':
-      // ReleasesScreenImpl()
-      return <ReleasesScreenImpl />;
     case 'DisclaimerScreen':
       // DisclaimerScreenImpl()
       return <DisclaimerScreenImpl />;

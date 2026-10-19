@@ -1,17 +1,13 @@
-// UI: Fresh UI (Fern). Kotlin `DisclaimerScreenImpl()` contract: open-source card (→ repo), intro text, the legal
+// UI: Fresh UI (Fern). Kotlin `DisclaimerScreenImpl()` contract: intro text (the open-source card is removed), the legal
 // checkboxes (`OnCheckboxClick(index)`), "I accept and agree" enabled by `agreeButtonEnabled` (`OnAgreeClick`).
 // The layout is new. The legal texts come from the VM and are not translated (Kotlin: "do NOT extract or translate").
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
 import { DisclaimerViewEvent } from '@ivy/disclaimer/DisclaimerViewState';
-import { Button, Card, Checkbox, Divider, FText, Icon, Icons, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
-import { Constants } from '@ivy/legacy/Constants';
-import { rootScreen } from '@ivy/legacy/IvyComposeApp';
+import { Button, Card, Checkbox, Divider, FText, Icons, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
 import { screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import { R } from '@ivy/R';
 
 /** Kotlin `DisclaimerScreenImpl()`. */
 export const DisclaimerScreenImpl = composable(function DisclaimerScreenImpl(): ReactNode {
@@ -43,9 +39,8 @@ export const DisclaimerScreenImpl = composable(function DisclaimerScreenImpl(): 
         </View>
       }
     >
-      <OpenSourceCard />
-
-      <FText variant="bodyStrong" style={{ marginTop: space.xxl, marginBottom: space.m }}>
+      {/* NOTE: Kotlin's OpenSourceCard (→ Ivy GitHub repo) is removed: no Ivy links in Fern (user, 2026-10-19). */}
+      <FText variant="bodyStrong" style={{ marginTop: space.s, marginBottom: space.m }}>
         Please read and agree to the following terms before using the app:
       </FText>
 
@@ -77,41 +72,3 @@ export const DisclaimerScreenImpl = composable(function DisclaimerScreenImpl(): 
     </Screen>
   );
 });
-
-/** Kotlin `OpenSourceCard`: tap opens the GitHub repo (`IvyWalletGitHubRepoUrl` = `Constants.URL_IVY_WALLET_REPO`). */
-function OpenSourceCard(): ReactNode {
-  const { colors, radius, space } = useFern();
-  const root = rootScreen();
-  return (
-    <Card
-      tone="soft"
-      onPress={() => root.openUrlInBrowser(Constants.URL_IVY_WALLET_REPO)}
-      accessibilityLabel={stringResource(R.string.ivy_wallet_open_source)}
-      style={{ marginTop: space.s }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <View
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: radius.m,
-            backgroundColor: colors.primary,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon icon={Icons.Code} size={22} color={colors.onPrimary} />
-        </View>
-        <View style={{ flex: 1, gap: space.xxs }}>
-          <FText variant="bodyStrong" color="onPrimarySoft">
-            {stringResource(R.string.ivy_wallet_open_source)}
-          </FText>
-          <FText variant="caption" color="onPrimarySoft" numberOfLines={1}>
-            {Constants.URL_IVY_WALLET_REPO.replace(/^https:\/\//, '')}
-          </FText>
-        </View>
-        <Icon icon={Icons.ExternalLink} size={18} color="onPrimarySoft" />
-      </View>
-    </Card>
-  );
-}

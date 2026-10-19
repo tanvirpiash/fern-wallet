@@ -9,7 +9,6 @@ import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { BudgetViewModel } from '@ivy/budgets/BudgetViewModel';
 import { CategoriesViewModel } from '@ivy/categories/CategoriesViewModel';
-import { ContributorsViewModel } from '@ivy/contributors/ContributorsViewModel';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
@@ -31,7 +30,6 @@ import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewMod
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
 import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
 import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
-import { ReleasesViewModel } from '@ivy/releases/ReleasesViewModel';
 import { ReportViewModel } from '@ivy/reports/ReportViewModel';
 import { SearchViewModel } from '@ivy/search/SearchViewModel';
 import { SettingsViewModel } from '@ivy/settings/SettingsViewModel';
@@ -126,8 +124,6 @@ export class IvyAndroidApp {
       ExchangeRatesViewModel.deps,
       FeaturesViewModel.deps,
       AttributionsViewModel.deps,
-      ContributorsViewModel.deps,
-      ReleasesViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }

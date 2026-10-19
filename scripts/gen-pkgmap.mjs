@@ -31,6 +31,8 @@ function walk(dir, out = []) {
 const DROPPED_MODULES = new Set([
   'feature/poll/impl', // poll dropped 2026-10-19: no Firestore backend, the only entry (vote card) expired 2025-07-28
   'feature/poll/public',
+  'feature/contributors', // 2026-10-19: showed Ivy's GitHub contributors (no Ivy links in Fern)
+  'feature/releases', // 2026-10-19: showed Ivy's GitHub releases
 ]);
 
 const rows = [];

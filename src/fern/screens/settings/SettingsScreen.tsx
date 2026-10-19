@@ -24,17 +24,14 @@ import {
   type FernIcon,
 } from '@ivy/fern/ui';
 import { Locale } from '@ivy/java/util';
-import { Constants } from '@ivy/legacy/Constants';
 import { rootScreen } from '@ivy/legacy/IvyComposeApp';
 import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import {
   AttributionsScreen,
-  ContributorsScreen,
   DriveBackupScreen,
   ExchangeRatesScreen,
   FeaturesScreen,
   ImportScreen,
-  ReleasesScreen,
 } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { SettingsEvent } from '@ivy/settings/SettingsEvent';
@@ -77,16 +74,6 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
       subtitle={subtitle}
       onPress={() => onChange(!value)}
       trailing={<Switch value={value} onChange={onChange} label={title} />}
-    />
-  );
-
-  const linkRow = (key: string, icon: FernIcon, title: string, url: string): ReactNode => (
-    <ListRow
-      key={key}
-      icon={icon}
-      title={title}
-      onPress={() => root.openUrlInBrowser(url)}
-      trailing={<Icon icon={Icons.ExternalLink} size={16} color="textSubtle" />}
     />
   );
 
@@ -211,71 +198,16 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
       </RowGroup>
 
       {/* ---------------------------------------------------------------- other */}
+      {/* NOTE: rate/share, the Ivy GitHub/Telegram/issue links, T&C/privacy, Releases and Contributors are removed
+          (user decision 2026-10-19: no Ivy links in Fern; those screens showed Ivy's GitHub data). */}
       <SectionHeader title={stringResource(R.string.other)} />
       <RowGroup>
-        <ListRow
-          icon={Icons.Star}
-          title={stringResource(R.string.rate_us_on_google_play)}
-          onPress={() => root.reviewIvyWallet(/* dismissReviewCard = */ false)}
-          chevron
-        />
-        <ListRow
-          icon={Icons.Share}
-          title={stringResource(R.string.share_ivy_wallet)}
-          onPress={() => root.shareIvyWallet()}
-          chevron
-        />
-        {linkRow('repo', Icons.Code, stringResource(R.string.ivy_wallet_is_opensource), Constants.URL_IVY_WALLET_REPO)}
-      </RowGroup>
-
-      {/* ---------------------------------------------------------------- product */}
-      <SectionHeader title={stringResource(R.string.product)} />
-      <RowGroup>
-        {linkRow(
-          'telegram',
-          SettingsIcons.Telegram,
-          stringResource(R.string.ivy_telegram),
-          Constants.URL_IVY_TELEGRAM_INVITE,
-        )}
-        {linkRow('help', SettingsIcons.HelpCenter, stringResource(R.string.help_center), Constants.URL_HELP_CENTER)}
-        <ListRow
-          icon={SettingsIcons.Releases}
-          title={stringResource(R.string.releases)}
-          onPress={() => nav.navigateTo(ReleasesScreen)}
-          chevron
-        />
-        {linkRow('bug', SettingsIcons.Bug, stringResource(R.string.report_bug), Constants.URL_GITHUB_NEW_ISSUE)}
-        {linkRow(
-          'feature',
-          SettingsIcons.Idea,
-          stringResource(R.string.request_a_feature),
-          Constants.URL_GITHUB_NEW_ISSUE,
-        )}
-        {linkRow(
-          'support',
-          SettingsIcons.Support,
-          stringResource(R.string.contact_support),
-          Constants.URL_IVY_TELEGRAM_INVITE,
-        )}
-        <ListRow
-          icon={SettingsIcons.Contributors}
-          title={stringResource(R.string.project_contributors)}
-          onPress={() => nav.navigateTo(ContributorsScreen)}
-          chevron
-        />
         <ListRow
           icon={SettingsIcons.Attributions}
           title={stringResource(R.string.attributions)}
           onPress={() => nav.navigateTo(AttributionsScreen)}
           chevron
         />
-        {linkRow('terms', SettingsIcons.Terms, stringResource(R.string.terms_conditions), Constants.URL_TC)}
-        {linkRow(
-          'privacy',
-          SettingsIcons.Shield,
-          stringResource(R.string.privacy_policy),
-          Constants.URL_PRIVACY_POLICY,
-        )}
       </RowGroup>
 
       {/* ---------------------------------------------------------------- danger zone */}
@@ -290,16 +222,15 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
       </RowGroup>
 
       {/* ---------------------------------------------------------------- version */}
-      <Tappable
-        onPress={() => nav.navigateTo(ReleasesScreen)}
-        scale={false}
-        accessibilityLabel={`Version ${root.buildVersionName} (${root.buildVersionCode})`}
-        style={{ alignSelf: 'center', marginTop: space.xxl, paddingHorizontal: space.l, paddingVertical: space.m }}
+      <FText
+        variant="caption"
+        color="textSubtle"
+        align="center"
+        tabular
+        style={{ marginTop: space.xxl, paddingHorizontal: space.l, paddingVertical: space.m }}
       >
-        <FText variant="caption" color="textSubtle" align="center" tabular>
-          {`${root.buildVersionName} (${root.buildVersionCode})`}
-        </FText>
-      </Tappable>
+        {`${root.buildVersionName} (${root.buildVersionCode})`}
+      </FText>
 
       {/* ---------------------------------------------------------------- overlays */}
       <CurrencyPicker

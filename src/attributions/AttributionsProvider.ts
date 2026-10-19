@@ -52,7 +52,7 @@ export class AttributionsProvider {
       link: 'https://docs.gradle.org/current/userguide/kotlin_dsl.html',
     }),
     AttributionItem.Attribution({ name: 'Fastlane', link: 'https://fastlane.tools' }),
-    AttributionItem.Attribution({ name: 'Github Actions', link: 'https://github.com/Ivy-Apps/ivy-wallet/actions' }),
+    // NOTE(port): Kotlin's 'Github Actions' entry (→ Ivy's repo) omitted — no Ivy links in Fern (user, 2026-10-19).
     AttributionItem.Attribution({ name: 'Timber', link: 'https://github.com/JakeWharton/timber' }),
     AttributionItem.Attribution({ name: 'Detekt', link: 'https://github.com/detekt/detekt' }),
     AttributionItem.Attribution({ name: 'Ktlint', link: 'https://github.com/pinterest/ktlint' }),

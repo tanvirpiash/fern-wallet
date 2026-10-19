@@ -12,7 +12,6 @@ import {
   FText,
   Icon,
   Icons,
-  ListRow,
   MoneyText,
   ProgressBar,
   SectionHeader,
@@ -21,8 +20,6 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { Constants as LegacyConstants } from '@ivy/legacy/Constants';
-import { rootScreen } from '@ivy/legacy/IvyComposeApp';
 import { navigation } from '@ivy/navigation/NavigationRoot';
 import {
   BudgetScreen,
@@ -173,7 +170,6 @@ export function HomeMoreSheet({
 }): ReactNode {
   const { colors, radius, space } = useFern();
   const nav = navigation();
-  const root = rootScreen();
 
   return (
     <Sheet visible={visible} onDismiss={onDismiss}>
@@ -237,11 +233,6 @@ export function HomeMoreSheet({
               label={stringResource(R.string.exchange_rates)}
               onPress={() => nav.navigateTo(ExchangeRatesScreen)}
             />
-            <QuickTile
-              icon={Icons.Share}
-              label={stringResource(R.string.share_ivy)}
-              onPress={() => root.shareIvyWallet()}
-            />
           </View>
         </View>
 
@@ -252,16 +243,6 @@ export function HomeMoreSheet({
           hideBalance={hideBalance}
           onPress={onBufferClick}
         />
-
-        <Card padding={0} style={{ overflow: 'hidden' }}>
-          <ListRow
-            icon={Icons.Code}
-            title={stringResource(R.string.ivy_wallet_open_source)}
-            subtitle={LegacyConstants.URL_IVY_WALLET_REPO}
-            trailing={<Icon icon={Icons.ExternalLink} size={18} color="textSubtle" />}
-            onPress={() => root.openUrlInBrowser(LegacyConstants.URL_IVY_WALLET_REPO)}
-          />
-        </Card>
       </View>
     </Sheet>
   );

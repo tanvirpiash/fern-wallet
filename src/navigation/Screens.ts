@@ -243,17 +243,8 @@ export interface AttributionsScreen extends ScreenBase {
 
 export const AttributionsScreen: AttributionsScreen = { _tag: 'AttributionsScreen', isLegacy: false };
 
-export interface ContributorsScreen extends ScreenBase {
-  readonly _tag: 'ContributorsScreen';
-}
-
-export const ContributorsScreen: ContributorsScreen = { _tag: 'ContributorsScreen', isLegacy: false };
-
-export interface ReleasesScreen extends ScreenBase {
-  readonly _tag: 'ReleasesScreen';
-}
-
-export const ReleasesScreen: ReleasesScreen = { _tag: 'ReleasesScreen', isLegacy: false };
+// NOTE(port): Kotlin `ContributorsScreen` / `ReleasesScreen` omitted — both showed Ivy's GitHub data (user decision
+// 2026-10-19).
 
 export interface DisclaimerScreen extends ScreenBase {
   readonly _tag: 'DisclaimerScreen';

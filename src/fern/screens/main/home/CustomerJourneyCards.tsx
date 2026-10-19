@@ -15,7 +15,6 @@ const ICON_BY_ID: Readonly<Record<string, FernIcon>> = {
   add_planned_payment: Icons.Planned,
   add_transaction_widget: Icons.Layers,
   expenses_pie_chart: Icons.PieChart,
-  rate_us: Icons.Star,
   vote_card: Icons.Sparkles,
 };
 

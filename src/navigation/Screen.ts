@@ -19,8 +19,6 @@ import type {
   ExchangeRatesScreen,
   FeaturesScreen,
   AttributionsScreen,
-  ContributorsScreen,
-  ReleasesScreen,
   DisclaimerScreen,
   DriveBackupScreen,
 } from './Screens';
@@ -52,8 +50,6 @@ export type Screen =
   | ExchangeRatesScreen
   | FeaturesScreen
   | AttributionsScreen
-  | ContributorsScreen
-  | ReleasesScreen
   | DisclaimerScreen
   | DriveBackupScreen;
 
