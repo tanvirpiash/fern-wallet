@@ -1,4 +1,5 @@
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { LoanRecordType } from '@ivy/base/model/LoanRecordType';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
@@ -22,7 +23,6 @@ import { toLegacy } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { computationThread, ioThread } from '@ivy/legacy/utils/MVVMExt';
 import { DisplayLoanRecord } from '@ivy/loans/loan/data/DisplayLoanRecord';
-import { Navigation } from '@ivy/navigation/Navigation';
 import type { LoanDetailsScreen } from '@ivy/navigation/Screens';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
@@ -45,6 +45,8 @@ import { LoanDetailsScreenState } from './LoanDetailsScreenState';
 // @Stable
 // @HiltViewModel
 export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenState, LoanDetailsScreenEvent> {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` dependency is gone; navigation
+  // goes through `router`.
   static readonly make = viewModelFactory(
     () =>
       [
@@ -56,7 +58,6 @@ export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenStat
         TransactionMapper,
         AccountCreator,
         LoanTransactionsLogic,
-        Navigation,
         AccountsAct,
         LoanByIdAct,
         TimeConverter,
@@ -72,7 +73,6 @@ export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenStat
       transactionMapper,
       accountCreator,
       loanTransactionsLogic,
-      nav,
       accountsAct,
       loanByIdAct,
       timeConverter,
@@ -88,7 +88,6 @@ export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenStat
         transactionMapper,
         accountCreator,
         loanTransactionsLogic,
-        nav,
         accountsAct,
         loanByIdAct,
         timeConverter,
@@ -105,7 +104,6 @@ export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenStat
     TransactionMapper,
     AccountCreator,
     LoanTransactionsLogic,
-    Navigation,
     AccountsAct,
     LoanByIdAct,
     TimeConverter,
@@ -152,7 +150,6 @@ export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenStat
     private readonly transactionMapper: TransactionMapper,
     private readonly accountCreator: AccountCreator,
     private readonly loanTransactionsLogic: LoanTransactionsLogic,
-    private readonly nav: Navigation,
     private readonly accountsAct: AccountsAct,
     private readonly loanByIdAct: LoanByIdAct,
     private readonly timeConverter: TimeConverter,
@@ -493,7 +490,7 @@ export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenStat
         yield* this.loanCreator.delete(loan, () =>
           Effect.sync(() => {
             // close screen
-            this.nav.back();
+            router.back();
           }),
         );
 

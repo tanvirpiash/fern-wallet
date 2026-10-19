@@ -1,16 +1,17 @@
 // UI: Fresh UI (Fern). Kotlin `PlannedPaymentsScreen` + `PlannedPaymentsLazyColumn` + `PlannedPaymentsBottomBar` —
 // same sections, events and navigation, new layout (top bar back instead of the bottom close button, a Fab to add).
+import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { rememberLazyListState } from '@ivy/compose/foundation/lazy';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { openAccountTransactions, openCategoryTransactions } from '@ivy/fern/components';
 import { EmptyState, Fab, FText, Icon, Icons, MoneyText, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
 import type { PlannedPaymentRule } from '@ivy/legacy/datamodel/PlannedPaymentRule';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import { EditPlannedScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { onPlannedPaymentClick } from '@ivy/planned/list/PlannedPaymentsLazyColumn';
 import { PlannedPaymentsScreenEvent } from '@ivy/planned/list/PlannedPaymentsScreenEvent';
 import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
@@ -25,7 +26,6 @@ type Item =
 export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen(): ReactNode {
   const viewModel = screenScopedViewModel(PlannedPaymentsViewModel);
   const state = viewModel.uiState(); // self-starts (LaunchedEffect inside)
-  const nav = navigation();
   const listState = rememberLazyListState();
   const { space } = useFern();
 
@@ -70,9 +70,9 @@ export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen()
         categories={state.categories}
         accounts={state.accounts}
         baseCurrency={state.currency}
-        onPress={(rule) => onPlannedPaymentClick(nav, listState, rule)}
-        onCategoryPress={(c) => openCategoryTransactions(nav, c.id.value)}
-        onAccountPress={(a) => openAccountTransactions(nav, a.id)}
+        onPress={(rule) => onPlannedPaymentClick(listState, rule)}
+        onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
+        onAccountPress={(a) => openAccountTransactions(a.id)}
       />
     );
   };
@@ -80,14 +80,14 @@ export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen()
   return (
     <Screen
       padded={false}
-      topBar={<TopBar title={stringResource(R.string.planned_payments_inline)} onBack={() => nav.back()} />}
+      topBar={<TopBar title={stringResource(R.string.planned_payments_inline)} onBack={() => router.back()} />}
       fab={
         <Fab
           icon={Icons.Add}
           label={stringResource(R.string.add_payment)}
           extended
           onPress={() =>
-            nav.navigateTo(EditPlannedScreen({ type: TransactionType.EXPENSE, plannedPaymentRuleId: null }))
+            router.push(Routes.editPlanned.href({ type: TransactionType.EXPENSE, plannedPaymentRuleId: null }))
           }
         />
       }

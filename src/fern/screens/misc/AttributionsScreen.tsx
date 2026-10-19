@@ -1,11 +1,13 @@
 // UI: Fresh UI (Fern). Kotlin `AttributionsScreenImpl()` contract + behaviour (dividers start sections, tapping an
 // attribution opens its link in the browser); the layout is new.
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList } from 'react-native';
 import type { AttributionItem } from '@ivy/attributions/AttributionItem';
 import { AttributionsViewModel } from '@ivy/attributions/AttributionsViewModel';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
   EmptyState,
   GroupedRow,
@@ -20,7 +22,6 @@ import {
   type GroupPosition,
 } from '@ivy/fern/ui';
 import { rootScreen } from '@ivy/legacy/IvyComposeApp';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import { R } from '@ivy/R';
 import { displayUrl } from './shared';
 
@@ -68,14 +69,16 @@ function toListItems(items: readonly AttributionItem[]): AttributionListItem[] {
 export const AttributionsScreenImpl = composable(function AttributionsScreenImpl(): ReactNode {
   const viewModel = screenScopedViewModel(AttributionsViewModel);
   const uiState = viewModel.uiState();
-  const nav = navigation();
   const root = rootScreen();
   const { space } = useFern();
 
   const data = toListItems(uiState.attributionItems);
 
   return (
-    <Screen padded={false} topBar={<TopBar title={stringResource(R.string.attributions)} onBack={() => nav.back()} />}>
+    <Screen
+      padded={false}
+      topBar={<TopBar title={stringResource(R.string.attributions)} onBack={() => router.back()} />}
+    >
       <FlatList
         data={data}
         keyExtractor={(it) => it.key}

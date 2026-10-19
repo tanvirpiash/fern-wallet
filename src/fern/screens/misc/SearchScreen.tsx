@@ -1,25 +1,23 @@
 // UI: Fresh UI (Fern). Kotlin `SearchScreen(screen)` contract + behaviour (search on every keystroke, scroll to the
 // top when the results change, no upcoming/overdue sections, tap → edit transaction); the layout is new.
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
 import { View, type FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { openTransaction, TransactionHistoryList, type HistoryListItem } from '@ivy/fern/components';
 import { Icons, SearchField, TopBar, useFern } from '@ivy/fern/ui';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import type { SearchScreen as SearchScreenData } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { SearchEvent } from '@ivy/search/SearchEvent';
 import { SearchViewModel } from '@ivy/search/SearchViewModel';
 
-/** Kotlin `SearchScreen(screen: SearchScreen)`. `screen` carries no data. */
-export const SearchScreen = composable(function SearchScreen({ screen }: { screen: SearchScreenData }): ReactNode {
-  void screen;
+/** Kotlin `SearchScreen(screen: SearchScreen)` (no arguments). */
+export const SearchScreen = composable(function SearchScreen(): ReactNode {
   const viewModel = screenScopedViewModel(SearchViewModel);
   const uiState = viewModel.uiState();
-  const nav = navigation();
   const { colors, space } = useFern();
   const insets = useSafeAreaInsets();
 
@@ -41,7 +39,7 @@ export const SearchScreen = composable(function SearchScreen({ screen }: { scree
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <TopBar
-        onBack={() => nav.back()}
+        onBack={() => router.back()}
         content={
           <SearchField
             value={query}
@@ -60,9 +58,9 @@ export const SearchScreen = composable(function SearchScreen({ screen }: { scree
         accounts={uiState.accounts}
         categories={uiState.categories}
         showAccountColors={uiState.shouldShowAccountSpecificColorInTransactions}
-        onTransactionPress={(t) => openTransaction(nav, t)}
+        onTransactionPress={(t) => openTransaction(t)}
         // Kotlin passed a no-op here (a dead Pay/Get button); opening the planned payment lets the user pay it there.
-        onPayOrGet={(t) => openTransaction(nav, t)}
+        onPayOrGet={(t) => openTransaction(t)}
         bottomInset={insets.bottom + space.xxl}
         flatListProps={{ keyboardDismissMode: 'on-drag' }}
         emptyIcon={blankQuery ? Icons.Search : undefined}

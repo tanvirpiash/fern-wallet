@@ -1,12 +1,12 @@
 // UI: Fresh UI (Fern). Kotlin `ImportFrom`: back (→ back handling), Skip when launched from onboarding, "Manual CSV
 // import" (→ CSVScreen), then the list of `ImportType.values()` (logo + listName → `setImportType`). New layout.
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { Card, Divider, FText, Icon, Icons, ListRow, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import { ImportType } from '@ivy/legacy/domain/deprecated/logic/csv/model/ImportType';
-import { navigation } from '@ivy/navigation/NavigationRoot';
-import { CSVScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { FlowTopBar, StepHeading } from '../shared/components';
 import { AppLogo } from './AppLogo';
@@ -25,7 +25,6 @@ export function ImportFromStep({
   onImportFrom: (type: ImportType) => void;
 }): ReactNode {
   const { colors, radius, space } = useFern();
-  const nav = navigation();
   const importTypes = ImportType.values();
 
   return (
@@ -37,7 +36,7 @@ export function ImportFromStep({
 
       <Card
         tone="outline"
-        onPress={() => nav.navigateTo(CSVScreen({ launchedFromOnboarding }))}
+        onPress={() => router.push(Routes.csv.href({ launchedFromOnboarding }))}
         accessibilityLabel={stringResource(R.string.manual_csv_import)}
         style={{ marginTop: space.xxl }}
       >

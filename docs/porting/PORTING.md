@@ -339,6 +339,31 @@ export const AccountCard = composable(function AccountCard({ account, modifier =
 - `Toast.makeText(context, msg, LENGTH_SHORT).show()` works as is (`@ivy/android/widget/Toast`).
 - Android-only APIs (Intents, `startActivity`, file pickers, sharing, notifications, WorkManager, biometrics, Google Sign-In, widgets): use the Expo modules already installed (`expo-document-picker`, `expo-sharing`, `expo-file-system`, `expo-notifications`, `expo-background-task`, `expo-local-authentication`, `@react-native-google-signin/google-signin`, `react-native-android-widget`, `expo-linking`, `expo-intent-launcher`). Keep the Kotlin function names. Add `// NOTE(port): …` describing the platform replacement.
 
+### Navigation → Expo Router (user decision 2026-10-19)
+
+Kotlin's own `Navigation` back stack (`navigateTo`/`back`/`resetBackStack`, `NavigationRoot`, `IvyNavGraph`) is **not
+ported**: navigation is Expo Router (native stack). One route file per screen in `src/app/` (`_layout.tsx` =
+`RootActivity` around the `<Stack>`); paths and arguments live in `Routes` (`src/navigation/Screens.ts`), helpers in
+`src/navigation/routing.tsx`.
+
+| Kotlin | TypeScript |
+|---|---|
+| `nav.navigateTo(SettingsScreen)` (no arguments) | `router.push(Routes.settings)` |
+| `nav.navigateTo(EditTransactionScreen(id, type))` | `router.push(Routes.editTransaction.href({ initialTransactionId: id, type }))` |
+| `nav.back()` | `router.back()` |
+| `nav.resetBackStack(); nav.navigateTo(X)` | `resetTo(<href of X>)` |
+| `nav.backStackEmpty()` | `!router.canGoBack()` |
+| `nav.onBackPressed[screen] = { … }` | VM `onBackPressed(): boolean` + `useBackHandler(() => viewModel.onBackPressed())` in the screen |
+| `@Inject navigation: Navigation` | removed (use the imperative `router` from `expo-router`) |
+
+- Screens with arguments keep their Kotlin data class as the argument type (`viewModel.start(screen)`); the route file
+  reads it with `Routes.x.useScreen()`. Arguments are URL params (`P` codecs); lists of objects go through an
+  in-memory payload (`P.payloadList`).
+- New screen: add it to `Routes`, add `src/app/<path>.tsx` rendering it inside `<RestartOnFocus>` (Kotlin re-runs a
+  screen's "on start" whenever it's shown again).
+- Deep links (widgets, shortcuts, notifications) are intents for `RootViewModel`; `src/app/+native-intent.tsx` keeps
+  Expo Router from routing them.
+
 ## 8. Quality bar
 
 - `npm run typecheck` (app program `tsconfig.app.json` without Node types, then the whole project incl. tests) must report

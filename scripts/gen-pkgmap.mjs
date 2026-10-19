@@ -36,6 +36,15 @@ const DROPPED_MODULES = new Set([
   'feature/releases', // 2026-10-19: showed Ivy's GitHub releases
 ]);
 
+// Kotlin files replaced by Expo Router (user decision 2026-10-19): the app's own back stack and nav graph are not
+// ported; see docs/porting/PORTING.md "Navigation → Expo Router" (src/app/*, src/navigation/routing.tsx).
+const REPLACED_BY_EXPO_ROUTER = new Set([
+  'app/src/main/java/com/ivy/IvyNavGraph.kt',
+  'shared/ui/navigation/src/main/java/com/ivy/navigation/Navigation.kt',
+  'shared/ui/navigation/src/main/java/com/ivy/navigation/NavigationRoot.kt',
+  'shared/ui/navigation/src/main/java/com/ivy/navigation/Screen.kt',
+]);
+
 const rows = [];
 for (const file of walk(SRC)) {
   const rel = path.relative(SRC, file);
@@ -61,9 +70,15 @@ for (const file of walk(SRC)) {
   const lines = text.split('\n').length;
   // status: `ported`, `fresh-ui` (a @Composable UI file or a legacy design-system file (`com.ivy.design.*`) with no TS
   // counterpart: the legacy UI was deleted in iteration 6, screens are designed fresh in src/fern, see
-  // docs/porting/STATUS.md "Fresh UI"), or `missing` (a gap to look at).
+  // docs/porting/STATUS.md "Fresh UI"), `expo-router` (navigation replaced, see above), or `missing` (a gap to look at).
   const isDesign = pkg === 'com.ivy.design' || pkg.startsWith('com.ivy.design.');
-  const status = fs.existsSync(path.join(ROOT, ts)) ? 'ported' : isUi || isDesign ? 'fresh-ui' : 'missing';
+  const status = REPLACED_BY_EXPO_ROUTER.has(rel)
+    ? 'expo-router'
+    : fs.existsSync(path.join(ROOT, ts))
+      ? 'ported'
+      : isUi || isDesign
+        ? 'fresh-ui'
+        : 'missing';
   rows.push([kind, module, rel, ts, lines, status]);
 }
 rows.sort((a, b) => (a[0] + a[2]).localeCompare(b[0] + b[2]));
@@ -80,7 +95,9 @@ fs.writeFileSync(
 );
 const main = rows.filter((r) => r[0] === 'main');
 const count = (st) => rows.filter((r) => r[5] === st).length;
-console.log(`ported: ${count('ported')}, fresh-ui: ${count('fresh-ui')}, missing: ${count('missing')}`);
+console.log(
+  `ported: ${count('ported')}, fresh-ui: ${count('fresh-ui')}, expo-router: ${count('expo-router')}, missing: ${count('missing')}`,
+);
 for (const r of rows.filter((r) => r[5] === 'missing')) console.log(`  missing: ${r[3]} <- ${r[2]}`);
 console.log(
   `main: ${main.length} files / ${main.reduce((s, r) => s + r[4], 0)} lines; tests: ${rows.length - main.length} files`,

@@ -1,11 +1,13 @@
 // UI: Fresh UI (Fern). Functional reference: Kotlin `feature/reports` ReportScreen (the layout is new; VM, state and
 // events are the 1:1 port in src/reports).
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Context } from '@ivy/android/content/Context';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
   isTransaction,
   openAccountTransactions,
@@ -36,8 +38,7 @@ import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { toImmutableList } from '@ivy/kotlin/collections';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
 import { ivyWalletCtx, rootScreen } from '@ivy/legacy/IvyComposeApp';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import { PieChartStatisticScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { ReportScreenEvent } from '@ivy/reports/ReportScreenEvent';
 import type { ReportScreenState } from '@ivy/reports/ReportScreenState';
@@ -58,7 +59,6 @@ const ReportUI = composable(function ReportUI({
   state: ReportScreenState;
   onEvent: (event: ReportScreenEvent) => void;
 }): ReactNode {
-  const nav = navigation();
   const { space } = useFern();
   // NOTE(port): the VM's export casts its `context` to `RootScreen` (`shareCSVFile`); the app root provides it here.
   const root = rootScreen();
@@ -75,7 +75,7 @@ const ReportUI = composable(function ReportUI({
       topBar={
         <TopBar
           title={stringResource(R.string.reports)}
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           backIcon={Icons.Close}
           actions={
             <IconButton
@@ -121,7 +121,7 @@ const ReportUI = composable(function ReportUI({
           accounts={state.accounts}
           categories={state.categories}
           showAccountColors={state.showAccountColorsInTransactions}
-          onTransactionPress={(t) => openTransaction(nav, t)}
+          onTransactionPress={(t) => openTransaction(t)}
           // The state holds legacy transactions, so the (Kotlin-used) legacy events apply.
           onPayOrGet={(transaction) => onEvent(ReportScreenEvent.OnPayOrGetLegacy({ transaction }))}
           onSkip={(transaction) => onEvent(ReportScreenEvent.SkipTransactionLegacy({ transaction }))}
@@ -132,8 +132,8 @@ const ReportUI = composable(function ReportUI({
           onOverdueExpandedChange={(overdueExpanded) =>
             onEvent(ReportScreenEvent.OnOverdueExpanded({ overdueExpanded }))
           }
-          onAccountPress={(a) => openAccountTransactions(nav, a.id)}
-          onCategoryPress={(c) => openCategoryTransactions(nav, c.id.value)}
+          onAccountPress={(a) => openAccountTransactions(a.id)}
+          onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
           ListHeaderComponent={
             <ReportSummary state={state} onEditFilter={() => setFilterVisible(true)} onEvent={onEvent} />
           }
@@ -160,7 +160,7 @@ const ReportUI = composable(function ReportUI({
       <ProgressDialog
         visible={state.loading}
         title={stringResource(R.string.generating_report)}
-        onRequestClose={() => nav.onBackPressed()}
+        onRequestClose={() => router.back()}
       />
     </Screen>
   );
@@ -175,7 +175,6 @@ function ReportSummary({
   onEditFilter: () => void;
   onEvent: (event: ReportScreenEvent) => void;
 }): ReactNode {
-  const nav = navigation();
   const { space } = useFern();
   const ivyContext = ivyWalletCtx();
   const { converter, provider, formatter } = timeServices();
@@ -188,8 +187,8 @@ function ReportSummary({
   // Kotlin IncomeExpensesCards header click: the pie chart of the report's transactions (only when there are any)
   const openPieChart = (type: TransactionType): void => {
     if (state.transactions.length === 0) return;
-    nav.navigateTo(
-      PieChartStatisticScreen({
+    router.push(
+      Routes.pieChart.href({
         type,
         transactions: toImmutableList(state.transactions),
         accountList: state.accountIdFilters,

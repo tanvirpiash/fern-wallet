@@ -17,8 +17,6 @@ import { Settings, toEntity } from '@ivy/legacy/datamodel/Settings';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import type { OpResult } from '@ivy/legacy/utils/OpResult';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
-import { Navigation } from '@ivy/navigation/Navigation';
-import type { OnboardingScreen } from '@ivy/navigation/Screens';
 import { OnboardingDetailState } from '../OnboardingDetailState';
 import type { OnboardingEvent } from '../OnboardingEvent';
 import { OnboardingState } from '../OnboardingState';
@@ -37,10 +35,11 @@ import { OnboardingRouter } from './OnboardingRouter';
 // @Stable
 // @HiltViewModel
 export class OnboardingViewModel extends ComposeViewModel<OnboardingDetailState, OnboardingEvent> {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` dependency is gone, `start` drops
+  // its `screen: OnboardingScreen` parameter, and the back handling is exposed as `onBackPressed()`.
   static readonly make = viewModelFactory(
     () =>
       [
-        Navigation,
         AccountDao,
         SettingsDao,
         WalletAccountLogic,
@@ -56,7 +55,6 @@ export class OnboardingViewModel extends ComposeViewModel<OnboardingDetailState,
         LogoutLogic,
       ] as const,
     (
-      nav,
       accountDao,
       settingsDao,
       accountLogic,
@@ -72,7 +70,6 @@ export class OnboardingViewModel extends ComposeViewModel<OnboardingDetailState,
       logoutLogic,
     ) =>
       new OnboardingViewModel(
-        nav,
         accountDao,
         settingsDao,
         accountLogic,
@@ -89,7 +86,6 @@ export class OnboardingViewModel extends ComposeViewModel<OnboardingDetailState,
       ),
   );
   static readonly deps = viewModelDeps(() => [
-    Navigation,
     AccountDao,
     SettingsDao,
     WalletAccountLogic,
@@ -106,7 +102,6 @@ export class OnboardingViewModel extends ComposeViewModel<OnboardingDetailState,
   ]);
 
   constructor(
-    private readonly nav: Navigation,
     private readonly accountDao: AccountDao,
     private readonly settingsDao: SettingsDao,
     private readonly accountLogic: WalletAccountLogic,
@@ -135,7 +130,6 @@ export class OnboardingViewModel extends ComposeViewModel<OnboardingDetailState,
       /* categories = */ this._categories,
       /* categorySuggestions = */ this._categorySuggestions,
 
-      /* nav = */ this.nav,
       /* accountDao = */ this.accountDao,
       /* sharedPrefs = */ sharedPrefs,
       /* transactionReminderLogic = */ transactionReminderLogic,
@@ -173,22 +167,26 @@ export class OnboardingViewModel extends ComposeViewModel<OnboardingDetailState,
 
   private readonly router: OnboardingRouter;
 
-  start(screen: OnboardingScreen, isSystemDarkMode: boolean): void {
+  start(isSystemDarkMode: boolean): void {
     this.viewModelScope.launch(
       Effect.gen({ self: this }, function* () {
         yield* this.initiateSettings(isSystemDarkMode);
 
         this.router.initBackHandling(
-          /* screen = */ screen,
           /* viewModelScope = */ this.viewModelScope,
           /* restartOnboarding = */ () => {
-            this.start(screen, isSystemDarkMode);
+            this.start(isSystemDarkMode);
           },
         );
 
         yield* this.router.splashNext();
       }),
     );
+  }
+
+  /** Kotlin `nav.onBackPressed[screen]` (set by `OnboardingRouter.initBackHandling`): `true` = handled. */
+  onBackPressed(): boolean {
+    return this.router.onBackPressed();
   }
 
   private initiateSettings(isSystemDarkMode: boolean): Effect.Effect<void> {

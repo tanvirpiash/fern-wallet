@@ -1,8 +1,10 @@
 // UI: Fresh UI (Fern). Kotlin `FeaturesScreenImpl()` contract + behaviour (group headers, a toggle per feature, row
 // tap or switch → ToggleFeature); the layout is new.
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList } from 'react-native';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { FeaturesUiEvent } from '@ivy/features/FeaturesUiEvent';
 import type { FeatureItemViewState } from '@ivy/features/FeaturesUiState';
 import { FeaturesViewModel } from '@ivy/features/FeaturesViewModel';
@@ -19,7 +21,6 @@ import {
   useFern,
   type GroupPosition,
 } from '@ivy/fern/ui';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 
 type FeatureListItem =
   | { readonly kind: 'header'; readonly key: string; readonly name: string; readonly first: boolean }
@@ -56,14 +57,13 @@ function toListItems(items: readonly FeatureItemViewState[]): FeatureListItem[] 
 export const FeaturesScreenImpl = composable(function FeaturesScreenImpl(): ReactNode {
   const viewModel = screenScopedViewModel(FeaturesViewModel);
   const uiState = viewModel.uiState();
-  const nav = navigation();
   const { space } = useFern();
 
   const onToggle = (key: string): void => viewModel.onEvent(FeaturesUiEvent.ToggleFeature({ key }));
   const data = toListItems(uiState.featureItemViewStates);
 
   return (
-    <Screen padded={false} topBar={<TopBar title="Features" onBack={() => nav.back()} />}>
+    <Screen padded={false} topBar={<TopBar title="Features" onBack={() => router.back()} />}>
       <FlatList
         data={data}
         keyExtractor={(it) => it.key}

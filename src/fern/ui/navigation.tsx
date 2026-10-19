@@ -1,7 +1,7 @@
 /**
  * Fern screen chrome: Screen, TopBar, BottomNav, PeriodSelector.
  *
- *   <Screen topBar={<TopBar title="Budgets" onBack={() => nav.back()} />} scroll>
+ *   <Screen topBar={<TopBar title="Budgets" onBack={() => router.back()} />} scroll>
  *     …content…
  *   </Screen>
  */

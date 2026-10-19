@@ -2,10 +2,12 @@
  * Exchange rates (Fresh UI). Logic = Kotlin `ExchangeRatesScreen` / `ExchangeRatesViewModel` 1:1: search by currency,
  * manual overrides (removable) and automatic rates, tap a rate to override it, add a manual rate.
  */
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import type { RateUi } from '@ivy/exchangerates/data/RateUi';
 import { ExchangeRatesViewModel } from '@ivy/exchangerates/ExchangeRatesViewModel';
 import { RatesEvent } from '@ivy/exchangerates/RatesEvent';
@@ -27,7 +29,6 @@ import {
   useFern,
   type GroupPosition,
 } from '@ivy/fern/ui';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import { R } from '@ivy/R';
 import { AddRateSheet, formatRate, RATE_DECIMALS } from './ExchangeRatesSheets';
 
@@ -58,7 +59,6 @@ function rateItems(rates: readonly RateUi[], manual: boolean): Item[] {
 export const ExchangeRatesScreen = composable(function ExchangeRatesScreen(): ReactNode {
   const viewModel = screenScopedViewModel(ExchangeRatesViewModel);
   const state = viewModel.uiState();
-  const nav = navigation();
   const { space } = useFern();
   const [query, setQuery] = useState('');
   const [rateToUpdate, setRateToUpdate] = useState<RateUi | null>(null);
@@ -127,7 +127,7 @@ export const ExchangeRatesScreen = composable(function ExchangeRatesScreen(): Re
         <TopBar
           title={stringResource(R.string.exchange_rates)}
           subtitle={state.baseCurrency !== '' ? `Base currency ${state.baseCurrency}` : undefined}
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           border
         />
       }

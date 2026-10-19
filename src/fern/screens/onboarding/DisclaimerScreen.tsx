@@ -4,10 +4,10 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
 import { DisclaimerViewEvent } from '@ivy/disclaimer/DisclaimerViewState';
 import { Button, Card, Checkbox, Divider, FText, Icons, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
-import { screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 
 /** Kotlin `DisclaimerScreenImpl()`. */
 export const DisclaimerScreenImpl = composable(function DisclaimerScreenImpl(): ReactNode {

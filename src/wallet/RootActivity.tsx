@@ -11,7 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
 import { requestPinWidget } from 'react-native-android-widget';
 import { type ReactNode, useEffect, useState } from 'react';
-import { AppState, BackHandler, Dimensions, PixelRatio, Share, View } from 'react-native';
+import { AppState, BackHandler, Dimensions, PixelRatio, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { appContext } from '@ivy/android/content/Context';
 import { Intent } from '@ivy/android/content/Intent';
@@ -24,11 +24,10 @@ import { LocalIvyContext, LocalTimeConverter, LocalTimeFormatter, LocalTimeProvi
 import { appRuntime } from '@ivy/di/AppRuntime';
 import type { RootScreen } from '@ivy/domain/RootScreen';
 import { FernRoot } from '@ivy/fern/ui/FernRoot';
-import { fernModeOf } from '@ivy/fern/ui/theme/FernTheme';
+import { fernModeOf, useFern } from '@ivy/fern/ui/theme/FernTheme';
 import { fernFontAssets } from '@ivy/fern/ui/theme/fonts';
 import { DesignShowcase } from '@ivy/fern/showcase/DesignShowcase';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
-import { IvyNavGraph } from '@ivy/IvyNavGraph';
 import { LocalDate, LocalTime } from '@ivy/java/time';
 import { Constants } from '@ivy/legacy/Constants';
 import { LocalRootScreen } from '@ivy/legacy/IvyComposeApp';
@@ -40,9 +39,6 @@ import {
   simpleActivityForResultLauncher,
 } from '@ivy/legacy/utils/ActivityResultExt';
 import { sendToCrashlytics } from '@ivy/legacy/utils/FirebaseExt';
-import { Navigation } from '@ivy/navigation/Navigation';
-import { NavigationRoot } from '@ivy/navigation/NavigationRoot';
-import type { Screen } from '@ivy/navigation/Screen';
 import { R } from '@ivy/R';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
@@ -57,7 +53,7 @@ import { AppLockedScreen } from './ui/applocked/AppLockedScreen';
  * NOTE(port): `@AndroidEntryPoint class RootActivity : AppCompatActivity(), RootScreen` is split in two:
  *  - the `RootActivity` class below keeps the activity's fields and methods 1:1 (injected singletons, launchers,
  *    pickers, lifecycle callbacks, the `RootScreen` implementation);
- *  - `RootActivityHost` (mounted by `src/App.tsx`) is the activity window: it runs the process/activity start
+ *  - `RootActivityHost` (mounted by the Expo Router root layout `src/app/_layout.tsx`) is the activity window: it runs the process/activity start
  *    (`ensureAppRuntime()` = IvyAndroidApp.onCreate, fonts, splash), wires the Android callbacks to their RN
  *    sources (`AppState` -> onResume/onPause/onWindowFocusChanged, `BackHandler` -> onBackPressed, `Linking` ->
  *    launch intent) and renders `setContent { … }`.
@@ -73,7 +69,6 @@ export class RootActivity implements RootScreen {
   /** NOTE(port): `@Inject lateinit var` fields -> resolved from the app runtime once, in `create()`. */
   private constructor(
     readonly ivyContext: IvyWalletCtx,
-    readonly navigation: Navigation,
     readonly customerJourneyLogic: CustomerJourneyCardsProvider,
     readonly timeConverter: TimeConverter,
     readonly timeProvider: TimeProvider,
@@ -81,7 +76,7 @@ export class RootActivity implements RootScreen {
     readonly dateTimePicker: DateTimePicker,
     /**
      * `private val viewModel: RootViewModel by viewModels()`. NOTE(port): held by the activity, not by the shared
-     * screen-scoped `viewModelStore` (NavigationRoot clears that one when leaving non-legacy screens).
+     * screen-scoped `viewModelStore`.
      */
     readonly viewModel: RootViewModel,
   ) {}
@@ -91,7 +86,6 @@ export class RootActivity implements RootScreen {
       Effect.gen(function* () {
         return new RootActivity(
           yield* IvyWalletCtx.Tag,
-          yield* Navigation.Tag,
           yield* CustomerJourneyCardsProvider.Tag,
           yield* TimeConverter.Tag,
           yield* TimeProvider.Tag,
@@ -313,20 +307,9 @@ export class RootActivity implements RootScreen {
       });
   }
 
-  /**
-   * NOTE(port): returns whether the press was handled; `super.onBackPressed()` -> `false` (React Native's default:
-   * finish the activity).
-   */
-  onBackPressed(): boolean {
-    if (this.viewModel.isAppLocked()) {
-      return false;
-    } else {
-      if (!this.navigation.onBackPressed()) {
-        return false;
-      }
-      return true;
-    }
-  }
+  // NOTE(port): Kotlin `onBackPressed()` asked the app's `Navigation` first. Expo Router handles the back button now
+  // (user decision); only the locked app is left — `super.onBackPressed()` finishes the activity (`ExitOnBack` in
+  // `AppLockedGate`).
 
   /** NOTE(port): `startActivity(ACTION_VIEW)` -> `Linking.openURL`; failures show the same Toast. */
   // @Suppress("TooGenericExceptionCaught", "PrintStackTrace")
@@ -447,10 +430,10 @@ function isShowcaseUrl(url: string | null): boolean {
 }
 
 /**
- * The app root (`src/App.tsx`): process + activity start, then `RootActivityContent`. Renders nothing while the
+ * The app root (`src/app/_layout.tsx`, around the screen stack): process + activity start, then `RootActivityContent`. Renders nothing while the
  * native splash screen is still shown.
  */
-export function RootActivityHost(): ReactNode {
+export function RootActivityHost({ children }: { children?: ReactNode }): ReactNode {
   const [fontsLoaded, fontError] = useFonts(fernFontAssets);
   const [started, setStarted] = useState<{ activity: RootActivity; initialUrl: string | null } | null>(null);
 
@@ -476,16 +459,23 @@ export function RootActivityHost(): ReactNode {
   }, [ready]);
 
   if (!ready) return null;
-  return <RootActivityContent activity={started.activity} initialUrl={started.initialUrl} />;
+  return (
+    <RootActivityContent activity={started.activity} initialUrl={started.initialUrl}>
+      {children}
+    </RootActivityContent>
+  );
 }
 
 /** `setContent { … }` + the activity callbacks. */
 const RootActivityContent = composable(function RootActivityContent({
   activity,
   initialUrl,
+  children,
 }: {
   activity: RootActivity;
   initialUrl: string | null;
+  /** The Expo Router screen stack (root layout). */
+  children?: ReactNode;
 }): ReactNode {
   const viewModel = activity.viewModel;
   const isSystemInDarkThemeValue = isSystemInDarkTheme();
@@ -513,8 +503,6 @@ const RootActivityContent = composable(function RootActivityContent({
     // Android-only window focus events
     const focusSub = AppState.addEventListener('focus', () => activity.onWindowFocusChanged(true));
     const blurSub = AppState.addEventListener('blur', () => activity.onWindowFocusChanged(false));
-    // Registered once at the root: screen/sheet handlers registered later take priority (RN calls the newest first).
-    const backSub = BackHandler.addEventListener('hardwareBackPress', () => activity.onBackPressed());
     const urlSub = Linking.addEventListener('url', ({ url }) => {
       if (__DEV__ && isShowcaseUrl(url)) {
         setShowcase(true);
@@ -526,7 +514,6 @@ const RootActivityContent = composable(function RootActivityContent({
       appStateSub.remove();
       focusSub.remove();
       blurSub.remove();
-      backSub.remove();
       urlSub.remove();
       activity.onDestroy();
     };
@@ -545,7 +532,12 @@ const RootActivityContent = composable(function RootActivityContent({
       >
         <FernRoot mode={fernModeOf(activity.ivyContext.theme, isSystemInDarkThemeValue)}>
           <ScreenSizeBox onScreenSize={(w, h) => activity.setScreenSize(w, h)}>
-            {showcase ? <DesignShowcase /> : <AppLockedGate activity={activity} />}
+            <AppLockedGate activity={activity}>{children}</AppLockedGate>
+            {showcase && (
+              <View style={StyleSheet.absoluteFill}>
+                <DesignShowcase />
+              </View>
+            )}
           </ScreenSizeBox>
           <DateTimePickerContent dateTimePicker={activity.dateTimePicker} />
         </FernRoot>
@@ -554,32 +546,59 @@ const RootActivityContent = composable(function RootActivityContent({
   );
 });
 
-/** `when (appLocked) { null -> …; true -> AppLockedScreen; false -> NavigationRoot { IvyNavGraph(screen) } }` */
-const AppLockedGate = composable(function AppLockedGate({ activity }: { activity: RootActivity }): ReactNode {
+/**
+ * `when (appLocked) { null -> …; true -> AppLockedScreen; false -> NavigationRoot { IvyNavGraph(screen) } }` (the
+ * screens are the Expo Router stack, `children`)
+ *
+ * NOTE(port): Expo Router needs its navigator mounted all the time, so the screen stack always renders and the
+ * `null` / `true` branches cover it (hidden from accessibility) instead of replacing it.
+ */
+const AppLockedGate = composable(function AppLockedGate({
+  activity,
+  children,
+}: {
+  activity: RootActivity;
+  children?: ReactNode;
+}): ReactNode {
   const viewModel = activity.viewModel;
   const appLocked = viewModel.appLocked.value; // collectAsState()
-  switch (appLocked) {
-    case null:
-      // display nothing
-      return null;
-    case true:
-      return (
-        <AppLockedScreen
-          onShowOSBiometricsModal={() => {
-            activity.authenticateWithOSBiometricsModal(viewModel.handleBiometricAuthResult());
-          }}
-          onContinueWithoutAuthentication={() => {
-            viewModel.unlockApp();
-          }}
-        />
-      );
-    case false:
-      return <NavigationRoot navigation={activity.navigation} navGraph={navGraph} />;
-  }
+  const { colors } = useFern();
+  return (
+    <>
+      <View style={{ flex: 1 }} importantForAccessibility={appLocked === false ? 'auto' : 'no-hide-descendants'}>
+        {children}
+      </View>
+      {appLocked === null && (
+        // display nothing
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} />
+      )}
+      {appLocked === true && (
+        <View style={StyleSheet.absoluteFill}>
+          <ExitOnBack />
+          <AppLockedScreen
+            onShowOSBiometricsModal={() => {
+              activity.authenticateWithOSBiometricsModal(viewModel.handleBiometricAuthResult());
+            }}
+            onContinueWithoutAuthentication={() => {
+              viewModel.unlockApp();
+            }}
+          />
+        </View>
+      )}
+    </>
+  );
 });
 
-function navGraph(screen: Screen | null): ReactNode {
-  return <IvyNavGraph screen={screen} />;
+/** Kotlin `RootActivity.onBackPressed()` while locked: `super.onBackPressed()` → leave the app. */
+function ExitOnBack(): null {
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      BackHandler.exitApp();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
+  return null;
 }
 
 /**

@@ -1,16 +1,17 @@
 // UI: Fresh UI (Fern). Kotlin `CSVScreen(screen)` contract: `uiState()` (Idle → mapping UI, Processing → progress,
 // Result → result with `FinishImport`), file pick via `ivyWalletCtx().openFile`, every mapping/metadata change is a
 // `CSVEvent`, Continue enabled by `continueEnabled`. The layout is new.
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { Banner, Button, Card, FText, Icon, Icons, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
 import { CSVEvent } from '@ivy/importdata/csv/CSVEvent';
 import type { CSVRow, CSVState, ImportantFields, OptionalFields, TransferFields } from '@ivy/importdata/csv/CSVState';
 import { CSVViewModel } from '@ivy/importdata/csv/CSVViewModel';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import type { CSVScreen as CSVScreenArgs } from '@ivy/navigation/Screens';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { R } from '@ivy/R';
@@ -65,7 +66,6 @@ const ImportUI = composable(function ImportUI({
   onEvent: (event: CSVEvent) => void;
 }): ReactNode {
   const { colors, radius, space } = useFern();
-  const nav = navigation();
   const ivyContext = ivyWalletCtx();
   const pickFile = (): void => ivyContext.openFile((uri) => onEvent(CSVEvent.FilePicked({ uri })));
   const csv = state.csv;
@@ -74,7 +74,7 @@ const ImportUI = composable(function ImportUI({
   return (
     <Screen
       scroll
-      topBar={<TopBar title={stringResource(R.string.manual_csv_import)} onBack={() => nav.onBackPressed()} border />}
+      topBar={<TopBar title={stringResource(R.string.manual_csv_import)} onBack={() => router.back()} border />}
       footer={
         <Button
           label={stringResource(R.string.import_csv_continue)}

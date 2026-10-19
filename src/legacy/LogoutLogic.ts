@@ -1,6 +1,7 @@
 import * as EffectContext from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
+import { router } from 'expo-router';
 import type { DataStore } from '@ivy/androidx/datastore/preferences';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { DataObserver, DataWriteEvent } from '@ivy/data/DataObserver';
@@ -18,14 +19,17 @@ import { TagRepository } from '@ivy/data/repository/TagRepository';
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { injectable } from '@ivy/di/Hilt';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
-import { MainScreen, OnboardingScreen } from '@ivy/navigation/Screens';
-import { Navigation } from '@ivy/navigation/Navigation';
+import { resetTo } from '@ivy/navigation/routing';
+import { Routes } from '@ivy/navigation/Screens';
 
 /**
  * @deprecated Migrate to an UseCase in the domain layer.
  *
  * NOTE(port): `DataStore<Preferences>` is injected through the `IvyDataStore` injectable
  * (`typealias IvyDataStore = DataStore<Preferences>`, provided by `DatastoreModule.provideDatastore`).
+ *
+ * NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `navigation: Navigation` dependency is gone;
+ * navigation goes through `router`.
  */
 export class LogoutLogic {
   static readonly Tag = EffectContext.Service<LogoutLogic>('com.ivy.legacy.LogoutLogic');
@@ -34,7 +38,6 @@ export class LogoutLogic {
     () =>
       [
         SharedPrefs,
-        Navigation,
         DataObserver,
         IvyDataStore,
         AccountRepository,
@@ -51,7 +54,6 @@ export class LogoutLogic {
       ] as const,
     (
       sharedPrefs,
-      navigation,
       dataObserver,
       dataStore,
       accountRepository,
@@ -68,7 +70,6 @@ export class LogoutLogic {
     ) =>
       new LogoutLogic(
         sharedPrefs,
-        navigation,
         dataObserver,
         dataStore,
         accountRepository,
@@ -87,7 +88,6 @@ export class LogoutLogic {
 
   constructor(
     private readonly sharedPrefs: SharedPrefs,
-    private readonly navigation: Navigation,
     private readonly dataObserver: DataObserver,
     private readonly dataStore: DataStore,
     private readonly accountRepository: AccountRepository,
@@ -116,8 +116,7 @@ export class LogoutLogic {
       );
 
       yield* this.dataObserver.post(DataWriteEvent.AllDataChange);
-      this.navigation.resetBackStack();
-      this.navigation.navigateTo(OnboardingScreen);
+      resetTo(Routes.onboarding);
     });
   }
 
@@ -139,7 +138,7 @@ export class LogoutLogic {
 
   cloudLogout(): Effect.Effect<void> {
     return Effect.sync(() => {
-      this.navigation.navigateTo(MainScreen);
+      router.push(Routes.main);
     });
   }
 }

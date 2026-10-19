@@ -1,6 +1,7 @@
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
+import { router } from 'expo-router';
 import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { TransactionType } from '@ivy/base/model/TransactionType';
@@ -11,7 +12,7 @@ import { Gradient, Green, GreenLight, Ivy, Orange, Red } from '@ivy/design/l0_sy
 import { injectable } from '@ivy/di/Hilt';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { MainTab } from '@ivy/legacy/data/model/MainTab';
-import { EditPlannedScreen, PieChartStatisticScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { AddTransactionWidgetCompact } from '@ivy/widget/transaction/AddTransactionWidgetCompact';
 import { CustomerJourneyCardModel, CustomerJourneyDeps } from './CustomerJourneyCardModel';
@@ -105,7 +106,7 @@ export class CustomerJourneyCardsProvider {
       ctaIcon: R.drawable.ic_custom_account_s,
       background: Gradient.solid(Ivy),
       hasDismiss: false,
-      onAction: (_nav, ivyContext, _rootScreen) => {
+      onAction: (ivyContext, _rootScreen) => {
         ivyContext.selectMainTab(MainTab.ACCOUNTS);
       },
     });
@@ -122,9 +123,9 @@ export class CustomerJourneyCardsProvider {
       ctaIcon: R.drawable.ic_planned_payments,
       background: Gradient.solid(Orange),
       hasDismiss: true,
-      onAction: (navigation, _ivyContext, _rootScreen) => {
-        navigation.navigateTo(
-          EditPlannedScreen({
+      onAction: (_ivyContext, _rootScreen) => {
+        router.push(
+          Routes.editPlanned.href({
             type: TransactionType.EXPENSE,
             plannedPaymentRuleId: null,
           }),
@@ -143,7 +144,7 @@ export class CustomerJourneyCardsProvider {
       ctaIcon: R.drawable.ic_custom_atom_s,
       background: Gradient.solid(GreenLight),
       hasDismiss: true,
-      onAction: (_nav, _ivyContext, ivyActivity) => {
+      onAction: (_ivyContext, ivyActivity) => {
         // `ivyActivity.pinWidget(AddTransactionWidgetCompact::class.java)`
         ivyActivity.pinWidget(AddTransactionWidgetCompact);
       },
@@ -160,8 +161,8 @@ export class CustomerJourneyCardsProvider {
       ctaIcon: R.drawable.ic_custom_bills_s,
       background: Gradient.solid(Red),
       hasDismiss: true,
-      onAction: (navigation, _ivyContext, _rootScreen) => {
-        navigation.navigateTo(PieChartStatisticScreen({ type: TransactionType.EXPENSE }));
+      onAction: (_ivyContext, _rootScreen) => {
+        router.push(Routes.pieChart.href({ type: TransactionType.EXPENSE }));
       },
     });
   }
@@ -176,7 +177,7 @@ export class CustomerJourneyCardsProvider {
       ctaIcon: R.drawable.ic_custom_star_s,
       background: Gradient.solid(Green),
       hasDismiss: true,
-      onAction: (_nav, _ivyContext, ivyActivity) => {
+      onAction: (_ivyContext, ivyActivity) => {
         ivyActivity.reviewIvyWallet(/* dismissReviewCard = */ true);
       },
     });

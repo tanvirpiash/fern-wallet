@@ -1,6 +1,7 @@
 import * as Effect from 'effect/Effect';
 import * as Fiber from 'effect/Fiber';
 import * as Result from 'effect/Result';
+import { router } from 'expo-router';
 import { Context } from '@ivy/android/content/Context';
 import { refreshWidget } from '@ivy/base/legacy/GlobalUtils';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
@@ -46,9 +47,9 @@ import { toDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { computationThread, ioThread, uiThread } from '@ivy/legacy/utils/MVVMExt';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { resetTo } from '@ivy/navigation/routing';
 import type { EditTransactionScreen } from '@ivy/navigation/Screens';
-import { MainScreen } from '@ivy/navigation/Screens';
-import { Navigation } from '@ivy/navigation/Navigation';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
@@ -74,6 +75,8 @@ import { EditTransactionViewEvent, EditTransactionViewState } from './EditTransa
  * throws like Kotlin when read before assignment.
  */
 export class EditTransactionViewModel extends ComposeViewModel<EditTransactionViewState, EditTransactionViewEvent> {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` dependency is gone; navigation
+  // goes through `router`.
   static readonly make = viewModelFactory(
     () =>
       [
@@ -81,7 +84,6 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
         Toaster,
         LoanDao,
         SettingsDao,
-        Navigation,
         SharedPrefs,
         ExchangeRatesLogic,
         CategoryCreator,
@@ -107,7 +109,6 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
       toaster,
       loanDao,
       settingsDao,
-      nav,
       sharedPrefs,
       exchangeRatesLogic,
       categoryCreator,
@@ -133,7 +134,6 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
         toaster,
         loanDao,
         settingsDao,
-        nav,
         sharedPrefs,
         exchangeRatesLogic,
         categoryCreator,
@@ -160,7 +160,6 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
     Toaster,
     LoanDao,
     SettingsDao,
-    Navigation,
     SharedPrefs,
     ExchangeRatesLogic,
     CategoryCreator,
@@ -188,7 +187,6 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
     private readonly toaster: Toaster,
     private readonly loanDao: LoanDao,
     private readonly settingsDao: SettingsDao,
-    private readonly nav: Navigation,
     private readonly sharedPrefs: SharedPrefs,
     private readonly exchangeRatesLogic: ExchangeRatesLogic,
     private readonly categoryCreator: CategoryCreator,
@@ -979,11 +977,10 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
   }
 
   private closeScreen(): void {
-    if (this.nav.backStackEmpty()) {
-      this.nav.resetBackStack();
-      this.nav.navigateTo(MainScreen);
+    if (!router.canGoBack()) {
+      resetTo(Routes.main);
     } else {
-      this.nav.back();
+      router.back();
     }
   }
 

@@ -1,5 +1,6 @@
 import * as Effect from 'effect/Effect';
 import * as Result from 'effect/Result';
+import { router } from 'expo-router';
 import type { MutableState } from '@ivy/compose/runtime';
 import type { AccountDao } from '@ivy/data/db/dao/read/AccountDao';
 import type { SyncExchangeRatesUseCase } from '@ivy/domain/usecase/exchange/SyncExchangeRatesUseCase';
@@ -11,8 +12,8 @@ import type { CategoryRepository } from '@ivy/data/repository/CategoryRepository
 import type { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
 import type { OpResult } from '@ivy/legacy/utils/OpResult';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
-import { ImportScreen, MainScreen, type OnboardingScreen } from '@ivy/navigation/Screens';
-import type { Navigation } from '@ivy/navigation/Navigation';
+import { resetTo } from '@ivy/navigation/routing';
+import { Routes } from '@ivy/navigation/Screens';
 import { OnboardingState } from '../OnboardingState';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import type { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
@@ -22,6 +23,9 @@ import type { TransactionReminderLogic } from '@ivy/wallet/domain/deprecated/log
 import { toImmutableList, type ImmutableList } from '@ivy/kotlin/collections';
 import type { CoroutineScope } from '@ivy/kotlin/coroutines';
 
+// NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` constructor parameter is gone
+// (navigation goes through `router`), and the back handler that Kotlin registers in `nav.onBackPressed[screen]` is kept
+// here and exposed as `onBackPressed()` (the screen wires it with `useBackHandler`).
 export class OnboardingRouter {
   constructor(
     private readonly opGoogleSignIn: MutableState<OpResult<void> | null>,
@@ -31,7 +35,6 @@ export class OnboardingRouter {
     private readonly categories: MutableState<ImmutableList<Category>>,
     private readonly categorySuggestions: MutableState<ImmutableList<CreateCategoryData>>,
 
-    private readonly nav: Navigation,
     private readonly accountDao: AccountDao,
     private readonly sharedPrefs: SharedPrefs,
     private readonly transactionReminderLogic: TransactionReminderLogic,
@@ -43,8 +46,15 @@ export class OnboardingRouter {
 
   isLoginCache = false;
 
-  initBackHandling(screen: OnboardingScreen, viewModelScope: CoroutineScope, restartOnboarding: () => void): void {
-    this.nav.onBackPressed.set(screen, () => {
+  private backHandler: (() => boolean) | null = null;
+
+  /** Kotlin `nav.onBackPressed[screen]` of the onboarding screen: `true` = handled; `false` when none is set. */
+  onBackPressed(): boolean {
+    return this.backHandler?.() ?? false;
+  }
+
+  initBackHandling(viewModelScope: CoroutineScope, restartOnboarding: () => void): void {
+    this.backHandler = () => {
       switch (this.state.value) {
         case OnboardingState.SPLASH: {
           // do nothing, consume back
@@ -95,7 +105,7 @@ export class OnboardingRouter {
           return true;
         }
       }
-    });
+    };
   }
 
   // ------------------------------------- Step 0 - Splash ----------------------------------------
@@ -139,8 +149,8 @@ export class OnboardingRouter {
 
   // ------------------------------------- Step 2 - Choose path -----------------------------------
   startImport(): void {
-    this.nav.navigateTo(
-      ImportScreen({
+    router.push(
+      Routes.import.href({
         launchedFromOnboarding: true,
       }),
     );
@@ -261,8 +271,7 @@ export class OnboardingRouter {
   }
 
   private navigateOutOfOnboarding(): void {
-    this.nav.resetBackStack();
-    this.nav.navigateTo(MainScreen);
+    resetTo(Routes.main);
   }
   // -------------------------------------- Routes ------------------------------------------------
 }

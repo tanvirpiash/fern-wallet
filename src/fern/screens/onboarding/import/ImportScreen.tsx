@@ -2,14 +2,16 @@
 // `importStep` (default IMPORT_FROM) selects IMPORT_FROM / INSTRUCTIONS / LOADING / RESULT, `setImportType`,
 // `uploadFile(LocalContext.current)`, `skip`/`finish` with the onboarding VM. The layout is new.
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { LocalContext } from '@ivy/compose/platform';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { useFern } from '@ivy/fern/ui';
 import { ImportStep } from '@ivy/importdata/csvimport/ImportStep';
 import { ImportViewModel } from '@ivy/importdata/csvimport/ImportViewModel';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
+import { useBackHandler } from '@ivy/navigation/routing';
 import type { ImportScreen as ImportScreenArgs } from '@ivy/navigation/Screens';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { ImportFromStep } from './ImportFromStep';
@@ -28,7 +30,6 @@ export const ImportCSVScreen = composable(function ImportCSVScreen({
 }): ReactNode {
   const viewModel = screenScopedViewModel(ImportViewModel);
   const onboardingViewModel = screenScopedViewModel(OnboardingViewModel);
-  const nav = navigation();
   const context = LocalContext.current;
   const { motion } = useFern();
 
@@ -40,9 +41,11 @@ export const ImportCSVScreen = composable(function ImportCSVScreen({
 
   // onScreenStart { viewModel.start(screen) }
   LaunchedEffect([true], () => Effect.sync(() => viewModel.start(screen)));
+  useBackHandler(() => viewModel.onBackPressed());
 
+  // Kotlin `nav.onBackPressed()`: the VM's handler first, else pop
   const back = (): void => {
-    nav.onBackPressed();
+    if (!viewModel.onBackPressed() && router.canGoBack()) router.back();
   };
   const onSkip = (): void => viewModel.skip(screen, onboardingViewModel);
 

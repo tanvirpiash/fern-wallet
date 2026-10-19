@@ -20,8 +20,8 @@ parent folder, which is a fork of Ivy Wallet.
 - Effect v4: DI (`Context.Service` + `Layer`), async, errors, Stream, Schema
 - `src/compose`: a MobX-backed Jetpack Compose compatibility layer. `src/android/room`: a Room port on
   top of expo-sqlite. js-joda stands in for `java.time`.
-- No Expo Router. Navigation is a port of the app's own back stack (`src/navigation`), rendered by
-  `src/IvyNavGraph.tsx`.
+- Navigation is Expo Router (native stack): one route file per screen in `src/app/`, paths and typed arguments in
+  `Routes` (`src/navigation/Screens.ts`). ViewModels navigate with the imperative `router`.
 
 ## Requirements
 
@@ -162,9 +162,10 @@ encoded with `base64 -w0 sign.jks`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIA
 app.json, plugins/      Expo config + config plugins (signing, tile service, shortcuts, drawables)
 credentials/debug.jks   public debug signing key
 assets/                 icons, splash, fonts, widget previews, drawables
-index.ts, src/App.tsx   entry point
+index.ts                entry point (setup imports, widget handler, then expo-router/entry)
+src/app/                Expo Router routes: _layout (RootActivity + stack), one file per screen
 src/fern/               Fresh UI: design system (ui/), components, screens/<area>
-src/IvyNavGraph.tsx     navigation graph (screens → routes)
+src/navigation/         Routes (paths + typed screen arguments) and routing helpers
 src/<feature>/          1:1 ported logic: accounts, transactions, budgets, loans, reports, planned,
                         importdata, drivebackup, exchangerates, widgets, settings, home, …
 src/data, src/domain, src/base, src/di            shared data/domain layers and DI

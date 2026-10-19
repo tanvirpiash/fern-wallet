@@ -29,8 +29,11 @@ Run lint and typecheck before declaring any task done.
   exactly one TS file (`docs/porting/PKGMAP.tsv`). Follow `docs/porting/PORTING.md` for every change.
 - Stack: Effect v4 (DI via `Context.Service` + `Layer`, async, errors, Stream, Schema), MobX-backed Compose
   compatibility layer in `src/compose`, expo-sqlite Room port in `src/android/room`, js-joda for java.time.
-- **No Expo Router.** Navigation is a direct port of the app's own `Navigation` back stack (`src/navigation`),
-  rendered by `src/IvyNavGraph.tsx`.
+- **Navigation is Expo Router** (user decision; Kotlin's own `Navigation` back stack is not ported). One route file
+  per screen in `src/app/`, wrapped in `<RestartOnFocus>`; paths and typed arguments in `Routes`
+  (`src/navigation/Screens.ts`); ViewModels and screens use the imperative `router` (`router.push(Routes.settings)`,
+  `router.push(Routes.editTransaction.href({ … }))`). Mapping table: PORTING.md "Navigation → Expo Router".
+  Deep links go to `RootViewModel` (`src/app/+native-intent.tsx` keeps Expo Router from routing them).
 - Android only; Hermes (V1) engine.
 - Resources (`src/R`) are generated: `node scripts/gen-resources.mjs`. Room schemas: `node scripts/gen-room-schema.mjs`.
 - Tests: `npx vitest run`.

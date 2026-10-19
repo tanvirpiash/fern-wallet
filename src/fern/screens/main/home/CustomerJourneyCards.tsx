@@ -1,6 +1,6 @@
 /**
  * Home prompts (Kotlin `CustomerJourney` / `CustomerJourneyCard`): title, description, optional CTA and a dismiss
- * button. The whole card and the CTA run `card.onAction(nav, ivyContext, rootScreen)`.
+ * button. The whole card and the CTA run `card.onAction(ivyContext, rootScreen)`.
  *
  * The Kotlin cards carry a legacy gradient and drawable; the fresh look maps each card id to a Fern icon and tone
  * instead ("needs attention" cards use the ochre accent).

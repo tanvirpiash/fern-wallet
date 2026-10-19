@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { RESULT_OK } from '@ivy/drivebackup/data/DriveAuthorizer';
 import {
   DriveBackupUiEvent,
@@ -38,7 +39,6 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import { R } from '@ivy/R';
 
 type OnEvent = (event: DriveBackupUiEvent) => void;

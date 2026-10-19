@@ -2,6 +2,7 @@ import * as Effect from 'effect/Effect';
 import * as Queue from 'effect/Queue';
 import * as Result from 'effect/Result';
 import * as Stream from 'effect/Stream';
+import { router } from 'expo-router';
 import { Timber } from '@ivy/android/util/Log';
 import { Toaster } from '@ivy/base/Toaster';
 import { ResourceProvider } from '@ivy/base/resource/ResourceProvider';
@@ -13,7 +14,6 @@ import { jFormatLocale } from '@ivy/java/text';
 import { Locale } from '@ivy/java/util';
 import { persistentListOf, toImmutableList, type ImmutableList } from '@ivy/kotlin/collections';
 import { tryCatch, tryFinally } from '@ivy/kotlin/coroutines';
-import { Navigation } from '@ivy/navigation/Navigation';
 import { R } from '@ivy/R';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { DriveAuthorizer, type DriveAuthorization, type PendingIntent } from '../data/DriveAuthorizer';
@@ -23,27 +23,12 @@ import { ConnectionUi, DriveBackupItemUi, DriveBackupUiState, type DriveBackupUi
 
 /** @Stable @HiltViewModel */
 export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, DriveBackupUiEvent> {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `navigation: Navigation` dependency is gone;
+  // navigation goes through `router`.
   static readonly make = viewModelFactory(
-    () =>
-      [
-        DriveBackupUseCase,
-        DriveAuthorizer,
-        DriveBackupPrefs,
-        Toaster,
-        ResourceProvider,
-        Navigation,
-        TimeProvider,
-      ] as const,
-    (driveBackupUseCase, authorizer, prefs, toaster, resourceProvider, navigation, timeProvider) =>
-      new DriveBackupViewModel(
-        driveBackupUseCase,
-        authorizer,
-        prefs,
-        toaster,
-        resourceProvider,
-        navigation,
-        timeProvider,
-      ),
+    () => [DriveBackupUseCase, DriveAuthorizer, DriveBackupPrefs, Toaster, ResourceProvider, TimeProvider] as const,
+    (driveBackupUseCase, authorizer, prefs, toaster, resourceProvider, timeProvider) =>
+      new DriveBackupViewModel(driveBackupUseCase, authorizer, prefs, toaster, resourceProvider, timeProvider),
   );
   static readonly deps = viewModelDeps(() => [
     DriveBackupUseCase,
@@ -51,7 +36,6 @@ export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, D
     DriveBackupPrefs,
     Toaster,
     ResourceProvider,
-    Navigation,
     TimeProvider,
   ]);
 
@@ -81,7 +65,6 @@ export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, D
     private readonly prefs: DriveBackupPrefs,
     private readonly toaster: Toaster,
     private readonly resourceProvider: ResourceProvider,
-    private readonly navigation: Navigation,
     private readonly timeProvider: TimeProvider,
   ) {
     super();
@@ -126,7 +109,7 @@ export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, D
   override onEvent(event: DriveBackupUiEvent): void {
     switch (event._tag) {
       case 'BackClick':
-        this.navigation.back();
+        router.back();
         break;
       case 'ConnectClick':
         this.connect();

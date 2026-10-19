@@ -1,6 +1,7 @@
 // UI: Fresh UI (Fern). Logic 1:1 with Kotlin `CategoriesScreen` (default/compact cards, search bar feature flag,
 // sort modal applies on tap, long press → reorder, tap → category transactions, add → category modal); the layout is
 // the new design.
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
@@ -8,6 +9,7 @@ import { composable } from '@ivy/compose/runtime';
 import { CategoriesScreenEvent as E } from '@ivy/categories/CategoriesScreenEvent';
 import { CategoriesViewModel } from '@ivy/categories/CategoriesViewModel';
 import { withNewOrderNum, type CategoryData } from '@ivy/categories/CategoryData';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
   CategoryEditSheet,
   CategoryRow,
@@ -32,21 +34,16 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import type { CategoriesScreen as CategoriesScreenData } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { SortOrder } from '@ivy/wallet/domain/data/SortOrder';
 import { modalDataOf } from './parts';
 
-/** Kotlin `CategoriesScreen(screen)`. */
-export const CategoriesScreen = composable(function CategoriesScreen(_props: {
-  screen: CategoriesScreenData;
-}): ReactNode {
+/** Kotlin `CategoriesScreen(screen)` (no arguments). */
+export const CategoriesScreen = composable(function CategoriesScreen(): ReactNode {
   const viewModel = screenScopedViewModel(CategoriesViewModel);
   const state = viewModel.uiState();
   const onEvent = (event: E): void => viewModel.onEvent(event);
 
-  const nav = navigation();
   const { space } = useFern();
   const [query, setQuery] = useState('');
 
@@ -58,7 +55,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(_props: {
   const addCategory = (): void => onEvent(E.OnCategoryModalVisible({ categoryModalData: modalDataOf(null) }));
 
   const renderItem = ({ item, index }: { item: CategoryData; index: number }): ReactNode => {
-    const open = (): void => openCategoryTransactions(nav, item.category.id.value);
+    const open = (): void => openCategoryTransactions(item.category.id.value);
     // Kotlin: long press opens the reorder modal
     const reorder = (): void => onEvent(E.OnReorderModalVisible({ visible: true }));
     if (compact) {
@@ -94,7 +91,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(_props: {
       topBar={
         <TopBar
           title={stringResource(R.string.categories)}
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           actions={
             <>
               <IconButton

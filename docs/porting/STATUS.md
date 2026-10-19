@@ -44,6 +44,15 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
   (`FERN_REBRAND` in gen-resources: `download_email_file_description`, `review_ivy_wallet_description`,
   `warning_import_csv_file`, `widget_description`) + reminder notification title. Code names (`@ivy/*`, `Ivy*`) stay;
   `from_ivy_or_another_app` / `ImportType` "Ivy Wallet" name the import source and stay.
+- **Expo Router, fully (user, 2026-10-19):** Kotlin's own `Navigation` back stack, `NavigationRoot`, `Screen` and
+  `IvyNavGraph` are **not ported** (PKGMAP status `expo-router`). One route file per screen in `src/app/` (22, each in
+  `<RestartOnFocus>` = Kotlin re-runs "on start" when a screen is shown again); `Routes` + screen argument types in
+  `src/navigation/Screens.ts` (URL param codecs; transaction lists via an in-memory payload); helpers `resetTo`,
+  `useBackHandler` in `src/navigation/routing.tsx`; VMs/screens use the imperative `router`. Custom back handlers →
+  `MainViewModel`/`OnboardingViewModel`/`ImportViewModel.onBackPressed()` + `useBackHandler`. `RootViewModel` replaces
+  the blank `index` route with the first screen; deep links still go to it (`+native-intent`). App lock = overlay
+  (back exits). ViewModel store stays class-keyed, now never cleared. Mapping table: PORTING.md "Navigation → Expo
+  Router". Entry: `index.ts` → `expo-router/entry`; `src/App.tsx` removed.
 - Commits: the Expo project has its own git repo (`fern-wallet-expo/.git`, branch master, remote `origin` =
   `git@github.com:tanvirahmed-apex/fern-expo.git`, private); commit at every iteration checkpoint.
 
@@ -56,7 +65,7 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 | 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ✅ **done** (2026-10-19) — all 25 nav-graph branches render Fern screens (22 after dropping Poll, Contributors, Releases) (`src/fern/screens/**`, 63 files ≈ 12.5k lines) + `@ivy/fern/components`; tsc 0, lint 0 errors, vitest 17/17, `expo export` OK; **not yet run on a device** |
 | 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ✅ **done** (2026-10-19) — 49 PKGMAP test files (Paparazzi dropped) + 3 new regression tests; vitest 46 files / 489 tests green (3 consecutive runs); **0 port bugs found**; runtime: localized date parsing; tsc 0, lint 0 errors, oxfmt clean, `expo export` OK |
 | 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ✅ **done except the CI run** (2026-10-19) — legacy UI deleted (178 files), Fern UI consolidated, test infra split, prebuild clean, expo-doctor 20/20, CI + README written; typecheck 0 (app + project), lint 0 errors, vitest 47 files / 497 tests, `expo export` OK. **CI/APK not run: no GitHub remote** |
-| 7 | Device verification: push to GitHub (CI APK), install, walk the device backlog, fix runtime bugs | APK installs, backlog walked | 🔶 **in progress** — CI ✅ (~27 min, 2 ABIs), signed release **v1.0.0** published, Drive OAuth in production; **device walk still needs the user** |
+| 7 | Device verification: push to GitHub (CI APK), install, walk the device backlog, fix runtime bugs | APK installs, backlog walked | 🔶 **in progress** — CI ✅, v1.0.0 published (**crashes at start, R8 — fixed in `d077d3d`, needs a v1.0.1**); English only; Expo Router; CI emulator walk = device substitute; **real-device walk still needs the user** |
 
 ### How to start the next iteration (for the user)
 Start a **new Claude Code session** (or `/clear` in this one) and send:
@@ -300,8 +309,22 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 - CI: runs #4/#5 were **cancelled** by `concurrency.cancel-in-progress` (each new push cancels the previous master
   run) → the emulator walk never finished, no `e2e-results` branch. Run #7 (`621d1e6`) in progress. **Lesson: don't
   push to master while a run's e2e job is pending**; push batched commits after it finishes.
-- User decisions applied: English only, Fern branding in texts (see decisions). Gates: typecheck 0, lint 0 errors /
-  6 warnings, oxfmt clean, vitest 51 files / 526 tests, `expo export` OK.
+- 🔴 **First emulator walk (run #7): the release APK crashed at process start** (0/15 steps) —
+  `androidx.startup.InitializationProvider`: "Failed to create an instance of class androidx.work.impl.WorkDatabase"
+  = AGP 9 / R8 full mode strips the reflective constructor of WorkManager's Room DB (expo/expo#51337). **v1.0.0 is
+  affected** (never installed anywhere before). Fix `d077d3d`: `expo-build-properties.android.extraProguardRules`
+  `-keep class * extends androidx.room.RoomDatabase { <init>(); }` → pushed, run #8 verifies.
+- User decisions applied: English only, Fern branding in texts, **navigation fully on Expo Router** (see decisions;
+  first a bridge keeping Kotlin's `Navigation`, then the user asked for a full migration — lead: routes/core/root,
+  two agents: logic VMs (Navigation removed from 13 DI graphs) + Fern screens). `test/routes.test.ts` (codecs,
+  payloads, `resetTo`), `test/stubs/expo-router.ts` (recording router).
+- Gates: typecheck 0, lint 0 errors / 6 warnings, oxfmt clean, vitest 52 files / 532 tests, `expo export` OK
+  (2852 modules), expo-doctor 20/20.
+- **Device checks (router):** native transitions; back at Home exits (Accounts tab → Home first); onboarding back
+  steps; back from a pushed screen; Transactions → Transactions (same VM class: the closing screen may flash the
+  previous screen's data during the pop animation); `router.back()` with nothing to pop only warns in dev;
+  app lock overlay hides the stack (TalkBack too); widget cold start + deep link while running → EditTransaction;
+  onboarding → Main reset (no Onboarding under Main); `fernwallet://showcase` (dev) overlay.
 
 ## Iteration 6 log (done 2026-10-19)
 - Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
@@ -359,6 +382,8 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 (b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) ~~LICENSE decision~~ user (2026-10-19): **no LICENSE file** (the Expo template's MIT was removed; private repo).
 1. ~~Watch the first CI run~~ ✅ green (iteration 7). Check the run for the iteration-7 commit (first release job run
    only on the first `v*` tag — watch it then).
+1b. **Push order:** wait for run #8's `e2e-results` (commit `d077d3d`, R8 fix), then push the Expo Router commit
+   (pushing earlier cancels run #8). Review both walks.
 2. Review the CI emulator walk (`git fetch origin e2e-results`: `report.json`, screenshots, `logcat-errors.txt`), fix
    what it shows. Then install the APK (or `npx expo run:android`), walk the device backlog above, fix runtime bugs.
 3. ~~Remaining polish~~ done (7b: runtime gaps; Fern gaps in `79fbc97`). Left: 6 lint warnings (Kotlin-shaped empty

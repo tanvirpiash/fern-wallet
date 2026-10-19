@@ -1,4 +1,5 @@
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import type { LocalAuthenticationResult } from 'expo-local-authentication';
 import type { Intent } from '@ivy/android/content/Intent';
 import { Timber } from '@ivy/android/util/Log';
@@ -15,8 +16,7 @@ import type { Job } from '@ivy/kotlin/coroutines';
 import { IllegalArgumentException } from '@ivy/kotlin/Kotlin';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
-import { Navigation } from '@ivy/navigation/Navigation';
-import { DisclaimerScreen, EditTransactionScreen, MainScreen, OnboardingScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { TransactionReminderLogic } from '@ivy/wallet/domain/deprecated/logic/notification/TransactionReminderLogic';
 import { MigrationsManager } from './migrations/MigrationsManager';
@@ -37,30 +37,13 @@ export interface AuthenticationCallback {
 export class RootViewModel extends ViewModel {
   static readonly make = viewModelFactory(
     () =>
-      [
-        IvyWalletCtx,
-        Navigation,
-        SettingsDao,
-        SharedPrefs,
-        TransactionReminderLogic,
-        MigrationsManager,
-        LegalRepository,
-      ] as const,
-    (ivyContext, nav, settingsDao, sharedPrefs, transactionReminderLogic, migrationsManager, legalRepo) =>
-      new RootViewModel(
-        ivyContext,
-        nav,
-        settingsDao,
-        sharedPrefs,
-        transactionReminderLogic,
-        migrationsManager,
-        legalRepo,
-      ),
+      [IvyWalletCtx, SettingsDao, SharedPrefs, TransactionReminderLogic, MigrationsManager, LegalRepository] as const,
+    (ivyContext, settingsDao, sharedPrefs, transactionReminderLogic, migrationsManager, legalRepo) =>
+      new RootViewModel(ivyContext, settingsDao, sharedPrefs, transactionReminderLogic, migrationsManager, legalRepo),
   );
 
   static readonly deps = viewModelDeps(() => [
     IvyWalletCtx,
-    Navigation,
     SettingsDao,
     SharedPrefs,
     TransactionReminderLogic,
@@ -74,7 +57,6 @@ export class RootViewModel extends ViewModel {
 
   constructor(
     private readonly ivyContext: IvyWalletCtx,
-    private readonly nav: Navigation,
     private readonly settingsDao: SettingsDao,
     private readonly sharedPrefs: SharedPrefs,
     private readonly transactionReminderLogic: TransactionReminderLogic,
@@ -85,6 +67,17 @@ export class RootViewModel extends ViewModel {
   }
 
   private appLockEnabled = false;
+
+  /**
+   * NOTE(port): Expo Router (user decision). Kotlin `navigateTo` on start pushed the first screen; here the first start
+   * replaces the blank start route, later starts (a deep link while running, a theme change re-running `start`) don't
+   * stack another Main / Onboarding / Disclaimer — only a special start (add transaction) is pushed.
+   */
+  private startedOnce = false;
+
+  private showStartScreen(href: (typeof Routes)['main'] | (typeof Routes)['onboarding']): void {
+    if (!this.startedOnce) router.replace(href);
+  }
 
   /**
    * NOTE(port): `MutableStateFlow<Boolean?>(null)` -> Compose `mutableStateOf` so the root composable observes it
@@ -124,11 +117,12 @@ export class RootViewModel extends ViewModel {
             if (this.isOnboardingCompleted()) {
               this.navigateOnboardedUser(intent);
             } else {
-              this.nav.navigateTo(OnboardingScreen);
+              this.showStartScreen(Routes.onboarding);
             }
-            if (!(yield* this.legalRepo.isDisclaimerAccepted())) {
-              this.nav.navigateTo(DisclaimerScreen);
+            if (!this.startedOnce && !(yield* this.legalRepo.isDisclaimerAccepted())) {
+              router.push(Routes.disclaimer);
             }
+            this.startedOnce = true;
           }),
         );
 
@@ -141,7 +135,7 @@ export class RootViewModel extends ViewModel {
 
   private navigateOnboardedUser(intent: Intent): void {
     if (!this.handleSpecialStart(intent)) {
-      this.nav.navigateTo(MainScreen);
+      this.showStartScreen(Routes.main);
       this.transactionReminderLogic.scheduleReminder();
     }
   }
@@ -159,12 +153,11 @@ export class RootViewModel extends ViewModel {
     }
 
     if (addTrnType != null) {
-      this.nav.navigateTo(
-        EditTransactionScreen({
-          initialTransactionId: null,
-          type: addTrnType,
-        }),
-      );
+      // NOTE(port): Kotlin pushed EditTransaction as the first screen (closing it falls back to Main, see
+      // EditTransactionViewModel.closeScreen); on the first start it replaces the blank start route.
+      const href = Routes.editTransaction.href({ initialTransactionId: null, type: addTrnType });
+      if (this.startedOnce) router.push(href);
+      else router.replace(href);
 
       return true;
     }

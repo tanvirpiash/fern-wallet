@@ -1,5 +1,6 @@
 import * as Effect from 'effect/Effect';
 import * as Result from 'effect/Result';
+import { router } from 'expo-router';
 import type { Context } from '@ivy/android/content/Context';
 import { Timber } from '@ivy/android/util/Log';
 import { getFileName } from '@ivy/base/legacy/FileUtil';
@@ -18,7 +19,6 @@ import { isBlank } from '@ivy/kotlin/Kotlin';
 import { getOrNull, persistentListOf } from '@ivy/kotlin/collections';
 import { tryCatch } from '@ivy/kotlin/coroutines';
 import { roundToInt } from '@ivy/kotlin/math';
-import { Navigation } from '@ivy/navigation/Navigation';
 import type { ImportScreen } from '@ivy/navigation/Screens';
 import type { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { CSVMapper } from '@ivy/wallet/domain/deprecated/logic/csv/CSVMapper';
@@ -32,14 +32,16 @@ import { ImportStep } from './ImportStep';
  */
 // @HiltViewModel
 export class ImportViewModel extends ViewModel {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` dependency is gone (navigation
+  // goes through `router`); the back handler Kotlin registers in `nav.onBackPressed[screen]` is exposed as
+  // `onBackPressed()` (the screen wires it with `useBackHandler`).
   static readonly make = viewModelFactory(
-    () => [IvyWalletCtx, Navigation, FileSystem, CSVNormalizer, CSVMapper, CSVImporter, BackupDataUseCase] as const,
-    (ivyContext, nav, fileReader, csvNormalizer, csvMapper, csvImporter, backupDataUseCase) =>
-      new ImportViewModel(ivyContext, nav, fileReader, csvNormalizer, csvMapper, csvImporter, backupDataUseCase),
+    () => [IvyWalletCtx, FileSystem, CSVNormalizer, CSVMapper, CSVImporter, BackupDataUseCase] as const,
+    (ivyContext, fileReader, csvNormalizer, csvMapper, csvImporter, backupDataUseCase) =>
+      new ImportViewModel(ivyContext, fileReader, csvNormalizer, csvMapper, csvImporter, backupDataUseCase),
   );
   static readonly deps = viewModelDeps(() => [
     IvyWalletCtx,
-    Navigation,
     FileSystem,
     CSVNormalizer,
     CSVMapper,
@@ -49,7 +51,6 @@ export class ImportViewModel extends ViewModel {
 
   constructor(
     private readonly ivyContext: IvyWalletCtx,
-    private readonly nav: Navigation,
     private readonly fileReader: FileSystem,
     private readonly csvNormalizer: CSVNormalizer,
     private readonly csvMapper: CSVMapper,
@@ -71,8 +72,15 @@ export class ImportViewModel extends ViewModel {
   private readonly _importResult: MutableState<ImportResult | null> = mutableStateOf<ImportResult | null>(null);
   readonly importResult: State<ImportResult | null> = asLiveData(this._importResult);
 
-  start(screen: ImportScreen): void {
-    this.nav.onBackPressed.set(screen, () => {
+  private backHandler: (() => boolean) | null = null;
+
+  /** Kotlin `nav.onBackPressed[screen]` (set by `start`): `true` = handled; `false` when none is set. */
+  onBackPressed(): boolean {
+    return this.backHandler?.() ?? false;
+  }
+
+  start(_screen: ImportScreen): void {
+    this.backHandler = () => {
       switch (this.importStep.value) {
         case ImportStep.IMPORT_FROM:
           return false;
@@ -94,7 +102,7 @@ export class ImportViewModel extends ViewModel {
         case null:
           return false;
       }
-    });
+    };
   }
 
   // @ExperimentalStdlibApi
@@ -205,7 +213,7 @@ export class ImportViewModel extends ViewModel {
       onboardingViewModel.importSkip();
     }
 
-    this.nav.back();
+    router.back();
     this.resetState();
   }
 
@@ -218,7 +226,7 @@ export class ImportViewModel extends ViewModel {
       );
     }
 
-    this.nav.back();
+    router.back();
     this.resetState();
   }
 

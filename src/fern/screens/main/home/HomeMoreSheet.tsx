@@ -3,6 +3,7 @@
  * shortcuts (settings, categories, theme switch, planned payments, budgets, loans, reports, exchange rates, share),
  * the savings goal ("buffer") with its left-to-spend bar, and the open-source link.
  */
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Theme } from '@ivy/base/legacy/Theme';
@@ -20,17 +21,7 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { navigation } from '@ivy/navigation/NavigationRoot';
-import {
-  BudgetScreen,
-  CategoriesScreen,
-  ExchangeRatesScreen,
-  LoansScreen,
-  PlannedPaymentsScreen,
-  ReportScreen,
-  SearchScreen,
-  SettingsScreen,
-} from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 
 function themeLabel(theme: Theme): string {
@@ -170,13 +161,12 @@ export function HomeMoreSheet({
   onBufferClick: () => void;
 }): ReactNode {
   const { colors, radius, space } = useFern();
-  const nav = navigation();
 
   return (
     <Sheet visible={visible} onDismiss={onDismiss}>
       <View style={{ gap: space.xl }}>
         <Tappable
-          onPress={() => nav.navigateTo(SearchScreen)}
+          onPress={() => router.push(Routes.search)}
           scale={false}
           accessibilityLabel={stringResource(R.string.search_transactions)}
           style={{
@@ -201,38 +191,38 @@ export function HomeMoreSheet({
             <QuickTile
               icon={Icons.Settings}
               label={stringResource(R.string.settings)}
-              onPress={() => nav.navigateTo(SettingsScreen)}
+              onPress={() => router.push(Routes.settings)}
             />
             <QuickTile
               icon={Icons.Categories}
               label={stringResource(R.string.categories)}
-              onPress={() => nav.navigateTo(CategoriesScreen)}
+              onPress={() => router.push(Routes.categories)}
             />
             <QuickTile icon={themeIcon(theme)} label={themeLabel(theme)} onPress={onSwitchTheme} highlighted />
             <QuickTile
               icon={Icons.Planned}
               label={stringResource(R.string.planned_payments)}
-              onPress={() => nav.navigateTo(PlannedPaymentsScreen)}
+              onPress={() => router.push(Routes.plannedPayments)}
             />
             <QuickTile
               icon={Icons.Budget}
               label={stringResource(R.string.budgets)}
-              onPress={() => nav.navigateTo(BudgetScreen)}
+              onPress={() => router.push(Routes.budgets)}
             />
             <QuickTile
               icon={Icons.Loans}
               label={stringResource(R.string.loans)}
-              onPress={() => nav.navigateTo(LoansScreen)}
+              onPress={() => router.push(Routes.loans)}
             />
             <QuickTile
               icon={Icons.BarChart}
               label={stringResource(R.string.reports)}
-              onPress={() => nav.navigateTo(ReportScreen)}
+              onPress={() => router.push(Routes.report)}
             />
             <QuickTile
               icon={Icons.Coins}
               label={stringResource(R.string.exchange_rates)}
-              onPress={() => nav.navigateTo(ExchangeRatesScreen)}
+              onPress={() => router.push(Routes.exchangeRates)}
             />
           </View>
         </View>

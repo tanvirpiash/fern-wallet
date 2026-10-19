@@ -2,6 +2,7 @@ import * as Effect from 'effect/Effect';
 import * as PubSub from 'effect/PubSub';
 import * as EffectResult from 'effect/Result';
 import * as Stream from 'effect/Stream';
+import { router } from 'expo-router';
 import { CSVReaderBuilder, StringReader, type LineValidator, type RowValidator } from '@ivy/com/opencsv';
 import { mutableStateOf, produceState, remember } from '@ivy/compose/runtime';
 import { ViewModel, viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
@@ -25,7 +26,6 @@ import { Unit } from '@ivy/kotlin/Kotlin';
 import { type ImmutableList, drop, take, toImmutableList } from '@ivy/kotlin/collections';
 import { roundToInt } from '@ivy/kotlin/math';
 import { uiThread } from '@ivy/legacy/utils/MVVMExt';
-import { Navigation } from '@ivy/navigation/Navigation';
 import type { CSVEvent } from './CSVEvent';
 import {
   CSVRow,
@@ -52,16 +52,17 @@ function trimIndent(s: string): string {
 
 // @HiltViewModel
 export class CSVViewModel extends ViewModel {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` dependency is gone; navigation
+  // goes through `router`.
   static readonly make = viewModelFactory(
-    () => [FileSystem, CSVImporterV2, Navigation] as const,
-    (fileReader, csvImporter, nav) => new CSVViewModel(fileReader, csvImporter, nav),
+    () => [FileSystem, CSVImporterV2] as const,
+    (fileReader, csvImporter) => new CSVViewModel(fileReader, csvImporter),
   );
-  static readonly deps = viewModelDeps(() => [FileSystem, CSVImporterV2, Navigation]);
+  static readonly deps = viewModelDeps(() => [FileSystem, CSVImporterV2]);
 
   constructor(
     private readonly fileReader: FileSystem,
     private readonly csvImporter: CSVImporterV2,
-    private readonly nav: Navigation,
   ) {
     super();
     this.init();
@@ -631,10 +632,10 @@ export class CSVViewModel extends ViewModel {
       event.onboardingViewModel.importFinished(
         importSuccess, // success
       );
-      this.nav.back();
+      router.back();
     }
 
-    this.nav.back();
+    router.back();
     this.resetState();
   }
 

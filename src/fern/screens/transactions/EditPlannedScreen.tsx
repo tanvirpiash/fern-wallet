@@ -1,12 +1,14 @@
 // UI: Fresh UI (Fern). Kotlin `EditPlannedScreen` — the same create flow (Type → Amount → Category → Recurring rule
 // → Title), events and modals; a new full-screen form layout with the pickers in sheets.
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
 import { View, type TextInputInstance } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { TextFieldValue } from '@ivy/compose/textinput';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
   AccountEditSheet,
   accountEditPropsFrom,
@@ -37,7 +39,6 @@ import {
 } from '@ivy/fern/ui';
 import { formatDateOnly } from '@ivy/legacy/utils/DateExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import { mandatoryFilled, type EditPlannedScreen as EditPlannedScreenArgs } from '@ivy/navigation/Screens';
 import {
   shouldFocusAmount,
@@ -56,34 +57,25 @@ import {
   moneyKind,
   recurringRuleModalData,
   repeatsText,
-  screenKey,
   typeLabel,
 } from './shared';
 
 /** Delay before focusing the title, so the closing sheet's window is gone (Kotlin `titleFocus.requestFocus()`). */
 const TITLE_FOCUS_DELAY_MS = 380;
 
-/** NOTE(port): Kotlin `BoxWithConstraintsScope.EditPlannedScreen(screen)`. */
-export const EditPlannedScreen = composable(function EditPlannedScreen({
-  screen,
-}: {
-  screen: EditPlannedScreenArgs;
-}): ReactNode {
-  return <EditPlannedContent key={screenKey(screen)} screen={screen} />;
-});
-
 /**
+ * NOTE(port): Kotlin `BoxWithConstraintsScope.EditPlannedScreen(screen)`.
+ *
  * Flow Empty: Type -> Amount -> Category -> Recurring Rule -> Title
  * Flow Amount + Category: Recurring Rule -> Title
  */
-const EditPlannedContent = composable(function EditPlannedContent({
+export const EditPlannedScreen = composable(function EditPlannedScreen({
   screen,
 }: {
   screen: EditPlannedScreenArgs;
 }): ReactNode {
   const viewModel = screenScopedViewModel(EditPlannedViewModel);
   const state = viewModel.uiState();
-  const nav = navigation();
   const { space } = useFern();
   const onEvent = (event: EditPlannedScreenEvent): void => viewModel.onEvent(event);
 
@@ -153,7 +145,7 @@ const EditPlannedContent = composable(function EditPlannedContent({
       topBar={
         <TopBar
           title={editMode ? 'Planned payment' : stringResource(R.string.add_planned_payment)}
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           backIcon={Icons.Close}
           actions={
             editMode ? (

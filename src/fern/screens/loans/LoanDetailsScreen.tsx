@@ -5,10 +5,12 @@
  * starting record, "Add record" (FAB), edit (`LoanEditSheet`), record add/edit (`LoanRecordSheet`), delete behind a
  * `Dialog`, and the blocking "recalculating" overlay.
  */
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { LoanType } from '@ivy/data/model/LoanType';
 import { openAccountTransactions, timeServices } from '@ivy/fern/components';
 import {
@@ -43,7 +45,6 @@ import { LoanDetailsScreenEvent } from '@ivy/loans/loandetails/events/LoanDetail
 import { LoanModalEvent } from '@ivy/loans/loandetails/events/LoanModalEvent';
 import { LoanRecordModalEvent } from '@ivy/loans/loandetails/events/LoanRecordModalEvent';
 import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewModel';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import type { LoanDetailsScreen as LoanDetailsScreenType } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
@@ -63,7 +64,6 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
   viewModel.screen = screen;
   const state = viewModel.uiState();
   const onEvent = (e: DetailsEvent): void => viewModel.onEvent(e);
-  const nav = navigation();
   const { space } = useFern();
   const loan = state.loan;
 
@@ -84,7 +84,7 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
           interestPaid={state.loanAmountPaid}
           account={state.selectedLoanAccount}
           onAmountClick={() => onEvent(LoanDetailsScreenEvent.OnAmountClick)}
-          onAccountClick={(a) => openAccountTransactions(nav, a.id)}
+          onAccountClick={(a) => openAccountTransactions(a.id)}
         />
         <SectionHeader title="Records" />
       </View>
@@ -117,7 +117,7 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
       topBar={
         <TopBar
           title={loan?.name ?? ''}
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           actions={
             loan != null ? (
               <>
@@ -160,7 +160,7 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
               loan={loan}
               record={item}
               onPress={() => onEvent(LoanRecordModalEvent.OnClickLoanRecord({ displayLoanRecord: item }))}
-              onAccountClick={(a) => openAccountTransactions(nav, a.id)}
+              onAccountClick={(a) => openAccountTransactions(a.id)}
             />
           ) : null
         }

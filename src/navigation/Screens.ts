@@ -1,38 +1,27 @@
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/base/model/TransactionType';
 import { type ImmutableList, persistentListOf } from '@ivy/kotlin/collections';
 import type { UUID } from '@ivy/kotlin/UUID';
-import type { ScreenBase } from './Screen';
+import { P, paramRoute } from './routing';
 
 /**
- * NOTE(port): `override val isLegacy: Boolean get() = true` is a constant field on every screen value
- * (`screen.isLegacy`), set by the factory / data object. Screens that don't override it have `isLegacy: false`.
+ * Kotlin `Screens.kt` (the sealed `Screen` classes) → Expo Router routes (user decision 2026-10-19: navigation fully on
+ * Expo Router). Every screen is a route file in `src/app/` named after its path below. Screens without arguments are
+ * plain paths (`router.push(Routes.settings)`); the Kotlin data classes with arguments stay as the typed arguments the
+ * ViewModels receive (`viewModel.start(screen)`) and are `ParamRoute`s
+ * (`router.push(Routes.editTransaction.href({ … }))`, route file: `Routes.editTransaction.useScreen()`).
  * `EditPlannedScreen.mandatoryFilled()` -> `mandatoryFilled(screen)`.
  */
 
-export interface MainScreen extends ScreenBase {
-  readonly _tag: 'MainScreen';
-}
-
-export const MainScreen: MainScreen = { _tag: 'MainScreen', isLegacy: true };
-
-export interface OnboardingScreen extends ScreenBase {
-  readonly _tag: 'OnboardingScreen';
-}
-
-export const OnboardingScreen: OnboardingScreen = { _tag: 'OnboardingScreen', isLegacy: true };
-
-export interface CSVScreen extends ScreenBase {
-  readonly _tag: 'CSVScreen';
+export interface CSVScreen {
   readonly launchedFromOnboarding: boolean;
 }
 
-export function CSVScreen(p: Omit<CSVScreen, '_tag' | 'isLegacy'>): CSVScreen {
-  return { _tag: 'CSVScreen', ...p, isLegacy: true };
+export function CSVScreen(p: CSVScreen): CSVScreen {
+  return { ...p };
 }
 
-export interface EditTransactionScreen extends ScreenBase {
-  readonly _tag: 'EditTransactionScreen';
+export interface EditTransactionScreen {
   readonly initialTransactionId: UUID | null;
   readonly type: TransactionType;
   // extras
@@ -41,16 +30,12 @@ export interface EditTransactionScreen extends ScreenBase {
 }
 
 export function EditTransactionScreen(
-  p: Omit<EditTransactionScreen, '_tag' | 'isLegacy' | 'accountId' | 'categoryId'> & {
-    accountId?: UUID | null;
-    categoryId?: UUID | null;
-  },
+  p: Omit<EditTransactionScreen, 'accountId' | 'categoryId'> & { accountId?: UUID | null; categoryId?: UUID | null },
 ): EditTransactionScreen {
-  return { _tag: 'EditTransactionScreen', accountId: null, categoryId: null, ...p, isLegacy: true };
+  return { accountId: null, categoryId: null, ...p };
 }
 
-export interface TransactionsScreen extends ScreenBase {
-  readonly _tag: 'TransactionsScreen';
+export interface TransactionsScreen {
   readonly accountId: UUID | null;
   readonly categoryId: UUID | null;
   readonly unspecifiedCategory: boolean | null;
@@ -59,28 +44,8 @@ export interface TransactionsScreen extends ScreenBase {
   readonly transactions: readonly Transaction[];
 }
 
-export function TransactionsScreen(
-  p: Omit<
-    TransactionsScreen,
-    | '_tag'
-    | 'isLegacy'
-    | 'accountId'
-    | 'categoryId'
-    | 'unspecifiedCategory'
-    | 'transactionType'
-    | 'accountIdFilterList'
-    | 'transactions'
-  > & {
-    accountId?: UUID | null;
-    categoryId?: UUID | null;
-    unspecifiedCategory?: boolean | null;
-    transactionType?: TransactionType | null;
-    accountIdFilterList?: readonly UUID[];
-    transactions?: readonly Transaction[];
-  },
-): TransactionsScreen {
+export function TransactionsScreen(p: Partial<TransactionsScreen>): TransactionsScreen {
   return {
-    _tag: 'TransactionsScreen',
     accountId: null,
     categoryId: null,
     unspecifiedCategory: false,
@@ -88,12 +53,10 @@ export function TransactionsScreen(
     accountIdFilterList: persistentListOf(),
     transactions: persistentListOf(),
     ...p,
-    isLegacy: true,
   };
 }
 
-export interface PieChartStatisticScreen extends ScreenBase {
-  readonly _tag: 'PieChartStatisticScreen';
+export interface PieChartStatisticScreen {
   readonly type: TransactionType;
   readonly filterExcluded: boolean;
   readonly accountList: ImmutableList<UUID>;
@@ -102,29 +65,18 @@ export interface PieChartStatisticScreen extends ScreenBase {
 }
 
 export function PieChartStatisticScreen(
-  p: Omit<
-    PieChartStatisticScreen,
-    '_tag' | 'isLegacy' | 'filterExcluded' | 'accountList' | 'transactions' | 'treatTransfersAsIncomeExpense'
-  > & {
-    filterExcluded?: boolean;
-    accountList?: ImmutableList<UUID>;
-    transactions?: ImmutableList<Transaction>;
-    treatTransfersAsIncomeExpense?: boolean;
-  },
+  p: Pick<PieChartStatisticScreen, 'type'> & Partial<PieChartStatisticScreen>,
 ): PieChartStatisticScreen {
   return {
-    _tag: 'PieChartStatisticScreen',
     filterExcluded: true,
     accountList: persistentListOf(),
     transactions: persistentListOf(),
     treatTransfersAsIncomeExpense: false,
     ...p,
-    isLegacy: true,
   };
 }
 
-export interface EditPlannedScreen extends ScreenBase {
-  readonly _tag: 'EditPlannedScreen';
+export interface EditPlannedScreen {
   readonly plannedPaymentRuleId: UUID | null;
   readonly type: TransactionType;
   readonly amount: number | null;
@@ -135,127 +87,81 @@ export interface EditPlannedScreen extends ScreenBase {
 }
 
 export function EditPlannedScreen(
-  p: Omit<EditPlannedScreen, '_tag' | 'isLegacy' | 'amount' | 'accountId' | 'categoryId' | 'title' | 'description'> & {
-    amount?: number | null;
-    accountId?: UUID | null;
-    categoryId?: UUID | null;
-    title?: string | null;
-    description?: string | null;
-  },
+  p: Pick<EditPlannedScreen, 'plannedPaymentRuleId' | 'type'> & Partial<EditPlannedScreen>,
 ): EditPlannedScreen {
-  return {
-    _tag: 'EditPlannedScreen',
-    amount: null,
-    accountId: null,
-    categoryId: null,
-    title: null,
-    description: null,
-    ...p,
-    isLegacy: true,
-  };
+  return { amount: null, accountId: null, categoryId: null, title: null, description: null, ...p };
 }
 
 export function mandatoryFilled(self: EditPlannedScreen): boolean {
   return self.amount != null && self.amount > 0.0 && self.accountId != null;
 }
 
-export interface BalanceScreen extends ScreenBase {
-  readonly _tag: 'BalanceScreen';
-}
-
-export const BalanceScreen: BalanceScreen = { _tag: 'BalanceScreen', isLegacy: true };
-
-export interface PlannedPaymentsScreen extends ScreenBase {
-  readonly _tag: 'PlannedPaymentsScreen';
-}
-
-export const PlannedPaymentsScreen: PlannedPaymentsScreen = { _tag: 'PlannedPaymentsScreen', isLegacy: true };
-
-export interface CategoriesScreen extends ScreenBase {
-  readonly _tag: 'CategoriesScreen';
-}
-
-export const CategoriesScreen: CategoriesScreen = { _tag: 'CategoriesScreen', isLegacy: true };
-
-export interface SettingsScreen extends ScreenBase {
-  readonly _tag: 'SettingsScreen';
-}
-
-export const SettingsScreen: SettingsScreen = { _tag: 'SettingsScreen', isLegacy: true };
-
-export interface ImportScreen extends ScreenBase {
-  readonly _tag: 'ImportScreen';
+export interface ImportScreen {
   readonly launchedFromOnboarding: boolean;
 }
 
-export function ImportScreen(p: Omit<ImportScreen, '_tag' | 'isLegacy'>): ImportScreen {
-  return { _tag: 'ImportScreen', ...p, isLegacy: true };
+export function ImportScreen(p: ImportScreen): ImportScreen {
+  return { ...p };
 }
 
-export interface ReportScreen extends ScreenBase {
-  readonly _tag: 'ReportScreen';
-}
-
-export const ReportScreen: ReportScreen = { _tag: 'ReportScreen', isLegacy: true };
-
-export interface BudgetScreen extends ScreenBase {
-  readonly _tag: 'BudgetScreen';
-}
-
-export const BudgetScreen: BudgetScreen = { _tag: 'BudgetScreen', isLegacy: true };
-
-export interface LoansScreen extends ScreenBase {
-  readonly _tag: 'LoansScreen';
-}
-
-export const LoansScreen: LoansScreen = { _tag: 'LoansScreen', isLegacy: true };
-
-export interface SearchScreen extends ScreenBase {
-  readonly _tag: 'SearchScreen';
-}
-
-export const SearchScreen: SearchScreen = { _tag: 'SearchScreen', isLegacy: true };
-
-export interface LoanDetailsScreen extends ScreenBase {
-  readonly _tag: 'LoanDetailsScreen';
+export interface LoanDetailsScreen {
   readonly loanId: UUID;
 }
 
-export function LoanDetailsScreen(p: Omit<LoanDetailsScreen, '_tag' | 'isLegacy'>): LoanDetailsScreen {
-  return { _tag: 'LoanDetailsScreen', ...p, isLegacy: true };
+export function LoanDetailsScreen(p: LoanDetailsScreen): LoanDetailsScreen {
+  return { ...p };
 }
 
-export interface ExchangeRatesScreen extends ScreenBase {
-  readonly _tag: 'ExchangeRatesScreen';
-}
+// NOTE(port): Kotlin `ContributorsScreen` / `ReleasesScreen` / `PollScreen` omitted (user decisions 2026-10-19).
 
-export const ExchangeRatesScreen: ExchangeRatesScreen = { _tag: 'ExchangeRatesScreen', isLegacy: true };
-
-export interface FeaturesScreen extends ScreenBase {
-  readonly _tag: 'FeaturesScreen';
-}
-
-export const FeaturesScreen: FeaturesScreen = { _tag: 'FeaturesScreen', isLegacy: false };
-
-export interface AttributionsScreen extends ScreenBase {
-  readonly _tag: 'AttributionsScreen';
-}
-
-export const AttributionsScreen: AttributionsScreen = { _tag: 'AttributionsScreen', isLegacy: false };
-
-// NOTE(port): Kotlin `ContributorsScreen` / `ReleasesScreen` omitted — both showed Ivy's GitHub data (user decision
-// 2026-10-19).
-
-export interface DisclaimerScreen extends ScreenBase {
-  readonly _tag: 'DisclaimerScreen';
-}
-
-export const DisclaimerScreen: DisclaimerScreen = { _tag: 'DisclaimerScreen', isLegacy: false };
-
-// NOTE(port): Kotlin `data object PollScreen` omitted — the poll feature is dropped (user decision 2026-10-19).
-
-export interface DriveBackupScreen extends ScreenBase {
-  readonly _tag: 'DriveBackupScreen';
-}
-
-export const DriveBackupScreen: DriveBackupScreen = { _tag: 'DriveBackupScreen', isLegacy: false };
+/** Every screen of the app (Kotlin `Screen` subclasses) as an Expo Router route. */
+export const Routes = {
+  main: '/main',
+  onboarding: '/onboarding',
+  csv: paramRoute('/csv', CSVScreen, { launchedFromOnboarding: P.boolean }),
+  editTransaction: paramRoute('/edit-transaction', EditTransactionScreen, {
+    initialTransactionId: P.nullableString,
+    type: P.enumOf(TransactionType),
+    accountId: P.nullableString,
+    categoryId: P.nullableString,
+  }),
+  transactions: paramRoute('/transactions', TransactionsScreen, {
+    accountId: P.nullableString,
+    categoryId: P.nullableString,
+    unspecifiedCategory: P.nullableBoolean,
+    transactionType: P.nullableEnumOf(TransactionType),
+    accountIdFilterList: P.stringList,
+    transactions: P.payloadList<Transaction>(),
+  }),
+  pieChart: paramRoute('/pie-chart', PieChartStatisticScreen, {
+    type: P.enumOf(TransactionType),
+    filterExcluded: P.boolean,
+    accountList: P.stringList,
+    transactions: P.payloadList<Transaction>(),
+    treatTransfersAsIncomeExpense: P.boolean,
+  }),
+  editPlanned: paramRoute('/edit-planned', EditPlannedScreen, {
+    plannedPaymentRuleId: P.nullableString,
+    type: P.enumOf(TransactionType),
+    amount: P.nullableNumber,
+    accountId: P.nullableString,
+    categoryId: P.nullableString,
+    title: P.nullableString,
+    description: P.nullableString,
+  }),
+  balance: '/balance',
+  plannedPayments: '/planned-payments',
+  categories: '/categories',
+  settings: '/settings',
+  import: paramRoute('/import', ImportScreen, { launchedFromOnboarding: P.boolean }),
+  report: '/report',
+  budgets: '/budgets',
+  loans: '/loans',
+  search: '/search',
+  loanDetails: paramRoute('/loan-details', LoanDetailsScreen, { loanId: P.string }),
+  exchangeRates: '/exchange-rates',
+  features: '/features',
+  attributions: '/attributions',
+  disclaimer: '/disclaimer',
+  driveBackup: '/drive-backup',
+} as const;

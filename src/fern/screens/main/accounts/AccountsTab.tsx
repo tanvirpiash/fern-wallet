@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { AccountCard, AccountRow, openAccountTransactions, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
 import {
   Card,
@@ -24,7 +25,6 @@ import {
 import { AccountsEvent } from '@ivy/accounts/AccountsEvent';
 import { AccountsViewModel } from '@ivy/accounts/AccountsViewModel';
 import type { AccountData } from '@ivy/legacy/data/model/AccountData';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import { R } from '@ivy/R';
 
 /** Kotlin `toDoubleOrNull() ?: 0.00` */
@@ -72,7 +72,6 @@ export const AccountsTab = composable(function AccountsTab({
   const state = viewModel.uiState();
   const onEvent = (event: AccountsEvent): void => viewModel.onEvent(event);
 
-  const nav = navigation();
   const { space } = useFern();
 
   const loaded = state.baseCurrency !== '';
@@ -80,7 +79,7 @@ export const AccountsTab = composable(function AccountsTab({
   const openReorder = (): void => onEvent(AccountsEvent.OnReorderModalVisible({ reorderVisible: true }));
 
   const renderItem = ({ item }: { item: AccountData }): ReactNode => {
-    const open = (): void => openAccountTransactions(nav, item.account.id.value);
+    const open = (): void => openAccountTransactions(item.account.id.value);
     return state.compactAccountsModeEnabled ? (
       <Card padding={0} style={{ overflow: 'hidden' }}>
         <AccountRow

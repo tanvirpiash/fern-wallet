@@ -1,19 +1,21 @@
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import { mutableStateOf } from '@ivy/compose/runtime';
 import { viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
 import { LegalRepository } from '@ivy/data/repository/LegalRepository';
 import { toImmutableList, type ImmutableList } from '@ivy/kotlin/collections';
-import { Navigation } from '@ivy/navigation/Navigation';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { CheckboxViewState, DisclaimerViewEvent, DisclaimerViewState } from './DisclaimerViewState';
 
 // @HiltViewModel
 export class DisclaimerViewModel extends ComposeViewModel<DisclaimerViewState, DisclaimerViewEvent> {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `navigation: Navigation` dependency is gone;
+  // navigation goes through `router`.
   static readonly make = viewModelFactory(
-    () => [Navigation, LegalRepository] as const,
-    (navigation, legalRepo) => new DisclaimerViewModel(navigation, legalRepo),
+    () => [LegalRepository] as const,
+    (legalRepo) => new DisclaimerViewModel(legalRepo),
   );
-  static readonly deps = viewModelDeps(() => [Navigation, LegalRepository]);
+  static readonly deps = viewModelDeps(() => [LegalRepository]);
 
   // NOTE(port): the Kotlin `companion object` is at the end of the class; moved up because the
   // `checkboxes` field initializer reads it (TS2729).
@@ -55,10 +57,7 @@ export class DisclaimerViewModel extends ComposeViewModel<DisclaimerViewState, D
     }),
   ]);
 
-  constructor(
-    private readonly navigation: Navigation,
-    private readonly legalRepo: LegalRepository,
-  ) {
+  constructor(private readonly legalRepo: LegalRepository) {
     super();
   }
 
@@ -87,7 +86,7 @@ export class DisclaimerViewModel extends ComposeViewModel<DisclaimerViewState, D
     this.viewModelScope.launch(
       Effect.gen({ self: this }, function* () {
         yield* this.legalRepo.setDisclaimerAccepted(/* accepted = */ true);
-        this.navigation.back();
+        router.back();
       }),
     );
   }

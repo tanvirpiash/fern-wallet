@@ -1,15 +1,17 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingScreen(screen)` contract: `start(screen, isSystemInDarkTheme())` on screen
-// start, `state` selects the step, every action is an `OnboardingEvent`. Back handling is registered by the VM; the
-// in-screen back/close buttons call `nav.onBackPressed()` like Kotlin. The layout is the new design.
+// start, `state` selects the step, every action is an `OnboardingEvent`. The hardware back asks
+// `viewModel.onBackPressed()`; the in-screen back/close buttons do the same (Kotlin `nav.onBackPressed()`). The layout is
+// the new design.
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { isSystemInDarkTheme } from '@ivy/compose/platform';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { useFern } from '@ivy/fern/ui';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import type { OnboardingScreen as OnboardingScreenArgs } from '@ivy/navigation/Screens';
+import { useBackHandler } from '@ivy/navigation/routing';
 import { OnboardingEvent } from '@ivy/onboarding/OnboardingEvent';
 import { OnboardingState } from '@ivy/onboarding/OnboardingState';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
@@ -24,24 +26,21 @@ import { SplashLoginStep } from './steps/SplashLoginStep';
  * store behind `screenScopedViewModel` is the same activity-wide store (onboarding is a legacy screen, so it isn't
  * cleared), which lets `ImportScreen`/`CSVScreen` reach this instance for `importSkip`/`importFinished`.
  */
-export const OnboardingScreen = composable(function OnboardingScreen({
-  screen,
-}: {
-  screen: OnboardingScreenArgs;
-}): ReactNode {
+export const OnboardingScreen = composable(function OnboardingScreen(): ReactNode {
   const viewModel = screenScopedViewModel(OnboardingViewModel);
   const uiState = viewModel.uiState();
   const state = viewModel.state.value;
   const isSystemDarkTheme = isSystemInDarkTheme();
-  const nav = navigation();
   const { colors, motion } = useFern();
 
   // onScreenStart { viewModel.start(screen, isSystemDarkMode) }
-  LaunchedEffect([true], () => Effect.sync(() => viewModel.start(screen, isSystemDarkTheme)));
+  LaunchedEffect([true], () => Effect.sync(() => viewModel.start(isSystemDarkTheme)));
+  useBackHandler(() => viewModel.onBackPressed());
 
   const onEvent = (event: OnboardingEvent): void => viewModel.onEvent(event);
+  // Kotlin `nav.onBackPressed()`: the VM's handler first, else pop
   const back = (): void => {
-    nav.onBackPressed();
+    if (!viewModel.onBackPressed() && router.canGoBack()) router.back();
   };
 
   let content: ReactNode;

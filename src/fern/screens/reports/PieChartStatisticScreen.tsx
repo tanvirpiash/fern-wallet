@@ -1,12 +1,14 @@
 // UI: Fresh UI (Fern). Functional reference: Kotlin `feature/piechart` PieChartStatisticScreen + PieChart (the
 // layout is new; VM, state and events are the 1:1 port in src/piechart).
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import type { Category } from '@ivy/data/model/Category';
 import { openTransaction, PeriodChooser, periodChooserProps, timeServices, TransactionRow } from '@ivy/fern/components';
 import {
@@ -36,12 +38,7 @@ import {
 import { Unit } from '@ivy/kotlin/Kotlin';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import {
-  EditTransactionScreen,
-  TransactionsScreen,
-  type PieChartStatisticScreen as PieChartStatisticScreenData,
-} from '@ivy/navigation/Screens';
+import { Routes, type PieChartStatisticScreen as PieChartStatisticScreenData } from '@ivy/navigation/Screens';
 import type { CategoryAmount } from '@ivy/piechart/CategoryAmount';
 import { PieChartStatisticEvent } from '@ivy/piechart/PieChartStatisticEvent';
 import type { PieChartStatisticState } from '@ivy/piechart/PieChartStatisticState';
@@ -84,7 +81,6 @@ const PieChartUI = composable(function PieChartUI({
   state: PieChartStatisticState;
   onEvent: (event: PieChartStatisticEvent) => void;
 }): ReactNode {
-  const nav = navigation();
   const { colors, space, radius } = useFern();
   const ivyContext = ivyWalletCtx();
   const { converter, provider, formatter } = timeServices();
@@ -120,8 +116,8 @@ const PieChartUI = composable(function PieChartUI({
 
   // Kotlin CategoryAmountCard click
   const openCategory = (ca: CategoryAmount): void =>
-    nav.navigateTo(
-      TransactionsScreen({
+    router.push(
+      Routes.transactions.href({
         categoryId: ca.category?.id.value ?? null,
         unspecifiedCategory: ca.isCategoryUnspecified,
         accountIdFilterList: state.accountIdFilterList,
@@ -231,7 +227,7 @@ const PieChartUI = composable(function PieChartUI({
           accounts={accounts ?? []}
           categories={category}
           baseCurrency={state.baseCurrency}
-          onPress={(t) => openTransaction(nav, t)}
+          onPress={(t) => openTransaction(t)}
           groupPosition={item.pos}
           style={{ marginLeft: space.xl }}
         />
@@ -305,7 +301,7 @@ const PieChartUI = composable(function PieChartUI({
   return (
     <Screen
       padded={false}
-      topBar={<TopBar title={typeLabel} onBack={() => nav.back()} backIcon={Icons.Close} />}
+      topBar={<TopBar title={typeLabel} onBack={() => router.back()} backIcon={Icons.Close} />}
       fab={
         state.showCloseButtonOnly ? undefined : (
           <Fab
@@ -313,7 +309,7 @@ const PieChartUI = composable(function PieChartUI({
             extended
             label={isExpense ? stringResource(R.string.add_expense) : stringResource(R.string.add_income)}
             onPress={() =>
-              nav.navigateTo(EditTransactionScreen({ initialTransactionId: null, type: state.transactionType }))
+              router.push(Routes.editTransaction.href({ initialTransactionId: null, type: state.transactionType }))
             }
           />
         )

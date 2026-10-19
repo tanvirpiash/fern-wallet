@@ -10,7 +10,6 @@ import { DisposableEffect, remember, rememberUpdatedState } from '@ivy/compose/r
 import { TextFieldValue, TextRange } from '@ivy/compose/textinput';
 import { ModifierImpl } from '@ivy/compose/ui/Modifier';
 import { RoundedCornerShape, type ComposeColor, type Dp } from '@ivy/compose/ui/graphics';
-import { navigation } from '@ivy/navigation/NavigationRoot';
 
 /**
  * NOTE(port): `androidx.compose.foundation.interaction.MutableInteractionSource` isn't in the Compose runtime;
@@ -112,7 +111,9 @@ export function densityScope<T>(densityScope: (density: Density) => T): T {
 export function onScreenStart(start: () => void, cleanUp: () => void = () => {}): void {
   const latestStart = rememberUpdatedState(start);
   const latestCleanup = rememberUpdatedState(cleanUp);
-  DisposableEffect([navigation().currentScreen], () => {
+  // NOTE(port): Expo Router (user decision 2026-10-19): Kotlin keys this on `navigation().currentScreen`; every route
+  // now remounts its screen when it regains focus (`RestartOnFocus`), so a mount effect re-runs on the same occasions.
+  DisposableEffect([], () => {
     latestStart.value();
     return () => latestCleanup.value();
   });

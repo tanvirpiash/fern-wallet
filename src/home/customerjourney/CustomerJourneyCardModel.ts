@@ -3,7 +3,6 @@ import type { TimeProvider } from '@ivy/base/time/TimeProvider';
 import type { Gradient } from '@ivy/design/l0_system/Colors';
 import type { RootScreen } from '@ivy/domain/RootScreen';
 import type { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
-import type { Navigation } from '@ivy/navigation/Navigation';
 
 /** @Immutable */
 export interface CustomerJourneyCardModel {
@@ -24,7 +23,9 @@ export interface CustomerJourneyCardModel {
   readonly hasDismiss: boolean;
 
   readonly background: Gradient;
-  readonly onAction: (nav: Navigation, ivyContext: IvyWalletCtx, rootScreen: RootScreen) => void;
+  // NOTE(port): Expo Router (user decision 2026-10-19): Kotlin's first `nav: Navigation` parameter is dropped; cards
+  // navigate with `router`.
+  readonly onAction: (ivyContext: IvyWalletCtx, rootScreen: RootScreen) => void;
 }
 
 export function CustomerJourneyCardModel(

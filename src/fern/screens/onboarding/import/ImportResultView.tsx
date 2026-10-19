@@ -2,13 +2,13 @@
 // onFinish)`: success/failure, imported % + counts, failed % + unrecognized rows, the "try manual CSV import" hint and
 // button (not for the manual importer), Finish, optional Try again. New: the failed rows themselves are listed
 // (Kotlin: "TODO: Implement See failed imports").
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import type { ImportResult } from '@ivy/data/backup/ImportResult';
 import { Button, Card, Divider, FText, Icon, Icons, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
-import { navigation } from '@ivy/navigation/NavigationRoot';
-import { CSVScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 
 const FAILED_ROWS_PREVIEW = 20;
@@ -32,7 +32,6 @@ export function ImportResultView({
   onFinish: () => void;
 }): ReactNode {
   const { colors, space } = useFern();
-  const nav = navigation();
   const [showAllFailed, setShowAllFailed] = useState(false);
 
   const importSuccess = result.transactionsImported > 0 && result.transactionsImported > result.rowsFound / 2;
@@ -147,7 +146,7 @@ export function ImportResultView({
           <Button
             label={stringResource(R.string.manual_csv_import)}
             icon={Icons.List}
-            onPress={() => nav.navigateTo(CSVScreen({ launchedFromOnboarding }))}
+            onPress={() => router.push(Routes.csv.href({ launchedFromOnboarding }))}
             variant="secondary"
           />
         </Card>

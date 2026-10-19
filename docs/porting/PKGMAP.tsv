@@ -3,7 +3,7 @@ androidTest	shared/data/core	shared/data/core/src/androidTest/java/com/ivy/data/
 androidTest	shared/data/core	shared/data/core/src/androidTest/java/com/ivy/data/db/IvyRoomDatabaseMigrationTest.kt	src/data/db/IvyRoomDatabaseMigrationTest.test.ts	198	ported
 androidTest	shared/data/core	shared/data/core/src/androidTest/java/com/ivy/data/db/Migration128to129Test.kt	src/data/db/Migration128to129Test.test.ts	297	ported
 androidTest	shared/domain	shared/domain/src/androidTest/java/com/ivy/domain/usecase/SyncExchangeRatesUseCaseTest.kt	src/domain/usecase/SyncExchangeRatesUseCaseTest.test.ts	75	ported
-main	app	app/src/main/java/com/ivy/IvyNavGraph.kt	src/IvyNavGraph.tsx	96	ported
+main	app	app/src/main/java/com/ivy/IvyNavGraph.kt	src/IvyNavGraph.tsx	96	expo-router
 main	app	app/src/main/java/com/ivy/wallet/di/AppBindingsModule.kt	src/wallet/di/AppBindingsModule.ts	16	ported
 main	app	app/src/main/java/com/ivy/wallet/IvyAndroidApp.kt	src/wallet/IvyAndroidApp.ts	34	ported
 main	app	app/src/main/java/com/ivy/wallet/IvyAppStarter.kt	src/wallet/IvyAppStarter.ts	40	ported
@@ -386,9 +386,9 @@ main	shared/ui/core	shared/ui/core/src/main/java/com/ivy/ui/time/impl/DateTimePi
 main	shared/ui/core	shared/ui/core/src/main/java/com/ivy/ui/time/impl/IvyTimeFormatter.kt	src/ui/time/impl/IvyTimeFormatter.ts	96	ported
 main	shared/ui/core	shared/ui/core/src/main/java/com/ivy/ui/time/TimeFormatter.kt	src/ui/time/TimeFormatter.ts	38	ported
 main	shared/ui/navigation	shared/ui/navigation/src/main/java/com/ivy/navigation/IvyPreview.kt	src/navigation/IvyPreview.tsx	15	fresh-ui
-main	shared/ui/navigation	shared/ui/navigation/src/main/java/com/ivy/navigation/Navigation.kt	src/navigation/Navigation.ts	85	ported
-main	shared/ui/navigation	shared/ui/navigation/src/main/java/com/ivy/navigation/NavigationRoot.kt	src/navigation/NavigationRoot.tsx	58	ported
-main	shared/ui/navigation	shared/ui/navigation/src/main/java/com/ivy/navigation/Screen.kt	src/navigation/Screen.ts	16	ported
+main	shared/ui/navigation	shared/ui/navigation/src/main/java/com/ivy/navigation/Navigation.kt	src/navigation/Navigation.ts	85	expo-router
+main	shared/ui/navigation	shared/ui/navigation/src/main/java/com/ivy/navigation/NavigationRoot.kt	src/navigation/NavigationRoot.tsx	58	expo-router
+main	shared/ui/navigation	shared/ui/navigation/src/main/java/com/ivy/navigation/Screen.kt	src/navigation/Screen.ts	16	expo-router
 main	shared/ui/navigation	shared/ui/navigation/src/main/java/com/ivy/navigation/Screens.kt	src/navigation/Screens.ts	149	ported
 main	shared/ui/testing	shared/ui/testing/src/main/java/com/ivy/ui/testing/ComposeViewModelTest.kt	src/ui/testing/ComposeViewModelTest.ts	46	ported
 main	shared/ui/testing	shared/ui/testing/src/main/java/com/ivy/ui/testing/PaparazziScreenshotTest.kt	src/ui/testing/PaparazziScreenshotTest.tsx	42	fresh-ui

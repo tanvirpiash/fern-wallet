@@ -1,12 +1,14 @@
 // UI: Fresh UI (Fern). Logic 1:1 with Kotlin `EditTransactionScreen` (events, create-flow focus order, Save/Pay/Get
 // action rules, loan account-change confirmation, "add planned date" hand-off); the layout is the new design.
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, ScrollView, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { TextFieldValue } from '@ivy/compose/textinput';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import type { Category } from '@ivy/data/model/Category';
 import {
   AccountEditSheet,
@@ -45,8 +47,7 @@ import { take } from '@ivy/kotlin/collections';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import { EditPlannedScreen, type EditTransactionScreen as EditTransactionScreenData } from '@ivy/navigation/Screens';
+import { Routes, type EditTransactionScreen as EditTransactionScreenData } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { shouldFocusAmount, shouldFocusCategory, shouldFocusTitle } from '@ivy/transaction/EditTransactionScreen';
 import { EditTransactionViewEvent as E } from '@ivy/transaction/EditTransactionViewEvent';
@@ -77,7 +78,6 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
 
   LaunchedEffect([], () => Effect.sync(() => viewModel.start(screen)));
 
-  const nav = navigation();
   const { colors, radius, space, motion } = useFern();
   const { converter, provider, formatter } = timeServices();
 
@@ -173,9 +173,9 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
   };
 
   const addPlannedDate = (): void => {
-    nav.back();
-    nav.navigateTo(
-      EditPlannedScreen({
+    // Kotlin `nav.back(); nav.navigateTo(EditPlannedScreen(…))` → Expo Router: replace this route
+    router.replace(
+      Routes.editPlanned.href({
         plannedPaymentRuleId: null,
         type,
         amount: state.amount,
@@ -260,7 +260,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
       topBar={
         <TopBar
           title={editMode ? 'Edit transaction' : 'New transaction'}
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           backIcon={Icons.Close}
           actions={
             editMode ? (

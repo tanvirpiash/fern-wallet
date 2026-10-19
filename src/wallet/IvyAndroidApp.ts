@@ -25,7 +25,6 @@ import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LoanViewModel } from '@ivy/loans/loan/LoanViewModel';
 import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewModel';
 import { MainViewModel } from '@ivy/main/MainViewModel';
-import { Navigation } from '@ivy/navigation/Navigation';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
 import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
@@ -81,7 +80,6 @@ export class IvyAndroidApp {
         AppStarter,
         // RootActivity @Inject fields
         IvyWalletCtx,
-        Navigation,
         CustomerJourneyCardsProvider,
         TimeConverter,
         TimeProvider,

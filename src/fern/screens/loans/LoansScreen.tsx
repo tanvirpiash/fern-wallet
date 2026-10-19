@@ -3,10 +3,12 @@
  * Loans: what you owe / are owed, pending vs completed loans (segmented tabs), reorder, and "Add loan"
  * (`LoanEditSheet`). Tapping a loan opens `LoanDetailsScreen`.
  */
+import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { LoanCard, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
 import { EmptyState, Fab, FText, IconButton, Icons, Screen, Segmented, TopBar, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/legacy/datamodel/Account';
@@ -15,8 +17,7 @@ import type { DisplayLoan } from '@ivy/loans/loan/data/DisplayLoan';
 import { LoanScreenEvent } from '@ivy/loans/loan/LoanScreenEvent';
 import { LoanTab } from '@ivy/loans/loan/LoanTab';
 import { LoanViewModel } from '@ivy/loans/loan/LoanViewModel';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import { LoanDetailsScreen, type LoansScreen as LoansScreenType } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { LoanEditSheet } from './LoanEditSheet';
 
@@ -25,11 +26,10 @@ const TAB_OPTIONS = [
   { value: LoanTab.COMPLETED, label: 'Completed', icon: Icons.Success },
 ] as const;
 
-export const LoansScreen = composable(function LoansScreen(_props: { screen: LoansScreenType }): ReactNode {
+export const LoansScreen = composable(function LoansScreen(): ReactNode {
   const viewModel = screenScopedViewModel(LoanViewModel);
   const state = viewModel.uiState();
   const onEvent = (e: LoanScreenEvent): void => viewModel.onEvent(e);
-  const nav = navigation();
   const { space } = useFern();
 
   const pending = state.selectedTab === LoanTab.PENDING;
@@ -60,7 +60,7 @@ export const LoansScreen = composable(function LoansScreen(_props: { screen: Loa
       topBar={
         <TopBar
           title={stringResource(R.string.loans)}
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           actions={
             <>
               {!pending && (
@@ -99,7 +99,7 @@ export const LoansScreen = composable(function LoansScreen(_props: { screen: Loa
           <LoanCard
             data={item}
             account={item.loan.accountId != null ? (accountsById.get(item.loan.accountId) ?? null) : null}
-            onPress={() => nav.navigateTo(LoanDetailsScreen({ loanId: item.loan.id }))}
+            onPress={() => router.push(Routes.loanDetails.href({ loanId: item.loan.id }))}
           />
         )}
         ListEmptyComponent={

@@ -1,5 +1,6 @@
 import * as Effect from 'effect/Effect';
 import * as Result from 'effect/Result';
+import { router } from 'expo-router';
 import { Theme } from '@ivy/base/legacy/Theme';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
@@ -32,8 +33,7 @@ import { UpdateSettingsAct } from '@ivy/legacy/domain/action/settings/UpdateSett
 import { ShouldHideIncomeAct } from '@ivy/legacy/domain/action/viewmodel/home/ShouldHideIncomeAct';
 import { dateNowUTC } from '@ivy/legacy/utils/DateExt';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
-import { Navigation } from '@ivy/navigation/Navigation';
-import { BalanceScreen, MainScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { StartDayOfMonthAct } from '@ivy/wallet/domain/action/global/StartDayOfMonthAct';
@@ -56,10 +56,11 @@ import { CustomerJourneyCardsProvider } from './customerjourney/CustomerJourneyC
 import type { HomeEvent } from './HomeEvent';
 import { HomeState } from './HomeState';
 
+// NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` dependency is gone; navigation goes
+// through `router`.
 const HOME_VIEW_MODEL_DEPS = () =>
   [
     IvyWalletCtx,
-    Navigation,
     PlannedPaymentsLogic,
     CustomerJourneyCardsProvider,
     HistoryWithDateDivsAct,
@@ -133,7 +134,6 @@ export class HomeViewModel extends ComposeViewModel<HomeState, HomeEvent> {
 
   constructor(
     private readonly ivyContext: IvyWalletCtx,
-    private readonly nav: Navigation,
     private readonly plannedPaymentsLogic: PlannedPaymentsLogic,
     private readonly customerJourneyLogic: CustomerJourneyCardsProvider,
     private readonly historyWithDateDivsAct: HistoryWithDateDivsAct,
@@ -505,11 +505,11 @@ export class HomeViewModel extends ComposeViewModel<HomeState, HomeEvent> {
       const hasTransactions = yield* this.hasTrnsAct.invoke(Unit);
       if (hasTransactions) {
         // has transactions show him "Balance" screen
-        this.nav.navigateTo(BalanceScreen);
+        router.push(Routes.balance);
       } else {
         // doesn't have transactions lead him to adjust balance
         this.ivyContext.selectMainTab(MainTab.ACCOUNTS);
-        this.nav.navigateTo(MainScreen);
+        router.push(Routes.main);
       }
     });
   }

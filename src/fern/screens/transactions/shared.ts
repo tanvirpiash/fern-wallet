@@ -17,10 +17,6 @@ import type { RecurringRuleModalData } from '@ivy/wallet/ui/theme/modal/Recurrin
 import type { AccountModalData } from '@ivy/wallet/ui/theme/modal/edit/AccountModal';
 import type { CategoryModalData } from '@ivy/wallet/ui/theme/modal/edit/CategoryModal';
 
-// ---------------------------------------------------------------- screen identity
-
-export { screenKey } from '@ivy/fern/screens/screenKey';
-
 // ---------------------------------------------------------------- types
 
 export function typeLabel(type: TransactionType): string {

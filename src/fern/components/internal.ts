@@ -2,6 +2,7 @@
  * Shared helpers for the Fern domain components: time services, account normalisation, form sessions and the
  * navigation targets the Kotlin list items used.
  */
+import { router } from 'expo-router';
 import { useState } from 'react';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
@@ -10,8 +11,7 @@ import type { Account as DomainAccount } from '@ivy/data/model/Account';
 import { appRuntime } from '@ivy/di/AppRuntime';
 import type { UUID } from '@ivy/kotlin/UUID';
 import type { Account } from '@ivy/legacy/datamodel/Account';
-import type { Navigation } from '@ivy/navigation/Navigation';
-import { EditTransactionScreen, TransactionsScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 
 // ---------------------------------------------------------------- time services
@@ -113,16 +113,16 @@ export function useStickyValue<T>(value: T | null): T | null {
 // ---------------------------------------------------------------- navigation
 
 /** Kotlin `onTransactionClick`: every history item (planned ones too) opens `EditTransactionScreen`. */
-export function openTransaction(nav: Navigation, transaction: Transaction): void {
-  nav.navigateTo(EditTransactionScreen({ initialTransactionId: transaction.id, type: transaction.type }));
+export function openTransaction(transaction: Transaction): void {
+  router.push(Routes.editTransaction.href({ initialTransactionId: transaction.id, type: transaction.type }));
 }
 
 /** Kotlin account badge tap: the account's transactions. */
-export function openAccountTransactions(nav: Navigation, accountId: UUID): void {
-  nav.navigateTo(TransactionsScreen({ accountId, categoryId: null }));
+export function openAccountTransactions(accountId: UUID): void {
+  router.push(Routes.transactions.href({ accountId, categoryId: null }));
 }
 
 /** Kotlin category badge tap: the category's transactions. */
-export function openCategoryTransactions(nav: Navigation, categoryId: UUID): void {
-  nav.navigateTo(TransactionsScreen({ accountId: null, categoryId }));
+export function openCategoryTransactions(categoryId: UUID): void {
+  router.push(Routes.transactions.href({ accountId: null, categoryId }));
 }

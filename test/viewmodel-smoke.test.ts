@@ -5,26 +5,24 @@
  * needs the fake instance passed to its constructor.
  */
 import * as Effect from 'effect/Effect';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LegalRepository } from '@ivy/data/repository/LegalRepository';
 import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
 import { DisclaimerViewEvent } from '@ivy/disclaimer/DisclaimerViewState';
-import type { Navigation } from '@ivy/navigation/Navigation';
 import { runTest } from '@ivy/ui/testing/ComposeViewModelTest';
+import { routerStub } from './stubs/expo-router';
 
 function fakes() {
-  const navigation = { back: vi.fn(() => true) };
   const legalRepo = {
     setDisclaimerAccepted: vi.fn((_accepted: boolean) => Effect.promise(() => Promise.resolve())),
   }; // async boundary
-  const viewModel = new DisclaimerViewModel(
-    navigation as unknown as Navigation,
-    legalRepo as unknown as LegalRepository,
-  );
-  return { navigation, legalRepo, viewModel };
+  const viewModel = new DisclaimerViewModel(legalRepo as unknown as LegalRepository);
+  return { legalRepo, viewModel };
 }
 
 describe('DisclaimerViewModel (runTest smoke)', () => {
+  beforeEach(() => routerStub.reset());
+
   it('initial state: nothing checked, agree disabled', async () => {
     const { viewModel } = fakes();
     await runTest(viewModel, (it) => {
@@ -43,7 +41,7 @@ describe('DisclaimerViewModel (runTest smoke)', () => {
   });
 
   it('checking all checkboxes enables agree; agree click accepts and navigates back', async () => {
-    const { viewModel, navigation, legalRepo } = fakes();
+    const { viewModel, legalRepo } = fakes();
     await runTest(
       viewModel,
       [
@@ -59,6 +57,6 @@ describe('DisclaimerViewModel (runTest smoke)', () => {
       },
     );
     expect(legalRepo.setDisclaimerAccepted).toHaveBeenCalledWith(true);
-    expect(navigation.back).toHaveBeenCalledTimes(1);
+    expect(routerStub.calls).toEqual(['back']);
   });
 });

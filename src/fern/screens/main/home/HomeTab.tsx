@@ -4,11 +4,13 @@
  * Logic: `HomeViewModel` (ported 1:1, contract in docs/porting/UI_CONTRACTS.md C4).
  */
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
   AmountSheet,
   openAccountTransactions,
@@ -23,8 +25,7 @@ import { HomeEvent } from '@ivy/home/HomeEvent';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { rootScreen, ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { toDisplayLong, toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import { PieChartStatisticScreen } from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { CustomerJourneyCards } from './CustomerJourneyCards';
 import { HomeSummary, HomeTopBar } from './HomeHeader';
@@ -39,7 +40,6 @@ export const HomeTab = composable(function HomeTab(): ReactNode {
   const onEvent = (event: HomeEvent): void => viewModel.onEvent(event);
 
   const ivyContext = ivyWalletCtx();
-  const nav = navigation();
   const root = rootScreen();
   const { space } = useFern();
   const time = timeServices();
@@ -104,10 +104,10 @@ export const HomeTab = composable(function HomeTab(): ReactNode {
           if (state.hideIncome) {
             onEvent(HomeEvent.HiddenIncomeClick);
           } else {
-            nav.navigateTo(PieChartStatisticScreen({ type: TransactionType.INCOME }));
+            router.push(Routes.pieChart.href({ type: TransactionType.INCOME }));
           }
         }}
-        onExpensesPress={() => nav.navigateTo(PieChartStatisticScreen({ type: TransactionType.EXPENSE }))}
+        onExpensesPress={() => router.push(Routes.pieChart.href({ type: TransactionType.EXPENSE }))}
         onPreviousPeriod={() => onEvent(HomeEvent.SelectPreviousMonth)}
         onNextPeriod={() => onEvent(HomeEvent.SelectNextMonth)}
         onChoosePeriod={() => setPeriodSheetVisible(true)}
@@ -116,7 +116,7 @@ export const HomeTab = composable(function HomeTab(): ReactNode {
         <View style={{ paddingBottom: space.xl }}>
           <CustomerJourneyCards
             cards={state.customerJourneyCards}
-            onAction={(card) => card.onAction(nav, ivyContext, root)}
+            onAction={(card) => card.onAction(ivyContext, root)}
             onDismiss={(card) => onEvent(HomeEvent.DismissCustomerJourneyCard({ card }))}
           />
         </View>
@@ -148,14 +148,14 @@ export const HomeTab = composable(function HomeTab(): ReactNode {
         accounts={state.baseData.accounts}
         categories={state.baseData.categories}
         showAccountColors={state.shouldShowAccountSpecificColorInTransactions}
-        onTransactionPress={(t) => openTransaction(nav, t)}
+        onTransactionPress={(t) => openTransaction(t)}
         onPayOrGet={(transaction) => onEvent(HomeEvent.PayOrGetPlanned({ transaction }))}
         onSkip={(transaction) => onEvent(HomeEvent.SkipPlanned({ transaction }))}
         onSkipAll={() => setSkipAllDialogVisible(true)}
         onUpcomingExpandedChange={(expanded) => onEvent(HomeEvent.SetUpcomingExpanded({ expanded }))}
         onOverdueExpandedChange={(expanded) => onEvent(HomeEvent.SetOverdueExpanded({ expanded }))}
-        onAccountPress={(account) => openAccountTransactions(nav, account.id)}
-        onCategoryPress={(category) => openCategoryTransactions(nav, category.id.value)}
+        onAccountPress={(account) => openAccountTransactions(account.id)}
+        onCategoryPress={(category) => openCategoryTransactions(category.id.value)}
         ListHeaderComponent={header}
         emptyMessage={stringResource(R.string.no_transactions_description, periodLong)}
         bottomInset={space.xxl}

@@ -8,7 +8,7 @@
  *       baseCurrency={state.baseData.baseCurrency} accounts={state.baseData.accounts}
  *       categories={state.baseData.categories}
  *       showAccountColors={state.shouldShowAccountSpecificColorInTransactions}
- *       onTransactionPress={(t) => openTransaction(nav, t)}
+ *       onTransactionPress={(t) => openTransaction(t)}
  *       onPayOrGet={(t) => vm.onEvent(HomeEvent.PayOrGetPlanned({ transaction: t }))}
  *       …
  *     />
@@ -565,7 +565,7 @@ export interface TransactionHistoryListProps {
   categories: readonly Category[];
   /** `shouldShowAccountSpecificColorInTransactions` */
   showAccountColors?: boolean;
-  /** Kotlin: every item opens `EditTransactionScreen` — use `openTransaction(nav, trn)` */
+  /** Kotlin: every item opens `EditTransactionScreen` — use `openTransaction(trn)` */
   onTransactionPress: (transaction: Transaction) => void;
   /** planned payment "Pay"/"Get" (no button when omitted) */
   onPayOrGet?: (transaction: Transaction) => void;
@@ -574,9 +574,9 @@ export interface TransactionHistoryListProps {
   onSkipAll?: (transactions: readonly Transaction[]) => void;
   onUpcomingExpandedChange?: (expanded: boolean) => void;
   onOverdueExpandedChange?: (expanded: boolean) => void;
-  /** account name tap — `openAccountTransactions(nav, account.id)` */
+  /** account name tap — `openAccountTransactions(account.id)` */
   onAccountPress?: (account: Account) => void;
-  /** category name tap — `openCategoryTransactions(nav, category.id.value)` */
+  /** category name tap — `openCategoryTransactions(category.id.value)` */
   onCategoryPress?: (category: Category) => void;
   /** above the list (balance header, period selector, search field…) — scrolls with it */
   ListHeaderComponent?: ReactElement | null;

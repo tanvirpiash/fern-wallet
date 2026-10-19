@@ -1,5 +1,6 @@
 import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
+import { router } from 'expo-router';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
@@ -40,7 +41,6 @@ import { computationThread, ioThread } from '@ivy/legacy/utils/MVVMExt';
 import { dateNowUTC } from '@ivy/legacy/utils/DateExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import { selectEndTextFieldValue } from '@ivy/legacy/utils/ComposeExt';
-import { Navigation } from '@ivy/navigation/Navigation';
 import type { TransactionsScreen } from '@ivy/navigation/Screens';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { R } from '@ivy/R';
@@ -64,6 +64,8 @@ import { TransactionsState } from './TransactionsState';
 
 /** @Stable @HiltViewModel */
 export class TransactionsViewModel extends ComposeViewModel<TransactionsState, TransactionsEvent> {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` dependency is gone; navigation
+  // goes through `router`.
   static readonly make = viewModelFactory(
     () =>
       [
@@ -71,7 +73,6 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
         AccountDao,
         CategoryRepository,
         IvyWalletCtx,
-        Navigation,
         WalletAccountLogic,
         WalletCategoryLogic,
         CategoryCreator,
@@ -102,7 +103,6 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
     AccountDao,
     CategoryRepository,
     IvyWalletCtx,
-    Navigation,
     WalletAccountLogic,
     WalletCategoryLogic,
     CategoryCreator,
@@ -131,7 +131,6 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
     private readonly accountDao: AccountDao,
     private readonly categoryRepository: CategoryRepository,
     private readonly ivyContext: IvyWalletCtx,
-    private readonly nav: Navigation,
     private readonly accountLogic: WalletAccountLogic,
     private readonly categoryLogic: WalletCategoryLogic,
     private readonly categoryCreator: CategoryCreator,
@@ -829,7 +828,7 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
         yield* this.plannedPaymentRuleWriter.deletedByAccountId(/* accountId = */ accountId);
         yield* this.accountRepository.deleteById(AccountId(accountId));
 
-        this.nav.back();
+        router.back();
       }),
     );
   }
@@ -839,7 +838,7 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
       Effect.gen({ self: this }, function* () {
         yield* this.categoryRepository.deleteById(CategoryId(categoryId));
 
-        this.nav.back();
+        router.back();
       }),
     );
   }

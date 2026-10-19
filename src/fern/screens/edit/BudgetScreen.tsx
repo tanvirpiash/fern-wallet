@@ -1,5 +1,6 @@
 // UI: Fresh UI (Fern). Logic 1:1 with Kotlin `BudgetScreen` (header with the current month range and budget totals,
 // tap a budget → edit modal without keyboard focus, add → create modal, reorder modal); the layout is the new design.
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { determineBudgetType } from '@ivy/budgets/BudgetExt';
@@ -10,6 +11,7 @@ import type { BudgetScreenState } from '@ivy/budgets/BudgetScreenState';
 import type { DisplayBudget } from '@ivy/budgets/model/DisplayBudget';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { BudgetCard, ReorderItemLabel, ReorderSheet, timeServices } from '@ivy/fern/components';
 import {
   Card,
@@ -27,18 +29,15 @@ import {
 import { toDisplay } from '@ivy/legacy/data/model/FromToTimeRange';
 import { parseCategoryIds, type Budget } from '@ivy/legacy/datamodel/Budget';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import type { BudgetScreen as BudgetScreenData } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { BudgetEditSheet } from './BudgetEditSheet';
 
-/** Kotlin `BudgetScreen(screen)`. */
-export const BudgetScreen = composable(function BudgetScreen(_props: { screen: BudgetScreenData }): ReactNode {
+/** Kotlin `BudgetScreen(screen)` (no arguments). */
+export const BudgetScreen = composable(function BudgetScreen(): ReactNode {
   const viewModel = screenScopedViewModel(BudgetViewModel);
   const state = viewModel.uiState();
   const onEvent = (event: E): void => viewModel.onEvent(event);
 
-  const nav = navigation();
   const { space } = useFern();
   // the VM publishes the time range last, after everything else has loaded
   const loading = state.timeRange == null;
@@ -73,7 +72,7 @@ export const BudgetScreen = composable(function BudgetScreen(_props: { screen: B
       topBar={
         <TopBar
           title={stringResource(R.string.budgets)}
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           actions={
             <IconButton
               icon={Icons.Reorder}

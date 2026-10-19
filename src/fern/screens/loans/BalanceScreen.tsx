@@ -3,12 +3,14 @@
  * Balance: the wallet balance now, the planned payments of the chosen period, and the balance after them, laid out
  * as "now → planned → after". Period: ‹ › month steps or the `PeriodChooser`.
  */
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { BalanceEvent } from '@ivy/balance/BalanceEvent';
 import { BalanceViewModel } from '@ivy/balance/BalanceViewModel';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { PeriodChooser, timeServices } from '@ivy/fern/components';
 import {
   Card,
@@ -25,15 +27,12 @@ import {
 } from '@ivy/fern/ui';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import type { BalanceScreen as BalanceScreenType } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 
-export const BalanceScreen = composable(function BalanceScreen(_props: { screen: BalanceScreenType }): ReactNode {
+export const BalanceScreen = composable(function BalanceScreen(): ReactNode {
   const viewModel = screenScopedViewModel(BalanceViewModel);
   const state = viewModel.uiState();
   const onEvent = (e: BalanceEvent): void => viewModel.onEvent(e);
-  const nav = navigation();
   const { colors, space } = useFern();
   const [periodOpen, setPeriodOpen] = useState(false);
 
@@ -43,7 +42,7 @@ export const BalanceScreen = composable(function BalanceScreen(_props: { screen:
   const planned = state.plannedPaymentsAmount;
 
   return (
-    <Screen scroll topBar={<TopBar title="Balance" onBack={() => nav.back()} backIcon={Icons.Close} />}>
+    <Screen scroll topBar={<TopBar title="Balance" onBack={() => router.back()} backIcon={Icons.Close} />}>
       {/* Kotlin `PeriodSelector`: the ‹ › month steps only exist for month periods */}
       <PeriodSelector
         label={periodLabel}

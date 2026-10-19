@@ -1,11 +1,13 @@
 // UI: Fresh UI (Fern). Account / category detail — logic and wiring follow the Kotlin `TransactionsScreen` 1:1
 // (events, modals, navigation targets); the layout is the new design.
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
   AccountEditSheet,
   CategoryEditSheet,
@@ -21,19 +23,15 @@ import {
 import { Dialog, IconButton, Icons, Screen, TextField, TopBar } from '@ivy/fern/ui';
 import { toDisplayLong, toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import {
-  EditTransactionScreen,
-  PieChartStatisticScreen,
-  type TransactionsScreen as TransactionsScreenArgs,
-} from '@ivy/navigation/Screens';
+import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@ivy/navigation/Screens';
 import { persistentListOf } from '@ivy/kotlin/collections';
 import { R } from '@ivy/R';
 import { TransactionsEvent } from '@ivy/transactions/TransactionsEvent';
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { UUID } from '@ivy/kotlin/UUID';
-import { screenKey } from './shared';
 import { ItemHeader } from './TransactionsHeader';
+
+type AccountSheet = { readonly adjustBalance: boolean } | null;
 
 /**
  * Account or category detail: header (icon, name, balance, period income/expenses with quick add), period selector,
@@ -48,19 +46,8 @@ export const TransactionsScreen = composable(function TransactionsScreen({
 }: {
   screen: TransactionsScreenArgs;
 }): ReactNode {
-  return <TransactionsScreenContent key={screenKey(screen)} screen={screen} />;
-});
-
-type AccountSheet = { readonly adjustBalance: boolean } | null;
-
-const TransactionsScreenContent = composable(function TransactionsScreenContent({
-  screen,
-}: {
-  screen: TransactionsScreenArgs;
-}): ReactNode {
   const viewModel = screenScopedViewModel(TransactionsViewModel);
   const state = viewModel.uiState();
-  const nav = navigation();
   const ivyContext = ivyWalletCtx();
 
   LaunchedEffect([], () =>
@@ -112,8 +99,8 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
   };
 
   const onAddTransaction = (type: TransactionType): void => {
-    nav.navigateTo(
-      EditTransactionScreen({
+    router.push(
+      Routes.editTransaction.href({
         initialTransactionId: null,
         type,
         accountId: account?.id ?? null,
@@ -124,8 +111,8 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
 
   const openPieChart = (type: TransactionType): void => {
     if (account != null) {
-      nav.navigateTo(
-        PieChartStatisticScreen({
+      router.push(
+        Routes.pieChart.href({
           type,
           accountList: persistentListOf<UUID>(account.id),
           filterExcluded: false,
@@ -175,7 +162,7 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
       padded={false}
       topBar={
         <TopBar
-          onBack={() => nav.back()}
+          onBack={() => router.back()}
           actions={
             canEditOrDelete ? (
               <>
@@ -209,14 +196,14 @@ const TransactionsScreenContent = composable(function TransactionsScreenContent(
         accounts={state.accounts}
         categories={state.categories}
         showAccountColors={state.showAccountColorsInTransactions}
-        onTransactionPress={(t) => openTransaction(nav, t)}
+        onTransactionPress={(t) => openTransaction(t)}
         onPayOrGet={(transaction) => onEvent(TransactionsEvent.PayOrGet({ screen, transaction }))}
         onSkip={(transaction) => onEvent(TransactionsEvent.SkipTransaction({ screen, transaction }))}
         onSkipAll={() => onEvent(TransactionsEvent.SetSkipAllModalVisible({ visible: true }))}
         onUpcomingExpandedChange={(expanded) => onEvent(TransactionsEvent.SetUpcomingExpanded({ expanded }))}
         onOverdueExpandedChange={(expanded) => onEvent(TransactionsEvent.SetOverdueExpanded({ expanded }))}
-        onAccountPress={(a) => openAccountTransactions(nav, a.id)}
-        onCategoryPress={(c) => openCategoryTransactions(nav, c.id.value)}
+        onAccountPress={(a) => openAccountTransactions(a.id)}
+        onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
         ListHeaderComponent={header}
         emptyTitle={stringResource(R.string.no_transactions)}
         emptyMessage={stringResource(R.string.no_transactions_for_period, periodLong)}

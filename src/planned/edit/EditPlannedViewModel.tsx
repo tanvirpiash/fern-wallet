@@ -1,4 +1,5 @@
 import * as Effect from 'effect/Effect';
+import { router } from 'expo-router';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { mutableDoubleStateOf, mutableStateOf } from '@ivy/compose/runtime';
@@ -22,7 +23,6 @@ import { toLegacyDomain } from '@ivy/legacy/datamodel/temp/PlannedPaymentRuleExt
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
 import type { EditPlannedScreen } from '@ivy/navigation/Screens';
-import { Navigation } from '@ivy/navigation/Navigation';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
@@ -37,13 +37,14 @@ import { EditPlannedScreenState } from './EditPlannedScreenState';
 
 /** @Stable @HiltViewModel */
 export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenState, EditPlannedScreenEvent> {
+  // NOTE(port): Expo Router (user decision 2026-10-19): the Kotlin `nav: Navigation` dependency is gone; navigation
+  // goes through `router`.
   static readonly make = viewModelFactory(
     () =>
       [
         AccountDao,
         CategoryRepository,
         SettingsDao,
-        Navigation,
         PlannedPaymentRuleDao,
         PlannedPaymentsGenerator,
         CategoryCreator,
@@ -57,7 +58,6 @@ export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenStat
       accountDao,
       categoryRepository,
       settingsDao,
-      nav,
       plannedPaymentRuleDao,
       plannedPaymentsGenerator,
       categoryCreator,
@@ -71,7 +71,6 @@ export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenStat
         accountDao,
         categoryRepository,
         settingsDao,
-        nav,
         plannedPaymentRuleDao,
         plannedPaymentsGenerator,
         categoryCreator,
@@ -87,7 +86,6 @@ export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenStat
     AccountDao,
     CategoryRepository,
     SettingsDao,
-    Navigation,
     PlannedPaymentRuleDao,
     PlannedPaymentsGenerator,
     CategoryCreator,
@@ -102,7 +100,6 @@ export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenStat
     private readonly accountDao: AccountDao,
     private readonly categoryRepository: CategoryRepository,
     private readonly settingsDao: SettingsDao,
-    private readonly nav: Navigation,
     private readonly plannedPaymentRuleDao: PlannedPaymentRuleDao,
     private readonly plannedPaymentsGenerator: PlannedPaymentsGenerator,
     private readonly categoryCreator: CategoryCreator,
@@ -357,7 +354,7 @@ export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenStat
 
         const accounts = yield* this.accountsAct.invoke(undefined);
         if (accounts.length === 0) {
-          this.nav.back();
+          router.back();
           return;
         }
         this.accounts.value = accounts;
@@ -545,7 +542,7 @@ export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenStat
           );
 
           if (closeScreen) {
-            this.nav.back();
+            router.back();
           }
         }),
         (e) => {
@@ -591,7 +588,7 @@ export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenStat
               yield* this.plannedPaymentRuleWriter.deleteById(it.id);
               yield* this.transactionRepository.deletedByRecurringRuleIdAndNoDateTime(/* recurringRuleId = */ it.id);
             }
-            this.nav.back();
+            router.back();
           }),
         );
       }),

@@ -14,7 +14,8 @@
  *   val viewModel: AccountsViewModel = screenScopedViewModel()   ->   const viewModel = screenScopedViewModel(AccountsViewModel)
  *
  * Like the Kotlin app, instances live in one activity-wide store keyed by class (`ViewModelProvider[T::class]`);
- * `NavigationRoot` clears the store when leaving a non-legacy screen.
+ * NOTE(port): Kotlin's `NavigationRoot` cleared it around non-legacy screens; with Expo Router (user decision)
+ * nothing clears it — every ViewModel lives as long as the app, like the Kotlin legacy screens' ones.
  */
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';

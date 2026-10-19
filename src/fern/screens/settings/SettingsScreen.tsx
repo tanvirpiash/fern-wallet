@@ -2,11 +2,13 @@
  * Settings (Fresh UI). Logic = Kotlin `SettingsScreen` / `SettingsViewModel` 1:1 (same items, events, navigation
  * targets and confirmations); the layout is the Fern "grouped list" design, not the legacy one.
  */
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Theme } from '@ivy/base/legacy/Theme';
 import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
+import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { CurrencyPicker } from '@ivy/fern/components';
 import {
   Avatar,
@@ -27,14 +29,7 @@ import {
   type FernIcon,
 } from '@ivy/fern/ui';
 import { rootScreen } from '@ivy/legacy/IvyComposeApp';
-import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
-import {
-  AttributionsScreen,
-  DriveBackupScreen,
-  ExchangeRatesScreen,
-  FeaturesScreen,
-  ImportScreen,
-} from '@ivy/navigation/Screens';
+import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { SettingsEvent } from '@ivy/settings/SettingsEvent';
 import { SettingsViewModel } from '@ivy/settings/SettingsViewModel';
@@ -53,7 +48,6 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
   const viewModel = screenScopedViewModel(SettingsViewModel);
   const uiState = viewModel.uiState();
   const root = rootScreen();
-  const nav = navigation();
   const { space } = useFern();
   const [overlay, setOverlay] = useState<Overlay>('none');
   const close = (): void => setOverlay('none');
@@ -79,7 +73,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
   );
 
   return (
-    <Screen scroll topBar={<TopBar title={stringResource(R.string.settings)} onBack={() => nav.back()} border />}>
+    <Screen scroll topBar={<TopBar title={stringResource(R.string.settings)} onBack={() => router.back()} border />}>
       {/* ---------------------------------------------------------------- profile */}
       <ProfileCard
         name={uiState.name}
@@ -108,13 +102,13 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
         <ListRow
           icon={Icons.Drive}
           title={stringResource(R.string.google_drive_backup)}
-          onPress={() => nav.navigateTo(DriveBackupScreen)}
+          onPress={() => router.push(Routes.driveBackup)}
           chevron
         />
         <ListRow
           icon={Icons.Import}
           title={stringResource(R.string.import_data)}
-          onPress={() => nav.navigateTo(ImportScreen({ launchedFromOnboarding: false }))}
+          onPress={() => router.push(Routes.import.href({ launchedFromOnboarding: false }))}
           chevron
         />
       </ListGroup>
@@ -133,7 +127,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
         <ListRow
           icon={Icons.Coins}
           title={stringResource(R.string.exchange_rates)}
-          onPress={() => nav.navigateTo(ExchangeRatesScreen)}
+          onPress={() => router.push(Routes.exchangeRates)}
           chevron
         />
         <ListRow
@@ -146,7 +140,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
         <ListRow
           icon={Icons.Sparkles}
           title={stringResource(R.string.advanced_features)}
-          onPress={() => nav.navigateTo(FeaturesScreen)}
+          onPress={() => router.push(Routes.features)}
           chevron
         />
       </ListGroup>
@@ -198,7 +192,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
         <ListRow
           icon={Icons.Book}
           title={stringResource(R.string.attributions)}
-          onPress={() => nav.navigateTo(AttributionsScreen)}
+          onPress={() => router.push(Routes.attributions)}
           chevron
         />
       </ListGroup>
