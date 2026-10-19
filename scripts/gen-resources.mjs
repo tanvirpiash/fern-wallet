@@ -65,15 +65,29 @@ function decodeAndroidString(raw) {
   const quoted = s.length >= 2 && s.startsWith('"') && s.endsWith('"');
   if (quoted) s = s.slice(1, -1);
   else s = s.replace(/\s+/g, ' ').trim();
-  return s
-    .replace(/\\n/g, '\n')
-    .replace(/\\t/g, '\t')
-    .replace(/\\'/g, "'")
-    .replace(/\\"/g, '"')
-    .replace(/\\@/g, '@')
-    .replace(/\\\?/g, '?')
-    .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
-    .replace(/\\\\/g, '\\');
+  // aapt escapes in one pass: \n, \t, \uXXXX; any other `\X` is the literal X (\', \", \@, \?, \%, \\).
+  const named = { n: '\n', t: '\t' };
+  return s.replace(/\\(u[0-9a-fA-F]{4}|[\s\S])/g, (_, e) =>
+    e.length === 5 ? String.fromCharCode(parseInt(e.slice(1), 16)) : (named[e] ?? e),
+  );
+}
+
+/** XML text → string: CDATA sections are taken verbatim, everything else gets markup stripped and entities decoded. */
+function xmlText(text) {
+  return String(text)
+    .split(/(<!\[CDATA\[[\s\S]*?\]\]>)/)
+    .map((part) =>
+      part.startsWith('<![CDATA[')
+        ? part.slice(9, -3)
+        : part
+            .replace(/<xliff:g[^>]*>(.*?)<\/xliff:g>/g, '$1')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&apos;/g, "'")
+            .replace(/&amp;/g, '&'),
+    )
+    .join('');
 }
 
 const stringParser = new XMLParser({
@@ -98,15 +112,7 @@ for (const f of all.filter((f) => /\/res\/values[^/]*\/strings\.xml$/.test(f))) 
     if (s['@_translatable'] === 'false' && locale !== 'en') continue;
     const name = s['@_name'];
     const text = typeof s === 'object' ? (s['#text'] ?? '') : s;
-    translations[locale][name] = decodeAndroidString(
-      String(text)
-        .replace(/<xliff:g[^>]*>(.*?)<\/xliff:g>/g, '$1')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&')
-        .replace(/&quot;/g, '"')
-        .replace(/&apos;/g, "'"),
-    );
+    translations[locale][name] = decodeAndroidString(xmlText(text));
   }
 }
 
@@ -342,8 +348,11 @@ fs.writeFileSync(
 
 // ---------------------------------------------------------------- fonts
 const fontDir = path.join(OUT_ASSETS, 'fonts');
-fs.rmSync(fontDir, { recursive: true, force: true });
 fs.mkdirSync(fontDir, { recursive: true });
+// assets/fonts also holds the Fern design fonts (Manrope_*, app.json expo-font plugin): only clear generated ones.
+for (const f of fs.readdirSync(fontDir)) {
+  if (!f.startsWith('Manrope_')) fs.rmSync(path.join(fontDir, f), { force: true });
+}
 const fonts = {};
 for (const f of all.filter((f) => /\/res\/font\/[^/]+\.(ttf|otf)$/.test(f))) {
   const name = path.basename(f, path.extname(f));

@@ -34,8 +34,8 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 | 1 | Foundation runtime + waves A (foundations) and B (legacy) | all A/B reports logged, gaps fixed, tsc count recorded | ✅ **done** — tsc: 1 error (expected, D1), vitest 13/13 |
 | 2 | Wave C (9 feature units) — **logic only** (scope changed mid-run to Fresh UI) + TS 7/oxlint/oxfmt | all C reports logged (incl. "UI contract"), gaps fixed, tsc count recorded | ✅ **done** — tsc (TS 7): 4 errors (expected, D1), vitest 13/13, oxlint 0 errors |
 | 3 | Fresh design system (`docs/porting/DESIGN.md` + `src/fern/ui/**`) + D1 app shell (logic, nav graph, widgets) + tsc to zero | design system with showcase screen, app boots, `npx tsc --noEmit` clean, `expo export` builds | ✅ **done** — tsc 0 errors, lint 0 errors, vitest 17/17, `expo export --platform android` bundles (2278 modules); not yet run on a device |
-| 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | 🔄 **in progress** (2026-10-19: step 1 ✅ domain components `@ivy/fern/components`, API in `docs/porting/COMPONENTS.md`; step 2 screen agents running) |
-| 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ⏳ |
+| 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ✅ **done** (2026-10-19) — all 25 nav-graph branches render Fern screens (`src/fern/screens/**`, 63 files ≈ 12.5k lines) + `@ivy/fern/components`; tsc 0, lint 0 errors, vitest 17/17, `expo export` OK; **not yet run on a device** |
+| 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ⏳ **next** |
 | 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ⏳ |
 
 ### How to start the next iteration (for the user)
@@ -75,6 +75,11 @@ and let compaction happen; resume from "Next steps".
   press scale, Segmented thumb, Switch, Sheet drag-to-dismiss, **Sheet + keyboard** (it offsets by the keyboard height;
   if the Modal window also resizes for the IME the offset doubles → drop `useKeyboardHeight`), Dialog, Donut taps.
 - App lock (biometric prompt, FLAG_SECURE on blur, 60 s inactivity), back button exits at root, deep links while running.
+- **Every Fern screen (iteration 4)**: each agent's "check on a device" list is summarized in the iteration-4 log above.
+  Cross-cutting: stacked sheets (picker over edit sheet, AmountSheet over sheet) + back closes only the top one;
+  sheet→sheet hand-offs (EditTransaction/EditPlanned create flow: amount → category → title focus, 380 ms delays);
+  native date/time pickers from inside sheets; gestures (Main tab swipe vs list scroll, Home header swipe-down);
+  light/dark/AMOLED contrast; narrow (360 dp) layouts; `Intl.DisplayNames` on Hermes (Settings language row).
 - Widgets (render, light/dark, click deep links, balance refresh), reminder + Drive auto-backup headless starts,
   `expo-sharing` with SAF `content://` URIs from `createNewFile`.
 
@@ -90,6 +95,21 @@ and let compaction happen; resume from "Next steps".
 9. Positional-arg extension functions with skipped optional middle args → pass `undefined`.
 
 ## Open issues / deferred runtime work
+- **User decisions pending (iteration 4):** (1) app links/T&C/privacy/GitHub URLs still point to Ivy (`Constants`) while
+  the brand text says "Fern Wallet" — keep, or set Fern URLs? (2) no Fern logo asset (`assets/*` = Ivy logo; onboarding
+  uses a leaf-icon `BrandMark`) — provide a logo or keep the icon mark? (3) poll (no Firestore) — drop or add a backend?
+- **Fern UI consolidation (polish):** agents worked around the same gaps locally — promote into `@ivy/fern/ui` /
+  `components` and delete the local copies: grouped rows for FlatList (`GroupedRow`/`RowGroup`/`groupedRowStyle`/
+  `FieldGroup` in misc, settings, edit), blocking `ProgressDialog`/`BlockingProgress` (settings, loans, reports, edit),
+  `Badge`/`Pill` (misc, loans, LoanCard), icons (~40 local deep imports in `*/shared*`/`parts.tsx`/`MiscIcons`),
+  `TopBar` content/bottom slots, `Dialog.confirmDisabled`, `Segmented.disabled`, `PeriodSelector.showArrows`,
+  `TransactionHistoryList` `loading`/optional `onPayOrGet`/`emptyIcon`, `AmountSheet.decimals`, edit-sheet `initial`
+  prefill + keep-props-while-closing, export `IconNameField`/`FormLabel`, `DateTimeField`/`AccountField`, `Avatar`,
+  `Chip` 48 dp touch + `onLongPress`, neutral `ItemIcon`, `Donut` long-press/a11y, `MoneyText.compact`, `RadioRow`.
+  Also delete the header-only `// UI: not ported 1:1` placeholder files and re-enable `unicorn/no-empty-file`.
+- VM gaps found by screen agents (fresh UI works around them): no loading flags (Categories/Budgets/PieChart/Transactions
+  guess); `EditPlannedScreenState` lacks `baseCurrency`; PieChart state lacks accounts/categories (loaded locally);
+  `LoanDetailsViewModel` `waitModalVisible` never cleared (Kotlin bug).
 - **Legacy modal data types are part of the VM contracts** (`LoanModalData`, `LoanRecordModalData`, `AccountModalData`,
   `CategoryModalData`, `ChoosePeriodModalData`, … in `src/wallet/ui/theme/modal/**`, frozen legacy UI). Before deleting
   legacy UI (iteration 6), move these data types into non-UI files.
@@ -117,7 +137,67 @@ and let compaction happen; resume from "Next steps".
 - colorToHSV duplicated in design + theme; MutableInteractionSource placeholder type in @ivy/design/utils/Compose — dedupe later.
 - drawColoredShadow approximated with `shadow` (no custom offsets/blur).
 
-## Next steps — Iteration 4 (start here)
+## Iteration 4 log (screen agents → lead merges nav graph)
+Screens live in `src/fern/screens/<area>/` (main, edit, transactions, reports, loans, onboarding, settings, misc).
+- ✅ (h) misc: Search, Features, Attributions, Contributors, Releases, Poll — wired. No VM bugs. Search Pay/Get →
+  opens the planned trn (Kotlin passed a no-op). Gaps → polish: `TopBar({content})` slot, `TransactionHistoryList.onPayOrGet`
+  optional + `emptyIcon`, grouped-list primitive (`GroupedRow` local in misc/shared.tsx), `RadioRow`/non-pressable
+  `Radio`, `Avatar`, `Badge`, SkeletonRow variants, icons GitFork/Users/Rocket/Vote/ToggleRight (local `MiscIcons`).
+- ✅ (g) settings: Settings, DriveBackup, ExchangeRates — wired. No VM bugs. **Bug to fix (lead, after agents):** 6 English
+  strings keep `<![CDATA[…]]>` (e.g. `R.string.import_export`) — `scripts/gen-resources.mjs` / `getString`
+  (src/android/content/Context.ts:37) don't strip it; settings uses a local `cleanText` workaround → remove after fix.
+  Dropped "delete cloud data" (Kotlin never opens it; `cloudLogout` deletes nothing). Add-rate "from" fixed to base currency
+  (VM only lists base rates), "to" via CurrencyPicker, rate keypad 12 decimals (own sheet). Gaps: many icons (local
+  `SettingsIcons`), `ProgressDialog`, `ListGroup`/`RowGroup`, `AmountSheet.decimals`.
+
+- ✅ (d) reports: Report, PieChartStatistic — wired. No logic edits. Report pay/skip use the `*Legacy` events (state holds
+  legacy trns, like Kotlin). Filter sheet lists ALL accounts (`useAllAccounts()` via AccountsAct) so filters can widen;
+  Apply disabled while `validate()` fails. Pie chart loads accounts locally (state lacks them). CDATA also hits
+  `transfers_as_income_expense` (local `plainRes`); **check `"percent": "%1$s\\%%"` renders a stray backslash**.
+  Gaps: neutral `ItemIcon`, Donut `onLongPress`/a11y labels, Legend 2-decimal %, `BlockingOverlay`, `Chip` 36dp < 48dp.
+- ✅ (a) main: MainScreen (+ Home/Accounts tabs, AddTransactionSheet, HomeMoreSheet, CustomerJourneyCards) — wired.
+  No logic edits. FAB swipe gestures dropped (add sheet instead); period-button swipe → ‹ › arrows; income hidden when
+  `hideIncome` (confirmed: Kotlin HomeHeader.kt:310 still showed the amount, only the tap changed — fresh UI hides it, intended); buffer = plain AmountSheet; Exchange
+  rates added to more menu; saved scroll positions skipped (LazyListState ≠ FlatList), Home resets `expanded=true` on mount.
+  Gaps: `BottomNav` center swipe, `TransactionHistoryList.loading`, `SunMoon` icon, `MoneyText.compact`.
+- ✅ (e) loans: Loans, LoanDetails, Balance (+ LoanEditSheet, LoanRecordSheet) — wired. No logic edits. Kotlin bug kept:
+  `LoanDetailsViewModel.tsx:261` `PerformCalculation` sets `waitModalVisible` and never clears it → screen hides the
+  overlay once `state.loan` reloads (real fix: clear at end of `editLoan`). `paidOffLoanVisibility` vestigial in VM
+  (`LoanViewModel.tsx:508`) → UI uses it to hide the Completed list. Sheets reset by `modal.id` (Kotlin reset edits on
+  date pick). Tab swipe + loan list scroll state dropped. Gaps: export `IconNameField`/`FormLabel` from editSheets,
+  `DateTimeField`, `AccountField`, `PeriodSelector.showArrows`, `ProgressOverlay`, `Pill`.
+- ✅ (c) transactions: Transactions, PlannedPayments, EditPlanned — wired. No logic edits. Screens key content by
+  `screenKey(screen)` so detail→detail navigation re-runs `start(screen)` (**lead: check whether NavigationRoot/IvyNavGraph
+  should key every screen**). Kotlin UI bug fixed: skip-all got an empty list (DeleteModals never received `overdue`).
+  Delete account/category = confirm + type-name dialog. EditPlanned: Save disabled while `validate()` fails; transfer note.
+  Kotlin-inherited: `EditPlannedViewModel.save()` errors on null `intervalN` (old one-time rules) silently; activity-scoped
+  VMs keep modal flags across visits. Gaps: `Dialog.confirmDisabled`, neutral info chip/`Badge`, `EditPlannedScreenState.baseCurrency`.
+- ✅ (f) onboarding: Onboarding (5 steps), Disclaimer, ImportCSV, CSV — wired. No logic edits. Suggestion chips create
+  immediately (like Kotlin; edit sheets lack a create-prefill). Splash easter egg dropped; brand text "Fern Wallet" but
+  repo/T&C/privacy URLs still Ivy's (`Constants`) — **decide**. Import results list failed rows. CSV result back → `ResetState`
+  (re-Continue can duplicate trns; Kotlin had no retry either). CDATA hits `terms_conditions` (local `stripCdata`).
+  Gaps: `AccountEditSheet.initial`/`CategoryEditSheet.initial`, icons, untinted `DrawableImage`, `TopBar.bottom`,
+  `StepIndicator`, `LinkText`, **no Fern logo asset (assets/* still Ivy logo)**.
+- ✅ (b) edit: EditTransaction, Categories, Budgets (+ BudgetEditSheet) — wired. No logic edits. Type switch = Segmented,
+  locked for loan records and transfers with a to-account. Categories renumber reorders locally via `withNewOrderNum`
+  (VM sorts by orderNum before saving; accounts/loans/budgets VMs renumber themselves — checked). Kotlin quirks kept:
+  category search matches `String(name)` (`CategoriesViewModel.tsx:168`); Categories has no edit (Kotlin no-op).
+  Loading = guesses (`baseCurrency === ''`, `timeRange == null`). Gaps: `Segmented.disabled`, edit sheets keep last props
+  while closing (title flips to "Create" during exit), icons Note/SortBy/Reorder, `FormRow`, shared `GroupedRow`, `ProgressDialog`.
+- Lead (merge): `scripts/gen-resources.mjs` now unwraps `<![CDATA[…]]>` and decodes aapt escapes in one pass (`\%` → `%`,
+  fixes `percent`); it no longer wipes `assets/fonts/Manrope_*`. Removed the screens' CDATA workarounds. IvyNavGraph body
+  is keyed by `screenKey(screen)` (`src/fern/screens/screenKey.ts`) so same-type pushes remount; `FreshPlaceholder` deleted.
+
+## Next steps — Iteration 5 (start here)
+1. **Wave E** (iteration 5 scope, unchanged): Kotlin unit tests (67 files) + 7 `model-testing` Arb fixtures (fast-check) →
+   vitest, one agent per test area (use the wave-B prompt structure; tests import the ported TS, fix port bugs they
+   expose and log them here). Include the CSV tests (add `@js-joda/locale` for `MMM`, check AM/PM + ISO formatters) and
+   decide `ComposeViewModelTest.runTest` (@testing-library/react-native or drop).
+2. If a device is available first: `npx expo run:android` and walk the device backlog below (now incl. every screen).
+3. Gate: vitest green, typecheck/lint/export green. Commit, update this file.
+
+## Iteration 4 plan (done — kept for reference)
+
 Iteration 3 closed 2026-10-19: Fern design system (`docs/porting/DESIGN.md`, `src/fern/ui/**` ≈ 35 components, barrel
 `@ivy/fern/ui`, showcase `src/fern/showcase/DesignShowcase.tsx`, calculator tests `test/fern-calc.test.ts`); D1 app shell
 ✅; AppLockedScreen in Fern. Gates: `npm run typecheck` 0, `npm run lint` 0 errors (≈11 legacy warnings), `npm test`
