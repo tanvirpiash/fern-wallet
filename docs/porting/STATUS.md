@@ -388,7 +388,10 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
    only on the first `v*` tag — watch it then).
 1b. Run #9 (Expo Router + disclaimer fix) pushed — review its walk (`git fetch origin e2e-results`). Don't push
    while a run's e2e job is pending. **v1.0.1** tagged on `45824bd` (user, 2026-10-19; fixes v1.0.0's start crash,
-   includes English only + Expo Router) → check its release run published `fern-wallet-v1.0.1.apk`.
+   includes English only + Expo Router) → **its run failed at `npm ci`** (ERESOLVE: expo-router's web-only Radix
+   tabs pulled an implicit peer `react-dom@19.3.1` needing `react@^19.3.1`; `npm install` tolerated it, `npm ci`
+   doesn't) → fixed: `react-dom@19.3.0` as a direct dependency (`expo install`). **Check `npm ci --dry-run` after
+   every dependency change** (no disk needed). Release still to be re-run (see below).
 2. Review the CI emulator walk (`git fetch origin e2e-results`: `report.json`, screenshots, `logcat-errors.txt`), fix
    what it shows. Then install the APK (or `npx expo run:android`), walk the device backlog above, fix runtime bugs.
 3. ~~Remaining polish~~ done (7b: runtime gaps; Fern gaps in `79fbc97`). Left: 6 lint warnings (Kotlin-shaped empty
