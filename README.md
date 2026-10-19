@@ -109,6 +109,11 @@ cd android && SIGNING_STORE_FILE=/path/to/sign.jks SIGNING_STORE_PASSWORD=… \
 
 ## Google Drive backup (OAuth setup)
 
+**Current setup:** Google Cloud project `fern-wallet-512111` ("Fern Wallet"), consent screen in production
+(home page and privacy policy: <https://tanvirahmed-apex.github.io/fern-wallet-site/>), one Android client for
+`com.fernwallet.app.expo` with the debug SHA-1. Add a `com.fernwallet.app` client (release SHA-1) for Drive in
+release APKs. To set up your own project:
+
 Drive backup won't work until this is set up:
 
 1. Create a Google Cloud project and enable the **Google Drive API**.

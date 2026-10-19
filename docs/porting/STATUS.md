@@ -48,7 +48,7 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 | 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ✅ **done** (2026-10-19) — all 25 nav-graph branches render Fern screens (22 after dropping Poll, Contributors, Releases) (`src/fern/screens/**`, 63 files ≈ 12.5k lines) + `@ivy/fern/components`; tsc 0, lint 0 errors, vitest 17/17, `expo export` OK; **not yet run on a device** |
 | 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ✅ **done** (2026-10-19) — 49 PKGMAP test files (Paparazzi dropped) + 3 new regression tests; vitest 46 files / 489 tests green (3 consecutive runs); **0 port bugs found**; runtime: localized date parsing; tsc 0, lint 0 errors, oxfmt clean, `expo export` OK |
 | 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ✅ **done except the CI run** (2026-10-19) — legacy UI deleted (178 files), Fern UI consolidated, test infra split, prebuild clean, expo-doctor 20/20, CI + README written; typecheck 0 (app + project), lint 0 errors, vitest 47 files / 497 tests, `expo export` OK. **CI/APK not run: no GitHub remote** |
-| 7 | Device verification: push to GitHub (CI APK), install, walk the device backlog, fix runtime bugs | APK installs, backlog walked | 🔶 **in progress** — CI APK ✅ (first Gradle build green), runtime polish done, release job added; **device walk still needs the user** |
+| 7 | Device verification: push to GitHub (CI APK), install, walk the device backlog, fix runtime bugs | APK installs, backlog walked | 🔶 **in progress** — CI ✅ (~27 min, 2 ABIs), signed release **v1.0.0** published, Drive OAuth in production; **device walk still needs the user** |
 
 ### How to start the next iteration (for the user)
 Start a **new Claude Code session** (or `/clear` in this one) and send:
@@ -114,7 +114,9 @@ and let compaction happen; resume from "Next steps".
 - ~~Legacy modal data types inside legacy UI files~~ DONE in iteration 6 (files slimmed to the data types).
 - **Drive OAuth DONE (iteration 7, user decision: `.expo` only):** Cloud project **Fern Wallet** (`fern-wallet-512111`,
   account tanvir.apexdmit@gmail.com): Drive API enabled; Google Auth Platform External/Testing, scope `drive.appdata`
-  (non-sensitive), test user tanvir.apexdmit@gmail.com; ONE Android client `com.fernwallet.app.expo` + debug SHA-1
+  (non-sensitive), **In production** (no verification needed; branding unverified = optional), home page + privacy
+  policy on GitHub Pages (public repo `tanvirahmed-apex/fern-wallet-site`, local `../fern-wallet-site`, authorised domain
+  `tanvirahmed-apex.github.io`); test user tanvir.apexdmit@gmail.com; ONE Android client `com.fernwallet.app.expo` + debug SHA-1
   `96:27:…:96:99`. **No client for `com.fernwallet.app`** → CI/release APKs get `DEVELOPER_ERROR` on Drive sign-in
   until a client with the release (or debug) SHA-1 is added. Original setup notes:
 - ~~OAuth for Drive (C8, user action needed before Drive works):~~ Google Cloud project → enable Drive API, consent
@@ -258,7 +260,10 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   debug-key signed). README "Publishing a release". User told how to add the 4 `SIGNING_*` secrets (keytool, base64).
 - Gates: typecheck 0, lint 0 errors / 6 warnings, oxfmt clean, vitest 50 files / 519 tests.
 - ✅ User added the 4 `SIGNING_*` secrets (release key `credentials/sign.jks`, alias `fern`, gitignored; user keeps the
-  backup); tag **v1.0.0** pushed → run #3 decodes the keystore (signed release). Drive OAuth set up (see open issues).
+  backup); tag **v1.0.0** → run #3 green → GitHub Release `fern-wallet-v1.0.0.apk` (67.8 MB, release-signed, Latest).
+  Run #2 (master, 2 ABIs) green in 27 min. Drive OAuth set up and published (see open issues). Privacy policy + home
+  page written for Google (accurate to the code: local DB, drive.appdata only, Drive `about` email, currency-api,
+  no analytics; Limited Use statement).
 
 ## Iteration 6 log (done 2026-10-19)
 - Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
