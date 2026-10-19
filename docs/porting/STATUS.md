@@ -387,7 +387,8 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 1. ~~Watch the first CI run~~ ✅ green (iteration 7). Check the run for the iteration-7 commit (first release job run
    only on the first `v*` tag — watch it then).
 1b. Run #9 (Expo Router + disclaimer fix) pushed — review its walk (`git fetch origin e2e-results`). Don't push
-   while a run's e2e job is pending. Then tag **v1.0.1** (v1.0.0 crashes at start).
+   while a run's e2e job is pending. **v1.0.1** tagged on `45824bd` (user, 2026-10-19; fixes v1.0.0's start crash,
+   includes English only + Expo Router) → check its release run published `fern-wallet-v1.0.1.apk`.
 2. Review the CI emulator walk (`git fetch origin e2e-results`: `report.json`, screenshots, `logcat-errors.txt`), fix
    what it shows. Then install the APK (or `npx expo run:android`), walk the device backlog above, fix runtime bugs.
 3. ~~Remaining polish~~ done (7b: runtime gaps; Fern gaps in `79fbc97`). Left: 6 lint warnings (Kotlin-shaped empty
