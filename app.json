@@ -1,25 +1,118 @@
 {
   "expo": {
-    "name": "fern-wallet-expo",
-    "slug": "fern-wallet-expo",
-    "version": "1.0.0",
+    "name": "Fern Wallet",
+    "slug": "fern-wallet",
+    "scheme": "fernwallet",
+    "version": "2025.07.17",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
+    "userInterfaceStyle": "automatic",
+    "jsEngine": "hermes",
+    "platforms": [
+      "android"
+    ],
     "android": {
+      "package": "com.fernwallet.app",
+      "versionCode": 206,
+      "jsEngine": "hermes",
+      "softwareKeyboardLayoutMode": "resize",
+      "allowBackup": false,
+      "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "useHermesV1": true,
+          "android": {
+            "minSdkVersion": 28
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-sharing",
+      "expo-background-task",
+      "expo-font",
+      "expo-localization",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#111114"
+          }
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "@react-native-google-signin/google-signin",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/fonts/raleway_bold.ttf",
+            "./assets/fonts/raleway_extrabold.ttf",
+            "./assets/fonts/opensans_bold.ttf",
+            "./assets/fonts/opensans_semibold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "AddTransactionWidget",
+              "label": "Add transaction",
+              "minWidth": "180dp",
+              "minHeight": "40dp",
+              "maxResizeWidth": "600dp",
+              "previewImage": "./assets/drawable/preview_widget_add_trn.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 0
+            },
+            {
+              "name": "AddTransactionWidgetCompact",
+              "label": "Add transaction (compact)",
+              "minWidth": "110dp",
+              "minHeight": "40dp",
+              "previewImage": "./assets/drawable/preview_widget_add_trn_compact.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 0
+            },
+            {
+              "name": "WalletBalanceWidget",
+              "label": "Wallet balance",
+              "minWidth": "240dp",
+              "minHeight": "120dp",
+              "previewImage": "./assets/drawable/preview_widget_wallet_balance.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 0
+            }
+          ]
+        }
+      ],
+      "./plugins/withFernAndroid.js"
+    ]
   }
 }

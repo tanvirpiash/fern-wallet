@@ -23,11 +23,17 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
-## Navigation & Routing
+## This project is a 1:1 port of a Kotlin app — read docs/porting/PORTING.md first
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Fern Wallet (Expo) is a line-for-line port of the Kotlin Android app in the parent folder (`..` = /home/tanvir/ivy-wallet). Every Kotlin file maps to
+  exactly one TS file (`docs/porting/PKGMAP.tsv`). Follow `docs/porting/PORTING.md` for every change.
+- Stack: Effect v4 (DI via `Context.Service` + `Layer`, async, errors, Stream, Schema), MobX-backed Compose
+  compatibility layer in `src/compose`, expo-sqlite Room port in `src/android/room`, js-joda for java.time.
+- **No Expo Router.** Navigation is a direct port of the app's own `Navigation` back stack (`src/navigation`),
+  rendered by `src/IvyNavGraph.tsx`.
+- Android only; Hermes (V1) engine.
+- Resources (`src/R`) are generated: `node scripts/gen-resources.mjs`. Room schemas: `node scripts/gen-room-schema.mjs`.
+- Tests: `npx vitest run`.
 
 ## Building with EAS
 

@@ -39,3 +39,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+/android
+
+# the debug signing key is public (same as ../debug.jks) and needed by CI
+!credentials/debug.jks
+
+# scratch
+scripts/tmp/

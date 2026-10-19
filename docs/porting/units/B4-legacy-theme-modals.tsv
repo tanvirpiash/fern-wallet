@@ -1,0 +1,17 @@
+kotlin	typescript	lines
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/AddKeywordModal.kt	src/wallet/ui/theme/modal/AddKeywordModal.tsx	98
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/BufferModal.kt	src/wallet/ui/theme/modal/BufferModal.tsx	84
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/ChooseIconModal.kt	src/wallet/ui/theme/modal/ChooseIconModal.tsx	751
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/ChoosePeriodModal.kt	src/wallet/ui/theme/modal/ChoosePeriodModal.tsx	597
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/ChooseStartDateOfMonthModal.kt	src/wallet/ui/theme/modal/ChooseStartDateOfMonthModal.tsx	238
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/CurrencyModal.kt	src/wallet/ui/theme/modal/CurrencyModal.tsx	117
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/DeleteModal.kt	src/wallet/ui/theme/modal/DeleteModal.tsx	168
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/IvyModal.kt	src/wallet/ui/theme/modal/IvyModal.tsx	354
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/IvyModalComponents.kt	src/wallet/ui/theme/modal/IvyModalComponents.tsx	234
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/IvyModalDomainComponents.kt	src/wallet/ui/theme/modal/IvyModalDomainComponents.tsx	77
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/LoanModal.kt	src/wallet/ui/theme/modal/LoanModal.tsx	671
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/LoanRecordModal.kt	src/wallet/ui/theme/modal/LoanRecordModal.tsx	682
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/MonthPickerModal.kt	src/wallet/ui/theme/modal/MonthPickerModal.tsx	170
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/NameModal.kt	src/wallet/ui/theme/modal/NameModal.tsx	87
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/ProgressModal.kt	src/wallet/ui/theme/modal/ProgressModal.tsx	75
+temp/legacy-code/src/main/java/com/ivy/legacy/legacy/ui/theme/modal/RecurringRuleModal.kt	src/wallet/ui/theme/modal/RecurringRuleModal.tsx	440
