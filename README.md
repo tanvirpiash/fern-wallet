@@ -117,6 +117,8 @@ Drive backup won't work until this is set up:
    - `com.fernwallet.app` with the SHA-1 of the release key (plus the Play signing SHA-1 if you use Play).
    - `com.fernwallet.app.expo` (and `.debug` if you use it) with the SHA-1 of `credentials/debug.jks`:
      `keytool -list -v -keystore credentials/debug.jks -alias debug`
+     (`96:27:30:45:9B:10:6B:8A:A8:FB:22:54:30:DE:B6:A9:7C:55:96:99`). CI's release APKs built without the
+     signing secrets are `com.fernwallet.app` signed with this same debug key.
 4. You don't need a webClientId. The `@react-native-google-signin/google-signin` plugin entry in `app.json`
    works as is. Drive needs a dev or release build, not Expo Go.
 

@@ -112,7 +112,12 @@ and let compaction happen; resume from "Next steps".
   guess); `EditPlannedScreenState` lacks `baseCurrency`; PieChart state lacks accounts/categories (loaded locally);
   `LoanDetailsViewModel` `waitModalVisible` never cleared (Kotlin bug).
 - ~~Legacy modal data types inside legacy UI files~~ DONE in iteration 6 (files slimmed to the data types).
-- **OAuth for Drive (C8, user action needed before Drive works):** Google Cloud project → enable Drive API, consent
+- **Drive OAuth DONE (iteration 7, user decision: `.expo` only):** Cloud project **Fern Wallet** (`fern-wallet-512111`,
+  account tanvir.apexdmit@gmail.com): Drive API enabled; Google Auth Platform External/Testing, scope `drive.appdata`
+  (non-sensitive), test user tanvir.apexdmit@gmail.com; ONE Android client `com.fernwallet.app.expo` + debug SHA-1
+  `96:27:…:96:99`. **No client for `com.fernwallet.app`** → CI/release APKs get `DEVELOPER_ERROR` on Drive sign-in
+  until a client with the release (or debug) SHA-1 is added. Original setup notes:
+- ~~OAuth for Drive (C8, user action needed before Drive works):~~ Google Cloud project → enable Drive API, consent
   screen with scope `drive.appdata`; Android OAuth clients for `com.fernwallet.app` (release + Play signing SHA-1) and
   debug `com.fernwallet.app.expo` (+ `.debug` if used) with the debug keystore SHA-1. No webClientId. app.json plugin
   entry works as is; needs a dev build. `DEVELOPER_ERROR` = unregistered package/SHA-1.
@@ -252,6 +257,8 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   `versionCode` + run number → `release` job publishes a GitHub Release with `fern-wallet-<tag>.apk` (pre-release when
   debug-key signed). README "Publishing a release". User told how to add the 4 `SIGNING_*` secrets (keytool, base64).
 - Gates: typecheck 0, lint 0 errors / 6 warnings, oxfmt clean, vitest 50 files / 519 tests.
+- ✅ User added the 4 `SIGNING_*` secrets (release key `credentials/sign.jks`, alias `fern`, gitignored; user keeps the
+  backup); tag **v1.0.0** pushed → run #3 decodes the keystore (signed release). Drive OAuth set up (see open issues).
 
 ## Iteration 6 log (done 2026-10-19)
 - Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
