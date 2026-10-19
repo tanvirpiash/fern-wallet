@@ -26,7 +26,6 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { Locale } from '@ivy/java/util';
 import { rootScreen } from '@ivy/legacy/IvyComposeApp';
 import { navigation, screenScopedViewModel } from '@ivy/navigation/NavigationRoot';
 import {
@@ -130,15 +129,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
           onPress={() => onEvent(SettingsEvent.SwitchTheme)}
           trailing={<Icon icon={Icons.Recurring} size={18} color="textSubtle" />}
         />
-        {uiState.languageOptionVisible && (
-          <ListRow
-            icon={Icons.Language}
-            title={stringResource(R.string.language)}
-            value={localeDisplayName()}
-            onPress={() => onEvent(SettingsEvent.SwitchLanguage)}
-            chevron
-          />
-        )}
+        {/* NOTE(port): no Language row — the app's only language is English (user decision). */}
         <ListRow
           icon={Icons.Coins}
           title={stringResource(R.string.exchange_rates)}
@@ -358,16 +349,5 @@ function themeIcon(theme: Theme): FernIcon {
       return Icons.ThemeAmoled;
     case Theme.AUTO:
       return Icons.ThemeAuto;
-  }
-}
-
-/** Kotlin `Locale.getDefault().displayName` (the shim has no display names, so ask Intl, falling back to the tag). */
-function localeDisplayName(): string {
-  const tag = Locale.getDefault().toLanguageTag();
-  try {
-    const names = new Intl.DisplayNames([tag], { type: 'language' });
-    return names.of(tag) ?? tag;
-  } catch {
-    return tag;
   }
 }

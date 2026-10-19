@@ -36,6 +36,14 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
   menu (Share sent Ivy's Play link; Fern isn't on Play). `RootScreen.shareIvyWallet/reviewIvyWallet` and the URL
   `Constants` stay in the ported logic, unused by the UI. Settings version label is plain text now.
 - **Logo (user, 2026-10-19):** keep as is — leaf-icon `BrandMark` in onboarding, `assets/*` unchanged.
+- **English only (user, 2026-10-19):** the app's only language is English. `scripts/gen-resources.mjs` emits only
+  `src/R/strings/en.ts` (18 translations dropped); `src/wallet/EnglishOnly.ts` (first import in `index.ts`) sets the
+  default locale to `en-<device region>` → English texts/month names, while the region still picks the default
+  currency; **every currency stays selectable** (user). Settings Language row removed (VM `SwitchLanguage` kept).
+- **Fern branding in texts (user, 2026-10-19):** shown English strings that named "Ivy Wallet" say "Fern Wallet"
+  (`FERN_REBRAND` in gen-resources: `download_email_file_description`, `review_ivy_wallet_description`,
+  `warning_import_csv_file`, `widget_description`) + reminder notification title. Code names (`@ivy/*`, `Ivy*`) stay;
+  `from_ivy_or_another_app` / `ImportType` "Ivy Wallet" name the import source and stay.
 - Commits: the Expo project has its own git repo (`fern-wallet-expo/.git`, branch master, remote `origin` =
   `git@github.com:tanvirahmed-apex/fern-expo.git`, private); commit at every iteration checkpoint.
 
@@ -145,11 +153,7 @@ and let compaction happen; resume from "Next steps".
 - ~~`ComposeViewModelTest.runTest` TODO~~ / ~~model-testing fixtures~~ DONE in iteration 5 (react-test-renderer, fast-check).
 - ~~Test infra (shared stubs, test tsconfig)~~ DONE in iteration 6. ~~`RoomDatabase.open` schema validation~~ ADDED (7b):
   Room's `onValidateSchema` after migrations (`src/android/room/TableInfo.ts`), `IllegalStateException` + rollback.
-- **Ivy naming (user asked 2026-10-19 "why everything starts with ivy"):** code names mirror Kotlin on purpose
-  (`com.ivy.*` → `@ivy/*` alias, `Ivy*` classes) for side-by-side reading. User-visible leftovers: reminder
-  notification title `'Ivy Wallet'` (TransactionReminderWorker), strings `widget_description`,
-  `review_ivy_wallet_description`, `warning_import_csv_file`, `download_email_file_description` (all locales).
-  `ImportType` "Ivy Wallet" / `from_ivy_or_another_app` name the import *source* (correct). **Awaiting user decision.**
+- ~~Ivy naming~~ DECIDED (2026-10-19): Fern branding in shown texts, code names unchanged (see decisions).
 
 ## Iteration 4 log (screen agents → lead merges nav graph)
 Screens live in `src/fern/screens/<area>/` (main, edit, transactions, reports, loans, onboarding, settings, misc).
@@ -292,6 +296,13 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 - **Device checks added:** reminder fires once at ~8 PM (not repeatedly), Drive auto-backup runs ~15 min after
   enabling, then daily; `adb shell dumpsys jobscheduler | grep EXPO_BACKGROUND_WORKER` shows the expected delay.
 
+### Iteration 7c (2026-10-19, third session; still no device)
+- CI: runs #4/#5 were **cancelled** by `concurrency.cancel-in-progress` (each new push cancels the previous master
+  run) → the emulator walk never finished, no `e2e-results` branch. Run #7 (`621d1e6`) in progress. **Lesson: don't
+  push to master while a run's e2e job is pending**; push batched commits after it finishes.
+- User decisions applied: English only, Fern branding in texts (see decisions). Gates: typecheck 0, lint 0 errors /
+  6 warnings, oxfmt clean, vitest 51 files / 526 tests, `expo export` OK.
+
 ## Iteration 6 log (done 2026-10-19)
 - Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
   impossible; CI config is written but can't be run until the repo has a GitHub remote.
@@ -348,9 +359,10 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 (b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) ~~LICENSE decision~~ user (2026-10-19): **no LICENSE file** (the Expo template's MIT was removed; private repo).
 1. ~~Watch the first CI run~~ ✅ green (iteration 7). Check the run for the iteration-7 commit (first release job run
    only on the first `v*` tag — watch it then).
-2. Install the APK (or `npx expo run:android`), walk the device verification backlog above, fix runtime bugs.
+2. Review the CI emulator walk (`git fetch origin e2e-results`: `report.json`, screenshots, `logcat-errors.txt`), fix
+   what it shows. Then install the APK (or `npx expo run:android`), walk the device backlog above, fix runtime bugs.
 3. ~~Remaining polish~~ done (7b: runtime gaps; Fern gaps in `79fbc97`). Left: 6 lint warnings (Kotlin-shaped empty
-   ctors), battery-not-low constraint. **Ivy naming decision** (open issues) — apply what the user picks.
+   ctors), battery-not-low constraint. ~~Ivy naming decision~~ done (7c).
 4. Gate: APK installs and the backlog is walked. Commit, update this file.
 
 ## Iteration 6 plan (done — kept for reference)

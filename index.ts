@@ -1,3 +1,6 @@
+// English only (user decision): must run before anything reads Locale.getDefault().
+import '@ivy/wallet/EnglishOnly';
+
 import { registerRootComponent } from 'expo';
 import { registerWidgetTaskHandler } from 'react-native-android-widget';
 

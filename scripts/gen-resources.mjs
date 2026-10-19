@@ -116,6 +116,26 @@ for (const f of all.filter((f) => /\/res\/values[^/]*\/strings\.xml$/.test(f))) 
   }
 }
 
+// User decision (2026-10-19): the app's only language is English → other locales aren't emitted.
+for (const locale of Object.keys(translations)) if (locale !== 'en') delete translations[locale];
+
+// User decision (2026-10-19): user-visible English texts that name the app say "Fern Wallet". Only strings the app
+// shows are rebranded; `from_ivy_or_another_app` names the import *source* (Ivy Wallet) and stays.
+const FERN_REBRAND = [
+  'download_email_file_description',
+  'review_ivy_wallet_description',
+  'warning_import_csv_file',
+  'widget_description',
+];
+for (const name of FERN_REBRAND) {
+  const before = translations.en[name];
+  if (before === undefined) throw new Error(`FERN_REBRAND: unknown string ${name}`);
+  translations.en[name] = before
+    .replace(/Ivy Wallet/g, 'Fern Wallet')
+    .replace(/The Ivy Team/g, 'The Fern Wallet team')
+    .replace(/\bIvy\b/g, 'Fern Wallet');
+}
+
 const ids = Object.keys(translations.en).sort();
 fs.writeFileSync(
   path.join(OUT_R, 'string.ts'),

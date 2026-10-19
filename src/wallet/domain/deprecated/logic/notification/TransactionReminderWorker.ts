@@ -66,7 +66,7 @@ export class TransactionReminderWorker extends CoroutineWorker {
             true, // autoCancel
             NotificationCompat.PRIORITY_HIGH, // priority
           )
-          .setContentTitle('Ivy Wallet')
+          .setContentTitle('Fern Wallet') // NOTE(port): 'Ivy Wallet' in Kotlin (user decision: Fern branding)
           .setContentText(this.randomText())
           // NOTE(port): `PendingIntent.getActivity(applicationContext, 1, rootIntent,
           // FLAG_CANCEL_CURRENT | FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE)` -> the root deep-link `Intent`.
