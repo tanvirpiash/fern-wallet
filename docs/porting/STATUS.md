@@ -15,7 +15,7 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 - **Effect v4 used fully** (DI, async, errors, Stream, Schema). expo-sqlite (PGlite declined: not RN-supported, breaks schema compat).
 - Debug builds: applicationId suffix `.expo` by default (side-by-side, separate data); `FERN_DEBUG_SUFFIX=.debug` replaces the Kotlin debug build.
 - Work is iterative: one lead context window per iteration, checkpoint in this file at the end of each.
-- Commits: not decided yet (asked the user whether to commit at each checkpoint — no answer yet; don't commit without it).
+- Commits: the Expo project has its own git repo (`fern-wallet-expo/.git`, branch master); commit at every iteration checkpoint.
 
 ## Iterations
 | # | Scope | Exit checkpoint | State |
