@@ -1,6 +1,6 @@
 /**
  * `AmountSheet` — amount entry in a sheet: big localized amount + calculator keypad (`useAmountInput`), the currency,
- * an optional ± toggle (account balances can be negative) and a confirm button.
+ * an optional ± key (`Keypad.signKey`; account balances can be negative) and a confirm button.
  *
  *   <AmountSheet visible={open} onDismiss={() => setOpen(false)} currency="EUR" initialAmount={balance}
  *                allowNegative onConfirm={(v) => setBalance(v)} />
@@ -8,9 +8,8 @@
  * Functional reference: Kotlin `AmountModal` (calculator, `showPlusMinus`, decimals by currency).
  */
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
-import { AmountDisplay, Button, Keypad, Sheet, useAmountInput, useFern } from '@ivy/fern/ui';
+import { AmountDisplay, Button, Keypad, Sheet, useAmountInput } from '@ivy/fern/ui';
 import { R } from '@ivy/R';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { useOpenSession } from './internal';
@@ -26,7 +25,7 @@ export interface AmountSheetProps {
   onConfirm: (amount: number) => void;
   title?: string;
   subtitle?: string;
-  /** show a ± button (Kotlin `showPlusMinus`, account balances) */
+  /** show the keypad's ± key (Kotlin `showPlusMinus`: only the account balance) */
   allowNegative?: boolean;
   /** amount color while typing a typed transaction */
   tone?: 'text' | 'income' | 'expense' | 'transfer';
@@ -60,7 +59,6 @@ function AmountSheetBody({
   requirePositive = false,
   decimals: decimalsProp,
 }: AmountSheetProps): ReactNode {
-  const { space } = useFern();
   const decimals = decimalsProp ?? Math.min(IvyCurrency.getDecimalPlaces(currency), 8);
   const input = useAmountInput({ initial: initialAmount === 0 ? null : initialAmount, decimals });
   const value = input.value;
@@ -85,20 +83,7 @@ function AmountSheetBody({
       }
     >
       <AmountDisplay input={input} currency={currency} tone={tone} />
-      {allowNegative && (
-        <View style={{ alignItems: 'center', marginBottom: space.m }}>
-          <Button
-            label="+/−"
-            variant="tonal"
-            size="s"
-            disabled={value == null}
-            onPress={() => {
-              if (value != null) input.set(-value);
-            }}
-          />
-        </View>
-      )}
-      <Keypad onKey={input.press} />
+      <Keypad onKey={input.press} signKey={allowNegative} signDisabled={input.expression === ''} />
     </Sheet>
   );
 }

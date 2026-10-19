@@ -8,13 +8,7 @@ import { appRuntime, reportExit } from '@ivy/di/AppRuntime';
 import type { MoneyKind } from '@ivy/fern/ui';
 import { Unit } from '@ivy/kotlin/Kotlin';
 import type { Account } from '@ivy/legacy/datamodel/Account';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
-
-/** Kotlin `PercentText`: `amount / total * 100` with 2 decimals, `0` when the total is 0. */
-export function percentOf(amount: number, total: number): string {
-  return total !== 0 ? `${format((amount / total) * 100, 2)}%` : '0%';
-}
 
 export function moneyKindOf(type: TransactionType): MoneyKind {
   switch (type) {

@@ -127,7 +127,6 @@ export function AccountRow({
   disabled,
   style,
 }: AccountRowProps): ReactNode {
-  const { colors, radius } = useFern();
   const info = accountInfo(account);
   const currency = info.currency ?? baseCurrency;
   const sub =
@@ -158,16 +157,12 @@ export function AccountRow({
       title={info.name}
       subtitle={sub}
       leading={<ItemIcon iconName={info.icon ?? 'account'} color={info.color} />}
-      trailing={
-        <>
-          {right}
-          {selected && <Icon icon={Icons.Check} size={20} color="primary" />}
-        </>
-      }
+      trailing={right}
+      selected={selected}
       onPress={onPress}
       onLongPress={onLongPress}
       disabled={disabled}
-      style={[selected ? { backgroundColor: colors.primarySoft, borderRadius: radius.l } : null, style]}
+      style={style}
     />
   );
 }

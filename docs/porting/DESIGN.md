@@ -83,17 +83,18 @@ outer layout. They take plain props. Screens are `composable(...)` (MobX observe
 | Selection | `Chip` (`selected`, `leading`/`icon`, `onPress`, `onLongPress`, `onRemove`; 36 dp tall, 48 dp touch), `Segmented` (2–4 options, animated thumb, `disabled`), `Switch`, `Checkbox`, `Radio` (display-only without `onPress`) | |
 | | `RadioRow` (`title`, `subtitle`, `icon`/`leading`, `selected`, `onPress`) | single-choice lists (sort orders, options); whole row selects |
 | Inputs | `TextField` (label, hint, error, leading/trailing, multiline), `SearchField` | |
-| | `AmountDisplay`, `Keypad`, `useAmountInput` (calculator: `+ − × ÷ =`, backspace, locale decimal) | amount entry sheets |
-| Lists | `ListRow` (leading/icon/title/subtitle/value/trailing/chevron, `accessibilityRole`/`State`), `SectionHeader` (overline + action), `MoneyText` (`compact` shortens ≥ 100k to `350k`/`1.25m`, Kotlin `shortenBigNumbers`) | |
+| | `AmountDisplay`, `Keypad`, `useAmountInput` (calculator: `+ − × ÷ =`, backspace (long-press clears), locale decimal; `signKey` adds a full-width ± row, key `'sign'`, `signDisabled`) | amount entry sheets; ± only where Kotlin allowed negatives (`AmountModal(showPlusMinus)`: the account balance) |
+| Lists | `ListRow` (leading/icon/title/subtitle/value/trailing/chevron, `accessibilityRole`/`State`; `selected` = picker state: `primarySoft` background, rounded `l`, check after the trailing content, a11y `selected`), `SectionHeader` (overline + action), `MoneyText` (`compact` shortens ≥ 100k to `350k`/`1.25m`, Kotlin `shortenBigNumbers`) | pickers use `selected`, never a hand-made tint |
 | | `ListGroup` (`inset` 68 default / 72 for 44 dp tiles / 16 for text rows, `tone`) | a static card of rows with hairlines; falsy children skipped |
 | | `GroupedRow` (`position`, `dividerInset`) + `groupPosition(index, count)` + `GroupPosition` | card groups rendered row by row in a `FlatList` (one item per row) |
-| Feedback | `EmptyState`, `Banner` (info/success/warning/danger), `Skeleton`, `SkeletonRow`, `Spinner`, `ProgressBar` (budgets: over 100% turns `danger`) | |
-| Navigation | `Screen` (safe areas, bg, keyboard), `TopBar` (back, title, actions; `large`; `content` replaces the title area, e.g. a `SearchField`; `bottom` adds a row under the bar, e.g. step progress), `BottomNav` (tabs + center action) | |
+| Feedback | `EmptyState`, `Banner` (info/success/warning/danger), `Skeleton`, `Spinner`, `ProgressBar` (budgets: over 100% turns `danger`) | |
+| | `SkeletonRow` (`variant` `row`/`card`, `leading` `icon`/`avatar`/`none`, `trailing` `amount`/`stacked`/`none`, `progress` share bar, `stats` card body) + `SkeletonList` (`count`, `grouped` = rows in one card with hairlines) | loading in the list's shape; one "Loading" element for screen readers |
+| Navigation | `Screen` (safe areas, bg, keyboard), `TopBar` (back, title, actions; `large`; `content` replaces the title area, e.g. a `SearchField`; `bottom` adds a row under the bar, e.g. step progress), `BottomNav` (tabs + center action; `centerAction.onSwipeUp/UpLeft/UpRight` = Kotlin FAB drag shortcuts, fired once per drag past 40/60 px; tap stays `onPress`) | |
 | | `PeriodSelector` (‹ label › pill; `showArrows={false}` = label only) | month/period screens |
 | Overlays | `Sheet` (bottom sheet: drag to dismiss, back closes, keyboard aware, `title`, `footer`) | all pickers and edit forms |
 | | `Dialog` (title, message, confirm/cancel, `destructive`, `confirmDisabled`, `children`) | confirmations only |
 | | `ProgressDialog` (`title`, `message`, `onRequestClose`) | blocking non-cancellable work (Kotlin `ProgressModal`): no buttons, back ignored unless `onRequestClose` |
-| Charts | `Donut` (segments, selection, `onLongPress(key)`, center label; a11y: one image with a "label n%" summary + a select action per segment), `Legend` | pie/report |
+| Charts | `Donut` (segments, selection, `onLongPress(key)`, center label; a11y: one image with a "label n%" summary + a select action per segment), `Legend` (`total` optional), `percentOf(amount, total)` (Kotlin `PercentText`: 2 decimals via `R.string.percent`, `0%` for a 0 total; used by Legend, Donut summary and the reports) | pie/report |
 
 ### Patterns iteration 4 must follow
 - **Screens**: `<Screen>` + `<TopBar title onBack={() => nav.back()} />`. Content scrolls under a fixed top bar.

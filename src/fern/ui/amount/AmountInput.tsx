@@ -97,14 +97,24 @@ const ROWS: readonly (readonly KeyDef[])[] = [
   [{ key: 'dot' }, { key: '0' }, { key: 'back' }, { key: 'plus', label: '+', op: true }],
 ];
 
+/**
+ * Calculator keypad. Backspace long-press clears. `signKey` adds a full-width ± row on top (key `'sign'`): opt in only
+ * where the Kotlin app allowed negative amounts (`AmountModal(showPlusMinus = true)`: the account balance).
+ */
 export function Keypad({
   onKey,
   operators = true,
+  signKey = false,
+  signDisabled = false,
   style,
 }: {
   onKey: (key: AmountKey) => void;
   /** show the calculator column (+ − × ÷) */
   operators?: boolean;
+  /** show the ± (sign toggle) key */
+  signKey?: boolean;
+  /** e.g. while the amount is empty (Kotlin's ± did nothing then) */
+  signDisabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors, radius, space } = useFern();
@@ -114,6 +124,25 @@ export function Keypad({
   };
   return (
     <View style={[{ gap: space.s }, style]}>
+      {signKey && (
+        <Tappable
+          onPress={() => tap('sign')}
+          disabled={signDisabled}
+          accessibilityLabel="Change sign"
+          style={{
+            height: 48,
+            borderRadius: radius.m,
+            backgroundColor: colors.primarySoft,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: signDisabled ? 0.45 : 1,
+          }}
+        >
+          <FText variant="h3" color="onPrimarySoft" tabular>
+            + / −
+          </FText>
+        </Tappable>
+      )}
       {ROWS.map((row, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: space.s }}>
           {row

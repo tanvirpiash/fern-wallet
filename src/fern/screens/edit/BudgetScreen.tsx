@@ -20,7 +20,7 @@ import {
   Icons,
   MoneyText,
   Screen,
-  SkeletonRow,
+  SkeletonList,
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
@@ -96,11 +96,7 @@ export const BudgetScreen = composable(function BudgetScreen(_props: { screen: B
         ListHeaderComponent={loading ? undefined : <BudgetHeader state={state} />}
         ListEmptyComponent={
           loading ? (
-            <Card padding={0} style={{ overflow: 'hidden' }}>
-              <SkeletonRow />
-              <SkeletonRow />
-              <SkeletonRow />
-            </Card>
+            <SkeletonList count={3} variant="card" progress />
           ) : (
             <EmptyState
               icon={Icons.Budget}

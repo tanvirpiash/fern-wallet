@@ -1,7 +1,8 @@
 /**
  * Fresh UI (Fern) for Kotlin `MainScreen(screen)`: the Home / Accounts tab host with the bottom navigation.
  * The center action is "+": on Home it opens the add menu (income / expense / transfer / planned payment), on
- * Accounts it opens the new-account sheet (Kotlin `showAddAccountModal`). Logic: `MainViewModel` (ported 1:1).
+ * Accounts it opens the new-account sheet (Kotlin `showAddAccountModal`). On Home the "+" also takes Kotlin's drag
+ * shortcuts: up → expense, up-left → income, up-right → transfer. Logic: `MainViewModel` (ported 1:1).
  */
 import * as Effect from 'effect/Effect';
 import { useState, type ReactNode } from 'react';
@@ -68,6 +69,10 @@ export const MainScreenView = composable(function MainScreenView({ screen }: { s
           icon: Icons.Add,
           label: tab === MainTab.HOME ? 'Add transaction' : stringResource(R.string.add_account),
           onPress: () => (tab === MainTab.HOME ? setAddMenuVisible(true) : setAccountSheetVisible(true)),
+          // Kotlin: dragging the Home FAB up adds an expense, up-left an income, up-right a transfer
+          onSwipeUp: tab === MainTab.HOME ? () => addTransaction(TransactionType.EXPENSE) : undefined,
+          onSwipeUpLeft: tab === MainTab.HOME ? () => addTransaction(TransactionType.INCOME) : undefined,
+          onSwipeUpRight: tab === MainTab.HOME ? () => addTransaction(TransactionType.TRANSFER) : undefined,
         }}
       />
 

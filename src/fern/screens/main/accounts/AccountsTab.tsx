@@ -17,7 +17,7 @@ import {
   Icons,
   MoneyText,
   Screen,
-  SkeletonRow,
+  SkeletonList,
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
@@ -139,11 +139,12 @@ export const AccountsTab = composable(function AccountsTab({
               onAction={onAddAccount}
             />
           ) : (
-            <View>
-              <SkeletonRow />
-              <SkeletonRow />
-              <SkeletonRow />
-            </View>
+            <SkeletonList
+              count={3}
+              variant="card"
+              stats={!state.compactAccountsModeEnabled}
+              trailing={state.compactAccountsModeEnabled ? 'amount' : 'none'}
+            />
           )
         }
         contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.xxl }}

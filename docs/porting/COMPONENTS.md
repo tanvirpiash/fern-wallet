@@ -37,7 +37,7 @@ interface TransactionHistoryListProps {
   onAccountPress?: (a: Account) => void; onCategoryPress?: (c: Category) => void;
   ListHeaderComponent?: ReactElement | null; ListFooterComponent?: ReactElement | null;
   emptyTitle?: string /* default R.string.no_transactions */; emptyMessage?: string; emptyIcon?: FernIcon /* Receipt */;
-  loading?: boolean /* skeleton rows instead of the empty state */;
+  loading?: boolean /* SkeletonList grouped instead of the empty state */;
   bottomInset?: number /* default 120 */; listRef?: Ref<FlatList<HistoryListItem>>;
   flatListProps?: Omit<FlatListProps<HistoryListItem>, 'data'|'renderItem'|'keyExtractor'>;
 }
@@ -60,6 +60,7 @@ interface AccountRowProps { account: AnyAccount; balance?: number|null; balanceB
   hideBalance?: boolean; selected?: boolean; subtitle?: string|null; trailing?: ReactNode; onPress?; onLongPress?; disabled?: boolean; style? }
 type AnyAccount = LegacyAccount | DomainAccount;  accountInfo(a): AccountInfo {id: UUID, name, color, icon, currency|null, includeInBalance}
 ```
+- `AccountRow`/`CategoryRow` `selected` = `ListRow selected` (tinted row + check, a11y selected); `CurrencyList` too.
 - `AccountCard` = Accounts tab card (balance, base-currency balance when it differs, "(excluded)", month income/expenses).
 - `AccountRow` = compact mode, pickers, onboarding (`account={ab.account} balance={ab.balance}` from `AccountBalance`).
 
@@ -106,7 +107,7 @@ Kotlin `ChoosePeriodModal` logic 1:1. On Set it calls `ivyWalletCtx().updateSele
 ## AmountSheet (`amount.tsx`)
 ```ts
 { visible; onDismiss; currency: string; initialAmount?: number|null; onConfirm: (amount: number) => void; title?; subtitle?;
-  allowNegative?: boolean; tone?: 'text'|'income'|'expense'|'transfer'; confirmLabel?; requireValue?: boolean /* default true */;
+  allowNegative?: boolean /* Keypad ± key (Kotlin showPlusMinus: only AccountEditSheet's balance) */; tone?: 'text'|'income'|'expense'|'transfer'; confirmLabel?; requireValue?: boolean /* default true */;
   requirePositive?: boolean /* confirm needs > 0 */; decimals?: number /* default: currency decimals, max 8 */ }
 ```
 Exchange rates: `decimals={RATE_DECIMALS /* 12, Kotlin decimalCountMax */} requirePositive`.
@@ -171,7 +172,7 @@ out; key its body by `data.id`).
 `@ivy/wallet/domain/data/IvyCurrency` · `CreateAccountData`/`CreateCategoryData` `@ivy/wallet/domain/deprecated/logic/model`.
 
 ## Known `@ivy/fern/ui` gaps
-`Keypad` has no ± key (AmountSheet uses a tonal "+/−" button); `ListRow` has no `selected` look (pickers tint the row
-themselves); no reorderable list primitive (lives in ReorderSheet); `ItemIcon` always tints drawables (import-source
-logos render untinted through the compose `Image` shim, `onboarding/import/AppLogo.tsx`); `Legend` rounds shares to
-whole percents.
+No reorderable list primitive (lives in ReorderSheet); `ItemIcon` always tints drawables (import-source logos render
+untinted through the compose `Image` shim, `onboarding/import/AppLogo.tsx`). Closed in the Fern polish pass: `Keypad`
+± key (`signKey`), `ListRow selected`, `SkeletonRow` variants + `SkeletonList`, `Legend` 2-decimal shares
+(`percentOf`), `BottomNav` center swipe shortcuts (Main: up → expense, up-left → income, up-right → transfer).

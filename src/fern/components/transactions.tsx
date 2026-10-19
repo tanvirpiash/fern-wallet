@@ -34,7 +34,7 @@ import {
   Icons,
   ItemIcon,
   MoneyText,
-  SkeletonRow,
+  SkeletonList,
   Tappable,
   useFern,
   type FernIcon,
@@ -690,12 +690,7 @@ export function TransactionHistoryList({
       ListFooterComponent={ListFooterComponent ?? undefined}
       ListEmptyComponent={
         loading ? (
-          <View style={{ gap: space.xs, paddingTop: space.l }}>
-            <SkeletonRow />
-            <SkeletonRow />
-            <SkeletonRow />
-            <SkeletonRow />
-          </View>
+          <SkeletonList count={4} grouped style={{ marginTop: space.l }} />
         ) : (
           <EmptyState
             icon={emptyIcon}

@@ -36,4 +36,16 @@ describe('fern amount calculator', () => {
     expect(fromNumber(12)).toBe('12');
     expect(fromNumber(null)).toBe('');
   });
+
+  it('sign key toggles a leading minus and negates a pending expression', () => {
+    expect(type(['sign'])).toBe('');
+    expect(type(['5', 'sign'])).toBe('-5');
+    expect(type(['5', 'sign', 'sign'])).toBe('5');
+    expect(type(['5', 'sign', '0'])).toBe('-50');
+    expect(type(['5', 'sign', 'back', 'back'])).toBe('');
+    expect(type(['5', 'plus', '3', 'sign'])).toBe('-8');
+    expect(evaluate('-5')).toBe(-5);
+    expect(evaluate('-5+3')).toBe(-2);
+    expect(formatExpression('-1234.5')).toBe('−1,234.5');
+  });
 });

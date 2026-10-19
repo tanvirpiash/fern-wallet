@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
-import { Card, FText, Icon, Icons, ItemIcon, ListRow, MoneyText, useFern, type MoneyKind } from '@ivy/fern/ui';
+import { Card, FText, ItemIcon, ListRow, MoneyText, useFern, type MoneyKind } from '@ivy/fern/ui';
 import { R } from '@ivy/R';
 
 /** The monthly numbers of a `CategoryData` (pass the `CategoryData` itself). */
@@ -54,7 +54,7 @@ export function CategoryRow({
   onLongPress,
   style,
 }: CategoryRowProps): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const name = category.name.value;
   const icon = <ItemIcon iconName={category.icon?.id ?? 'category'} color={category.color.value} />;
 
@@ -103,15 +103,11 @@ export function CategoryRow({
       title={name}
       subtitle={subtitle}
       leading={icon}
-      trailing={
-        <>
-          {amount}
-          {selected && <Icon icon={Icons.Check} size={20} color="primary" />}
-        </>
-      }
+      trailing={amount}
+      selected={selected}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={[selected ? { backgroundColor: colors.primarySoft, borderRadius: radius.l } : null, style]}
+      style={style}
     />
   );
 }

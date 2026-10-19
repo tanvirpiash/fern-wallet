@@ -113,9 +113,7 @@ export function CurrencyList({
             <ListRow
               title={item.currency.code}
               subtitle={item.currency.name}
-              trailing={
-                item.currency.code === selected ? <Icon icon={Icons.Check} size={20} color="primary" /> : undefined
-              }
+              selected={item.currency.code === selected}
               onPress={() => onSelect(item.currency.code, item.currency)}
               style={{ paddingHorizontal: space.s, minHeight: 56, paddingVertical: space.s }}
             />

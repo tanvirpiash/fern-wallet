@@ -6,8 +6,11 @@
  *   </Screen>
  */
 import type { ReactNode } from 'react';
-import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { PixelRatio, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Fab, IconButton } from './actions';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
@@ -164,7 +167,65 @@ export interface BottomNavItem<T extends string> {
   readonly icon: FernIcon;
 }
 
-/** Bottom tab bar with a raised center action (Main screen: Home · + · Accounts). */
+export type SwipeDirection = 'up' | 'upLeft' | 'upRight';
+
+export interface BottomNavCenterAction {
+  icon: FernIcon;
+  label: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+  /** drag the button straight up (Kotlin FAB: add expense) */
+  onSwipeUp?: () => void;
+  /** drag it up and to the left (Kotlin: add income) */
+  onSwipeUpLeft?: () => void;
+  /** drag it up and to the right (Kotlin: add transfer) */
+  onSwipeUpRight?: () => void;
+}
+
+/**
+ * Kotlin `MainBottomBar` FAB drag thresholds (px, compared to the drag offset while dragging): |x| < 40 and y < −60 is
+ * "up", x < −40 / x > 40 with y < −60 is "up-left" / "up-right".
+ */
+const SWIPE_H_PX = 40;
+const SWIPE_V_PX = 60;
+
+/**
+ * The center action's swipe shortcuts. Fires once per drag as soon as a direction is reached (like Kotlin); a tap
+ * still goes to `onPress`. Disabled when no swipe callback is set.
+ */
+function useCenterSwipe(action: BottomNavCenterAction | undefined): ReturnType<typeof usePanGesture> {
+  const fired = useSharedValue(false);
+  const h = SWIPE_H_PX / PixelRatio.get();
+  const v = SWIPE_V_PX / PixelRatio.get();
+  const enabled = action?.onSwipeUp != null || action?.onSwipeUpLeft != null || action?.onSwipeUpRight != null;
+  const fire = (dir: SwipeDirection): void => {
+    if (dir === 'up') action?.onSwipeUp?.();
+    else if (dir === 'upLeft') action?.onSwipeUpLeft?.();
+    else action?.onSwipeUpRight?.();
+  };
+  return usePanGesture({
+    enabled,
+    minDistance: 8,
+    onBegin: () => {
+      'worklet';
+      fired.set(false);
+    },
+    onUpdate: (e) => {
+      'worklet';
+      if (fired.get() || e.translationY >= -v) return;
+      const dir: SwipeDirection | null =
+        Math.abs(e.translationX) < h ? 'up' : e.translationX < -h ? 'upLeft' : e.translationX > h ? 'upRight' : null;
+      if (dir == null) return;
+      fired.set(true);
+      scheduleOnRN(fire, dir);
+    },
+  });
+}
+
+/**
+ * Bottom tab bar with a raised center action (Main screen: Home · + · Accounts). The center action can also take swipe
+ * shortcuts (`onSwipeUp` / `onSwipeUpLeft` / `onSwipeUpRight`, Kotlin's FAB on Home); a tap always calls `onPress`.
+ */
 export function BottomNav<T extends string>({
   items,
   selected,
@@ -174,8 +235,9 @@ export function BottomNav<T extends string>({
   items: readonly [BottomNavItem<T>, BottomNavItem<T>];
   selected: T;
   onSelect: (key: T) => void;
-  centerAction?: { icon: FernIcon; label: string; onPress: () => void; onLongPress?: () => void };
+  centerAction?: BottomNavCenterAction;
 }): ReactNode {
+  const swipe = useCenterSwipe(centerAction);
   const { colors, space } = useFern();
   const insets = useSafeAreaInsets();
   const tab = (item: BottomNavItem<T>): ReactNode => {
@@ -228,14 +290,17 @@ export function BottomNav<T extends string>({
     >
       {tab(items[0])}
       {centerAction && (
-        <View style={{ width: 84, alignItems: 'center' }}>
-          <Fab
-            icon={centerAction.icon}
-            label={centerAction.label}
-            onPress={centerAction.onPress}
-            style={{ marginTop: -28 }}
-          />
-        </View>
+        <GestureDetector gesture={swipe}>
+          <View style={{ width: 84, alignItems: 'center' }} collapsable={false}>
+            <Fab
+              icon={centerAction.icon}
+              label={centerAction.label}
+              onPress={centerAction.onPress}
+              onLongPress={centerAction.onLongPress}
+              style={{ marginTop: -28 }}
+            />
+          </View>
+        </GestureDetector>
       )}
       {tab(items[1])}
     </View>

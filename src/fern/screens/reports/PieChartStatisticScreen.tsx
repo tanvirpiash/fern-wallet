@@ -12,7 +12,6 @@ import { openTransaction, PeriodChooser, periodChooserProps, timeServices, Trans
 import {
   argbToHex,
   Button,
-  Card,
   Donut,
   EmptyState,
   Fab,
@@ -22,10 +21,12 @@ import {
   Icons,
   ItemIcon,
   MoneyText,
+  percentOf,
   PeriodSelector,
   Screen,
   SectionHeader,
   Skeleton,
+  SkeletonList,
   Tappable,
   TopBar,
   useFern,
@@ -46,7 +47,7 @@ import { PieChartStatisticEvent } from '@ivy/piechart/PieChartStatisticEvent';
 import type { PieChartStatisticState } from '@ivy/piechart/PieChartStatisticState';
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
 import { R } from '@ivy/R';
-import { moneyKindOf, percentOf, useAllAccounts } from './shared';
+import { moneyKindOf, useAllAccounts } from './shared';
 
 const UNSPECIFIED_KEY = '__unspecified__';
 
@@ -288,19 +289,7 @@ const PieChartUI = composable(function PieChartUI({
   };
 
   const empty = loading ? (
-    <View style={{ gap: space.s }}>
-      {[0, 1, 2].map((i) => (
-        <Card key={i} padding="l">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-            <Skeleton width={44} height={44} radius={radius.m} />
-            <View style={{ flex: 1, gap: space.s }}>
-              <Skeleton width="60%" height={14} />
-              <Skeleton width="100%" height={6} />
-            </View>
-          </View>
-        </Card>
-      ))}
-    </View>
+    <SkeletonList count={3} variant="card" progress />
   ) : (
     <EmptyState
       icon={Icons.PieChart}

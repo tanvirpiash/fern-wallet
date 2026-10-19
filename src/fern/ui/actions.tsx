@@ -168,17 +168,19 @@ export interface FabProps {
   icon: FernIcon;
   label: string;
   onPress: () => void;
+  onLongPress?: () => void;
   /** show the label next to the icon (extended FAB) */
   extended?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-export function Fab({ icon, label, onPress, extended, style }: FabProps): ReactNode {
+export function Fab({ icon, label, onPress, onLongPress, extended, style }: FabProps): ReactNode {
   const { colors, radius, elevation } = useFern();
   return (
     <View style={[{ borderRadius: radius.pill, ...elevation.float }, style]}>
       <Tappable
         onPress={onPress}
+        onLongPress={onLongPress}
         accessibilityLabel={label}
         rippleColor="rgba(255,255,255,0.2)"
         style={{

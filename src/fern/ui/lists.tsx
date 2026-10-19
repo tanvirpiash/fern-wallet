@@ -173,6 +173,11 @@ export interface ListRowProps {
   value?: string;
   chevron?: boolean;
   destructive?: boolean;
+  /**
+   * Picker state. `true`: tinted `primarySoft` background + a check after the trailing content; a11y `selected`.
+   * Leave undefined on rows that aren't choices.
+   */
+  selected?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
   disabled?: boolean;
@@ -191,6 +196,7 @@ export function ListRow({
   value,
   chevron,
   destructive,
+  selected,
   onPress,
   onLongPress,
   disabled,
@@ -232,6 +238,7 @@ export function ListRow({
         </FText>
       )}
       {trailing}
+      {selected && <Icon icon={Icons.Check} size={20} color="primary" strokeWidth={2.6} />}
       {chevron && <Icon icon={Icons.ChevronRight} size={18} color="textSubtle" />}
     </>
   );
@@ -245,8 +252,10 @@ export function ListRow({
       gap: space.m,
       opacity: disabled ? 0.45 : 1,
     },
+    selected && { backgroundColor: colors.primarySoft, borderRadius: radius.l },
     style,
   ];
+  const a11yState = selected != null ? { selected, ...accessibilityState } : accessibilityState;
   if (onPress || onLongPress) {
     return (
       <Tappable
@@ -256,7 +265,7 @@ export function ListRow({
         scale={false}
         accessibilityLabel={title}
         accessibilityRole={accessibilityRole}
-        accessibilityState={accessibilityState}
+        accessibilityState={a11yState}
         style={rowStyle}
       >
         {body}

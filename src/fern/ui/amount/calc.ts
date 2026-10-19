@@ -1,6 +1,7 @@
 /**
  * Pure amount-entry / calculator logic behind `useAmountInput` + `Keypad`. The expression is kept in a canonical
- * form ('.' decimal point, operators `+ − × ÷`) and only localized for display.
+ * form ('.' decimal point, operators `+ − × ÷`, a leading ASCII '-' for a negative amount) and only localized for
+ * display.
  */
 export type AmountKey =
   | '0'
@@ -20,7 +21,9 @@ export type AmountKey =
   | 'minus'
   | 'times'
   | 'divide'
-  | 'equals';
+  | 'equals'
+  /** ± : negate the amount (Kotlin `AmountModal` "+/-", only where negatives are allowed) */
+  | 'sign';
 
 const OPS = { plus: '+', minus: '−', times: '×', divide: '÷' } as const;
 const OP_CHARS = new Set<string>(Object.values(OPS));
@@ -44,8 +47,19 @@ function currentNumber(expr: string): string {
 export function pressKey(expr: string, key: AmountKey, maxDecimals = 2): string {
   const num = currentNumber(expr);
   switch (key) {
-    case 'back':
-      return expr.slice(0, -1);
+    case 'back': {
+      const out = expr.slice(0, -1);
+      return out === '-' ? '' : out;
+    }
+    case 'sign': {
+      // Kotlin toggles a leading '-' on a non-empty amount; with an operator the whole result is negated
+      if (expr === '') return expr;
+      if (hasOperator(expr)) {
+        const v = evaluate(expr);
+        return v == null ? expr : fromNumber(v === 0 ? 0 : -v, maxDecimals);
+      }
+      return expr.startsWith('-') ? expr.slice(1) : `-${expr}`;
+    }
     case 'clear':
       return '';
     case 'dot':
@@ -72,8 +86,8 @@ export function pressKey(expr: string, key: AmountKey, maxDecimals = 2): string 
         if (num.length - dot - 1 >= maxDecimals) return expr;
         return expr + key;
       }
-      if (num === '0') return expr.slice(0, -1) + key;
-      if (num.length >= MAX_INT_DIGITS) return expr;
+      if (num === '0' || num === '-0') return expr.slice(0, -1) + key;
+      if (num.replace('-', '').length >= MAX_INT_DIGITS) return expr;
       return expr + key;
     }
   }
@@ -131,14 +145,15 @@ function groupInt(int: string, grouping: string): string {
   return int.replace(/\B(?=(\d{3})+(?!\d))/g, grouping);
 }
 
-/** Localized display: grouped integer parts, local decimal separator, spaced operators. */
+/** Localized display: grouped integer parts, local decimal separator, spaced operators, a leading `−` sign. */
 export function formatExpression(expr: string, decimalSep = '.', groupingSep = ','): string {
   let out = '';
   let buf = '';
   const flush = (): void => {
     if (buf === '') return;
-    const [int, dec] = buf.split('.');
-    out += groupInt(int, groupingSep) + (dec !== undefined ? decimalSep + dec : '');
+    const negative = buf.startsWith('-');
+    const [int, dec] = (negative ? buf.slice(1) : buf).split('.');
+    out += (negative ? '−' : '') + groupInt(int, groupingSep) + (dec !== undefined ? decimalSep + dec : '');
     buf = '';
   };
   for (const ch of expr) {

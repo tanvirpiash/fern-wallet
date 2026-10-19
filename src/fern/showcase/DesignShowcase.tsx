@@ -45,6 +45,7 @@ import {
   SectionHeader,
   Segmented,
   Sheet,
+  SkeletonList,
   SkeletonRow,
   Switch,
   TextField,
@@ -114,7 +115,14 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
   const [searching, setSearching] = useState(false);
   const [sort, setSort] = useState<'date' | 'amount'>('date');
   const [selected, setSelected] = useState<string | null>(null);
+  const [currency, setCurrency] = useState('EUR');
+  const [signDemo, setSignDemo] = useState(false);
   const amount = useAmountInput({ initial: 24.5 });
+  const openAmount = (t: 'EXPENSE' | 'INCOME' | 'TRANSFER', withSign = false): void => {
+    setType(t);
+    setSignDemo(withSign);
+    setSheet(true);
+  };
 
   const segments: DonutSegment[] = CATEGORY_DEMO.map((c) => ({
     key: c.key,
@@ -315,6 +323,18 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
               />
             ))}
           </Card>
+          {/* `ListRow selected`: picker rows (tinted background + check, a11y selected) */}
+          <View style={{ gap: space.xxs }}>
+            {['EUR', 'USD', 'BGN'].map((c) => (
+              <ListRow
+                key={c}
+                title={c}
+                subtitle="ListRow selected"
+                selected={c === currency}
+                onPress={() => setCurrency(c)}
+              />
+            ))}
+          </View>
           <ListGroup inset={68}>
             <RadioRow
               title="Newest first"
@@ -378,7 +398,15 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
           <Divider inset={72} />
           <ListRow title="Delete all data" icon={Icons.Delete} destructive onPress={() => setDialog(true)} />
         </Card>
-        <SkeletonRow />
+
+        <SectionHeader title="Loading" />
+        <Col gap="m">
+          <SkeletonRow />
+          <SkeletonRow leading="avatar" trailing="stacked" />
+          <SkeletonList count={2} grouped leading="none" />
+          <SkeletonRow variant="card" stats trailing="none" />
+          <SkeletonRow variant="card" progress />
+        </Col>
 
         <SectionHeader title="Grouped lists" />
         <Col gap="m">
@@ -431,6 +459,12 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
           />
           <Banner tone="success" title="Backup complete" onDismiss={() => undefined} />
           <Banner tone="danger" title="Couldn't reach Google Drive" message="Check your connection and try again." />
+          <Button
+            label="Amount with ± key (account balance)"
+            variant="secondary"
+            onPress={() => openAmount('INCOME', true)}
+            fullWidth
+          />
           <Button
             label="Blocking progress (back closes the demo)"
             variant="secondary"
@@ -492,14 +526,22 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
         ]}
         selected={tab}
         onSelect={setTab}
-        centerAction={{ icon: Icons.Add, label: 'Add transaction', onPress: () => setSheet(true) }}
+        centerAction={{
+          icon: Icons.Add,
+          label: 'Add transaction',
+          onPress: () => setSheet(true),
+          // swipe shortcuts (Kotlin FAB): up → expense, up-left → income, up-right → transfer
+          onSwipeUp: () => openAmount('EXPENSE'),
+          onSwipeUpLeft: () => openAmount('INCOME'),
+          onSwipeUpRight: () => openAmount('TRANSFER'),
+        }}
       />
 
       <Sheet
         visible={sheet}
         onDismiss={() => setSheet(false)}
         title="Amount"
-        subtitle="Groceries · Cash"
+        subtitle={signDemo ? 'Balance · ± key' : 'Groceries · Cash'}
         headerAction={<ItemIcon iconName="groceries" color={0xff2e9e6b} size="s" />}
         footer={<Button label="Save" onPress={() => setSheet(false)} fullWidth disabled={amount.value == null} />}
       >
@@ -508,7 +550,7 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
           currency="EUR"
           tone={type === 'INCOME' ? 'income' : type === 'EXPENSE' ? 'expense' : 'transfer'}
         />
-        <Keypad onKey={amount.press} />
+        <Keypad onKey={amount.press} signKey={signDemo} signDisabled={amount.expression === ''} />
       </Sheet>
 
       <Dialog

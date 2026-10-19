@@ -318,8 +318,7 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 ## Next steps — Iteration 7 (start here)
 **Remote:** `git@github.com:tanvirahmed-apex/fern-expo.git` (private; `origin`, master pushed 2026-10-19 → first CI run).
 **Needs the user first:** (a) ~~GitHub remote + push~~ done; the 4 signing secrets (optional);
-(b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) **LICENSE decision** — the file
-is the Expo template's MIT (650 Industries) but Ivy Wallet is GPL-3.0, so the port should almost certainly be GPL-3.0.
+(b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) ~~LICENSE decision~~ user (2026-10-19): **no LICENSE file** (the Expo template's MIT was removed; private repo).
 1. ~~Watch the first CI run~~ ✅ green (iteration 7). Check the run for the iteration-7 commit (first release job run
    only on the first `v*` tag — watch it then).
 2. Install the APK (or `npx expo run:android`), walk the device verification backlog above, fix runtime bugs.

@@ -4,6 +4,9 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
+import { stringResource } from '@ivy/compose/resources';
+import { format } from '@ivy/legacy/utils/AmountFormatting';
+import { R as Res } from '@ivy/R';
 import { ColorDot, FText, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
 
@@ -16,6 +19,14 @@ export interface DonutSegment {
 }
 
 const GAP_RAD = 0.035;
+
+/**
+ * Share of `amount` in `total` as `R.string.percent` with 2 decimals (`12.34%`), `0%` when the total is 0 (Kotlin
+ * `PercentText`: `(amount / totalAmount * 100).format(2)`). Used by `Legend`, the `Donut` summary and the reports.
+ */
+export function percentOf(amount: number, total: number): string {
+  return stringResource(Res.string.percent, total !== 0 ? format((amount / total) * 100, 2) : '0');
+}
 
 function point(cx: number, cy: number, r: number, a: number): string {
   return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
@@ -35,7 +46,7 @@ function sectorPath(cx: number, cy: number, R: number, r: number, a0: number, a1
 /**
  * `selectedKey` enlarges that segment and fades the others; `onSelect(key | null)` toggles, `onLongPress(key)` gets a
  * long press on a segment. `children` render in the hole (total, selected amount…). Screen readers get the chart as
- * one image ("Food 40%, Rent 35%…", or `accessibilityLabel`) with one "select" action per segment.
+ * one image ("Food 40.12%, Rent 35.00%…", or `accessibilityLabel`) with one "select" action per segment.
  */
 export function Donut({
   segments,
@@ -71,9 +82,7 @@ export function Donut({
   const sweeps = visible.map((s) => (s.value / total) * Math.PI * 2);
   const summary =
     accessibilityLabel ??
-    (total > 0
-      ? visible.map((s) => `${s.label ?? s.key} ${Math.round((s.value / total) * 100)}%`).join(', ')
-      : 'Empty chart');
+    (total > 0 ? visible.map((s) => `${s.label ?? s.key} ${percentOf(s.value, total)}`).join(', ') : 'Empty chart');
   const a11yActions = onSelect
     ? visible.map((s) => ({ name: `select:${s.key}`, label: `Select ${s.label ?? s.key}` }))
     : undefined;
@@ -134,32 +143,38 @@ export function Donut({
   );
 }
 
-/** Legend rows for donut segments: dot, label, value text and share. */
+/**
+ * Legend rows for donut segments: dot, label, share (`percentOf`, 2 decimals like Kotlin) and value text. `total`
+ * defaults to the sum of the positive segment values.
+ */
 export function Legend({
   segments,
   formatValue,
+  total: totalProp,
   selectedKey = null,
   onSelect,
 }: {
   segments: readonly DonutSegment[];
   formatValue: (value: number) => string;
+  /** the 100% base (e.g. the report's `totalAmount`) */
+  total?: number;
   selectedKey?: string | null;
   onSelect?: (key: string | null) => void;
 }): ReactNode {
   const { colors, radius, space } = useFern();
-  const total = segments.reduce((s, x) => s + Math.max(0, x.value), 0);
+  const total = totalProp ?? segments.reduce((s, x) => s + Math.max(0, x.value), 0);
   return (
     <View style={{ gap: space.xs }}>
       {segments.map((s) => {
         const selected = selectedKey === s.key;
-        const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
+        const pct = percentOf(s.value, total);
         return (
           <Tappable
             key={s.key}
             onPress={onSelect ? () => onSelect(selected ? null : s.key) : undefined}
             disabled={!onSelect}
             scale={false}
-            accessibilityLabel={`${s.label ?? s.key} ${formatValue(s.value)} ${pct} percent`}
+            accessibilityLabel={`${s.label ?? s.key} ${formatValue(s.value)} ${pct}`}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -175,7 +190,7 @@ export function Legend({
               {s.label ?? s.key}
             </FText>
             <FText variant="amountS" color="textMuted">
-              {pct}%
+              {pct}
             </FText>
             <FText variant="amountM" style={{ minWidth: 72, textAlign: 'right' }}>
               {formatValue(s.value)}

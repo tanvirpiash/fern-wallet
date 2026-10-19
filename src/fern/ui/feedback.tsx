@@ -1,5 +1,5 @@
 /**
- * Fern feedback: EmptyState, Banner, Skeleton, Spinner, ProgressBar.
+ * Fern feedback: EmptyState, Banner, Skeleton (+ `SkeletonRow` / `SkeletonList`), Spinner, ProgressBar.
  */
 import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
@@ -14,7 +14,7 @@ import Animated, {
 import { Button } from './actions';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
-import { FText, Icon, Tappable } from './primitives';
+import { Divider, FText, Icon, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
 
 // ---------------------------------------------------------------- EmptyState
@@ -171,25 +171,161 @@ export function Skeleton({
   );
 }
 
-/** A list-row-shaped skeleton. */
-export function SkeletonRow(): ReactNode {
-  const { space, radius } = useFern();
+export interface SkeletonRowProps {
+  /** `'row'` (default): a `ListRow`-shaped line; `'card'`: the row in its own card (account, budget, report cards) */
+  variant?: 'row' | 'card';
+  /** `'icon'` 44 dp item tile (default), `'avatar'` round 40 dp, `'none'` (text rows) */
+  leading?: 'icon' | 'avatar' | 'none';
+  /** `'amount'` one amount bar on the right (default), `'stacked'` amount over a caption (balance + base currency), `'none'` */
+  trailing?: 'amount' | 'stacked' | 'none';
+  /** the second line is a thin share bar (budgets, report categories); the amount moves up next to the title */
+  progress?: boolean;
+  /** `card` only: a big amount line and two stat columns under the row (`AccountCard`, `CategoryRow` cards) */
+  stats?: boolean;
+  style?: StyleProp<ViewStyle>;
+}
+
+/** Leading inset of the hairline between grouped skeleton rows (lines up with the title, like `ListGroup`). */
+function skeletonInset(leading: SkeletonRowProps['leading'], space: { l: number; m: number }): number {
+  return leading === 'none' ? space.l : space.l + (leading === 'avatar' ? 40 : 44) + space.m;
+}
+
+/**
+ * A loading placeholder in the shape of a list row or card. Pick the variant that matches the real content:
+ *
+ *   <SkeletonRow />                                   // transaction / category row: tile, two lines, amount
+ *   <SkeletonRow leading="avatar" trailing="none" />  // people, files
+ *   <SkeletonRow variant="card" stats />              // account card
+ *   <SkeletonRow variant="card" progress />           // budget / report share card
+ *
+ * Several rows: `SkeletonList`.
+ */
+export function SkeletonRow({
+  variant = 'row',
+  leading = 'icon',
+  trailing = 'amount',
+  progress,
+  stats,
+  style,
+}: SkeletonRowProps): ReactNode {
+  const { colors, space, radius } = useFern();
+  const card = variant === 'card';
+  const amount = <Skeleton width={64} height={16} />;
+  const right =
+    trailing === 'none' ? null : trailing === 'stacked' ? (
+      <View style={{ alignItems: 'flex-end', gap: space.s }}>
+        {amount}
+        <Skeleton width={44} height={12} />
+      </View>
+    ) : (
+      amount
+    );
+  const row = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+      {leading === 'icon' && <Skeleton width={44} height={44} radius={radius.m} />}
+      {leading === 'avatar' && <Skeleton width={40} height={40} radius={20} />}
+      <View style={{ flex: 1, gap: space.s }}>
+        {progress ? (
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+              <View style={{ flex: 1 }}>
+                <Skeleton width="60%" height={14} />
+              </View>
+              {trailing !== 'none' && amount}
+            </View>
+            <Skeleton width="100%" height={6} radius={3} />
+          </>
+        ) : (
+          <>
+            <Skeleton width="55%" height={14} />
+            <Skeleton width="35%" height={12} />
+          </>
+        )}
+      </View>
+      {!progress && right}
+    </View>
+  );
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.m,
-        paddingHorizontal: space.l,
-        paddingVertical: space.m,
-      }}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading"
+      style={[
+        card
+          ? {
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: radius.l,
+              padding: space.l,
+              gap: space.m,
+            }
+          : { paddingHorizontal: space.l, paddingVertical: space.m, minHeight: 60, justifyContent: 'center' },
+        style,
+      ]}
     >
-      <Skeleton width={44} height={44} radius={radius.m} />
-      <View style={{ flex: 1, gap: space.s }}>
-        <Skeleton width="55%" height={14} />
-        <Skeleton width="35%" height={12} />
-      </View>
-      <Skeleton width={64} height={16} />
+      {row}
+      {card && stats && (
+        <>
+          <Skeleton width="45%" height={24} />
+          <View style={{ flexDirection: 'row', gap: space.l }}>
+            <View style={{ flex: 1, gap: space.xs }}>
+              <Skeleton width="60%" height={10} />
+              <Skeleton width="45%" height={13} />
+            </View>
+            <View style={{ flex: 1, gap: space.xs }}>
+              <Skeleton width="60%" height={10} />
+              <Skeleton width="45%" height={13} />
+            </View>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+
+/**
+ * `count` skeleton rows in the list's shape: `grouped` puts `row`s in one card with inset hairlines (`ListGroup` /
+ * `GroupedRow` lists), `card` rows stack with the list gap. Screen readers get one "Loading" element.
+ */
+export function SkeletonList({
+  count = 3,
+  grouped,
+  style,
+  ...row
+}: Omit<SkeletonRowProps, 'style'> & {
+  count?: number;
+  /** rows inside one card with hairlines (ignored for `variant="card"`) */
+  grouped?: boolean;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const { colors, radius, space } = useFern();
+  const card = row.variant === 'card';
+  const inCard = grouped && !card;
+  const keys = Array.from({ length: count }, (_, i) => i);
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading"
+      style={[
+        { gap: card ? space.s : 0 },
+        inCard && {
+          backgroundColor: colors.surface,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: radius.l,
+          overflow: 'hidden',
+        },
+        style,
+      ]}
+    >
+      {keys.map((i) => (
+        <View key={i} importantForAccessibility="no-hide-descendants">
+          {inCard && i > 0 && <Divider inset={skeletonInset(row.leading, space)} />}
+          <SkeletonRow {...row} />
+        </View>
+      ))}
     </View>
   );
 }

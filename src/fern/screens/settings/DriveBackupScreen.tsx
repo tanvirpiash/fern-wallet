@@ -31,7 +31,7 @@ import {
   ListRow,
   Screen,
   SectionHeader,
-  SkeletonRow,
+  SkeletonList,
   Spinner,
   Switch,
   TopBar,
@@ -294,13 +294,7 @@ function BackupCard({ uiState, onEvent }: { uiState: DriveBackupUiState; onEvent
 function BackupsList({ uiState, onEvent }: { uiState: DriveBackupUiState; onEvent: OnEvent }): ReactNode {
   if (uiState.backups.length === 0) {
     if (uiState.backupsLoading) {
-      return (
-        <Card padding={0}>
-          <SkeletonRow />
-          <SkeletonRow />
-          <SkeletonRow />
-        </Card>
-      );
+      return <SkeletonList count={3} grouped trailing="none" />;
     }
     return <EmptyState icon={Icons.Cloud} title={stringResource(R.string.drive_backup_empty)} />;
   }

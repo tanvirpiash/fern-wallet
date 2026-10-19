@@ -17,7 +17,6 @@ import {
   ReorderSheet,
 } from '@ivy/fern/components';
 import {
-  Card,
   EmptyState,
   Fab,
   GroupedRow,
@@ -28,7 +27,7 @@ import {
   Screen,
   SearchField,
   Sheet,
-  SkeletonRow,
+  SkeletonList,
   TopBar,
   useFern,
   type FernIcon,
@@ -134,12 +133,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(_props: {
         }
         ListEmptyComponent={
           loading ? (
-            <Card padding={0} style={{ overflow: 'hidden' }}>
-              <SkeletonRow />
-              <SkeletonRow />
-              <SkeletonRow />
-              <SkeletonRow />
-            </Card>
+            <SkeletonList count={4} grouped={compact} variant={compact ? 'row' : 'card'} stats={!compact} />
           ) : query.trim() !== '' ? (
             <EmptyState icon={Icons.Search} title="No matching categories" message={`Nothing matches "${query}".`} />
           ) : (
