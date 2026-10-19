@@ -1,0 +1,277 @@
+#!/usr/bin/env node
+// Emulator smoke walk for CI (no device available locally): installs nothing itself — expects the app to be
+// installed on the single connected emulator. Drives the UI through `uiautomator dump` + `input tap`, so it needs
+// only adb and Node built-ins. Every step saves a screenshot + UI dump to OUT_DIR and is recorded in report.json;
+// a failing step is logged and the walk recovers (back to Home) and continues, so one run shows as much as possible.
+//
+// Usage: node scripts/e2e/drive.mjs [outDir]   (env APP_ID, default com.fernwallet.app)
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const APP_ID = process.env.APP_ID ?? 'com.fernwallet.app';
+const OUT = process.argv[2] ?? 'e2e-out';
+mkdirSync(OUT, { recursive: true });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
+const adbRaw = (...args) => execFileSync('adb', args, { maxBuffer: 64 << 20 });
+
+const report = { appId: APP_ID, startedAt: new Date().toISOString(), steps: [] };
+let shotIndex = 0;
+
+// ---- UI tree -------------------------------------------------------------------------------------------------
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const decode = (s) =>
+  s.replace(/&(#x?[0-9a-fA-F]+|\w+);/g, (m, e) =>
+    e[0] === '#'
+      ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10))
+      : (ENTITIES[e] ?? m),
+  );
+
+async function dumpXml() {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      adb('shell', 'uiautomator', 'dump', '--compressed', '/sdcard/ui.xml');
+      return adb('exec-out', 'cat', '/sdcard/ui.xml');
+    } catch {
+      await sleep(700);
+    }
+  }
+  return '';
+}
+
+function parseNodes(xml) {
+  const nodes = [];
+  for (const m of xml.matchAll(/<node\b([^>]*?)\/?>/g)) {
+    const a = {};
+    for (const [, k, v] of m[1].matchAll(/([\w-]+)="([^"]*)"/g)) a[k] = decode(v);
+    const b = /\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(a.bounds ?? '');
+    if (!b) continue;
+    const [x1, y1, x2, y2] = b.slice(1).map(Number);
+    nodes.push({
+      text: (a.text ?? '').trim(),
+      desc: (a['content-desc'] ?? '').trim(),
+      pkg: a.package,
+      checkable: a.checkable === 'true',
+      checked: a.checked === 'true',
+      clickable: a.clickable === 'true',
+      enabled: a.enabled !== 'false',
+      x: Math.round((x1 + x2) / 2),
+      y: Math.round((y1 + y2) / 2),
+      w: x2 - x1,
+      h: y2 - y1,
+    });
+  }
+  return nodes;
+}
+
+async function nodes() {
+  return parseNodes(await dumpXml());
+}
+
+const matches = (n, m) => (m instanceof RegExp ? m.test(n.text) || m.test(n.desc) : n.text === m || n.desc === m);
+
+async function find(m, timeoutMs = 15000) {
+  const end = Date.now() + timeoutMs;
+  do {
+    const hit = (await nodes()).find((n) => n.w > 0 && n.h > 0 && matches(n, m));
+    if (hit) return hit;
+    await sleep(800);
+  } while (Date.now() < end);
+  return null;
+}
+
+async function tap(m, timeoutMs) {
+  const n = await find(m, timeoutMs);
+  if (!n) throw new Error(`not found: ${m}`);
+  adb('shell', 'input', 'tap', String(n.x), String(n.y));
+  await sleep(1200);
+  return n;
+}
+
+async function visible(m, timeoutMs = 2500) {
+  return (await find(m, timeoutMs)) != null;
+}
+
+const back = async () => {
+  adb('shell', 'input', 'keyevent', '4');
+  await sleep(1000);
+};
+
+function appRunning() {
+  try {
+    return adb('shell', 'pidof', APP_ID).trim().length > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function shot(name) {
+  const base = `${String(++shotIndex).padStart(2, '0')}-${name}`;
+  writeFileSync(join(OUT, `${base}.png`), adbRaw('exec-out', 'screencap', '-p'));
+  const xml = await dumpXml();
+  // Texts on screen (in order) are easier to review than the raw XML.
+  const texts = parseNodes(xml)
+    .map((n) => [n.text, n.desc].filter(Boolean).join(' | '))
+    .filter(Boolean);
+  writeFileSync(join(OUT, `${base}.txt`), texts.join('\n') + '\n');
+  return base;
+}
+
+async function step(name, fn) {
+  const t0 = Date.now();
+  const entry = { name, ok: true, ms: 0 };
+  try {
+    await fn();
+  } catch (e) {
+    entry.ok = false;
+    entry.error = String(e?.message ?? e);
+  }
+  entry.running = appRunning();
+  if (!entry.running) entry.ok = false;
+  try {
+    entry.screenshot = await shot(name);
+  } catch (e) {
+    entry.screenshotError = String(e?.message ?? e);
+  }
+  entry.ms = Date.now() - t0;
+  report.steps.push(entry);
+  console.log(
+    `${entry.ok ? 'PASS' : 'FAIL'} ${name}${entry.error ? ` — ${entry.error}` : ''}${entry.running ? '' : ' (app not running)'}`,
+  );
+  if (!entry.running) await launch();
+  return entry.ok;
+}
+
+async function launch() {
+  adb('shell', 'monkey', '-p', APP_ID, '-c', 'android.intent.category.LAUNCHER', '1');
+  await sleep(3000);
+}
+
+// Back to the main screen (Home tab) after a failed or finished step.
+async function home() {
+  for (let i = 0; i < 4 && !(await visible('Home', 1500)); i++) await back();
+  if (!appRunning()) await launch();
+  if (await visible('Home', 3000)) await tap('Home', 2000);
+}
+
+// ---- Walk ----------------------------------------------------------------------------------------------------
+
+const ONBOARDING_OR_HOME =
+  /Offline account|I accept and agree|Start fresh|Set currency|Add accounts|Add categories|^Home$/;
+
+async function main() {
+  adb('logcat', '-c');
+  await launch();
+
+  await step('launch', async () => {
+    if (!(await find(ONBOARDING_OR_HOME, 90000))) throw new Error('no onboarding or home screen within 90 s');
+  });
+
+  if (await visible('I accept and agree', 2000)) {
+    await step('disclaimer-accept', async () => {
+      for (const n of (await nodes()).filter((x) => x.checkable && !x.checked)) {
+        adb('shell', 'input', 'tap', String(n.x), String(n.y));
+        await sleep(500);
+      }
+      await tap('I accept and agree');
+    });
+  }
+
+  if (await visible('Offline account', 3000)) await step('onboarding-offline', () => tap('Offline account'));
+  if (await visible('Start fresh', 5000)) await step('onboarding-start-fresh', () => tap('Start fresh'));
+  if (await visible(/^Set [A-Z]{3}$/, 5000)) await step('onboarding-currency', () => tap(/^Set [A-Z]{3}$/));
+  if (await visible('Add accounts', 5000)) await step('onboarding-accounts', () => tap('Next'));
+  if (await visible('Add categories', 5000)) await step('onboarding-categories', () => tap('Finish'));
+  if (await visible('I accept and agree', 3000)) {
+    await step('disclaimer-accept-late', async () => {
+      for (const n of (await nodes()).filter((x) => x.checkable && !x.checked)) {
+        adb('shell', 'input', 'tap', String(n.x), String(n.y));
+        await sleep(500);
+      }
+      await tap('I accept and agree');
+    });
+  }
+
+  await step('home', async () => {
+    if (!(await find('Home', 20000))) throw new Error('Home tab not visible');
+  });
+
+  await step('accounts-tab', () => tap('Accounts'));
+  await step('add-account-sheet', () => tap('Add account'));
+  await home();
+
+  await step('add-transaction-sheet', () => tap('Add transaction'));
+  await step('add-expense', () => tap('Add expense'));
+  await home();
+
+  const moreItems = [
+    ['settings', 'Settings'],
+    ['categories', 'Categories'],
+    ['planned-payments', /^Planned/],
+    ['budgets', 'Budgets'],
+    ['loans', 'Loans'],
+    ['reports', 'Reports'],
+    ['exchange-rates', 'Exchange rates'],
+  ];
+  for (const [name, label] of moreItems) {
+    await step(`more-${name}`, async () => {
+      await tap('More');
+      await tap(label);
+      await sleep(1500);
+    });
+    await home();
+  }
+
+  await step('search', async () => {
+    await tap(/^Search/);
+    await sleep(1000);
+  });
+  await home();
+
+  await step('deeplink-add-expense', async () => {
+    adb(
+      'shell',
+      'am',
+      'start',
+      '-a',
+      'android.intent.action.VIEW',
+      '-d',
+      'fernwallet://add-transaction?add_transaction_type_extra=EXPENSE',
+    );
+    await sleep(3000);
+  });
+  await home();
+
+  report.finishedAt = new Date().toISOString();
+}
+
+try {
+  await main();
+} catch (e) {
+  report.fatal = String(e?.stack ?? e);
+  console.error(e);
+} finally {
+  writeFileSync(join(OUT, 'logcat-full.txt'), adb('logcat', '-d', '-v', 'threadtime'));
+  writeFileSync(
+    join(OUT, 'logcat-errors.txt'),
+    adb(
+      'logcat',
+      '-d',
+      '-v',
+      'threadtime',
+      '*:S',
+      'ReactNativeJS:V',
+      'AndroidRuntime:E',
+      'ReactNative:W',
+      'Expo:W',
+      '*:E',
+    ),
+  );
+  report.passed = report.steps.filter((s) => s.ok).length;
+  report.failed = report.steps.filter((s) => !s.ok).length;
+  writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+  console.log(`\n${report.passed} passed, ${report.failed} failed`);
+}
