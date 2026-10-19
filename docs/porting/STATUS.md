@@ -395,6 +395,8 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
    tabs pulled an implicit peer `react-dom@19.3.1` needing `react@^19.3.1`; `npm install` tolerated it, `npm ci`
    doesn't) → fixed: `react-dom@19.3.0` as a direct dependency (`expo install`). **Check `npm ci --dry-run` after
    every dependency change** (no disk needed). Release still to be re-run (see below).
+   **v1.0.2** tagged on `7bcc44f` (user: new tag instead of moving v1.0.1; first bun-based CI, checks job green in
+   59 s) → check the release published `fern-wallet-v1.0.2.apk`; v1.0.1 has no release (left as is).
 2. Review the CI emulator walk (`git fetch origin e2e-results`: `report.json`, screenshots, `logcat-errors.txt`), fix
    what it shows. Then install the APK (or `npx expo run:android`), walk the device backlog above, fix runtime bugs.
 3. ~~Remaining polish~~ done (7b: runtime gaps; Fern gaps in `79fbc97`). Left: 6 lint warnings (Kotlin-shaped empty
