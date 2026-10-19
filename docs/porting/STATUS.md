@@ -36,7 +36,8 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
   menu (Share sent Ivy's Play link; Fern isn't on Play). `RootScreen.shareIvyWallet/reviewIvyWallet` and the URL
   `Constants` stay in the ported logic, unused by the UI. Settings version label is plain text now.
 - **Logo (user, 2026-10-19):** keep as is — leaf-icon `BrandMark` in onboarding, `assets/*` unchanged.
-- Commits: the Expo project has its own git repo (`fern-wallet-expo/.git`, branch master); commit at every iteration checkpoint.
+- Commits: the Expo project has its own git repo (`fern-wallet-expo/.git`, branch master, remote `origin` =
+  `git@github.com:tanvirahmed-apex/fern-expo.git`, private); commit at every iteration checkpoint.
 
 ## Iterations
 | # | Scope | Exit checkpoint | State |
@@ -283,7 +284,8 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   `README.md` written (no Ivy links).
 
 ## Next steps — Iteration 7 (start here)
-**Needs the user first:** (a) a GitHub remote for `fern-wallet-expo` + push, then the 4 signing secrets (optional);
+**Remote:** `git@github.com:tanvirahmed-apex/fern-expo.git` (private; `origin`, master pushed 2026-10-19 → first CI run).
+**Needs the user first:** (a) ~~GitHub remote + push~~ done; the 4 signing secrets (optional);
 (b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) **LICENSE decision** — the file
 is the Expo template's MIT (650 Industries) but Ivy Wallet is GPL-3.0, so the port should almost certainly be GPL-3.0.
 1. Watch the first CI run (nothing was ever built with Gradle locally); fix build failures in `app.json`/plugins.
