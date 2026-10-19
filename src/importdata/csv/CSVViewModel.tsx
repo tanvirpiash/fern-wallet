@@ -2,10 +2,10 @@ import * as Effect from 'effect/Effect';
 import * as PubSub from 'effect/PubSub';
 import * as EffectResult from 'effect/Result';
 import * as Stream from 'effect/Stream';
+import { CSVReaderBuilder, StringReader, type LineValidator, type RowValidator } from '@ivy/com/opencsv';
 import { mutableStateOf, produceState, remember } from '@ivy/compose/runtime';
 import { ViewModel, viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
 import { type Charset, Charsets, FileSystem } from '@ivy/data/file/FileSystem';
-import { ReadCsvUseCase } from '@ivy/domain/usecase/csv/ReadCsvUseCase';
 import { CSVImporterV2 } from '@ivy/importdata/csv/domain/CSVImporterV2';
 import { SAMPLE_SIZE, parseStatus } from '@ivy/importdata/csv/domain/ParseStatus';
 import {
@@ -548,11 +548,28 @@ export class CSVViewModel extends ViewModel {
 
   private parseCSV(csv: string, normalizeCSV: boolean): readonly CSVRow[] {
     const finalCSV = normalizeCSV ? csv.replaceAll(',', ' ').replaceAll(';', ',') : csv;
-    // NOTE(port): opencsv `CSVReaderBuilder(StringReader(finalCSV))` with a line validator and a row validator
-    // that accept everything → the identical opencsv port in `ReadCsvUseCase.readCsv` (it has no dependencies).
-    const csvReader = new ReadCsvUseCase();
+    const csvReader = new CSVReaderBuilder(new StringReader(finalCSV))
+      .withLineValidator({
+        isValid(line: string | null): boolean {
+          return true;
+        },
 
-    return csvReader.readCsv(finalCSV).map((it) => CSVRow({ values: [...it] }));
+        validate(line: string | null): void {
+          // do nothing
+        },
+      } satisfies LineValidator)
+      .withRowValidator({
+        isValid(row: readonly string[] | null): boolean {
+          return true;
+        },
+
+        validate(row: readonly string[] | null): void {
+          // do nothing
+        },
+      } satisfies RowValidator)
+      .build();
+
+    return csvReader.readAll().map((it) => CSVRow({ values: [...it] }));
   }
   // endregion
 

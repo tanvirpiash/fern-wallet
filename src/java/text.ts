@@ -7,7 +7,7 @@
  *   "%.2f".format(x) / String.format("%.2f", x)        -> jFormat('%.2f', x)
  *   String.format(Locale.US, "%.1f KB", kb)           -> jFormatLocale(Locale.US, '%.1f KB', kb)
  */
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import { Locale } from './util';
 
 export enum RoundingMode {

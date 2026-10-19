@@ -2,6 +2,7 @@ import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
 import * as Result from 'effect/Result';
+import { CSVReaderBuilder, StringReader, type LineValidator, type RowValidator } from '@ivy/com/opencsv';
 import { injectable } from '@ivy/di/Hilt';
 import { isBlank, isNotBlank, nn, toDoubleOrNull, toIntOrNull } from '@ivy/kotlin/Kotlin';
 import { type ImmutableList, persistentListOf } from '@ivy/kotlin/collections';
@@ -99,9 +100,29 @@ export class CSVImporter {
     onProgress: (progressPercent: number) => Effect.Effect<void>,
   ): Effect.Effect<ImportResult> {
     return Effect.gen({ self: this }, function* () {
-      // CSVReaderBuilder(StringReader(csv)).withSkipLines(1)
-      //   .withLineValidator(<always valid>).withRowValidator(<always valid>).build()
-      const rows = opencsvReadAll(csv, 1).map((it) => [...it]);
+      const csvReader = new CSVReaderBuilder(new StringReader(csv))
+        .withSkipLines(1)
+        .withLineValidator({
+          isValid(line: string | null): boolean {
+            return true;
+          },
+
+          validate(line: string | null): void {
+            // do nothing
+          },
+        } satisfies LineValidator)
+        .withRowValidator({
+          isValid(row: readonly string[] | null): boolean {
+            return true;
+          },
+
+          validate(row: readonly string[] | null): void {
+            // do nothing
+          },
+        } satisfies RowValidator)
+        .build();
+
+      const rows = csvReader.readAll().map((it) => [...it]);
       const rowsCount = rows.length;
 
       this.newCategoryColorIndex = 0;
@@ -555,100 +576,4 @@ function toIntOrNullOrNull(s: string | null): number | null {
 /** `?.toDoubleOrNull()` */
 function toDoubleOrNullOrNull(s: string | null): number | null {
   return s != null ? toDoubleOrNull(s) : null;
-}
-
-/**
- * NOTE(port): replacement for opencsv `CSVReaderBuilder(StringReader(csv)).withSkipLines(n).build().readAll()`
- * with the default `CSVParser` (separator `,`, quote `"`, escape `\`, strictQuotes = false,
- * ignoreLeadingWhiteSpace = true, multi-line quoted fields joined with `\n`). Mirrors opencsv's quirks,
- * e.g. a `\` that doesn't escape a quote/backslash is dropped.
- */
-function opencsvReadAll(csv: string, skipLines: number): string[][] {
-  const SEPARATOR = ',';
-  const QUOTE = '"';
-  const ESCAPE = '\\';
-
-  // BufferedReader.readLine semantics
-  const lines = csv.split(/\r\n|\n|\r/);
-  if (lines.length > 0 && lines[lines.length - 1] === '' && /(\r\n|\n|\r)$/.test(csv)) lines.pop();
-  if (csv.length === 0) lines.length = 0;
-
-  let lineIndex = Math.min(skipLines, lines.length);
-  let pending: string | null = null;
-  let inField = false;
-
-  const isAllWhiteSpace = (s: string) => s.trim().length === 0 && s.length > 0;
-
-  const parseLineMulti = (nextLine: string): string[] => {
-    const tokensOnThisLine: string[] = [];
-    let sb = '';
-    let sbIsNull = false;
-    let inQuotes = false;
-    if (pending != null) {
-      sb = pending;
-      pending = null;
-      inQuotes = true;
-    }
-    const inQuotesOrField = () => inQuotes || inField;
-    for (let i = 0; i < nextLine.length; i++) {
-      const c = nextLine.charAt(i);
-      if (c === ESCAPE) {
-        const next = nextLine.charAt(i + 1);
-        if (inQuotesOrField() && nextLine.length > i + 1 && (next === QUOTE || next === ESCAPE)) {
-          sb += next;
-          i++;
-        }
-      } else if (c === QUOTE) {
-        if (inQuotesOrField() && nextLine.length > i + 1 && nextLine.charAt(i + 1) === QUOTE) {
-          sb += nextLine.charAt(i + 1);
-          i++;
-        } else {
-          inQuotes = !inQuotes;
-          // the tricky case of an embedded quote in the middle: a,bc"d"ef,g
-          if (
-            i > 2 && // not on the beginning of the line
-            nextLine.charAt(i - 1) !== SEPARATOR && // not at the beginning of an escape sequence
-            nextLine.length > i + 1 &&
-            nextLine.charAt(i + 1) !== SEPARATOR // not at the end of an escape sequence
-          ) {
-            if (sb.length > 0 && isAllWhiteSpace(sb)) {
-              sb = '';
-            } else {
-              sb += c;
-            }
-          }
-        }
-        inField = !inField;
-      } else if (c === SEPARATOR && !inQuotes) {
-        tokensOnThisLine.push(sb);
-        sb = '';
-        inField = false;
-      } else {
-        sb += c;
-        inField = true;
-      }
-    }
-    // line is done - check status
-    if (inQuotes) {
-      sb += '\n';
-      pending = sb;
-      sbIsNull = true;
-    } else {
-      inField = false;
-    }
-    if (!sbIsNull) tokensOnThisLine.push(sb);
-    return tokensOnThisLine;
-  };
-
-  const rows: string[][] = [];
-  while (lineIndex < lines.length) {
-    let result: string[] | null = null;
-    do {
-      if (lineIndex >= lines.length) break;
-      const r = parseLineMulti(lines[lineIndex++]);
-      if (r.length > 0) result = result == null ? r : [...result, ...r];
-    } while (pending != null);
-    if (result != null) rows.push(result);
-  }
-  return rows;
 }

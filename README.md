@@ -124,13 +124,26 @@ A `DEVELOPER_ERROR` from sign-in means the package name or SHA-1 isn't registere
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `master`/`main`, on pull requests, and manually. It has two
-jobs:
+`.github/workflows/ci.yml` runs on pushes to `master`/`main`, on `v*` tags, on pull requests, and
+manually. It has three jobs:
 
 1. **checks** (Node 24): `npm ci`, then `typecheck`, `lint`, `format:check` and `test`.
 2. **android** (JDK 17 Temurin, the Android SDK preinstalled on the runner): runs `expo prebuild`, then
-   `./gradlew assembleRelease`, and uploads the APK as a workflow artifact. The artifact name says
-   whether it's `signed` or `debugkey`.
+   `./gradlew assembleRelease` (ABIs `arm64-v8a` and `x86_64`), and uploads the APK as a workflow
+   artifact (kept 30 days). The artifact name says whether it's `signed` or `debugkey`.
+3. **release** (tags only): publishes a GitHub Release with the APK attached.
+
+### Publishing a release
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+CI builds the APK and publishes it as `fern-wallet-v1.0.0.apk` under the repository's **Releases**. The
+tag sets the version name (`1.0.0`), and the version code is `android.versionCode` from `app.json` plus
+the workflow run number, so each release installs over the previous one. Builds signed with the debug
+key are marked as pre-releases.
 
 To get release-signed APKs, add these repository secrets: `SIGNING_KEYSTORE` (the `.jks`, base64
 encoded with `base64 -w0 sign.jks`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and

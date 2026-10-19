@@ -27,7 +27,9 @@ The runtime that makes this possible already exists. **Read these files before p
 | java.util.Locale/Currency | `src/java/util.ts` |
 | Hilt / Dagger | `src/di/Hilt.ts` (Effect `Context.Service` + `Layer`), `src/di/AppRuntime.ts` |
 | Room | `src/android/room/Room.ts` (expo-sqlite) |
-| kotlinx.serialization | `src/kotlinx/serialization.ts` (Effect `Schema`) |
+| kotlinx.serialization | `src/kotlinx/serialization.ts` (Effect `Schema`; `ListSerializer(T)` for top-level arrays) |
+| Ktor client (`io.ktor.client`) | `src/io/ktor/client.ts` (`fetch`; plugins ContentNegotiation/Logging/HttpTimeout, `parameter`, `bearerAuth`, `setBody`, `submitForm`) |
+| opencsv (`com.opencsv`) | `src/com/opencsv.ts` (`CSVReaderBuilder(StringReader(csv))…build().readAll()`) |
 | DataStore | `src/androidx/datastore/preferences.ts` |
 | Context / SharedPreferences / Toast / Log | `src/android/content/*`, `src/android/widget/Toast.ts`, `src/android/util/Log.ts` |
 | Jetpack Compose | `src/compose/**` (see the Compose section) |

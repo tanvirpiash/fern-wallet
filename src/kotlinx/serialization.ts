@@ -244,7 +244,15 @@ export class KSerializerImpl<T> {
   /** Effect Schema of the JSON shape (encoded side) */
   readonly schema: Schema.Top;
 
-  constructor(readonly fields: FieldSpecs<T>) {
+  /** NOTE(port): `schema` is only passed by serializers of non-object JSON (e.g. `ListSerializer`). */
+  constructor(
+    readonly fields: FieldSpecs<T>,
+    schema?: Schema.Top,
+  ) {
+    if (schema !== undefined) {
+      this.schema = schema;
+      return;
+    }
     const struct: Record<string, Schema.Top> = {};
     for (const key of Object.keys(fields) as (keyof T & string)[]) {
       const f = fields[key] as FieldSpec<unknown>;
@@ -353,6 +361,36 @@ export type KSerializer<T> = KSerializerImpl<T>;
 /** Declare a `@Serializable` class. The returned object also carries `create()` (constructor with defaults). */
 export function serializable<T>(fields: FieldSpecs<T>): KSerializerImpl<T> {
   return new KSerializerImpl<T>(fields);
+}
+
+// ---------------------------------------------------------------- kotlinx.serialization.builtins
+
+/**
+ * `ListSerializer(elementSerializer)` — a top-level JSON array, e.g.
+ * `json.decodeFromString<List<ReleaseDto>>(text)` → `json.decodeFromString(ListSerializer(ReleaseDto), text)`.
+ * Elements are `@Serializable` classes or primitive `Field`s (`ListSerializer(Field.string())`).
+ *
+ * NOTE(port): `encode` returns the JSON array (typed as the base class's object record).
+ */
+export function ListSerializer<E>(elementSerializer: FieldSpec<E> | KSerializer<E>): KSerializer<readonly E[]> {
+  return new ListSerializerImpl<E>(elementSerializer as FieldSpec<unknown> | KSerializer<unknown>);
+}
+
+class ListSerializerImpl<E> extends KSerializerImpl<readonly E[]> {
+  constructor(private readonly elementSerializer: FieldSpec<unknown> | KSerializer<unknown>) {
+    super(
+      {} as FieldSpecs<readonly E[]>,
+      Schema.Array(primitiveSchema(elementSerializer) as never) as unknown as Schema.Top,
+    );
+  }
+
+  override revive(json: Record<string, unknown>): readonly E[] {
+    return (json as unknown as readonly unknown[]).map((e) => reviveValue(this.elementSerializer, e) as E);
+  }
+
+  override encode(value: readonly E[]): Record<string, unknown> {
+    return value.map((e) => encodeValue(this.elementSerializer, e)) as unknown as Record<string, unknown>;
+  }
 }
 
 /** Convenience type for `create` params: required props + optional defaulted ones. */

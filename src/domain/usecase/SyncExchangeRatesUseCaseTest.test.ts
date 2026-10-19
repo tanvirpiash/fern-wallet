@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestDispatchersProvider } from '@ivy/base/TestDispatchersProvider';
 import { Json } from '@ivy/base/di/KotlinxSerializationModule';
 import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
-import { HttpClient } from '@ivy/data/di/KtorClientModule';
 import { AssetCode } from '@ivy/data/model/primitive/AssetCode';
+import { ContentNegotiation, HttpClient } from '@ivy/io/ktor/client';
 import { RemoteExchangeRatesDataSourceImpl } from '@ivy/data/remote/impl/RemoteExchangeRatesDataSourceImpl';
 import { ExchangeRatesRepository } from '@ivy/data/repository/ExchangeRatesRepository';
 import { ExchangeRateMapper } from '@ivy/data/repository/mapper/ExchangeRateMapper';
@@ -53,7 +53,12 @@ describe('SyncExchangeRatesUseCaseTest', () => {
       /* writeExchangeRatesDao = */ db.writeExchangeRatesDao,
       /* remoteExchangeRatesDataSource = */ new RemoteExchangeRatesDataSourceImpl(
         // ktorClient = { KtorClientModule.provideKtorClient(KotlinxSerializationModule.provideJson()) }
-        /* ktorClient = */ new HttpClient(new Json(/* ignoreUnknownKeys = */ true, /* isLenient = */ true), () => {}),
+        // NOTE(port): without the Logging plugin (keeps the test output quiet).
+        /* ktorClient = */ new HttpClient((config) => {
+          config.install(ContentNegotiation, (it) => {
+            it.json(new Json(/* ignoreUnknownKeys = */ true, /* isLenient = */ true));
+          });
+        }),
       ),
       /* dispatchers = */ TestDispatchersProvider,
     );

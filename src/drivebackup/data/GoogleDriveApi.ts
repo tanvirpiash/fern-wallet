@@ -7,7 +7,8 @@ import { Charsets, toByteArray } from '@ivy/data/file/FileSystem';
 import { injectable } from '@ivy/di/Hilt';
 import { UUID } from '@ivy/kotlin/UUID';
 import { Field, serializable } from '@ivy/kotlinx/serialization';
-import { DriveHttpClient, type HttpClient, type HttpResponse } from '../di/DriveBackupModule';
+import { ByteArrayContent, ContentType, parameters, type HttpClient, type HttpResponse } from '@ivy/io/ktor/client';
+import { DriveHttpClient } from '../di/DriveBackupModule';
 
 export class DriveApiException extends Error {
   constructor(
@@ -98,29 +99,27 @@ export class GoogleDriveApi {
   accountEmail(accessToken: string): Effect.Effect<string | null> {
     return Effect.gen({ self: this }, function* () {
       const response = yield* this.ensureSuccess(
-        yield* this.httpClient.get(`${GoogleDriveApi.DRIVE_API}/about`, {
-          bearerAuth: accessToken,
-          parameters: { fields: 'user(emailAddress)' },
+        yield* this.httpClient.get(`${GoogleDriveApi.DRIVE_API}/about`, (req) => {
+          req.bearerAuth(accessToken);
+          req.parameter('fields', 'user(emailAddress)');
         }),
       );
-      return response.body(DriveAboutDto).user?.emailAddress ?? null;
+      return (yield* response.body(DriveAboutDto)).user?.emailAddress ?? null;
     });
   }
 
   listFiles(accessToken: string): Effect.Effect<readonly DriveFileDto[]> {
     return Effect.gen({ self: this }, function* () {
       const response = yield* this.ensureSuccess(
-        yield* this.httpClient.get(`${GoogleDriveApi.DRIVE_API}/files`, {
-          bearerAuth: accessToken,
-          parameters: {
-            spaces: GoogleDriveApi.APP_DATA_FOLDER,
-            fields: `files(${GoogleDriveApi.FILE_FIELDS})`,
-            orderBy: 'createdTime desc',
-            pageSize: GoogleDriveApi.MAX_PAGE_SIZE,
-          },
+        yield* this.httpClient.get(`${GoogleDriveApi.DRIVE_API}/files`, (req) => {
+          req.bearerAuth(accessToken);
+          req.parameter('spaces', GoogleDriveApi.APP_DATA_FOLDER);
+          req.parameter('fields', `files(${GoogleDriveApi.FILE_FIELDS})`);
+          req.parameter('orderBy', 'createdTime desc');
+          req.parameter('pageSize', GoogleDriveApi.MAX_PAGE_SIZE);
         }),
       );
-      return response.body(DriveFileListDto).files;
+      return (yield* response.body(DriveFileListDto)).files;
     });
   }
 
@@ -131,48 +130,51 @@ export class GoogleDriveApi {
         DriveFileMetadataDto,
         DriveFileMetadataDto.create({ name, parents: [GoogleDriveApi.APP_DATA_FOLDER] }),
       );
-      const body = new ByteArrayOutputStream();
-      body.writeUtf8(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`);
-      body.writeUtf8(`${metadata}\r\n`);
-      body.writeUtf8(`--${boundary}\r\nContent-Type: application/zip\r\n\r\n`);
-      body.write(file.bytesSync());
-      body.writeUtf8(`\r\n--${boundary}--\r\n`);
+      const bodyStream = new ByteArrayOutputStream();
+      bodyStream.writeUtf8(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`);
+      bodyStream.writeUtf8(`${metadata}\r\n`);
+      bodyStream.writeUtf8(`--${boundary}\r\nContent-Type: application/zip\r\n\r\n`);
+      bodyStream.write(file.bytesSync());
+      bodyStream.writeUtf8(`\r\n--${boundary}--\r\n`);
+      const body = bodyStream.toByteArray();
 
       const response = yield* this.ensureSuccess(
-        yield* this.httpClient.post(`${GoogleDriveApi.DRIVE_UPLOAD_API}/files`, {
-          bearerAuth: accessToken,
-          parameters: {
-            uploadType: 'multipart',
-            fields: GoogleDriveApi.FILE_FIELDS,
-          },
-          // ByteArrayContent(bytes = body, contentType = ContentType.parse("multipart/related; boundary=$boundary"))
-          body: body.toByteArray(),
-          contentType: `multipart/related; boundary=${boundary}`,
+        yield* this.httpClient.post(`${GoogleDriveApi.DRIVE_UPLOAD_API}/files`, (req) => {
+          req.bearerAuth(accessToken);
+          req.parameter('uploadType', 'multipart');
+          req.parameter('fields', GoogleDriveApi.FILE_FIELDS);
+          req.setBody(
+            new ByteArrayContent(
+              /* bytes = */ body,
+              /* contentType = */ ContentType.parse(`multipart/related; boundary=${boundary}`),
+            ),
+          );
         }),
       );
-      return response.body(DriveFileDto);
+      return yield* response.body(DriveFileDto);
     });
   }
 
   download(accessToken: string, fileId: string, destination: File): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       const response = yield* this.ensureSuccess(
-        yield* this.httpClient.get(`${GoogleDriveApi.DRIVE_API}/files/${fileId}`, {
-          bearerAuth: accessToken,
-          parameters: { alt: 'media' },
+        yield* this.httpClient.get(`${GoogleDriveApi.DRIVE_API}/files/${fileId}`, (req) => {
+          req.bearerAuth(accessToken);
+          req.parameter('alt', 'media');
         }),
       );
-      // destination.writeBytes(…)
+      // destination.writeBytes(response.body<ByteArray>())
+      const bytes = yield* response.bodyAsBytes();
       if (!destination.exists) destination.create({ intermediates: true });
-      destination.writeSync(response.bodyAsBytes());
+      destination.writeSync(bytes);
     });
   }
 
   delete(accessToken: string, fileId: string): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       yield* this.ensureSuccess(
-        yield* this.httpClient.delete(`${GoogleDriveApi.DRIVE_API}/files/${fileId}`, {
-          bearerAuth: accessToken,
+        yield* this.httpClient.delete(`${GoogleDriveApi.DRIVE_API}/files/${fileId}`, (req) => {
+          req.bearerAuth(accessToken);
         }),
       );
     });
@@ -186,7 +188,9 @@ export class GoogleDriveApi {
       yield* this.ensureSuccess(
         yield* this.httpClient.submitForm(
           /* url = */ GoogleDriveApi.OAUTH_REVOKE_URL,
-          /* formParameters = */ { token: accessToken },
+          /* formParameters = */ parameters((it) => {
+            it.append('token', accessToken);
+          }),
         ),
       );
     });
@@ -194,15 +198,17 @@ export class GoogleDriveApi {
 
   /** NOTE(port): `throw DriveApiException` → a defect (`Effect.die`), like an unchecked Kotlin exception. */
   private ensureSuccess(self: HttpResponse): Effect.Effect<HttpResponse> {
-    if (!self.isSuccess()) {
-      return Effect.die(
-        new DriveApiException(
-          /* statusCode = */ self.status,
-          /* message = */ `Google Drive error ${self.status}: ${self.bodyAsText().slice(0, GoogleDriveApi.MAX_ERROR_LENGTH)}`,
-        ),
-      );
-    }
-    return Effect.succeed(self);
+    return Effect.gen(function* () {
+      if (!self.status.isSuccess()) {
+        return yield* Effect.die(
+          new DriveApiException(
+            /* statusCode = */ self.status.value,
+            /* message = */ `Google Drive error ${self.status.value}: ${(yield* self.bodyAsText()).slice(0, GoogleDriveApi.MAX_ERROR_LENGTH)}`,
+          ),
+        );
+      }
+      return self;
+    });
   }
 
   private static readonly DRIVE_API = 'https://www.googleapis.com/drive/v3';

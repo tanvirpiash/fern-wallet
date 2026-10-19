@@ -48,7 +48,7 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 | 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ✅ **done** (2026-10-19) — all 25 nav-graph branches render Fern screens (22 after dropping Poll, Contributors, Releases) (`src/fern/screens/**`, 63 files ≈ 12.5k lines) + `@ivy/fern/components`; tsc 0, lint 0 errors, vitest 17/17, `expo export` OK; **not yet run on a device** |
 | 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ✅ **done** (2026-10-19) — 49 PKGMAP test files (Paparazzi dropped) + 3 new regression tests; vitest 46 files / 489 tests green (3 consecutive runs); **0 port bugs found**; runtime: localized date parsing; tsc 0, lint 0 errors, oxfmt clean, `expo export` OK |
 | 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ✅ **done except the CI run** (2026-10-19) — legacy UI deleted (178 files), Fern UI consolidated, test infra split, prebuild clean, expo-doctor 20/20, CI + README written; typecheck 0 (app + project), lint 0 errors, vitest 47 files / 497 tests, `expo export` OK. **CI/APK not run: no GitHub remote** |
-| 7 | Device verification: push to GitHub (CI APK), install, walk the device backlog, fix runtime bugs | APK installs, backlog walked | ⏳ **next** — needs the user (remote + device) |
+| 7 | Device verification: push to GitHub (CI APK), install, walk the device backlog, fix runtime bugs | APK installs, backlog walked | 🔶 **in progress** — CI APK ✅ (first Gradle build green), runtime polish done, release job added; **device walk still needs the user** |
 
 ### How to start the next iteration (for the user)
 Start a **new Claude Code session** (or `/clear` in this one) and send:
@@ -118,13 +118,15 @@ and let compaction happen; resume from "Next steps".
   entry works as is; needs a dev build. `DEVELOPER_ERROR` = unregistered package/SHA-1.
 - **Headless background tasks (C8/B1):** FIXED in D1 — tasks and the widget handler await `ensureAppRuntime()`. Still:
   Drive auto-backup loses WorkManager constraints (network/battery) and retry/backoff.
-- Runtime gaps (C8): `Context.noBackupFilesDir` missing; two HttpClients (Ktor-port `get()` only + Drive's fetch
-  client) → merge into one runtime client (with `parameter()` for C9).
-- Runtime gaps (C1): opencsv-like parser exists twice as private code (`CSVImporter.ts` `opencsvReadAll`, `ReadCsvUseCase`)
-  → extract a shared helper; ~~`MMM` date parsing~~ FIXED in iteration 5 (Intl-based parsing in `src/java/time.ts`);
+- Runtime gaps (C8): `Context.noBackupFilesDir` missing; ~~two HttpClients~~ FIXED (polish): one Ktor-like runtime client
+  `src/io/ktor/client.ts` (`parameter()`, plugins); DI keys unchanged (`KtorClientModule.HttpClient`, `DriveHttpClient`).
+- Runtime gaps (C1): ~~opencsv-like parser exists twice~~ FIXED (polish): shared `src/com/opencsv.ts` (opencsv 5.9,
+  like Kotlin everywhere); **port bug fixed:** the old private copy in `CSVImporter` differed from 5.9 in 3 corner cases
+  (escape outside a field, embedded quote at index 2, unterminated quote at EOF now throws `CsvMalformedLineException`
+  like Kotlin); ~~`MMM` date parsing~~ FIXED in iteration 5 (Intl-based parsing in `src/java/time.ts`);
   `ButtonDefaults.outlinedButtonColors()` = `{}`.
-- Runtime gaps (C9): `ListSerializer(T)` for top-level JSON arrays in `@ivy/kotlinx/serialization`; HttpClient lacks Ktor
-  `parameter(...)` (query params appended by hand); no Firebase/Firestore (poll dropped, see decisions).
+- Runtime gaps (C9): ~~`ListSerializer(T)`~~ / ~~Ktor `parameter(...)`~~ ADDED (polish); no Firebase/Firestore (poll dropped,
+  see decisions).
 - ~~`rootScreen()` provider~~ FIXED in D1 (`LocalRootScreen` in IvyComposeApp.tsx, provided by RootActivity).
 - ~~Box multi-root alignment / no `Modifier.layout {}` (B3–B5 legacy UI)~~ obsolete: that UI was deleted in iteration 6.
 - `DecimalFormat(-0.0)` → now prints `-0.00` like Java (FIXED). `KeyboardActions.onAny` (ADDED). `OutlinedIconButton.shape` + `IconButtonDefaults.outlinedIconButtonBorder` + `BorderStroke.copy` (ADDED).
@@ -233,6 +235,24 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 - Lead gate: `.oxfmtrc.json` ignores `test/resources/**` (UTF-16 backups); formatted the new files; vitest 489/489 ×3,
   tsc 0, oxlint 0 errors (2 warnings: empty classes), oxfmt clean, `expo export --platform android` OK.
 
+## Iteration 7 log (2026-10-19)
+- Environment: still no device/emulator, no Android SDK, ~2.5 GB disk → device backlog not walked. CI checked via the
+  user's browser (private repo, no `gh`).
+- ✅ **First CI run green** (run #1, commit e1ce1ed): checks 47/497; `expo prebuild` + `./gradlew assembleRelease`
+  OK in ~50 min (4 ABIs, NDK installed on the fly) → artifact `fern-wallet-release-debugkey-<sha>` 43.4 MB. Only
+  warnings (AGP 9 legacy-variant API deprecations from libraries, SYSTEM_ALERT_WINDOW remove-marker with no decl).
+- Lead: `app.json` drops `useHermesV1` (RN 0.88 always uses Hermes V1, Gradle warned), adds
+  `buildArchs: [arm64-v8a, x86_64]` (halves native build time/APK size; armeabi-v7a/x86 devices unsupported).
+- ✅ Runtime polish (agent): one Ktor-like `HttpClient` (`src/io/ktor/client.ts`, `parameter()`, ContentNegotiation;
+  Drive now sends `Accept: application/json` like Ktor; exchange-rate network/decode failures are defects, caller
+  output unchanged), shared opencsv 5.9 reader `src/com/opencsv.ts` (used by ReadCsvUseCase, CSVViewModel,
+  legacy CSVImporter), `ListSerializer(T)`. Lead dropped the agent's `CSV_IMPORTER_QUIRKS` compat mode → **port bug
+  fixed** (Kotlin uses opencsv 5.9 everywhere; see open issues). Lint warnings 29 → 6 (fast-check/decimal.js imports).
+- ✅ **Release job** (user request): `v*` tags → stamp versionName from the tag, versionCode = app.json
+  `versionCode` + run number → `release` job publishes a GitHub Release with `fern-wallet-<tag>.apk` (pre-release when
+  debug-key signed). README "Publishing a release". User told how to add the 4 `SIGNING_*` secrets (keytool, base64).
+- Gates: typecheck 0, lint 0 errors / 6 warnings, oxfmt clean, vitest 50 files / 519 tests.
+
 ## Iteration 6 log (done 2026-10-19)
 - Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
   impossible; CI config is written but can't be run until the repo has a GitHub remote.
@@ -288,10 +308,12 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 **Needs the user first:** (a) ~~GitHub remote + push~~ done; the 4 signing secrets (optional);
 (b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) **LICENSE decision** — the file
 is the Expo template's MIT (650 Industries) but Ivy Wallet is GPL-3.0, so the port should almost certainly be GPL-3.0.
-1. Watch the first CI run (nothing was ever built with Gradle locally); fix build failures in `app.json`/plugins.
+1. ~~Watch the first CI run~~ ✅ green (iteration 7). Check the run for the iteration-7 commit (first release job run
+   only on the first `v*` tag — watch it then).
 2. Install the APK (or `npx expo run:android`), walk the device verification backlog above, fix runtime bugs.
 3. Remaining polish (optional): runtime gaps in open issues (HttpClient merge, shared opencsv parser,
-   `ListSerializer`), the Fern gaps left in the iteration-6 log, the 29 lint warnings.
+   ~~`ListSerializer`~~ done in iteration 7), the Fern gaps left in the iteration-6 log (`Legend` 2-decimal % only
+   matters for the showcase), the 6 remaining lint warnings (false positives / Kotlin-shaped empty ctors).
 4. Gate: APK installs and the backlog is walked. Commit, update this file.
 
 ## Iteration 6 plan (done — kept for reference)

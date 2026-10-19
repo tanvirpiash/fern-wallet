@@ -10,7 +10,7 @@
  *   x.toBigDecimal()  (Double) -> toBigDecimal(x)   (= BigDecimal(x.toString()), e.g. 100.0 -> scale 1)
  *   a.compareTo(b) / a > b  -> a.compareTo(b) > 0
  */
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import { doubleToString } from '@ivy/kotlin/Kotlin';
 import { RoundingMode, toDecimalRounding } from './text';
 

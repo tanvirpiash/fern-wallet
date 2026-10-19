@@ -36,9 +36,9 @@
       [
         "expo-build-properties",
         {
-          "useHermesV1": true,
           "android": {
-            "minSdkVersion": 28
+            "minSdkVersion": 28,
+            "buildArchs": ["arm64-v8a", "x86_64"]
           }
         }
       ],
