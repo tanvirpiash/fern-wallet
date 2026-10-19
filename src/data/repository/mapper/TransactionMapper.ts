@@ -44,7 +44,7 @@ export class TransactionMapper {
   toDomain(self: TransactionEntity, tags: readonly TagId[] = []): Effect.Effect<Result.Result<Transaction, string>> {
     return Effect.result(
       Effect.gen({ self: this }, function* () {
-        if (!!self.isDeleted) return yield* Effect.fail('Transaction is deleted');
+        if (self.isDeleted) return yield* Effect.fail('Transaction is deleted');
 
         const metadata = TransactionMetadata({
           recurringRuleId: self.recurringRuleId,

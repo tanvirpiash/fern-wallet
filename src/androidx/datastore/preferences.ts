@@ -12,6 +12,7 @@ import * as Stream from 'effect/Stream';
 import * as SubscriptionRef from 'effect/SubscriptionRef';
 import Storage from 'expo-sqlite/kv-store';
 
+// oxlint-disable-next-line no-unused-vars -- phantom type parameter (Kotlin `Preferences.Key<T>`), carries the value type
 export class PreferencesKey<T> {
   constructor(
     readonly name: string,

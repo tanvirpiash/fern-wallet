@@ -1,5 +1,11 @@
 # Porting guide: Kotlin (Ivy/Fern Wallet) → Expo / TypeScript
 
+> **Fresh UI (user decision, 2026-10-19):** the 1:1 rules below apply to **logic** (ViewModels, state, events, data,
+> domain, DI). UI (`@Composable` screens/components/modals) is **not** ported 1:1 — it is designed fresh on the new
+> design system (`docs/porting/DESIGN.md`, `src/fern/ui/**`, from iteration 3). Never migrate the legacy design; the
+> already-ported legacy UI (`src/design`, `src/ui`, legacy theme/components/modals) is frozen. §7 below still describes
+> the `src/compose` runtime the fresh UI is built on.
+
 This project is a **1:1 port** of the Kotlin Android app in the parent folder (`..`, i.e. `/home/tanvir/ivy-wallet`). Every Kotlin source file has
 exactly one TypeScript counterpart. Its path is listed in [`PKGMAP.tsv`](./PKGMAP.tsv), and that file is the
 source of truth for file locations and import paths.

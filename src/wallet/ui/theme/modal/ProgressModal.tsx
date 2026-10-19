@@ -1,6 +1,6 @@
 import { Spacer } from '@ivy/compose/foundation/layout';
 import { LinearProgressIndicator } from '@ivy/compose/material3';
-import { composable, overlayComposable } from '@ivy/compose/runtime';
+import { overlayComposable } from '@ivy/compose/runtime';
 import { FontWeight, Text } from '@ivy/compose/text';
 import type { Color } from '@ivy/compose/ui/graphics';
 import { Modifier } from '@ivy/compose/ui/Modifier';

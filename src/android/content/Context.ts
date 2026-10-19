@@ -30,7 +30,7 @@ function stringTable(locale: Locale): Record<string, string> {
     ...lang,
   ];
   const localized = candidates.map((c) => translations[c]).find(Boolean);
-  const table = { ...translations.en, ...(localized ?? {}) };
+  const table = { ...translations.en, ...localized };
   cachedTableKey = key;
   cachedTable = table;
   return table;

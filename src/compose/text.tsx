@@ -88,13 +88,23 @@ export const FontFamily = Object.assign((...fonts: Font[]): FontFamilyImpl => {
 });
 
 export enum TextAlign {
-  Left = 'left',
-  Right = 'right',
-  Center = 'center',
-  Justify = 'justify',
-  Start = 'left',
-  End = 'right',
+  Left = 'Left',
+  Right = 'Right',
+  Center = 'Center',
+  Justify = 'Justify',
+  Start = 'Start',
+  End = 'End',
 }
+
+/** Compose `TextAlign` → RN `textAlign` (LTR only: Start = left, End = right). */
+const RN_TEXT_ALIGN: Record<TextAlign, NonNullable<RNTextStyle['textAlign']>> = {
+  [TextAlign.Left]: 'left',
+  [TextAlign.Right]: 'right',
+  [TextAlign.Center]: 'center',
+  [TextAlign.Justify]: 'justify',
+  [TextAlign.Start]: 'left',
+  [TextAlign.End]: 'right',
+};
 
 export enum TextOverflow {
   Clip = 'clip',
@@ -182,7 +192,7 @@ export class TextStyle implements TextStyleSpec {
     }
     if (this.letterSpacing != null && !Number.isNaN(this.letterSpacing)) s.letterSpacing = this.letterSpacing;
     if (this.lineHeight != null && !Number.isNaN(this.lineHeight)) s.lineHeight = this.lineHeight;
-    if (this.textAlign) s.textAlign = this.textAlign;
+    if (this.textAlign) s.textAlign = RN_TEXT_ALIGN[this.textAlign];
     if (this.textDecoration && this.textDecoration !== TextDecoration.None) s.textDecorationLine = this.textDecoration;
     if (this.background) s.backgroundColor = this.background.toRN();
     if (this.baselineShift && this.baselineShift.multiplier !== 0 && s.fontSize) {

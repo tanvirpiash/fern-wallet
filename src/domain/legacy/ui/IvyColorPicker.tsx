@@ -70,9 +70,10 @@ export const IvyColorPicker = composable(function IvyColorPicker({
     });
   });
 
-  const ivyContext = ivyWalletCtx();
+  // NOTE(port): unused in Kotlin too; `_` prefix marks them unused
+  const _ivyContext = ivyWalletCtx();
   // NOTE(port): renamed from `navigation` to avoid shadowing the `navigation()` function
-  const navigation_ = navigation();
+  const _navigation = navigation();
 
   return (
     <>

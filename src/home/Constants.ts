@@ -1,0 +1,4 @@
+export const Constants = {
+  SWIPE_HORIZONTAL_THRESHOLD: 200,
+  SWIPE_DOWN_THRESHOLD_OPEN_MORE_MENU: 200,
+} as const;

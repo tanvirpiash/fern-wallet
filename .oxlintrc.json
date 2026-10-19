@@ -1,0 +1,63 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "react",
+    "import",
+    "unicorn",
+    "oxc"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/react-in-jsx-scope": "off",
+    "eslint/no-underscore-dangle": "off",
+    "import/no-unassigned-import": "off",
+    "eslint/no-shadow": "off",
+    "eslint/require-yield": "off",
+    "unicorn/no-thenable": "off",
+    "react/capitalized-calls": "off",
+    "react/no-unstable-nested-components": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-empty-file": "off",
+    "unicorn/require-module-specifiers": "off",
+    "eslint/no-unused-vars": [
+      "error",
+      {
+        "args": "none",
+        "varsIgnorePattern": "^_",
+        "caughtErrors": "none"
+      }
+    ]
+  },
+  "ignorePatterns": [
+    "src/R/**",
+    "android/**",
+    "ios/**",
+    "node_modules/**",
+    "dist/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/compose/**",
+        "src/design/utils/Insets.tsx",
+        "src/legacy/utils/ComposeExt.tsx"
+      ],
+      "rules": {
+        "react/rules-of-hooks": "off",
+        "react-hooks/rules-of-hooks": "off",
+        "react-hooks/exhaustive-deps": "off",
+        "react/refs": "off",
+        "react/purity": "off",
+        "react/immutability": "off",
+        "react/set-state-in-effect": "off",
+        "react/memo-dependencies": "off"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { Spacer } from '@ivy/compose/foundation/layout';
 import { stringResource } from '@ivy/compose/resources';
-import { composable, mutableStateOf, overlayComposable, remember } from '@ivy/compose/runtime';
+import { mutableStateOf, overlayComposable, remember } from '@ivy/compose/runtime';
 import { FontWeight, Text } from '@ivy/compose/text';
 import { Modifier } from '@ivy/compose/ui/Modifier';
 import { UI } from '@ivy/design/l0_system/IvyTheme';

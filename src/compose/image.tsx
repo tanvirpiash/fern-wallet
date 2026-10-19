@@ -163,13 +163,36 @@ function svgFor(entry: Extract<DrawableEntry, { kind: 'vector' }>, tint: Compose
 // ---------------------------------------------------------------- ContentScale
 
 export enum ContentScale {
-  Fit = 'contain',
-  Crop = 'cover',
-  FillBounds = 'stretch',
-  FillWidth = 'cover',
-  FillHeight = 'cover',
-  Inside = 'contain',
-  None = 'center',
+  Fit = 'Fit',
+  Crop = 'Crop',
+  FillBounds = 'FillBounds',
+  FillWidth = 'FillWidth',
+  FillHeight = 'FillHeight',
+  Inside = 'Inside',
+  None = 'None',
+}
+
+/** Compose `ContentScale` → RN `resizeMode`. NOTE(port): FillWidth/FillHeight approximate as `cover`, Inside as `contain`. */
+const RN_RESIZE_MODE: Record<ContentScale, NonNullable<ImageStyle['resizeMode']>> = {
+  [ContentScale.Fit]: 'contain',
+  [ContentScale.Crop]: 'cover',
+  [ContentScale.FillBounds]: 'stretch',
+  [ContentScale.FillWidth]: 'cover',
+  [ContentScale.FillHeight]: 'cover',
+  [ContentScale.Inside]: 'contain',
+  [ContentScale.None]: 'center',
+};
+
+/** Compose `ContentScale` → SVG `preserveAspectRatio`. */
+function svgAspect(contentScale: ContentScale | undefined): string {
+  switch (contentScale == null ? ContentScale.Fit : RN_RESIZE_MODE[contentScale]) {
+    case 'stretch':
+      return 'none';
+    case 'cover':
+      return 'xMidYMid slice';
+    default:
+      return 'xMidYMid meet';
+  }
 }
 
 // ---------------------------------------------------------------- Image / Icon
@@ -239,7 +262,7 @@ function PainterView({
                 xml={svgFor(entry, tint)}
                 width="100%"
                 height="100%"
-                preserveAspectRatio={contentScale === ContentScale.FillBounds ? 'none' : contentScale === ContentScale.Crop ? 'xMidYMid slice' : 'xMidYMid meet'}
+                preserveAspectRatio={svgAspect(contentScale)}
               />
             </View>
           );
@@ -253,7 +276,7 @@ function PainterView({
             opacity: alpha,
             ...(tint && tint.isSpecified ? { tintColor: tint.toRN() } : {}),
           };
-          return <RNImage source={entry.source} style={style} resizeMode={contentScale as ImageStyle['resizeMode']} />;
+          return <RNImage source={entry.source} style={style} resizeMode={contentScale == null ? undefined : RN_RESIZE_MODE[contentScale]} />;
         }
         return null;
       }}
@@ -266,7 +289,7 @@ export function Image({ painter, imageVector, bitmap, modifier = Modifier, conte
     return (
       <ModifiedView
         modifier={modifier}
-        leaf={() => <RNImage source={bitmap} style={{ flexGrow: 1, alignSelf: 'stretch', opacity: alpha }} resizeMode={(contentScale ?? ContentScale.Fit) as ImageStyle['resizeMode']} />}
+        leaf={() => <RNImage source={bitmap} style={{ flexGrow: 1, alignSelf: 'stretch', opacity: alpha }} resizeMode={RN_RESIZE_MODE[contentScale ?? ContentScale.Fit]} />}
       />
     );
   }

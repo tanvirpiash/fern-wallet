@@ -1,0 +1,6 @@
+export enum ImportStep {
+  IMPORT_FROM = 'IMPORT_FROM',
+  INSTRUCTIONS = 'INSTRUCTIONS',
+  LOADING = 'LOADING',
+  RESULT = 'RESULT',
+}

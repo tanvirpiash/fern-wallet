@@ -15,7 +15,7 @@ export class CategoryMapper {
   /** `fun CategoryEntity.toDomain(): Either<String, Category>` */
   toDomain(self: CategoryEntity): Result.Result<Category, string> {
     return Result.gen(function* () {
-      if (!!self.isDeleted) return yield* Result.fail('Category is deleted');
+      if (self.isDeleted) return yield* Result.fail('Category is deleted');
 
       return Category({
         id: CategoryId(self.id),

@@ -64,7 +64,6 @@ export const IvyChecklistTextField = composable(function IvyChecklistTextField({
   const hintInteractionSource = rememberInteractionSource();
   const inputInteractionSource = rememberInteractionSource();
 
-  // NOTE(port): TextAlign.Left/Start and Right/End share the same enum value in the runtime.
   const contentAlignment = (() => {
     switch (textAlign) {
       case TextAlign.Left:

@@ -1,7 +1,7 @@
 import { Spacer, useBoxWithConstraintsScope } from '@ivy/compose/foundation/layout';
 import { LocalView } from '@ivy/compose/platform';
 import { stringResource } from '@ivy/compose/resources';
-import { composable, mutableStateOf, overlayComposable, remember } from '@ivy/compose/runtime';
+import { mutableStateOf, overlayComposable, remember } from '@ivy/compose/runtime';
 import { FontWeight, Text } from '@ivy/compose/text';
 import {
   ImeAction,

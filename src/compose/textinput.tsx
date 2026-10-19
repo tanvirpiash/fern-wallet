@@ -61,16 +61,29 @@ export class TextFieldValue {
 }
 
 export enum KeyboardType {
-  Text = 'default',
-  Ascii = 'ascii-capable',
-  Number = 'numeric',
-  Phone = 'phone-pad',
-  Uri = 'url',
-  Email = 'email-address',
-  Password = 'default',
-  NumberPassword = 'number-pad',
-  Decimal = 'decimal-pad',
+  Text = 'Text',
+  Ascii = 'Ascii',
+  Number = 'Number',
+  Phone = 'Phone',
+  Uri = 'Uri',
+  Email = 'Email',
+  Password = 'Password',
+  NumberPassword = 'NumberPassword',
+  Decimal = 'Decimal',
 }
+
+/** Compose `KeyboardType` → RN `keyboardType` (secure entry comes from `visualTransformation`, as in Compose). */
+const RN_KEYBOARD_TYPE: Record<KeyboardType, KeyboardTypeOptions> = {
+  [KeyboardType.Text]: 'default',
+  [KeyboardType.Ascii]: 'ascii-capable',
+  [KeyboardType.Number]: 'numeric',
+  [KeyboardType.Phone]: 'phone-pad',
+  [KeyboardType.Uri]: 'url',
+  [KeyboardType.Email]: 'email-address',
+  [KeyboardType.Password]: 'default',
+  [KeyboardType.NumberPassword]: 'number-pad',
+  [KeyboardType.Decimal]: 'decimal-pad',
+};
 
 export enum ImeAction {
   Default = 'default',
@@ -287,7 +300,7 @@ export function BasicTextField(props: BasicTextFieldProps): ReactNode {
     multiline: !singleLine && (maxLines == null || maxLines > 1),
     numberOfLines: maxLines,
     secureTextEntry: visualTransformation.secure,
-    keyboardType: keyboardOptions.keyboardType as KeyboardTypeOptions,
+    keyboardType: RN_KEYBOARD_TYPE[keyboardOptions.keyboardType],
     autoCapitalize: keyboardOptions.capitalization,
     autoCorrect: keyboardOptions.autoCorrect,
     returnKeyType: (ime === ImeAction.Default || ime === ImeAction.None ? undefined : ime) as ReturnKeyTypeOptions | undefined,

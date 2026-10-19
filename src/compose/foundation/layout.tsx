@@ -14,7 +14,7 @@ import { Dimensions, PixelRatio, View, type ViewStyle } from 'react-native';
 import { Alignment, Arrangement, type ArrangementImpl } from '../ui/Alignment';
 import type { Dp } from '../ui/graphics';
 import { Modifier, type ModifierImpl } from '../ui/Modifier';
-import { ModifiedView, ParentKindContext } from '../ui/ModifiedView';
+import { ModifiedView } from '../ui/ModifiedView';
 
 type ChildrenProp = { children?: ReactNode };
 

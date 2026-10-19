@@ -25,7 +25,7 @@ export class AccountMapper {
   toDomain(self: AccountEntity): Effect.Effect<Result.Result<Account, string>> {
     return Effect.result(
       Effect.gen({ self: this }, function* () {
-        if (!!self.isDeleted) return yield* Effect.fail('Account is deleted');
+        if (self.isDeleted) return yield* Effect.fail('Account is deleted');
 
         return Account({
           id: AccountId(self.id),
