@@ -314,6 +314,10 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   = AGP 9 / R8 full mode strips the reflective constructor of WorkManager's Room DB (expo/expo#51337). **v1.0.0 is
   affected** (never installed anywhere before). Fix `d077d3d`: `expo-build-properties.android.extraProguardRules`
   `-keep class * extends androidx.room.RoomDatabase { <init>(); }` → pushed, run #8 verifies.
+- ✅ **Run #8 (`d077d3d`): the R8 fix works** — app starts, no crash, no JS errors in logcat; disclaimer renders.
+  Walk stopped there (4/17): each disclaimer row was a checkbox containing a second tappable `Checkbox`, so the
+  driver's taps toggled every row twice (and TalkBack announced two checkboxes per row). Fixed: `Checkbox` without
+  `onChange` is display-only (like `Radio`), the row is the only checkbox; driver ticks one box per screen re-read.
 - User decisions applied: English only, Fern branding in texts, **navigation fully on Expo Router** (see decisions;
   first a bridge keeping Kotlin's `Navigation`, then the user asked for a full migration — lead: routes/core/root,
   two agents: logic VMs (Navigation removed from 13 DI graphs) + Fern screens). `test/routes.test.ts` (codecs,
@@ -382,8 +386,8 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 (b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) ~~LICENSE decision~~ user (2026-10-19): **no LICENSE file** (the Expo template's MIT was removed; private repo).
 1. ~~Watch the first CI run~~ ✅ green (iteration 7). Check the run for the iteration-7 commit (first release job run
    only on the first `v*` tag — watch it then).
-1b. **Push order:** wait for run #8's `e2e-results` (commit `d077d3d`, R8 fix), then push the Expo Router commit
-   (pushing earlier cancels run #8). Review both walks.
+1b. Run #9 (Expo Router + disclaimer fix) pushed — review its walk (`git fetch origin e2e-results`). Don't push
+   while a run's e2e job is pending. Then tag **v1.0.1** (v1.0.0 crashes at start).
 2. Review the CI emulator walk (`git fetch origin e2e-results`: `report.json`, screenshots, `logcat-errors.txt`), fix
    what it shows. Then install the APK (or `npx expo run:android`), walk the device backlog above, fix runtime bugs.
 3. ~~Remaining polish~~ done (7b: runtime gaps; Fern gaps in `79fbc97`). Left: 6 lint warnings (Kotlin-shaped empty

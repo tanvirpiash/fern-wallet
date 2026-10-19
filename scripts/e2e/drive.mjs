@@ -157,6 +157,18 @@ async function home() {
   if (await visible('Home', 3000)) await tap('Home', 2000);
 }
 
+// Ticks every unchecked checkbox one at a time (re-reading the screen after each tap, so a tap can't be undone by a
+// nested or re-laid-out checkbox), then accepts.
+async function acceptDisclaimer() {
+  for (let i = 0; i < 12; i++) {
+    const n = (await nodes()).find((x) => x.checkable && !x.checked && x.w > 0 && x.h > 0);
+    if (!n) break;
+    adb('shell', 'input', 'tap', String(n.x), String(n.y));
+    await sleep(600);
+  }
+  await tap('I accept and agree');
+}
+
 // ---- Walk ----------------------------------------------------------------------------------------------------
 
 const ONBOARDING_OR_HOME =
@@ -171,13 +183,7 @@ async function main() {
   });
 
   if (await visible('I accept and agree', 2000)) {
-    await step('disclaimer-accept', async () => {
-      for (const n of (await nodes()).filter((x) => x.checkable && !x.checked)) {
-        adb('shell', 'input', 'tap', String(n.x), String(n.y));
-        await sleep(500);
-      }
-      await tap('I accept and agree');
-    });
+    await step('disclaimer-accept', acceptDisclaimer);
   }
 
   if (await visible('Offline account', 3000)) await step('onboarding-offline', () => tap('Offline account'));
@@ -186,13 +192,7 @@ async function main() {
   if (await visible('Add accounts', 5000)) await step('onboarding-accounts', () => tap('Next'));
   if (await visible('Add categories', 5000)) await step('onboarding-categories', () => tap('Finish'));
   if (await visible('I accept and agree', 3000)) {
-    await step('disclaimer-accept-late', async () => {
-      for (const n of (await nodes()).filter((x) => x.checkable && !x.checked)) {
-        adb('shell', 'input', 'tap', String(n.x), String(n.y));
-        await sleep(500);
-      }
-      await tap('I accept and agree');
-    });
+    await step('disclaimer-accept-late', acceptDisclaimer);
   }
 
   await step('home', async () => {

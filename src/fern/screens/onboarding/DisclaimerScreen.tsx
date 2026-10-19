@@ -57,10 +57,8 @@ export const DisclaimerScreenImpl = composable(function DisclaimerScreenImpl(): 
               style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m, padding: space.l }}
             >
               <View style={{ paddingTop: 1 }}>
-                <Checkbox
-                  checked={item.checked}
-                  onChange={() => onEvent(DisclaimerViewEvent.OnCheckboxClick({ index }))}
-                />
+                {/* display-only: the whole row is the checkbox (one tap target, one TalkBack node) */}
+                <Checkbox checked={item.checked} />
               </View>
               <FText variant="body" color={item.checked ? 'text' : 'textMuted'} style={{ flex: 1 }}>
                 {item.text}

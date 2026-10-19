@@ -230,6 +230,7 @@ export function Switch({
 
 // ---------------------------------------------------------------- Checkbox / Radio
 
+/** A checkbox. Without `onChange` it is display-only (inside a pressable checkbox row, e.g. the disclaimer). */
 export function Checkbox({
   checked,
   onChange,
@@ -237,11 +238,30 @@ export function Checkbox({
   disabled,
 }: {
   checked: boolean;
-  onChange: (v: boolean) => void;
+  onChange?: (v: boolean) => void;
   label?: string;
   disabled?: boolean;
 }): ReactNode {
   const { colors } = useFern();
+  const box: ViewStyle = {
+    width: 24,
+    height: 24,
+    borderRadius: 7,
+    borderWidth: checked ? 0 : 2,
+    borderColor: colors.borderStrong,
+    backgroundColor: checked ? colors.primary : 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: disabled ? 0.4 : 1,
+  };
+  const check = checked && <Icon icon={Icons.Check} size={16} color={colors.onPrimary} strokeWidth={3} />;
+  if (!onChange) {
+    return (
+      <View style={box} importantForAccessibility="no-hide-descendants">
+        {check}
+      </View>
+    );
+  }
   return (
     <Tappable
       onPress={() => onChange(!checked)}
@@ -251,19 +271,9 @@ export function Checkbox({
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       accessibilityState={{ checked }}
-      style={{
-        width: 24,
-        height: 24,
-        borderRadius: 7,
-        borderWidth: checked ? 0 : 2,
-        borderColor: colors.borderStrong,
-        backgroundColor: checked ? colors.primary : 'transparent',
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: disabled ? 0.4 : 1,
-      }}
+      style={box}
     >
-      {checked && <Icon icon={Icons.Check} size={16} color={colors.onPrimary} strokeWidth={3} />}
+      {check}
     </Tappable>
   );
 }
