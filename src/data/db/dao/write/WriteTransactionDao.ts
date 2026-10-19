@@ -26,7 +26,10 @@ export interface WriteTransactionDao {
   deleteAll(): Effect.Effect<void>;
 }
 
-export const WriteTransactionDao: Injectable<WriteTransactionDao> = binding<WriteTransactionDao>('com.ivy.data.db.dao.write.WriteTransactionDao', () => RoomDbModule.provideWriteTransactionDao);
+export const WriteTransactionDao: Injectable<WriteTransactionDao> = binding<WriteTransactionDao>(
+  'com.ivy.data.db.dao.write.WriteTransactionDao',
+  () => RoomDbModule.provideWriteTransactionDao,
+);
 
 /** Room-generated implementation. */
 export class WriteTransactionDao_Impl implements WriteTransactionDao {
@@ -41,7 +44,9 @@ export class WriteTransactionDao_Impl implements WriteTransactionDao {
   }
 
   deletedByRecurringRuleIdAndNoDateTime(recurringRuleId: UUID): Effect.Effect<void> {
-    return this.db.execute('DELETE FROM transactions WHERE recurringRuleId = :recurringRuleId AND dateTime IS NULL', { recurringRuleId });
+    return this.db.execute('DELETE FROM transactions WHERE recurringRuleId = :recurringRuleId AND dateTime IS NULL', {
+      recurringRuleId,
+    });
   }
 
   deleteById(id: UUID): Effect.Effect<void> {

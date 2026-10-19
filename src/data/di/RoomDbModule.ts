@@ -28,74 +28,194 @@ import { WriteTagAssociationDao } from '../db/dao/write/WriteTagAssociationDao';
 /** @Module @InstallIn(SingletonComponent::class) */
 export const RoomDbModule = hiltModule({
   /** @Provides @Singleton */
-  provideIvyRoomDatabase: () => providesEffect(IvyRoomDatabase, () => [Context] as const, (appContext) => IvyRoomDatabase.create(appContext)),
+  provideIvyRoomDatabase: () =>
+    providesEffect(
+      IvyRoomDatabase,
+      () => [Context] as const,
+      (appContext) => IvyRoomDatabase.create(appContext),
+    ),
 
   /** @Provides */
-  provideAccountDao: () => provides(AccountDao, () => [IvyRoomDatabase] as const, (db) => db.accountDao),
+  provideAccountDao: () =>
+    provides(
+      AccountDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.accountDao,
+    ),
 
   /** @Provides */
-  provideTransactionDao: () => provides(TransactionDao, () => [IvyRoomDatabase] as const, (db) => db.transactionDao),
+  provideTransactionDao: () =>
+    provides(
+      TransactionDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.transactionDao,
+    ),
 
   /** @Provides */
-  provideCategoryDao: () => provides(CategoryDao, () => [IvyRoomDatabase] as const, (db) => db.categoryDao),
+  provideCategoryDao: () =>
+    provides(
+      CategoryDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.categoryDao,
+    ),
 
   /** @Provides */
-  provideBudgetDao: () => provides(BudgetDao, () => [IvyRoomDatabase] as const, (db) => db.budgetDao),
+  provideBudgetDao: () =>
+    provides(
+      BudgetDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.budgetDao,
+    ),
 
   /** @Provides */
-  providePlannedPaymentRuleDao: () => provides(PlannedPaymentRuleDao, () => [IvyRoomDatabase] as const, (db) => db.plannedPaymentRuleDao),
+  providePlannedPaymentRuleDao: () =>
+    provides(
+      PlannedPaymentRuleDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.plannedPaymentRuleDao,
+    ),
 
   /** @Provides */
-  provideSettingsDao: () => provides(SettingsDao, () => [IvyRoomDatabase] as const, (db) => db.settingsDao),
+  provideSettingsDao: () =>
+    provides(
+      SettingsDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.settingsDao,
+    ),
 
   /** @Provides */
-  provideUserDao: () => provides(UserDao, () => [IvyRoomDatabase] as const, (db) => db.userDao),
+  provideUserDao: () =>
+    provides(
+      UserDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.userDao,
+    ),
 
   /** @Provides */
-  provideExchangeRatesDao: () => provides(ExchangeRatesDao, () => [IvyRoomDatabase] as const, (db) => db.exchangeRatesDao),
+  provideExchangeRatesDao: () =>
+    provides(
+      ExchangeRatesDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.exchangeRatesDao,
+    ),
 
   /** @Provides */
-  provideLoanDao: () => provides(LoanDao, () => [IvyRoomDatabase] as const, (db) => db.loanDao),
+  provideLoanDao: () =>
+    provides(
+      LoanDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.loanDao,
+    ),
 
   /** @Provides */
-  provideLoanRecordDao: () => provides(LoanRecordDao, () => [IvyRoomDatabase] as const, (db) => db.loanRecordDao),
+  provideLoanRecordDao: () =>
+    provides(
+      LoanRecordDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.loanRecordDao,
+    ),
 
   /** @Provides */
-  provideTagDao: () => provides(TagDao, () => [IvyRoomDatabase] as const, (db) => db.tagDao),
+  provideTagDao: () =>
+    provides(
+      TagDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.tagDao,
+    ),
 
   /** @Provides */
-  provideTagAssociationDao: () => provides(TagAssociationDao, () => [IvyRoomDatabase] as const, (db) => db.tagAssociationDao),
+  provideTagAssociationDao: () =>
+    provides(
+      TagAssociationDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.tagAssociationDao,
+    ),
 
   /** @Provides */
-  provideWriteAccountDao: () => provides(WriteAccountDao, () => [IvyRoomDatabase] as const, (db) => db.writeAccountDao),
+  provideWriteAccountDao: () =>
+    provides(
+      WriteAccountDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeAccountDao,
+    ),
 
   /** @Provides */
-  provideWriteTransactionDao: () => provides(WriteTransactionDao, () => [IvyRoomDatabase] as const, (db) => db.writeTransactionDao),
+  provideWriteTransactionDao: () =>
+    provides(
+      WriteTransactionDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeTransactionDao,
+    ),
 
   /** @Provides */
-  provideWriteCategoryDao: () => provides(WriteCategoryDao, () => [IvyRoomDatabase] as const, (db) => db.writeCategoryDao),
+  provideWriteCategoryDao: () =>
+    provides(
+      WriteCategoryDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeCategoryDao,
+    ),
 
   /** @Provides */
-  provideWriteBudgetDao: () => provides(WriteBudgetDao, () => [IvyRoomDatabase] as const, (db) => db.writeBudgetDao),
+  provideWriteBudgetDao: () =>
+    provides(
+      WriteBudgetDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeBudgetDao,
+    ),
 
   /** @Provides */
-  provideWritePlannedPaymentRuleDao: () => provides(WritePlannedPaymentRuleDao, () => [IvyRoomDatabase] as const, (db) => db.writePlannedPaymentRuleDao),
+  provideWritePlannedPaymentRuleDao: () =>
+    provides(
+      WritePlannedPaymentRuleDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writePlannedPaymentRuleDao,
+    ),
 
   /** @Provides */
-  provideWriteSettingsDao: () => provides(WriteSettingsDao, () => [IvyRoomDatabase] as const, (db) => db.writeSettingsDao),
+  provideWriteSettingsDao: () =>
+    provides(
+      WriteSettingsDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeSettingsDao,
+    ),
 
   /** @Provides */
-  provideWriteExchangeRatesDao: () => provides(WriteExchangeRatesDao, () => [IvyRoomDatabase] as const, (db) => db.writeExchangeRatesDao),
+  provideWriteExchangeRatesDao: () =>
+    provides(
+      WriteExchangeRatesDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeExchangeRatesDao,
+    ),
 
   /** @Provides */
-  provideWriteLoanDao: () => provides(WriteLoanDao, () => [IvyRoomDatabase] as const, (db) => db.writeLoanDao),
+  provideWriteLoanDao: () =>
+    provides(
+      WriteLoanDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeLoanDao,
+    ),
 
   /** @Provides */
-  provideWriteLoanRecordDao: () => provides(WriteLoanRecordDao, () => [IvyRoomDatabase] as const, (db) => db.writeLoanRecordDao),
+  provideWriteLoanRecordDao: () =>
+    provides(
+      WriteLoanRecordDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeLoanRecordDao,
+    ),
 
   /** @Provides */
-  provideWriteTagDao: () => provides(WriteTagDao, () => [IvyRoomDatabase] as const, (db) => db.writeTagDao),
+  provideWriteTagDao: () =>
+    provides(
+      WriteTagDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeTagDao,
+    ),
 
   /** @Provides */
-  provideWriteTagAssociationDao: () => provides(WriteTagAssociationDao, () => [IvyRoomDatabase] as const, (db) => db.writeTagAssociationDao),
+  provideWriteTagAssociationDao: () =>
+    provides(
+      WriteTagAssociationDao,
+      () => [IvyRoomDatabase] as const,
+      (db) => db.writeTagAssociationDao,
+    ),
 });

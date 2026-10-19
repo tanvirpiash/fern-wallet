@@ -42,7 +42,13 @@ export class PieChartAct extends FPAction<PieChartAct.Input, PieChartAct.Output>
         CategoryRepository,
         LegacyCategoryIncomeWithAccountFiltersAct,
       ] as const,
-    (accountsAct, trnsWithRangeAndAccFiltersAct, calcTrnsIncomeExpenseAct, categoryRepository, categoryIncomeWithAccountFiltersAct) =>
+    (
+      accountsAct,
+      trnsWithRangeAndAccFiltersAct,
+      calcTrnsIncomeExpenseAct,
+      categoryRepository,
+      categoryIncomeWithAccountFiltersAct,
+    ) =>
       new PieChartAct(
         accountsAct,
         trnsWithRangeAndAccFiltersAct,
@@ -72,11 +78,7 @@ export class PieChartAct extends FPAction<PieChartAct.Input, PieChartAct.Output>
 
   protected override compose(input: PieChartAct.Input): () => Effect.Effect<PieChartAct.Output> {
     return then(
-      () =>
-        this.getUsableAccounts(
-          input.accountIdFilterList,
-          () => this.accountsAct.invoke(Unit),
-        ),
+      () => this.getUsableAccounts(input.accountIdFilterList, () => this.accountsAct.invoke(Unit)),
       (it: readonly [readonly Account[], ReadonlySet<UUID>]) =>
         Effect.gen({ self: this }, function* () {
           const accountsUsed = it[0];
@@ -138,10 +140,8 @@ export class PieChartAct extends FPAction<PieChartAct.Input, PieChartAct.Output>
         }),
       (it: readonly [IncomeExpenseTransferPair, readonly CategoryAmount[]]) =>
         Effect.gen({ self: this }, function* () {
-          const totalAmount = yield* this.calculateTotalAmount(
-            input.type,
-            input.treatTransferAsIncExp,
-            () => Effect.succeed(it[0]),
+          const totalAmount = yield* this.calculateTotalAmount(input.type, input.treatTransferAsIncExp, () =>
+            Effect.succeed(it[0]),
           );
 
           const catAmountList = it[1];
@@ -297,10 +297,14 @@ export class PieChartAct extends FPAction<PieChartAct.Input, PieChartAct.Output>
         !showAccountTransfersCategory ||
         (incExpQuad.transferIncome.equals(BigDecimal.ZERO) && incExpQuad.transferExpense.equals(BigDecimal.ZERO))
       ) {
-        catAmtList = then(categoryAmounts, (it: readonly CategoryAmount[]) => sortedByDescending(it, (ca) => ca.amount));
+        catAmtList = then(categoryAmounts, (it: readonly CategoryAmount[]) =>
+          sortedByDescending(it, (ca) => ca.amount),
+        );
       } else {
         const amt =
-          type === TransactionType.INCOME ? incExpQuad.transferIncome.toDouble() : incExpQuad.transferExpense.toDouble();
+          type === TransactionType.INCOME
+            ? incExpQuad.transferIncome.toDouble()
+            : incExpQuad.transferExpense.toDouble();
 
         const categoryTrans = (yield* transactions())
           .filter((it) => it.type === TransactionType.TRANSFER)

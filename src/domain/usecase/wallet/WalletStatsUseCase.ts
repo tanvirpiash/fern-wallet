@@ -39,7 +39,10 @@ export class WalletStatsUseCase {
    */
   calculate(timeRange: TimeRange): Effect.Effect<WalletStats>;
 
-  calculate(range: TimeRange, outCurrency?: AssetCode): Effect.Effect<ExchangedWalletStats> | Effect.Effect<WalletStats> {
+  calculate(
+    range: TimeRange,
+    outCurrency?: AssetCode,
+  ): Effect.Effect<ExchangedWalletStats> | Effect.Effect<WalletStats> {
     void range;
     void outCurrency;
     // Use the StatSummaryBuilder

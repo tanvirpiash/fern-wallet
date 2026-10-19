@@ -16,9 +16,7 @@ export class AccountsAct extends FPAction<void, ImmutableList<Account>> {
     (accountDao) => new AccountsAct(accountDao),
   );
 
-  constructor(
-    private readonly accountDao: AccountDao,
-  ) {
+  constructor(private readonly accountDao: AccountDao) {
     super();
   }
 

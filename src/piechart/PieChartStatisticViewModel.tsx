@@ -33,7 +33,14 @@ export class PieChartStatisticViewModel extends ComposeViewModel<PieChartStatist
     (settingsDao, ivyContext, pieChartAct, sharedPrefs, timeProvider, timeConverter) =>
       new PieChartStatisticViewModel(settingsDao, ivyContext, pieChartAct, sharedPrefs, timeProvider, timeConverter),
   );
-  static readonly deps = viewModelDeps(() => [SettingsDao, IvyWalletCtx, PieChartAct, SharedPrefs, TimeProvider, TimeConverter]);
+  static readonly deps = viewModelDeps(() => [
+    SettingsDao,
+    IvyWalletCtx,
+    PieChartAct,
+    SharedPrefs,
+    TimeProvider,
+    TimeConverter,
+  ]);
 
   constructor(
     private readonly settingsDao: SettingsDao,

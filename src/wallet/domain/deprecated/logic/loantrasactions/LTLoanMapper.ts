@@ -19,7 +19,9 @@ import { LoanTransactionsCore } from '@ivy/legacy/domain/deprecated/logic/loantr
 import type { CreateLoanData } from '../model/CreateLoanData';
 
 export class LTLoanMapper {
-  static readonly Tag = Context.Service<LTLoanMapper>('com.ivy.wallet.domain.deprecated.logic.loantrasactions.LTLoanMapper');
+  static readonly Tag = Context.Service<LTLoanMapper>(
+    'com.ivy.wallet.domain.deprecated.logic.loantrasactions.LTLoanMapper',
+  );
   static readonly layer: Layer.Layer<LTLoanMapper> = injectable(
     LTLoanMapper.Tag,
     () => [LoanTransactionsCore] as const,
@@ -95,10 +97,7 @@ export class LTLoanMapper {
           return; // return@computationThread
         }
 
-        const newLoanRecords = yield* this.calculateLoanRecords(
-          newLoanAccountId,
-          loanId,
-        );
+        const newLoanRecords = yield* this.calculateLoanRecords(newLoanAccountId, loanId);
 
         yield* this.ltCore.saveLoanRecords(newLoanRecords);
       });
@@ -145,10 +144,7 @@ export class LTLoanMapper {
     });
   }
 
-  private calculateLoanRecords(
-    newAccountId: UUID | null,
-    loanId: UUID,
-  ): Effect.Effect<LoanRecord[]> {
+  private calculateLoanRecords(newAccountId: UUID | null, loanId: UUID): Effect.Effect<LoanRecord[]> {
     return Effect.gen({ self: this }, function* () {
       // scopedIOThread { scope ->
       const loanRecords = yield* Effect.all(
@@ -157,16 +153,15 @@ export class LTLoanMapper {
           .map((loanRecord) =>
             // scope.async {
             Effect.gen({ self: this }, function* () {
-              const convertedAmount: number | null =
-                yield* this.ltCore.computeConvertedAmount(
-                  loanRecord.accountId, // oldLoanRecordAccountId
-                  loanRecord.convertedAmount, // oldLonRecordConvertedAmount
-                  loanRecord.amount, // oldLoanRecordAmount
-                  loanRecord.accountId, // newLoanRecordAccountID
-                  loanRecord.amount, // newLoanRecordAmount
-                  newAccountId, // loanAccountId
-                  (yield* this.ltCore.fetchAccounts()).map((it) => accountToLegacyDomain(it)), // accounts
-                );
+              const convertedAmount: number | null = yield* this.ltCore.computeConvertedAmount(
+                loanRecord.accountId, // oldLoanRecordAccountId
+                loanRecord.convertedAmount, // oldLonRecordConvertedAmount
+                loanRecord.amount, // oldLoanRecordAmount
+                loanRecord.accountId, // newLoanRecordAccountID
+                loanRecord.amount, // newLoanRecordAmount
+                newAccountId, // loanAccountId
+                (yield* this.ltCore.fetchAccounts()).map((it) => accountToLegacyDomain(it)), // accounts
+              );
               return { ...loanRecord, convertedAmount: convertedAmount };
             }),
           ),

@@ -13,11 +13,14 @@ import { toDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { incrementDate } from '@ivy/legacy/IntervalTypeExt';
 
 export class PlannedPaymentsGenerator {
-  static readonly Tag = Context.Service<PlannedPaymentsGenerator>('com.ivy.wallet.domain.deprecated.logic.PlannedPaymentsGenerator');
+  static readonly Tag = Context.Service<PlannedPaymentsGenerator>(
+    'com.ivy.wallet.domain.deprecated.logic.PlannedPaymentsGenerator',
+  );
   static readonly layer: Layer.Layer<PlannedPaymentsGenerator> = injectable(
     PlannedPaymentsGenerator.Tag,
     () => [TransactionMapper, TransactionRepository] as const,
-    (transactionMapper, transactionRepository) => new PlannedPaymentsGenerator(transactionMapper, transactionRepository),
+    (transactionMapper, transactionRepository) =>
+      new PlannedPaymentsGenerator(transactionMapper, transactionRepository),
   );
 
   constructor(
@@ -30,9 +33,7 @@ export class PlannedPaymentsGenerator {
   generate(rule: PlannedPaymentRule): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       // delete all not happened transactions
-      yield* this.transactionRepository.deletedByRecurringRuleIdAndNoDateTime(
-        rule.id,
-      );
+      yield* this.transactionRepository.deletedByRecurringRuleIdAndNoDateTime(rule.id);
 
       if (rule.oneTime) {
         yield* this.generateOneTime(rule);
@@ -74,19 +75,12 @@ export class PlannedPaymentsGenerator {
           trnsToSkip--;
         } else {
           // generate transaction
-          yield* this.generateTransaction(
-            rule,
-            date,
-          );
+          yield* this.generateTransaction(rule, date);
           generatedTransactions++;
         }
 
         const intervalN = nn(rule.intervalN);
-        date = incrementDate(
-          nn(rule.intervalType),
-          date,
-          intervalN,
-        );
+        date = incrementDate(nn(rule.intervalType), date, intervalN);
       }
     });
   }

@@ -28,9 +28,7 @@ export interface Account {
 }
 
 /** @deprecated Legacy data model. Will be deleted */
-export function Account(
-  p: Pick<Account, 'name' | 'color'> & Partial<Omit<Account, 'name' | 'color'>>,
-): Account {
+export function Account(p: Pick<Account, 'name' | 'color'> & Partial<Omit<Account, 'name' | 'color'>>): Account {
   return {
     currency: null,
     icon: null,

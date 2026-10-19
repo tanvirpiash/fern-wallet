@@ -2,15 +2,7 @@ import { getCalendars } from 'expo-localization';
 import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE } from '@ivy/base/time/TimeRange';
 import type { TimeConverter } from '@ivy/base/time/TimeConverter';
-import {
-  DateTimeFormatter,
-  Instant,
-  LocalDate,
-  LocalDateTime,
-  LocalTime,
-  ZoneId,
-  ZoneOffset,
-} from '@ivy/java/time';
+import { DateTimeFormatter, Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@ivy/java/time';
 import { Locale } from '@ivy/java/util';
 import { R } from '@ivy/R';
 
@@ -77,7 +69,11 @@ export function formatNicely(
   arg3?: ZoneId,
 ): string {
   if (self instanceof LocalDateTime) {
-    return formatNicelyDateTime(self, (arg1 as boolean | undefined) ?? false, (arg2 as ZoneId | undefined) ?? ZoneId.systemDefault());
+    return formatNicelyDateTime(
+      self,
+      (arg1 as boolean | undefined) ?? false,
+      (arg2 as ZoneId | undefined) ?? ZoneId.systemDefault(),
+    );
   }
   return formatNicelyDate(
     self,
@@ -218,19 +214,27 @@ export function closeDay(self: LocalDate): string | null {
  */
 export function formatLocal(self: LocalDateTime, pattern?: string, zone?: ZoneId): string;
 export function formatLocal(self: LocalDate, pattern?: string, zone?: ZoneId): string;
-export function formatLocal(self: LocalDateTime | LocalDate, pattern?: string, zone: ZoneId = ZoneId.systemDefault()): string {
+export function formatLocal(
+  self: LocalDateTime | LocalDate,
+  pattern?: string,
+  zone: ZoneId = ZoneId.systemDefault(),
+): string {
   if (self instanceof LocalDateTime) {
     const localDateTime = convertUTCtoLocal(self, zone);
     // NOTE(port): `temporal.format(formatter)` -> `formatter.format(temporal)` (the runtime's locale-aware formatter).
-    return DateTimeFormatter.ofPattern(pattern ?? 'dd MMM yyyy, HH:mm')
+    return (
+      DateTimeFormatter.ofPattern(pattern ?? 'dd MMM yyyy, HH:mm')
+        .withLocale(Locale.getDefault())
+        // .withZone(zone) // this is if you want to display the Zone in the pattern
+        .format(localDateTime.atZone(zone))
+    );
+  }
+  return (
+    DateTimeFormatter.ofPattern(pattern ?? 'dd MMM yyyy')
       .withLocale(Locale.getDefault())
       // .withZone(zone) // this is if you want to display the Zone in the pattern
-      .format(localDateTime.atZone(zone));
-  }
-  return DateTimeFormatter.ofPattern(pattern ?? 'dd MMM yyyy')
-    .withLocale(Locale.getDefault())
-    // .withZone(zone) // this is if you want to display the Zone in the pattern
-    .format(self);
+      .format(self)
+  );
 }
 
 /** Kotlin `fun LocalDateTime.format(pattern: String): String` */

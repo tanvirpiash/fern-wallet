@@ -16,8 +16,6 @@ class PositiveDoubleCompanion extends Exact<number, PositiveDouble> {
     if (!Number.isFinite(raw)) return Result.fail('Is not a finite number');
     return Result.succeed(make(raw));
   }
-
 }
 
 export const PositiveDouble = new PositiveDoubleCompanion();
-

@@ -8,7 +8,8 @@ export interface RemoteExchangeRatesDataSource {
   fetchEurExchangeRates(): Effect.Effect<Result.Result<ExchangeRatesResponse, string>>;
 }
 
-export const RemoteExchangeRatesDataSource: Injectable<RemoteExchangeRatesDataSource> = binding<RemoteExchangeRatesDataSource>(
-  'com.ivy.data.remote.RemoteExchangeRatesDataSource',
-  () => RemoteDataSourceModule.bindExchangeRatesDataSource,
-);
+export const RemoteExchangeRatesDataSource: Injectable<RemoteExchangeRatesDataSource> =
+  binding<RemoteExchangeRatesDataSource>(
+    'com.ivy.data.remote.RemoteExchangeRatesDataSource',
+    () => RemoteDataSourceModule.bindExchangeRatesDataSource,
+  );

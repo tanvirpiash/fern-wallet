@@ -41,7 +41,9 @@ interface DriveFileListDto {
 }
 
 const DriveFileListDto = serializable<DriveFileListDto>({
-  files: Field.list(DriveFileDto).default(() => []).named('files'),
+  files: Field.list(DriveFileDto)
+    .default(() => [])
+    .named('files'),
 });
 
 /** @Keep @Serializable (private) */

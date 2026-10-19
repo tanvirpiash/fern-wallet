@@ -20,7 +20,10 @@ export interface WriteCategoryDao {
   deleteAll(): Effect.Effect<void>;
 }
 
-export const WriteCategoryDao: Injectable<WriteCategoryDao> = binding<WriteCategoryDao>('com.ivy.data.db.dao.write.WriteCategoryDao', () => RoomDbModule.provideWriteCategoryDao);
+export const WriteCategoryDao: Injectable<WriteCategoryDao> = binding<WriteCategoryDao>(
+  'com.ivy.data.db.dao.write.WriteCategoryDao',
+  () => RoomDbModule.provideWriteCategoryDao,
+);
 
 /** Room-generated implementation. */
 export class WriteCategoryDao_Impl implements WriteCategoryDao {

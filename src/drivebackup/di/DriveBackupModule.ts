@@ -149,10 +149,14 @@ export const DriveBackupModule = hiltModule({
    * @Provides @Singleton @DriveHttpClient
    */
   provideDriveHttpClient: () =>
-    provides(DriveHttpClient, () => [Json] as const, (json) => {
-      return new HttpClient(
-        json, // install(ContentNegotiation) { json(json) }
-        TIMEOUT_MS, // install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MS; socketTimeoutMillis = TIMEOUT_MS }
-      );
-    }),
+    provides(
+      DriveHttpClient,
+      () => [Json] as const,
+      (json) => {
+        return new HttpClient(
+          json, // install(ContentNegotiation) { json(json) }
+          TIMEOUT_MS, // install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MS; socketTimeoutMillis = TIMEOUT_MS }
+        );
+      },
+    ),
 });

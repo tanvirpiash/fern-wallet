@@ -71,7 +71,9 @@ export interface TransactionMetadata {
   readonly loanRecordId: UUID | null;
 }
 
-export function TransactionMetadata(p: Omit<TransactionMetadata, 'loanId'> & { loanId?: UUID | null }): TransactionMetadata {
+export function TransactionMetadata(
+  p: Omit<TransactionMetadata, 'loanId'> & { loanId?: UUID | null },
+): TransactionMetadata {
   return { loanId: null, ...p };
 }
 

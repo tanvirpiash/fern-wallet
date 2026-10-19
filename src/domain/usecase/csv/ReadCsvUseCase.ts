@@ -54,7 +54,9 @@ class CSVReader {
       const nextLine = this.linesRead < this.lines.length ? this.lines[this.linesRead++] : null;
       if (nextLine == null) {
         if (this.parser.isPending()) {
-          throw new Error(`CsvMalformedLineException: Unterminated quoted field at end of CSV line (line ${this.linesRead})`);
+          throw new Error(
+            `CsvMalformedLineException: Unterminated quoted field at end of CSV line (line ${this.linesRead})`,
+          );
         }
         return result;
       }
@@ -177,6 +179,8 @@ class CSVParser {
   }
 
   private isNextCharacterEscapable(nextLine: string, inQuotes: boolean, i: number): boolean {
-    return inQuotes && nextLine.length > i + 1 && (nextLine[i + 1] === this.quotechar || nextLine[i + 1] === this.escape);
+    return (
+      inQuotes && nextLine.length > i + 1 && (nextLine[i + 1] === this.quotechar || nextLine[i + 1] === this.escape)
+    );
   }
 }

@@ -8,7 +8,9 @@ export function FeaturesUiState(p: FeaturesUiState): FeaturesUiState {
   return p;
 }
 
-export type FeatureItemViewState = FeatureItemViewState.FeatureToggleViewState | FeatureItemViewState.FeatureHeaderViewState;
+export type FeatureItemViewState =
+  | FeatureItemViewState.FeatureToggleViewState
+  | FeatureItemViewState.FeatureHeaderViewState;
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace FeatureItemViewState {

@@ -9,7 +9,15 @@
  * `Modifier.align(…)`. A composable that emits several root nodes into a Box should give them explicit
  * positioning (`Modifier.matchParentSize()`, `align`, or `fillMaxSize`).
  */
-import React, { Children, createContext, isValidElement, use, useState, type ReactElement, type ReactNode } from 'react';
+import React, {
+  Children,
+  createContext,
+  isValidElement,
+  use,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { Dimensions, PixelRatio, View, type ViewStyle } from 'react-native';
 import { Alignment, Arrangement, type ArrangementImpl } from '../ui/Alignment';
 import type { Dp } from '../ui/graphics';
@@ -26,7 +34,12 @@ export interface ColumnProps extends ChildrenProp {
   horizontalAlignment?: Alignment;
 }
 
-export function Column({ modifier = Modifier, verticalArrangement = Arrangement.Top, horizontalAlignment = Alignment.Start, children }: ColumnProps): ReactNode {
+export function Column({
+  modifier = Modifier,
+  verticalArrangement = Arrangement.Top,
+  horizontalAlignment = Alignment.Start,
+  children,
+}: ColumnProps): ReactNode {
   const contentStyle: ViewStyle = {
     flexDirection: 'column',
     alignItems: horizontalAlignment.horizontalFlex ?? 'flex-start',
@@ -45,7 +58,12 @@ export interface RowProps extends ChildrenProp {
   verticalAlignment?: Alignment;
 }
 
-export function Row({ modifier = Modifier, horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.Top, children }: RowProps): ReactNode {
+export function Row({
+  modifier = Modifier,
+  horizontalArrangement = Arrangement.Start,
+  verticalAlignment = Alignment.Top,
+  children,
+}: RowProps): ReactNode {
   const contentStyle: ViewStyle = {
     flexDirection: 'row',
     alignItems: verticalAlignment.verticalFlex ?? 'flex-start',
@@ -64,7 +82,11 @@ export function FlowRow({
   horizontalArrangement = Arrangement.Start,
   verticalArrangement,
   children,
-}: ChildrenProp & { modifier?: ModifierImpl; horizontalArrangement?: ArrangementImpl; verticalArrangement?: ArrangementImpl }): ReactNode {
+}: ChildrenProp & {
+  modifier?: ModifierImpl;
+  horizontalArrangement?: ArrangementImpl;
+  verticalArrangement?: ArrangementImpl;
+}): ReactNode {
   const h = horizontalArrangement.toFlex();
   const contentStyle: ViewStyle = {
     flexDirection: 'row',

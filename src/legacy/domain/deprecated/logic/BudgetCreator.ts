@@ -23,10 +23,7 @@ export class BudgetCreator {
     private readonly budgetWriter: WriteBudgetDao,
   ) {}
 
-  createBudget(
-    data: CreateBudgetData,
-    onRefreshUI: (budget: Budget) => Effect.Effect<void>,
-  ): Effect.Effect<void> {
+  createBudget(data: CreateBudgetData, onRefreshUI: (budget: Budget) => Effect.Effect<void>): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       const name = data.name;
       if (isBlank(name)) return;
@@ -57,10 +54,7 @@ export class BudgetCreator {
     });
   }
 
-  editBudget(
-    updatedBudget: Budget,
-    onRefreshUI: (budget: Budget) => Effect.Effect<void>,
-  ): Effect.Effect<void> {
+  editBudget(updatedBudget: Budget, onRefreshUI: (budget: Budget) => Effect.Effect<void>): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       if (isBlank(updatedBudget.name)) return;
       if (updatedBudget.amount <= 0.0) return;
@@ -83,10 +77,7 @@ export class BudgetCreator {
     });
   }
 
-  deleteBudget(
-    budget: Budget,
-    onRefreshUI: () => Effect.Effect<void>,
-  ): Effect.Effect<void> {
+  deleteBudget(budget: Budget, onRefreshUI: () => Effect.Effect<void>): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       yield* tryCatch(
         Effect.gen({ self: this }, function* () {

@@ -25,7 +25,10 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <Column modifier={Modifier.fillMaxSize().padding(24).background(Color(0xff6b4dff))}>
-        <Text text={`${stringResource(R.string.accounts)} ${v} ${d} ${n} ${String(Smoke.answer)}`} color={Color.White} />
+        <Text
+          text={`${stringResource(R.string.accounts)} ${v} ${d} ${n} ${String(Smoke.answer)}`}
+          color={Color.White}
+        />
         <Text text={e} color={Color.White} />
       </Column>
     </SafeAreaProvider>

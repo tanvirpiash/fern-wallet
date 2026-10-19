@@ -229,9 +229,7 @@ export class AccountsViewModel extends ComposeViewModel<AccountsState, AccountsE
 
   private startInternally(): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
-      const period = TimePeriod.currentMonth(
-        /* startDayOfMonth = */ this.ivyContext.startDayOfMonth,
-      ); // this must be monthly
+      const period = TimePeriod.currentMonth(/* startDayOfMonth = */ this.ivyContext.startDayOfMonth); // this must be monthly
       const range = toRange(period, this.ivyContext.startDayOfMonth, this.timeConverter, this.timeProvider);
 
       const baseCurrencyCode = yield* this.baseCurrencyAct.invoke();

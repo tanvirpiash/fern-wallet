@@ -58,14 +58,16 @@ export class TransactionMapper {
 
         const accountId = AccountId(self.accountId);
         const sourceAccount = yield* this.accountRepository.findById(accountId);
-        if (sourceAccount == null) return yield* Effect.fail(`No source account for transaction: ${entityToString(self)}`);
+        if (sourceAccount == null)
+          return yield* Effect.fail(`No source account for transaction: ${entityToString(self)}`);
         const fromValue = PositiveValue({
           amount: yield* Effect.fromResult(PositiveDouble.from(self.amount)),
           asset: sourceAccount.asset,
         });
 
         const notBlankTitle = self.title != null ? Result.getOrNull(NotBlankTrimmedString.from(self.title)) : null;
-        const notBlankDescription = self.description != null ? Result.getOrNull(NotBlankTrimmedString.from(self.description)) : null;
+        const notBlankDescription =
+          self.description != null ? Result.getOrNull(NotBlankTrimmedString.from(self.description)) : null;
         const category = self.categoryId != null ? CategoryId(self.categoryId) : null;
         const transactionId = TransactionId(self.id);
 
@@ -103,11 +105,13 @@ export class TransactionMapper {
           case TransactionType.TRANSFER: {
             const toAccountId = self.toAccountId != null ? AccountId(self.toAccountId) : null;
             if (toAccountId == null) {
-              return yield* Effect.fail(`No destination account id associated with transaction '${entityToString(self)}'`);
+              return yield* Effect.fail(
+                `No destination account id associated with transaction '${entityToString(self)}'`,
+              );
             }
             if (!(accountId !== toAccountId)) {
               return yield* Effect.fail(
-                'Self transfers aren\'t allowed. Source and destination accounts ' +
+                "Self transfers aren't allowed. Source and destination accounts " +
                   `must be different for transaction: ${entityToString(self)}`,
               );
             }
@@ -118,7 +122,9 @@ export class TransactionMapper {
             }
 
             const toValue = PositiveValue({
-              amount: (self.toAmount != null ? Result.getOrNull(PositiveDouble.from(self.toAmount)) : null) ?? fromValue.amount,
+              amount:
+                (self.toAmount != null ? Result.getOrNull(PositiveDouble.from(self.toAmount)) : null) ??
+                fromValue.amount,
               asset: toAccount.asset,
             });
 

@@ -149,12 +149,7 @@ const NumberRow = composable(function NumberRow({
       <Spacer modifier={Modifier.width(24)} />
 
       {rangeTo(fromInclusive, toInclusive).map((number) => (
-        <NumberRowItem
-          key={number}
-          number={number}
-          selectedNumber={selectedNumber}
-          onClick={onClick}
-        />
+        <NumberRowItem key={number} number={number} selectedNumber={selectedNumber} onClick={onClick} />
       ))}
 
       <Spacer modifier={Modifier.width(24)} />

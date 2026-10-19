@@ -19,9 +19,9 @@ export function IvyCurrency(fiatCurrency: Currency): IvyCurrency;
 export function IvyCurrency(p: IvyCurrency | Currency): IvyCurrency {
   if (p instanceof Currency) {
     return {
-    code: p.currencyCode,
-    name: p.displayName,
-    isCrypto: false,
+      code: p.currencyCode,
+      name: p.displayName,
+      isCrypto: false,
     };
   }
   return p;

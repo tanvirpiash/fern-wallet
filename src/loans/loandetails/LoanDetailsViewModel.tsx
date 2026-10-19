@@ -556,7 +556,10 @@ export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenStat
           editLoanRecordData.reCalculateLoanAmount, // reCalculateLoanAmount
         );
 
-        const modifiedLoanRecord: LoanRecord = { ...editLoanRecordData.newLoanRecord, convertedAmount: convertedAmount };
+        const modifiedLoanRecord: LoanRecord = {
+          ...editLoanRecordData.newLoanRecord,
+          convertedAmount: convertedAmount,
+        };
 
         yield* this.loanTransactionsLogic.LoanRecord.editAssociatedLoanRecordTransaction(
           localLoan, // loan
@@ -599,9 +602,8 @@ export class LoanDetailsViewModel extends ComposeViewModel<LoanDetailsScreenStat
   private handleChangeDate(): void {
     const recordDateTime = this.loanRecordModalData.value?.loanRecord?.dateTime ?? null;
     this.dateTimePicker.pickDate(
-      (recordDateTime != null
-        ? this.timeConverter.toUTC(this.timeConverter.toLocalDateTime(recordDateTime))
-        : null) ?? this.timeProvider.utcNow(),
+      (recordDateTime != null ? this.timeConverter.toUTC(this.timeConverter.toLocalDateTime(recordDateTime)) : null) ??
+        this.timeProvider.utcNow(),
       (localDate) => {
         const dt = this.loanRecordModalData.value?.loanRecord?.dateTime ?? null;
         const localTime = (dt != null ? this.timeConverter.toLocalTime(dt) : null) ?? this.timeProvider.localTimeNow();

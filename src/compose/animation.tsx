@@ -245,7 +245,8 @@ export type ExitTransition = EnterExit;
 
 export const fadeIn = (p: { animationSpec?: AnimationSpec } = {}) => enterExit({ fade: true, spec: p.animationSpec });
 export const fadeOut = (p: { animationSpec?: AnimationSpec } = {}) => enterExit({ fade: true, spec: p.animationSpec });
-export const expandVertically = (p: { animationSpec?: AnimationSpec } = {}) => enterExit({ expand: true, spec: p.animationSpec });
+export const expandVertically = (p: { animationSpec?: AnimationSpec } = {}) =>
+  enterExit({ expand: true, spec: p.animationSpec });
 export const shrinkVertically = expandVertically;
 export const expandHorizontally = expandVertically;
 export const shrinkHorizontally = expandVertically;
@@ -255,14 +256,18 @@ export const scaleIn = (p: { initialScale?: number; animationSpec?: AnimationSpe
   enterExit({ scale: p.initialScale ?? 0, spec: p.animationSpec });
 export const scaleOut = (p: { targetScale?: number; animationSpec?: AnimationSpec } = {}) =>
   enterExit({ scale: p.targetScale ?? 0, spec: p.animationSpec });
-export const slideInVertically = (p: { initialOffsetY?: (fullHeight: number) => number; animationSpec?: AnimationSpec } = {}) =>
-  enterExit({ slideY: p.initialOffsetY ?? ((h) => -h / 2), spec: p.animationSpec });
-export const slideOutVertically = (p: { targetOffsetY?: (fullHeight: number) => number; animationSpec?: AnimationSpec } = {}) =>
-  enterExit({ slideY: p.targetOffsetY ?? ((h) => -h / 2), spec: p.animationSpec });
-export const slideInHorizontally = (p: { initialOffsetX?: (fullWidth: number) => number; animationSpec?: AnimationSpec } = {}) =>
-  enterExit({ slideX: p.initialOffsetX ?? ((w) => -w / 2), spec: p.animationSpec });
-export const slideOutHorizontally = (p: { targetOffsetX?: (fullWidth: number) => number; animationSpec?: AnimationSpec } = {}) =>
-  enterExit({ slideX: p.targetOffsetX ?? ((w) => -w / 2), spec: p.animationSpec });
+export const slideInVertically = (
+  p: { initialOffsetY?: (fullHeight: number) => number; animationSpec?: AnimationSpec } = {},
+) => enterExit({ slideY: p.initialOffsetY ?? ((h) => -h / 2), spec: p.animationSpec });
+export const slideOutVertically = (
+  p: { targetOffsetY?: (fullHeight: number) => number; animationSpec?: AnimationSpec } = {},
+) => enterExit({ slideY: p.targetOffsetY ?? ((h) => -h / 2), spec: p.animationSpec });
+export const slideInHorizontally = (
+  p: { initialOffsetX?: (fullWidth: number) => number; animationSpec?: AnimationSpec } = {},
+) => enterExit({ slideX: p.initialOffsetX ?? ((w) => -w / 2), spec: p.animationSpec });
+export const slideOutHorizontally = (
+  p: { targetOffsetX?: (fullWidth: number) => number; animationSpec?: AnimationSpec } = {},
+) => enterExit({ slideX: p.targetOffsetX ?? ((w) => -w / 2), spec: p.animationSpec });
 
 export function AnimatedVisibility({
   visible,
@@ -332,7 +337,10 @@ export function Crossfade<T>({
     if (!Object.is(targetState, shown)) setPhase('out');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetState]);
-  const half: AnimationSpec = animationSpec.kind === 'tween' ? { ...animationSpec, durationMillis: animationSpec.durationMillis / 2 } : animationSpec;
+  const half: AnimationSpec =
+    animationSpec.kind === 'tween'
+      ? { ...animationSpec, durationMillis: animationSpec.durationMillis / 2 }
+      : animationSpec;
   const opacity = useAnimatedNumber(phase === 'out' ? 0 : 1, half, (v) => {
     if (v === 0) {
       setShown(targetState);

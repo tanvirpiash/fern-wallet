@@ -16,7 +16,14 @@ import '@ivy/legacy/utils/ComposeExt';
 import { R } from '@ivy/R';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { IvyButton } from '@ivy/wallet/ui/theme/components/IvyButton';
-import { findContrastTextColor, Gradient, Green, isDarkColor, MediumBlack, MediumWhite } from '@ivy/wallet/ui/theme/IvyColors';
+import {
+  findContrastTextColor,
+  Gradient,
+  Green,
+  isDarkColor,
+  MediumBlack,
+  MediumWhite,
+} from '@ivy/wallet/ui/theme/IvyColors';
 
 // NOTE(port): `filterIsInstance(Transaction::class.java)` — `TransactionHistoryItem` is an open interface;
 // a legacy `Transaction` is recognised structurally by its `accountId` field.

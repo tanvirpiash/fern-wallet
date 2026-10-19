@@ -17,9 +17,7 @@ export class AccTrnsAct extends FPAction<AccTrnsAct.Input, Transaction[]> {
     (transactionRepository) => new AccTrnsAct(transactionRepository),
   );
 
-  constructor(
-    private readonly transactionRepository: TransactionRepository,
-  ) {
+  constructor(private readonly transactionRepository: TransactionRepository) {
     super();
   }
 

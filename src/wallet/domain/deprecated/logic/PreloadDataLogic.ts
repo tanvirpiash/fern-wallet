@@ -192,9 +192,7 @@ export class PreloadDataLogic {
     ];
   }
 
-  private preloadCategory(
-    data: CreateCategoryData,
-  ): Effect.Effect<void> {
+  private preloadCategory(data: CreateCategoryData): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       // eslint-disable-next-line @typescript-eslint/no-this-alias
       const self = this;

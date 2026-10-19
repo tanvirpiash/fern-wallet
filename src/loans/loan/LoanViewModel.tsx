@@ -474,7 +474,8 @@ export class LoanViewModel extends ComposeViewModel<LoanScreenState, LoanScreenE
   }
 
   private findCurrencyCode(accounts: readonly Account[], accountId: UUID | null): string {
-    const currency = accountId != null ? (accounts.find((account) => account.id === accountId)?.currency ?? null) : null;
+    const currency =
+      accountId != null ? (accounts.find((account) => account.id === accountId)?.currency ?? null) : null;
     return currency ?? this.defaultCurrencyCode;
   }
 
@@ -485,17 +486,20 @@ export class LoanViewModel extends ComposeViewModel<LoanScreenState, LoanScreenE
   private calculateAmountPaidAndTotalAmount(loan: Loan): Effect.Effect<Pair<number, number>> {
     return Effect.gen({ self: this }, function* () {
       const loanRecords = yield* ioThread(() => this.loanRecordDao.findAllByLoanId(loan.id));
-      const [amountPaid, loanTotalAmount] = loanRecords.reduce<Pair<number, number>>((value, loanRecord) => {
-        const [currentAmountPaid, currentLoanTotalAmount] = value;
-        if (loanRecord.interest) return value;
-        const convertedAmount = loanRecord.convertedAmount ?? loanRecord.amount;
+      const [amountPaid, loanTotalAmount] = loanRecords.reduce<Pair<number, number>>(
+        (value, loanRecord) => {
+          const [currentAmountPaid, currentLoanTotalAmount] = value;
+          if (loanRecord.interest) return value;
+          const convertedAmount = loanRecord.convertedAmount ?? loanRecord.amount;
 
-        return processByType<Pair<number, number>>(
-          loanRecord.loanRecordType,
-          () => [currentAmountPaid + convertedAmount, currentLoanTotalAmount], // decreaseAction
-          () => [currentAmountPaid, currentLoanTotalAmount + convertedAmount], // increaseAction
-        );
-      }, [0.0, loan.amount]);
+          return processByType<Pair<number, number>>(
+            loanRecord.loanRecordType,
+            () => [currentAmountPaid + convertedAmount, currentLoanTotalAmount], // decreaseAction
+            () => [currentAmountPaid, currentLoanTotalAmount + convertedAmount], // increaseAction
+          );
+        },
+        [0.0, loan.amount],
+      );
       return [amountPaid, loanTotalAmount] as const;
     });
   }

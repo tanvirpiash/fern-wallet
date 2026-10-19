@@ -21,9 +21,26 @@ export class TagRepository {
   static readonly Tag = Context.Service<TagRepository>('com.ivy.data.repository.TagRepository');
   static readonly layer: Layer.Layer<TagRepository> = injectable(
     TagRepository.Tag,
-    () => [TagMapper, TagDao, TagAssociationDao, WriteTagDao, WriteTagAssociationDao, DispatchersProvider, RepositoryMemoFactory] as const,
+    () =>
+      [
+        TagMapper,
+        TagDao,
+        TagAssociationDao,
+        WriteTagDao,
+        WriteTagAssociationDao,
+        DispatchersProvider,
+        RepositoryMemoFactory,
+      ] as const,
     (mapper, tagDao, tagAssociationDao, writeTagDao, writeTagAssociationDao, dispatchersProvider, memoFactory) =>
-      new TagRepository(mapper, tagDao, tagAssociationDao, writeTagDao, writeTagAssociationDao, dispatchersProvider, memoFactory),
+      new TagRepository(
+        mapper,
+        tagDao,
+        tagAssociationDao,
+        writeTagDao,
+        writeTagAssociationDao,
+        dispatchersProvider,
+        memoFactory,
+      ),
   );
 
   private readonly memo: RepositoryMemo<Tag, TagId>;
@@ -52,12 +69,16 @@ export class TagRepository {
   }
 
   private findByIdOperation(id: TagId): Effect.Effect<Tag | null> {
-    return Effect.map(this.tagDao.findByIds(id.value), (it) => (it != null ? Result.getOrNull(this.mapper.toDomain(it)) : null));
+    return Effect.map(this.tagDao.findByIds(id.value), (it) =>
+      it != null ? Result.getOrNull(this.mapper.toDomain(it)) : null,
+    );
   }
 
   findByAssociatedId(id: AssociationId): Effect.Effect<Tag[]>;
   findByAssociatedId(ids: readonly AssociationId[]): Effect.Effect<Map<AssociationId, Tag[]>>;
-  findByAssociatedId(arg: AssociationId | readonly AssociationId[]): Effect.Effect<Tag[]> | Effect.Effect<Map<AssociationId, Tag[]>> {
+  findByAssociatedId(
+    arg: AssociationId | readonly AssociationId[],
+  ): Effect.Effect<Tag[]> | Effect.Effect<Map<AssociationId, Tag[]>> {
     if (!Array.isArray(arg)) {
       const id = arg as AssociationId;
       return Effect.map(this.tagDao.findTagsByAssociatedId(id.value), (entities) =>
@@ -88,13 +109,17 @@ export class TagRepository {
   findAll(): Effect.Effect<readonly Tag[]> {
     return this.memo.findAll(
       /* findAllOperation = */ () =>
-        Effect.map(this.tagDao.findAll(), (entities) => mapNotNull(entities, (it) => Result.getOrNull(this.mapper.toDomain(it)))),
+        Effect.map(this.tagDao.findAll(), (entities) =>
+          mapNotNull(entities, (it) => Result.getOrNull(this.mapper.toDomain(it))),
+        ),
       /* sortMemo = */ (self) => sortedByDescending(self, (it) => it.creationTimestamp.epochSecond()),
     );
   }
 
   findByText(text: string): Effect.Effect<Tag[]> {
-    return Effect.map(this.tagDao.findByText(text), (entities) => mapNotNull(entities, (it) => Result.getOrNull(this.mapper.toDomain(it))));
+    return Effect.map(this.tagDao.findByText(text), (entities) =>
+      mapNotNull(entities, (it) => Result.getOrNull(this.mapper.toDomain(it))),
+    );
   }
 
   findByAllAssociatedIdForTagId(tagIds: readonly TagId[]): Effect.Effect<Map<TagId, TagAssociation[]>> {
@@ -114,7 +139,11 @@ export class TagRepository {
     return Effect.map(this.tagAssociationDao.findAll(), (all) => {
       const grouped = groupBy(all, (it) => AssociationId(it.associatedId));
       const result = new Map<AssociationId, TagAssociation[]>();
-      for (const [key, value] of grouped) result.set(key, value.map((it) => this.mapper.toDomain(it)));
+      for (const [key, value] of grouped)
+        result.set(
+          key,
+          value.map((it) => this.mapper.toDomain(it)),
+        );
       return result;
     });
   }

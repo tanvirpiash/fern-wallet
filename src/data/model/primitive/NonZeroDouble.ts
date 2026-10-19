@@ -16,8 +16,6 @@ class NonZeroDoubleCompanion extends Exact<number, NonZeroDouble> {
     if (!Number.isFinite(raw)) return Result.fail('Is not a finite number');
     return Result.succeed(make(raw));
   }
-
 }
 
 export const NonZeroDouble = new NonZeroDoubleCompanion();
-

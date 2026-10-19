@@ -19,9 +19,7 @@ export class LoansAct extends FPAction<void, ImmutableList<Loan>> {
     (loanDao) => new LoansAct(loanDao),
   );
 
-  constructor(
-    private readonly loanDao: LoanDao,
-  ) {
+  constructor(private readonly loanDao: LoanDao) {
     super();
   }
 

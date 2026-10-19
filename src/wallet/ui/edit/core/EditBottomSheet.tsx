@@ -5,7 +5,14 @@ import { Box, Column, Row, Spacer, useBoxWithConstraintsScope } from '@ivy/compo
 import { LazyRow, rememberLazyListState } from '@ivy/compose/foundation/lazy';
 import { LocalDensity, LocalView } from '@ivy/compose/platform';
 import { stringResource } from '@ivy/compose/resources';
-import { LaunchedEffect, composable, mutableIntStateOf, mutableStateOf, remember , overlayComposable } from '@ivy/compose/runtime';
+import {
+  LaunchedEffect,
+  composable,
+  mutableIntStateOf,
+  mutableStateOf,
+  remember,
+  overlayComposable,
+} from '@ivy/compose/runtime';
 import { FontWeight, Text } from '@ivy/compose/text';
 import { Alignment } from '@ivy/compose/ui/Alignment';
 import type { Dp, IntSize } from '@ivy/compose/ui/graphics';
@@ -382,7 +389,9 @@ const TransferRowMini = composable(function TransferRowMini({
   // Box sized to the fraction of the row's measured height (content overflows unclipped, like Compose).
   const measured = remember(() => mutableStateOf<IntSize | null>(null));
   const layoutModifier =
-    measured.value != null ? Modifier.height(density.toDp(roundToInt(measured.value.height * percentCollapsed))) : Modifier;
+    measured.value != null
+      ? Modifier.height(density.toDp(roundToInt(measured.value.height * percentCollapsed)))
+      : Modifier;
 
   const fromColor = fromAccount?.color != null ? toComposeColor(fromAccount.color) : Ivy;
   const fromContrastColor = findContrastTextColor(fromColor);
@@ -739,7 +748,12 @@ const Amount = composable(function Amount({
       <Spacer modifier={Modifier.weight(1)} />
 
       {percentExpanded < 1 && type !== TransactionType.TRANSFER ? (
-        <LabelAccountMini percentExpanded={percentExpanded} label={label} account={account} onClick={onAccountMiniClick} />
+        <LabelAccountMini
+          percentExpanded={percentExpanded}
+          label={label}
+          account={account}
+          onClick={onAccountMiniClick}
+        />
       ) : null}
 
       <Spacer modifier={Modifier.width(32)} />
@@ -764,7 +778,9 @@ const LabelAccountMini = composable(function LabelAccountMini({
   // outer Box sized to the fraction of the column's measured width (content overflows unclipped, like Compose).
   const measured = remember(() => mutableStateOf<IntSize | null>(null));
   const layoutModifier =
-    measured.value != null ? Modifier.width(density.toDp(roundToInt(measured.value.width * (1 - percentExpanded)))) : Modifier;
+    measured.value != null
+      ? Modifier.width(density.toDp(roundToInt(measured.value.width * (1 - percentExpanded))))
+      : Modifier;
 
   return (
     <Box modifier={layoutModifier}>

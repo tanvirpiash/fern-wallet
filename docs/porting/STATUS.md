@@ -33,7 +33,7 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 |---|---|---|---|
 | 1 | Foundation runtime + waves A (foundations) and B (legacy) | all A/B reports logged, gaps fixed, tsc count recorded | ✅ **done** — tsc: 1 error (expected, D1), vitest 13/13 |
 | 2 | Wave C (9 feature units) — **logic only** (scope changed mid-run to Fresh UI) + TS 7/oxlint/oxfmt | all C reports logged (incl. "UI contract"), gaps fixed, tsc count recorded | ✅ **done** — tsc (TS 7): 4 errors (expected, D1), vitest 13/13, oxlint 0 errors |
-| 3 | Fresh design system (`docs/porting/DESIGN.md` + `src/fern/ui/**`) + D1 app shell (logic, nav graph, widgets) + tsc to zero | design system with showcase screen, app boots, `npx tsc --noEmit` clean, `expo export` builds | ⏳ |
+| 3 | Fresh design system (`docs/porting/DESIGN.md` + `src/fern/ui/**`) + D1 app shell (logic, nav graph, widgets) + tsc to zero | design system with showcase screen, app boots, `npx tsc --noEmit` clean, `expo export` builds | ⏳ **next** |
 | 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ⏳ |
 | 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ⏳ |
 | 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ⏳ |

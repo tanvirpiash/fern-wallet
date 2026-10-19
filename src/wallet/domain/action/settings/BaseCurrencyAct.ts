@@ -13,9 +13,7 @@ export class BaseCurrencyAct extends FPAction<void, string> {
     (settingsDao) => new BaseCurrencyAct(settingsDao),
   );
 
-  constructor(
-    private readonly settingsDao: SettingsDao,
-  ) {
+  constructor(private readonly settingsDao: SettingsDao) {
     super();
   }
 

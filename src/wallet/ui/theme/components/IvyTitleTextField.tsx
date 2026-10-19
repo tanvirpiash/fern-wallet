@@ -96,9 +96,7 @@ export const IvyTitleTextField = composable(function IvyTitleTextField({
 
       <Spacer modifier={Modifier.height(8)} />
 
-      <Spacer
-        modifier={dividerModifier.fillMaxWidth().height(2).background(UI.colors.medium, UI.shapes.rFull)}
-      />
+      <Spacer modifier={dividerModifier.fillMaxWidth().height(2).background(UI.colors.medium, UI.shapes.rFull)} />
     </>
   );
 });

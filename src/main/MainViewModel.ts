@@ -16,7 +16,8 @@ import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/mode
 // @HiltViewModel
 export class MainViewModel extends ViewModel {
   static readonly make = viewModelFactory(
-    () => [IvyWalletCtx, Navigation, SyncExchangeRatesUseCase, AccountCreator, SharedPrefs, CurrencyRepository] as const,
+    () =>
+      [IvyWalletCtx, Navigation, SyncExchangeRatesUseCase, AccountCreator, SharedPrefs, CurrencyRepository] as const,
     (ivyContext, nav, syncExchangeRatesUseCase, accountCreator, sharedPrefs, currencyRepository) =>
       new MainViewModel(ivyContext, nav, syncExchangeRatesUseCase, accountCreator, sharedPrefs, currencyRepository),
   );

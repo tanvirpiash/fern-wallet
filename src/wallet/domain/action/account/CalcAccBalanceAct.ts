@@ -43,7 +43,9 @@ export class CalcAccBalanceAct extends FPAction<CalcAccBalanceAct.Input, CalcAcc
       (accTrns: readonly Transaction[]) =>
         foldTransactions(
           accTrns,
-          Arr.make((transaction: Transaction, accountId: UUID) => AccountValueFunctions.balance(transaction, accountId)),
+          Arr.make((transaction: Transaction, accountId: UUID) =>
+            AccountValueFunctions.balance(transaction, accountId),
+          ),
           input.account.id.value,
         )[0],
       (balance: BigDecimal) =>

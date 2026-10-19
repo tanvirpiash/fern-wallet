@@ -221,7 +221,10 @@ export function repeat(times: number, action: (index: number) => void): void {
 
 /** Kotlin `Int.coerceIn` / `coerceAtLeast` / `coerceAtMost` */
 export function coerceIn(value: number, min: number, max: number): number {
-  if (min > max) throw new IllegalArgumentException(`Cannot coerce value to an empty range: maximum ${max} is less than minimum ${min}.`);
+  if (min > max)
+    throw new IllegalArgumentException(
+      `Cannot coerce value to an empty range: maximum ${max} is less than minimum ${min}.`,
+    );
   return value < min ? min : value > max ? max : value;
 }
 

@@ -52,7 +52,8 @@ export interface Transaction extends TransactionHistoryItem {
 
 /** @deprecated Legacy data model. Will be deleted */
 export function Transaction(
-  p: Pick<Transaction, 'accountId' | 'type' | 'amount'> & Partial<Omit<Transaction, '_tag' | 'accountId' | 'type' | 'amount'>>,
+  p: Pick<Transaction, 'accountId' | 'type' | 'amount'> &
+    Partial<Omit<Transaction, '_tag' | 'accountId' | 'type' | 'amount'>>,
 ): Transaction {
   return {
     _tag: 'Transaction',

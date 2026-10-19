@@ -8,7 +8,10 @@ import type { KSerializer } from '@ivy/kotlinx/serialization';
 import { Json } from '@ivy/base/di/KotlinxSerializationModule';
 
 /** Ktor client failure (network error, timeout, or body that can't be deserialized). */
-export class HttpClientException extends Data.TaggedError('HttpClientException')<{ readonly message: string; readonly cause?: unknown }> {}
+export class HttpClientException extends Data.TaggedError('HttpClientException')<{
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
 
 /** Ktor `HttpResponse` (subset). */
 export class HttpResponse {
@@ -47,7 +50,9 @@ export class HttpClient {
         this.logger(`REQUEST: ${url}\nMETHOD: GET`);
         const res = await fetch(url, { method: 'GET', signal, headers: { Accept: 'application/json' } });
         const text = await res.text();
-        this.logger(`RESPONSE: ${res.status} ${res.statusText}\nMETHOD: GET\nFROM: ${url}\nBODY START\n${text}\nBODY END`);
+        this.logger(
+          `RESPONSE: ${res.status} ${res.statusText}\nMETHOD: GET\nFROM: ${url}\nBODY START\n${text}\nBODY END`,
+        );
         return new HttpResponse(res.status, text, this.json);
       },
       catch: (e) => new HttpClientException({ message: e instanceof Error ? e.message : String(e), cause: e }),
@@ -59,9 +64,13 @@ export class HttpClient {
 export const KtorClientModule = hiltModule({
   /** @Provides @Singleton */
   provideKtorClient: () =>
-    provides(HttpClient, () => [Json] as const, (json) => {
-      return new HttpClient(json, (message: string) => {
-        Timber.d(message);
-      });
-    }),
+    provides(
+      HttpClient,
+      () => [Json] as const,
+      (json) => {
+        return new HttpClient(json, (message: string) => {
+          Timber.d(message);
+        });
+      },
+    ),
 });

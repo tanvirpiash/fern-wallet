@@ -20,7 +20,10 @@ export interface WriteAccountDao {
   deleteAll(): Effect.Effect<void>;
 }
 
-export const WriteAccountDao: Injectable<WriteAccountDao> = binding<WriteAccountDao>('com.ivy.data.db.dao.write.WriteAccountDao', () => RoomDbModule.provideWriteAccountDao);
+export const WriteAccountDao: Injectable<WriteAccountDao> = binding<WriteAccountDao>(
+  'com.ivy.data.db.dao.write.WriteAccountDao',
+  () => RoomDbModule.provideWriteAccountDao,
+);
 
 /** Room-generated implementation. */
 export class WriteAccountDao_Impl implements WriteAccountDao {

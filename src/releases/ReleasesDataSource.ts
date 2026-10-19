@@ -61,7 +61,9 @@ export namespace ReleasesDataSource {
   class ReleaseDtoListSerializer extends KSerializerImpl<ReleaseDto[] | null> {
     constructor() {
       super({} as FieldSpecs<ReleaseDto[] | null>);
-      (this as { schema: Schema.Top }).schema = Schema.NullOr(Schema.Array(ReleaseDto.schema as never)) as unknown as Schema.Top;
+      (this as { schema: Schema.Top }).schema = Schema.NullOr(
+        Schema.Array(ReleaseDto.schema as never),
+      ) as unknown as Schema.Top;
     }
 
     override revive(json: Record<string, unknown>): ReleaseDto[] | null {

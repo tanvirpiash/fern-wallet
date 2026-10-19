@@ -33,7 +33,11 @@ export class PlannedPaymentRuleDao_Impl implements PlannedPaymentRuleDao {
   constructor(private readonly db: RoomDatabase) {}
 
   findAll(): Effect.Effect<PlannedPaymentRuleEntity[]> {
-    return this.db.query('SELECT * FROM planned_payment_rules WHERE isDeleted = 0 ORDER BY amount DESC, startDate ASC', {}, PlannedPaymentRuleEntity);
+    return this.db.query(
+      'SELECT * FROM planned_payment_rules WHERE isDeleted = 0 ORDER BY amount DESC, startDate ASC',
+      {},
+      PlannedPaymentRuleEntity,
+    );
   }
 
   findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Effect.Effect<PlannedPaymentRuleEntity[]> {
@@ -53,7 +57,11 @@ export class PlannedPaymentRuleDao_Impl implements PlannedPaymentRuleDao {
   }
 
   findById(id: UUID): Effect.Effect<PlannedPaymentRuleEntity | null> {
-    return this.db.queryOne('SELECT * FROM planned_payment_rules WHERE id = :id AND isDeleted = 0', { id }, PlannedPaymentRuleEntity);
+    return this.db.queryOne(
+      'SELECT * FROM planned_payment_rules WHERE id = :id AND isDeleted = 0',
+      { id },
+      PlannedPaymentRuleEntity,
+    );
   }
 
   countPlannedPayments(): Effect.Effect<number> {

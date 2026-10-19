@@ -76,7 +76,11 @@ export type OnBackPressed = (() => boolean) & ScreenMap<() => boolean>;
 // @Singleton
 export class Navigation {
   static readonly Tag = EffectContext.Service<Navigation>('com.ivy.navigation.Navigation');
-  static readonly layer: Layer.Layer<Navigation> = injectable(Navigation.Tag, () => [] as const, () => new Navigation());
+  static readonly layer: Layer.Layer<Navigation> = injectable(
+    Navigation.Tag,
+    () => [] as const,
+    () => new Navigation(),
+  );
 
   private readonly _currentScreen = mutableStateOf<Screen | null>(null);
 

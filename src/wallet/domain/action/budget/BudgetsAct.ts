@@ -19,9 +19,7 @@ export class BudgetsAct extends FPAction<void, ImmutableList<Budget>> {
     (budgetDao) => new BudgetsAct(budgetDao),
   );
 
-  constructor(
-    private readonly budgetDao: BudgetDao,
-  ) {
+  constructor(private readonly budgetDao: BudgetDao) {
     super();
   }
 

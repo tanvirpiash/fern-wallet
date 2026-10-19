@@ -7,7 +7,13 @@ import { UI } from '@ivy/design/l0_system/IvyTheme';
 import '@ivy/design/l0_system/TypographyExt';
 import { isBlank } from '@ivy/kotlin/Kotlin';
 import { UUID } from '@ivy/kotlin/UUID';
-import { amountToDoubleOrNull, format, formatInputAmount, localDecimalSeparator, normalizeExpression } from '@ivy/legacy/utils/AmountFormatting';
+import {
+  amountToDoubleOrNull,
+  format,
+  formatInputAmount,
+  localDecimalSeparator,
+  normalizeExpression,
+} from '@ivy/legacy/utils/AmountFormatting';
 import { R } from '@ivy/R';
 import { Gray, Red } from '@ivy/wallet/ui/theme/IvyColors';
 import { IvyModal } from '@ivy/wallet/ui/theme/modal/IvyModal';
@@ -28,7 +34,10 @@ export const CalculatorModal = overlayComposable(function CalculatorModal(props:
   const defaultId = remember(() => UUID.randomUUID(), [props]);
   const { initialAmount, visible, currency, dismiss, id = defaultId, onCalculation } = props;
 
-  const expression = remember(() => mutableStateOf(initialAmount != null ? format(initialAmount, currency) : ''), [id, initialAmount]);
+  const expression = remember(
+    () => mutableStateOf(initialAmount != null ? format(initialAmount, currency) : ''),
+    [id, initialAmount],
+  );
 
   const isEmpty = isBlank(expression.value);
   const emptyExpressionText = stringResource(R.string.calculator_empty_expression);

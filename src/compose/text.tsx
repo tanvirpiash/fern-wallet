@@ -69,23 +69,28 @@ export class FontFamilyImpl {
     if (pool.length === 0) return undefined;
     const exact = pool.find((f) => f.weight.weight === weight.weight);
     if (exact) return exact.name;
-    return pool.slice().sort((a, b) => Math.abs(a.weight.weight - weight.weight) - Math.abs(b.weight.weight - weight.weight))[0].name;
+    return pool
+      .slice()
+      .sort((a, b) => Math.abs(a.weight.weight - weight.weight) - Math.abs(b.weight.weight - weight.weight))[0].name;
   }
 }
 
 export type FontFamily = FontFamilyImpl;
 
 /** `FontFamily(Font(…), Font(…))` */
-export const FontFamily = Object.assign((...fonts: Font[]): FontFamilyImpl => {
-  const isRaleway = fonts.some((f) => f.name.startsWith('raleway'));
-  const isOpenSans = fonts.some((f) => f.name.startsWith('opensans'));
-  return new FontFamilyImpl(fonts, isRaleway ? 0.94 : isOpenSans ? 1.0688 : 0.93);
-}, {
-  Default: new FontFamilyImpl([]),
-  SansSerif: new FontFamilyImpl([]),
-  Serif: new FontFamilyImpl([]),
-  Monospace: new FontFamilyImpl([Font('monospace')]),
-});
+export const FontFamily = Object.assign(
+  (...fonts: Font[]): FontFamilyImpl => {
+    const isRaleway = fonts.some((f) => f.name.startsWith('raleway'));
+    const isOpenSans = fonts.some((f) => f.name.startsWith('opensans'));
+    return new FontFamilyImpl(fonts, isRaleway ? 0.94 : isOpenSans ? 1.0688 : 0.93);
+  },
+  {
+    Default: new FontFamilyImpl([]),
+    SansSerif: new FontFamilyImpl([]),
+    Serif: new FontFamilyImpl([]),
+    Monospace: new FontFamilyImpl([Font('monospace')]),
+  },
+);
 
 export enum TextAlign {
   Left = 'Left',
@@ -255,7 +260,8 @@ export class AnnotatedString {
     for (const s of this.spans) {
       const sStart = offset;
       const sEnd = offset + s.text.length;
-      if (s.tag && s.tag.tag === tag && sStart <= end && sEnd >= start) out.push({ item: s.tag.annotation, start: sStart, end: sEnd });
+      if (s.tag && s.tag.tag === tag && sStart <= end && sEnd >= start)
+        out.push({ item: s.tag.annotation, start: sStart, end: sEnd });
       offset = sEnd;
     }
     return out;
@@ -349,7 +355,8 @@ export function Text(props: TextProps): ReactNode {
   const finalStyle = merged.color && merged.color.isSpecified ? merged : merged.copy({ color: contentColor });
   const rnStyle = finalStyle.toRN();
   const numberOfLines = softWrap === false ? 1 : maxLines != null && Number.isFinite(maxLines) ? maxLines : undefined;
-  const ellipsizeMode = overflow === TextOverflow.Ellipsis ? 'tail' : overflow === TextOverflow.Clip ? 'clip' : undefined;
+  const ellipsizeMode =
+    overflow === TextOverflow.Ellipsis ? 'tail' : overflow === TextOverflow.Clip ? 'clip' : undefined;
 
   const body =
     text instanceof AnnotatedString

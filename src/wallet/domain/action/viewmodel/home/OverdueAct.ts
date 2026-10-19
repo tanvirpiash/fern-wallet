@@ -20,9 +20,7 @@ export class OverdueAct extends FPAction<OverdueAct.Input, OverdueAct.Output> {
     (dueTrnsInfoAct) => new OverdueAct(dueTrnsInfoAct),
   );
 
-  constructor(
-    private readonly dueTrnsInfoAct: DueTrnsInfoAct,
-  ) {
+  constructor(private readonly dueTrnsInfoAct: DueTrnsInfoAct) {
     super();
   }
 

@@ -26,7 +26,14 @@ export class SearchViewModel extends ComposeViewModel<SearchState, SearchEvent> 
     (trnsWithDateDivsAct, accountsAct, categoryRepository, baseCurrencyAct, allTrnsAct, features) =>
       new SearchViewModel(trnsWithDateDivsAct, accountsAct, categoryRepository, baseCurrencyAct, allTrnsAct, features),
   );
-  static readonly deps = viewModelDeps(() => [TrnsWithDateDivsAct, AccountsAct, CategoryRepository, BaseCurrencyAct, AllTrnsAct, Features]);
+  static readonly deps = viewModelDeps(() => [
+    TrnsWithDateDivsAct,
+    AccountsAct,
+    CategoryRepository,
+    BaseCurrencyAct,
+    AllTrnsAct,
+    Features,
+  ]);
 
   constructor(
     private readonly trnsWithDateDivsAct: TrnsWithDateDivsAct,

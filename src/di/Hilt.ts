@@ -62,7 +62,9 @@ function depsLayer(deps: readonly AnyInjectable[]): Layer.Layer<unknown> {
   if (deps.length === 0) return Layer.empty as Layer.Layer<unknown>;
   const [first, ...rest] = deps.map((d, i) => {
     if (d == null || d.layer == null) {
-      throw new Error(`[Hilt] dependency #${i} is undefined — probably a circular import. Keep deps in a thunk: () => [A, B].`);
+      throw new Error(
+        `[Hilt] dependency #${i} is undefined — probably a circular import. Keep deps in a thunk: () => [A, B].`,
+      );
     }
     return d.layer;
   });
@@ -120,12 +122,16 @@ export function providesEffect<T, const Deps extends readonly AnyInjectable[]>(
 }
 
 /** `@Binds fun bind(impl: Impl): Interface` */
-export function binds<T, I extends T>(target: { readonly Tag: Context.Service<T, T> }, impl: Injectable<I>): Layer.Layer<T> {
-  return Layer.suspend(() =>
-    Layer.effect(
-      target.Tag,
-      Effect.map(Effect.service(impl.Tag), (i) => i as T),
-    ).pipe(Layer.provide(impl.layer)) as Layer.Layer<T>,
+export function binds<T, I extends T>(
+  target: { readonly Tag: Context.Service<T, T> },
+  impl: Injectable<I>,
+): Layer.Layer<T> {
+  return Layer.suspend(
+    () =>
+      Layer.effect(
+        target.Tag,
+        Effect.map(Effect.service(impl.Tag), (i) => i as T),
+      ).pipe(Layer.provide(impl.layer)) as Layer.Layer<T>,
   );
 }
 
@@ -161,7 +167,9 @@ export function component(...items: AnyInjectable[]): Layer.Layer<unknown> {
  *      });
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function hiltModule<T extends Record<string, () => Layer.Layer<any>>>(defs: T): { readonly [K in keyof T]: ReturnType<T[K]> } {
+export function hiltModule<T extends Record<string, () => Layer.Layer<any>>>(
+  defs: T,
+): { readonly [K in keyof T]: ReturnType<T[K]> } {
   const out = {} as { [K in keyof T]: ReturnType<T[K]> };
   for (const key of Object.keys(defs) as (keyof T)[]) {
     let cached: ReturnType<T[typeof key]> | undefined;

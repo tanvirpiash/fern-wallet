@@ -100,10 +100,7 @@ function runDriveAutoBackupWorker(taskName: string): Promise<BackgroundTask.Back
       const appContext = yield* AndroidContext.Tag;
       const factory = yield* DriveAutoBackupWorker_AssistedFactory.Tag;
       return yield* factory.create(appContext, { taskName }).doWork();
-    }).pipe(
-      Effect.provide(DriveAutoBackupWorker_AssistedFactory.layer),
-      Effect.provide(AndroidContext.layer),
-    ),
+    }).pipe(Effect.provide(DriveAutoBackupWorker_AssistedFactory.layer), Effect.provide(AndroidContext.layer)),
   );
 }
 

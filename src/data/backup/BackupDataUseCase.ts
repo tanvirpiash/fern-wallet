@@ -138,23 +138,34 @@ export class BackupDataUseCase {
 
   generateJsonBackup(): Effect.Effect<string> {
     return Effect.gen({ self: this }, function* () {
-      const [accounts, budgets, categories, loanRecords, loans, plannedPaymentRules, settings, transactions, sharedPrefs, tags, tagAssociations] =
-        yield* Effect.all(
-          [
-            this.accountDao.findAll(),
-            this.budgetDao.findAll(),
-            this.categoryDao.findAll(),
-            this.loanRecordDao.findAll(),
-            this.loanDao.findAll(),
-            this.plannedPaymentRuleDao.findAll(),
-            this.settingsDao.findAll(),
-            this.transactionDao.findAll(),
-            Effect.sync(() => this.getSharedPrefsData()),
-            this.tagsReader.findAll(),
-            this.tagAssociationReader.findAll(),
-          ] as const,
-          { concurrency: 'unbounded' },
-        );
+      const [
+        accounts,
+        budgets,
+        categories,
+        loanRecords,
+        loans,
+        plannedPaymentRules,
+        settings,
+        transactions,
+        sharedPrefs,
+        tags,
+        tagAssociations,
+      ] = yield* Effect.all(
+        [
+          this.accountDao.findAll(),
+          this.budgetDao.findAll(),
+          this.categoryDao.findAll(),
+          this.loanRecordDao.findAll(),
+          this.loanDao.findAll(),
+          this.plannedPaymentRuleDao.findAll(),
+          this.settingsDao.findAll(),
+          this.transactionDao.findAll(),
+          Effect.sync(() => this.getSharedPrefsData()),
+          this.tagsReader.findAll(),
+          this.tagAssociationReader.findAll(),
+        ] as const,
+        { concurrency: 'unbounded' },
+      );
 
       const completeData = IvyWalletCompleteData.create({
         accounts: accounts,
@@ -181,11 +192,17 @@ export class BackupDataUseCase {
   /** `HashMap<String, String>` — NOTE(port): keys are inserted in java.util.HashMap iteration order. */
   private getSharedPrefsData(): Record<string, string> {
     const hashmap = new Map<string, string>();
-    hashmap.set(SharedPrefs.SHOW_NOTIFICATIONS, String(this.sharedPrefs.getBoolean(SharedPrefs.SHOW_NOTIFICATIONS, true)));
+    hashmap.set(
+      SharedPrefs.SHOW_NOTIFICATIONS,
+      String(this.sharedPrefs.getBoolean(SharedPrefs.SHOW_NOTIFICATIONS, true)),
+    );
 
     hashmap.set(SharedPrefs.APP_LOCK_ENABLED, String(this.sharedPrefs.getBoolean(SharedPrefs.APP_LOCK_ENABLED, false)));
 
-    hashmap.set(SharedPrefs.HIDE_CURRENT_BALANCE, String(this.sharedPrefs.getBoolean(SharedPrefs.HIDE_CURRENT_BALANCE, false)));
+    hashmap.set(
+      SharedPrefs.HIDE_CURRENT_BALANCE,
+      String(this.sharedPrefs.getBoolean(SharedPrefs.HIDE_CURRENT_BALANCE, false)),
+    );
 
     hashmap.set(
       SharedPrefs.TRANSFERS_AS_INCOME_EXPENSE,
@@ -195,7 +212,10 @@ export class BackupDataUseCase {
     return javaHashMapToRecord(hashmap);
   }
 
-  importBackupFile(backupFileUri: string, onProgress: (progressPercent: number) => Effect.Effect<void>): Effect.Effect<ImportResult> {
+  importBackupFile(
+    backupFileUri: string,
+    onProgress: (progressPercent: number) => Effect.Effect<void>,
+  ): Effect.Effect<ImportResult> {
     return tryFinally(
       tryCatch(
         Effect.gen({ self: this }, function* () {

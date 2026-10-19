@@ -1,6 +1,14 @@
 import * as Effect from 'effect/Effect';
 import { tryCatch } from '@ivy/kotlin/coroutines';
-import { asParamTo, runStep, thenInvokeAfter, type AnyStep, type NextStep, type StepIn, type StepOut } from '../Composition';
+import {
+  asParamTo,
+  runStep,
+  thenInvokeAfter,
+  type AnyStep,
+  type NextStep,
+  type StepIn,
+  type StepOut,
+} from '../Composition';
 
 /** @deprecated Legacy code. Use Arrow's Either */
 export type Res<E, T> = Res.Ok<T> | Res.Err<E>;

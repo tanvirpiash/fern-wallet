@@ -39,7 +39,11 @@ export class TagAssociationDao_Impl implements TagAssociationDao {
   }
 
   findByAssociatedId(associatedId: UUID): Effect.Effect<TagAssociationEntity | null> {
-    return this.db.queryOne('SELECT * FROM tags_association WHERE associatedId = :associatedId', { associatedId }, TagAssociationEntity);
+    return this.db.queryOne(
+      'SELECT * FROM tags_association WHERE associatedId = :associatedId',
+      { associatedId },
+      TagAssociationEntity,
+    );
   }
 
   findByAllAssociatedIdForTagId(tagIds: readonly UUID[]): Effect.Effect<Map<UUID, TagAssociationEntity[]>> {

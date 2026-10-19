@@ -77,9 +77,15 @@ ModifierImpl.prototype.clickableNoIndication = function clickableNoIndication(
  * @deprecated Old design system. Use `:ivy-design` and Material3
  * NOTE(port): a hook (`@Composable` returning Unit) — call it at the top level of a composable.
  */
-export function onEvent(
-  { eventKey = Unit, cleanUp = () => {}, logic }: { eventKey?: unknown; cleanUp?: () => void; logic: () => void },
-): void {
+export function onEvent({
+  eventKey = Unit,
+  cleanUp = () => {},
+  logic,
+}: {
+  eventKey?: unknown;
+  cleanUp?: () => void;
+  logic: () => void;
+}): void {
   const latestLogic = rememberUpdatedState(logic);
   const latestCleanup = rememberUpdatedState(cleanUp);
   DisposableEffect([eventKey], () => {

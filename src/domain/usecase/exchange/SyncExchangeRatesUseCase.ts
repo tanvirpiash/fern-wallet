@@ -28,7 +28,10 @@ export class SyncExchangeRatesUseCase {
     return Effect.result(
       Effect.gen({ self: this }, function* () {
         const eurRates = mapValues(
-          associateBy(yield* Effect.fromResult(yield* this.repository.fetchEurExchangeRates()), (it: ExchangeRate) => it.currency),
+          associateBy(
+            yield* Effect.fromResult(yield* this.repository.fetchEurExchangeRates()),
+            (it: ExchangeRate) => it.currency,
+          ),
           (it) => it.value.rate,
         );
 

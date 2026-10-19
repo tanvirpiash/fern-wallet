@@ -50,7 +50,11 @@ export class TransactionRepository {
   findAllIncomeByAccount(accountId: AccountId): Effect.Effect<Income[]> {
     return Effect.map(
       this.retrieveTrns(
-        /* dbCall = */ () => this.transactionDao.findAllByTypeAndAccount(/* type = */ TransactionType.INCOME, /* accountId = */ accountId.value),
+        /* dbCall = */ () =>
+          this.transactionDao.findAllByTypeAndAccount(
+            /* type = */ TransactionType.INCOME,
+            /* accountId = */ accountId.value,
+          ),
       ),
       (it) => it.filter((it): it is Income => it._tag === 'Income'),
     );
@@ -59,7 +63,11 @@ export class TransactionRepository {
   findAllExpenseByAccount(accountId: AccountId): Effect.Effect<Expense[]> {
     return Effect.map(
       this.retrieveTrns(
-        /* dbCall = */ () => this.transactionDao.findAllByTypeAndAccount(/* type = */ TransactionType.EXPENSE, /* accountId = */ accountId.value),
+        /* dbCall = */ () =>
+          this.transactionDao.findAllByTypeAndAccount(
+            /* type = */ TransactionType.EXPENSE,
+            /* accountId = */ accountId.value,
+          ),
       ),
       (it) => it.filter((it): it is Expense => it._tag === 'Expense'),
     );
@@ -68,7 +76,11 @@ export class TransactionRepository {
   findAllTransferByAccount(accountId: AccountId): Effect.Effect<Transfer[]> {
     return Effect.map(
       this.retrieveTrns(
-        /* dbCall = */ () => this.transactionDao.findAllByTypeAndAccount(/* type = */ TransactionType.TRANSFER, /* accountId = */ accountId.value),
+        /* dbCall = */ () =>
+          this.transactionDao.findAllByTypeAndAccount(
+            /* type = */ TransactionType.TRANSFER,
+            /* accountId = */ accountId.value,
+          ),
       ),
       (it) => it.filter((it): it is Transfer => it._tag === 'Transfer'),
     );
@@ -76,7 +88,9 @@ export class TransactionRepository {
 
   findAllTransfersToAccount(toAccountId: AccountId): Effect.Effect<Transfer[]> {
     return Effect.map(
-      this.retrieveTrns(/* dbCall = */ () => this.transactionDao.findAllTransfersToAccount(/* toAccountId = */ toAccountId.value)),
+      this.retrieveTrns(
+        /* dbCall = */ () => this.transactionDao.findAllTransfersToAccount(/* toAccountId = */ toAccountId.value),
+      ),
       (it) => it.filter((it): it is Transfer => it._tag === 'Transfer'),
     );
   }
@@ -106,7 +120,11 @@ export class TransactionRepository {
     );
   }
 
-  findAllToAccountAndBetween(toAccountId: AccountId, startDate: Instant, endDate: Instant): Effect.Effect<Transaction[]> {
+  findAllToAccountAndBetween(
+    toAccountId: AccountId,
+    startDate: Instant,
+    endDate: Instant,
+  ): Effect.Effect<Transaction[]> {
     return this.retrieveTrns(
       /* dbCall = */ () =>
         this.transactionDao.findAllToAccountAndBetween(
@@ -119,11 +137,16 @@ export class TransactionRepository {
 
   findAllDueToBetween(startDate: Instant, endDate: Instant): Effect.Effect<Transaction[]> {
     return this.retrieveTrns(
-      /* dbCall = */ () => this.transactionDao.findAllDueToBetween(/* startDate = */ startDate, /* endDate = */ endDate),
+      /* dbCall = */ () =>
+        this.transactionDao.findAllDueToBetween(/* startDate = */ startDate, /* endDate = */ endDate),
     );
   }
 
-  findAllDueToBetweenByCategory(startDate: Instant, endDate: Instant, categoryId: CategoryId): Effect.Effect<Transaction[]> {
+  findAllDueToBetweenByCategory(
+    startDate: Instant,
+    endDate: Instant,
+    categoryId: CategoryId,
+  ): Effect.Effect<Transaction[]> {
     return this.retrieveTrns(
       /* dbCall = */ () =>
         this.transactionDao.findAllDueToBetweenByCategory(
@@ -137,11 +160,18 @@ export class TransactionRepository {
   findAllDueToBetweenByCategoryUnspecified(startDate: Instant, endDate: Instant): Effect.Effect<Transaction[]> {
     return this.retrieveTrns(
       /* dbCall = */ () =>
-        this.transactionDao.findAllDueToBetweenByCategoryUnspecified(/* startDate = */ startDate, /* endDate = */ endDate),
+        this.transactionDao.findAllDueToBetweenByCategoryUnspecified(
+          /* startDate = */ startDate,
+          /* endDate = */ endDate,
+        ),
     );
   }
 
-  findAllDueToBetweenByAccount(startDate: Instant, endDate: Instant, accountId: AccountId): Effect.Effect<Transaction[]> {
+  findAllDueToBetweenByAccount(
+    startDate: Instant,
+    endDate: Instant,
+    accountId: AccountId,
+  ): Effect.Effect<Transaction[]> {
     return this.retrieveTrns(
       /* dbCall = */ () =>
         this.transactionDao.findAllDueToBetweenByAccount(
@@ -169,16 +199,25 @@ export class TransactionRepository {
     );
   }
 
-  findAllUnspecifiedAndTypeAndBetween(type: TransactionType, startDate: Instant, endDate: Instant): Effect.Effect<Transaction[]> {
+  findAllUnspecifiedAndTypeAndBetween(
+    type: TransactionType,
+    startDate: Instant,
+    endDate: Instant,
+  ): Effect.Effect<Transaction[]> {
     return this.retrieveTrns(
       /* dbCall = */ () =>
-        this.transactionDao.findAllUnspecifiedAndTypeAndBetween(/* type = */ type, /* startDate = */ startDate, /* endDate = */ endDate),
+        this.transactionDao.findAllUnspecifiedAndTypeAndBetween(
+          /* type = */ type,
+          /* startDate = */ startDate,
+          /* endDate = */ endDate,
+        ),
     );
   }
 
   findAllUnspecifiedAndBetween(startDate: Instant, endDate: Instant): Effect.Effect<Transaction[]> {
     return this.retrieveTrns(
-      /* dbCall = */ () => this.transactionDao.findAllUnspecifiedAndBetween(/* startDate = */ startDate, /* endDate = */ endDate),
+      /* dbCall = */ () =>
+        this.transactionDao.findAllUnspecifiedAndBetween(/* startDate = */ startDate, /* endDate = */ endDate),
     );
   }
 
@@ -279,17 +318,28 @@ export class TransactionRepository {
   }
 
   private findTagsForTransactionIds(transactionIds: readonly TransactionId[]): Effect.Effect<Map<UUID, TagId[]>> {
-    return Effect.map(this.tagRepository.findByAssociatedId(transactionIds.map((it) => AssociationId(it.value))), (found) => {
-      const result = new Map<UUID, TagId[]>();
-      for (const [key, value] of found) result.set(key.value, value.map((ta) => ta.id));
-      return result;
-    });
+    return Effect.map(
+      this.tagRepository.findByAssociatedId(transactionIds.map((it) => AssociationId(it.value))),
+      (found) => {
+        const result = new Map<UUID, TagId[]>();
+        for (const [key, value] of found)
+          result.set(
+            key.value,
+            value.map((ta) => ta.id),
+          );
+        return result;
+      },
+    );
   }
 
   private findAllTagAssociations(): Effect.Effect<Map<UUID, TagId[]>> {
     return Effect.map(this.tagRepository.findByAllTagsForAssociations(), (found) => {
       const result = new Map<UUID, TagId[]>();
-      for (const [key, value] of found) result.set(key.value, value.map((ta) => ta.id));
+      for (const [key, value] of found)
+        result.set(
+          key.value,
+          value.map((ta) => ta.id),
+        );
       return result;
     });
   }

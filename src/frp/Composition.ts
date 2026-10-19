@@ -24,14 +24,12 @@ export type AnyStep = Action<Any, Any> | ((...args: Any[]) => unknown);
 export type EffectValue<R> = R extends Effect.Effect<infer A, Any, Any> ? A : R;
 
 /** The value a step produces: `Action<_, O>` -> `O`; `(…) => Effect<O>` -> `O`; `(…) => O` -> `O`. */
-export type StepOut<S> = S extends Action<Any, infer O>
-  ? O
-  : S extends (...args: Any[]) => infer R
-    ? EffectValue<R>
-    : never;
+export type StepOut<S> =
+  S extends Action<Any, infer O> ? O : S extends (...args: Any[]) => infer R ? EffectValue<R> : never;
 
 /** The parameters a step takes: `Action<I, _>` -> `[I]`; a function -> its parameters. */
-export type StepIn<S> = S extends Action<infer I, Any> ? [input: I] : S extends (...args: infer P) => unknown ? P : never;
+export type StepIn<S> =
+  S extends Action<infer I, Any> ? [input: I] : S extends (...args: infer P) => unknown ? P : never;
 
 /** A step that accepts `B`: `Action<B, _>`, `suspend (B) -> C` or `(B) -> C`. */
 export type NextStep<B> = Action<B, Any> | ((b: B) => unknown);

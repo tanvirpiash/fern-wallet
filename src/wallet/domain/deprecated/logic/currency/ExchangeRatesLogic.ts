@@ -13,7 +13,9 @@ import { toLegacyDomain } from '@ivy/legacy/datamodel/temp/AccountExt';
 
 /** @deprecated Use FP style, look into `domain.fp` package */
 export class ExchangeRatesLogic {
-  static readonly Tag = Context.Service<ExchangeRatesLogic>('com.ivy.wallet.domain.deprecated.logic.currency.ExchangeRatesLogic');
+  static readonly Tag = Context.Service<ExchangeRatesLogic>(
+    'com.ivy.wallet.domain.deprecated.logic.currency.ExchangeRatesLogic',
+  );
   static readonly layer: Layer.Layer<ExchangeRatesLogic> = injectable(
     ExchangeRatesLogic.Tag,
     () => [ExchangeRatesDao] as const,
@@ -46,11 +48,7 @@ export class ExchangeRatesLogic {
     baseCurrency: string,
     accounts: readonly Account[], // helper
   ): Effect.Effect<number>;
-  amountBaseCurrency(
-    amount: number,
-    amountCurrency: string,
-    baseCurrency: string,
-  ): Effect.Effect<number>;
+  amountBaseCurrency(amount: number, amountCurrency: string, baseCurrency: string): Effect.Effect<number>;
   amountBaseCurrency(
     a: PlannedPaymentRule | Transaction | number,
     b: string,
@@ -91,11 +89,7 @@ export class ExchangeRatesLogic {
       const toCurrency = accounts.find((it) => it.id === transaction.toAccountId)?.currency ?? null;
       if (toCurrency == null) return amount.toDouble(); // no conversion
 
-      return yield* this.amountBaseCurrency(
-        amount.toDouble(),
-        toCurrency,
-        baseCurrency,
-      );
+      return yield* this.amountBaseCurrency(amount.toDouble(), toCurrency, baseCurrency);
     });
   }
 
@@ -110,11 +104,7 @@ export class ExchangeRatesLogic {
       const trnCurrency = accounts.find((it) => it.id === accountId)?.currency ?? null;
       if (trnCurrency == null) return amount; // no conversion
 
-      return yield* this.amountBaseCurrencyByCurrency(
-        amount,
-        trnCurrency,
-        baseCurrency,
-      );
+      return yield* this.amountBaseCurrencyByCurrency(amount, trnCurrency, baseCurrency);
     });
   }
 
@@ -135,17 +125,11 @@ export class ExchangeRatesLogic {
     });
   }
 
-  convertAmount(
-    baseCurrency: string,
-    amount: number,
-    fromCurrency: string,
-    toCurrency: string,
-  ): Effect.Effect<number> {
+  convertAmount(baseCurrency: string, amount: number, fromCurrency: string, toCurrency: string): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       if (fromCurrency === toCurrency) return amount;
 
-      const amountBaseCurrency =
-        amount / (yield* this.exchangeRate(baseCurrency, fromCurrency));
+      const amountBaseCurrency = amount / (yield* this.exchangeRate(baseCurrency, fromCurrency));
       return amountBaseCurrency * (yield* this.exchangeRate(baseCurrency, toCurrency));
     });
   }
@@ -153,15 +137,9 @@ export class ExchangeRatesLogic {
   /**
    * base = BGN, currency = EUR => rate = 0.51
    */
-  private exchangeRate(
-    baseCurrency: string,
-    currency: string,
-  ): Effect.Effect<number> {
+  private exchangeRate(baseCurrency: string, currency: string): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
-      const rate = (yield* this.exchangeRatesDao.findByBaseCurrencyAndCurrency(
-        baseCurrency,
-        currency,
-      ))?.rate ?? null;
+      const rate = (yield* this.exchangeRatesDao.findByBaseCurrencyAndCurrency(baseCurrency, currency))?.rate ?? null;
       if (rate == null) return 1.0;
       if (rate <= 0) {
         return 1.0;

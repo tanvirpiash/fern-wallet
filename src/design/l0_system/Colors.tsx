@@ -2,192 +2,192 @@ import { AndroidColor, Brush, Color } from '@ivy/compose/ui/graphics';
 import { UI } from './IvyTheme';
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const White = Color(0xFFFAFAFA);
+export const White = Color(0xfffafafa);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Black = Color(0xFF111114);
+export const Black = Color(0xff111114);
 
 // Primary
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Ivy = Color(0xFF6B4DFF);
+export const Ivy = Color(0xff6b4dff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Purple = Color(0xFF6B4DFF);
+export const Purple = Color(0xff6b4dff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Purple1 = Color(0xFFC34CFF);
+export const Purple1 = Color(0xffc34cff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Purple2 = Color(0xFFFF4CFF);
+export const Purple2 = Color(0xffff4cff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Blue = Color(0xFF4CC3FF);
+export const Blue = Color(0xff4cc3ff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Blue2 = Color(0xFF45E6E6);
+export const Blue2 = Color(0xff45e6e6);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Blue3 = Color(0xFF457BE6);
+export const Blue3 = Color(0xff457be6);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green = Color(0xFF14CC9E);
+export const Green = Color(0xff14cc9e);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green2 = Color(0xFF45E67B);
+export const Green2 = Color(0xff45e67b);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green3 = Color(0xFF96E645);
+export const Green3 = Color(0xff96e645);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green4 = Color(0xFFC7E62E);
+export const Green4 = Color(0xffc7e62e);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Yellow = Color(0xFFFFEE33);
+export const Yellow = Color(0xffffee33);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Orange = Color(0xFFF29F30);
+export const Orange = Color(0xfff29f30);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Orange2 = Color(0xFFE67B45);
+export const Orange2 = Color(0xffe67b45);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Orange3 = Color(0xFFFFC34C);
+export const Orange3 = Color(0xffffc34c);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Red = Color(0xFFFF4060);
+export const Red = Color(0xffff4060);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Red2 = Color(0xFFE62E2E);
+export const Red2 = Color(0xffe62e2e);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Red3 = Color(0xFFFF4CA6);
+export const Red3 = Color(0xffff4ca6);
 
 // Light
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const IvyLight = Color(0xFFD5CCFF);
+export const IvyLight = Color(0xffd5ccff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Purple1Light = Color(0xFFEECCFF);
+export const Purple1Light = Color(0xffeeccff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Purple2Light = Color(0xFFFFBFFF);
+export const Purple2Light = Color(0xffffbfff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const BlueLight = Color(0xFFB3E6FF);
+export const BlueLight = Color(0xffb3e6ff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Blue2Light = Color(0xFFB3FFFF);
+export const Blue2Light = Color(0xffb3ffff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Blue3Light = Color(0xFFCCDDFF);
+export const Blue3Light = Color(0xffccddff);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const GreenLight = Color(0xFFAAF2E0);
+export const GreenLight = Color(0xffaaf2e0);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green2Light = Color(0xFF99FFBB);
+export const Green2Light = Color(0xff99ffbb);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green3Light = Color(0xFFCCFF99);
+export const Green3Light = Color(0xffccff99);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green4Light = Color(0xFFEEFF99);
+export const Green4Light = Color(0xffeeff99);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const YellowLight = Color(0xFFFFF799);
+export const YellowLight = Color(0xfffff799);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const OrangeLight = Color(0xFFFFDEB3);
+export const OrangeLight = Color(0xffffdeb3);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Orange2Light = Color(0xFFFFCCB3);
+export const Orange2Light = Color(0xffffccb3);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Orange3Light = Color(0xFFFFDC99);
+export const Orange3Light = Color(0xffffdc99);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const RedLight = Color(0xFFFFCCD5);
+export const RedLight = Color(0xffffccd5);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Red2Light = Color(0xFFFFB3B3);
+export const Red2Light = Color(0xffffb3b3);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Red3Light = Color(0xFFFFCCE6);
+export const Red3Light = Color(0xffffcce6);
 
 // Dark
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const IvyDark = Color(0xFF352680);
+export const IvyDark = Color(0xff352680);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Purple1Dark = Color(0xFF622680);
+export const Purple1Dark = Color(0xff622680);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Purple2Dark = Color(0xFF802680);
+export const Purple2Dark = Color(0xff802680);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const BlueDark = Color(0xFF266280);
+export const BlueDark = Color(0xff266280);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Blue2Dark = Color(0xFF227373);
+export const Blue2Dark = Color(0xff227373);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Blue3Dark = Color(0xFF223D73);
+export const Blue3Dark = Color(0xff223d73);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const GreenDark = Color(0xFF0A664F);
+export const GreenDark = Color(0xff0a664f);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green2Dark = Color(0xFF22733D);
+export const Green2Dark = Color(0xff22733d);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green3Dark = Color(0xFF66804D);
+export const Green3Dark = Color(0xff66804d);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Green4Dark = Color(0xFF637317);
+export const Green4Dark = Color(0xff637317);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const YellowDark = Color(0xFF807719);
+export const YellowDark = Color(0xff807719);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const OrangeDark = Color(0xFF734B17);
+export const OrangeDark = Color(0xff734b17);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Orange2Dark = Color(0xFF66371F);
+export const Orange2Dark = Color(0xff66371f);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Orange3Dark = Color(0xFF806226);
+export const Orange3Dark = Color(0xff806226);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const RedDark = Color(0xFF801919);
+export const RedDark = Color(0xff801919);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Red2Dark = Color(0xFF802030);
+export const Red2Dark = Color(0xff802030);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Red3Dark = Color(0xFF802653);
+export const Red3Dark = Color(0xff802653);
 // --------------------------------------------------------------------------------------------------
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const TrueBlack = Color(0xFF000000);
+export const TrueBlack = Color(0xff000000);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const MediumBlack = Color(0xFF26262B);
+export const MediumBlack = Color(0xff26262b);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const Gray = Color(0xFF939199);
+export const Gray = Color(0xff939199);
 
 // Darker gray for secondary text on light backgrounds (WCAG AA contrast)
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const GrayOnLight = Color(0xFF6B6A75);
+export const GrayOnLight = Color(0xff6b6a75);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const MediumWhite = Color(0xFFEFEEF0);
+export const MediumWhite = Color(0xffefeef0);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
 export const Transparent = Color(0x00000000);
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export const GradientGreen = Gradient({ startColor: Green, endColor: Color(0xFF49F2C8) });
+export const GradientGreen = Gradient({ startColor: Green, endColor: Color(0xff49f2c8) });
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
 // @Immutable
@@ -378,22 +378,34 @@ function HSVToColor(hsv: number[]): number {
   let b: number;
   switch (w) {
     case 0:
-      r = vByte; g = t; b = p;
+      r = vByte;
+      g = t;
+      b = p;
       break;
     case 1:
-      r = q; g = vByte; b = p;
+      r = q;
+      g = vByte;
+      b = p;
       break;
     case 2:
-      r = p; g = vByte; b = t;
+      r = p;
+      g = vByte;
+      b = t;
       break;
     case 3:
-      r = p; g = q; b = vByte;
+      r = p;
+      g = q;
+      b = vByte;
       break;
     case 4:
-      r = t; g = p; b = vByte;
+      r = t;
+      g = p;
+      b = vByte;
       break;
     default:
-      r = vByte; g = p; b = q;
+      r = vByte;
+      g = p;
+      b = q;
       break;
   }
   return AndroidColor.argb(255, r, g, b);

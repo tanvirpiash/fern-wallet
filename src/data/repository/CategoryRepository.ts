@@ -40,14 +40,18 @@ export class CategoryRepository {
   findAll(): Effect.Effect<readonly Category[]> {
     return this.memo.findAll(
       /* findAllOperation = */ () =>
-        Effect.map(this.categoryDao.findAll(), (entities) => mapNotNull(entities, (it) => Result.getOrNull(this.mapper.toDomain(it)))),
+        Effect.map(this.categoryDao.findAll(), (entities) =>
+          mapNotNull(entities, (it) => Result.getOrNull(this.mapper.toDomain(it))),
+        ),
       /* sortMemo = */ (self) => sortedBy(self, (it) => it.orderNum),
     );
   }
 
   findById(id: CategoryId): Effect.Effect<Category | null> {
     return this.memo.findById(id, () =>
-      Effect.map(this.categoryDao.findById(id.value), (it) => (it != null ? Result.getOrNull(this.mapper.toDomain(it)) : null)),
+      Effect.map(this.categoryDao.findById(id.value), (it) =>
+        it != null ? Result.getOrNull(this.mapper.toDomain(it)) : null,
+      ),
     );
   }
 
@@ -64,7 +68,9 @@ export class CategoryRepository {
   }
 
   saveMany(values: readonly Category[]): Effect.Effect<void> {
-    return this.memo.saveMany(values, () => this.writeCategoryDao.saveMany(values.map((it) => this.mapper.toEntity(it))));
+    return this.memo.saveMany(values, () =>
+      this.writeCategoryDao.saveMany(values.map((it) => this.mapper.toEntity(it))),
+    );
   }
 
   deleteById(id: CategoryId): Effect.Effect<void> {

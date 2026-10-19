@@ -199,10 +199,7 @@ export class ImportViewModel extends ViewModel {
     this._importStep.value = ImportStep.INSTRUCTIONS;
   }
 
-  skip(
-    screen: ImportScreen,
-    onboardingViewModel: OnboardingViewModel,
-  ): void {
+  skip(screen: ImportScreen, onboardingViewModel: OnboardingViewModel): void {
     if (screen.launchedFromOnboarding) {
       onboardingViewModel.importSkip();
     }
@@ -211,10 +208,7 @@ export class ImportViewModel extends ViewModel {
     this.resetState();
   }
 
-  finish(
-    screen: ImportScreen,
-    onboardingViewModel: OnboardingViewModel,
-  ): void {
+  finish(screen: ImportScreen, onboardingViewModel: OnboardingViewModel): void {
     if (screen.launchedFromOnboarding) {
       const transactionsImported = this.importResult.value?.transactionsImported ?? null;
       const importSuccess = transactionsImported != null ? transactionsImported > 0 : false;
@@ -232,10 +226,7 @@ export class ImportViewModel extends ViewModel {
   }
 
   /** NOTE(port): `android.net.Uri` → its string form */
-  private hasCSVExtension(
-    context: Context,
-    fileUri: string,
-  ): Effect.Effect<boolean> {
+  private hasCSVExtension(context: Context, fileUri: string): Effect.Effect<boolean> {
     return ioThread(() =>
       Effect.sync(() => {
         const fileName = getFileName(context, fileUri);

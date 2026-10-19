@@ -21,28 +21,17 @@ export namespace WalletValueFunctions {
     return p;
   }
 
-  export function income(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function income(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     switch (transaction._tag) {
       case 'Income':
-        return exchangeInBaseCurrency(
-          transaction,
-          arg.baseCurrency,
-          arg.accounts,
-          arg.exchange,
-        );
+        return exchangeInBaseCurrency(transaction, arg.baseCurrency, arg.accounts, arg.exchange);
 
       default:
         return Effect.succeed(BigDecimal.ZERO);
     }
   }
 
-  export function transferIncome(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function transferIncome(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     const toAccount = transaction._tag === 'Transfer' ? transaction.toAccount.value : null;
     const condition = arg.accounts.some((it) => it.id === toAccount);
     if (!condition) {
@@ -51,52 +40,31 @@ export namespace WalletValueFunctions {
 
     switch (transaction._tag) {
       case 'Transfer':
-        return exchangeInBaseCurrency(
-          transaction,
-          arg.baseCurrency,
-          arg.accounts,
-          arg.exchange,
-        );
+        return exchangeInBaseCurrency(transaction, arg.baseCurrency, arg.accounts, arg.exchange);
 
       default:
         return Effect.succeed(BigDecimal.ZERO);
     }
   }
 
-  export function expense(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function expense(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     switch (transaction._tag) {
       case 'Expense':
-        return exchangeInBaseCurrency(
-          transaction,
-          arg.baseCurrency,
-          arg.accounts,
-          arg.exchange,
-        );
+        return exchangeInBaseCurrency(transaction, arg.baseCurrency, arg.accounts, arg.exchange);
 
       default:
         return Effect.succeed(BigDecimal.ZERO);
     }
   }
 
-  export function transferExpenses(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function transferExpenses(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     const condition = arg.accounts.some((it) => it.id === getAccountId(transaction));
     if (!condition) {
       return Effect.succeed(BigDecimal.ZERO);
     }
     switch (transaction._tag) {
       case 'Transfer':
-        return exchangeInBaseCurrency(
-          transaction,
-          arg.baseCurrency,
-          arg.accounts,
-          arg.exchange,
-        );
+        return exchangeInBaseCurrency(transaction, arg.baseCurrency, arg.accounts, arg.exchange);
 
       default:
         return Effect.succeed(BigDecimal.ZERO);
@@ -119,28 +87,17 @@ export namespace WalletValueFunctionsLegacy {
     return p;
   }
 
-  export function income(
-    transaction: LegacyTransaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function income(transaction: LegacyTransaction, arg: Argument): Effect.Effect<BigDecimal> {
     switch (transaction.type) {
       case TransactionType.INCOME:
-        return LegacyExchangeTrns.exchangeInBaseCurrency(
-          transaction,
-          arg.baseCurrency,
-          arg.accounts,
-          arg.exchange,
-        );
+        return LegacyExchangeTrns.exchangeInBaseCurrency(transaction, arg.baseCurrency, arg.accounts, arg.exchange);
 
       default:
         return Effect.succeed(BigDecimal.ZERO);
     }
   }
 
-  export function transferIncome(
-    transaction: LegacyTransaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function transferIncome(transaction: LegacyTransaction, arg: Argument): Effect.Effect<BigDecimal> {
     const condition = arg.accounts.some((it) => it.id === transaction.toAccountId);
     if (transaction.type === TransactionType.TRANSFER && condition) {
       return LegacyExchangeTrns.exchangeInBaseCurrency(
@@ -158,36 +115,20 @@ export namespace WalletValueFunctionsLegacy {
     }
   }
 
-  export function expense(
-    transaction: LegacyTransaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function expense(transaction: LegacyTransaction, arg: Argument): Effect.Effect<BigDecimal> {
     switch (transaction.type) {
       case TransactionType.EXPENSE:
-        return LegacyExchangeTrns.exchangeInBaseCurrency(
-          transaction,
-          arg.baseCurrency,
-          arg.accounts,
-          arg.exchange,
-        );
+        return LegacyExchangeTrns.exchangeInBaseCurrency(transaction, arg.baseCurrency, arg.accounts, arg.exchange);
 
       default:
         return Effect.succeed(BigDecimal.ZERO);
     }
   }
 
-  export function transferExpenses(
-    transaction: LegacyTransaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function transferExpenses(transaction: LegacyTransaction, arg: Argument): Effect.Effect<BigDecimal> {
     const condition = arg.accounts.some((it) => it.id === transaction.accountId);
     if (transaction.type === TransactionType.TRANSFER && condition) {
-      return LegacyExchangeTrns.exchangeInBaseCurrency(
-        transaction,
-        arg.baseCurrency,
-        arg.accounts,
-        arg.exchange,
-      );
+      return LegacyExchangeTrns.exchangeInBaseCurrency(transaction, arg.baseCurrency, arg.accounts, arg.exchange);
     } else {
       return Effect.succeed(BigDecimal.ZERO);
     }

@@ -235,14 +235,16 @@ class ItemTouchHelper {
       if (offset > 0 && position < recyclerView.getItemCount() - 1) {
         const nextHeight = this.heights[position + 1] ?? 0;
         if (offset <= nextHeight / 2) break;
-        if (!this.callback.onMove(recyclerView, { adapterPosition: position }, { adapterPosition: position + 1 })) break;
+        if (!this.callback.onMove(recyclerView, { adapterPosition: position }, { adapterPosition: position + 1 }))
+          break;
         swapHeights(this.heights, position, position + 1);
         offset -= nextHeight;
         position += 1;
       } else if (offset < 0 && position > 0) {
         const prevHeight = this.heights[position - 1] ?? 0;
         if (-offset <= prevHeight / 2) break;
-        if (!this.callback.onMove(recyclerView, { adapterPosition: position }, { adapterPosition: position - 1 })) break;
+        if (!this.callback.onMove(recyclerView, { adapterPosition: position }, { adapterPosition: position - 1 }))
+          break;
         swapHeights(this.heights, position, position - 1);
         offset += prevHeight;
         position -= 1;
@@ -309,7 +311,9 @@ class Adapter<T extends Reorderable> {
   onItemMoved(item: T, to: number): void {
     const newOrderNum = calculateOrderNum<T>(this.data, to);
 
-    this.data[to] = (item.withNewOrderNum(newOrderNum) as T | null) ?? error(`Incorrect Reorderable implementation for ${String(item)}`);
+    this.data[to] =
+      (item.withNewOrderNum(newOrderNum) as T | null) ??
+      error(`Incorrect Reorderable implementation for ${String(item)}`);
     this.addItemOrderNumUpdate(item, newOrderNum);
   }
 
@@ -503,7 +507,9 @@ export const ReorderButton = composable(function ReorderButton({
   modifier?: ModifierImpl;
   onClick: () => void;
 }) {
-  return <CircleButtonFilled modifier={modifier.testTag('reorder_button')} icon={R.drawable.ic_reorder} onClick={onClick} />;
+  return (
+    <CircleButtonFilled modifier={modifier.testTag('reorder_button')} icon={R.drawable.ic_reorder} onClick={onClick} />
+  );
 });
 
 function calculateOrderNum<T extends Reorderable>(itemsInNewOrder: readonly unknown[], to: number): number {

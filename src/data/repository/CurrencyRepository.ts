@@ -18,7 +18,8 @@ export class CurrencyRepository {
   static readonly layer: Layer.Layer<CurrencyRepository> = injectable(
     CurrencyRepository.Tag,
     () => [SettingsDao, WriteSettingsDao, DispatchersProvider] as const,
-    (settingsDao, writeSettingsDao, dispatchersProvider) => new CurrencyRepository(settingsDao, writeSettingsDao, dispatchersProvider),
+    (settingsDao, writeSettingsDao, dispatchersProvider) =>
+      new CurrencyRepository(settingsDao, writeSettingsDao, dispatchersProvider),
   );
 
   constructor(

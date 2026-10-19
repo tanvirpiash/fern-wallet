@@ -46,7 +46,9 @@ export class FeaturesViewModel extends ComposeViewModel<FeaturesUiState, Feature
     // NOTE(port): `toSortedMap(compareBy { it?.name })` -> entries sorted by the group name (nulls first, like
     // `compareBy`); FeatureGroup values are their names.
     const groups: Map<FeatureGroup | null, BoolFeature> = new Map(
-      Array.from(associateBy(this.features.allFeatures, (it) => it.group).entries()).sort((a, b) => compareValues(a[0], b[0])),
+      Array.from(associateBy(this.features.allFeatures, (it) => it.group).entries()).sort((a, b) =>
+        compareValues(a[0], b[0]),
+      ),
     );
 
     groups.forEach((_value, groupKey) => {
@@ -82,7 +84,9 @@ export class FeaturesViewModel extends ComposeViewModel<FeaturesUiState, Feature
     this.viewModelScope.launch(
       Effect.gen({ self: this }, function* () {
         const feature = this.features.allFeatures.find((feature) => feature.key === event.key) ?? null;
-        const enabled = (feature != null ? Option.getOrNull(yield* Stream.runHead(feature.enabledFlow(this.context))) : null) ?? false;
+        const enabled =
+          (feature != null ? Option.getOrNull(yield* Stream.runHead(feature.enabledFlow(this.context))) : null) ??
+          false;
         if (feature != null) yield* feature.set(this.context, !enabled);
       }),
     );

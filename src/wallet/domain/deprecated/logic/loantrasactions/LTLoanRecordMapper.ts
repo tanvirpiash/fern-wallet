@@ -133,10 +133,7 @@ export class LTLoanRecordMapper {
     oldLoanRecord: LoanRecord,
     reCalculateLoanAmount?: boolean,
   ): Effect.Effect<number | null>;
-  calculateConvertedAmount(
-    data: CreateLoanRecordData,
-    loanAccountId: UUID | null,
-  ): Effect.Effect<number | null>;
+  calculateConvertedAmount(data: CreateLoanRecordData, loanAccountId: UUID | null): Effect.Effect<number | null>;
   calculateConvertedAmount(
     a: UUID | null | CreateLoanRecordData,
     b: LoanRecord | UUID | null,

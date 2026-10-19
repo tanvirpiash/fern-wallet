@@ -5,5 +5,10 @@ import { dataStore, IvyDataStore } from '../datastore/Datastore';
 /** @Module @InstallIn(SingletonComponent::class) */
 export const DatastoreModule = hiltModule({
   /** @Provides */
-  provideDatastore: () => provides(IvyDataStore, () => [Context] as const, (context) => dataStore(context)),
+  provideDatastore: () =>
+    provides(
+      IvyDataStore,
+      () => [Context] as const,
+      (context) => dataStore(context),
+    ),
 });

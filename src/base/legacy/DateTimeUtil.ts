@@ -20,7 +20,9 @@ export function format(self: ZonedDateTime, style: FormatStyle = 'LONG'): string
       timeZone: zoneId === 'SYSTEM' ? undefined : zoneId === 'Z' ? 'UTC' : zoneId,
     }).format(new Date(epochMillis));
   } catch {
-    return new Intl.DateTimeFormat(locale, { dateStyle: intlStyle, timeStyle: intlStyle }).format(new Date(epochMillis));
+    return new Intl.DateTimeFormat(locale, { dateStyle: intlStyle, timeStyle: intlStyle }).format(
+      new Date(epochMillis),
+    );
   }
 }
 

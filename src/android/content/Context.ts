@@ -25,10 +25,7 @@ function stringTable(locale: Locale): Record<string, string> {
   const key = locale.toLanguageTag();
   if (cachedTableKey === key && cachedTable) return cachedTable;
   const lang = locale.language === 'id' ? ['id', 'in'] : locale.language === 'in' ? ['in', 'id'] : [locale.language];
-  const candidates = [
-    ...lang.map((l) => (locale.country ? `${l}-${locale.country}` : '')).filter(Boolean),
-    ...lang,
-  ];
+  const candidates = [...lang.map((l) => (locale.country ? `${l}-${locale.country}` : '')).filter(Boolean), ...lang];
   const localized = candidates.map((c) => translations[c]).find(Boolean);
   const table = { ...translations.en, ...localized };
   cachedTableKey = key;

@@ -24,11 +24,14 @@ import type { ClosedTimeRange } from '../../pure/data/ClosedTimeRange';
 import { ExchangeData } from '../../pure/exchange/Exchange';
 
 export class CalcWalletBalanceAct extends FPAction<CalcWalletBalanceAct.Input, BigDecimal> {
-  static readonly Tag = Context.Service<CalcWalletBalanceAct>('com.ivy.wallet.domain.action.wallet.CalcWalletBalanceAct');
+  static readonly Tag = Context.Service<CalcWalletBalanceAct>(
+    'com.ivy.wallet.domain.action.wallet.CalcWalletBalanceAct',
+  );
   static readonly layer: Layer.Layer<CalcWalletBalanceAct> = injectable(
     CalcWalletBalanceAct.Tag,
     () => [AccountsAct, CalcAccBalanceAct, ExchangeAct] as const,
-    (accountsAct, calcAccBalanceAct, exchangeAct) => new CalcWalletBalanceAct(accountsAct, calcAccBalanceAct, exchangeAct),
+    (accountsAct, calcAccBalanceAct, exchangeAct) =>
+      new CalcWalletBalanceAct(accountsAct, calcAccBalanceAct, exchangeAct),
   );
 
   constructor(
@@ -51,44 +54,37 @@ export class CalcWalletBalanceAct extends FPAction<CalcWalletBalanceAct.Input, B
     // NOTE(port): `a thenFilter f thenMap g thenMap h thenSum i` -> `thenSum(thenMap(thenMap(thenFilter(a, f), g), h), i)`;
     // the inner compositions are hoisted into consts only because TS can't infer nested generic FRP calls.
     const accounts = thenFilter(this.accountsAct, (it: LegacyAccount) => input.withExcluded || it.includeInBalance);
-    const balances = thenMap(
-      accounts,
-      (account: LegacyAccount) =>
-        this.calcAccBalanceAct.invoke(
-          CalcAccBalanceAct.Input({
-            account: Account({
-              id: AccountId(account.id),
-              name: Result.getOrNull(NotBlankTrimmedString.from(account.name)) ?? error('account name cannot be blank'),
-              asset:
-                Result.getOrNull(AssetCode.from(account.currency ?? input.baseCurrency)) ??
-                error('account currency cannot be blank'),
-              color: ColorInt(account.color),
-              icon: account.icon != null ? Result.getOrNull(IconAsset.from(account.icon)) : null,
-              includeInBalance: account.includeInBalance,
-              orderNum: account.orderNum,
-            }),
-            range: input.range,
+    const balances = thenMap(accounts, (account: LegacyAccount) =>
+      this.calcAccBalanceAct.invoke(
+        CalcAccBalanceAct.Input({
+          account: Account({
+            id: AccountId(account.id),
+            name: Result.getOrNull(NotBlankTrimmedString.from(account.name)) ?? error('account name cannot be blank'),
+            asset:
+              Result.getOrNull(AssetCode.from(account.currency ?? input.baseCurrency)) ??
+              error('account currency cannot be blank'),
+            color: ColorInt(account.color),
+            icon: account.icon != null ? Result.getOrNull(IconAsset.from(account.icon)) : null,
+            includeInBalance: account.includeInBalance,
+            orderNum: account.orderNum,
           }),
-        ),
+          range: input.range,
+        }),
+      ),
     );
-    const exchanged = thenMap(
-      balances,
-      (it: CalcAccBalanceAct.Output) =>
-        this.exchangeAct.invoke(
-          ExchangeAct.Input({
-            data: ExchangeData({
-              baseCurrency: input.baseCurrency,
-              fromCurrency: Option.fromNullishOr(it.account.asset.code),
-              toCurrency: input.balanceCurrency,
-            }),
-            amount: it.balance,
+    const exchanged = thenMap(balances, (it: CalcAccBalanceAct.Output) =>
+      this.exchangeAct.invoke(
+        ExchangeAct.Input({
+          data: ExchangeData({
+            baseCurrency: input.baseCurrency,
+            fromCurrency: Option.fromNullishOr(it.account.asset.code),
+            toCurrency: input.balanceCurrency,
           }),
-        ),
+          amount: it.balance,
+        }),
+      ),
     );
-    return thenSum(
-      exchanged,
-      (it: Option.Option<BigDecimal>) => Option.getOrNull(it) ?? BigDecimal.ZERO,
-    );
+    return thenSum(exchanged, (it: Option.Option<BigDecimal>) => Option.getOrNull(it) ?? BigDecimal.ZERO);
   }
 }
 

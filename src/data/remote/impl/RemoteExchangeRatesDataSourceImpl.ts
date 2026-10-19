@@ -10,7 +10,9 @@ import type { RemoteExchangeRatesDataSource } from '../RemoteExchangeRatesDataSo
 import { ExchangeRatesResponse } from '../responses/ExchangeRatesResponse';
 
 export class RemoteExchangeRatesDataSourceImpl implements RemoteExchangeRatesDataSource {
-  static readonly Tag = Context.Service<RemoteExchangeRatesDataSourceImpl>('com.ivy.data.remote.impl.RemoteExchangeRatesDataSourceImpl');
+  static readonly Tag = Context.Service<RemoteExchangeRatesDataSourceImpl>(
+    'com.ivy.data.remote.impl.RemoteExchangeRatesDataSourceImpl',
+  );
   static readonly layer: Layer.Layer<RemoteExchangeRatesDataSourceImpl> = injectable(
     RemoteExchangeRatesDataSourceImpl.Tag,
     () => [HttpClient] as const,

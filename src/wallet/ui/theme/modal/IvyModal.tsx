@@ -25,7 +25,15 @@ import { animateDpAsState, animateFloatAsState, tween } from '@ivy/compose/anima
 import { Box, Column, Spacer } from '@ivy/compose/foundation/layout';
 import { rememberScrollState, type ScrollState } from '@ivy/compose/foundation/lazy';
 import { LocalDensity, LocalView } from '@ivy/compose/platform';
-import { composable, DisposableEffect, mutableIntStateOf, mutableStateOf, overlayComposable, remember, rememberUpdatedState } from '@ivy/compose/runtime';
+import {
+  composable,
+  DisposableEffect,
+  mutableIntStateOf,
+  mutableStateOf,
+  overlayComposable,
+  remember,
+  rememberUpdatedState,
+} from '@ivy/compose/runtime';
 import { Alignment } from '@ivy/compose/ui/Alignment';
 import { Modifier } from '@ivy/compose/ui/Modifier';
 import { UI } from '@ivy/design/l0_system/IvyTheme';
@@ -179,7 +187,9 @@ export const IvyModal = overlayComposable(function IvyModal({
             .background(UI.colors.pure, UI.shapes.r2Top)
             .consumeClicks(interactionSource)
             // NOTE(port): Compose measures the Column with the parent's max height; RN needs explicit bounds
-            .thenIf(scrollState != null && parentHeight > 0, (m) => m.heightIn(undefined, parentHeight - insets.top - 24))
+            .thenIf(scrollState != null && parentHeight > 0, (m) =>
+              m.heightIn(undefined, parentHeight - insets.top - 24),
+            )
             .thenIf(scrollState == null, (m) => m.fillMaxHeight())
             .thenIf(scrollState != null, (m) => m.verticalScroll(nn(scrollState)))
             .zIndex(1000)}

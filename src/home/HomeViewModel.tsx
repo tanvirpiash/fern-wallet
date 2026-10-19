@@ -583,29 +583,20 @@ export class HomeViewModel extends ComposeViewModel<HomeState, HomeEvent> {
   }
 
   private payOrGetPlanned(transaction: Transaction): Effect.Effect<void> {
-    return this.plannedPaymentsLogic.payOrGetLegacy(
-      transaction,
-      undefined,
-      /* skipTransaction = */ false,
-      () => this.reload(),
+    return this.plannedPaymentsLogic.payOrGetLegacy(transaction, undefined, /* skipTransaction = */ false, () =>
+      this.reload(),
     );
   }
 
   private skipPlanned(transaction: Transaction): Effect.Effect<void> {
-    return this.plannedPaymentsLogic.payOrGetLegacy(
-      transaction,
-      undefined,
-      /* skipTransaction = */ true,
-      () => this.reload(),
+    return this.plannedPaymentsLogic.payOrGetLegacy(transaction, undefined, /* skipTransaction = */ true, () =>
+      this.reload(),
     );
   }
 
   private skipAllPlanned(transactions: readonly Transaction[]): Effect.Effect<void> {
-    return this.plannedPaymentsLogic.payOrGetLegacy(
-      transactions,
-      undefined,
-      /* skipTransaction = */ true,
-      () => this.reload(),
+    return this.plannedPaymentsLogic.payOrGetLegacy(transactions, undefined, /* skipTransaction = */ true, () =>
+      this.reload(),
     );
   }
 

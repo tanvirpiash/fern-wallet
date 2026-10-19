@@ -532,11 +532,7 @@ export class CSVViewModel extends ViewModel {
     }
   }
 
-  private processFile(
-    uri: string,
-    normalizeCSV = false,
-    charset: Charset = Charsets.UTF_8,
-  ): readonly CSVRow[] | null {
+  private processFile(uri: string, normalizeCSV = false, charset: Charset = Charsets.UTF_8): readonly CSVRow[] | null {
     try {
       const fileContent = EffectResult.getOrNull(this.fileReader.read(uri, charset));
       if (fileContent == null) return null;
@@ -551,17 +547,12 @@ export class CSVViewModel extends ViewModel {
   }
 
   private parseCSV(csv: string, normalizeCSV: boolean): readonly CSVRow[] {
-    const finalCSV = normalizeCSV
-      ? csv
-          .replaceAll(',', ' ')
-          .replaceAll(';', ',')
-      : csv;
+    const finalCSV = normalizeCSV ? csv.replaceAll(',', ' ').replaceAll(';', ',') : csv;
     // NOTE(port): opencsv `CSVReaderBuilder(StringReader(finalCSV))` with a line validator and a row validator
     // that accept everything → the identical opencsv port in `ReadCsvUseCase.readCsv` (it has no dependencies).
     const csvReader = new ReadCsvUseCase();
 
-    return csvReader.readCsv(finalCSV)
-      .map((it) => CSVRow({ values: [...it] }));
+    return csvReader.readCsv(finalCSV).map((it) => CSVRow({ values: [...it] }));
   }
   // endregion
 
@@ -640,9 +631,7 @@ export class CSVViewModel extends ViewModel {
 
   // init { … }
   private init(): void {
-    this.viewModelScope.launch(
-      Stream.runForEach(Stream.fromPubSub(this.events), (it) => this.handleEvent(it)),
-    );
+    this.viewModelScope.launch(Stream.runForEach(Stream.fromPubSub(this.events), (it) => this.handleEvent(it)));
   }
 
   onEvent(event: CSVEvent): void {

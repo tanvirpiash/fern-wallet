@@ -165,12 +165,9 @@ export class DriveAuthorizer {
    */
   invalidate(accessToken: string): Effect.Effect<void> {
     // withContext(dispatchers.io)
-    return tryCatch(
-      Effect.asVoid(Effect.promise(() => GoogleSignin.clearCachedAccessToken(accessToken))),
-      (e) => {
-        Timber.w(e, 'Failed to clear Google Drive token');
-      },
-    );
+    return tryCatch(Effect.asVoid(Effect.promise(() => GoogleSignin.clearCachedAccessToken(accessToken))), (e) => {
+      Timber.w(e, 'Failed to clear Google Drive token');
+    });
   }
 
   /**

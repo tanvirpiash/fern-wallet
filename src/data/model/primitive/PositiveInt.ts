@@ -15,8 +15,6 @@ class PositiveIntCompanion extends Exact<number, PositiveInt> {
     if (!(raw > 0)) return Result.fail(`${raw} is not > 0`);
     return Result.succeed(make(raw));
   }
-
 }
 
 export const PositiveInt = new PositiveIntCompanion();
-

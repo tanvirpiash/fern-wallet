@@ -36,7 +36,10 @@ function isLegacyTransaction(transaction: Transaction | LegacyTransaction): tran
 // @Pure
 export function exchangeInBaseCurrency(transaction: Transaction, arg: ExchangeTrnArgument): Effect.Effect<BigDecimal>;
 /** @deprecated Uses legacy Transaction */
-export function exchangeInBaseCurrency(transaction: LegacyTransaction, arg: ExchangeTrnArgument): Effect.Effect<BigDecimal>;
+export function exchangeInBaseCurrency(
+  transaction: LegacyTransaction,
+  arg: ExchangeTrnArgument,
+): Effect.Effect<BigDecimal>;
 export function exchangeInBaseCurrency(
   transaction: Transaction,
   baseCurrency: string,
@@ -69,26 +72,14 @@ export function exchangeInBaseCurrency(
       const account = yield* arg.getAccount(transaction.accountId);
       const fromCurrency = Option.fromNullishOr(account != null ? accountCurrency(account, arg.baseCurrency) : null);
 
-      return yield* exchangeInCurrency(
-        transaction,
-        arg.baseCurrency,
-        fromCurrency,
-        arg.baseCurrency,
-        arg.exchange,
-      );
+      return yield* exchangeInCurrency(transaction, arg.baseCurrency, fromCurrency, arg.baseCurrency, arg.exchange);
     });
   }
   return Effect.gen(function* () {
     const account = yield* arg.getAccount(getAccountId(transaction));
     const fromCurrency = Option.fromNullishOr(account != null ? accountCurrency(account, arg.baseCurrency) : null);
 
-    return yield* exchangeInCurrency(
-      transaction,
-      arg.baseCurrency,
-      fromCurrency,
-      arg.baseCurrency,
-      arg.exchange,
-    );
+    return yield* exchangeInCurrency(transaction, arg.baseCurrency, fromCurrency, arg.baseCurrency, arg.exchange);
   });
 }
 
@@ -188,13 +179,7 @@ export const LegacyExchangeTrns = {
     // @SideEffect
     exchange: ExchangeEffect,
   ): Effect.Effect<BigDecimal> {
-    return LegacyExchangeTrns.exchangeInCurrency(
-      transaction,
-      baseCurrency,
-      accounts,
-      baseCurrency,
-      exchange,
-    );
+    return LegacyExchangeTrns.exchangeInCurrency(transaction, baseCurrency, accounts, baseCurrency, exchange);
   },
 
   // @Pure

@@ -44,7 +44,10 @@ export function withDateDividers(
       self, // transactions
       (yield* settingsDao.findFirst()).currency, // baseCurrencyCode
       accountRepository,
-      then((id: UUID) => accountDao.findById(id), (it) => (it != null ? accountToLegacyDomain(it) : null)), // getAccount
+      then(
+        (id: UUID) => accountDao.findById(id),
+        (it) => (it != null ? accountToLegacyDomain(it) : null),
+      ), // getAccount
       (data, amount) =>
         Effect.gen(function* () {
           return Option.fromNullishOr(
@@ -79,9 +82,8 @@ export function transactionsWithDateDividers(
     if (transactions.length === 0) return [];
     const transactionsMapper = new TransactionMapper(accountRepository);
     const out: TransactionHistoryItem[] = [];
-    for (const [date, transactionsForDate] of sortedDateGroups(
-      transactions,
-      (it) => convertToLocal(it.time).toLocalDate(),
+    for (const [date, transactionsForDate] of sortedDateGroups(transactions, (it) =>
+      convertToLocal(it.time).toLocalDate(),
     )) {
       const arg = ExchangeTrnArgument({
         baseCurrency: baseCurrencyCode,
@@ -137,7 +139,10 @@ export const LegacyTrnDateDividers = {
         self, // transactions
         (yield* settingsDao.findFirst()).currency, // baseCurrencyCode
         timeConverter,
-        then((id: UUID) => accountDao.findById(id), (it) => (it != null ? accountToLegacyDomain(it) : null)), // getAccount
+        then(
+          (id: UUID) => accountDao.findById(id),
+          (it) => (it != null ? accountToLegacyDomain(it) : null),
+        ), // getAccount
         (data, amount) =>
           Effect.gen(function* () {
             return Option.fromNullishOr(
@@ -170,9 +175,8 @@ export const LegacyTrnDateDividers = {
       if (transactions.length === 0) return [];
 
       const out: TransactionHistoryItem[] = [];
-      for (const [date, transactionsForDate] of sortedDateGroups(
-        transactions,
-        (it) => (it.dateTime != null ? timeConverter.toLocalDate(it.dateTime) : null),
+      for (const [date, transactionsForDate] of sortedDateGroups(transactions, (it) =>
+        it.dateTime != null ? timeConverter.toLocalDate(it.dateTime) : null,
       )) {
         const arg = ExchangeTrnArgument({
           baseCurrency: baseCurrencyCode,
@@ -209,10 +213,7 @@ export const LegacyTrnDateDividers = {
  * including the Long -> Int truncation of the seconds difference; keys comparing as 0 collapse into the
  * last group like `TreeMap.put` does.
  */
-function sortedDateGroups<T>(
-  items: readonly T[],
-  dateOf: (it: T) => LocalDate | null,
-): [LocalDate | null, T[]][] {
+function sortedDateGroups<T>(items: readonly T[], dateOf: (it: T) => LocalDate | null): [LocalDate | null, T[]][] {
   const groups = new Map<string, [LocalDate | null, T[]]>();
   for (const it of items) {
     const date = dateOf(it);

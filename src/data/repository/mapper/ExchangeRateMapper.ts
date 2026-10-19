@@ -11,7 +11,11 @@ import type { ExchangeRatesResponse } from '../../remote/responses/ExchangeRates
 
 export class ExchangeRateMapper {
   static readonly Tag = Context.Service<ExchangeRateMapper>('com.ivy.data.repository.mapper.ExchangeRateMapper');
-  static readonly layer: Layer.Layer<ExchangeRateMapper> = injectable(ExchangeRateMapper.Tag, () => [] as const, () => new ExchangeRateMapper());
+  static readonly layer: Layer.Layer<ExchangeRateMapper> = injectable(
+    ExchangeRateMapper.Tag,
+    () => [] as const,
+    () => new ExchangeRateMapper(),
+  );
 
   /**
    * `fun ExchangeRateEntity.toDomain(): Either<String, ExchangeRate>`
@@ -19,7 +23,9 @@ export class ExchangeRateMapper {
    */
   toDomain(self: ExchangeRateEntity): Result.Result<ExchangeRate, string>;
   toDomain(self: ExchangeRatesResponse): Result.Result<ExchangeRate[], string>;
-  toDomain(self: ExchangeRateEntity | ExchangeRatesResponse): Result.Result<ExchangeRate, string> | Result.Result<ExchangeRate[], string> {
+  toDomain(
+    self: ExchangeRateEntity | ExchangeRatesResponse,
+  ): Result.Result<ExchangeRate, string> | Result.Result<ExchangeRate[], string> {
     if ('rates' in self) {
       const response = self;
       return Result.gen(function* () {

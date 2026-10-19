@@ -4,7 +4,14 @@ import { Row, Spacer } from '@ivy/compose/foundation/layout';
 import { LazyRow, rememberLazyListState, rememberScrollState, type ScrollState } from '@ivy/compose/foundation/lazy';
 import { LocalView } from '@ivy/compose/platform';
 import { stringResource } from '@ivy/compose/resources';
-import { composable, DisposableEffect, mutableStateOf, overlayComposable, remember, rememberCoroutineScope } from '@ivy/compose/runtime';
+import {
+  composable,
+  DisposableEffect,
+  mutableStateOf,
+  overlayComposable,
+  remember,
+  rememberCoroutineScope,
+} from '@ivy/compose/runtime';
 import { FontWeight, Text } from '@ivy/compose/text';
 import { Alignment } from '@ivy/compose/ui/Alignment';
 import { Modifier, type ModifierImpl } from '@ivy/compose/ui/Modifier';
@@ -383,7 +390,10 @@ const IntervalFromToDate = composable(function IntervalFromToDate({
       {dateTime != null ? <Spacer modifier={Modifier.width(16)} /> : <Spacer modifier={Modifier.weight(1)} />}
 
       <Text
-        text={(dateTime != null ? formatDateOnlyWithYear(dateTime.toLocalDate()) : null) ?? stringResource(R.string.add_date)}
+        text={
+          (dateTime != null ? formatDateOnlyWithYear(dateTime.toLocalDate()) : null) ??
+          stringResource(R.string.add_date)
+        }
         style={UI.typo.nB2.style({
           fontWeight: FontWeight.Bold,
           color: dateTime != null ? UI.colors.pureInverse : Gray,
@@ -501,7 +511,10 @@ const AllTime = composable(function AllTime({
 }) {
   const timeProvider = LocalTimeProvider.current;
   const active =
-    timeRange != null && timeRange.from == null && timeRange.to != null && nn(timeRange.to).isAfter(timeProvider.utcNow());
+    timeRange != null &&
+    timeRange.from == null &&
+    timeRange.to != null &&
+    nn(timeRange.to).isAfter(timeProvider.utcNow());
 
   return (
     <>

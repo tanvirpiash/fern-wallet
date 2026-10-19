@@ -27,7 +27,9 @@ export class ExchangeRatesDao_Impl implements ExchangeRatesDao {
   constructor(private readonly db: RoomDatabase) {}
 
   findAll(): Stream.Stream<ExchangeRateEntity[]> {
-    return this.db.flow(['exchange_rates'], () => this.db.query('SELECT * FROM exchange_rates', {}, ExchangeRateEntity));
+    return this.db.flow(['exchange_rates'], () =>
+      this.db.query('SELECT * FROM exchange_rates', {}, ExchangeRateEntity),
+    );
   }
 
   findAllManuallyOverridden(): Effect.Effect<ExchangeRateEntity[]> {

@@ -35,7 +35,8 @@ function priorityOf(file) {
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'build' || e.name === 'node_modules' || e.name === 'fern-wallet-expo' || e.name.startsWith('.')) continue;
+    if (e.name === 'build' || e.name === 'node_modules' || e.name === 'fern-wallet-expo' || e.name.startsWith('.'))
+      continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out);
     else out.push(p);
@@ -158,7 +159,11 @@ function androidColor(value) {
   if (!v || !v.startsWith('#')) return ['#000000', 1];
   let h = v.slice(1);
   if (h.length === 3) h = 'F' + h;
-  if (h.length === 4) h = h.split('').map((c) => c + c).join('');
+  if (h.length === 4)
+    h = h
+      .split('')
+      .map((c) => c + c)
+      .join('');
   if (h.length === 6) h = 'FF' + h;
   const a = parseInt(h.slice(0, 2), 16) / 255;
   return ['#' + h.slice(2).toUpperCase(), Math.round(a * 1000) / 1000];
@@ -187,9 +192,7 @@ function convertVector(file) {
     // kind: 'fill' | 'stroke'
     const out = {};
     const androidAttr = kind === 'fill' ? 'android:fillColor' : 'android:strokeColor';
-    const gradientNode = (children ?? []).find(
-      (c) => c['aapt:attr'] && c[':@']?.name === androidAttr,
-    );
+    const gradientNode = (children ?? []).find((c) => c['aapt:attr'] && c[':@']?.name === androidAttr);
     if (gradientNode) {
       const g = gradientNode['aapt:attr'].find((c) => c.gradient);
       const ga = g[':@'];
@@ -241,7 +244,9 @@ function convertVector(file) {
       if (attrs['android:strokeLineJoin']) a['stroke-linejoin'] = attrs['android:strokeLineJoin'];
       if (attrs['android:strokeMiterLimit']) a['stroke-miterlimit'] = attrs['android:strokeMiterLimit'];
       if (attrs['android:fillType'] === 'evenOdd') a['fill-rule'] = 'evenodd';
-      return `<path ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`;
+      return `<path ${Object.entries(a)
+        .map(([k, v]) => `${k}="${v}"`)
+        .join(' ')}/>`;
     }
     if (n.group) {
       const px = parseFloat(attrs['android:pivotX'] ?? 0);
@@ -261,7 +266,10 @@ function convertVector(file) {
         defs.push(`<clipPath id="${id}"><path d="${clip[':@']['android:pathData']}"/></clipPath>`);
         clipAttr = ` clip-path="url(#${id})"`;
       }
-      const body = kids.filter((k) => !k['clip-path']).map(node).join('');
+      const body = kids
+        .filter((k) => !k['clip-path'])
+        .map(node)
+        .join('');
       return clipAttr ? `<g transform="${t}"><g${clipAttr}>${body}</g></g>` : `<g transform="${t}">${body}</g>`;
     }
     return '';
@@ -269,7 +277,10 @@ function convertVector(file) {
 
   const kids = root.vector;
   const topClip = kids.find((k) => k['clip-path']);
-  let body = kids.filter((k) => !k['clip-path']).map(node).join('');
+  let body = kids
+    .filter((k) => !k['clip-path'])
+    .map(node)
+    .join('');
   if (topClip) {
     const id = `c${++gradientSeq}`;
     defs.push(`<clipPath id="${id}"><path d="${topClip[':@']['android:pathData']}"/></clipPath>`);

@@ -31,7 +31,8 @@ type PlannedPaymentRuleDefaults = 'amount' | 'categoryId' | 'title' | 'descripti
 
 /** @deprecated Legacy data model. Will be deleted */
 export function PlannedPaymentRule(
-  p: Omit<PlannedPaymentRule, PlannedPaymentRuleDefaults> & Partial<Pick<PlannedPaymentRule, PlannedPaymentRuleDefaults>>,
+  p: Omit<PlannedPaymentRule, PlannedPaymentRuleDefaults> &
+    Partial<Pick<PlannedPaymentRule, PlannedPaymentRuleDefaults>>,
 ): PlannedPaymentRule {
   return {
     amount: 0.0,

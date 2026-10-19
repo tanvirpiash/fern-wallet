@@ -22,7 +22,9 @@ import {
 import { ExchangeAct, actInput } from '../exchange/ExchangeAct';
 
 export class TrnsWithDateDivsAct extends FPAction<TrnsWithDateDivsAct.Input, TransactionHistoryItem[]> {
-  static readonly Tag = Context.Service<TrnsWithDateDivsAct>('com.ivy.wallet.domain.action.transaction.TrnsWithDateDivsAct');
+  static readonly Tag = Context.Service<TrnsWithDateDivsAct>(
+    'com.ivy.wallet.domain.action.transaction.TrnsWithDateDivsAct',
+  );
   static readonly layer: Layer.Layer<TrnsWithDateDivsAct> = injectable(
     TrnsWithDateDivsAct.Tag,
     () => [AccountDao, ExchangeAct, TagRepository, AccountRepository] as const,
@@ -71,7 +73,9 @@ export namespace TrnsWithDateDivsAct {
 
 /** @deprecated Uses legacy Transaction */
 export class LegacyTrnsWithDateDivsAct extends FPAction<LegacyTrnsWithDateDivsAct.Input, TransactionHistoryItem[]> {
-  static readonly Tag = Context.Service<LegacyTrnsWithDateDivsAct>('com.ivy.wallet.domain.action.transaction.LegacyTrnsWithDateDivsAct');
+  static readonly Tag = Context.Service<LegacyTrnsWithDateDivsAct>(
+    'com.ivy.wallet.domain.action.transaction.LegacyTrnsWithDateDivsAct',
+  );
   static readonly layer: Layer.Layer<LegacyTrnsWithDateDivsAct> = injectable(
     LegacyTrnsWithDateDivsAct.Tag,
     () => [AccountDao, ExchangeAct, TimeConverter] as const,

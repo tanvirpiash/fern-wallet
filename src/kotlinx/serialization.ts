@@ -58,7 +58,14 @@ export class FieldSpec<T> {
   ) {}
 
   nullable(): FieldSpec<T | null> {
-    return new FieldSpec<T | null>(this.kind, true, this.defaultValue as { value: () => T | null } | null, this.serialName, this.enumValues, this.element);
+    return new FieldSpec<T | null>(
+      this.kind,
+      true,
+      this.defaultValue as { value: () => T | null } | null,
+      this.serialName,
+      this.enumValues,
+      this.element,
+    );
   }
 
   /** Kotlin default value (`= x`). Pass a function for non-constant defaults like `UUID.randomUUID()`. */
@@ -87,12 +94,16 @@ export const Field = {
   /** `@Serializable(with = KSerializerLocalDateTime::class)` — epoch millis Long (UTC, legacy) */
   localDateTime: () => new FieldSpec<LocalDateTime>('localDateTime'),
   /** Kotlin enum serialized by name */
-  enumOf: <E extends string>(values: Record<string, E>) => new FieldSpec<E>('enum', false, null, null, Object.values(values)),
-  list: <E>(element: FieldSpec<E> | KSerializer<E>) => new FieldSpec<E[]>('list', false, null, null, null, element as FieldSpec<unknown>),
+  enumOf: <E extends string>(values: Record<string, E>) =>
+    new FieldSpec<E>('enum', false, null, null, Object.values(values)),
+  list: <E>(element: FieldSpec<E> | KSerializer<E>) =>
+    new FieldSpec<E[]>('list', false, null, null, null, element as FieldSpec<unknown>),
   /** `Map<String, String>` / `HashMap<String, String>` */
-  stringMap: () => new FieldSpec<Record<string, string>>('map', false, null, null, null, Field.string() as FieldSpec<unknown>),
+  stringMap: () =>
+    new FieldSpec<Record<string, string>>('map', false, null, null, null, Field.string() as FieldSpec<unknown>),
   /** nested `@Serializable` object */
-  obj: <E>(serializer: KSerializer<E>) => new FieldSpec<E>('object', false, null, null, null, serializer as KSerializer<unknown>),
+  obj: <E>(serializer: KSerializer<E>) =>
+    new FieldSpec<E>('object', false, null, null, null, serializer as KSerializer<unknown>),
 };
 
 // ---------------------------------------------------------------- conversions (Room type converters + KSerializers)
@@ -332,7 +343,8 @@ function sameDefault(f: FieldSpec<unknown>, v: unknown, d: unknown): boolean {
   // Non-constant defaults (e.g. UUID.randomUUID()) are never equal, so ids are always encoded — like kotlinx.
   if (f.kind === 'uuid') return v === d && v === null;
   if (Array.isArray(v) && Array.isArray(d)) return v.length === 0 && d.length === 0;
-  if (f.kind === 'map') return Object.keys((v ?? {}) as object).length === 0 && Object.keys((d ?? {}) as object).length === 0;
+  if (f.kind === 'map')
+    return Object.keys((v ?? {}) as object).length === 0 && Object.keys((d ?? {}) as object).length === 0;
   return Object.is(v, d);
 }
 

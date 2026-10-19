@@ -25,9 +25,25 @@ import { ConnectionUi, DriveBackupItemUi, DriveBackupUiState, type DriveBackupUi
 export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, DriveBackupUiEvent> {
   static readonly make = viewModelFactory(
     () =>
-      [DriveBackupUseCase, DriveAuthorizer, DriveBackupPrefs, Toaster, ResourceProvider, Navigation, TimeProvider] as const,
+      [
+        DriveBackupUseCase,
+        DriveAuthorizer,
+        DriveBackupPrefs,
+        Toaster,
+        ResourceProvider,
+        Navigation,
+        TimeProvider,
+      ] as const,
     (driveBackupUseCase, authorizer, prefs, toaster, resourceProvider, navigation, timeProvider) =>
-      new DriveBackupViewModel(driveBackupUseCase, authorizer, prefs, toaster, resourceProvider, navigation, timeProvider),
+      new DriveBackupViewModel(
+        driveBackupUseCase,
+        authorizer,
+        prefs,
+        toaster,
+        resourceProvider,
+        navigation,
+        timeProvider,
+      ),
   );
   static readonly deps = viewModelDeps(() => [
     DriveBackupUseCase,

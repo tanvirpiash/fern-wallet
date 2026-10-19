@@ -12,7 +12,11 @@ import type { UniqueId } from './model/sync/UniqueId';
 /** @Singleton */
 export class DataObserver {
   static readonly Tag = Context.Service<DataObserver>('com.ivy.data.DataObserver');
-  static readonly layer: Layer.Layer<DataObserver> = injectable(DataObserver.Tag, () => [] as const, () => new DataObserver());
+  static readonly layer: Layer.Layer<DataObserver> = injectable(
+    DataObserver.Tag,
+    () => [] as const,
+    () => new DataObserver(),
+  );
 
   /** `MutableSharedFlow<DataWriteEvent>()` */
   private readonly _writeEvents: PubSub.PubSub<DataWriteEvent> = Effect.runSync(PubSub.unbounded<DataWriteEvent>());

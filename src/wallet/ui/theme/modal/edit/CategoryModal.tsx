@@ -117,7 +117,9 @@ export const CategoryModal = overlayComposable(function CategoryModal({
         <Spacer modifier={Modifier.height(32)} />
 
         <ModalTitle
-          text={modal?.category != null ? stringResource(R.string.edit_category) : stringResource(R.string.create_category)}
+          text={
+            modal?.category != null ? stringResource(R.string.edit_category) : stringResource(R.string.create_category)
+          }
         />
 
         <Spacer modifier={Modifier.height(24)} />

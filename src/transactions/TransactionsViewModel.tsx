@@ -493,7 +493,9 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
       );
 
       // Upcoming
-      this.upcomingIncome.value = yield* ioThread(() => this.accountLogic.calculateUpcomingIncome(initialAccount, range));
+      this.upcomingIncome.value = yield* ioThread(() =>
+        this.accountLogic.calculateUpcomingIncome(initialAccount, range),
+      );
 
       this.upcomingExpenses.value = yield* ioThread(() =>
         this.accountLogic.calculateUpcomingExpenses(initialAccount, range),
@@ -591,9 +593,7 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
       Effect.gen({ self: this }, function* () {
         this.initWithTransactions.value = true;
 
-        const trans = transactions.filter(
-          (it) => it.type !== TransactionType.TRANSFER && it.categoryId === categoryId,
-        );
+        const trans = transactions.filter((it) => it.type !== TransactionType.TRANSFER && it.categoryId === categoryId);
 
         const accountFilterSet: ReadonlySet<UUID> = new Set(accountFilterList);
         const initialCategory = yield* ioThread(() =>
@@ -603,7 +603,12 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
           ),
         );
         this.category.value = initialCategory;
-        const range = toRange(this.period.value, this.ivyContext.startDayOfMonth, this.timeConverter, this.timeProvider);
+        const range = toRange(
+          this.period.value,
+          this.ivyContext.startDayOfMonth,
+          this.timeConverter,
+          this.timeProvider,
+        );
 
         const incomeTrans = transactions.filter(
           (it) => it.categoryId === categoryId && it.type === TransactionType.INCOME,
@@ -707,9 +712,7 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
       // Overdue
       this.overdueIncome.value = yield* ioThread(() => this.categoryLogic.calculateOverdueIncomeUnspecified(range));
 
-      this.overdueExpenses.value = yield* ioThread(() =>
-        this.categoryLogic.calculateOverdueExpensesUnspecified(range),
-      );
+      this.overdueExpenses.value = yield* ioThread(() => this.categoryLogic.calculateOverdueExpensesUnspecified(range));
 
       this.overdue.value = yield* ioThread(() =>
         Effect.map(this.categoryLogic.overdueUnspecifiedLegacy(range), (it) => toImmutableList(it)),
@@ -735,7 +738,8 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
       const trans = transactions.filter(
         (it) =>
           it.categoryId == null &&
-          (accountFilterIdSet.has(it.accountId) || (it.toAccountId != null && accountFilterIdSet.has(it.toAccountId))) &&
+          (accountFilterIdSet.has(it.accountId) ||
+            (it.toAccountId != null && accountFilterIdSet.has(it.toAccountId))) &&
           it.type === TransactionType.TRANSFER,
       );
 

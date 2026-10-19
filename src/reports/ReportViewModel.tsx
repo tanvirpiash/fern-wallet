@@ -27,7 +27,13 @@ import { filterSuspend } from '@ivy/frp/Utils';
 import type { BigDecimal } from '@ivy/java/math';
 import { ZoneId } from '@ivy/java/time';
 import { Unit } from '@ivy/kotlin/Kotlin';
-import { type ImmutableList, persistentListOf, sortedBy, sortedByDescending, toImmutableList } from '@ivy/kotlin/collections';
+import {
+  type ImmutableList,
+  persistentListOf,
+  sortedBy,
+  sortedByDescending,
+  toImmutableList,
+} from '@ivy/kotlin/collections';
 import { kDistinct } from '@ivy/kotlin/equals';
 import type { Job } from '@ivy/kotlin/coroutines';
 import { UUID } from '@ivy/kotlin/UUID';
@@ -290,7 +296,10 @@ export class ReportViewModel extends ComposeViewModel<ReportScreenState, ReportS
       Effect.gen({ self: this }, function* () {
         this.baseCurrency.value = yield* this.baseCurrencyAct.invoke(Unit);
         this.accounts.value = yield* this.accountsAct.invoke(Unit);
-        this.categories.value = toImmutableList([this.unSpecifiedCategory, ...(yield* this.categoryRepository.findAll())]);
+        this.categories.value = toImmutableList([
+          this.unSpecifiedCategory,
+          ...(yield* this.categoryRepository.findAll()),
+        ]);
         this.allTags.value = toImmutableList(yield* this.tagRepository.findAll());
       }),
     );
@@ -354,7 +363,9 @@ export class ReportViewModel extends ComposeViewModel<ReportScreenState, ReportS
 
         const tempBalance = this.calculateBalance(this.historyIncomeExpense.value).toDouble();
 
-        const accountFilterIdList = yield* Effect.forkChild(Effect.sync(() => reportFilter.accounts.map((it) => it.id)));
+        const accountFilterIdList = yield* Effect.forkChild(
+          Effect.sync(() => reportFilter.accounts.map((it) => it.id)),
+        );
 
         const timeNowUTC_ = timeNowUTC();
 
@@ -473,9 +484,9 @@ export class ReportViewModel extends ComposeViewModel<ReportScreenState, ReportS
         filter.excludedTags.length !== 0
           ? (yield* this.transactionRepository.findByIds(
               kDistinct(
-                Array.from((yield* this.tagRepository.findByAllAssociatedIdForTagId(filter.excludedTags)).values()).flatMap(
-                  (it) => it,
-                ),
+                Array.from(
+                  (yield* this.tagRepository.findByAllAssociatedIdForTagId(filter.excludedTags)).values(),
+                ).flatMap((it) => it),
               ).map((it) => TransactionId(it.associatedId.value)),
             )).map((it) => it.id)
           : [];

@@ -10,9 +10,7 @@ export interface ExchangeData {
   readonly toCurrency: string;
 }
 
-export function ExchangeData(
-  p: Omit<ExchangeData, 'toCurrency'> & { toCurrency?: string },
-): ExchangeData {
+export function ExchangeData(p: Omit<ExchangeData, 'toCurrency'> & { toCurrency?: string }): ExchangeData {
   return { ...p, toCurrency: p.toCurrency ?? p.baseCurrency };
 }
 
@@ -87,18 +85,10 @@ export function exchange(
         // exchange from other currency to other currency
         // that's the only possible case left because we already checked "fromCurrency == toCurrency"
 
-        const rateBaseFrom = yield* validExchangeRate(
-          baseCurrency,
-          fromCurrency,
-          getExchangeRate,
-        );
+        const rateBaseFrom = yield* validExchangeRate(baseCurrency, fromCurrency, getExchangeRate);
         if (Option.isNone(rateBaseFrom)) return Option.none<BigDecimal>();
 
-        const rateBaseTo = yield* validExchangeRate(
-          baseCurrency,
-          toCurrency,
-          getExchangeRate,
-        );
+        const rateBaseTo = yield* validExchangeRate(baseCurrency, toCurrency, getExchangeRate);
         if (Option.isNone(rateBaseTo)) return Option.none<BigDecimal>();
 
         // Convert: toBaseCurrency -> toToCurrency

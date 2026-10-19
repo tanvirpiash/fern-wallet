@@ -24,10 +24,7 @@ export class LoanCreator {
     private readonly loanWriter: WriteLoanDao,
   ) {}
 
-  create(
-    data: CreateLoanData,
-    onRefreshUI: (loan: Loan) => Effect.Effect<void>,
-  ): Effect.Effect<UUID | null> {
+  create(data: CreateLoanData, onRefreshUI: (loan: Loan) => Effect.Effect<void>): Effect.Effect<UUID | null> {
     return Effect.gen({ self: this }, function* () {
       const name = data.name;
       if (isBlank(name)) return null;
@@ -66,10 +63,7 @@ export class LoanCreator {
     });
   }
 
-  edit(
-    updatedItem: Loan,
-    onRefreshUI: (loan: Loan) => Effect.Effect<void>,
-  ): Effect.Effect<void> {
+  edit(updatedItem: Loan, onRefreshUI: (loan: Loan) => Effect.Effect<void>): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       if (isBlank(updatedItem.name)) return;
       if (updatedItem.amount <= 0.0) return;
@@ -92,10 +86,7 @@ export class LoanCreator {
     });
   }
 
-  delete(
-    item: Loan,
-    onRefreshUI: () => Effect.Effect<void>,
-  ): Effect.Effect<void> {
+  delete(item: Loan, onRefreshUI: () => Effect.Effect<void>): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       yield* tryCatch(
         Effect.gen({ self: this }, function* () {

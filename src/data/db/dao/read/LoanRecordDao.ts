@@ -20,7 +20,10 @@ export interface LoanRecordDao {
   findAllByLoanId(loanId: UUID): Effect.Effect<LoanRecordEntity[]>;
 }
 
-export const LoanRecordDao: Injectable<LoanRecordDao> = binding<LoanRecordDao>('com.ivy.data.db.dao.read.LoanRecordDao', () => RoomDbModule.provideLoanRecordDao);
+export const LoanRecordDao: Injectable<LoanRecordDao> = binding<LoanRecordDao>(
+  'com.ivy.data.db.dao.read.LoanRecordDao',
+  () => RoomDbModule.provideLoanRecordDao,
+);
 
 /** Room-generated implementation. */
 export class LoanRecordDao_Impl implements LoanRecordDao {
@@ -31,7 +34,11 @@ export class LoanRecordDao_Impl implements LoanRecordDao {
   }
 
   findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Effect.Effect<LoanRecordEntity[]> {
-    return this.db.query('SELECT * FROM loan_records WHERE isSynced = :synced AND isDeleted = :deleted', { synced, deleted }, LoanRecordEntity);
+    return this.db.query(
+      'SELECT * FROM loan_records WHERE isSynced = :synced AND isDeleted = :deleted',
+      { synced, deleted },
+      LoanRecordEntity,
+    );
   }
 
   findById(id: UUID): Effect.Effect<LoanRecordEntity | null> {
@@ -39,6 +46,10 @@ export class LoanRecordDao_Impl implements LoanRecordDao {
   }
 
   findAllByLoanId(loanId: UUID): Effect.Effect<LoanRecordEntity[]> {
-    return this.db.query('SELECT * FROM loan_records WHERE loanId = :loanId AND isDeleted = 0 ORDER BY dateTime DESC', { loanId }, LoanRecordEntity);
+    return this.db.query(
+      'SELECT * FROM loan_records WHERE loanId = :loanId AND isDeleted = 0 ORDER BY dateTime DESC',
+      { loanId },
+      LoanRecordEntity,
+    );
   }
 }

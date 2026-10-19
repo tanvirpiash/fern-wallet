@@ -131,7 +131,8 @@ export class ModifierImpl {
 
   /** `padding(16.dp)` / `padding(horizontal = …, vertical = …)` / `padding(start=…, top=…, end=…, bottom=…)` / `padding(paddingValues)` */
   padding(p: Dp | PaddingSpec | PaddingValues): ModifierImpl {
-    if (p instanceof PaddingValues) return this.with({ t: 'padding', start: p.start, top: p.top, end: p.end, bottom: p.bottom });
+    if (p instanceof PaddingValues)
+      return this.with({ t: 'padding', start: p.start, top: p.top, end: p.end, bottom: p.bottom });
     if (typeof p === 'number') return this.with({ t: 'padding', start: p, top: p, end: p, bottom: p });
     return this.with({
       t: 'padding',

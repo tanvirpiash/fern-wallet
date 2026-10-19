@@ -1,15 +1,5 @@
 import type { Color } from '@ivy/compose/ui/graphics';
-import {
-  Blue,
-  Green,
-  Green2Light,
-  Ivy,
-  Red,
-  Red3,
-  RedLight,
-  White,
-  Yellow,
-} from '@ivy/design/l0_system/Colors';
+import { Blue, Green, Green2Light, Ivy, Red, Red3, RedLight, White, Yellow } from '@ivy/design/l0_system/Colors';
 import { R } from '@ivy/R';
 
 /** @Immutable enum class ImportType */

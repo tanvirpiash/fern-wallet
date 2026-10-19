@@ -18,7 +18,9 @@ import { foldTransactions } from '../../pure/transaction/FoldTransactions';
 import { AccTrnsAct } from './AccTrnsAct';
 
 export class CalcAccIncomeExpenseAct extends FPAction<CalcAccIncomeExpenseAct.Input, CalcAccIncomeExpenseAct.Output> {
-  static readonly Tag = Context.Service<CalcAccIncomeExpenseAct>('com.ivy.wallet.domain.action.account.CalcAccIncomeExpenseAct');
+  static readonly Tag = Context.Service<CalcAccIncomeExpenseAct>(
+    'com.ivy.wallet.domain.action.account.CalcAccIncomeExpenseAct',
+  );
   static readonly layer: Layer.Layer<CalcAccIncomeExpenseAct> = injectable(
     CalcAccIncomeExpenseAct.Tag,
     () => [AccTrnsAct, TimeProvider] as const,
@@ -32,7 +34,9 @@ export class CalcAccIncomeExpenseAct extends FPAction<CalcAccIncomeExpenseAct.In
     super();
   }
 
-  protected override compose(input: CalcAccIncomeExpenseAct.Input): () => Effect.Effect<CalcAccIncomeExpenseAct.Output> {
+  protected override compose(
+    input: CalcAccIncomeExpenseAct.Input,
+  ): () => Effect.Effect<CalcAccIncomeExpenseAct.Output> {
     return then(
       () =>
         Effect.gen({ self: this }, function* () {
@@ -49,7 +53,8 @@ export class CalcAccIncomeExpenseAct extends FPAction<CalcAccIncomeExpenseAct.In
             (transaction: Transaction, accountId: UUID) => AccountValueFunctions.income(transaction, accountId),
             (transaction: Transaction, accountId: UUID) => AccountValueFunctions.expense(transaction, accountId),
             (transaction: Transaction, accountId: UUID) => AccountValueFunctions.transferIncome(transaction, accountId),
-            (transaction: Transaction, accountId: UUID) => AccountValueFunctions.transferExpense(transaction, accountId),
+            (transaction: Transaction, accountId: UUID) =>
+              AccountValueFunctions.transferExpense(transaction, accountId),
           ),
           input.account.id.value,
         ),
@@ -75,7 +80,10 @@ export namespace CalcAccIncomeExpenseAct {
   }
 
   export function Input(
-    p: Omit<Input, 'range' | 'includeTransfersInCalc'> & { range?: ClosedTimeRange | null; includeTransfersInCalc?: boolean },
+    p: Omit<Input, 'range' | 'includeTransfersInCalc'> & {
+      range?: ClosedTimeRange | null;
+      includeTransfersInCalc?: boolean;
+    },
   ): Input {
     return { range: null, includeTransfersInCalc: false, ...p };
   }

@@ -129,7 +129,13 @@ const Suggestions = composable(function Suggestions({
   return null;
 });
 
-const Suggestion = composable(function Suggestion({ suggestion, onClick }: { suggestion: string; onClick: () => void }) {
+const Suggestion = composable(function Suggestion({
+  suggestion,
+  onClick,
+}: {
+  suggestion: string;
+  onClick: () => void;
+}) {
   return (
     <Text
       modifier={Modifier.fillMaxWidth()

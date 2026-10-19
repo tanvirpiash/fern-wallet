@@ -40,7 +40,12 @@ export interface EditTransactionScreen extends ScreenBase {
   readonly categoryId: UUID | null;
 }
 
-export function EditTransactionScreen(p: Omit<EditTransactionScreen, '_tag' | 'isLegacy' | 'accountId' | 'categoryId'> & { accountId?: UUID | null; categoryId?: UUID | null }): EditTransactionScreen {
+export function EditTransactionScreen(
+  p: Omit<EditTransactionScreen, '_tag' | 'isLegacy' | 'accountId' | 'categoryId'> & {
+    accountId?: UUID | null;
+    categoryId?: UUID | null;
+  },
+): EditTransactionScreen {
   return { _tag: 'EditTransactionScreen', accountId: null, categoryId: null, ...p, isLegacy: true };
 }
 
@@ -54,8 +59,37 @@ export interface TransactionsScreen extends ScreenBase {
   readonly transactions: readonly Transaction[];
 }
 
-export function TransactionsScreen(p: Omit<TransactionsScreen, '_tag' | 'isLegacy' | 'accountId' | 'categoryId' | 'unspecifiedCategory' | 'transactionType' | 'accountIdFilterList' | 'transactions'> & { accountId?: UUID | null; categoryId?: UUID | null; unspecifiedCategory?: boolean | null; transactionType?: TransactionType | null; accountIdFilterList?: readonly UUID[]; transactions?: readonly Transaction[] }): TransactionsScreen {
-  return { _tag: 'TransactionsScreen', accountId: null, categoryId: null, unspecifiedCategory: false, transactionType: null, accountIdFilterList: persistentListOf(), transactions: persistentListOf(), ...p, isLegacy: true };
+export function TransactionsScreen(
+  p: Omit<
+    TransactionsScreen,
+    | '_tag'
+    | 'isLegacy'
+    | 'accountId'
+    | 'categoryId'
+    | 'unspecifiedCategory'
+    | 'transactionType'
+    | 'accountIdFilterList'
+    | 'transactions'
+  > & {
+    accountId?: UUID | null;
+    categoryId?: UUID | null;
+    unspecifiedCategory?: boolean | null;
+    transactionType?: TransactionType | null;
+    accountIdFilterList?: readonly UUID[];
+    transactions?: readonly Transaction[];
+  },
+): TransactionsScreen {
+  return {
+    _tag: 'TransactionsScreen',
+    accountId: null,
+    categoryId: null,
+    unspecifiedCategory: false,
+    transactionType: null,
+    accountIdFilterList: persistentListOf(),
+    transactions: persistentListOf(),
+    ...p,
+    isLegacy: true,
+  };
 }
 
 export interface PieChartStatisticScreen extends ScreenBase {
@@ -67,8 +101,26 @@ export interface PieChartStatisticScreen extends ScreenBase {
   readonly treatTransfersAsIncomeExpense: boolean;
 }
 
-export function PieChartStatisticScreen(p: Omit<PieChartStatisticScreen, '_tag' | 'isLegacy' | 'filterExcluded' | 'accountList' | 'transactions' | 'treatTransfersAsIncomeExpense'> & { filterExcluded?: boolean; accountList?: ImmutableList<UUID>; transactions?: ImmutableList<Transaction>; treatTransfersAsIncomeExpense?: boolean }): PieChartStatisticScreen {
-  return { _tag: 'PieChartStatisticScreen', filterExcluded: true, accountList: persistentListOf(), transactions: persistentListOf(), treatTransfersAsIncomeExpense: false, ...p, isLegacy: true };
+export function PieChartStatisticScreen(
+  p: Omit<
+    PieChartStatisticScreen,
+    '_tag' | 'isLegacy' | 'filterExcluded' | 'accountList' | 'transactions' | 'treatTransfersAsIncomeExpense'
+  > & {
+    filterExcluded?: boolean;
+    accountList?: ImmutableList<UUID>;
+    transactions?: ImmutableList<Transaction>;
+    treatTransfersAsIncomeExpense?: boolean;
+  },
+): PieChartStatisticScreen {
+  return {
+    _tag: 'PieChartStatisticScreen',
+    filterExcluded: true,
+    accountList: persistentListOf(),
+    transactions: persistentListOf(),
+    treatTransfersAsIncomeExpense: false,
+    ...p,
+    isLegacy: true,
+  };
 }
 
 export interface EditPlannedScreen extends ScreenBase {
@@ -82,8 +134,25 @@ export interface EditPlannedScreen extends ScreenBase {
   readonly description: string | null;
 }
 
-export function EditPlannedScreen(p: Omit<EditPlannedScreen, '_tag' | 'isLegacy' | 'amount' | 'accountId' | 'categoryId' | 'title' | 'description'> & { amount?: number | null; accountId?: UUID | null; categoryId?: UUID | null; title?: string | null; description?: string | null }): EditPlannedScreen {
-  return { _tag: 'EditPlannedScreen', amount: null, accountId: null, categoryId: null, title: null, description: null, ...p, isLegacy: true };
+export function EditPlannedScreen(
+  p: Omit<EditPlannedScreen, '_tag' | 'isLegacy' | 'amount' | 'accountId' | 'categoryId' | 'title' | 'description'> & {
+    amount?: number | null;
+    accountId?: UUID | null;
+    categoryId?: UUID | null;
+    title?: string | null;
+    description?: string | null;
+  },
+): EditPlannedScreen {
+  return {
+    _tag: 'EditPlannedScreen',
+    amount: null,
+    accountId: null,
+    categoryId: null,
+    title: null,
+    description: null,
+    ...p,
+    isLegacy: true,
+  };
 }
 
 export function mandatoryFilled(self: EditPlannedScreen): boolean {

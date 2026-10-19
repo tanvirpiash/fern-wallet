@@ -18,9 +18,7 @@ export class AccountByIdAct extends FPAction<UUID, Account | null> {
     (accountDao) => new AccountByIdAct(accountDao),
   );
 
-  constructor(
-    private readonly accountDao: AccountDao,
-  ) {
+  constructor(private readonly accountDao: AccountDao) {
     super();
   }
 

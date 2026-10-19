@@ -84,7 +84,10 @@ export class BigDecimal {
 
   static valueOf(x: number, scale?: number): BigDecimal {
     if (scale !== undefined) return new BigDecimal(new D(x).dividedBy(new D(10).pow(scale)), scale);
-    return Number.isInteger(x) && Math.abs(x) <= Number.MAX_SAFE_INTEGER && Object.is(x, Math.trunc(x)) && !String(x).includes('.')
+    return Number.isInteger(x) &&
+      Math.abs(x) <= Number.MAX_SAFE_INTEGER &&
+      Object.is(x, Math.trunc(x)) &&
+      !String(x).includes('.')
       ? new BigDecimal(String(x), 0)
       : new BigDecimal(doubleToString(x));
   }

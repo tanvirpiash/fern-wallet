@@ -43,11 +43,7 @@ export function simpleActivityForResultLauncher(
   intent: Intent,
   onActivityResult: (resultCode: number, data: Intent | null) => void,
 ): ActivityResultLauncher<void> {
-  return activityForResultLauncher<void>(
-    self,
-    (_context, _input) => intent,
-    onActivityResult,
-  );
+  return activityForResultLauncher<void>(self, (_context, _input) => intent, onActivityResult);
 }
 
 export function activityForResultLauncher<I>(
@@ -78,7 +74,10 @@ function activityResultContract<I>(
 }
 
 /** NOTE(port): replaces `ComponentActivity.registerForActivityResult(contract) {}` (see the file header). */
-function registerForActivityResult<I>(self: ActivityLike, contract: ActivityResultContract<I>): ActivityResultLauncher<I> {
+function registerForActivityResult<I>(
+  self: ActivityLike,
+  contract: ActivityResultContract<I>,
+): ActivityResultLauncher<I> {
   return {
     launch(input: I): void {
       const intent = contract.createIntent(self, input);

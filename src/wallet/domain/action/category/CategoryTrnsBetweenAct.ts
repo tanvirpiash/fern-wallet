@@ -12,16 +12,16 @@ import { toLegacyDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import type { ClosedTimeRange } from '../../pure/data/ClosedTimeRange';
 
 export class CategoryTrnsBetweenAct extends FPAction<CategoryTrnsBetweenAct.Input, Transaction[]> {
-  static readonly Tag = Context.Service<CategoryTrnsBetweenAct>('com.ivy.wallet.domain.action.category.CategoryTrnsBetweenAct');
+  static readonly Tag = Context.Service<CategoryTrnsBetweenAct>(
+    'com.ivy.wallet.domain.action.category.CategoryTrnsBetweenAct',
+  );
   static readonly layer: Layer.Layer<CategoryTrnsBetweenAct> = injectable(
     CategoryTrnsBetweenAct.Tag,
     () => [TransactionDao] as const,
     (transactionDao) => new CategoryTrnsBetweenAct(transactionDao),
   );
 
-  constructor(
-    private readonly transactionDao: TransactionDao,
-  ) {
+  constructor(private readonly transactionDao: TransactionDao) {
     super();
   }
 
@@ -30,11 +30,7 @@ export class CategoryTrnsBetweenAct extends FPAction<CategoryTrnsBetweenAct.Inpu
       () =>
         Effect.gen({ self: this }, function* () {
           return yield* this.io(() =>
-            this.transactionDao.findAllByCategoryAndBetween(
-              input.categoryId,
-              input.between.from,
-              input.between.to,
-            ),
+            this.transactionDao.findAllByCategoryAndBetween(input.categoryId, input.between.from, input.between.to),
           );
         }),
       (it: TransactionEntity) => toLegacyDomain(it),
@@ -54,10 +50,7 @@ export namespace CategoryTrnsBetweenAct {
   }
 }
 
-export function actInput(
-  categoryId: UUID,
-  between: ClosedTimeRange,
-): CategoryTrnsBetweenAct.Input {
+export function actInput(categoryId: UUID, between: ClosedTimeRange): CategoryTrnsBetweenAct.Input {
   return CategoryTrnsBetweenAct.Input({
     categoryId: categoryId,
     between: between,

@@ -100,7 +100,9 @@ export namespace SettingsEvent {
     readonly treatTransfersAsIncomeExpense: boolean;
   }
 
-  export function SetTransfersAsIncomeExpense(p: Omit<SetTransfersAsIncomeExpense, '_tag'>): SetTransfersAsIncomeExpense {
+  export function SetTransfersAsIncomeExpense(
+    p: Omit<SetTransfersAsIncomeExpense, '_tag'>,
+  ): SetTransfersAsIncomeExpense {
     return { _tag: 'SetTransfersAsIncomeExpense', ...p };
   }
 

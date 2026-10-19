@@ -11,8 +11,13 @@ import type { ClosedTimeRange } from '../../pure/data/ClosedTimeRange';
 import { HistoryTrnsAct } from './HistoryTrnsAct';
 import { TrnsWithDateDivsAct } from './TrnsWithDateDivsAct';
 
-export class HistoryWithDateDivsAct extends FPAction<HistoryWithDateDivsAct.Input, ImmutableList<TransactionHistoryItem>> {
-  static readonly Tag = Context.Service<HistoryWithDateDivsAct>('com.ivy.wallet.domain.action.transaction.HistoryWithDateDivsAct');
+export class HistoryWithDateDivsAct extends FPAction<
+  HistoryWithDateDivsAct.Input,
+  ImmutableList<TransactionHistoryItem>
+> {
+  static readonly Tag = Context.Service<HistoryWithDateDivsAct>(
+    'com.ivy.wallet.domain.action.transaction.HistoryWithDateDivsAct',
+  );
   static readonly layer: Layer.Layer<HistoryWithDateDivsAct> = injectable(
     HistoryWithDateDivsAct.Tag,
     () => [HistoryTrnsAct, TrnsWithDateDivsAct] as const,
@@ -26,7 +31,9 @@ export class HistoryWithDateDivsAct extends FPAction<HistoryWithDateDivsAct.Inpu
     super();
   }
 
-  protected override compose(input: HistoryWithDateDivsAct.Input): () => Effect.Effect<ImmutableList<TransactionHistoryItem>> {
+  protected override compose(
+    input: HistoryWithDateDivsAct.Input,
+  ): () => Effect.Effect<ImmutableList<TransactionHistoryItem>> {
     return then(
       () =>
         Effect.gen(function* () {

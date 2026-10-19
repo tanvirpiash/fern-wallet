@@ -18,7 +18,10 @@ export type ValueClassFactory<T, V> = ((value: V) => T) & {
 
 const BRAND = Symbol.for('ivy.valueClass');
 
-export function valueClass<T extends object, V>(className: string, property: keyof T & string): ValueClassFactory<T, V> {
+export function valueClass<T extends object, V>(
+  className: string,
+  property: keyof T & string,
+): ValueClassFactory<T, V> {
   const cache = new Map<V, T>();
   const factory = (value: V): T => {
     let inst = cache.get(value);

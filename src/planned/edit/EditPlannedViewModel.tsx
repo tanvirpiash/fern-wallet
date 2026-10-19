@@ -589,9 +589,7 @@ export class EditPlannedViewModel extends ComposeViewModel<EditPlannedScreenStat
             const it = this._loadedRule;
             if (it != null) {
               yield* this.plannedPaymentRuleWriter.deleteById(it.id);
-              yield* this.transactionRepository.deletedByRecurringRuleIdAndNoDateTime(
-                /* recurringRuleId = */ it.id,
-              );
+              yield* this.transactionRepository.deletedByRecurringRuleIdAndNoDateTime(/* recurringRuleId = */ it.id);
             }
             this.nav.back();
           }),

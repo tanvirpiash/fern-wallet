@@ -14,9 +14,7 @@ export class AllTrnsAct extends FPAction<void, Transaction[]> {
     (transactionRepository) => new AllTrnsAct(transactionRepository),
   );
 
-  constructor(
-    private readonly transactionRepository: TransactionRepository,
-  ) {
+  constructor(private readonly transactionRepository: TransactionRepository) {
     super();
   }
 

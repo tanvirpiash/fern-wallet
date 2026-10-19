@@ -20,7 +20,10 @@ export interface UserDao {
   deleteAll(): Effect.Effect<void>;
 }
 
-export const UserDao: Injectable<UserDao> = binding<UserDao>('com.ivy.data.db.dao.read.UserDao', () => RoomDbModule.provideUserDao);
+export const UserDao: Injectable<UserDao> = binding<UserDao>(
+  'com.ivy.data.db.dao.read.UserDao',
+  () => RoomDbModule.provideUserDao,
+);
 
 /** Room-generated implementation. */
 export class UserDao_Impl implements UserDao {

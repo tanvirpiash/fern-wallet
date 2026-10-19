@@ -212,69 +212,81 @@ export function jFormat(format: string, ...args: unknown[]): string {
 export function jFormatLocale(locale: Locale | null, format: string, ...args: unknown[]): string {
   const symbols = new DecimalFormatSymbols(locale ?? Locale.US);
   let ordinary = 0;
-  return format.replace(SPEC, (_m, argIndex: string | undefined, flags = '', width: string | undefined, precision: string | undefined, conv: string) => {
-    if (conv === '%') return '%';
-    if (conv === 'n') return '\n';
-    const idx = argIndex ? parseInt(argIndex, 10) - 1 : ordinary++;
-    const arg = args[idx];
-    let s: string;
-    const prec = precision ? parseInt(precision.slice(1), 10) : undefined;
-    switch (conv) {
-      case 'd': {
-        const n = typeof arg === 'bigint' ? arg : Math.trunc(Number(arg));
-        const neg = Number(n) < 0;
-        let digits = (neg ? -Number(n) : Number(n)).toString();
-        if (flags.includes(',')) digits = new DecimalFormat('#,##0', symbols).format(Number(digits));
-        s = (neg ? '-' : flags.includes('+') ? '+' : '') + digits;
-        break;
+  return format.replace(
+    SPEC,
+    (
+      _m,
+      argIndex: string | undefined,
+      flags = '',
+      width: string | undefined,
+      precision: string | undefined,
+      conv: string,
+    ) => {
+      if (conv === '%') return '%';
+      if (conv === 'n') return '\n';
+      const idx = argIndex ? parseInt(argIndex, 10) - 1 : ordinary++;
+      const arg = args[idx];
+      let s: string;
+      const prec = precision ? parseInt(precision.slice(1), 10) : undefined;
+      switch (conv) {
+        case 'd': {
+          const n = typeof arg === 'bigint' ? arg : Math.trunc(Number(arg));
+          const neg = Number(n) < 0;
+          let digits = (neg ? -Number(n) : Number(n)).toString();
+          if (flags.includes(',')) digits = new DecimalFormat('#,##0', symbols).format(Number(digits));
+          s = (neg ? '-' : flags.includes('+') ? '+' : '') + digits;
+          break;
+        }
+        case 'f': {
+          const n = toDecimal(arg as number);
+          const p = prec ?? 6;
+          const df = new DecimalFormat(flags.includes(',') ? '#,##0' : '0', symbols);
+          df.setMinimumFractionDigits(p);
+          df.setMaximumFractionDigits(p);
+          df.setRoundingMode(RoundingMode.HALF_UP); // java.util.Formatter uses HALF_UP
+          s = df.format(n);
+          if (flags.includes('+') && !s.startsWith('-')) s = '+' + s;
+          break;
+        }
+        case 'e':
+        case 'E': {
+          s = Number(arg)
+            .toExponential(prec ?? 6)
+            .replace(/e([+-])(\d)$/, 'e$10$2');
+          if (conv === 'E') s = s.toUpperCase();
+          break;
+        }
+        case 'x':
+        case 'X':
+          s = (Number(arg) >>> 0).toString(16);
+          if (conv === 'X') s = s.toUpperCase();
+          break;
+        case 'o':
+          s = (Number(arg) >>> 0).toString(8);
+          break;
+        case 'c':
+          s = typeof arg === 'number' ? String.fromCharCode(arg) : String(arg);
+          break;
+        case 'b':
+        case 'B':
+          s = String(arg != null && arg !== false);
+          break;
+        default:
+          s = arg === null || arg === undefined ? 'null' : String(arg);
+          if (prec !== undefined) s = s.slice(0, prec);
+          if (conv === 'S') s = s.toUpperCase();
       }
-      case 'f': {
-        const n = toDecimal(arg as number);
-        const p = prec ?? 6;
-        const df = new DecimalFormat(flags.includes(',') ? '#,##0' : '0', symbols);
-        df.setMinimumFractionDigits(p);
-        df.setMaximumFractionDigits(p);
-        df.setRoundingMode(RoundingMode.HALF_UP); // java.util.Formatter uses HALF_UP
-        s = df.format(n);
-        if (flags.includes('+') && !s.startsWith('-')) s = '+' + s;
-        break;
+      if (width) {
+        const w = parseInt(width, 10);
+        if (s.length < w) {
+          if (flags.includes('-')) s = s.padEnd(w, ' ');
+          else if (flags.includes('0') && /[dfxXoeE]/.test(conv)) {
+            const neg = s.startsWith('-');
+            s = (neg ? '-' : '') + s.slice(neg ? 1 : 0).padStart(w - (neg ? 1 : 0), '0');
+          } else s = s.padStart(w, ' ');
+        }
       }
-      case 'e':
-      case 'E': {
-        s = Number(arg).toExponential(prec ?? 6).replace(/e([+-])(\d)$/, 'e$10$2');
-        if (conv === 'E') s = s.toUpperCase();
-        break;
-      }
-      case 'x':
-      case 'X':
-        s = (Number(arg) >>> 0).toString(16);
-        if (conv === 'X') s = s.toUpperCase();
-        break;
-      case 'o':
-        s = (Number(arg) >>> 0).toString(8);
-        break;
-      case 'c':
-        s = typeof arg === 'number' ? String.fromCharCode(arg) : String(arg);
-        break;
-      case 'b':
-      case 'B':
-        s = String(arg != null && arg !== false);
-        break;
-      default:
-        s = arg === null || arg === undefined ? 'null' : String(arg);
-        if (prec !== undefined) s = s.slice(0, prec);
-        if (conv === 'S') s = s.toUpperCase();
-    }
-    if (width) {
-      const w = parseInt(width, 10);
-      if (s.length < w) {
-        if (flags.includes('-')) s = s.padEnd(w, ' ');
-        else if (flags.includes('0') && /[dfxXoeE]/.test(conv)) {
-          const neg = s.startsWith('-');
-          s = (neg ? '-' : '') + s.slice(neg ? 1 : 0).padStart(w - (neg ? 1 : 0), '0');
-        } else s = s.padStart(w, ' ');
-      }
-    }
-    return s;
-  });
+      return s;
+    },
+  );
 }

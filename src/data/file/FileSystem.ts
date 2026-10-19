@@ -79,7 +79,8 @@ function encodeUtf8(s: string): Uint8Array {
 }
 
 function decodeUtf8(bytes: Uint8Array): string {
-  const Decoder = (globalThis as { TextDecoder?: new (label: string) => { decode(b: Uint8Array): string } }).TextDecoder;
+  const Decoder = (globalThis as { TextDecoder?: new (label: string) => { decode(b: Uint8Array): string } })
+    .TextDecoder;
   if (Decoder) return new Decoder('utf-8').decode(bytes);
   let out = '';
   let i = 0;
@@ -91,7 +92,13 @@ function decodeUtf8(bytes: Uint8Array): string {
     else if (b >= 0xc2 && b < 0xe0 && i + 1 < bytes.length && (bytes[i + 1] & 0xc0) === 0x80) {
       cp = ((b & 0x1f) << 6) | (bytes[i + 1] & 0x3f);
       n = 2;
-    } else if (b >= 0xe0 && b < 0xf0 && i + 2 < bytes.length && (bytes[i + 1] & 0xc0) === 0x80 && (bytes[i + 2] & 0xc0) === 0x80) {
+    } else if (
+      b >= 0xe0 &&
+      b < 0xf0 &&
+      i + 2 < bytes.length &&
+      (bytes[i + 1] & 0xc0) === 0x80 &&
+      (bytes[i + 2] & 0xc0) === 0x80
+    ) {
       cp = ((b & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f);
       n = 3;
     } else if (
@@ -117,7 +124,11 @@ function decodeUtf8(bytes: Uint8Array): string {
  */
 export class FileSystem {
   static readonly Tag = Context.Service<FileSystem>('com.ivy.data.file.FileSystem');
-  static readonly layer: Layer.Layer<FileSystem> = injectable(FileSystem.Tag, () => [AndroidContext] as const, (appContext) => new FileSystem(appContext));
+  static readonly layer: Layer.Layer<FileSystem> = injectable(
+    FileSystem.Tag,
+    () => [AndroidContext] as const,
+    (appContext) => new FileSystem(appContext),
+  );
 
   constructor(private readonly appContext: AndroidContext) {}
 

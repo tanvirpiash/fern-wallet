@@ -160,7 +160,11 @@ export const TransactionCard = composable(function TransactionCard({
         </>
       ) : null}
 
-      {transaction.dueDate != null ? <Spacer modifier={Modifier.height(12)} /> : <Spacer modifier={Modifier.height(16)} />}
+      {transaction.dueDate != null ? (
+        <Spacer modifier={Modifier.height(12)} />
+      ) : (
+        <Spacer modifier={Modifier.height(16)} />
+      )}
 
       <TypeAmountCurrency
         transactionType={transaction.type}
@@ -307,7 +311,7 @@ const TransactionHeaderRow = composable(function TransactionHeaderRow({
     const account_ = account(transaction.accountId, accounts);
 
     const accountBackgroundColor = shouldShowAccountSpecificColorInTransactions
-      ? (account_ != null ? toComposeColor(account_.color) : null) ?? UI.colors.pure
+      ? ((account_ != null ? toComposeColor(account_.color) : null) ?? UI.colors.pure)
       : UI.colors.pure;
 
     return (
@@ -439,7 +443,10 @@ const TransferHeader = composable(function TransferHeader({
   transaction: Transaction;
   shouldShowAccountSpecificColorInTransactions: boolean;
 }) {
-  const account_ = remember(() => accounts.find((it) => transaction.accountId === it.id) ?? null, [accounts, transaction]);
+  const account_ = remember(
+    () => accounts.find((it) => transaction.accountId === it.id) ?? null,
+    [accounts, transaction],
+  );
   const toAccount = remember(
     () => accounts.find((it) => transaction.toAccountId === it.id) ?? null,
     [accounts, transaction],

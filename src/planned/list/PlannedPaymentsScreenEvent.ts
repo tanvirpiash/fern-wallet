@@ -15,7 +15,9 @@ export namespace PlannedPaymentsScreenEvent {
     readonly _tag: 'OnRecurringPaymentsExpanded';
     readonly isExpanded: boolean;
   }
-  export function OnRecurringPaymentsExpanded(p: Omit<OnRecurringPaymentsExpanded, '_tag'>): OnRecurringPaymentsExpanded {
+  export function OnRecurringPaymentsExpanded(
+    p: Omit<OnRecurringPaymentsExpanded, '_tag'>,
+  ): OnRecurringPaymentsExpanded {
     return { _tag: 'OnRecurringPaymentsExpanded', ...p };
   }
 }

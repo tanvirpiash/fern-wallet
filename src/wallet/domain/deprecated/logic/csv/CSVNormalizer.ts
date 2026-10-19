@@ -23,8 +23,6 @@ export class CSVNormalizer {
   }
 
   private walletByBudgetBakers(rawCSV: string): string {
-    return rawCSV
-      .replaceAll(',', ' ')
-      .replaceAll(';', ',');
+    return rawCSV.replaceAll(',', ' ').replaceAll(';', ',');
   }
 }

@@ -1,7 +1,20 @@
 {
   "name": "fern-wallet-expo",
   "version": "1.0.0",
+  "private": true,
   "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:types": "oxlint --type-aware",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "vitest run"
+  },
   "dependencies": {
     "@js-joda/core": "^6.3.0",
     "@js-joda/timezone": "^3.1.0",
@@ -56,19 +69,6 @@
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"
   },
-  "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint",
-    "lint:types": "oxlint --type-aware",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
-    "test": "vitest run"
-  },
-  "private": true,
   "expo": {
     "install": {
       "exclude": [

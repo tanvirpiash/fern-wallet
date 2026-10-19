@@ -17,7 +17,10 @@ export function sumOfSuspend<A>(self: readonly A[], selector: (a: A) => Effect.E
  * NOTE(port): Kotlin's `filter { predicate(it) }` is an inline lambda calling a suspend function, i.e. the
  * predicate runs sequentially for each element.
  */
-export function filterSuspend<A>(self: Iterable<A>, predicate: (a: A) => Effect.Effect<boolean>): Effect.Effect<readonly A[]> {
+export function filterSuspend<A>(
+  self: Iterable<A>,
+  predicate: (a: A) => Effect.Effect<boolean>,
+): Effect.Effect<readonly A[]> {
   return Effect.gen(function* () {
     const out: A[] = [];
     for (const a of self) {

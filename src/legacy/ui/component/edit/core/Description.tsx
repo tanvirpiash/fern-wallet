@@ -49,7 +49,11 @@ const DescriptionText = composable(function DescriptionText({
   onClick: () => void;
 }) {
   return (
-    <PrimaryAttributeColumn icon={R.drawable.ic_description} title={stringResource(R.string.description)} onClick={onClick}>
+    <PrimaryAttributeColumn
+      icon={R.drawable.ic_description}
+      title={stringResource(R.string.description)}
+      onClick={onClick}
+    >
       <Spacer modifier={Modifier.height(12)} />
 
       <Text

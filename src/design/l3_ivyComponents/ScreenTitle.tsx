@@ -17,7 +17,13 @@ export const ScreenTitleLarge = composable(function ScreenTitleLarge({
   textColor?: Color;
 }) {
   const textColor_ = textColor ?? UI.colors.primary;
-  return <ScreenTitle modifier={Modifier.padding({ start: paddingStart })} text={text} textStyle={UI.typo.h1.colorAs(textColor_)} />;
+  return (
+    <ScreenTitle
+      modifier={Modifier.padding({ start: paddingStart })}
+      text={text}
+      textStyle={UI.typo.h1.colorAs(textColor_)}
+    />
+  );
 });
 
 /**
@@ -34,7 +40,13 @@ export const ScreenTitle = composable(function ScreenTitle(
   if (props.textStyle === undefined) {
     const { text, paddingStart = 0 } = props;
     const textColor = props.textColor ?? UI.colors.primary;
-    return <ScreenTitle modifier={Modifier.padding({ start: paddingStart })} text={text} textStyle={UI.typo.h2.colorAs(textColor)} />;
+    return (
+      <ScreenTitle
+        modifier={Modifier.padding({ start: paddingStart })}
+        text={text}
+        textStyle={UI.typo.h2.colorAs(textColor)}
+      />
+    );
   }
   const { modifier = Modifier, text, textStyle } = props;
   return <Text modifier={modifier} text={text} style={textStyle} />;

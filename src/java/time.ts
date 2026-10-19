@@ -98,13 +98,27 @@ function names(locale: Locale, kind: 'month' | 'weekday' | 'ampm', width: 'long'
     } else {
       const f = new Intl.DateTimeFormat(tag, { hour: 'numeric', hour12: true, timeZone: 'UTC' });
       const part = (h: number) =>
-        f.formatToParts(new Date(Date.UTC(2021, 0, 1, h))).find((p) => p.type === 'dayPeriod')?.value ?? (h < 12 ? 'AM' : 'PM');
+        f.formatToParts(new Date(Date.UTC(2021, 0, 1, h))).find((p) => p.type === 'dayPeriod')?.value ??
+        (h < 12 ? 'AM' : 'PM');
       result = [part(9), part(21)];
     }
   } catch {
     const en =
       kind === 'month'
-        ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+        ? [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December',
+          ]
         : kind === 'weekday'
           ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
           : ['AM', 'PM'];
@@ -247,9 +261,10 @@ export class DateTimeFormatter {
       const h = has(ChronoField.HOUR_OF_DAY) ? temporal.get(ChronoField.HOUR_OF_DAY) : 0;
       const mi = has(ChronoField.MINUTE_OF_HOUR) ? temporal.get(ChronoField.MINUTE_OF_HOUR) : 0;
       const s = has(ChronoField.SECOND_OF_MINUTE) ? temporal.get(ChronoField.SECOND_OF_MINUTE) : 0;
-      return new Intl.DateTimeFormat(locale.toLanguageTag() || undefined, { ...this.intlOptions, timeZone: 'UTC' }).format(
-        new Date(Date.UTC(y, mo - 1, d, h, mi, s)),
-      );
+      return new Intl.DateTimeFormat(locale.toLanguageTag() || undefined, {
+        ...this.intlOptions,
+        timeZone: 'UTC',
+      }).format(new Date(Date.UTC(y, mo - 1, d, h, mi, s)));
     }
     return this.tokens
       .map((t) => (t.kind === 'literal' ? t.text : formatField(temporal, t.letter, t.count, locale)))

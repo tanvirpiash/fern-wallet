@@ -167,7 +167,10 @@ const SearchInput = composable(function SearchInput({
         ) : null}
 
         <BasicTextField
-          modifier={Modifier.fillMaxWidth().padding({ vertical: 16 }).focusRequester(inputFocus).testTag('search_input')}
+          modifier={Modifier.fillMaxWidth()
+            .padding({ vertical: 16 })
+            .focusRequester(inputFocus)
+            .testTag('search_input')}
           value={searchTextFieldValue}
           onValueChange={(it: TextFieldValue) => {
             onSetSearchTextFieldValue(it.copy({ text: it.text.trim() }));

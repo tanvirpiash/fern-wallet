@@ -20,7 +20,10 @@ export interface WriteBudgetDao {
   deleteAll(): Effect.Effect<void>;
 }
 
-export const WriteBudgetDao: Injectable<WriteBudgetDao> = binding<WriteBudgetDao>('com.ivy.data.db.dao.write.WriteBudgetDao', () => RoomDbModule.provideWriteBudgetDao);
+export const WriteBudgetDao: Injectable<WriteBudgetDao> = binding<WriteBudgetDao>(
+  'com.ivy.data.db.dao.write.WriteBudgetDao',
+  () => RoomDbModule.provideWriteBudgetDao,
+);
 
 /** Room-generated implementation. */
 export class WriteBudgetDao_Impl implements WriteBudgetDao {

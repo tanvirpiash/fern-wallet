@@ -47,11 +47,7 @@ export function parseAmount(
 }
 
 function parsePositiveDouble(string: string): number | null {
-  const cleanedString = [
-    ...string
-      .replaceAll('-', '')
-      .replaceAll(' ', '.'),
-  ]
+  const cleanedString = [...string.replaceAll('-', '').replaceAll(' ', '.')]
     .filter((it) => isDigit(it) || it === '.')
     .join('');
 
@@ -72,10 +68,7 @@ function parsePositiveDouble(string: string): number | null {
 }
 // endregion
 
-export function parseTransactionType(
-  value: string,
-  metadata: TrnTypeMetadata,
-): TransactionType | null {
+export function parseTransactionType(value: string, metadata: TrnTypeMetadata): TransactionType | null {
   function tryMeta(self: string, metaContains: string): boolean {
     return isNotBlank(metaContains) && containsIgnoreCase(self, metaContains.trim());
   }
@@ -111,10 +104,7 @@ function isNegative(d: number | null): boolean {
 // "last successful format" fast path never runs.
 export let lastSuccessfulFormat: string | null = null;
 
-export function parseDate(
-  value: string,
-  metadata: DateMetadata,
-): LocalDateTime | null {
+export function parseDate(value: string, metadata: DateMetadata): LocalDateTime | null {
   return tryParse(() => {
     const cleanedValue = [...value]
       .filter((it) => isLetterOrDigit(it) || it === '-' || it === '/' || it === ':' || it === ' ')
@@ -123,10 +113,7 @@ export function parseDate(
     const possibleFormats = possibleDateFormats(metadata);
     if (lastSuccessfulFormat != null) {
       try {
-        return LocalDateTime.parse(
-          cleanedValue,
-          DateTimeFormatter.ofPattern(lastSuccessfulFormat).toJoda(),
-        );
+        return LocalDateTime.parse(cleanedValue, DateTimeFormatter.ofPattern(lastSuccessfulFormat).toJoda());
       } catch (e) {
         if (!isDateTimeParseException(e)) throw e;
         // Ignore and continue trying other formats
@@ -140,8 +127,7 @@ export function parseDate(
         if (!isDateTimeParseException(e)) throw e;
         // Ignore and continue trying other formats
         try {
-          return LocalDate.parse(cleanedValue, DateTimeFormatter.ofPattern(format).toJoda())
-            .atStartOfDay();
+          return LocalDate.parse(cleanedValue, DateTimeFormatter.ofPattern(format).toJoda()).atStartOfDay();
         } catch (e2) {
           if (!isDateTimeParseException(e2)) throw e2;
           // Ignore and continue trying other formats
@@ -229,59 +215,35 @@ function possibleDateFormats(metadata: DateMetadata): readonly string[] {
 }
 // endregion
 
-export function parseAccount(
-  value: string,
-  _metadata: void,
-): string | null {
+export function parseAccount(value: string, _metadata: void): string | null {
   return notBlankTrimmedString(value);
 }
 
-export function parseAccountCurrency(
-  value: string,
-  _metadata: void,
-): string | null {
+export function parseAccountCurrency(value: string, _metadata: void): string | null {
   return notBlankTrimmedString(value);
 }
 
-export function parseToAccount(
-  value: string,
-  _metadata: void,
-): string | null {
+export function parseToAccount(value: string, _metadata: void): string | null {
   return notBlankTrimmedString(value);
 }
 
-export function parseToAccountCurrency(
-  value: string,
-  _metadata: void,
-): string | null {
+export function parseToAccountCurrency(value: string, _metadata: void): string | null {
   return notBlankTrimmedString(value);
 }
 
-export function parseCategory(
-  value: string,
-  _metadata: void,
-): string | null {
+export function parseCategory(value: string, _metadata: void): string | null {
   return notBlankTrimmedString(value);
 }
 
-export function parseTitle(
-  value: string,
-  _metadata: void,
-): string | null {
+export function parseTitle(value: string, _metadata: void): string | null {
   return notBlankTrimmedString(value);
 }
 
-export function parseDescription(
-  value: string,
-  _metadata: void,
-): string | null {
+export function parseDescription(value: string, _metadata: void): string | null {
   return notBlankTrimmedString(value);
 }
 
-export function extractValue<M>(
-  self: CSVRow,
-  mapping: ColumnMapping<M>,
-): string {
+export function extractValue<M>(self: CSVRow, mapping: ColumnMapping<M>): string {
   // NOTE(port): Kotlin `values[mapping.index]` throws (→ "") when the index is out of bounds.
   const index = mapping.index;
   return index >= 0 && index < self.values.length ? self.values[index] : '';

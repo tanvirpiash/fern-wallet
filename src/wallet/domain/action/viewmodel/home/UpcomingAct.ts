@@ -18,9 +18,7 @@ export class UpcomingAct extends FPAction<UpcomingAct.Input, UpcomingAct.Output>
     (dueTrnsInfoAct) => new UpcomingAct(dueTrnsInfoAct),
   );
 
-  constructor(
-    private readonly dueTrnsInfoAct: DueTrnsInfoAct,
-  ) {
+  constructor(private readonly dueTrnsInfoAct: DueTrnsInfoAct) {
     super();
   }
 

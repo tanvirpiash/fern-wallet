@@ -270,7 +270,11 @@ export enum IconStyle {
 }
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export function fallbackToNewIconFormat(iconStyle: IconStyle, _context: Context, iconName: string | null): IconInfo | null {
+export function fallbackToNewIconFormat(
+  iconStyle: IconStyle,
+  _context: Context,
+  iconName: string | null,
+): IconInfo | null {
   if (iconName == null) return null;
   try {
     const iconNameNormalized = toLowerCaseLocal(iconName.replaceAll(' ', '').trim());

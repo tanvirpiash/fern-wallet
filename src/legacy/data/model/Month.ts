@@ -45,7 +45,12 @@ export function toDate(self: Month): LocalDate {
   return dateNowUTC().withMonth(self.monthValue);
 }
 
-export function incrementMonthPeriod(self: Month, ivyContext: IvyWalletCtx, increment: number, year: number): TimePeriod {
+export function incrementMonthPeriod(
+  self: Month,
+  ivyContext: IvyWalletCtx,
+  increment: number,
+  year: number,
+): TimePeriod {
   const incrementedMonth = toDate(self).withYear(year).plusMonths(increment);
   const incrementedPeriod = TimePeriod({
     month: Month.fromMonthValue(incrementedMonth.monthValue()),

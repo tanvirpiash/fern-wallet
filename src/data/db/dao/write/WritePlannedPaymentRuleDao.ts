@@ -23,7 +23,10 @@ export interface WritePlannedPaymentRuleDao {
   deleteAll(): Effect.Effect<void>;
 }
 
-export const WritePlannedPaymentRuleDao: Injectable<WritePlannedPaymentRuleDao> = binding<WritePlannedPaymentRuleDao>('com.ivy.data.db.dao.write.WritePlannedPaymentRuleDao', () => RoomDbModule.provideWritePlannedPaymentRuleDao);
+export const WritePlannedPaymentRuleDao: Injectable<WritePlannedPaymentRuleDao> = binding<WritePlannedPaymentRuleDao>(
+  'com.ivy.data.db.dao.write.WritePlannedPaymentRuleDao',
+  () => RoomDbModule.provideWritePlannedPaymentRuleDao,
+);
 
 /** Room-generated implementation. */
 export class WritePlannedPaymentRuleDao_Impl implements WritePlannedPaymentRuleDao {
@@ -38,7 +41,10 @@ export class WritePlannedPaymentRuleDao_Impl implements WritePlannedPaymentRuleD
   }
 
   deletedByAccountId(accountId: UUID): Effect.Effect<void> {
-    return this.db.execute('UPDATE planned_payment_rules SET isDeleted = 1, isSynced = 0 WHERE accountId = :accountId', { accountId });
+    return this.db.execute(
+      'UPDATE planned_payment_rules SET isDeleted = 1, isSynced = 0 WHERE accountId = :accountId',
+      { accountId },
+    );
   }
 
   deleteById(id: UUID): Effect.Effect<void> {

@@ -14,7 +14,15 @@ import { compositionLocalOf, CompositionLocalProvider, remember, mutableStateOf 
 import { FontWeight, LocalContentColor, LocalTextStyle, Text, TextStyle } from './text';
 import { BasicTextField, type BasicTextFieldProps } from './textinput';
 import { Alignment, Arrangement, PaddingValues, paddingValues } from './ui/Alignment';
-import { BorderStroke, CircleShape, Color, RoundedCornerShape, type Brush, type ComposeColor, type Shape } from './ui/graphics';
+import {
+  BorderStroke,
+  CircleShape,
+  Color,
+  RoundedCornerShape,
+  type Brush,
+  type ComposeColor,
+  type Shape,
+} from './ui/graphics';
 import { Modifier, type ModifierImpl } from './ui/Modifier';
 
 // ---------------------------------------------------------------- ColorScheme
@@ -257,7 +265,12 @@ export const MaterialTheme = Object.assign(
     const sh = shapes ?? LocalShapes.current;
     return (
       <CompositionLocalProvider
-        values={[LocalColorScheme.provides(cs), LocalTypography.provides(ty), LocalShapes.provides(sh), LocalTextStyle.provides(ty.bodyLarge)]}
+        values={[
+          LocalColorScheme.provides(cs),
+          LocalTypography.provides(ty),
+          LocalShapes.provides(sh),
+          LocalTextStyle.provides(ty.bodyLarge),
+        ]}
       >
         {children}
       </CompositionLocalProvider>
@@ -351,7 +364,9 @@ export function Scaffold({
         {bottomBar ? bottomBar() : null}
       </Column>
       {floatingActionButton ? (
-        <Box modifier={Modifier.align(Alignment.BottomEnd).padding(16).navigationBarsPadding()}>{floatingActionButton()}</Box>
+        <Box modifier={Modifier.align(Alignment.BottomEnd).padding(16).navigationBarsPadding()}>
+          {floatingActionButton()}
+        </Box>
       ) : null}
       {snackbarHost ? <Box modifier={Modifier.align(Alignment.BottomCenter)}>{snackbarHost()}</Box> : null}
     </Surface>
@@ -390,18 +405,31 @@ function AppBar({
   const bg = colors.containerColor ?? scheme.surface;
   return (
     <Surface modifier={modifier.fillMaxWidth()} color={bg}>
-      <Row modifier={Modifier.statusBarsPadding().fillMaxWidth().height(64).padding({ horizontal: 4 })} verticalAlignment={Alignment.CenterVertically}>
-        <CompositionLocalProvider values={[LocalContentColor.provides(colors.navigationIconContentColor ?? scheme.onSurface)]}>
+      <Row
+        modifier={Modifier.statusBarsPadding().fillMaxWidth().height(64).padding({ horizontal: 4 })}
+        verticalAlignment={Alignment.CenterVertically}
+      >
+        <CompositionLocalProvider
+          values={[LocalContentColor.provides(colors.navigationIconContentColor ?? scheme.onSurface)]}
+        >
           {navigationIcon ? navigationIcon() : <Spacer modifier={Modifier.width(12)} />}
         </CompositionLocalProvider>
-        <Box modifier={Modifier.weight(1).padding({ horizontal: 12 })} contentAlignment={centered ? Alignment.Center : Alignment.CenterStart}>
+        <Box
+          modifier={Modifier.weight(1).padding({ horizontal: 12 })}
+          contentAlignment={centered ? Alignment.Center : Alignment.CenterStart}
+        >
           <CompositionLocalProvider
-            values={[LocalContentColor.provides(colors.titleContentColor ?? scheme.onSurface), LocalTextStyle.provides(typo.titleLarge)]}
+            values={[
+              LocalContentColor.provides(colors.titleContentColor ?? scheme.onSurface),
+              LocalTextStyle.provides(typo.titleLarge),
+            ]}
           >
             {title()}
           </CompositionLocalProvider>
         </Box>
-        <CompositionLocalProvider values={[LocalContentColor.provides(colors.actionIconContentColor ?? scheme.onSurfaceVariant)]}>
+        <CompositionLocalProvider
+          values={[LocalContentColor.provides(colors.actionIconContentColor ?? scheme.onSurfaceVariant)]}
+        >
           <Row verticalAlignment={Alignment.CenterVertically}>{actions ? actions() : null}</Row>
         </CompositionLocalProvider>
       </Row>
@@ -466,7 +494,17 @@ export interface ButtonProps {
   children?: ReactNode;
 }
 
-function BaseButton({ kind, onClick, modifier = Modifier, enabled = true, shape = CircleShape, colors = {}, contentPadding, border, children }: ButtonProps & { kind: ButtonKind }): ReactNode {
+function BaseButton({
+  kind,
+  onClick,
+  modifier = Modifier,
+  enabled = true,
+  shape = CircleShape,
+  colors = {},
+  contentPadding,
+  border,
+  children,
+}: ButtonProps & { kind: ButtonKind }): ReactNode {
   const s = MaterialTheme.colorScheme;
   const defaults: Record<ButtonKind, { bg: ComposeColor; fg: ComposeColor }> = {
     filled: { bg: s.primary, fg: s.onPrimary },
@@ -476,13 +514,21 @@ function BaseButton({ kind, onClick, modifier = Modifier, enabled = true, shape 
     text: { bg: Color.Transparent, fg: s.primary },
   };
   const d = defaults[kind];
-  const bg = enabled ? (colors.containerColor ?? d.bg) : (colors.disabledContainerColor ?? (kind === 'text' || kind === 'outlined' ? Color.Transparent : s.onSurface.copy({ alpha: 0.12 })));
-  const fg = enabled ? (colors.contentColor ?? d.fg) : (colors.disabledContentColor ?? s.onSurface.copy({ alpha: 0.38 }));
-  const padding = contentPadding ?? (kind === 'text' ? ButtonDefaults.TextButtonContentPadding : ButtonDefaults.ContentPadding);
+  const bg = enabled
+    ? (colors.containerColor ?? d.bg)
+    : (colors.disabledContainerColor ??
+      (kind === 'text' || kind === 'outlined' ? Color.Transparent : s.onSurface.copy({ alpha: 0.12 })));
+  const fg = enabled
+    ? (colors.contentColor ?? d.fg)
+    : (colors.disabledContentColor ?? s.onSurface.copy({ alpha: 0.38 }));
+  const padding =
+    contentPadding ?? (kind === 'text' ? ButtonDefaults.TextButtonContentPadding : ButtonDefaults.ContentPadding);
   const b = border === undefined ? (kind === 'outlined' ? { width: 1, brush: s.outline } : null) : border;
   return (
     <Surface
-      modifier={modifier.sizeIn({ minWidth: 58, minHeight: 40 }).then(kind === 'elevated' ? Modifier.shadow(1, shape, false) : Modifier)}
+      modifier={modifier
+        .sizeIn({ minWidth: 58, minHeight: 40 })
+        .then(kind === 'elevated' ? Modifier.shadow(1, shape, false) : Modifier)}
       shape={shape}
       color={bg}
       contentColor={fg}
@@ -563,7 +609,10 @@ export function OutlinedIconButton(props: {
   const s = MaterialTheme.colorScheme;
   const shape = props.shape ?? CircleShape;
   return (
-    <IconButton {...props} modifier={(props.modifier ?? Modifier).border(props.border?.width ?? 1, props.border?.brush ?? s.outline, shape)}>
+    <IconButton
+      {...props}
+      modifier={(props.modifier ?? Modifier).border(props.border?.width ?? 1, props.border?.brush ?? s.outline, shape)}
+    >
       {props.children}
     </IconButton>
   );
@@ -588,7 +637,13 @@ export function FloatingActionButton({
   const s = MaterialTheme.colorScheme;
   const bg = containerColor ?? s.primaryContainer;
   return (
-    <Surface modifier={modifier.shadow(6, shape, false)} shape={shape} color={bg} contentColor={contentColor ?? contentColorFor(s, bg)} onClick={onClick}>
+    <Surface
+      modifier={modifier.shadow(6, shape, false)}
+      shape={shape}
+      color={bg}
+      contentColor={contentColor ?? contentColorFor(s, bg)}
+      onClick={onClick}
+    >
       <Box modifier={Modifier.defaultMinSize(56, 56)} contentAlignment={Alignment.Center}>
         {children}
       </Box>
@@ -622,9 +677,21 @@ interface CardProps {
   children?: ReactNode;
 }
 
-function BaseCard({ kind, modifier = Modifier, shape = CardDefaults.shape, colors = {}, elevation, border, onClick, enabled, children }: CardProps & { kind: 'filled' | 'elevated' | 'outlined' }): ReactNode {
+function BaseCard({
+  kind,
+  modifier = Modifier,
+  shape = CardDefaults.shape,
+  colors = {},
+  elevation,
+  border,
+  onClick,
+  enabled,
+  children,
+}: CardProps & { kind: 'filled' | 'elevated' | 'outlined' }): ReactNode {
   const s = MaterialTheme.colorScheme;
-  const bg = colors.containerColor ?? (kind === 'filled' ? s.surfaceContainerHighest : kind === 'elevated' ? s.surfaceContainerLow : s.surface);
+  const bg =
+    colors.containerColor ??
+    (kind === 'filled' ? s.surfaceContainerHighest : kind === 'elevated' ? s.surfaceContainerLow : s.surface);
   const b = border ?? (kind === 'outlined' ? { width: 1, brush: s.outlineVariant } : undefined);
   const shadow = elevation?.defaultElevation ?? (kind === 'elevated' ? 1 : 0);
   return (
@@ -650,7 +717,14 @@ export const OutlinedCard = (p: CardProps) => <BaseCard {...p} kind="outlined" /
 // ---------------------------------------------------------------- selection controls
 
 export const SwitchDefaults = {
-  colors: (p: { checkedThumbColor?: ComposeColor; checkedTrackColor?: ComposeColor; uncheckedThumbColor?: ComposeColor; uncheckedTrackColor?: ComposeColor } = {}) => p,
+  colors: (
+    p: {
+      checkedThumbColor?: ComposeColor;
+      checkedTrackColor?: ComposeColor;
+      uncheckedThumbColor?: ComposeColor;
+      uncheckedTrackColor?: ComposeColor;
+    } = {},
+  ) => p,
 };
 
 export function Switch({
@@ -673,7 +747,10 @@ export function Switch({
         value={checked}
         disabled={!enabled || !onCheckedChange}
         onValueChange={(v) => onCheckedChange?.(v)}
-        thumbColor={(checked ? (colors.checkedThumbColor ?? s.onPrimary) : (colors.uncheckedThumbColor ?? s.outline)).toRN()}
+        thumbColor={(checked
+          ? (colors.checkedThumbColor ?? s.onPrimary)
+          : (colors.uncheckedThumbColor ?? s.outline)
+        ).toRN()}
         trackColor={{
           true: (colors.checkedTrackColor ?? s.primary).toRN(),
           false: (colors.uncheckedTrackColor ?? s.surfaceContainerHighest).toRN(),
@@ -698,7 +775,10 @@ export function Checkbox({
   const color = checked ? s.primary : s.onSurfaceVariant;
   return (
     <Box
-      modifier={modifier.size(48).clip(CircleShape).clickable(() => onCheckedChange?.(!checked), enabled && !!onCheckedChange)}
+      modifier={modifier
+        .size(48)
+        .clip(CircleShape)
+        .clickable(() => onCheckedChange?.(!checked), enabled && !!onCheckedChange)}
       contentAlignment={Alignment.Center}
     >
       <Box
@@ -728,7 +808,13 @@ export function RadioButton({
   const s = MaterialTheme.colorScheme;
   const color = selected ? s.primary : s.onSurfaceVariant;
   return (
-    <Box modifier={modifier.size(48).clip(CircleShape).clickable(() => onClick?.(), enabled && !!onClick)} contentAlignment={Alignment.Center}>
+    <Box
+      modifier={modifier
+        .size(48)
+        .clip(CircleShape)
+        .clickable(() => onClick?.(), enabled && !!onClick)}
+      contentAlignment={Alignment.Center}
+    >
       <Box modifier={Modifier.size(20).border(2, color, CircleShape)} contentAlignment={Alignment.Center}>
         {selected ? <Box modifier={Modifier.size(10).background(color, CircleShape)} /> : null}
       </Box>
@@ -738,19 +824,43 @@ export function RadioButton({
 
 // ---------------------------------------------------------------- dividers & progress
 
-export function HorizontalDivider({ modifier = Modifier, thickness = 1, color }: { modifier?: ModifierImpl; thickness?: number; color?: ComposeColor }): ReactNode {
+export function HorizontalDivider({
+  modifier = Modifier,
+  thickness = 1,
+  color,
+}: {
+  modifier?: ModifierImpl;
+  thickness?: number;
+  color?: ComposeColor;
+}): ReactNode {
   const c2 = color ?? MaterialTheme.colorScheme.outlineVariant;
   return <Box modifier={modifier.fillMaxWidth().height(thickness).background(c2)} />;
 }
 
 export const Divider = HorizontalDivider;
 
-export function VerticalDivider({ modifier = Modifier, thickness = 1, color }: { modifier?: ModifierImpl; thickness?: number; color?: ComposeColor }): ReactNode {
+export function VerticalDivider({
+  modifier = Modifier,
+  thickness = 1,
+  color,
+}: {
+  modifier?: ModifierImpl;
+  thickness?: number;
+  color?: ComposeColor;
+}): ReactNode {
   const c2 = color ?? MaterialTheme.colorScheme.outlineVariant;
   return <Box modifier={modifier.fillMaxHeight().width(thickness).background(c2)} />;
 }
 
-export function CircularProgressIndicator({ modifier = Modifier, color }: { modifier?: ModifierImpl; color?: ComposeColor; strokeWidth?: number; progress?: number }): ReactNode {
+export function CircularProgressIndicator({
+  modifier = Modifier,
+  color,
+}: {
+  modifier?: ModifierImpl;
+  color?: ComposeColor;
+  strokeWidth?: number;
+  progress?: number;
+}): ReactNode {
   const c2 = color ?? MaterialTheme.colorScheme.primary;
   return (
     <Box modifier={modifier} contentAlignment={Alignment.Center}>
@@ -773,8 +883,18 @@ export function LinearProgressIndicator({
   const s = MaterialTheme.colorScheme;
   const p = typeof progress === 'function' ? progress() : (progress ?? 0.3);
   return (
-    <Box modifier={modifier.fillMaxWidth().height(4).clip(RoundedCornerShape(2)).background(trackColor ?? s.surfaceContainerHighest)}>
-      <Box modifier={Modifier.fillMaxWidth(Math.max(0.0001, Math.min(1, p))).height(4).background(color ?? s.primary)} />
+    <Box
+      modifier={modifier
+        .fillMaxWidth()
+        .height(4)
+        .clip(RoundedCornerShape(2))
+        .background(trackColor ?? s.surfaceContainerHighest)}
+    >
+      <Box
+        modifier={Modifier.fillMaxWidth(Math.max(0.0001, Math.min(1, p)))
+          .height(4)
+          .background(color ?? s.primary)}
+      />
     </Box>
   );
 }
@@ -782,7 +902,8 @@ export function LinearProgressIndicator({
 // ---------------------------------------------------------------- ListItem
 
 export const ListItemDefaults = {
-  colors: (p: { containerColor?: ComposeColor; headlineColor?: ComposeColor; supportingColor?: ComposeColor } = {}) => p,
+  colors: (p: { containerColor?: ComposeColor; headlineColor?: ComposeColor; supportingColor?: ComposeColor } = {}) =>
+    p,
 };
 
 export function ListItem({
@@ -806,7 +927,10 @@ export function ListItem({
   const t = MaterialTheme.typography;
   return (
     <Surface modifier={modifier} color={colors.containerColor ?? s.surface}>
-      <Row modifier={Modifier.fillMaxWidth().padding({ horizontal: 16, vertical: 8 }).heightIn(56)} verticalAlignment={Alignment.CenterVertically}>
+      <Row
+        modifier={Modifier.fillMaxWidth().padding({ horizontal: 16, vertical: 8 }).heightIn(56)}
+        verticalAlignment={Alignment.CenterVertically}
+      >
         {leadingContent ? (
           <>
             {leadingContent()}
@@ -815,15 +939,27 @@ export function ListItem({
         ) : null}
         <Column modifier={Modifier.weight(1)}>
           {overlineContent ? (
-            <CompositionLocalProvider values={[LocalTextStyle.provides(t.labelSmall), LocalContentColor.provides(s.onSurfaceVariant)]}>
+            <CompositionLocalProvider
+              values={[LocalTextStyle.provides(t.labelSmall), LocalContentColor.provides(s.onSurfaceVariant)]}
+            >
               {overlineContent()}
             </CompositionLocalProvider>
           ) : null}
-          <CompositionLocalProvider values={[LocalTextStyle.provides(t.bodyLarge), LocalContentColor.provides(colors.headlineColor ?? s.onSurface)]}>
+          <CompositionLocalProvider
+            values={[
+              LocalTextStyle.provides(t.bodyLarge),
+              LocalContentColor.provides(colors.headlineColor ?? s.onSurface),
+            ]}
+          >
             {headlineContent()}
           </CompositionLocalProvider>
           {supportingContent ? (
-            <CompositionLocalProvider values={[LocalTextStyle.provides(t.bodyMedium), LocalContentColor.provides(colors.supportingColor ?? s.onSurfaceVariant)]}>
+            <CompositionLocalProvider
+              values={[
+                LocalTextStyle.provides(t.bodyMedium),
+                LocalContentColor.provides(colors.supportingColor ?? s.onSurfaceVariant),
+              ]}
+            >
               {supportingContent()}
             </CompositionLocalProvider>
           ) : null}
@@ -849,10 +985,17 @@ export function TextField({
 }: BasicTextFieldProps & { label?: () => ReactNode; placeholder?: string | (() => ReactNode) }): ReactNode {
   const s = MaterialTheme.colorScheme;
   return (
-    <Column modifier={modifier.clip(RoundedCornerShape({ topStart: 4, topEnd: 4 })).background(s.surfaceContainerHighest)}>
+    <Column
+      modifier={modifier.clip(RoundedCornerShape({ topStart: 4, topEnd: 4 })).background(s.surfaceContainerHighest)}
+    >
       {label ? (
         <Box modifier={Modifier.padding({ start: 16, top: 8, end: 16 })}>
-          <CompositionLocalProvider values={[LocalTextStyle.provides(MaterialTheme.typography.bodySmall), LocalContentColor.provides(s.onSurfaceVariant)]}>
+          <CompositionLocalProvider
+            values={[
+              LocalTextStyle.provides(MaterialTheme.typography.bodySmall),
+              LocalContentColor.provides(s.onSurfaceVariant),
+            ]}
+          >
             {label()}
           </CompositionLocalProvider>
         </Box>
@@ -896,23 +1039,50 @@ export function AlertDialog({
   const t = MaterialTheme.typography;
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onDismissRequest} statusBarTranslucent>
-      <Pressable style={{ flex: 1, backgroundColor: s.scrim.copy({ alpha: 0.32 }).toRN(), justifyContent: 'center', alignItems: 'center', padding: 24 }} onPress={onDismissRequest}>
+      <Pressable
+        style={{
+          flex: 1,
+          backgroundColor: s.scrim.copy({ alpha: 0.32 }).toRN(),
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: 24,
+        }}
+        onPress={onDismissRequest}
+      >
         <Pressable onPress={() => undefined} style={{ width: '100%', maxWidth: 560 }}>
-          <Surface modifier={modifier.fillMaxWidth()} shape={RoundedCornerShape(28)} color={containerColor ?? s.surfaceContainerHigh}>
+          <Surface
+            modifier={modifier.fillMaxWidth()}
+            shape={RoundedCornerShape(28)}
+            color={containerColor ?? s.surfaceContainerHigh}
+          >
             <Column modifier={Modifier.padding(24)}>
               {icon ? (
                 <Box modifier={Modifier.fillMaxWidth().padding({ bottom: 16 })} contentAlignment={Alignment.Center}>
-                  <CompositionLocalProvider values={[LocalContentColor.provides(s.secondary)]}>{icon()}</CompositionLocalProvider>
+                  <CompositionLocalProvider values={[LocalContentColor.provides(s.secondary)]}>
+                    {icon()}
+                  </CompositionLocalProvider>
                 </Box>
               ) : null}
               {title ? (
-                <Box modifier={Modifier.padding({ bottom: 16 }).align(icon ? Alignment.CenterHorizontally : Alignment.Start)}>
-                  <CompositionLocalProvider values={[LocalTextStyle.provides(t.headlineSmall), LocalContentColor.provides(s.onSurface)]}>{title()}</CompositionLocalProvider>
+                <Box
+                  modifier={Modifier.padding({ bottom: 16 }).align(
+                    icon ? Alignment.CenterHorizontally : Alignment.Start,
+                  )}
+                >
+                  <CompositionLocalProvider
+                    values={[LocalTextStyle.provides(t.headlineSmall), LocalContentColor.provides(s.onSurface)]}
+                  >
+                    {title()}
+                  </CompositionLocalProvider>
                 </Box>
               ) : null}
               {text ? (
                 <Box modifier={Modifier.padding({ bottom: 24 })}>
-                  <CompositionLocalProvider values={[LocalTextStyle.provides(t.bodyMedium), LocalContentColor.provides(s.onSurfaceVariant)]}>{text()}</CompositionLocalProvider>
+                  <CompositionLocalProvider
+                    values={[LocalTextStyle.provides(t.bodyMedium), LocalContentColor.provides(s.onSurfaceVariant)]}
+                  >
+                    {text()}
+                  </CompositionLocalProvider>
                 </Box>
               ) : null}
               <Row modifier={Modifier.align(Alignment.End)} horizontalArrangement={Arrangement.spacedBy(8)}>
@@ -979,7 +1149,9 @@ export class TimePickerState {
   }
 }
 
-export function rememberTimePickerState(p: { initialHour?: number; initialMinute?: number; is24Hour?: boolean } = {}): TimePickerState {
+export function rememberTimePickerState(
+  p: { initialHour?: number; initialMinute?: number; is24Hour?: boolean } = {},
+): TimePickerState {
   return remember(() => new TimePickerState(p.initialHour ?? 0, p.initialMinute ?? 0, p.is24Hour ?? true));
 }
 
@@ -1020,7 +1192,11 @@ export function DatePickerDialog({
   );
 }
 
-export function DatePicker(_p: { state: DatePickerState; modifier?: ModifierImpl; showModeToggle?: boolean }): ReactNode {
+export function DatePicker(_p: {
+  state: DatePickerState;
+  modifier?: ModifierImpl;
+  showModeToggle?: boolean;
+}): ReactNode {
   return null;
 }
 

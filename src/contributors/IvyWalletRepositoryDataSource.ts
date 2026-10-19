@@ -11,7 +11,9 @@ import { messageOf } from '@ivy/kotlin/Kotlin';
 import { Field, KSerializerImpl, serializable, type FieldSpecs } from '@ivy/kotlinx/serialization';
 
 export class IvyWalletRepositoryDataSource {
-  static readonly Tag = Context.Service<IvyWalletRepositoryDataSource>('com.ivy.contributors.IvyWalletRepositoryDataSource');
+  static readonly Tag = Context.Service<IvyWalletRepositoryDataSource>(
+    'com.ivy.contributors.IvyWalletRepositoryDataSource',
+  );
   static readonly layer: Layer.Layer<IvyWalletRepositoryDataSource> = injectable(
     IvyWalletRepositoryDataSource.Tag,
     () => [HttpClient, DispatchersProvider] as const,
@@ -78,7 +80,11 @@ export class IvyWalletRepositoryDataSource {
         )).body(IvyWalletRepositoryDataSource.ContributorDtoList);
         return Result.succeed(contributorsDto) as Result.Result<IvyWalletRepositoryDataSource.ContributorDto[], string>;
       }),
-      (e) => Result.fail(messageOf(e) ?? 'Unknown Error') as Result.Result<IvyWalletRepositoryDataSource.ContributorDto[], string>,
+      (e) =>
+        Result.fail(messageOf(e) ?? 'Unknown Error') as Result.Result<
+          IvyWalletRepositoryDataSource.ContributorDto[],
+          string
+        >,
     );
   }
 

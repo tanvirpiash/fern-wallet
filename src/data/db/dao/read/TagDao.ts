@@ -30,7 +30,10 @@ export interface TagDao {
   findTagsByAssociatedId(id: UUID): Effect.Effect<TagEntity[]>;
 }
 
-export const TagDao: Injectable<TagDao> = binding<TagDao>('com.ivy.data.db.dao.read.TagDao', () => RoomDbModule.provideTagDao);
+export const TagDao: Injectable<TagDao> = binding<TagDao>(
+  'com.ivy.data.db.dao.read.TagDao',
+  () => RoomDbModule.provideTagDao,
+);
 
 /** Room-generated implementation. */
 export class TagDao_Impl implements TagDao {

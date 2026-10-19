@@ -15,21 +15,14 @@ export class DueTrnsAct extends FPAction<ClosedTimeRange, Transaction[]> {
     (transactionRepository) => new DueTrnsAct(transactionRepository),
   );
 
-  constructor(
-    private readonly transactionRepository: TransactionRepository,
-  ) {
+  constructor(private readonly transactionRepository: TransactionRepository) {
     super();
   }
 
   protected override compose(input: ClosedTimeRange): () => Effect.Effect<Transaction[]> {
     return () =>
       Effect.gen({ self: this }, function* () {
-        return yield* this.io(() =>
-          this.transactionRepository.findAllDueToBetween(
-            input.from,
-            input.to,
-          ),
-        );
+        return yield* this.io(() => this.transactionRepository.findAllDueToBetween(input.from, input.to));
       });
   }
 }

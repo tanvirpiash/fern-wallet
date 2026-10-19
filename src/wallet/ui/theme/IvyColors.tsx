@@ -103,9 +103,7 @@ ModifierImpl.prototype.gradientCutBackgroundTop = function gradientCutBackground
   density: Density,
   endY: Dp = 32,
 ): ModifierImpl {
-  return this.background(
-    Brush.verticalGradient([Transparent, pure], 0, density.toPx(endY)),
-  ).padding({ top: 16 });
+  return this.background(Brush.verticalGradient([Transparent, pure], 0, density.toPx(endY))).padding({ top: 16 });
 };
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
@@ -292,7 +290,7 @@ function HSVToColor(hsv: readonly number[]): number {
   const v = Math.max(0, Math.min(1, hsv[2]));
   const vScaled = Math.round(v * 255);
   if (s <= 0) {
-    return ((0xff << 24) | (vScaled << 16) | (vScaled << 8) | vScaled) | 0;
+    return (0xff << 24) | (vScaled << 16) | (vScaled << 8) | vScaled | 0;
   }
   const hx = hsv[0] < 0 || hsv[0] >= 360 ? 0 : hsv[0] / 60;
   const w = Math.floor(hx);
@@ -323,5 +321,5 @@ function HSVToColor(hsv: readonly number[]): number {
       [r, g, b] = [vScaled, p, q];
       break;
   }
-  return ((0xff << 24) | (r << 16) | (g << 8) | b) | 0;
+  return (0xff << 24) | (r << 16) | (g << 8) | b | 0;
 }

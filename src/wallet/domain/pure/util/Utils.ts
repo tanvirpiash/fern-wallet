@@ -6,7 +6,8 @@ import { requireNotNull } from '@ivy/kotlin/Kotlin';
 
 /** Arrow `NonEmptyList.fromListUnsafe(list)` (throws on an empty list, like `list[0]`). */
 function fromListUnsafe<T>(list: readonly T[]): NonEmptyReadonlyArray<T> {
-  if (list.length === 0) throw new RangeError('IndexOutOfBoundsException: Empty list doesn\'t contain element at index 0.');
+  if (list.length === 0)
+    throw new RangeError("IndexOutOfBoundsException: Empty list doesn't contain element at index 0.");
   return list as unknown as NonEmptyReadonlyArray<T>;
 }
 

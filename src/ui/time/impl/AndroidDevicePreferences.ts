@@ -7,7 +7,9 @@ import { Locale } from '@ivy/java/util';
 import type { DevicePreferences } from '@ivy/ui/time/DevicePreferences';
 
 export class AndroidDevicePreferences implements DevicePreferences {
-  static readonly Tag = EffectContext.Service<AndroidDevicePreferences>('com.ivy.ui.time.impl.AndroidDevicePreferences');
+  static readonly Tag = EffectContext.Service<AndroidDevicePreferences>(
+    'com.ivy.ui.time.impl.AndroidDevicePreferences',
+  );
   static readonly layer: Layer.Layer<AndroidDevicePreferences> = injectable(
     AndroidDevicePreferences.Tag,
     () => [Context] as const,

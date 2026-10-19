@@ -7,7 +7,13 @@
  *   -> const focus = remember(() => new FocusRequester()); Modifier.focusRequester(focus); focus.requestFocus()
  */
 import React, { useEffect, useRef, type ReactNode } from 'react';
-import { Keyboard, TextInput, type KeyboardTypeOptions, type ReturnKeyTypeOptions, type TextInputProps } from 'react-native';
+import {
+  Keyboard,
+  TextInput,
+  type KeyboardTypeOptions,
+  type ReturnKeyTypeOptions,
+  type TextInputProps,
+} from 'react-native';
 import { compositionLocalOf } from './runtime';
 
 type TextInputHandle = React.ComponentRef<typeof TextInput>;
@@ -303,7 +309,9 @@ export function BasicTextField(props: BasicTextFieldProps): ReactNode {
     keyboardType: RN_KEYBOARD_TYPE[keyboardOptions.keyboardType],
     autoCapitalize: keyboardOptions.capitalization,
     autoCorrect: keyboardOptions.autoCorrect,
-    returnKeyType: (ime === ImeAction.Default || ime === ImeAction.None ? undefined : ime) as ReturnKeyTypeOptions | undefined,
+    returnKeyType: (ime === ImeAction.Default || ime === ImeAction.None ? undefined : ime) as
+      | ReturnKeyTypeOptions
+      | undefined,
     submitBehavior: singleLine || ime !== ImeAction.Default ? 'blurAndSubmit' : 'newline',
     onSubmitEditing: onSubmit,
     cursorColor: cursorBrush?.fallbackColor.toRN(),

@@ -4,10 +4,7 @@ import type { Transaction, Transfer } from '@ivy/data/model/Transaction';
 import { getAccountId, getValue } from '@ivy/data/temp/migration/TempMigrationUtils';
 
 export const AccountValueFunctions = {
-  balance(
-    transaction: Transaction,
-    accountId: UUID,
-  ): BigDecimal {
+  balance(transaction: Transaction, accountId: UUID): BigDecimal {
     switch (transaction._tag) {
       case 'Transfer':
         return handleTransfer(transaction, accountId);
@@ -18,10 +15,7 @@ export const AccountValueFunctions = {
     }
   },
 
-  income(
-    transaction: Transaction,
-    accountId: UUID,
-  ): BigDecimal {
+  income(transaction: Transaction, accountId: UUID): BigDecimal {
     if (getAccountId(transaction) === accountId && transaction._tag === 'Income') {
       return getValue(transaction);
     } else {
@@ -29,10 +23,7 @@ export const AccountValueFunctions = {
     }
   },
 
-  transferIncome(
-    transaction: Transaction,
-    accountId: UUID,
-  ): BigDecimal {
+  transferIncome(transaction: Transaction, accountId: UUID): BigDecimal {
     if (transaction._tag === 'Transfer' && transaction.toAccount.value === accountId) {
       return toBigDecimal(transaction.toValue.amount.value);
     } else {
@@ -40,10 +31,7 @@ export const AccountValueFunctions = {
     }
   },
 
-  expense(
-    transaction: Transaction,
-    accountId: UUID,
-  ): BigDecimal {
+  expense(transaction: Transaction, accountId: UUID): BigDecimal {
     if (getAccountId(transaction) === accountId && transaction._tag === 'Expense') {
       return getValue(transaction);
     } else {
@@ -51,10 +39,7 @@ export const AccountValueFunctions = {
     }
   },
 
-  transferExpense(
-    transaction: Transaction,
-    accountId: UUID,
-  ): BigDecimal {
+  transferExpense(transaction: Transaction, accountId: UUID): BigDecimal {
     if (getAccountId(transaction) === accountId && transaction._tag === 'Transfer') {
       return getValue(transaction);
     } else {

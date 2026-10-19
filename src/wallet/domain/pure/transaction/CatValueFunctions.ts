@@ -26,10 +26,7 @@ export namespace CategoryValueFunctions {
     return p;
   }
 
-  export function balance(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function balance(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     return Effect.gen(function* () {
       if (transaction.categoryId === arg.categoryId) {
         switch (transaction.type) {
@@ -46,10 +43,7 @@ export namespace CategoryValueFunctions {
     });
   }
 
-  export function income(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function income(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     return Effect.gen(function* () {
       if (transaction.categoryId === arg.categoryId) {
         switch (transaction.type) {
@@ -64,10 +58,7 @@ export namespace CategoryValueFunctions {
     });
   }
 
-  export function expense(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function expense(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     return Effect.gen(function* () {
       if (transaction.categoryId === arg.categoryId) {
         switch (transaction.type) {
@@ -82,10 +73,7 @@ export namespace CategoryValueFunctions {
     });
   }
 
-  export function incomeCount(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function incomeCount(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     return Effect.sync(() => {
       if (transaction.categoryId === arg.categoryId) {
         switch (transaction.type) {
@@ -100,10 +88,7 @@ export namespace CategoryValueFunctions {
     });
   }
 
-  export function expenseCount(
-    transaction: Transaction,
-    arg: Argument,
-  ): Effect.Effect<BigDecimal> {
+  export function expenseCount(transaction: Transaction, arg: Argument): Effect.Effect<BigDecimal> {
     return Effect.sync(() => {
       if (transaction.categoryId === arg.categoryId) {
         switch (transaction.type) {
@@ -119,11 +104,7 @@ export namespace CategoryValueFunctions {
   }
 
   /** Kotlin `private suspend fun BigDecimal.toBaseCurrencyOrZero(arg, accountId)` */
-  function toBaseCurrencyOrZero(
-    self: BigDecimal,
-    arg: Argument,
-    accountId: UUID,
-  ): Effect.Effect<BigDecimal> {
+  function toBaseCurrencyOrZero(self: BigDecimal, arg: Argument, accountId: UUID): Effect.Effect<BigDecimal> {
     return Effect.gen(function* () {
       return Option.getOrNull(yield* convertToBaseCurrency(self, accountId, arg)) ?? BigDecimal.ZERO;
     });

@@ -70,7 +70,10 @@ export const AccountModal = overlayComposable(function AccountModal({
 }) {
   const account = modal?.account ?? null;
   const nameTextFieldValue = remember(() => mutableStateOf(selectEndTextFieldValue(account?.name ?? null)), [modal]);
-  const color = remember(() => mutableStateOf<ComposeColor>(account?.color != null ? Color(account.color) : Ivy), [modal]);
+  const color = remember(
+    () => mutableStateOf<ComposeColor>(account?.color != null ? Color(account.color) : Ivy),
+    [modal],
+  );
   const amount = remember(() => mutableStateOf(modal?.balance ?? 0.0), [modal]);
   const currencyCode = remember(() => mutableStateOf(account?.currency ?? modal?.baseCurrency ?? ''), [modal]);
   const icon = remember(() => mutableStateOf(account?.icon ?? null), [modal]);
@@ -124,7 +127,9 @@ export const AccountModal = overlayComposable(function AccountModal({
 
         <Spacer modifier={Modifier.height(32)} />
 
-        <ModalTitle text={modal?.account != null ? stringResource(R.string.edit_account) : stringResource(R.string.new_account)} />
+        <ModalTitle
+          text={modal?.account != null ? stringResource(R.string.edit_account) : stringResource(R.string.new_account)}
+        />
 
         <Spacer modifier={Modifier.height(24)} />
 

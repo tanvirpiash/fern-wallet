@@ -15,7 +15,9 @@ export const SUGGESTIONS_LIMIT = 10;
 
 /** @deprecated Use FP style, look into `domain.fp` package */
 export class SmartTitleSuggestionsLogic {
-  static readonly Tag = Context.Service<SmartTitleSuggestionsLogic>('com.ivy.wallet.domain.deprecated.logic.SmartTitleSuggestionsLogic');
+  static readonly Tag = Context.Service<SmartTitleSuggestionsLogic>(
+    'com.ivy.wallet.domain.deprecated.logic.SmartTitleSuggestionsLogic',
+  );
   static readonly layer: Layer.Layer<SmartTitleSuggestionsLogic> = injectable(
     SmartTitleSuggestionsLogic.Tag,
     () => [TransactionDao] as const,
@@ -30,11 +32,7 @@ export class SmartTitleSuggestionsLogic {
    * - most used titles for categories
    * - if suggestions.size < SUGGESTIONS_LIMIT most used titles for accounts
    */
-  suggest(
-    title: string | null,
-    categoryId: UUID | null,
-    accountId: UUID | null,
-  ): Effect.Effect<ReadonlySet<string>> {
+  suggest(title: string | null, categoryId: UUID | null, accountId: UUID | null): Effect.Effect<ReadonlySet<string>> {
     return Effect.gen({ self: this }, function* () {
       const suggestions = new Set<string>();
 
@@ -42,8 +40,7 @@ export class SmartTitleSuggestionsLogic {
         // suggest by title
         const suggestionsByTitle = yield* sortedByMostUsedFirst(
           extractUniqueTitles(
-            (yield* this.transactionDao.findAllByTitleMatchingPattern(`${title}%`))
-              .map((it) => toLegacyDomain(it)),
+            (yield* this.transactionDao.findAllByTitleMatchingPattern(`${title}%`)).map((it) => toLegacyDomain(it)),
           ),
           (it) => this.transactionDao.countByTitleMatchingPattern(`${it}%`),
         );
@@ -58,8 +55,7 @@ export class SmartTitleSuggestionsLogic {
 
         const suggestionsByCategory = yield* sortedByMostUsedFirst(
           extractUniqueTitles(
-            (yield* this.transactionDao.findAllByCategory(categoryId))
-              .map((it) => toLegacyDomain(it)),
+            (yield* this.transactionDao.findAllByCategory(categoryId)).map((it) => toLegacyDomain(it)),
             // exclude already suggested suggestions so they're ordered by priority at the end
             suggestions,
           ),
@@ -80,8 +76,7 @@ export class SmartTitleSuggestionsLogic {
 
         const suggestionsByAccount = yield* sortedByMostUsedFirst(
           extractUniqueTitles(
-            (yield* this.transactionDao.findAllByAccount(accountId))
-              .map((it) => toLegacyDomain(it)),
+            (yield* this.transactionDao.findAllByAccount(accountId)).map((it) => toLegacyDomain(it)),
             // exclude already suggested suggestions so they're ordered by priority at the end
             suggestions,
           ),
@@ -95,10 +90,7 @@ export class SmartTitleSuggestionsLogic {
         for (const it of suggestionsByAccount) suggestions.add(it);
       }
 
-      return new Set(
-        [...suggestions]
-          .filter((it) => it !== title),
-      );
+      return new Set([...suggestions].filter((it) => it !== title));
     });
   }
 }
@@ -127,9 +119,7 @@ function sortedByMostUsedFirst(
       titleCountMap.set(it, yield* countUses(it));
     }
 
-    const sortedSuggestions = new Set(
-      sortedByDescending(self, (it) => getOrDefault(titleCountMap, it, 0)),
-    );
+    const sortedSuggestions = new Set(sortedByDescending(self, (it) => getOrDefault(titleCountMap, it, 0)));
 
     return sortedSuggestions;
   });

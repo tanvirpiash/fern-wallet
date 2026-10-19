@@ -25,13 +25,13 @@ export class CategoryIncomeWithAccountFiltersAct extends FPAction<
     (calcTrnsIncomeExpenseAct) => new CategoryIncomeWithAccountFiltersAct(calcTrnsIncomeExpenseAct),
   );
 
-  constructor(
-    private readonly calcTrnsIncomeExpenseAct: CalcTrnsIncomeExpenseAct,
-  ) {
+  constructor(private readonly calcTrnsIncomeExpenseAct: CalcTrnsIncomeExpenseAct) {
     super();
   }
 
-  protected override compose(input: CategoryIncomeWithAccountFiltersAct.Input): () => Effect.Effect<IncomeExpenseTransferPair> {
+  protected override compose(
+    input: CategoryIncomeWithAccountFiltersAct.Input,
+  ): () => Effect.Effect<IncomeExpenseTransferPair> {
     return then(
       () =>
         Effect.gen(function* () {
@@ -85,13 +85,13 @@ export class LegacyCategoryIncomeWithAccountFiltersAct extends FPAction<
     (calcTrnsIncomeExpenseAct) => new LegacyCategoryIncomeWithAccountFiltersAct(calcTrnsIncomeExpenseAct),
   );
 
-  constructor(
-    private readonly calcTrnsIncomeExpenseAct: LegacyCalcTrnsIncomeExpenseAct,
-  ) {
+  constructor(private readonly calcTrnsIncomeExpenseAct: LegacyCalcTrnsIncomeExpenseAct) {
     super();
   }
 
-  protected override compose(input: LegacyCategoryIncomeWithAccountFiltersAct.Input): () => Effect.Effect<IncomeExpenseTransferPair> {
+  protected override compose(
+    input: LegacyCategoryIncomeWithAccountFiltersAct.Input,
+  ): () => Effect.Effect<IncomeExpenseTransferPair> {
     return then(
       () =>
         Effect.gen(function* () {

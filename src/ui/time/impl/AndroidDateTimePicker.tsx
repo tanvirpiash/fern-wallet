@@ -122,13 +122,15 @@ export class AndroidDateTimePicker implements DateTimePicker {
   );
 
   /** NOTE(port): unused — the native dialogs render their own confirm button. Kept for 1:1 structure. */
-  readonly ConfirmButton = composable(({ modifier = Modifier, onClick }: { modifier?: ModifierImpl; onClick: () => void }) => {
-    return (
-      <Button modifier={modifier} onClick={onClick}>
-        <Text text="Select" />
-      </Button>
-    );
-  });
+  readonly ConfirmButton = composable(
+    ({ modifier = Modifier, onClick }: { modifier?: ModifierImpl; onClick: () => void }) => {
+      return (
+        <Button modifier={modifier} onClick={onClick}>
+          <Text text="Select" />
+        </Button>
+      );
+    },
+  );
 
   pickDate(initialDate: Instant | null, onDatePick: (date: LocalDate) => void): void {
     this.datePickerViewState.value = AndroidDateTimePicker.DatePickerViewState({

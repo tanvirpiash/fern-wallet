@@ -40,7 +40,11 @@ export interface RowMapping {
    * @param category - category object because Transaction#categoryId but no Category
    * @param csvAmount - the original amount from the CSV file (can be negative, too)
    */
-  readonly transformTransaction: (transaction: Transaction, category: Category | null, csvAmount: number) => Transaction;
+  readonly transformTransaction: (
+    transaction: Transaction,
+    category: Category | null,
+    csvAmount: number,
+  ) => Transaction;
 
   readonly joinTransactions: (transactions: readonly Transaction[]) => JoinResult;
 }
@@ -71,7 +75,9 @@ type RowMappingDefaults =
   | 'transformTransaction'
   | 'joinTransactions';
 
-export function RowMapping(p: Omit<RowMapping, RowMappingDefaults> & Partial<Pick<RowMapping, RowMappingDefaults>>): RowMapping {
+export function RowMapping(
+  p: Omit<RowMapping, RowMappingDefaults> & Partial<Pick<RowMapping, RowMappingDefaults>>,
+): RowMapping {
   return {
     type: null,
     defaultTypeToExpense: false,

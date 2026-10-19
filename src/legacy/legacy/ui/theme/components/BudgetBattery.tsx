@@ -96,7 +96,9 @@ export const BudgetBattery = composable(function BudgetBattery({
 
       <Column>
         <Text
-          text={percentSpent <= 1 ? stringResource(R.string.left_to_spend) : stringResource(R.string.budget_exceeded_by)}
+          text={
+            percentSpent <= 1 ? stringResource(R.string.left_to_spend) : stringResource(R.string.budget_exceeded_by)
+          }
           style={UI.typo.c.style({
             color: textColor,
             fontWeight: FontWeight.ExtraBold,

@@ -4,7 +4,14 @@ import { Column, Row, Spacer } from '@ivy/compose/foundation/layout';
 import { rememberScrollState, type ScrollState } from '@ivy/compose/foundation/lazy';
 import { LocalView } from '@ivy/compose/platform';
 import { stringResource } from '@ivy/compose/resources';
-import { composable, DisposableEffect, mutableStateOf, overlayComposable, remember, rememberCoroutineScope } from '@ivy/compose/runtime';
+import {
+  composable,
+  DisposableEffect,
+  mutableStateOf,
+  overlayComposable,
+  remember,
+  rememberCoroutineScope,
+} from '@ivy/compose/runtime';
 import { FontWeight, Text, TextAlign } from '@ivy/compose/text';
 import { Alignment } from '@ivy/compose/ui/Alignment';
 import { Modifier } from '@ivy/compose/ui/Modifier';

@@ -70,7 +70,12 @@ export const IvyButton = composable(function IvyButton({
       verticalAlignment={Alignment.CenterVertically}
     >
       {iconStart != null ? (
-        <IconStart icon={iconStart} tint={iconTint} iconEdgePadding={iconEdgePadding} iconTextPadding={iconTextPadding} />
+        <IconStart
+          icon={iconStart}
+          tint={iconTint}
+          iconEdgePadding={iconEdgePadding}
+          iconTextPadding={iconTextPadding}
+        />
       ) : iconEnd != null && !wrapContentMode ? (
         <IconEnd
           icon={iconEnd}

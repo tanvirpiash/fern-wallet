@@ -61,10 +61,15 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
     );
   }
 
-  findAllTransfersToAccount(toAccountId: UUID, _type: TransactionType = TransactionType.TRANSFER): Effect.Effect<TransactionEntity[]> {
+  findAllTransfersToAccount(
+    toAccountId: UUID,
+    _type: TransactionType = TransactionType.TRANSFER,
+  ): Effect.Effect<TransactionEntity[]> {
     return Effect.sync(() =>
       sortedByDescending(
-        this.items.filter((it) => it.type === TransactionType.TRANSFER && it.toAccountId === toAccountId && !it.isDeleted),
+        this.items.filter(
+          (it) => it.type === TransactionType.TRANSFER && it.toAccountId === toAccountId && !it.isDeleted,
+        ),
         (it) => it.dateTime,
       ),
     );
@@ -106,7 +111,11 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
     );
   }
 
-  findAllByAccountAndBetween(accountId: UUID, startDate: Instant, endDate: Instant): Effect.Effect<TransactionEntity[]> {
+  findAllByAccountAndBetween(
+    accountId: UUID,
+    startDate: Instant,
+    endDate: Instant,
+  ): Effect.Effect<TransactionEntity[]> {
     return Effect.sync(() =>
       sortedByDescending(
         this.items.filter((it) => {
@@ -119,7 +128,11 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
     );
   }
 
-  findAllByCategoryAndBetween(categoryId: UUID, startDate: Instant, endDate: Instant): Effect.Effect<TransactionEntity[]> {
+  findAllByCategoryAndBetween(
+    categoryId: UUID,
+    startDate: Instant,
+    endDate: Instant,
+  ): Effect.Effect<TransactionEntity[]> {
     return Effect.sync(() =>
       sortedByDescending(
         this.items.filter((it) => {
@@ -156,14 +169,23 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
         this.items.filter((it) => {
           const dateTime = it.dateTime;
           if (dateTime == null) return false;
-          return this.isBetween(dateTime, startDate, endDate) && it.type === type && it.categoryId === categoryId && !it.isDeleted;
+          return (
+            this.isBetween(dateTime, startDate, endDate) &&
+            it.type === type &&
+            it.categoryId === categoryId &&
+            !it.isDeleted
+          );
         }),
         (it) => it.dateTime,
       ),
     );
   }
 
-  findAllUnspecifiedAndTypeAndBetween(type: TransactionType, startDate: Instant, endDate: Instant): Effect.Effect<TransactionEntity[]> {
+  findAllUnspecifiedAndTypeAndBetween(
+    type: TransactionType,
+    startDate: Instant,
+    endDate: Instant,
+  ): Effect.Effect<TransactionEntity[]> {
     // NOTE(port): the Kotlin fake doesn't check `categoryId == null` here; ported as-is.
     return Effect.sync(() =>
       sortedByDescending(
@@ -177,7 +199,11 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
     );
   }
 
-  findAllToAccountAndBetween(toAccountId: UUID, startDate: Instant, endDate: Instant): Effect.Effect<TransactionEntity[]> {
+  findAllToAccountAndBetween(
+    toAccountId: UUID,
+    startDate: Instant,
+    endDate: Instant,
+  ): Effect.Effect<TransactionEntity[]> {
     return Effect.sync(() =>
       sortedByDescending(
         this.items.filter((it) => {
@@ -203,7 +229,11 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
     );
   }
 
-  findAllDueToBetweenByCategory(startDate: Instant, endDate: Instant, categoryId: UUID): Effect.Effect<TransactionEntity[]> {
+  findAllDueToBetweenByCategory(
+    startDate: Instant,
+    endDate: Instant,
+    categoryId: UUID,
+  ): Effect.Effect<TransactionEntity[]> {
     return Effect.sync(() =>
       sortedByDescending(
         this.items.filter((it) => {
@@ -229,7 +259,11 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
     );
   }
 
-  findAllDueToBetweenByAccount(startDate: Instant, endDate: Instant, accountId: UUID): Effect.Effect<TransactionEntity[]> {
+  findAllDueToBetweenByAccount(
+    startDate: Instant,
+    endDate: Instant,
+    accountId: UUID,
+  ): Effect.Effect<TransactionEntity[]> {
     return Effect.sync(() =>
       sortedByDescending(
         this.items.filter((it) => {
@@ -251,7 +285,11 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
     );
   }
 
-  findAllBetweenAndType(startDate: Instant, endDate: Instant, type: TransactionType): Effect.Effect<TransactionEntity[]> {
+  findAllBetweenAndType(
+    startDate: Instant,
+    endDate: Instant,
+    type: TransactionType,
+  ): Effect.Effect<TransactionEntity[]> {
     return Effect.sync(() =>
       sortedByDescending(
         this.items.filter((it) => {
@@ -264,13 +302,19 @@ export class FakeTransactionDao implements TransactionDao, WriteTransactionDao {
     );
   }
 
-  findAllBetweenAndRecurringRuleId(startDate: Instant, endDate: Instant, recurringRuleId: UUID): Effect.Effect<TransactionEntity[]> {
+  findAllBetweenAndRecurringRuleId(
+    startDate: Instant,
+    endDate: Instant,
+    recurringRuleId: UUID,
+  ): Effect.Effect<TransactionEntity[]> {
     return Effect.sync(() =>
       sortedByDescending(
         this.items.filter((it) => {
           const dateTime = it.dateTime;
           if (dateTime == null) return false;
-          return this.isBetween(dateTime, startDate, endDate) && it.recurringRuleId === recurringRuleId && !it.isDeleted;
+          return (
+            this.isBetween(dateTime, startDate, endDate) && it.recurringRuleId === recurringRuleId && !it.isDeleted
+          );
         }),
         (it) => it.dateTime,
       ),

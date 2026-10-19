@@ -31,10 +31,11 @@ export class Json {
 export const KotlinxSerializationModule = hiltModule({
   /** @Provides */
   provideJson: () =>
-    provides(Json, () => [] as const, () => {
-      return new Json(
-        /* ignoreUnknownKeys = */ true,
-        /* isLenient = */ true,
-      );
-    }),
+    provides(
+      Json,
+      () => [] as const,
+      () => {
+        return new Json(/* ignoreUnknownKeys = */ true, /* isLenient = */ true);
+      },
+    ),
 });

@@ -19,7 +19,10 @@ export interface WriteTagDao {
   deleteAll(): Effect.Effect<void>;
 }
 
-export const WriteTagDao: Injectable<WriteTagDao> = binding<WriteTagDao>('com.ivy.data.db.dao.write.WriteTagDao', () => RoomDbModule.provideWriteTagDao);
+export const WriteTagDao: Injectable<WriteTagDao> = binding<WriteTagDao>(
+  'com.ivy.data.db.dao.write.WriteTagDao',
+  () => RoomDbModule.provideWriteTagDao,
+);
 
 /** Room-generated implementation. */
 export class WriteTagDao_Impl implements WriteTagDao {

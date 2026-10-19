@@ -443,7 +443,13 @@ export interface ModifiedViewProps {
   children?: ReactNode;
 }
 
-export function ModifiedView({ modifier, contentStyle, childKind = 'column', leaf, children }: ModifiedViewProps): ReactNode {
+export function ModifiedView({
+  modifier,
+  contentStyle,
+  childKind = 'column',
+  leaf,
+  children,
+}: ModifiedViewProps): ReactNode {
   const parentKind = use(ParentKindContext);
   const insets = useSafeAreaInsets();
   const imeCtx = ImeInsetContext;
@@ -469,7 +475,16 @@ export function ModifiedView({ modifier, contentStyle, childKind = 'column', lea
     );
   }
 
-  return <LayerChain layers={resolved.layers} index={0} contentStyle={contentStyle} childKind={childKind} isLeaf={!!leaf} content={content} />;
+  return (
+    <LayerChain
+      layers={resolved.layers}
+      index={0}
+      contentStyle={contentStyle}
+      childKind={childKind}
+      isLeaf={!!leaf}
+      content={content}
+    />
+  );
 }
 
 function LayerChain({
@@ -513,7 +528,11 @@ function LayerChain({
   }
   if (isInnermost && !isLeaf && contentStyle && !layer.scroll) Object.assign(style, contentStyle);
 
-  return <LayerView layer={layer} style={style} contentStyle={isInnermost && !isLeaf ? contentStyle : undefined}>{inner}</LayerView>;
+  return (
+    <LayerView layer={layer} style={style} contentStyle={isInnermost && !isLeaf ? contentStyle : undefined}>
+      {inner}
+    </LayerView>
+  );
 }
 
 function LayerView({
@@ -588,7 +607,10 @@ function LayerView({
           const n = e.nativeEvent;
           const d = PixelRatio.get();
           if (sc.axis === 'vertical') {
-            sc.state.onScroll(n.contentOffset.y * d, Math.max(0, n.contentSize.height - n.layoutMeasurement.height) * d);
+            sc.state.onScroll(
+              n.contentOffset.y * d,
+              Math.max(0, n.contentSize.height - n.layoutMeasurement.height) * d,
+            );
           } else {
             sc.state.onScroll(n.contentOffset.x * d, Math.max(0, n.contentSize.width - n.layoutMeasurement.width) * d);
           }
@@ -611,7 +633,9 @@ function LayerView({
         onLayout={needsLayout ? onLayout : undefined}
         onPress={click ? makeOnPress(click) : () => undefined}
         onLongPress={click?.onLongClick}
-        android_ripple={click && click.indication ? { color: 'rgba(127, 127, 127, 0.25)', foreground: true } : undefined}
+        android_ripple={
+          click && click.indication ? { color: 'rgba(127, 127, 127, 0.25)', foreground: true } : undefined
+        }
         {...pan}
       >
         {decorated}
@@ -648,9 +672,7 @@ function makeOnPress(click: Extract<ModifierElement, { t: 'clickable' }>): (e: G
 
 // ---------------------------------------------------------------- pointerInput
 
-function usePointerInput(
-  pointer: Extract<ModifierElement, { t: 'pointerInput' }>[],
-): Record<string, unknown> {
+function usePointerInput(pointer: Extract<ModifierElement, { t: 'pointerInput' }>[]): Record<string, unknown> {
   const handlersRef = useRef<{
     tap?: Parameters<PointerInputScope['detectTapGestures']>[0];
     h?: Parameters<PointerInputScope['detectHorizontalDragGestures']>[0];
@@ -789,9 +811,22 @@ export function DrawOpsSvg({ ops, width, height }: { ops: DrawOp[]; width: numbe
         {ops.map((op, i) => {
           switch (op.op) {
             case 'rect':
-              return <SvgRect key={i} x={op.x} y={op.y} width={op.w} height={op.h} rx={op.rx} ry={op.ry} {...paint(op.color, op.style as never, op.alpha)} />;
+              return (
+                <SvgRect
+                  key={i}
+                  x={op.x}
+                  y={op.y}
+                  width={op.w}
+                  height={op.h}
+                  rx={op.rx}
+                  ry={op.ry}
+                  {...paint(op.color, op.style as never, op.alpha)}
+                />
+              );
             case 'circle':
-              return <Circle key={i} cx={op.cx} cy={op.cy} r={op.r} {...paint(op.color, op.style as never, op.alpha)} />;
+              return (
+                <Circle key={i} cx={op.cx} cy={op.cy} r={op.r} {...paint(op.color, op.style as never, op.alpha)} />
+              );
             case 'arc':
               return (
                 <SvgPath
@@ -819,7 +854,15 @@ export function DrawOpsSvg({ ops, width, height }: { ops: DrawOp[]; width: numbe
               return <SvgPath key={i} d={op.d} {...paint(op.color, op.style as never, op.alpha)} />;
             case 'text':
               return (
-                <SvgText key={i} x={op.x} y={op.y} fill={op.color} fontSize={op.size} textAnchor={op.anchor} fontWeight={op.bold ? 'bold' : 'normal'}>
+                <SvgText
+                  key={i}
+                  x={op.x}
+                  y={op.y}
+                  fill={op.color}
+                  fontSize={op.size}
+                  textAnchor={op.anchor}
+                  fontWeight={op.bold ? 'bold' : 'normal'}
+                >
                   {op.text}
                 </SvgText>
               );

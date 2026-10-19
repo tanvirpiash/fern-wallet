@@ -13,7 +13,13 @@ const SRC = path.resolve(process.argv[2] ?? path.join(ROOT, '..'));
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (['build', 'node_modules', '.gradle', '.idea', 'buildSrc', 'ci-actions', 'docs', 'fern-wallet-expo'].includes(e.name) || e.name.startsWith('.')) continue;
+    if (
+      ['build', 'node_modules', '.gradle', '.idea', 'buildSrc', 'ci-actions', 'docs', 'fern-wallet-expo'].includes(
+        e.name,
+      ) ||
+      e.name.startsWith('.')
+    )
+      continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out);
     else if (e.name.endsWith('.kt')) out.push(p);
@@ -51,4 +57,6 @@ fs.writeFileSync(
   'kind\tmodule\tkotlin\ttypescript\tlines\n' + rows.map((r) => r.join('\t')).join('\n') + '\n',
 );
 const main = rows.filter((r) => r[0] === 'main');
-console.log(`main: ${main.length} files / ${main.reduce((s, r) => s + r[4], 0)} lines; tests: ${rows.length - main.length} files`);
+console.log(
+  `main: ${main.length} files / ${main.reduce((s, r) => s + r[4], 0)} lines; tests: ${rows.length - main.length} files`,
+);

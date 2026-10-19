@@ -60,8 +60,8 @@ export const AmountModal = overlayComposable(function AmountModal({
     () =>
       mutableStateOf(
         currency.length > 0
-          ? (initialAmount != null && initialAmount !== 0 ? format(initialAmount, currency) : null) ?? ''
-          : (initialAmount != null && initialAmount !== 0 ? format(initialAmount, decimalCountMax) : null) ?? '',
+          ? ((initialAmount != null && initialAmount !== 0 ? format(initialAmount, currency) : null) ?? '')
+          : ((initialAmount != null && initialAmount !== 0 ? format(initialAmount, decimalCountMax) : null) ?? ''),
       ),
     [id],
   );
@@ -176,7 +176,13 @@ const OnScreenStart = composable(function OnScreenStart({ start }: { start: () =
   return null;
 });
 
-export const AmountCurrency = composable(function AmountCurrency({ amount, currency }: { amount: string; currency: string }) {
+export const AmountCurrency = composable(function AmountCurrency({
+  amount,
+  currency,
+}: {
+  amount: string;
+  currency: string;
+}) {
   return (
     <Row modifier={Modifier.fillMaxWidth()} verticalAlignment={Alignment.CenterVertically}>
       <Spacer modifier={Modifier.weight(1)} />
@@ -235,7 +241,8 @@ export const AmountInput = composable(function AmountInput({
           setAmount(`0${localDecimalSeparator()}`);
           firstInput.value = false;
         } else {
-          const newlyEnteredString = amount.length === 0 ? `0${localDecimalSeparator()}` : `${amount}${localDecimalSeparator()}`;
+          const newlyEnteredString =
+            amount.length === 0 ? `0${localDecimalSeparator()}` : `${amount}${localDecimalSeparator()}`;
           if (amountToDoubleOrNull(newlyEnteredString) != null) {
             setAmount(newlyEnteredString);
           }
@@ -347,10 +354,21 @@ export const AmountKeyboard = composable(function AmountKeyboard({
             horizontalArrangement={Arrangement.SpaceEvenly}
           >
             {rowNumbers.map((num) => (
-              <CircleNumberButton key={num} forCalculator={forCalculator} value={num} onNumberPressed={onNumberPressed} />
+              <CircleNumberButton
+                key={num}
+                forCalculator={forCalculator}
+                value={num}
+                onNumberPressed={onNumberPressed}
+              />
             ))}
 
-            {rowIndex === 0 ? FirstRowExtra?.() : rowIndex === 1 ? SecondRowExtra?.() : rowIndex === 2 ? ThirdRowExtra?.() : null}
+            {rowIndex === 0
+              ? FirstRowExtra?.()
+              : rowIndex === 1
+                ? SecondRowExtra?.()
+                : rowIndex === 2
+                  ? ThirdRowExtra?.()
+                  : null}
           </Row>
 
           <Spacer modifier={Modifier.height(8)} />

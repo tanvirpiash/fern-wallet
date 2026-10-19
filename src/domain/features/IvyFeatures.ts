@@ -8,7 +8,11 @@ import type { Features } from './Features';
 /** @Singleton */
 export class IvyFeatures implements Features {
   static readonly Tag = Context.Service<IvyFeatures>('com.ivy.domain.features.IvyFeatures');
-  static readonly layer: Layer.Layer<IvyFeatures> = injectable(IvyFeatures.Tag, () => [] as const, () => new IvyFeatures());
+  static readonly layer: Layer.Layer<IvyFeatures> = injectable(
+    IvyFeatures.Tag,
+    () => [] as const,
+    () => new IvyFeatures(),
+  );
 
   readonly sortCategoriesAscending = new BoolFeature({
     key: 'sort_categories_ascending',

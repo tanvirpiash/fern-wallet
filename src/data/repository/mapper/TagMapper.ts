@@ -15,7 +15,11 @@ import { NotBlankTrimmedString } from '../../model/primitive/NotBlankTrimmedStri
 
 export class TagMapper {
   static readonly Tag = Context.Service<TagMapper>('com.ivy.data.repository.mapper.TagMapper');
-  static readonly layer: Layer.Layer<TagMapper> = injectable(TagMapper.Tag, () => [] as const, () => new TagMapper());
+  static readonly layer: Layer.Layer<TagMapper> = injectable(
+    TagMapper.Tag,
+    () => [] as const,
+    () => new TagMapper(),
+  );
 
   static createNewTagId(): TagId {
     return TagId(UUID.randomUUID());

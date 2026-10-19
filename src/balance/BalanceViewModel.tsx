@@ -1,7 +1,13 @@
 import * as Effect from 'effect/Effect';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
-import { LaunchedEffect, mutableDoubleStateOf, mutableIntStateOf, mutableStateOf, type MutableState } from '@ivy/compose/runtime';
+import {
+  LaunchedEffect,
+  mutableDoubleStateOf,
+  mutableIntStateOf,
+  mutableStateOf,
+  type MutableState,
+} from '@ivy/compose/runtime';
 import { viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
 import { Unit } from '@ivy/kotlin/Kotlin';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
@@ -20,9 +26,17 @@ import { BalanceState } from './BalanceState';
 // @HiltViewModel
 export class BalanceViewModel extends ComposeViewModel<BalanceState, BalanceEvent> {
   static readonly make = viewModelFactory(
-    () => [PlannedPaymentsLogic, IvyWalletCtx, BaseCurrencyAct, CalcWalletBalanceAct, TimeProvider, TimeConverter] as const,
+    () =>
+      [PlannedPaymentsLogic, IvyWalletCtx, BaseCurrencyAct, CalcWalletBalanceAct, TimeProvider, TimeConverter] as const,
     (plannedPaymentsLogic, ivyContext, baseCurrencyAct, calcWalletBalanceAct, timeProvider, timeConverter) =>
-      new BalanceViewModel(plannedPaymentsLogic, ivyContext, baseCurrencyAct, calcWalletBalanceAct, timeProvider, timeConverter),
+      new BalanceViewModel(
+        plannedPaymentsLogic,
+        ivyContext,
+        baseCurrencyAct,
+        calcWalletBalanceAct,
+        timeProvider,
+        timeConverter,
+      ),
   );
   static readonly deps = viewModelDeps(() => [
     PlannedPaymentsLogic,

@@ -32,7 +32,9 @@ import { ExchangeRatesLogic, sumInBaseCurrency } from './currency/ExchangeRatesL
 
 /** @deprecated Migrate to FP Style */
 export class WalletCategoryLogic {
-  static readonly Tag = Context.Service<WalletCategoryLogic>('com.ivy.wallet.domain.deprecated.logic.WalletCategoryLogic');
+  static readonly Tag = Context.Service<WalletCategoryLogic>(
+    'com.ivy.wallet.domain.deprecated.logic.WalletCategoryLogic',
+  );
   static readonly layer: Layer.Layer<WalletCategoryLogic> = injectable(
     WalletCategoryLogic.Tag,
     () =>
@@ -45,7 +47,15 @@ export class WalletCategoryLogic {
         TimeProvider,
         TimeConverter,
       ] as const,
-    (accountDao, settingsDao, exchangeRatesLogic, transactionRepository, transactionMapper, timeProvider, timeConverter) =>
+    (
+      accountDao,
+      settingsDao,
+      exchangeRatesLogic,
+      transactionRepository,
+      transactionMapper,
+      timeProvider,
+      timeConverter,
+    ) =>
       new WalletCategoryLogic(
         accountDao,
         settingsDao,
@@ -77,19 +87,10 @@ export class WalletCategoryLogic {
       const baseCurrency = (yield* this.settingsDao.findFirst()).currency;
       const accounts = (yield* this.accountDao.findAll()).map((it) => toLegacyDomain(it));
 
-      const history = yield* this.historyByCategory(
-        category,
-        range,
-        accountFilterSet,
-        transactions,
-      );
+      const history = yield* this.historyByCategory(category, range, accountFilterSet, transactions);
       let sum = 0;
       for (const it of history) {
-        const amount = yield* this.exchangeRatesLogic.amountBaseCurrency(
-          it,
-          baseCurrency,
-          accounts,
-        );
+        const amount = yield* this.exchangeRatesLogic.amountBaseCurrency(it, baseCurrency, accounts);
 
         switch (it.type) {
           case TransactionType.INCOME:
@@ -131,9 +132,7 @@ export class WalletCategoryLogic {
         const incomeTransaction = a;
         const accountFilterSet = (b as ReadonlySet<UUID> | undefined) ?? new Set<UUID>();
         return yield* sumInBaseCurrency(
-          incomeTransaction.filter(
-            (it) => accountFilterSet.size === 0 || accountFilterSet.has(it.accountId),
-          ),
+          incomeTransaction.filter((it) => accountFilterSet.size === 0 || accountFilterSet.has(it.accountId)),
           this.exchangeRatesLogic,
           this.settingsDao,
           this.accountDao,
@@ -182,9 +181,7 @@ export class WalletCategoryLogic {
         const expenseTransactions = a;
         const accountFilterSet = (b as ReadonlySet<UUID> | undefined) ?? new Set<UUID>();
         return yield* sumInBaseCurrency(
-          expenseTransactions.filter(
-            (it) => accountFilterSet.size === 0 || accountFilterSet.has(it.accountId),
-          ),
+          expenseTransactions.filter((it) => accountFilterSet.size === 0 || accountFilterSet.has(it.accountId)),
           this.exchangeRatesLogic,
           this.settingsDao,
           this.accountDao,
@@ -254,8 +251,9 @@ export class WalletCategoryLogic {
     return Effect.gen({ self: this }, function* () {
       // with(LegacyTrnDateDividers) {
       return yield* LegacyTrnDateDividers.withDateDividers(
-        (yield* this.historyByCategory(category, range, undefined, transactions))
-          .filter((it) => accountFilterSet.size === 0 || accountFilterSet.has(it.accountId)),
+        (yield* this.historyByCategory(category, range, undefined, transactions)).filter(
+          (it) => accountFilterSet.size === 0 || accountFilterSet.has(it.accountId),
+        ),
         this.exchangeRatesLogic,
         this.settingsDao,
         this.accountDao,
@@ -302,10 +300,7 @@ export class WalletCategoryLogic {
     });
   }
 
-  calculateUpcomingIncomeByCategory(
-    category: Category,
-    range: FromToTimeRange,
-  ): Effect.Effect<number> {
+  calculateUpcomingIncomeByCategory(category: Category, range: FromToTimeRange): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       return yield* sumInBaseCurrency(
         (yield* this.upcomingByCategoryLegacy(category, range)).filter((it) => it.type === TransactionType.INCOME),
@@ -316,10 +311,7 @@ export class WalletCategoryLogic {
     });
   }
 
-  calculateUpcomingExpensesByCategory(
-    category: Category,
-    range: FromToTimeRange,
-  ): Effect.Effect<number> {
+  calculateUpcomingExpensesByCategory(category: Category, range: FromToTimeRange): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       return yield* sumInBaseCurrency(
         (yield* this.upcomingByCategoryLegacy(category, range)).filter((it) => it.type === TransactionType.EXPENSE),
@@ -353,10 +345,7 @@ export class WalletCategoryLogic {
   }
 
   /** @deprecated Uses legacy Transaction */
-  upcomingByCategoryLegacy(
-    category: Category,
-    range: FromToTimeRange,
-  ): Effect.Effect<Transaction[]> {
+  upcomingByCategoryLegacy(category: Category, range: FromToTimeRange): Effect.Effect<Transaction[]> {
     return Effect.gen({ self: this }, function* () {
       return filterUpcomingLegacy(
         (yield* this.transactionRepository.findAllDueToBetweenByCategory(
@@ -370,10 +359,7 @@ export class WalletCategoryLogic {
     });
   }
 
-  upcomingByCategory(
-    category: Category,
-    range: FromToTimeRange,
-  ): Effect.Effect<DomainTransaction[]> {
+  upcomingByCategory(category: Category, range: FromToTimeRange): Effect.Effect<DomainTransaction[]> {
     return Effect.gen({ self: this }, function* () {
       return filterUpcoming(
         yield* this.transactionRepository.findAllDueToBetweenByCategory(
@@ -399,9 +385,7 @@ export class WalletCategoryLogic {
     });
   }
 
-  upcomingUnspecified(
-    range: FromToTimeRange,
-  ): Effect.Effect<DomainTransaction[]> {
+  upcomingUnspecified(range: FromToTimeRange): Effect.Effect<DomainTransaction[]> {
     return Effect.gen({ self: this }, function* () {
       return filterUpcoming(
         yield* this.transactionRepository.findAllDueToBetweenByCategoryUnspecified(
@@ -412,10 +396,7 @@ export class WalletCategoryLogic {
     });
   }
 
-  calculateOverdueIncomeByCategory(
-    category: Category,
-    range: FromToTimeRange,
-  ): Effect.Effect<number> {
+  calculateOverdueIncomeByCategory(category: Category, range: FromToTimeRange): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       return yield* sumInBaseCurrency(
         (yield* this.overdueByCategoryLegacy(category, range)).filter((it) => it.type === TransactionType.INCOME),
@@ -426,10 +407,7 @@ export class WalletCategoryLogic {
     });
   }
 
-  calculateOverdueExpensesByCategory(
-    category: Category,
-    range: FromToTimeRange,
-  ): Effect.Effect<number> {
+  calculateOverdueExpensesByCategory(category: Category, range: FromToTimeRange): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       return yield* sumInBaseCurrency(
         (yield* this.overdueByCategoryLegacy(category, range)).filter((it) => it.type === TransactionType.EXPENSE),
@@ -463,10 +441,7 @@ export class WalletCategoryLogic {
   }
 
   /** @deprecated Uses legacy Transaction */
-  overdueByCategoryLegacy(
-    category: Category,
-    range: FromToTimeRange,
-  ): Effect.Effect<Transaction[]> {
+  overdueByCategoryLegacy(category: Category, range: FromToTimeRange): Effect.Effect<Transaction[]> {
     return Effect.gen({ self: this }, function* () {
       return filterOverdueLegacy(
         (yield* this.transactionRepository.findAllDueToBetweenByCategory(
@@ -480,10 +455,7 @@ export class WalletCategoryLogic {
     });
   }
 
-  overdueByCategory(
-    category: Category,
-    range: FromToTimeRange,
-  ): Effect.Effect<DomainTransaction[]> {
+  overdueByCategory(category: Category, range: FromToTimeRange): Effect.Effect<DomainTransaction[]> {
     return Effect.gen({ self: this }, function* () {
       return filterOverdue(
         yield* this.transactionRepository.findAllDueToBetweenByCategory(
@@ -509,9 +481,7 @@ export class WalletCategoryLogic {
     });
   }
 
-  overdueUnspecified(
-    range: FromToTimeRange,
-  ): Effect.Effect<DomainTransaction[]> {
+  overdueUnspecified(range: FromToTimeRange): Effect.Effect<DomainTransaction[]> {
     return Effect.gen({ self: this }, function* () {
       return filterOverdue(
         yield* this.transactionRepository.findAllDueToBetweenByCategoryUnspecified(

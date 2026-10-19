@@ -13,9 +13,7 @@ export class HasTrnsAct extends FPAction<void, boolean> {
     (transactionDao) => new HasTrnsAct(transactionDao),
   );
 
-  constructor(
-    private readonly transactionDao: TransactionDao,
-  ) {
+  constructor(private readonly transactionDao: TransactionDao) {
     super();
   }
 

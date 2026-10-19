@@ -69,7 +69,16 @@ export class DriveBackupUseCase {
         DispatchersProvider,
       ] as const,
     (context, authorizer, driveApi, backupDataUseCase, prefs, scheduler, timeProvider, dispatchers) =>
-      new DriveBackupUseCase(context, authorizer, driveApi, backupDataUseCase, prefs, scheduler, timeProvider, dispatchers),
+      new DriveBackupUseCase(
+        context,
+        authorizer,
+        driveApi,
+        backupDataUseCase,
+        prefs,
+        scheduler,
+        timeProvider,
+        dispatchers,
+      ),
   );
 
   constructor(
@@ -283,7 +292,8 @@ export class DriveBackupUseCase {
     return DriveBackup({
       id: self.id,
       name: self.name,
-      createdAt: self.createdTime != null ? runCatching(() => Instant.parse(nnString(self.createdTime))).getOrNull() : null,
+      createdAt:
+        self.createdTime != null ? runCatching(() => Instant.parse(nnString(self.createdTime))).getOrNull() : null,
       sizeBytes: toLongOrNull(self.size),
     });
   }

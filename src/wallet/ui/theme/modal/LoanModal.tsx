@@ -3,7 +3,14 @@ import * as Result from 'effect/Result';
 import { Row, Spacer } from '@ivy/compose/foundation/layout';
 import { LazyRow, rememberLazyListState } from '@ivy/compose/foundation/lazy';
 import { stringResource } from '@ivy/compose/resources';
-import { composable, LaunchedEffect, type MutableState, mutableStateOf, overlayComposable, remember } from '@ivy/compose/runtime';
+import {
+  composable,
+  LaunchedEffect,
+  type MutableState,
+  mutableStateOf,
+  overlayComposable,
+  remember,
+} from '@ivy/compose/runtime';
 import { FontWeight, Text, TextAlign } from '@ivy/compose/text';
 import type { TextFieldValue } from '@ivy/compose/textinput';
 import { Alignment } from '@ivy/compose/ui/Alignment';
@@ -336,9 +343,7 @@ const LoanModalContent = composable(function LoanModalContent({
     <>
       <Spacer modifier={Modifier.height(32)} />
 
-      <ModalTitle
-        text={modal?.loan != null ? stringResource(R.string.edit_loan) : stringResource(R.string.new_loan)}
-      />
+      <ModalTitle text={modal?.loan != null ? stringResource(R.string.edit_loan) : stringResource(R.string.new_loan)} />
 
       <Spacer modifier={Modifier.height(24)} />
 
@@ -493,11 +498,7 @@ const AccountsRow = composable(function AccountsRow({
   );
 
   return (
-    <LazyRow
-      modifier={modifier.fillMaxWidth()}
-      verticalAlignment={Alignment.CenterVertically}
-      state={lazyState}
-    >
+    <LazyRow modifier={modifier.fillMaxWidth()} verticalAlignment={Alignment.CenterVertically} state={lazyState}>
       {(scope) => {
         scope.item(() => <Spacer modifier={Modifier.width(24)} />);
 

@@ -11,7 +11,9 @@ import type { IvyNotificationChannel } from './IvyNotificationChannel';
 const COLOR_GREEN = 0xff14cc9e | 0;
 
 export class NotificationService {
-  static readonly Tag = EffectContext.Service<NotificationService>('com.ivy.wallet.android.notification.NotificationService');
+  static readonly Tag = EffectContext.Service<NotificationService>(
+    'com.ivy.wallet.android.notification.NotificationService',
+  );
   static readonly layer: Layer.Layer<NotificationService> = injectable(
     NotificationService.Tag,
     () => [Context] as const,
@@ -45,10 +47,7 @@ export class NotificationService {
    * `setNotificationChannelAsync` / `scheduleNotificationAsync` (immediate trigger on the channel). The Kotlin
    * function is synchronous, so the async work is fire-and-forget; failures are logged like `printStackTrace()`.
    */
-  showNotification(
-    notification: NotificationCompat.Builder,
-    notificationId: number,
-  ): void {
+  showNotification(notification: NotificationCompat.Builder, notificationId: number): void {
     void (async () => {
       try {
         // Register the channel with the system

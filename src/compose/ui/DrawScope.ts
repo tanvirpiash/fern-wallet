@@ -21,7 +21,18 @@ export const Fill = 'fill' as const;
 export type DrawStyle = Stroke | typeof Fill;
 
 export type DrawOp =
-  | { op: 'rect'; color: ComposeColor; x: number; y: number; w: number; h: number; rx: number; ry: number; style: DrawStyle; alpha: number }
+  | {
+      op: 'rect';
+      color: ComposeColor;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      rx: number;
+      ry: number;
+      style: DrawStyle;
+      alpha: number;
+    }
   | { op: 'circle'; color: ComposeColor; cx: number; cy: number; r: number; style: DrawStyle; alpha: number }
   | {
       op: 'arc';
@@ -36,9 +47,29 @@ export type DrawOp =
       style: DrawStyle;
       alpha: number;
     }
-  | { op: 'line'; color: ComposeColor; x1: number; y1: number; x2: number; y2: number; strokeWidth: number; cap: StrokeCap; pathEffect: PathEffect | null; alpha: number }
+  | {
+      op: 'line';
+      color: ComposeColor;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      strokeWidth: number;
+      cap: StrokeCap;
+      pathEffect: PathEffect | null;
+      alpha: number;
+    }
   | { op: 'path'; color: ComposeColor; d: string; style: DrawStyle; alpha: number }
-  | { op: 'text'; text: string; x: number; y: number; color: string; size: number; anchor: 'start' | 'middle' | 'end'; bold: boolean };
+  | {
+      op: 'text';
+      text: string;
+      x: number;
+      y: number;
+      color: string;
+      size: number;
+      anchor: 'start' | 'middle' | 'end';
+      bold: boolean;
+    };
 
 /** `androidx.compose.ui.graphics.Path` */
 export class Path {
@@ -111,16 +142,21 @@ export class DrawScope {
     return px / this.density;
   }
 
-  drawRect(p: {
-    color: ComposeColor;
-    topLeft?: Offset;
-    size?: Size;
-    style?: DrawStyle;
-    alpha?: number;
-  }): void {
+  drawRect(p: { color: ComposeColor; topLeft?: Offset; size?: Size; style?: DrawStyle; alpha?: number }): void {
     const tl = p.topLeft ?? Offset.Zero;
     const s = p.size ?? new Size(this.size.width - tl.x, this.size.height - tl.y);
-    this.ops.push({ op: 'rect', color: p.color, x: tl.x, y: tl.y, w: s.width, h: s.height, rx: 0, ry: 0, style: p.style ?? Fill, alpha: p.alpha ?? 1 });
+    this.ops.push({
+      op: 'rect',
+      color: p.color,
+      x: tl.x,
+      y: tl.y,
+      w: s.width,
+      h: s.height,
+      rx: 0,
+      ry: 0,
+      style: p.style ?? Fill,
+      alpha: p.alpha ?? 1,
+    });
   }
 
   drawRoundRect(p: {
@@ -134,12 +170,31 @@ export class DrawScope {
     const tl = p.topLeft ?? Offset.Zero;
     const s = p.size ?? new Size(this.size.width - tl.x, this.size.height - tl.y);
     const cr = p.cornerRadius ?? new CornerRadius(0);
-    this.ops.push({ op: 'rect', color: p.color, x: tl.x, y: tl.y, w: s.width, h: s.height, rx: cr.x, ry: cr.y, style: p.style ?? Fill, alpha: p.alpha ?? 1 });
+    this.ops.push({
+      op: 'rect',
+      color: p.color,
+      x: tl.x,
+      y: tl.y,
+      w: s.width,
+      h: s.height,
+      rx: cr.x,
+      ry: cr.y,
+      style: p.style ?? Fill,
+      alpha: p.alpha ?? 1,
+    });
   }
 
   drawCircle(p: { color: ComposeColor; radius?: number; center?: Offset; style?: DrawStyle; alpha?: number }): void {
     const c = p.center ?? this.center;
-    this.ops.push({ op: 'circle', color: p.color, cx: c.x, cy: c.y, r: p.radius ?? this.size.minDimension / 2, style: p.style ?? Fill, alpha: p.alpha ?? 1 });
+    this.ops.push({
+      op: 'circle',
+      color: p.color,
+      cx: c.x,
+      cy: c.y,
+      r: p.radius ?? this.size.minDimension / 2,
+      style: p.style ?? Fill,
+      alpha: p.alpha ?? 1,
+    });
   }
 
   drawArc(p: {
@@ -197,7 +252,9 @@ export class DrawScope {
   }
 
   /** `drawIntoCanvas { it.nativeCanvas.drawText(text, x, y, paint) }` */
-  drawIntoCanvas(block: (canvas: { nativeCanvas: { drawText: (text: string, x: number, y: number, paint: Paint) => void } }) => void): void {
+  drawIntoCanvas(
+    block: (canvas: { nativeCanvas: { drawText: (text: string, x: number, y: number, paint: Paint) => void } }) => void,
+  ): void {
     block({
       nativeCanvas: {
         drawText: (text, x, y, paint) => {

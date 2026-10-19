@@ -16,7 +16,9 @@ import type { ClosedTimeRange } from '../../../pure/data/ClosedTimeRange';
 import { ExchangeData } from '../../../pure/exchange/Exchange';
 
 export class AccountDataAct extends FPAction<AccountDataAct.Input, ImmutableList<AccountData>> {
-  static readonly Tag = Context.Service<AccountDataAct>('com.ivy.wallet.domain.action.viewmodel.account.AccountDataAct');
+  static readonly Tag = Context.Service<AccountDataAct>(
+    'com.ivy.wallet.domain.action.viewmodel.account.AccountDataAct',
+  );
   static readonly layer: Layer.Layer<AccountDataAct> = injectable(
     AccountDataAct.Tag,
     () => [ExchangeAct, CalcAccBalanceAct, CalcAccIncomeExpenseAct] as const,

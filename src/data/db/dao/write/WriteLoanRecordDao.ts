@@ -20,7 +20,10 @@ export interface WriteLoanRecordDao {
   deleteAll(): Effect.Effect<void>;
 }
 
-export const WriteLoanRecordDao: Injectable<WriteLoanRecordDao> = binding<WriteLoanRecordDao>('com.ivy.data.db.dao.write.WriteLoanRecordDao', () => RoomDbModule.provideWriteLoanRecordDao);
+export const WriteLoanRecordDao: Injectable<WriteLoanRecordDao> = binding<WriteLoanRecordDao>(
+  'com.ivy.data.db.dao.write.WriteLoanRecordDao',
+  () => RoomDbModule.provideWriteLoanRecordDao,
+);
 
 /** Room-generated implementation. */
 export class WriteLoanRecordDao_Impl implements WriteLoanRecordDao {

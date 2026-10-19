@@ -18,9 +18,7 @@ export interface Category {
 }
 
 /** @deprecated Legacy data model. Will be deleted */
-export function Category(
-  p: Pick<Category, 'name' | 'color'> & Partial<Omit<Category, 'name' | 'color'>>,
-): Category {
+export function Category(p: Pick<Category, 'name' | 'color'> & Partial<Omit<Category, 'name' | 'color'>>): Category {
   return {
     icon: null,
     orderNum: 0.0,

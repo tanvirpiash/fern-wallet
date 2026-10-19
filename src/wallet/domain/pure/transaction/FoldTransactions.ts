@@ -16,11 +16,7 @@ export function foldTransactions<Arg>(
   valueFunctions: NonEmptyReadonlyArray<ValueFunction<Arg>>,
   arg: Arg,
 ): NonEmptyReadonlyArray<BigDecimal> {
-  return sumTransactionsInternal(
-    transactions,
-    arg,
-    valueFunctions,
-  );
+  return sumTransactionsInternal(transactions, arg, valueFunctions);
 }
 
 // @Pure
@@ -53,11 +49,7 @@ export function foldTransactionsSuspend<Arg>(
   valueFunctions: NonEmptyReadonlyArray<SuspendValueFunction<Arg>>,
   arg: Arg,
 ): Effect.Effect<NonEmptyReadonlyArray<BigDecimal>> {
-  return sumTransactionsSuspendInternal(
-    transactions,
-    arg,
-    valueFunctions,
-  );
+  return sumTransactionsSuspendInternal(transactions, arg, valueFunctions);
 }
 
 // @Pure
@@ -94,11 +86,7 @@ export function sumTrns<A>(
   argument: A,
 ): Effect.Effect<BigDecimal> {
   return Effect.gen(function* () {
-    return (yield* sumTransactionsSuspendInternal(
-      transactions,
-      argument,
-      Arr.make(valueFunction),
-    ))[0];
+    return (yield* sumTransactionsSuspendInternal(transactions, argument, Arr.make(valueFunction)))[0];
   });
 }
 
@@ -110,11 +98,7 @@ export const LegacyFoldTransactions = {
     valueFunctions: NonEmptyReadonlyArray<(transaction: LegacyTransaction, arg: Arg) => Effect.Effect<BigDecimal>>,
     arg: Arg,
   ): Effect.Effect<NonEmptyReadonlyArray<BigDecimal>> {
-    return LegacyFoldTransactions.sumTransactionsSuspendInternal(
-      transactions,
-      arg,
-      valueFunctions,
-    );
+    return LegacyFoldTransactions.sumTransactionsSuspendInternal(transactions, arg, valueFunctions);
   },
 
   /**

@@ -17,9 +17,22 @@ export class ExchangeRatesRepository {
   static readonly Tag = Context.Service<ExchangeRatesRepository>('com.ivy.data.repository.ExchangeRatesRepository');
   static readonly layer: Layer.Layer<ExchangeRatesRepository> = injectable(
     ExchangeRatesRepository.Tag,
-    () => [ExchangeRateMapper, ExchangeRatesDao, WriteExchangeRatesDao, RemoteExchangeRatesDataSource, DispatchersProvider] as const,
+    () =>
+      [
+        ExchangeRateMapper,
+        ExchangeRatesDao,
+        WriteExchangeRatesDao,
+        RemoteExchangeRatesDataSource,
+        DispatchersProvider,
+      ] as const,
     (mapper, exchangeRatesDao, writeExchangeRatesDao, remoteExchangeRatesDataSource, dispatchers) =>
-      new ExchangeRatesRepository(mapper, exchangeRatesDao, writeExchangeRatesDao, remoteExchangeRatesDataSource, dispatchers),
+      new ExchangeRatesRepository(
+        mapper,
+        exchangeRatesDao,
+        writeExchangeRatesDao,
+        remoteExchangeRatesDataSource,
+        dispatchers,
+      ),
   );
 
   constructor(

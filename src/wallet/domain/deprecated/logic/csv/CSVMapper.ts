@@ -257,10 +257,7 @@ export class CSVMapper {
       transformTransaction: (transaction, _category, csvAmount) => ({
         ...transaction,
         // Financisto exports expenses with a negative sign and incoming as positive values
-        type:
-          csvAmount > 0 && transaction.type === TransactionType.EXPENSE
-            ? TransactionType.INCOME
-            : transaction.type,
+        type: csvAmount > 0 && transaction.type === TransactionType.EXPENSE ? TransactionType.INCOME : transaction.type,
       }),
 
       joinTransactions: (transactions) => {

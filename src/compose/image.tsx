@@ -83,13 +83,22 @@ export function rememberVectorPainter(image: ImageVector): Painter {
 const MaterialIcons = {
   ArrowBack: new ImageVector('ArrowBack', 'M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z', true),
   ArrowForward: new ImageVector('ArrowForward', 'M12,4l-1.41,1.41L16.17,11H4v2h12.17l-5.58,5.59L12,20l8,-8z', true),
-  Star: new ImageVector('Star', 'M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z'),
+  Star: new ImageVector(
+    'Star',
+    'M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z',
+  ),
   Warning: new ImageVector('Warning', 'M1,21h22L12,2 1,21zM13,18h-2v-2h2v2zM13,14h-2v-4h2v4z'),
   Done: new ImageVector('Done', 'M9,16.2L4.8,12l-1.4,1.4L9,19 21,7l-1.4,-1.4L9,16.2z'),
   Check: new ImageVector('Check', 'M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z'),
-  Close: new ImageVector('Close', 'M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z'),
+  Close: new ImageVector(
+    'Close',
+    'M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z',
+  ),
   Add: new ImageVector('Add', 'M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'),
-  Delete: new ImageVector('Delete', 'M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z'),
+  Delete: new ImageVector(
+    'Delete',
+    'M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z',
+  ),
   Refresh: new ImageVector(
     'Refresh',
     'M17.65,6.35C16.2,4.9 14.21,4 12,4c-4.42,0 -7.99,3.58 -7.99,8s3.57,8 7.99,8c3.73,0 6.84,-2.55 7.73,-6h-2.08c-0.82,2.33 -3.04,4 -5.65,4 -3.31,0 -6,-2.69 -6,-6s2.69,-6 6,-6c1.66,0 3.14,0.69 4.22,1.78L13,11h7V4l-2.35,2.35z',
@@ -118,8 +127,14 @@ const MaterialIcons = {
     'MoreVert',
     'M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,16c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z',
   ),
-  Info: new ImageVector('Info', 'M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM13,17h-2v-6h2v6zM13,9h-2V7h2v2z'),
-  KeyboardArrowDown: new ImageVector('KeyboardArrowDown', 'M7.41,8.59L12,13.17l4.59,-4.58L18,10l-6,6 -6,-6 1.41,-1.41z'),
+  Info: new ImageVector(
+    'Info',
+    'M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM13,17h-2v-6h2v6zM13,9h-2V7h2v2z',
+  ),
+  KeyboardArrowDown: new ImageVector(
+    'KeyboardArrowDown',
+    'M7.41,8.59L12,13.17l4.59,-4.58L18,10l-6,6 -6,-6 1.41,-1.41z',
+  ),
   KeyboardArrowUp: new ImageVector('KeyboardArrowUp', 'M7.41,15.41L12,10.83l4.59,4.58L18,14l-6,-6 -6,6z'),
   Settings: new ImageVector(
     'Settings',
@@ -276,7 +291,13 @@ function PainterView({
             opacity: alpha,
             ...(tint && tint.isSpecified ? { tintColor: tint.toRN() } : {}),
           };
-          return <RNImage source={entry.source} style={style} resizeMode={contentScale == null ? undefined : RN_RESIZE_MODE[contentScale]} />;
+          return (
+            <RNImage
+              source={entry.source}
+              style={style}
+              resizeMode={contentScale == null ? undefined : RN_RESIZE_MODE[contentScale]}
+            />
+          );
         }
         return null;
       }}
@@ -284,18 +305,40 @@ function PainterView({
   );
 }
 
-export function Image({ painter, imageVector, bitmap, modifier = Modifier, contentScale, alpha, colorFilter }: ImageProps): ReactNode {
+export function Image({
+  painter,
+  imageVector,
+  bitmap,
+  modifier = Modifier,
+  contentScale,
+  alpha,
+  colorFilter,
+}: ImageProps): ReactNode {
   if (bitmap) {
     return (
       <ModifiedView
         modifier={modifier}
-        leaf={() => <RNImage source={bitmap} style={{ flexGrow: 1, alignSelf: 'stretch', opacity: alpha }} resizeMode={RN_RESIZE_MODE[contentScale ?? ContentScale.Fit]} />}
+        leaf={() => (
+          <RNImage
+            source={bitmap}
+            style={{ flexGrow: 1, alignSelf: 'stretch', opacity: alpha }}
+            resizeMode={RN_RESIZE_MODE[contentScale ?? ContentScale.Fit]}
+          />
+        )}
       />
     );
   }
   const p = painter ?? imageVector?.toPainter();
   if (!p) return null;
-  return <PainterView painter={p} modifier={modifier} tint={colorFilter?.tintColor ?? null} contentScale={contentScale} alpha={alpha} />;
+  return (
+    <PainterView
+      painter={p}
+      modifier={modifier}
+      tint={colorFilter?.tintColor ?? null}
+      contentScale={contentScale}
+      alpha={alpha}
+    />
+  );
 }
 
 export interface IconProps {

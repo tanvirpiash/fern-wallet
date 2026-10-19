@@ -16,9 +16,7 @@ export class LoanByIdAct extends FPAction<UUID, Loan | null> {
     (loanDao) => new LoanByIdAct(loanDao),
   );
 
-  constructor(
-    private readonly loanDao: LoanDao,
-  ) {
+  constructor(private readonly loanDao: LoanDao) {
     super();
   }
 

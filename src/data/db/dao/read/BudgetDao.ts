@@ -20,7 +20,10 @@ export interface BudgetDao {
   findMaxOrderNum(): Effect.Effect<number | null>;
 }
 
-export const BudgetDao: Injectable<BudgetDao> = binding<BudgetDao>('com.ivy.data.db.dao.read.BudgetDao', () => RoomDbModule.provideBudgetDao);
+export const BudgetDao: Injectable<BudgetDao> = binding<BudgetDao>(
+  'com.ivy.data.db.dao.read.BudgetDao',
+  () => RoomDbModule.provideBudgetDao,
+);
 
 /** Room-generated implementation. */
 export class BudgetDao_Impl implements BudgetDao {
@@ -31,7 +34,11 @@ export class BudgetDao_Impl implements BudgetDao {
   }
 
   findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Effect.Effect<BudgetEntity[]> {
-    return this.db.query('SELECT * FROM budgets WHERE isSynced = :synced AND isDeleted = :deleted', { synced, deleted }, BudgetEntity);
+    return this.db.query(
+      'SELECT * FROM budgets WHERE isSynced = :synced AND isDeleted = :deleted',
+      { synced, deleted },
+      BudgetEntity,
+    );
   }
 
   findById(id: UUID): Effect.Effect<BudgetEntity | null> {

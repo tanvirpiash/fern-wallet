@@ -20,7 +20,9 @@ export const IvyIcon = composable(function IvyIcon({
   contentDescription?: string;
 }) {
   const tint_ = tint ?? UI.colors.pureInverse;
-  return <Icon modifier={modifier} painter={painterResource(icon)} contentDescription={contentDescription} tint={tint_} />;
+  return (
+    <Icon modifier={modifier} painter={painterResource(icon)} contentDescription={contentDescription} tint={tint_} />
+  );
 });
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */

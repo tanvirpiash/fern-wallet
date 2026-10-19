@@ -60,12 +60,18 @@ export class EntityTable<T> extends KSerializerImpl<T> {
 
   /** entity -> bind values in column order (RoomTypeConverters save side) */
   toRow(value: T): SQLiteBindValue[] {
-    return this.columns.map((key) => valueToColumn(this.fields[key] as FieldSpec<unknown>, (value as Record<string, unknown>)[key]));
+    return this.columns.map((key) =>
+      valueToColumn(this.fields[key] as FieldSpec<unknown>, (value as Record<string, unknown>)[key]),
+    );
   }
 }
 
 /** `@Entity(tableName, primaryKeys)` + `@Serializable` in one declaration. */
-export function entity<T>(tableName: string, primaryKeys: readonly (keyof T & string)[], fields: FieldSpecs<T>): EntityTable<T> {
+export function entity<T>(
+  tableName: string,
+  primaryKeys: readonly (keyof T & string)[],
+  fields: FieldSpecs<T>,
+): EntityTable<T> {
   return new EntityTable<T>(tableName, primaryKeys, fields);
 }
 
@@ -119,7 +125,10 @@ export function bindArg(v: unknown): SQLiteBindValue {
 }
 
 /** Room-style named args: `:id` -> args.id, lists expand to `:ids_0, :ids_1…` */
-export function bindNamed(sql: string, args: Record<string, unknown>): { sql: string; params: Record<string, SQLiteBindValue> } {
+export function bindNamed(
+  sql: string,
+  args: Record<string, unknown>,
+): { sql: string; params: Record<string, SQLiteBindValue> } {
   const params: Record<string, SQLiteBindValue> = {};
   const out = sql.replace(/:([A-Za-z_][A-Za-z0-9_]*)/g, (m, name: string) => {
     if (!(name in args)) return m;
@@ -139,7 +148,8 @@ export function bindNamed(sql: string, args: Record<string, unknown>): { sql: st
   return { sql: out, params };
 }
 
-const WRITE_TABLE_RE = /^\s*(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM)\s+[`"]?(\w+)/i;
+const WRITE_TABLE_RE =
+  /^\s*(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM)\s+[`"]?(\w+)/i;
 
 // ---------------------------------------------------------------- migrations
 
@@ -186,7 +196,12 @@ export class RoomDatabase {
    * Creates the schema on first open, runs migrations otherwise, and keeps `room_master_table` so the
    * database stays readable by the Kotlin app.
    */
-  static open(options: { name: string; directory: string; schema: RoomSchema; migrations: readonly Migration[] }): Effect.Effect<RoomDatabase> {
+  static open(options: {
+    name: string;
+    directory: string;
+    schema: RoomSchema;
+    migrations: readonly Migration[];
+  }): Effect.Effect<RoomDatabase> {
     return Effect.promise(async () => {
       const db = await openDatabaseAsync(options.name, {}, options.directory);
       await db.execAsync('PRAGMA foreign_keys = OFF;');
@@ -240,7 +255,11 @@ export class RoomDatabase {
 
   // ---------------------------------------------- reads
 
-  query<T>(sql: string, args: Record<string, unknown>, mapper: { fromRow(row: Record<string, unknown>): T }): Effect.Effect<T[]> {
+  query<T>(
+    sql: string,
+    args: Record<string, unknown>,
+    mapper: { fromRow(row: Record<string, unknown>): T },
+  ): Effect.Effect<T[]> {
     const b = bindNamed(sql, args);
     return Effect.promise(async () => {
       const rows = await this.db.getAllAsync<Record<string, unknown>>(b.sql, b.params);
@@ -248,7 +267,11 @@ export class RoomDatabase {
     });
   }
 
-  queryOne<T>(sql: string, args: Record<string, unknown>, mapper: { fromRow(row: Record<string, unknown>): T }): Effect.Effect<T | null> {
+  queryOne<T>(
+    sql: string,
+    args: Record<string, unknown>,
+    mapper: { fromRow(row: Record<string, unknown>): T },
+  ): Effect.Effect<T | null> {
     const b = bindNamed(sql, args);
     return Effect.promise(async () => {
       const row = await this.db.getFirstAsync<Record<string, unknown>>(b.sql, b.params);
@@ -257,7 +280,10 @@ export class RoomDatabase {
   }
 
   /** Single-column result (e.g. `SELECT MAX(orderNum) …`, `SELECT COUNT(*) …`) */
-  queryScalar<T extends string | number | null>(sql: string, args: Record<string, unknown> = {}): Effect.Effect<T | null> {
+  queryScalar<T extends string | number | null>(
+    sql: string,
+    args: Record<string, unknown> = {},
+  ): Effect.Effect<T | null> {
     const b = bindNamed(sql, args);
     return Effect.promise(async () => {
       const row = await this.db.getFirstAsync<Record<string, unknown>>(b.sql, b.params);
@@ -279,8 +305,13 @@ export class RoomDatabase {
   /** Room `Flow` query: emits now and after every write to one of `tables`. */
   flow<T>(tables: readonly string[], query: () => Effect.Effect<T>): Stream.Stream<T> {
     const watched = new Set(tables.map((t) => t.toLowerCase()));
-    const changes = Stream.fromPubSub(this.invalidations).pipe(Stream.filter((changed) => [...changed].some((t) => watched.has(t))));
-    return Stream.concat(Stream.fromEffect(query()), Stream.mapEffect(changes, () => query()));
+    const changes = Stream.fromPubSub(this.invalidations).pipe(
+      Stream.filter((changed) => [...changed].some((t) => watched.has(t))),
+    );
+    return Stream.concat(
+      Stream.fromEffect(query()),
+      Stream.mapEffect(changes, () => query()),
+    );
   }
 
   // ---------------------------------------------- writes
@@ -307,8 +338,14 @@ export class RoomDatabase {
     const sql =
       `INSERT INTO \`${entityTable.tableName}\` (${cols.map((c) => `\`${c}\``).join(',')}) VALUES (${cols.map(() => '?').join(',')}) ` +
       `ON CONFLICT(${entityTable.primaryKeys.map((c) => `\`${c}\``).join(',')}) DO UPDATE SET ` +
-      (nonPk.length > 0 ? nonPk.map((c) => `\`${c}\`=excluded.\`${c}\``).join(',') : `\`${cols[0]}\`=excluded.\`${cols[0]}\``);
-    return this.writeMany(entityTable.tableName, sql, list.map((v) => entityTable.toRow(v)));
+      (nonPk.length > 0
+        ? nonPk.map((c) => `\`${c}\`=excluded.\`${c}\``).join(',')
+        : `\`${cols[0]}\`=excluded.\`${cols[0]}\``);
+    return this.writeMany(
+      entityTable.tableName,
+      sql,
+      list.map((v) => entityTable.toRow(v)),
+    );
   }
 
   /** `@Insert(onConflict = OnConflictStrategy.REPLACE)` */
@@ -317,7 +354,11 @@ export class RoomDatabase {
     if (list.length === 0) return Effect.void;
     const cols = entityTable.columns;
     const sql = `INSERT OR REPLACE INTO \`${entityTable.tableName}\` (${cols.map((c) => `\`${c}\``).join(',')}) VALUES (${cols.map(() => '?').join(',')})`;
-    return this.writeMany(entityTable.tableName, sql, list.map((v) => entityTable.toRow(v)));
+    return this.writeMany(
+      entityTable.tableName,
+      sql,
+      list.map((v) => entityTable.toRow(v)),
+    );
   }
 
   /** `@Delete` by primary key */

@@ -25,7 +25,9 @@ import { foldTransactions } from '../../pure/transaction/FoldTransactions';
 import { orZero } from '../../pure/util/Utils';
 
 export class CalcIncomeExpenseAct extends FPAction<CalcIncomeExpenseAct.Input, IncomeExpensePair> {
-  static readonly Tag = Context.Service<CalcIncomeExpenseAct>('com.ivy.wallet.domain.action.wallet.CalcIncomeExpenseAct');
+  static readonly Tag = Context.Service<CalcIncomeExpenseAct>(
+    'com.ivy.wallet.domain.action.wallet.CalcIncomeExpenseAct',
+  );
   static readonly layer: Layer.Layer<CalcIncomeExpenseAct> = injectable(
     CalcIncomeExpenseAct.Tag,
     () => [AccTrnsAct, ExchangeAct] as const,
@@ -78,38 +80,34 @@ export class CalcIncomeExpenseAct extends FPAction<CalcIncomeExpenseAct.Input, I
         ] as const;
       },
     );
-    const exchangedStats = thenMap(
-      accStats,
-      ([acc, stats]: Pair<Account, NonEmptyReadonlyArray<BigDecimal>>) =>
-        Effect.gen({ self: this }, function* () {
-          Timber.i(`acc_stats: ${JSON.stringify(acc)} - [${stats.join(', ')}]`);
-          // `stats.map { exchangeAct(…).orZero() }` (sequential)
-          const result: BigDecimal[] = [];
-          for (const it of stats) {
-            result.push(
-              orZero(
-                yield* this.exchangeAct.invoke(
-                  ExchangeAct.Input({
-                    data: ExchangeData({
-                      baseCurrency: input.baseCurrency,
-                      fromCurrency: Option.fromNullishOr(acc.currency ?? input.baseCurrency),
-                    }),
-                    amount: it,
+    const exchangedStats = thenMap(accStats, ([acc, stats]: Pair<Account, NonEmptyReadonlyArray<BigDecimal>>) =>
+      Effect.gen({ self: this }, function* () {
+        Timber.i(`acc_stats: ${JSON.stringify(acc)} - [${stats.join(', ')}]`);
+        // `stats.map { exchangeAct(…).orZero() }` (sequential)
+        const result: BigDecimal[] = [];
+        for (const it of stats) {
+          result.push(
+            orZero(
+              yield* this.exchangeAct.invoke(
+                ExchangeAct.Input({
+                  data: ExchangeData({
+                    baseCurrency: input.baseCurrency,
+                    fromCurrency: Option.fromNullishOr(acc.currency ?? input.baseCurrency),
                   }),
-                ),
+                  amount: it,
+                }),
               ),
-            );
-          }
-          return result;
-        }),
+            ),
+          );
+        }
+        return result;
+      }),
     );
-    return then(
-      exchangedStats,
-      (statsList: readonly (readonly BigDecimal[])[]) =>
-        IncomeExpensePair({
-          income: sumOfBigDecimal(statsList, (it) => it[0]),
-          expense: sumOfBigDecimal(statsList, (it) => it[1]),
-        }),
+    return then(exchangedStats, (statsList: readonly (readonly BigDecimal[])[]) =>
+      IncomeExpensePair({
+        income: sumOfBigDecimal(statsList, (it) => it[0]),
+        expense: sumOfBigDecimal(statsList, (it) => it[1]),
+      }),
     );
   }
 }

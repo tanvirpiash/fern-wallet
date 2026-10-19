@@ -17,14 +17,21 @@ export interface CategoryDao {
   findMaxOrderNum(): Effect.Effect<number | null>;
 }
 
-export const CategoryDao: Injectable<CategoryDao> = binding<CategoryDao>('com.ivy.data.db.dao.read.CategoryDao', () => RoomDbModule.provideCategoryDao);
+export const CategoryDao: Injectable<CategoryDao> = binding<CategoryDao>(
+  'com.ivy.data.db.dao.read.CategoryDao',
+  () => RoomDbModule.provideCategoryDao,
+);
 
 /** Room-generated implementation. */
 export class CategoryDao_Impl implements CategoryDao {
   constructor(private readonly db: RoomDatabase) {}
 
   findAll(deleted = false): Effect.Effect<CategoryEntity[]> {
-    return this.db.query('SELECT * FROM categories WHERE isDeleted = :deleted ORDER BY orderNum ASC', { deleted }, CategoryEntity);
+    return this.db.query(
+      'SELECT * FROM categories WHERE isDeleted = :deleted ORDER BY orderNum ASC',
+      { deleted },
+      CategoryEntity,
+    );
   }
 
   findById(id: UUID): Effect.Effect<CategoryEntity | null> {

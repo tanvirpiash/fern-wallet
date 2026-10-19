@@ -10,7 +10,11 @@ import { NotBlankTrimmedString } from '../../model/primitive/NotBlankTrimmedStri
 
 export class CategoryMapper {
   static readonly Tag = Context.Service<CategoryMapper>('com.ivy.data.repository.mapper.CategoryMapper');
-  static readonly layer: Layer.Layer<CategoryMapper> = injectable(CategoryMapper.Tag, () => [] as const, () => new CategoryMapper());
+  static readonly layer: Layer.Layer<CategoryMapper> = injectable(
+    CategoryMapper.Tag,
+    () => [] as const,
+    () => new CategoryMapper(),
+  );
 
   /** `fun CategoryEntity.toDomain(): Either<String, Category>` */
   toDomain(self: CategoryEntity): Result.Result<Category, string> {

@@ -16,16 +16,16 @@ import { LegacyFoldTransactions, foldTransactionsSuspend } from '../../pure/tran
 import { WalletValueFunctions, WalletValueFunctionsLegacy } from '../../pure/transaction/WalletValueFunctions';
 
 export class CalcTrnsIncomeExpenseAct extends FPAction<CalcTrnsIncomeExpenseAct.Input, IncomeExpenseTransferPair> {
-  static readonly Tag = Context.Service<CalcTrnsIncomeExpenseAct>('com.ivy.wallet.domain.action.transaction.CalcTrnsIncomeExpenseAct');
+  static readonly Tag = Context.Service<CalcTrnsIncomeExpenseAct>(
+    'com.ivy.wallet.domain.action.transaction.CalcTrnsIncomeExpenseAct',
+  );
   static readonly layer: Layer.Layer<CalcTrnsIncomeExpenseAct> = injectable(
     CalcTrnsIncomeExpenseAct.Tag,
     () => [ExchangeAct] as const,
     (exchangeAct) => new CalcTrnsIncomeExpenseAct(exchangeAct),
   );
 
-  constructor(
-    private readonly exchangeAct: ExchangeAct,
-  ) {
+  constructor(private readonly exchangeAct: ExchangeAct) {
     super();
   }
 
@@ -73,7 +73,10 @@ export namespace CalcTrnsIncomeExpenseAct {
 }
 
 /** @deprecated Uses legacy Transaction */
-export class LegacyCalcTrnsIncomeExpenseAct extends FPAction<LegacyCalcTrnsIncomeExpenseAct.Input, IncomeExpenseTransferPair> {
+export class LegacyCalcTrnsIncomeExpenseAct extends FPAction<
+  LegacyCalcTrnsIncomeExpenseAct.Input,
+  IncomeExpenseTransferPair
+> {
   static readonly Tag = Context.Service<LegacyCalcTrnsIncomeExpenseAct>(
     'com.ivy.wallet.domain.action.transaction.LegacyCalcTrnsIncomeExpenseAct',
   );
@@ -83,13 +86,13 @@ export class LegacyCalcTrnsIncomeExpenseAct extends FPAction<LegacyCalcTrnsIncom
     (exchangeAct) => new LegacyCalcTrnsIncomeExpenseAct(exchangeAct),
   );
 
-  constructor(
-    private readonly exchangeAct: ExchangeAct,
-  ) {
+  constructor(private readonly exchangeAct: ExchangeAct) {
     super();
   }
 
-  protected override compose(input: LegacyCalcTrnsIncomeExpenseAct.Input): () => Effect.Effect<IncomeExpenseTransferPair> {
+  protected override compose(
+    input: LegacyCalcTrnsIncomeExpenseAct.Input,
+  ): () => Effect.Effect<IncomeExpenseTransferPair> {
     return then(
       () =>
         Effect.gen({ self: this }, function* () {

@@ -119,10 +119,7 @@ export class LoanTransactionsCore {
     );
   }
 
-  deleteAssociatedTransactions(
-    loanId: UUID | null = null,
-    loanRecordId: UUID | null = null,
-  ): Effect.Effect<void> {
+  deleteAssociatedTransactions(loanId: UUID | null = null, loanRecordId: UUID | null = null): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       if (loanId == null && loanRecordId == null) {
         return;
@@ -143,13 +140,8 @@ export class LoanTransactionsCore {
     });
   }
 
-  findAccount(
-    accounts: readonly Account[],
-    accountId: UUID | null,
-  ): Account | null {
-    return accountId != null
-      ? (accounts.find((acc) => acc.id === accountId) ?? null)
-      : null;
+  findAccount(accounts: readonly Account[], accountId: UUID | null): Account | null {
+    return accountId != null ? (accounts.find((acc) => acc.id === accountId) ?? null) : null;
   }
 
   baseCurrency(): Effect.Effect<string> {
@@ -335,11 +327,9 @@ export class LoanTransactionsCore {
   ): Effect.Effect<number | null> {
     return Effect.gen({ self: this }, function* () {
       // computationThread {
-      const newLoanRecordCurrency =
-        yield* this.fetchAssociatedCurrencyCode(newLoanRecordAccountID, accounts);
+      const newLoanRecordCurrency = yield* this.fetchAssociatedCurrencyCode(newLoanRecordAccountID, accounts);
 
-      const oldLoanRecordCurrency =
-        yield* this.fetchAssociatedCurrencyCode(oldLoanRecordAccountId, accounts);
+      const oldLoanRecordCurrency = yield* this.fetchAssociatedCurrencyCode(oldLoanRecordAccountId, accounts);
 
       const loanCurrency = yield* this.fetchAssociatedCurrencyCode(loanAccountId, accounts);
 
@@ -348,11 +338,7 @@ export class LoanTransactionsCore {
       let newConverted: number | null;
       if (newLoanRecordCurrency === loanCurrency) {
         newConverted = null;
-      } else if (
-        reCalculateLoanAmount ||
-        loanRecordCurrenciesChanged ||
-        oldLonRecordConvertedAmount == null
-      ) {
+      } else if (reCalculateLoanAmount || loanRecordCurrenciesChanged || oldLonRecordConvertedAmount == null) {
         // ioThread {
         newConverted = yield* this.exchangeRatesLogic.convertAmount(
           yield* this.baseCurrency(),

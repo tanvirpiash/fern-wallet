@@ -193,10 +193,7 @@ export class CSVImporterV2 {
         type === TransactionType.TRANSFER
           ? yield* this.mapAccount(
               baseCurrency,
-              parseToAccount(
-                extractValue(row, transferFields.toAccount),
-                transferFields.toAccount.metadata,
-              ), // accountNameString
+              parseToAccount(extractValue(row, transferFields.toAccount), transferFields.toAccount.metadata), // accountNameString
               null, // color
               null, // icon
               null, // orderNum
@@ -213,14 +210,8 @@ export class CSVImporterV2 {
 
       const csvAmount =
         type !== TransactionType.TRANSFER
-          ? parseAmount(
-              extractValue(row, importantFields.amount),
-              importantFields.amount.metadata,
-            )
-          : parseAmount(
-              extractValue(row, transferFields.toAmount),
-              transferFields.toAmount.metadata,
-            );
+          ? parseAmount(extractValue(row, importantFields.amount), importantFields.amount.metadata)
+          : parseAmount(extractValue(row, transferFields.toAmount), transferFields.toAmount.metadata);
       if (csvAmount == null) return null;
       const amount = absoluteValue(csvAmount);
 
@@ -231,24 +222,15 @@ export class CSVImporterV2 {
 
       const toAmount =
         type === TransactionType.TRANSFER
-          ? parseAmount(
-              extractValue(row, transferFields.toAmount),
-              transferFields.toAmount.metadata,
-            )
+          ? parseAmount(extractValue(row, transferFields.toAmount), transferFields.toAmount.metadata)
           : null;
 
-      const dateTime = parseDate(
-        extractValue(row, importantFields.date),
-        importantFields.date.metadata,
-      );
+      const dateTime = parseDate(extractValue(row, importantFields.date), importantFields.date.metadata);
       if (dateTime == null) return null;
 
       const account = yield* this.mapAccount(
         baseCurrency,
-        parseAccount(
-          extractValue(row, importantFields.account),
-          importantFields.account.metadata,
-        ), // accountNameString
+        parseAccount(extractValue(row, importantFields.account), importantFields.account.metadata), // accountNameString
         null, // color
         null, // icon
         null, // orderNum
@@ -260,18 +242,12 @@ export class CSVImporterV2 {
       if (account == null) return null;
 
       const category = yield* this.mapCategory(
-        parseCategory(
-          extractValue(row, optionalFields.category),
-          optionalFields.category.metadata,
-        ), // categoryNameString
+        parseCategory(extractValue(row, optionalFields.category), optionalFields.category.metadata), // categoryNameString
         null, // color
         null, // icon
         null, // orderNum
       );
-      const title = parseTitle(
-        extractValue(row, optionalFields.title),
-        optionalFields.title.metadata,
-      );
+      const title = parseTitle(extractValue(row, optionalFields.title), optionalFields.title.metadata);
       const description = parseTitle(
         extractValue(row, optionalFields.description),
         optionalFields.description.metadata,
@@ -335,10 +311,7 @@ export class CSVImporterV2 {
 
       const newAccount = Account({
         name: accountNameString,
-        currency: this.mapCurrency(
-          baseCurrency,
-          currencyRawString,
-        ),
+        currency: this.mapCurrency(baseCurrency, currencyRawString),
         color: colorArgb,
         icon: icon,
         orderNum: orderNum ?? nextOrderNum(yield* this.accountDao.findMaxOrderNum()),
@@ -352,10 +325,7 @@ export class CSVImporterV2 {
     });
   }
 
-  private mapCurrency(
-    baseCurrency: string,
-    currencyCode: string | null,
-  ): string {
+  private mapCurrency(baseCurrency: string, currencyCode: string | null): string {
     try {
       if (currencyCode != null && isNotBlank(currencyCode)) {
         return IvyCurrency.fromCode(currencyCode)?.code ?? baseCurrency;

@@ -19,9 +19,7 @@ export class ExchangeAct extends FPAction<ExchangeAct.Input, Option.Option<BigDe
     (exchangeRatesDao) => new ExchangeAct(exchangeRatesDao),
   );
 
-  constructor(
-    private readonly exchangeRatesDao: ExchangeRatesDao,
-  ) {
+  constructor(private readonly exchangeRatesDao: ExchangeRatesDao) {
     super();
   }
 
@@ -32,7 +30,8 @@ export class ExchangeAct extends FPAction<ExchangeAct.Input, Option.Option<BigDe
           input.data,
           input.amount,
           then(
-            (baseCurrency: string, currency: string) => this.exchangeRatesDao.findByBaseCurrencyAndCurrency(baseCurrency, currency),
+            (baseCurrency: string, currency: string) =>
+              this.exchangeRatesDao.findByBaseCurrencyAndCurrency(baseCurrency, currency),
             (it: ExchangeRateEntity | null) => (it != null ? toLegacyDomain(it) : null),
           ),
         );
@@ -52,10 +51,7 @@ export namespace ExchangeAct {
   }
 }
 
-export function actInput(
-  data: ExchangeData,
-  amount: BigDecimal,
-): ExchangeAct.Input {
+export function actInput(data: ExchangeData, amount: BigDecimal): ExchangeAct.Input {
   return ExchangeAct.Input({
     data: data,
     amount: amount,

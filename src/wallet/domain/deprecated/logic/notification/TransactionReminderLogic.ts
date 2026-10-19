@@ -62,9 +62,7 @@ export class TransactionReminderLogic {
     }
 
     const timeNowLocalValue = timeNowLocal();
-    const today8PM = timeNowLocal()
-      .withHour(20)
-      .withMinute(0);
+    const today8PM = timeNowLocal().withHour(20).withMinute(0);
 
     const initialDelaySeconds = today8PM.isAfter(timeNowLocalValue)
       ? // 8 PM is in the future, we can start reminder today
@@ -108,17 +106,11 @@ function runTransactionReminderWorker(taskName: string): Promise<BackgroundTask.
       const appContext = yield* AndroidContext.Tag;
       const factory = yield* TransactionReminderWorker_AssistedFactory.Tag;
       return yield* factory.create(appContext, { taskName }).doWork();
-    }).pipe(
-      Effect.provide(TransactionReminderWorker_AssistedFactory.layer),
-      Effect.provide(AndroidContext.layer),
-    ),
+    }).pipe(Effect.provide(TransactionReminderWorker_AssistedFactory.layer), Effect.provide(AndroidContext.layer)),
   );
 }
 
-for (const taskName of [
-  TransactionReminderLogic.UNIQUE_WORK_NAME_V2,
-  TransactionReminderLogic.UNIQUE_WORK_NAME_TEST,
-]) {
+for (const taskName of [TransactionReminderLogic.UNIQUE_WORK_NAME_V2, TransactionReminderLogic.UNIQUE_WORK_NAME_TEST]) {
   if (!TaskManager.isTaskDefined(taskName)) {
     TaskManager.defineTask(taskName, () => runTransactionReminderWorker(taskName));
   }

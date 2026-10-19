@@ -6,12 +6,16 @@ import { DispatchersProvider } from '../threading/DispatchersProvider';
 export const BaseModule = hiltModule({
   /** @AppCoroutineScope @Provides */
   provideApplicationCoroutineScope: () =>
-    provides(AppCoroutineScope, () => [DispatchersProvider] as const, (dispatchers) => {
-      // NOTE(port): `CoroutineScope(dispatchers.main + SupervisorJob())` — there are no dispatchers in JS and
-      // `CoroutineScope` already behaves like a supervisor (one failing child doesn't cancel the others).
-      void dispatchers;
-      return new CoroutineScope('AppCoroutineScope');
-    }),
+    provides(
+      AppCoroutineScope,
+      () => [DispatchersProvider] as const,
+      (dispatchers) => {
+        // NOTE(port): `CoroutineScope(dispatchers.main + SupervisorJob())` — there are no dispatchers in JS and
+        // `CoroutineScope` already behaves like a supervisor (one failing child doesn't cancel the others).
+        void dispatchers;
+        return new CoroutineScope('AppCoroutineScope');
+      },
+    ),
 });
 
 /**

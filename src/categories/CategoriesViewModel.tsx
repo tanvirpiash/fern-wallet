@@ -165,9 +165,7 @@ export class CategoriesViewModel extends ComposeViewModel<CategoriesScreenState,
           allCats.filter((it) =>
             // NOTE(port): Kotlin calls `name.toString()` on the `NotBlankTrimmedString` value class, which gives
             // "NotBlankTrimmedString(value=…)" (so e.g. "value" matches every category); kept as is.
-            String(it.category.name)
-              .toLowerCase()
-              .includes(this.searchQuery.value.toLowerCase().trim()),
+            String(it.category.name).toLowerCase().includes(this.searchQuery.value.toLowerCase().trim()),
           ),
         ),
       [allCats, query],
@@ -369,5 +367,8 @@ export function mapAsync<T, R>(
   _scope: CoroutineScope,
   transform: (it: T) => Effect.Effect<R>,
 ): Effect.Effect<R[]> {
-  return Effect.all(Array.from(self, (it) => transform(it)), { concurrency: 'unbounded' });
+  return Effect.all(
+    Array.from(self, (it) => transform(it)),
+    { concurrency: 'unbounded' },
+  );
 }

@@ -24,7 +24,12 @@ export class RepositoryMemoFactory {
     getDataWriteSaveEvent: (items: readonly T[]) => DataWriteEvent,
     getDateWriteDeleteEvent: (operation: DeleteOperation<TID>) => DataWriteEvent,
   ): RepositoryMemo<T, TID> {
-    return new RepositoryMemo<T, TID>(this.dataObserver, this.dispatchers, getDataWriteSaveEvent, getDateWriteDeleteEvent);
+    return new RepositoryMemo<T, TID>(
+      this.dataObserver,
+      this.dispatchers,
+      getDataWriteSaveEvent,
+      getDateWriteDeleteEvent,
+    );
   }
 }
 
@@ -50,7 +55,10 @@ export class RepositoryMemo<T extends Identifiable<TID>, TID extends UniqueId> {
     return this._findAllMemoized;
   }
 
-  findAll(findAllOperation: () => Effect.Effect<readonly T[]>, sortMemo: (self: Iterable<T>) => T[]): Effect.Effect<readonly T[]> {
+  findAll(
+    findAllOperation: () => Effect.Effect<readonly T[]>,
+    sortMemo: (self: Iterable<T>) => T[],
+  ): Effect.Effect<readonly T[]> {
     return Effect.gen({ self: this }, function* () {
       if (this._findAllMemoized) {
         return sortMemo(this._memo.values());

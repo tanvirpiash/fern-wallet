@@ -9,7 +9,9 @@ import { thenIfSuccess } from '@ivy/frp/monad/ResComposition';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 
 export class UpdateStartDayOfMonthAct extends FPAction<number, Res<string, number>> {
-  static readonly Tag = Context.Service<UpdateStartDayOfMonthAct>('com.ivy.wallet.domain.action.global.UpdateStartDayOfMonthAct');
+  static readonly Tag = Context.Service<UpdateStartDayOfMonthAct>(
+    'com.ivy.wallet.domain.action.global.UpdateStartDayOfMonthAct',
+  );
   static readonly layer: Layer.Layer<UpdateStartDayOfMonthAct> = injectable(
     UpdateStartDayOfMonthAct.Tag,
     () => [SharedPrefs, IvyWalletCtx] as const,
@@ -44,16 +46,11 @@ export class UpdateStartDayOfMonthAct extends FPAction<number, Res<string, numbe
           return Res.Ok({ data: startDay });
         }),
     );
-    return thenIfSuccess(
-      validated,
-      (startDay: number) =>
-        Effect.gen({ self: this }, function* () {
-          this.ivyWalletCtx.initSelectedPeriodInMemory(
-            startDay,
-            true,
-          );
-          return Res.Ok({ data: startDay });
-        }),
+    return thenIfSuccess(validated, (startDay: number) =>
+      Effect.gen({ self: this }, function* () {
+        this.ivyWalletCtx.initSelectedPeriodInMemory(startDay, true);
+        return Res.Ok({ data: startDay });
+      }),
     );
   }
 }

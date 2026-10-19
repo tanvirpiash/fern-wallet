@@ -55,7 +55,10 @@ export function composable<P extends object>(component: (props: P) => ReactNode)
  * bottom sheets, dialogs drawn in-tree). The parent Box always overlays such children full-size on top
  * (`zIndex`), instead of using them as its in-flow child.
  */
-export function overlayComposable<P extends object>(component: (props: P) => ReactNode, zIndex = 1000): ComponentType<P> {
+export function overlayComposable<P extends object>(
+  component: (props: P) => ReactNode,
+  zIndex = 1000,
+): ComponentType<P> {
   const c = composable(component) as ComponentType<P> & { boxOverlay?: number };
   c.boxOverlay = zIndex;
   return c;

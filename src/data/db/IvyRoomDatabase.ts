@@ -19,7 +19,10 @@ import { WriteAccountDao_Impl, type WriteAccountDao } from './dao/write/WriteAcc
 import { WriteTransactionDao_Impl, type WriteTransactionDao } from './dao/write/WriteTransactionDao';
 import { WriteCategoryDao_Impl, type WriteCategoryDao } from './dao/write/WriteCategoryDao';
 import { WriteBudgetDao_Impl, type WriteBudgetDao } from './dao/write/WriteBudgetDao';
-import { WritePlannedPaymentRuleDao_Impl, type WritePlannedPaymentRuleDao } from './dao/write/WritePlannedPaymentRuleDao';
+import {
+  WritePlannedPaymentRuleDao_Impl,
+  type WritePlannedPaymentRuleDao,
+} from './dao/write/WritePlannedPaymentRuleDao';
 import { WriteSettingsDao_Impl, type WriteSettingsDao } from './dao/write/WriteSettingsDao';
 import { WriteExchangeRatesDao_Impl, type WriteExchangeRatesDao } from './dao/write/WriteExchangeRatesDao';
 import { WriteLoanDao_Impl, type WriteLoanDao } from './dao/write/WriteLoanDao';

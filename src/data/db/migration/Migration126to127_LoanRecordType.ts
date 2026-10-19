@@ -6,6 +6,6 @@ export class Migration126to127_LoanRecordType extends Migration {
   }
 
   override migrate(db: SupportSQLiteDatabase): void {
-    db.execSQL('ALTER TABLE loan_records ADD COLUMN loanRecordType TEXT NOT NULL DEFAULT \'DECREASE\'');
+    db.execSQL("ALTER TABLE loan_records ADD COLUMN loanRecordType TEXT NOT NULL DEFAULT 'DECREASE'");
   }
 }

@@ -21,7 +21,10 @@ export interface SettingsDao {
   findById(id: UUID): Effect.Effect<SettingsEntity | null>;
 }
 
-export const SettingsDao: Injectable<SettingsDao> = binding<SettingsDao>('com.ivy.data.db.dao.read.SettingsDao', () => RoomDbModule.provideSettingsDao);
+export const SettingsDao: Injectable<SettingsDao> = binding<SettingsDao>(
+  'com.ivy.data.db.dao.read.SettingsDao',
+  () => RoomDbModule.provideSettingsDao,
+);
 
 /** Room-generated implementation. */
 export class SettingsDao_Impl implements SettingsDao {

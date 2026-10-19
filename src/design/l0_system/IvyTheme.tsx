@@ -58,7 +58,11 @@ export const IvyTheme = composable(function IvyTheme({
 
   return (
     <CompositionLocalProvider
-      values={[LocalIvyColors.provides(colors), LocalIvyTypography.provides(typography), LocalIvyShapes.provides(shapes)]}
+      values={[
+        LocalIvyColors.provides(colors),
+        LocalIvyTypography.provides(typography),
+        LocalIvyShapes.provides(shapes),
+      ]}
     >
       <IvyThemeContent theme={theme} colors={colors}>
         {children}

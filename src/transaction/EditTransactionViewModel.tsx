@@ -420,7 +420,10 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
 
       const loanWarningDescription = isLoanRecord
         ? this.context.getString(R.string.note_transaction_associated_with_loan_record_of_loan, loan.name)
-        : this.context.getString(R.string.note_you_are_trying_to_change_the_account_associated_with_the_loan, loan.name);
+        : this.context.getString(
+            R.string.note_you_are_trying_to_change_the_account_associated_with_the_loan,
+            loan.name,
+          );
 
       const loanCaption = isLoanRecord
         ? this.context.getString(R.string.this_transaction_is_associated_with_loan_record, loan.name)
@@ -707,7 +710,8 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
   private handleChangeDate(): void {
     this.dateTimePicker.pickDate(this._loadedTransaction?.dateTime ?? null, (localDate) => {
       const dateTime = this.loadedTransaction().dateTime;
-      const localTime = (dateTime != null ? this.timeConverter.toLocalTime(dateTime) : null) ?? this.timeProvider.localTimeNow();
+      const localTime =
+        (dateTime != null ? this.timeConverter.toLocalTime(dateTime) : null) ?? this.timeProvider.localTimeNow();
       this._loadedTransaction = {
         ...this.loadedTransaction(),
         date: localDate,

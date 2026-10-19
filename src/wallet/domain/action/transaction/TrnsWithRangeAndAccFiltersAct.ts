@@ -7,11 +7,7 @@ import { injectable } from '@ivy/di/Hilt';
 import { FPAction } from '@ivy/frp/action/FPAction';
 import { thenFilter } from '@ivy/frp/action/CompositionFilter';
 import type { UUID } from '@ivy/kotlin/UUID';
-import {
-  type FromToTimeRange,
-  from as rangeFrom,
-  to as rangeTo,
-} from '@ivy/legacy/data/model/FromToTimeRange';
+import { type FromToTimeRange, from as rangeFrom, to as rangeTo } from '@ivy/legacy/data/model/FromToTimeRange';
 import { toLegacyDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 
 export class TrnsWithRangeAndAccFiltersAct extends FPAction<TrnsWithRangeAndAccFiltersAct.Input, Transaction[]> {
@@ -24,9 +20,7 @@ export class TrnsWithRangeAndAccFiltersAct extends FPAction<TrnsWithRangeAndAccF
     (transactionDao) => new TrnsWithRangeAndAccFiltersAct(transactionDao),
   );
 
-  constructor(
-    private readonly transactionDao: TransactionDao,
-  ) {
+  constructor(private readonly transactionDao: TransactionDao) {
     super();
   }
 
@@ -35,8 +29,9 @@ export class TrnsWithRangeAndAccFiltersAct extends FPAction<TrnsWithRangeAndAccF
       () =>
         Effect.gen({ self: this }, function* () {
           // NOTE(port): `range.from()` / `range.to()` are data-class members -> `from(range)` / `to(range)`.
-          return (yield* this.transactionDao.findAllBetween(rangeFrom(input.range), rangeTo(input.range)))
-            .map((it) => toLegacyDomain(it));
+          return (yield* this.transactionDao.findAllBetween(rangeFrom(input.range), rangeTo(input.range))).map((it) =>
+            toLegacyDomain(it),
+          );
         }),
       (it: Transaction) =>
         input.accountIdFilterSet.has(it.accountId) ||

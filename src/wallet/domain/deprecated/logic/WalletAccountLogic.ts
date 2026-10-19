@@ -33,11 +33,20 @@ import { ClosedTimeRange } from '@ivy/wallet/domain/pure/data/ClosedTimeRange';
 
 /** @deprecated Migrate to FP Style */
 export class WalletAccountLogic {
-  static readonly Tag = Context.Service<WalletAccountLogic>('com.ivy.wallet.domain.deprecated.logic.WalletAccountLogic');
+  static readonly Tag = Context.Service<WalletAccountLogic>(
+    'com.ivy.wallet.domain.deprecated.logic.WalletAccountLogic',
+  );
   static readonly layer: Layer.Layer<WalletAccountLogic> = injectable(
     WalletAccountLogic.Tag,
     () =>
-      [TransactionRepository, TransactionMapper, AccountDataAct, SharedPrefs, CurrencyRepository, TimeProvider] as const,
+      [
+        TransactionRepository,
+        TransactionMapper,
+        AccountDataAct,
+        SharedPrefs,
+        CurrencyRepository,
+        TimeProvider,
+      ] as const,
     (transactionRepository, transactionMapper, accountDataAct, sharedPrefs, currencyRepository, timeProvider) =>
       new WalletAccountLogic(
         transactionRepository,
@@ -111,17 +120,14 @@ export class WalletAccountLogic {
     });
   }
 
-  calculateAccountBalance(
-    account: Account,
-  ): Effect.Effect<number> {
+  calculateAccountBalance(account: Account): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       const accountList: readonly DomainAccount[] = Result.getOrElse(
         Result.map(yield* toDomainAccount(account, this.currencyRepository), (a) => [a]),
         () => [],
       );
 
-      const includeTransfersInCalc =
-        this.sharedPrefs.getBoolean(SharedPrefs.TRANSFERS_AS_INCOME_EXPENSE, false);
+      const includeTransfersInCalc = this.sharedPrefs.getBoolean(SharedPrefs.TRANSFERS_AS_INCOME_EXPENSE, false);
 
       const accountsDataList = yield* this.accountDataAct.invoke(
         AccountDataAct.Input({
@@ -136,10 +142,7 @@ export class WalletAccountLogic {
     });
   }
 
-  calculateUpcomingIncome(
-    account: Account,
-    range: FromToTimeRange,
-  ): Effect.Effect<number> {
+  calculateUpcomingIncome(account: Account, range: FromToTimeRange): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       return sumOf(
         (yield* this.upcoming(account, range)).filter((it): it is Income => it._tag === 'Income'),
@@ -148,10 +151,7 @@ export class WalletAccountLogic {
     });
   }
 
-  calculateUpcomingExpenses(
-    account: Account,
-    range: FromToTimeRange,
-  ): Effect.Effect<number> {
+  calculateUpcomingExpenses(account: Account, range: FromToTimeRange): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       return sumOf(
         (yield* this.upcoming(account, range)).filter((it): it is Expense => it._tag === 'Expense'),
@@ -160,10 +160,7 @@ export class WalletAccountLogic {
     });
   }
 
-  calculateOverdueIncome(
-    account: Account,
-    range: FromToTimeRange,
-  ): Effect.Effect<number> {
+  calculateOverdueIncome(account: Account, range: FromToTimeRange): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       return sumOf(
         (yield* this.overdue(account, range)).filter((it): it is Income => it._tag === 'Income'),
@@ -172,10 +169,7 @@ export class WalletAccountLogic {
     });
   }
 
-  calculateOverdueExpenses(
-    account: Account,
-    range: FromToTimeRange,
-  ): Effect.Effect<number> {
+  calculateOverdueExpenses(account: Account, range: FromToTimeRange): Effect.Effect<number> {
     return Effect.gen({ self: this }, function* () {
       return sumOf(
         (yield* this.overdue(account, range)).filter((it): it is Expense => it._tag === 'Expense'),
@@ -184,10 +178,7 @@ export class WalletAccountLogic {
     });
   }
 
-  upcoming(
-    account: Account,
-    range: FromToTimeRange,
-  ): Effect.Effect<DomainTransaction[]> {
+  upcoming(account: Account, range: FromToTimeRange): Effect.Effect<DomainTransaction[]> {
     return Effect.gen({ self: this }, function* () {
       return filterUpcoming(
         yield* this.transactionRepository.findAllDueToBetweenByAccount(
@@ -199,10 +190,7 @@ export class WalletAccountLogic {
     });
   }
 
-  overdue(
-    account: Account,
-    range: FromToTimeRange,
-  ): Effect.Effect<DomainTransaction[]> {
+  overdue(account: Account, range: FromToTimeRange): Effect.Effect<DomainTransaction[]> {
     return Effect.gen({ self: this }, function* () {
       return filterOverdue(
         yield* this.transactionRepository.findAllDueToBetweenByAccount(

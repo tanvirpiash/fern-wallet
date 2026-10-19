@@ -37,7 +37,10 @@ export namespace ProjectResponse {
   export const Error: Error = { _tag: 'Error' };
 }
 
-export type ContributorsResponse = ContributorsResponse.Loading | ContributorsResponse.Success | ContributorsResponse.Error;
+export type ContributorsResponse =
+  | ContributorsResponse.Loading
+  | ContributorsResponse.Success
+  | ContributorsResponse.Error;
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace ContributorsResponse {

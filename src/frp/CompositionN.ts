@@ -9,7 +9,10 @@ import { Action } from './action/Action';
 // Imported from here (`import { then } from '@ivy/frp/CompositionN'`) only for multi-argument receivers;
 // `@ivy/frp/Composition`'s variadic `then` also accepts multi-argument first steps.
 /** @deprecated Legacy code. Don't use it, please. */
-export function then<P extends unknown[], C, D>(self: (...args: P) => C, act: Action<C, D>): (...args: P) => Effect.Effect<D>;
+export function then<P extends unknown[], C, D>(
+  self: (...args: P) => C,
+  act: Action<C, D>,
+): (...args: P) => Effect.Effect<D>;
 /** @deprecated Legacy code. Don't use it, please. */
 export function then<P extends unknown[], C, D>(
   self: (...args: P) => Effect.Effect<C>,

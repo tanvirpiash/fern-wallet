@@ -14,6 +14,8 @@ export interface TransactionHistoryDateDivider extends TransactionHistoryItem {
   readonly expenses: number;
 }
 
-export function TransactionHistoryDateDivider(p: Omit<TransactionHistoryDateDivider, '_tag'>): TransactionHistoryDateDivider {
+export function TransactionHistoryDateDivider(
+  p: Omit<TransactionHistoryDateDivider, '_tag'>,
+): TransactionHistoryDateDivider {
   return { _tag: 'TransactionHistoryDateDivider', ...p };
 }

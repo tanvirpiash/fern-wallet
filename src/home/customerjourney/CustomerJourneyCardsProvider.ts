@@ -27,7 +27,8 @@ export class CustomerJourneyCardsProvider {
   );
   static readonly layer: Layer.Layer<CustomerJourneyCardsProvider> = injectable(
     CustomerJourneyCardsProvider.Tag,
-    () => [TransactionRepository, PlannedPaymentRuleDao, SharedPrefs, IvyWalletCtx, PollRepository, TimeProvider] as const,
+    () =>
+      [TransactionRepository, PlannedPaymentRuleDao, SharedPrefs, IvyWalletCtx, PollRepository, TimeProvider] as const,
     (transactionRepository, plannedPaymentRuleDao, sharedPrefs, ivyContext, pollRepository, timeProvider) =>
       new CustomerJourneyCardsProvider(
         transactionRepository,
@@ -61,8 +62,7 @@ export class CustomerJourneyCardsProvider {
       return yield* Effect.filter(CustomerJourneyCardsProvider.ACTIVE_CARDS, (it) =>
         Effect.gen({ self: this }, function* () {
           return (
-            (yield* it.condition(trnCount, plannedPaymentsCount, this.ivyContext, deps)) &&
-            !this.isCardDismissed(it)
+            (yield* it.condition(trnCount, plannedPaymentsCount, this.ivyContext, deps)) && !this.isCardDismissed(it)
           );
         }),
       );

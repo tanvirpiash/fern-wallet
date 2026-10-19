@@ -43,7 +43,10 @@ export class WriteTagAssociationDao_Impl implements WriteTagAssociationDao {
   }
 
   deleteId(tagId: UUID, associatedId: UUID): Effect.Effect<void> {
-    return this.db.execute('DELETE FROM tags_association WHERE tagId = :tagId AND associatedId = :associatedId', { tagId, associatedId });
+    return this.db.execute('DELETE FROM tags_association WHERE tagId = :tagId AND associatedId = :associatedId', {
+      tagId,
+      associatedId,
+    });
   }
 
   deleteAssociationsByTagId(tagId: UUID): Effect.Effect<void> {

@@ -99,11 +99,17 @@ export function tryCatch<A, E, R, B, E2 = never, R2 = never>(
 
 /** Kotlin `runCatching { suspendCall() }` -> `KResult` */
 export function runCatchingEffect<A, E, R>(effect: Effect.Effect<A, E, R>): Effect.Effect<KResult<A>, never, R> {
-  return tryCatch(Effect.map(effect, (a) => KResult.success(a)), (e) => KResult.failure<A>(e));
+  return tryCatch(
+    Effect.map(effect, (a) => KResult.success(a)),
+    (e) => KResult.failure<A>(e),
+  );
 }
 
 /** Kotlin `try { … } finally { … }` around suspend code */
-export function tryFinally<A, E, R>(effect: Effect.Effect<A, E, R>, finalizer: () => void | Effect.Effect<void>): Effect.Effect<A, E, R> {
+export function tryFinally<A, E, R>(
+  effect: Effect.Effect<A, E, R>,
+  finalizer: () => void | Effect.Effect<void>,
+): Effect.Effect<A, E, R> {
   return Effect.ensuring(
     effect,
     Effect.suspend(() => {

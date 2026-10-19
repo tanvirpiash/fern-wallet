@@ -4,7 +4,14 @@ import { AnimatedVisibility } from '@ivy/compose/animation';
 import { Row, Spacer } from '@ivy/compose/foundation/layout';
 import { LazyRow, rememberLazyListState } from '@ivy/compose/foundation/lazy';
 import { stringResource } from '@ivy/compose/resources';
-import { composable, LaunchedEffect, type MutableState, mutableStateOf, overlayComposable, remember } from '@ivy/compose/runtime';
+import {
+  composable,
+  LaunchedEffect,
+  type MutableState,
+  mutableStateOf,
+  overlayComposable,
+  remember,
+} from '@ivy/compose/runtime';
 import { FontWeight, Text } from '@ivy/compose/text';
 import type { TextFieldValue } from '@ivy/compose/textinput';
 import { Alignment } from '@ivy/compose/ui/Alignment';
@@ -119,9 +126,7 @@ export const LoanRecordModal = overlayComposable(function LoanRecordModal({
   const reCalculate = remember(() => mutableStateOf(false), [modal]);
   const reCalculateVisible = remember(
     () =>
-      mutableStateOf(
-        modal?.loanAccountCurrencyCode != null && modal.loanAccountCurrencyCode !== modal.baseCurrency,
-      ),
+      mutableStateOf(modal?.loanAccountCurrencyCode != null && modal.loanAccountCurrencyCode !== modal.baseCurrency),
     [modal],
   );
   const loanRecordType = remember(
@@ -654,11 +659,7 @@ const AccountsRow = composable(function AccountsRow({
   if (TestingContext.inTest) return null; // fix broken tests
 
   return (
-    <LazyRow
-      modifier={modifier.fillMaxWidth()}
-      verticalAlignment={Alignment.CenterVertically}
-      state={lazyState}
-    >
+    <LazyRow modifier={modifier.fillMaxWidth()} verticalAlignment={Alignment.CenterVertically} state={lazyState}>
       {(scope) => {
         scope.item(() => <Spacer modifier={Modifier.width(24)} />);
 

@@ -60,11 +60,15 @@ export class ScrollState implements ScrollStateLike {
 
   /** `scrollState.animateScrollTo(px)` */
   animateScrollTo(px: number): Effect.Effect<void> {
-    return Effect.sync(() => this.ref?.scrollTo({ y: px / PixelRatio.get(), x: px / PixelRatio.get(), animated: true }));
+    return Effect.sync(() =>
+      this.ref?.scrollTo({ y: px / PixelRatio.get(), x: px / PixelRatio.get(), animated: true }),
+    );
   }
 
   scrollTo(px: number): Effect.Effect<void> {
-    return Effect.sync(() => this.ref?.scrollTo({ y: px / PixelRatio.get(), x: px / PixelRatio.get(), animated: false }));
+    return Effect.sync(() =>
+      this.ref?.scrollTo({ y: px / PixelRatio.get(), x: px / PixelRatio.get(), animated: false }),
+    );
   }
 }
 
@@ -75,7 +79,11 @@ export function rememberScrollState(initial = 0): ScrollState {
 // ---------------------------------------------------------------- LazyListState
 
 export class LazyListState {
-  private readonly state = observable({ firstVisibleItemIndex: 0, firstVisibleItemScrollOffset: 0, canScrollForward: true, canScrollBackward: false }, {}, { deep: false });
+  private readonly state = observable(
+    { firstVisibleItemIndex: 0, firstVisibleItemScrollOffset: 0, canScrollForward: true, canScrollBackward: false },
+    {},
+    { deep: false },
+  );
   /** @internal */
   listRef: FlatList<unknown> | null = null;
   /** @internal */
@@ -145,7 +153,10 @@ export class LazyListState {
   }
 }
 
-export function rememberLazyListState(initialFirstVisibleItemIndex = 0, initialFirstVisibleItemScrollOffset = 0): LazyListState {
+export function rememberLazyListState(
+  initialFirstVisibleItemIndex = 0,
+  initialFirstVisibleItemScrollOffset = 0,
+): LazyListState {
   return remember(() => new LazyListState(initialFirstVisibleItemIndex, initialFirstVisibleItemScrollOffset));
 }
 
@@ -164,11 +175,19 @@ export class LazyListScope {
   private auto = 0;
 
   item(content: () => ReactNode, options: { key?: unknown; contentType?: unknown } = {}): void {
-    this.entries.push({ key: options.key != null ? `k:${String(options.key)}` : `i:${this.auto++}`, contentType: options.contentType, render: content });
+    this.entries.push({
+      key: options.key != null ? `k:${String(options.key)}` : `i:${this.auto++}`,
+      contentType: options.contentType,
+      render: content,
+    });
   }
 
   /** `items(list, key = { }) { item -> }` */
-  items<T>(items: readonly T[], content: (item: T) => ReactNode, options: { key?: (item: T) => unknown; contentType?: (item: T) => unknown } = {}): void {
+  items<T>(
+    items: readonly T[],
+    content: (item: T) => ReactNode,
+    options: { key?: (item: T) => unknown; contentType?: (item: T) => unknown } = {},
+  ): void {
     const base = this.auto++;
     items.forEach((it, i) => {
       this.entries.push({
@@ -180,22 +199,40 @@ export class LazyListScope {
   }
 
   /** `items(count) { index -> }` */
-  itemsCount(count: number, content: (index: number) => ReactNode, options: { key?: (index: number) => unknown } = {}): void {
+  itemsCount(
+    count: number,
+    content: (index: number) => ReactNode,
+    options: { key?: (index: number) => unknown } = {},
+  ): void {
     const base = this.auto++;
     for (let i = 0; i < count; i++) {
-      this.entries.push({ key: options.key ? `k:${String(options.key(i))}` : `i:${base}:${i}`, render: () => content(i) });
+      this.entries.push({
+        key: options.key ? `k:${String(options.key(i))}` : `i:${base}:${i}`,
+        render: () => content(i),
+      });
     }
   }
 
-  itemsIndexed<T>(items: readonly T[], content: (index: number, item: T) => ReactNode, options: { key?: (index: number, item: T) => unknown } = {}): void {
+  itemsIndexed<T>(
+    items: readonly T[],
+    content: (index: number, item: T) => ReactNode,
+    options: { key?: (index: number, item: T) => unknown } = {},
+  ): void {
     const base = this.auto++;
     items.forEach((it, i) => {
-      this.entries.push({ key: options.key ? `k:${String(options.key(i, it))}` : `i:${base}:${i}`, render: () => content(i, it) });
+      this.entries.push({
+        key: options.key ? `k:${String(options.key(i, it))}` : `i:${base}:${i}`,
+        render: () => content(i, it),
+      });
     });
   }
 
   stickyHeader(content: () => ReactNode, options: { key?: unknown } = {}): void {
-    this.entries.push({ key: options.key != null ? `k:${String(options.key)}` : `i:${this.auto++}`, render: content, sticky: true });
+    this.entries.push({
+      key: options.key != null ? `k:${String(options.key)}` : `i:${this.auto++}`,
+      render: content,
+      sticky: true,
+    });
   }
 }
 
@@ -242,7 +279,9 @@ function LazyList({ horizontal, ...props }: LazyListProps & { horizontal: boolea
     paddingTop: contentPadding?.top,
     paddingRight: contentPadding?.end,
     paddingBottom: contentPadding?.bottom,
-    ...(arrangement.kind !== 'start' && !horizontal ? { flexGrow: 1, justifyContent: arrangement.toFlex().justifyContent } : {}),
+    ...(arrangement.kind !== 'start' && !horizontal
+      ? { flexGrow: 1, justifyContent: arrangement.toFlex().justifyContent }
+      : {}),
   };
   const crossAlign = horizontal ? verticalAlignment.verticalFlex : horizontalAlignment.horizontalFlex;
 
@@ -263,17 +302,29 @@ function LazyList({ horizontal, ...props }: LazyListProps & { horizontal: boolea
             keyExtractor={(item) => item.key}
             stickyHeaderIndices={stickyIndices.length > 0 ? stickyIndices : undefined}
             contentContainerStyle={contentContainerStyle}
-            initialScrollIndex={st.firstVisibleItemIndex > 0 && st.firstVisibleItemIndex < data.length ? st.firstVisibleItemIndex : undefined}
+            initialScrollIndex={
+              st.firstVisibleItemIndex > 0 && st.firstVisibleItemIndex < data.length
+                ? st.firstVisibleItemIndex
+                : undefined
+            }
             onScrollToIndexFailed={() => undefined}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             scrollEventThrottle={16}
-            ItemSeparatorComponent={spacing ? () => <View style={horizontal ? { width: spacing } : { height: spacing }} /> : undefined}
+            ItemSeparatorComponent={
+              spacing ? () => <View style={horizontal ? { width: spacing } : { height: spacing }} /> : undefined
+            }
             renderItem={({ item, index }) => (
               <View
                 // Compose lays out multiple children of one item along the list's main axis.
-                style={horizontal ? { flexDirection: 'row', alignItems: crossAlign ?? 'flex-start' } : crossAlign ? { alignItems: crossAlign } : undefined}
+                style={
+                  horizontal
+                    ? { flexDirection: 'row', alignItems: crossAlign ?? 'flex-start' }
+                    : crossAlign
+                      ? { alignItems: crossAlign }
+                      : undefined
+                }
                 onLayout={(e) => {
                   heights[index] = horizontal ? e.nativeEvent.layout.width : e.nativeEvent.layout.height;
                 }}

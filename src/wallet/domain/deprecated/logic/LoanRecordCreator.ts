@@ -61,10 +61,7 @@ export class LoanRecordCreator {
     });
   }
 
-  edit(
-    updatedItem: LoanRecord,
-    onRefreshUI: (loanRecord: LoanRecord) => Effect.Effect<void>,
-  ): Effect.Effect<void> {
+  edit(updatedItem: LoanRecord, onRefreshUI: (loanRecord: LoanRecord) => Effect.Effect<void>): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       if (updatedItem.amount <= 0.0) return;
 
@@ -86,10 +83,7 @@ export class LoanRecordCreator {
     });
   }
 
-  delete(
-    item: LoanRecord,
-    onRefreshUI: () => Effect.Effect<void>,
-  ): Effect.Effect<void> {
+  delete(item: LoanRecord, onRefreshUI: () => Effect.Effect<void>): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       yield* tryCatch(
         Effect.gen({ self: this }, function* () {

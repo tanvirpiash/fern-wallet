@@ -19,9 +19,7 @@ export class SettingsAct extends FPAction<void, Settings> {
     (settingsDao) => new SettingsAct(settingsDao),
   );
 
-  constructor(
-    private readonly settingsDao: SettingsDao,
-  ) {
+  constructor(private readonly settingsDao: SettingsDao) {
     super();
   }
 

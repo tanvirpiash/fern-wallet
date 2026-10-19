@@ -25,7 +25,9 @@ import { ExchangeRatesLogic, sumByDoublePlannedInBaseCurrency } from './currency
 
 /** @deprecated Migrate to FP Style */
 export class PlannedPaymentsLogic {
-  static readonly Tag = Context.Service<PlannedPaymentsLogic>('com.ivy.wallet.domain.deprecated.logic.PlannedPaymentsLogic');
+  static readonly Tag = Context.Service<PlannedPaymentsLogic>(
+    'com.ivy.wallet.domain.deprecated.logic.PlannedPaymentsLogic',
+  );
   static readonly layer: Layer.Layer<PlannedPaymentsLogic> = injectable(
     PlannedPaymentsLogic.Tag,
     () =>
@@ -83,10 +85,7 @@ export class PlannedPaymentsLogic {
       const baseCurrency = (yield* this.settingsDao.findFirst()).currency;
       const accounts = yield* this.accountDao.findAll();
 
-      const dueTrns = yield* this.transactionDao.findAllDueToBetween(
-        from(range),
-        to(range),
-      );
+      const dueTrns = yield* this.transactionDao.findAllDueToBetween(from(range), to(range));
       let sum = 0;
       for (const it of dueTrns) {
         const amount = yield* this.exchangeRatesLogic.amountBaseCurrency(
@@ -113,7 +112,9 @@ export class PlannedPaymentsLogic {
 
   oneTime(): Effect.Effect<PlannedPaymentRule[]> {
     return Effect.gen({ self: this }, function* () {
-      return (yield* this.plannedPaymentRuleDao.findAllByOneTime(true)).map((it) => plannedPaymentRuleToLegacyDomain(it));
+      return (yield* this.plannedPaymentRuleDao.findAllByOneTime(true)).map((it) =>
+        plannedPaymentRuleToLegacyDomain(it),
+      );
     });
   }
 
@@ -141,7 +142,9 @@ export class PlannedPaymentsLogic {
 
   recurring(): Effect.Effect<PlannedPaymentRule[]> {
     return Effect.gen({ self: this }, function* () {
-      return (yield* this.plannedPaymentRuleDao.findAllByOneTime(false)).map((it) => plannedPaymentRuleToLegacyDomain(it));
+      return (yield* this.plannedPaymentRuleDao.findAllByOneTime(false)).map((it) =>
+        plannedPaymentRuleToLegacyDomain(it),
+      );
     });
   }
 
@@ -250,7 +253,9 @@ export class PlannedPaymentsLogic {
     arg: Transaction | readonly Transaction[],
     syncTransaction: boolean = true,
     skipTransaction: boolean = false,
-    onUpdateUI: ((paidTransaction: Transaction) => Effect.Effect<void>) | ((paidTransactions: readonly Transaction[]) => Effect.Effect<void>),
+    onUpdateUI:
+      | ((paidTransaction: Transaction) => Effect.Effect<void>)
+      | ((paidTransactions: readonly Transaction[]) => Effect.Effect<void>),
   ): Effect.Effect<void> {
     void syncTransaction;
     if (isList(arg)) {
@@ -368,15 +373,12 @@ export class PlannedPaymentsLogic {
   ): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       // NOTE(port): Kotlin keeps the already-settled transactions here (`filter { it.settled }`); ported as-is.
-      const paidTransactions: readonly DomainTransaction[] =
-        transactions.filter((it) => it.settled);
+      const paidTransactions: readonly DomainTransaction[] = transactions.filter((it) => it.settled);
 
       if (paidTransactions.length === 0) return;
 
       // NOTE(port): the result of this `map` is discarded in Kotlin too; ported as-is.
-      paidTransactions.map((it) =>
-        settleNow(it),
-      );
+      paidTransactions.map((it) => settleNow(it));
 
       // ioThread {
       const plannedPaymentRules = [];
@@ -422,8 +424,7 @@ export class PlannedPaymentsLogic {
     onUpdateUI: (paidTransactions: readonly Transaction[]) => Effect.Effect<void>,
   ): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
-      const paidTransactions =
-        transactions.filter((it) => !(it.dueDate == null || it.dateTime != null));
+      const paidTransactions = transactions.filter((it) => !(it.dueDate == null || it.dateTime != null));
 
       if (paidTransactions.length === 0) return;
 

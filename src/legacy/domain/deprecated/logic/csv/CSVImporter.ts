@@ -102,8 +102,7 @@ export class CSVImporter {
     return Effect.gen({ self: this }, function* () {
       // CSVReaderBuilder(StringReader(csv)).withSkipLines(1)
       //   .withLineValidator(<always valid>).withRowValidator(<always valid>).build()
-      const rows = opencsvReadAll(csv, 1)
-        .map((it) => [...it]);
+      const rows = opencsvReadAll(csv, 1).map((it) => [...it]);
       const rowsCount = rows.length;
 
       this.newCategoryColorIndex = 0;
@@ -127,11 +126,7 @@ export class CSVImporter {
         const progressPercent = rowsCount > 0 ? index / rowsCount : 0.0;
         yield* onProgress(progressPercent / 2);
 
-        const transaction = yield* this.mapToTransaction(
-          baseCurrency,
-          row,
-          rowMapping,
-        );
+        const transaction = yield* this.mapToTransaction(baseCurrency, row, rowMapping);
 
         if (transaction == null) {
           // NOTE(port): Kotlin calls `failedRows.add(…)` on a PersistentList, which returns a new list that is
@@ -178,10 +173,7 @@ export class CSVImporter {
     rowMapping: RowMapping,
   ): Effect.Effect<Transaction | null> {
     return Effect.gen({ self: this }, function* () {
-      const type = this.mapType(
-        row,
-        rowMapping,
-      );
+      const type = this.mapType(row, rowMapping);
       if (type == null) return null;
 
       const toAccount =
@@ -208,8 +200,7 @@ export class CSVImporter {
         return null;
       }
 
-      const toAmount =
-        type === TransactionType.TRANSFER ? this.mapAmount(extract(row, rowMapping.toAmount)) : null;
+      const toAmount = type === TransactionType.TRANSFER ? this.mapAmount(extract(row, rowMapping.toAmount)) : null;
 
       const dateTime = this.mapDate(
         rowMapping,
@@ -218,10 +209,7 @@ export class CSVImporter {
             `${extract(row, rowMapping.date)} ${extract(row, rowMapping.timeOnly)}`
           : extract(row, rowMapping.date),
       );
-      const dueDate = this.mapDate(
-        rowMapping,
-        extract(row, rowMapping.dueDate),
-      );
+      const dueDate = this.mapDate(rowMapping, extract(row, rowMapping.dueDate));
       if (dateTime == null && dueDate == null) {
         // Cannot save transactions without any date
         return null;
@@ -267,10 +255,7 @@ export class CSVImporter {
     });
   }
 
-  private mapType(
-    row: readonly string[],
-    rowMapping: RowMapping,
-  ): TransactionType | null {
+  private mapType(row: readonly string[], rowMapping: RowMapping): TransactionType | null {
     // Return Expense for intentionally set Type mapping to null
     // Example: Fortune City
     if (rowMapping.type == null) return TransactionType.EXPENSE;
@@ -293,16 +278,10 @@ export class CSVImporter {
   private mapAmount(amount: string | null): number | null {
     if (amount == null || isBlank(amount)) return null;
 
-    return toDoubleOrNull(
-      amount
-        .replaceAll(',', ''),
-    );
+    return toDoubleOrNull(amount.replaceAll(',', ''));
   }
 
-  private mapDate(
-    rowMapping: RowMapping,
-    dateString: string | null,
-  ): LocalDateTime | null {
+  private mapDate(rowMapping: RowMapping, dateString: string | null): LocalDateTime | null {
     if (dateString == null || isBlank(dateString)) return null;
 
     if (rowMapping.dateOnlyFormat != null) {
@@ -385,12 +364,7 @@ export class CSVImporter {
       }
     }
 
-    const supportedDateOnlyPatterns = [
-      'MM/dd/yyyy',
-      'yyyy-MM-dd',
-      'yyyy/MM/dd',
-      'dd/MM/yyyy',
-    ];
+    const supportedDateOnlyPatterns = ['MM/dd/yyyy', 'yyyy-MM-dd', 'yyyy/MM/dd', 'dd/MM/yyyy'];
 
     for (const pattern of supportedDateOnlyPatterns) {
       try {
@@ -423,36 +397,19 @@ export class CSVImporter {
 
     Timber.e(`Import: Cannot parse ${dateString}`);
     // As a fallback set all transactions 1 year before now
-    return timeNowUTC()
-      .minusYears(1);
+    return timeNowUTC().minusYears(1);
   }
 
   /** `private fun String.parseDateOnly(dateFormat: String): LocalDateTime` */
-  private parseDateOnly(
-    self: string,
-    dateFormat: string,
-  ): LocalDateTime {
+  private parseDateOnly(self: string, dateFormat: string): LocalDateTime {
     // NOTE(port): parsing goes through js-joda; text fields (e.g. `a` AM/PM) need its locale plugin and throw.
-    return convertLocalToUTC(
-      LocalDate.parse(
-        self,
-        DateTimeFormatter.ofPattern(dateFormat).toJoda(),
-      ).atTime(12, 0),
-    );
+    return convertLocalToUTC(LocalDate.parse(self, DateTimeFormatter.ofPattern(dateFormat).toJoda()).atTime(12, 0));
   }
 
   /** `private fun String.parseDateTime(dateTimeFormat: String): LocalDateTime` */
-  private parseDateTime(
-    self: string,
-    dateTimeFormat: string,
-  ): LocalDateTime {
+  private parseDateTime(self: string, dateTimeFormat: string): LocalDateTime {
     // NOTE(port): parsing goes through js-joda; text fields (e.g. `a` AM/PM) need its locale plugin and throw.
-    return convertLocalToUTC(
-      LocalDateTime.parse(
-        self,
-        DateTimeFormatter.ofPattern(dateTimeFormat).toJoda(),
-      ),
-    );
+    return convertLocalToUTC(LocalDateTime.parse(self, DateTimeFormatter.ofPattern(dateTimeFormat).toJoda()));
   }
 
   /** @Suppress("ReturnCount") */
@@ -497,10 +454,7 @@ export class CSVImporter {
 
       const newAccount = LegacyAccount({
         name: accountNameString,
-        currency: this.mapCurrency(
-          baseCurrency,
-          currencyRawString,
-        ),
+        currency: this.mapCurrency(baseCurrency, currencyRawString),
         color: colorArgb,
         icon: icon,
         orderNum: orderNum ?? nextOrderNum(yield* this.accountDao.findMaxOrderNum()),
@@ -514,10 +468,7 @@ export class CSVImporter {
     });
   }
 
-  private mapCurrency(
-    baseCurrency: string,
-    currencyCode: string | null,
-  ): string {
+  private mapCurrency(baseCurrency: string, currencyCode: string | null): string {
     try {
       if (currencyCode != null && isNotBlank(currencyCode)) {
         return IvyCurrency.fromCode(currencyCode)?.code ?? baseCurrency;

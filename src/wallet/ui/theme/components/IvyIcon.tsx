@@ -17,5 +17,7 @@ export const IvyIcon = composable(function IvyIcon({
   tint?: ComposeColor;
   contentDescription?: string;
 }) {
-  return <Icon modifier={modifier} painter={painterResource(icon)} contentDescription={contentDescription} tint={tint} />;
+  return (
+    <Icon modifier={modifier} painter={painterResource(icon)} contentDescription={contentDescription} tint={tint} />
+  );
 });

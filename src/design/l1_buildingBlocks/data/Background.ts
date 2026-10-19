@@ -100,7 +100,10 @@ ModifierImpl.prototype.backgroundOf = function backgroundOf(this: ModifierImpl, 
 };
 
 /** @deprecated Old design system. Use `:ivy-design` and Material3 */
-ModifierImpl.prototype.clipBackground = function clipBackground(this: ModifierImpl, background: Background): ModifierImpl {
+ModifierImpl.prototype.clipBackground = function clipBackground(
+  this: ModifierImpl,
+  background: Background,
+): ModifierImpl {
   return this.thenWhen(function (this: ModifierImpl) {
     switch (background._tag) {
       case 'Solid':

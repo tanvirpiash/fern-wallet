@@ -20,7 +20,10 @@ export interface LoanDao {
   findMaxOrderNum(): Effect.Effect<number | null>;
 }
 
-export const LoanDao: Injectable<LoanDao> = binding<LoanDao>('com.ivy.data.db.dao.read.LoanDao', () => RoomDbModule.provideLoanDao);
+export const LoanDao: Injectable<LoanDao> = binding<LoanDao>(
+  'com.ivy.data.db.dao.read.LoanDao',
+  () => RoomDbModule.provideLoanDao,
+);
 
 /** Room-generated implementation. */
 export class LoanDao_Impl implements LoanDao {
@@ -31,7 +34,11 @@ export class LoanDao_Impl implements LoanDao {
   }
 
   findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Effect.Effect<LoanEntity[]> {
-    return this.db.query('SELECT * FROM loans WHERE isSynced = :synced AND isDeleted = :deleted', { synced, deleted }, LoanEntity);
+    return this.db.query(
+      'SELECT * FROM loans WHERE isSynced = :synced AND isDeleted = :deleted',
+      { synced, deleted },
+      LoanEntity,
+    );
   }
 
   findById(id: UUID): Effect.Effect<LoanEntity | null> {

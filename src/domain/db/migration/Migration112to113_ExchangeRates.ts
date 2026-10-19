@@ -6,6 +6,8 @@ export class Migration112to113_ExchangeRates extends Migration {
   }
 
   override migrate(database: SupportSQLiteDatabase): void {
-    database.execSQL('CREATE TABLE IF NOT EXISTS `exchange_rates` (`baseCurrency` TEXT NOT NULL, `currency` TEXT NOT NULL, `rate` REAL NOT NULL, PRIMARY KEY(`baseCurrency`, `currency`))');
+    database.execSQL(
+      'CREATE TABLE IF NOT EXISTS `exchange_rates` (`baseCurrency` TEXT NOT NULL, `currency` TEXT NOT NULL, `rate` REAL NOT NULL, PRIMARY KEY(`baseCurrency`, `currency`))',
+    );
   }
 }

@@ -33,10 +33,7 @@ export class AccountCreator {
     private readonly currencyRepository: CurrencyRepository,
   ) {}
 
-  createAccount(
-    data: CreateAccountData,
-    onRefreshUI: () => Effect.Effect<void>,
-  ): Effect.Effect<void> {
+  createAccount(data: CreateAccountData, onRefreshUI: () => Effect.Effect<void>): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       // ioThread {
       yield* Effect.gen({ self: this }, function* () {
@@ -68,11 +65,7 @@ export class AccountCreator {
           isSynced: false,
           id: account.id.value,
         });
-        yield* this.accountLogic.adjustBalance(
-          legacyAccount,
-          0.0,
-          data.balance,
-        );
+        yield* this.accountLogic.adjustBalance(legacyAccount, 0.0, data.balance);
       });
       // }
 

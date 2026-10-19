@@ -6,7 +6,9 @@ import { FPAction } from '@ivy/frp/action/FPAction';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 
 export class ShouldHideIncomeAct extends FPAction<void, boolean> {
-  static readonly Tag = Context.Service<ShouldHideIncomeAct>('com.ivy.legacy.domain.action.viewmodel.home.ShouldHideIncomeAct');
+  static readonly Tag = Context.Service<ShouldHideIncomeAct>(
+    'com.ivy.legacy.domain.action.viewmodel.home.ShouldHideIncomeAct',
+  );
   static readonly layer: Layer.Layer<ShouldHideIncomeAct> = injectable(
     ShouldHideIncomeAct.Tag,
     () => [SharedPrefs] as const,
@@ -18,12 +20,6 @@ export class ShouldHideIncomeAct extends FPAction<void, boolean> {
   }
 
   protected override compose(_input: void): () => Effect.Effect<boolean> {
-    return () =>
-      Effect.sync(() =>
-        this.sharedPrefs.getBoolean(
-          SharedPrefs.HIDE_INCOME,
-          false,
-        ),
-      );
+    return () => Effect.sync(() => this.sharedPrefs.getBoolean(SharedPrefs.HIDE_INCOME, false));
   }
 }

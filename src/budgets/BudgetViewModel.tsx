@@ -314,7 +314,9 @@ export class BudgetViewModel extends ComposeViewModel<BudgetScreenState, BudgetS
       return yield* sumOfSuspend(
         transactions
           .filter((it) => accountsFilter.length === 0 || accountsFilter.includes(getAccountId(it)))
-          .filter((it) => categoryFilter.length === 0 || (it.category != null && categoryFilter.includes(it.category.value))),
+          .filter(
+            (it) => categoryFilter.length === 0 || (it.category != null && categoryFilter.includes(it.category.value)),
+          ),
         (it) =>
           Effect.gen({ self: this }, function* () {
             switch (it._tag) {

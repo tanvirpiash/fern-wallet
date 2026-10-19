@@ -7,16 +7,16 @@ import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 
 export class UpdateAccCacheAct extends FPAction<readonly Account[], readonly Account[]> {
-  static readonly Tag = Context.Service<UpdateAccCacheAct>('com.ivy.wallet.domain.action.viewmodel.home.UpdateAccCacheAct');
+  static readonly Tag = Context.Service<UpdateAccCacheAct>(
+    'com.ivy.wallet.domain.action.viewmodel.home.UpdateAccCacheAct',
+  );
   static readonly layer: Layer.Layer<UpdateAccCacheAct> = injectable(
     UpdateAccCacheAct.Tag,
     () => [IvyWalletCtx] as const,
     (ivyWalletCtx) => new UpdateAccCacheAct(ivyWalletCtx),
   );
 
-  constructor(
-    private readonly ivyWalletCtx: IvyWalletCtx,
-  ) {
+  constructor(private readonly ivyWalletCtx: IvyWalletCtx) {
     super();
   }
 

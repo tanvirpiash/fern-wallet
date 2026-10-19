@@ -38,7 +38,7 @@ export class ComposeColor {
     const r = Math.round(this.red * 255);
     const g = Math.round(this.green * 255);
     const b = Math.round(this.blue * 255);
-    return ((a << 24) | (r << 16) | (g << 8) | b) | 0;
+    return (a << 24) | (r << 16) | (g << 8) | b | 0;
   }
 
   /** `Color.luminance()` (sRGB relative luminance, like Compose) */
@@ -61,12 +61,17 @@ export class ComposeColor {
     const r = Math.round(this.red * 255);
     const g = Math.round(this.green * 255);
     const b = Math.round(this.blue * 255);
-    return this.alpha >= 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${Math.round(this.alpha * 1000) / 1000})`;
+    return this.alpha >= 1
+      ? `rgb(${r}, ${g}, ${b})`
+      : `rgba(${r}, ${g}, ${b}, ${Math.round(this.alpha * 1000) / 1000})`;
   }
 
   /** #RRGGBB hex (for SVG attributes) */
   toHex(): string {
-    const h = (c: number) => Math.round(c * 255).toString(16).padStart(2, '0');
+    const h = (c: number) =>
+      Math.round(c * 255)
+        .toString(16)
+        .padStart(2, '0');
     return `#${h(this.red)}${h(this.green)}${h(this.blue)}`.toUpperCase();
   }
 
@@ -89,7 +94,12 @@ export type Color = ComposeColor;
 
 function fromArgb(argb: number): ComposeColor {
   const v = argb >>> 0;
-  return new ComposeColor(((v >>> 16) & 0xff) / 255, ((v >>> 8) & 0xff) / 255, (v & 0xff) / 255, ((v >>> 24) & 0xff) / 255);
+  return new ComposeColor(
+    ((v >>> 16) & 0xff) / 255,
+    ((v >>> 8) & 0xff) / 255,
+    (v & 0xff) / 255,
+    ((v >>> 24) & 0xff) / 255,
+  );
 }
 
 /** `Color(0xAARRGGBB)` / `Color(argbInt)` */
@@ -129,8 +139,8 @@ export const AndroidColor = {
   green: (argb: number) => (argb >>> 8) & 0xff,
   blue: (argb: number) => argb & 0xff,
   alpha: (argb: number) => (argb >>> 24) & 0xff,
-  argb: (a: number, r: number, g: number, b: number) => ((a << 24) | (r << 16) | (g << 8) | b) | 0,
-  rgb: (r: number, g: number, b: number) => ((0xff << 24) | (r << 16) | (g << 8) | b) | 0,
+  argb: (a: number, r: number, g: number, b: number) => (a << 24) | (r << 16) | (g << 8) | b | 0,
+  rgb: (r: number, g: number, b: number) => (0xff << 24) | (r << 16) | (g << 8) | b | 0,
   parseColor: (hex: string) => Color.parse(hex).toArgb(),
   WHITE: -1,
   BLACK: -16777216,
@@ -383,7 +393,9 @@ export abstract class Brush {
   }
 }
 
-function normalizeStops(colors: readonly ComposeColor[] | readonly (readonly [number, ComposeColor])[]): [number, ComposeColor][] {
+function normalizeStops(
+  colors: readonly ComposeColor[] | readonly (readonly [number, ComposeColor])[],
+): [number, ComposeColor][] {
   if (colors.length === 0) return [];
   if (colors[0] instanceof ComposeColor) {
     const cs = colors as readonly ComposeColor[];

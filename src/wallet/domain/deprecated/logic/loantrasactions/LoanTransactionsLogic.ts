@@ -65,5 +65,10 @@ export function updateAssociatedLoanData(
   onBackgroundProcessingEnd: () => Effect.Effect<void> = () => Effect.void,
   accountsChanged: boolean = true,
 ): Effect.Effect<void> {
-  return self.updateAssociatedLoanData(transaction, onBackgroundProcessingStart, onBackgroundProcessingEnd, accountsChanged);
+  return self.updateAssociatedLoanData(
+    transaction,
+    onBackgroundProcessingStart,
+    onBackgroundProcessingEnd,
+    accountsChanged,
+  );
 }

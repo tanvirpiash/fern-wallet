@@ -92,8 +92,22 @@ describe('kotlinx serialization', () => {
     expect(Acc.encode(a)).toEqual({ name: 'Cash', color: -1, id: '0f8fad5b-d9cb-469f-a165-70867728950e' });
   });
   it('decodes leniently and fills defaults, ignoring unknown keys', () => {
-    const a = Acc.decode({ name: 'Bank', color: '5', includeInBalance: 'false', extra: 1, id: '0F8FAD5B-D9CB-469F-A165-70867728950E' });
-    expect(a).toEqual({ name: 'Bank', currency: null, color: 5, orderNum: 0, includeInBalance: false, isDeleted: false, id: '0f8fad5b-d9cb-469f-a165-70867728950e' });
+    const a = Acc.decode({
+      name: 'Bank',
+      color: '5',
+      includeInBalance: 'false',
+      extra: 1,
+      id: '0F8FAD5B-D9CB-469F-A165-70867728950E',
+    });
+    expect(a).toEqual({
+      name: 'Bank',
+      currency: null,
+      color: 5,
+      orderNum: 0,
+      includeInBalance: false,
+      isDeleted: false,
+      id: '0f8fad5b-d9cb-469f-a165-70867728950e',
+    });
   });
   it('fails on missing required field', () => {
     expect(() => Acc.decode({ color: 1 })).toThrow();

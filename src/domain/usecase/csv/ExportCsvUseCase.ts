@@ -26,9 +26,23 @@ export class ExportCsvUseCase {
   static readonly layer: Layer.Layer<ExportCsvUseCase> = injectable(
     ExportCsvUseCase.Tag,
     () =>
-      [AccountRepository, CategoryRepository, TransactionRepository, DispatchersProvider, FileSystem, TimeConverter] as const,
+      [
+        AccountRepository,
+        CategoryRepository,
+        TransactionRepository,
+        DispatchersProvider,
+        FileSystem,
+        TimeConverter,
+      ] as const,
     (accountRepository, categoryRepository, transactionRepository, dispatchers, fileSystem, timeConverter) =>
-      new ExportCsvUseCase(accountRepository, categoryRepository, transactionRepository, dispatchers, fileSystem, timeConverter),
+      new ExportCsvUseCase(
+        accountRepository,
+        categoryRepository,
+        transactionRepository,
+        dispatchers,
+        fileSystem,
+        timeConverter,
+      ),
   );
 
   constructor(
@@ -56,7 +70,9 @@ export class ExportCsvUseCase {
     });
   }
 
-  exportCsv(exportScope: (self: TransactionRepository) => Effect.Effect<readonly Transaction[]>): Effect.Effect<string> {
+  exportCsv(
+    exportScope: (self: TransactionRepository) => Effect.Effect<readonly Transaction[]>,
+  ): Effect.Effect<string> {
     // withContext(dispatchers.io)
     return Effect.gen({ self: this }, function* () {
       const transactions: readonly Transaction[] = yield* exportScope(this.transactionRepository);

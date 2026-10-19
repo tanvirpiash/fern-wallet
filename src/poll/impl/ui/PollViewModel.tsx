@@ -99,7 +99,10 @@ export class PollViewModel extends ComposeViewModel<PollUiState, PollUiEvent> {
   }
 
   private handleVoteClick(): void {
-    const selectedIndex = checkNotNull(this.selectedIndex.value, () => 'Poll: Attempting to vote without selecting an option first');
+    const selectedIndex = checkNotNull(
+      this.selectedIndex.value,
+      () => 'Poll: Attempting to vote without selecting an option first',
+    );
 
     this.viewModelScope.launch(
       Effect.gen({ self: this }, function* () {

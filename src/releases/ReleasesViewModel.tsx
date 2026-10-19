@@ -26,7 +26,9 @@ export class ReleasesViewModel extends ComposeViewModel<ReleasesState, ReleasesE
   }
 
   private readonly loadingMessage = 'Loading...';
-  private readonly releaseState = mutableStateOf<ReleasesState>(ReleasesState.Loading({ loadingMessage: this.loadingMessage }));
+  private readonly releaseState = mutableStateOf<ReleasesState>(
+    ReleasesState.Loading({ loadingMessage: this.loadingMessage }),
+  );
 
   /** @Composable */
   override uiState(): ReleasesState {

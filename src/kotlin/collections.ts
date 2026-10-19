@@ -61,7 +61,11 @@ export function firstOrNull<T>(items: readonly T[], predicate?: (it: T) => boole
 export function first<T>(items: readonly T[], predicate?: (it: T) => boolean): T {
   const r = predicate ? items.find(predicate) : items[0];
   if (r === undefined && (predicate ? !items.some(predicate) : items.length === 0)) {
-    throw new Error(predicate ? 'NoSuchElementException: Collection contains no element matching the predicate.' : 'NoSuchElementException: List is empty.');
+    throw new Error(
+      predicate
+        ? 'NoSuchElementException: Collection contains no element matching the predicate.'
+        : 'NoSuchElementException: List is empty.',
+    );
   }
   return r as T;
 }
@@ -103,7 +107,11 @@ export function filterNotNull<T>(items: Iterable<T | null | undefined>): T[] {
 
 /** Kotlin `groupBy` — preserves insertion order like LinkedHashMap. */
 export function groupBy<T, K>(items: Iterable<T>, keySelector: (it: T) => K): Map<K, T[]>;
-export function groupBy<T, K, V>(items: Iterable<T>, keySelector: (it: T) => K, valueTransform: (it: T) => V): Map<K, V[]>;
+export function groupBy<T, K, V>(
+  items: Iterable<T>,
+  keySelector: (it: T) => K,
+  valueTransform: (it: T) => V,
+): Map<K, V[]>;
 export function groupBy<T, K, V>(
   items: Iterable<T>,
   keySelector: (it: T) => K,
