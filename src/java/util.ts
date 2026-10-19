@@ -37,6 +37,7 @@ export class Locale {
   static readonly US = new Locale('en', 'US');
   static readonly UK = new Locale('en', 'GB');
   static readonly ENGLISH = new Locale('en');
+  static readonly GERMAN = new Locale('de');
   static readonly ROOT = new Locale('');
 
   private static defaultLocale: Locale | null = null;

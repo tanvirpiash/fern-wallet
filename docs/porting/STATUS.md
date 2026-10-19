@@ -45,8 +45,8 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 | 2 | Wave C (9 feature units) — **logic only** (scope changed mid-run to Fresh UI) + TS 7/oxlint/oxfmt | all C reports logged (incl. "UI contract"), gaps fixed, tsc count recorded | ✅ **done** — tsc (TS 7): 4 errors (expected, D1), vitest 13/13, oxlint 0 errors |
 | 3 | Fresh design system (`docs/porting/DESIGN.md` + `src/fern/ui/**`) + D1 app shell (logic, nav graph, widgets) + tsc to zero | design system with showcase screen, app boots, `npx tsc --noEmit` clean, `expo export` builds | ✅ **done** — tsc 0 errors, lint 0 errors, vitest 17/17, `expo export --platform android` bundles (2278 modules); not yet run on a device |
 | 4 | Fresh screens: all feature screens/modals on the new design system, wired to the ported ViewModels (parallel agents per area) | every Screen in the nav graph renders and works | ✅ **done** (2026-10-19) — all 25 nav-graph branches render Fern screens (22 after dropping Poll, Contributors, Releases) (`src/fern/screens/**`, 63 files ≈ 12.5k lines) + `@ivy/fern/components`; tsc 0, lint 0 errors, vitest 17/17, `expo export` OK; **not yet run on a device** |
-| 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ⏳ **next** |
-| 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ⏳ |
+| 5 | Wave E: Kotlin unit tests (67 files + 7 model-testing fixtures) → vitest; fix port bugs they expose | vitest green | ✅ **done** (2026-10-19) — 49 PKGMAP test files (Paparazzi dropped) + 3 new regression tests; vitest 46 files / 489 tests green (3 consecutive runs); **0 port bugs found**; runtime: localized date parsing; tsc 0, lint 0 errors, oxfmt clean, `expo export` OK |
+| 6 | Verification & polish: delete frozen legacy UI, prebuild, CI APK, README | APK artifact from CI | ⏳ **next** |
 
 ### How to start the next iteration (for the user)
 Start a **new Claude Code session** (or `/clear` in this one) and send:
@@ -129,18 +129,21 @@ and let compaction happen; resume from "Next steps".
 - Runtime gaps (C8): `Context.noBackupFilesDir` missing; two HttpClients (Ktor-port `get()` only + Drive's fetch
   client) → merge into one runtime client (with `parameter()` for C9).
 - Runtime gaps (C1): opencsv-like parser exists twice as private code (`CSVImporter.ts` `opencsvReadAll`, `ReadCsvUseCase`)
-  → extract a shared helper; no `@js-joda/locale` → `MMM` (month-name) date parsing impossible (CSV import of "Jan" dates
-  fails; add @js-joda/locale + locale data in iteration 5 with the CSV tests); `ButtonDefaults.outlinedButtonColors()` = `{}`.
+  → extract a shared helper; ~~`MMM` date parsing~~ FIXED in iteration 5 (Intl-based parsing in `src/java/time.ts`);
+  `ButtonDefaults.outlinedButtonColors()` = `{}`.
 - Runtime gaps (C9): `ListSerializer(T)` for top-level JSON arrays in `@ivy/kotlinx/serialization`; HttpClient lacks Ktor
   `parameter(...)` (query params appended by hand); no Firebase/Firestore (poll dropped, see decisions).
 - ~~`rootScreen()` provider~~ FIXED in D1 (`LocalRootScreen` in IvyComposeApp.tsx, provided by RootActivity).
 - Box can't align multiple roots emitted by a component child without a full-size wrapper (B5/EditBottomSheet used measured offsets). Consider `pointerEvents='box-none'` support in ModifiedView later.
 - No `Modifier.layout {}`; approximations marked `NOTE(port)` (B3/B4/B5).
 - `DecimalFormat(-0.0)` → now prints `-0.00` like Java (FIXED). `KeyboardActions.onAny` (ADDED). `OutlinedIconButton.shape` + `IconButtonDefaults.outlinedIconButtonBorder` + `BorderStroke.copy` (ADDED).
-- `@ivy/java/time` lacks ISO_DATE_TIME/ISO_OFFSET_DATE_TIME/ISO_ZONED_DATE_TIME/RFC_1123 (B1 imports from js-joda; RFC_1123 dropped) and AM/PM (`a`) parsing → check with CSV tests in iteration 4.
+- ~~`@ivy/java/time` lacks ISO_*/RFC_1123 and AM/PM parsing~~ FIXED in iteration 5 (E2).
 - `KSerializerImpl.encodeToString` prints JS numbers (backup has its own exact encoder); `Field.map(valueSpec)` missing (local serializer in ExchangeRatesResponse); Charset/UTF-16 + HttpClient live in data files — could move to runtime.
-- `ComposeViewModelTest.runTest` = TODO() (no headless renderer) → iteration 4 (consider @testing-library/react-native).
-- shared/data/model-testing (7 Kotest `Arb*` files) unassigned → iteration 4 (fast-check).
+- ~~`ComposeViewModelTest.runTest` TODO~~ / ~~model-testing fixtures~~ DONE in iteration 5 (react-test-renderer, fast-check).
+- Test infra (polish): Hilt binding modules / Context.ts / `@ivy/R` eagerly import react-native + png/ttf `require`s, so
+  tests `vi.mock` them locally → a shared `react-native` + asset stub in `vitest.config.mts` would let VM tests run without
+  mocks. `src/data/TestResourceUtil.ts` has `/// <reference types="node" />` (Node types leak into the app program) →
+  separate `tsconfig.test.json`. Optional parity: `RoomDatabase.open` schema validation after migrate (Kotlin Room does).
 - colorToHSV duplicated in design + theme; MutableInteractionSource placeholder type in @ivy/design/utils/Compose — dedupe later.
 - drawColoredShadow approximated with `shadow` (no custom offsets/blur).
 
@@ -195,13 +198,67 @@ Screens live in `src/fern/screens/<area>/` (main, edit, transactions, reports, l
   fixes `percent`); it no longer wipes `assets/fonts/Manrope_*`. Removed the screens' CDATA workarounds. IvyNavGraph body
   is keyed by `screenKey(screen)` (`src/fern/screens/screenKey.ts`) so same-type pushes remount; `FreshPlaceholder` deleted.
 
-## Next steps — Iteration 5 (start here)
-1. **Wave E** (iteration 5 scope, unchanged): Kotlin unit tests (67 files) + 7 `model-testing` Arb fixtures (fast-check) →
-   vitest, one agent per test area (use the wave-B prompt structure; tests import the ported TS, fix port bugs they
-   expose and log them here). Include the CSV tests (add `@js-joda/locale` for `MMM`, check AM/PM + ISO formatters) and
-   decide `ComposeViewModelTest.runTest` (@testing-library/react-native or drop).
-2. If a device is available first: `npx expo run:android` and walk the device backlog below (now incl. every screen).
-3. Gate: vitest green, typecheck/lint/export green. Commit, update this file.
+## Iteration 5 log (wave E — tests)
+Setup (lead): devDeps `fast-check`, `react-test-renderer@19.3.0`, `@types/react-test-renderer`; vitest includes
+`*.test.tsx`; PORTING.md §9 (test conventions); `gen-pkgmap.mjs`: **Paparazzi tests dropped** (snapshot the legacy UI,
+Fresh UI decision), test-only helpers keep plain names (`src/data/ArbAccountEntity.ts`); `ci-actions/*` tests out of scope
+(GitHub CI tooling, not the app). CSV `MMM`/`a` parsing → implement via Intl in `src/java/time.ts` (no `@js-joda/locale`).
+Units `docs/porting/units/E*.tsv`. Phase 1 (parallel): E1 model-testing (fixtures + model tests), E2 time/format + CSV
+date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sqlite stub), E6 ComposeViewModel `runTest`
+(react-test-renderer). Phase 2 (after E1 fixtures): E3a data mappers + Arb entities + TransactionRepositoryTest, E4 domain.
+- ✅ E6 compose-vm-test: `runTest(vm, [events], verify)` works (react-test-renderer, MobX observer component, `act` +
+  one macrotask hop per step; inits `initAppRuntime(Layer.empty)` if needed) — **returns a Promise (await it)**, verify
+  gets state as a param; no virtual time (`Effect.sleep`/`delay` won't settle). FakeViewModel + ExtTest 4/4,
+  `test/viewmodel-smoke.test.ts` drives the real DisclaimerViewModel (3/3). No port bugs. Real feature VMs pull
+  `react-native`/`expo-*` via Context.ts/datastore/`compose/platform.tsx` → VM tests need shared stubs or `vi.mock`.
+- ✅ E3b data DAO/repos: 8 test files, 58/58 green, **no port bugs**; backup 450-150 import → export → re-import
+  byte-identical. Resource `test/resources/backups/450-150.json`; `src/data/TestResourceUtil.ts` (node:fs, UTF-16 BOM
+  like Java). Polish: it uses `/// <reference types="node" />`, which leaks Node types into the app program → split a
+  test tsconfig.
+- ✅ E1 model-testing: fixtures `src/data/model/testing/*` (fast-check; API listed in `ArbUtils.ts` header; Arrow
+  `Option` → `effect/Option` params object) + 15 test files, 67/67 green, **no port bugs**. Kotest↔fast-check diffs
+  NOTE(port)'d (no nil-UUID edge case, js-joda Instant range ±1e6 y). Phase 2 (E3a, E4) launched.
+- ✅ E5 android-db: 4 androidTests (10 tests) green on real code paths, **no port bugs** (schema, migrations 106→130,
+  backup zip import/export match Kotlin; export adds `isSynced: true` + currency like Kotlin's AccountMapper). Test infra:
+  stubs `test/stubs/expo-sqlite.ts` (node:sqlite, per-worker tmp sandbox), **`expo-file-system.ts`, `expo-application.ts`**
+  (aliased exact-regex in `vitest.config.mts`; needed by anything importing `Context.ts`); `test/room/MigrationTestHelper.ts`
+  (Room TableInfo-style validation), `test/room/InMemoryRoom.ts`; resources `test/resources/room-schemas/**` (101–130),
+  `test/resources/backups/android/*`. SyncExchangeRates test stubs `fetch` (Kotlin hit the real API).
+  Open: production `RoomDatabase.open` doesn't validate the schema after create/migrate (Kotlin Room does) — optional.
+  Kotlin schema quirk (113/119 JSONs already contain the migrated column) is Kotlin's, not ours.
+- ✅ E2 time-format: 5 tests (81 cases) green, no port bugs (en/de Intl output = JDK CLDR). **Runtime** `src/java/time.ts`
+  `DateTimeFormatter`: parses localized text fields (`MMM…`, `LLL…`, `E…`, `a`, `G`) via Intl names with Java `ofPattern`
+  semantics (strict, case-sensitive, SMART resolver; lenient falls back); `MMM` formats the format-context month name
+  (ru "января", de "Jan."), `LLL` standalone; new statics ISO_* (incl. Java-like `ISO_DATE_TIME` with `[zone]`) and
+  `RFC_1123_DATE_TIME`. `Locale.GERMAN` added. CSVImporter (legacy) restored `RFC_1123_DATE_TIME` + uses our ISO statics;
+  `ParseFields.isDateTimeParseException` back to plain `instanceof`. New `test/csv-date-parsing.test.ts` (143 cases: every
+  V2/legacy pattern round-trips, realistic samples, ISO/RFC, de/ru, ReadCsv→parseDate smoke). → **C1 `MMM` gap closed.**
+  Hermes: era names need `Intl` `era` + `formatToParts` (English fallback) — device check. Tests `vi.mock` the Hilt binding
+  modules (`IvyUiBindings`, `IvyCoreBindingsModule`) and `@ivy/R` because they eagerly import the UI graph (react-native,
+  png/ttf `require`) → consider a shared react-native/asset stub.
+- ✅ E4 domain: helpers `ValueUtil.ts`, `ArbTransactionsUtil.ts`, `StatSummaryAssertion.ts` + 4 tests (25 cases) green,
+  **no port bugs**; ExportCsv checked vs commons-text escaping, `ISO_LOCAL_DATE_TIME`, `#,##0.00`. `DecimalFormat` rounds
+  the shortest decimal half-even (1234.565 → 1,234.56) = Android ICU behavior (desktop JDK would differ) — kept.
+  Lead: clamped `arbInstant` (E1 `ArbTransaction.ts`) to `LocalDateTime.MIN/MAX ∓ 1 day` (outermost js-joda year threw).
+- ✅ E3a data mappers: helpers `ArbAccountEntity.ts`, `ArbTransactionEntity.ts` (+ port helper `instant()`), Account/
+  Transaction mapper (+ property) tests and TransactionRepositoryTest — 81/81 green, **no port bugs** (line-by-line
+  compared). One unreproduced failure in ~80 runs while 5 agents loaded the CPU (suspected 5 s timeouts) — watch in CI.
+- Lead gate: `.oxfmtrc.json` ignores `test/resources/**` (UTF-16 backups); formatted the new files; vitest 489/489 ×3,
+  tsc 0, oxlint 0 errors (2 warnings: empty classes), oxfmt clean, `expo export --platform android` OK.
+
+## Next steps — Iteration 6 (start here)
+1. **Device run first** if a device/emulator is available: `npx expo run:android`, walk the device backlog above.
+2. **Polish:** move legacy modal data types out of `src/wallet/ui/theme/modal/**` into non-UI files, then delete the
+   frozen legacy UI (`src/design`, `src/ui` legacy components, legacy theme/components/modals) and the header-only
+   `// UI: not ported 1:1` placeholders; re-enable `unicorn/no-empty-file`; Fern UI consolidation list (open issues).
+   Re-run the full test suite after every deletion step (tests import logic only, they must stay green).
+3. Test infra polish (shared RN/asset stub, test tsconfig) — see open issues.
+4. `npx expo prebuild` check, GitHub Actions CI (typecheck, lint, fmt, vitest, `assembleRelease` APK artifact), README.
+5. Gate: CI APK artifact. Commit, update this file.
+
+## Iteration 5 plan (done — kept for reference)
+1. Wave E: Kotlin unit tests + `model-testing` fixtures → vitest, one agent per test area; CSV tests (`MMM`, AM/PM, ISO);
+   decide `ComposeViewModelTest.runTest`. Gate: vitest/typecheck/lint/export green. Commit.
 
 ## Iteration 4 plan (done — kept for reference)
 

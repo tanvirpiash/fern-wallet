@@ -1,0 +1,10 @@
+kotlin	typescript	lines
+shared/data/core/src/test/java/com/ivy/data/backup/BackupDataUseCaseTest.kt	src/data/backup/BackupDataUseCaseTest.test.ts	118
+shared/data/core/src/test/java/com/ivy/data/dao/FakeAccountDaoTest.kt	src/data/dao/FakeAccountDaoTest.test.ts	371
+shared/data/core/src/test/java/com/ivy/data/dao/FakeCategoryDaoTest.kt	src/data/dao/FakeCategoryDaoTest.test.ts	378
+shared/data/core/src/test/java/com/ivy/data/repository/AccountRepositoryTest.kt	src/data/repository/AccountRepositoryTest.test.ts	384
+shared/data/core/src/test/java/com/ivy/data/repository/CategoryRepositoryTest.kt	src/data/repository/CategoryRepositoryTest.test.ts	328
+shared/data/core/src/test/java/com/ivy/data/repository/ExchangeRatesRepositoryTest.kt	src/data/repository/ExchangeRatesRepositoryTest.test.ts	78
+shared/data/core/src/test/java/com/ivy/data/repository/mapper/CategoryMapperTest.kt	src/data/repository/mapper/CategoryMapperTest.test.ts	125
+shared/data/core/src/test/java/com/ivy/data/repository/mapper/ExchangeRateMapperTest.kt	src/data/repository/mapper/ExchangeRateMapperTest.test.ts	68
+shared/data/core/src/test/java/com/ivy/data/TestResourceUtil.kt	src/data/TestResourceUtil.ts	20

@@ -138,16 +138,9 @@ export function parseDate(value: string, metadata: DateMetadata): LocalDateTime 
   });
 }
 
-/**
- * `catch (e: DateTimeParseException)`.
- * NOTE(port): js-joda core can't build text patterns (`MMM`) without its locale plugin and throws an
- * `IllegalArgumentException` at `ofPattern`. Java builds them fine and just fails to parse non-matching
- * input, so that error is treated as a parse failure here to keep trying the remaining formats.
- * (Month names like "Jan" therefore aren't recognized in the Expo app.)
- */
+/** `catch (e: DateTimeParseException)` */
 function isDateTimeParseException(e: unknown): boolean {
-  if (e instanceof DateTimeParseException) return true;
-  return e instanceof Error && e.message.includes('use @js-joda/locale plugin');
+  return e instanceof DateTimeParseException;
 }
 
 function possibleDateFormats(metadata: DateMetadata): readonly string[] {

@@ -344,3 +344,29 @@ export const AccountCard = composable(function AccountCard({ account, modifier =
 - Don't use `// @ts-ignore`. Use `// NOTE(port): …` to explain any deviation.
 - Keep each file's top-level order and names identical to Kotlin, so reviews can diff side by side.
 - If something in the runtime (`src/compose`, `src/kotlin`, `src/java`, `src/android`, `src/di`, …) is missing or wrong, **don't patch it from a feature file**. Report it in your final message with the exact API you needed.
+
+## 9. Tests (wave E, iteration 5)
+
+Kotlin unit tests are ported 1:1 to **vitest** (`npm test`), next to the code: `src/a/b/FooTest.test.ts` (PKGMAP).
+- Test-only helpers without test cases (`ArbAccountEntity.kt`, `ValueUtil.kt`, `FakeViewModel.kt`, …) keep the plain
+  name (`src/data/ArbAccountEntity.ts`) so vitest doesn't collect them. `shared/data/model-testing` (main) →
+  `src/data/model/testing/*.ts`. Paparazzi screenshot tests are **dropped** (they snapshot the legacy UI; Fresh UI).
+- Structure: one `describe('<KotlinClassName>', …)` per test class; each `@Test fun \`name\`()` → `it('name', …)`
+  with the **same name**; `@Before` → `beforeEach`; keep the given/when/then comments and test order.
+- JUnit `@TestParameter` / Kotest `withData` / `forAll(row(...))` → `it.each` / `describe.each` with the same rows.
+- Kotest property tests (`checkAll`, `forAll`, `Arb.*`) → **fast-check** (`fc.assert(fc.property(...))`, or
+  `fc.asyncProperty` for suspend bodies). Kotest `Arb.x()` → fast-check arbitraries with the same ranges/edge cases;
+  custom Arbs from `model-testing` → `@ivy/data/model/testing/*` exports (receiver-first: `Arb.account()` → `arbAccount()`
+  or the name the fixture file exports — read it). Keep default iteration counts (Kotest 1000 → `{ numRuns: 1000 }`
+  only if the Kotlin test sets it; else fast-check default 100 is fine).
+- Assertions: `shouldBe` → `expect(x).toEqual(y)` (data classes compared structurally; use `kEquals` from
+  `@ivy/kotlin/equals` where class instances/value classes need Kotlin equality), `shouldBeInstanceOf<T>` → `_tag`
+  checks, `Either`/`Result` → check `_tag` + value. `runTest { }` → `async () => { await Effect.runPromise(...) }`.
+- Mocks: mockk `mockk<T>()` / `every { }` / `coEvery { }` / `coVerify { }` → `vi.fn()` objects typed as the service
+  shape (`{ findAll: vi.fn(() => Effect.succeed([...])) } as unknown as T` is acceptable in tests only), `verify`
+  → `expect(fn).toHaveBeenCalledWith(...)`. `relaxed = true` → fill the methods the test reaches.
+- Node has no native Expo modules: stubs live in `test/stubs/*` and are aliased in `vitest.config.mts`.
+  `expo-sqlite` runs on `node:sqlite` there (androidTest DB tests run as plain vitest tests).
+- **A failing test is a port bug until proven otherwise**: fix the ported source 1:1 with Kotlin (log it), never weaken
+  the test. If the Kotlin behavior itself is what the test checks and JS can't match it (e.g. Double formatting),
+  keep the test, adapt minimally and add `// NOTE(port): …`.

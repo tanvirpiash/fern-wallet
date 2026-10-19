@@ -1,0 +1,5 @@
+kotlin	typescript	lines
+shared/data/core/src/androidTest/java/com/ivy/data/backup/BackupDataUseCaseAndroidTest.kt	src/data/backup/BackupDataUseCaseAndroidTest.test.ts	163
+shared/data/core/src/androidTest/java/com/ivy/data/db/IvyRoomDatabaseMigrationTest.kt	src/data/db/IvyRoomDatabaseMigrationTest.test.ts	198
+shared/data/core/src/androidTest/java/com/ivy/data/db/Migration128to129Test.kt	src/data/db/Migration128to129Test.test.ts	297
+shared/domain/src/androidTest/java/com/ivy/domain/usecase/SyncExchangeRatesUseCaseTest.kt	src/domain/usecase/SyncExchangeRatesUseCaseTest.test.ts	75

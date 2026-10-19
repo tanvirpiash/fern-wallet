@@ -2,7 +2,8 @@
 /**
  * Builds docs/porting/PKGMAP.tsv: every Kotlin source file -> its TypeScript counterpart.
  * Rule: `package com.ivy.a.b` + `Foo.kt` -> `src/a/b/Foo.ts` (`.tsx` when the file declares @Composable).
- * Tests: `src/test/...FooTest.kt` -> `src/a/b/FooTest.test.ts`.
+ * Tests: `src/test/...FooTest.kt` -> `src/a/b/FooTest.test.ts`; test-only helpers (no test cases, e.g. `ArbAccountEntity.kt`)
+ * keep the plain name (`src/a/b/ArbAccountEntity.ts`) so vitest doesn't collect them as empty suites.
  *   node scripts/gen-pkgmap.mjs [path-to-kotlin-project]
  */
 import fs from 'node:fs';
@@ -47,8 +48,12 @@ for (const file of walk(SRC)) {
   const pkg = /^package\s+([\w.]+)/m.exec(text)?.[1] ?? '';
   const pkgPath = pkg.replace(/^com\.ivy\.?/, '').replace(/\./g, '/');
   const base = path.basename(file, '.kt');
+  // Paparazzi screenshot tests snapshot the legacy Compose UI, which is not ported (Fresh UI decision, iteration 5).
+  if (kind !== 'main' && /Paparazzi/.test(text)) continue;
   const isUi = /@Composable/.test(text);
-  const ext = kind === 'main' ? (isUi ? '.tsx' : '.ts') : isUi ? '.test.tsx' : '.test.ts';
+  const isTestHelper =
+    kind !== 'main' && !/@Test\b|: (FreeSpec|StringSpec|FunSpec|BehaviorSpec|DescribeSpec)\(/.test(text);
+  const ext = kind === 'main' || isTestHelper ? (isUi ? '.tsx' : '.ts') : isUi ? '.test.tsx' : '.test.ts';
   let ts = path.join('src', pkgPath, base + ext);
   // keep the extension the port actually uses (e.g. a non-@Composable Kotlin file that became a .tsx component)
   const alt = ts.endsWith('x') ? ts.slice(0, -1) : ts + 'x';

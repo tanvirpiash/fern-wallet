@@ -5,5 +5,5 @@
   "semi": true,
   "singleQuote": true,
   "trailingComma": "all",
-  "ignorePatterns": ["src/R/**", "android/**", "ios/**", "dist/**", "**/*.md"]
+  "ignorePatterns": ["src/R/**", "android/**", "ios/**", "dist/**", "**/*.md", "test/resources/**"]
 }

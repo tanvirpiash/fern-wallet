@@ -1,0 +1,8 @@
+kotlin	typescript	lines
+shared/domain/src/test/java/com/ivy/domain/ArbTransactionsUtil.kt	src/domain/ArbTransactionsUtil.ts	115
+shared/domain/src/test/java/com/ivy/domain/model/StatSummaryAssertion.kt	src/domain/model/StatSummaryAssertion.ts	12
+shared/domain/src/test/java/com/ivy/domain/usecase/balance/BalanceBuilderTest.kt	src/domain/usecase/balance/BalanceBuilderTest.test.ts	333
+shared/domain/src/test/java/com/ivy/domain/usecase/csv/ExportCsvUseCasePropertyTest.kt	src/domain/usecase/csv/ExportCsvUseCasePropertyTest.test.ts	89
+shared/domain/src/test/java/com/ivy/domain/usecase/stat/AccountStatsUseCasePropertyTest.kt	src/domain/usecase/stat/AccountStatsUseCasePropertyTest.test.ts	131
+shared/domain/src/test/java/com/ivy/domain/usecase/stat/StatSummaryBuilderTest.kt	src/domain/usecase/stat/StatSummaryBuilderTest.test.ts	168
+shared/domain/src/test/java/com/ivy/domain/ValueUtil.kt	src/domain/ValueUtil.ts	23

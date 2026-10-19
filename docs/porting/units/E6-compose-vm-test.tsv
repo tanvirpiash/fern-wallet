@@ -1,0 +1,5 @@
+kotlin	typescript	lines
+shared/ui/testing/src/main/java/com/ivy/ui/testing/ComposeViewModelTest.kt	src/ui/testing/ComposeViewModelTest.ts	46
+shared/ui/testing/src/main/java/com/ivy/ui/testing/PaparazziScreenshotTest.kt	src/ui/testing/PaparazziScreenshotTest.tsx	42
+shared/ui/testing/src/test/java/com/ivy/ui/testing/ComposeViewModelTestExtTest.kt	src/ui/testing/ComposeViewModelTestExtTest.test.ts	54
+shared/ui/testing/src/test/java/com/ivy/ui/testing/FakeViewModel.kt	src/ui/testing/FakeViewModel.tsx	40

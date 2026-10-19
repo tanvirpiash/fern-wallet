@@ -9,10 +9,13 @@ export default defineConfig({
       { find: 'expo-crypto', replacement: path.resolve(import.meta.dirname, 'test/stubs/expo-crypto.ts') },
       { find: 'expo-localization', replacement: path.resolve(import.meta.dirname, 'test/stubs/expo-localization.ts') },
       { find: 'expo-sqlite/kv-store', replacement: path.resolve(import.meta.dirname, 'test/stubs/kv-store.ts') },
+      { find: /^expo-sqlite$/, replacement: path.resolve(import.meta.dirname, 'test/stubs/expo-sqlite.ts') },
+      { find: /^expo-file-system$/, replacement: path.resolve(import.meta.dirname, 'test/stubs/expo-file-system.ts') },
+      { find: /^expo-application$/, replacement: path.resolve(import.meta.dirname, 'test/stubs/expo-application.ts') },
     ],
   },
   test: {
-    include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.{ts,tsx}'],
     environment: 'node',
   },
 });

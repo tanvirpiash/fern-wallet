@@ -2,7 +2,6 @@ import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
 import * as Result from 'effect/Result';
-import { DateTimeFormatter as JodaDateTimeFormatter } from '@js-joda/core';
 import { injectable } from '@ivy/di/Hilt';
 import { isBlank, isNotBlank, nn, toDoubleOrNull, toIntOrNull } from '@ivy/kotlin/Kotlin';
 import { type ImmutableList, persistentListOf } from '@ivy/kotlin/collections';
@@ -374,14 +373,13 @@ export class CSVImporter {
       }
     }
 
-    // NOTE(port): `DateTimeFormatter.RFC_1123_DATE_TIME` has no js-joda equivalent and is omitted; the other
-    // ISO formatters come straight from js-joda (`@ivy/java/time` only re-exports ISO_LOCAL_* / ISO_INSTANT).
     const isoFormats = [
-      JodaDateTimeFormatter.ISO_DATE_TIME,
-      JodaDateTimeFormatter.ISO_INSTANT,
-      JodaDateTimeFormatter.ISO_LOCAL_DATE_TIME,
-      JodaDateTimeFormatter.ISO_OFFSET_DATE_TIME,
-      JodaDateTimeFormatter.ISO_ZONED_DATE_TIME,
+      DateTimeFormatter.ISO_DATE_TIME,
+      DateTimeFormatter.ISO_INSTANT,
+      DateTimeFormatter.ISO_LOCAL_DATE_TIME,
+      DateTimeFormatter.ISO_OFFSET_DATE_TIME,
+      DateTimeFormatter.ISO_ZONED_DATE_TIME,
+      DateTimeFormatter.RFC_1123_DATE_TIME,
     ];
 
     for (const format of isoFormats) {
@@ -402,13 +400,11 @@ export class CSVImporter {
 
   /** `private fun String.parseDateOnly(dateFormat: String): LocalDateTime` */
   private parseDateOnly(self: string, dateFormat: string): LocalDateTime {
-    // NOTE(port): parsing goes through js-joda; text fields (e.g. `a` AM/PM) need its locale plugin and throw.
     return convertLocalToUTC(LocalDate.parse(self, DateTimeFormatter.ofPattern(dateFormat).toJoda()).atTime(12, 0));
   }
 
   /** `private fun String.parseDateTime(dateTimeFormat: String): LocalDateTime` */
   private parseDateTime(self: string, dateTimeFormat: string): LocalDateTime {
-    // NOTE(port): parsing goes through js-joda; text fields (e.g. `a` AM/PM) need its locale plugin and throw.
     return convertLocalToUTC(LocalDateTime.parse(self, DateTimeFormatter.ofPattern(dateTimeFormat).toJoda()));
   }
 
