@@ -53,6 +53,9 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
   the blank `index` route with the first screen; deep links still go to it (`+native-intent`). App lock = overlay
   (back exits). ViewModel store stays class-keyed, now never cleared. Mapping table: PORTING.md "Navigation → Expo
   Router". Entry: `index.ts` → `expo-router/entry`; `src/App.tsx` removed.
+- **bun only (user, 2026-10-19):** bun 1.4.2 is the package manager, script runner and CI tool (`bun.lock`,
+  `package-lock.json` deleted; `bun install --frozen-lockfile`, `bun run …`, `bunx expo …`, `bun scripts/*.mjs`).
+  Node stays as a runtime only (Gradle's RN/Expo plugins call `node`; tool shebangs). Never use npm/npx.
 - Commits: the Expo project has its own git repo (`fern-wallet-expo/.git`, branch master, remote `origin` =
   `git@github.com:tanvirahmed-apex/fern-expo.git`, private); commit at every iteration checkpoint.
 

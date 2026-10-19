@@ -366,7 +366,7 @@ ported**: navigation is Expo Router (native stack). One route file per screen in
 
 ## 8. Quality bar
 
-- `npm run typecheck` (app program `tsconfig.app.json` without Node types, then the whole project incl. tests) must report
+- `bun run typecheck` (app program `tsconfig.app.json` without Node types, then the whole project incl. tests) must report
   **no errors**. Don't create stubs for other people's files.
 - Don't use `any`, except where noted in the runtime. Prefer exact types mirroring Kotlin.
 - Don't use `// @ts-ignore`. Use `// NOTE(port): …` to explain any deviation.
@@ -375,7 +375,7 @@ ported**: navigation is Expo Router (native stack). One route file per screen in
 
 ## 9. Tests (wave E, iteration 5)
 
-Kotlin unit tests are ported 1:1 to **vitest** (`npm test`), next to the code: `src/a/b/FooTest.test.ts` (PKGMAP).
+Kotlin unit tests are ported 1:1 to **vitest** (`bun run test`), next to the code: `src/a/b/FooTest.test.ts` (PKGMAP).
 - Test-only helpers without test cases (`ArbAccountEntity.kt`, `ValueUtil.kt`, `FakeViewModel.kt`, …) keep the plain
   name (`src/data/ArbAccountEntity.ts`) so vitest doesn't collect them. `shared/data/model-testing` (main) →
   `src/data/model/testing/*.ts`. Paparazzi screenshot tests are **dropped** (they snapshot the legacy UI; Fresh UI).
@@ -420,7 +420,7 @@ Kotlin unit tests are ported 1:1 to **vitest** (`npm test`), next to the code: `
 - TypeScript: `tsconfig.json` is the whole project (app + tests, Node types; editors and `oxlint --type-aware` use
   it); `tsconfig.app.json` is the app alone with `types: []` and without tests / test-only helpers (`*.test.ts(x)`,
   `src/**/testing/**`, `src/data/Arb*.ts`, `src/data/TestResourceUtil.ts`, `src/domain/{ArbTransactionsUtil,ValueUtil}.ts`,
-  `src/domain/model/StatSummaryAssertion.ts`), so app code can't use Node APIs. `npm run typecheck` runs both. A new
+  `src/domain/model/StatSummaryAssertion.ts`), so app code can't use Node APIs. `bun run typecheck` runs both. A new
   test-only helper (plain name, PKGMAP kind `test`) goes into `tsconfig.app.json`'s `exclude`.
 - **A failing test is a port bug until proven otherwise**: fix the ported source 1:1 with Kotlin (log it), never weaken
   the test. If the Kotlin behavior itself is what the test checks and JS can't match it (e.g. Double formatting),

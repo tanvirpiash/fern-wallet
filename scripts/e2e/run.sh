@@ -11,6 +11,6 @@ adb install -r -g "$apk" | tee "$out/install.txt"
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-node scripts/e2e/drive.mjs "$out"
+bun scripts/e2e/drive.mjs "$out"
 # The walk itself never fails the job: results are reviewed from the report (summary step).
 exit 0

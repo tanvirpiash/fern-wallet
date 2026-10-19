@@ -2,7 +2,7 @@
 /**
  * Converts Room's exported schema JSON (shared/data/core/schemas/<db>/<version>.json) into TS constants used
  * by `RoomDatabase.open` (create statements + identity hash) and by auto-migrations.
- *   node scripts/gen-room-schema.mjs [path-to-kotlin-project]
+ *   bun scripts/gen-room-schema.mjs [path-to-kotlin-project]
  */
 import fs from 'node:fs';
 import path from 'node:path';

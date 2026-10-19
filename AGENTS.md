@@ -10,18 +10,23 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+**bun only** (user decision 2026-10-19: package manager, script runner, CI; `bun.lock`). Never use npm/npx/yarn —
+no `package-lock.json`.
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npm run typecheck           # app program (tsconfig.app.json, no Node types) + whole project
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+bun install --frozen-lockfile  # install exactly bun.lock (what CI runs)
+bunx expo install <package>    # ALWAYS use instead of bun add — resolves SDK-compatible versions
+bunx expo start                # start the dev server
+bun run typecheck              # app program (tsconfig.app.json, no Node types) + whole project
+bun run lint                   # oxlint
+bun run format                 # oxfmt (format:check in CI)
+bun run test                   # vitest
+bunx expo-doctor               # diagnose dependency and config issues
+bunx expo install --check      # SDK version check (--fix to fix)
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint, typecheck and tests before declaring any task done. After a dependency change also run
+`bun install --frozen-lockfile` (CI fails on an out-of-date `bun.lock`).
 
 ## This project is a 1:1 port of a Kotlin app — read docs/porting/PORTING.md first
 
@@ -35,16 +40,17 @@ Run lint and typecheck before declaring any task done.
   `router.push(Routes.editTransaction.href({ … }))`). Mapping table: PORTING.md "Navigation → Expo Router".
   Deep links go to `RootViewModel` (`src/app/+native-intent.tsx` keeps Expo Router from routing them).
 - Android only; Hermes (V1) engine.
-- Resources (`src/R`) are generated: `node scripts/gen-resources.mjs`. Room schemas: `node scripts/gen-room-schema.mjs`.
-- Tests: `npx vitest run`.
+- Resources (`src/R`) are generated: `bun scripts/gen-resources.mjs`. Room schemas: `bun scripts/gen-room-schema.mjs`
+  (then `bun run format`).
+- Tests: `bun run test`.
 
 ## Building with EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>`; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `bunx expo run:android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md

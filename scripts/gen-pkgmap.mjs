@@ -4,7 +4,7 @@
  * Rule: `package com.ivy.a.b` + `Foo.kt` -> `src/a/b/Foo.ts` (`.tsx` when the file declares @Composable).
  * Tests: `src/test/...FooTest.kt` -> `src/a/b/FooTest.test.ts`; test-only helpers (no test cases, e.g. `ArbAccountEntity.kt`)
  * keep the plain name (`src/a/b/ArbAccountEntity.ts`) so vitest doesn't collect them as empty suites.
- *   node scripts/gen-pkgmap.mjs [path-to-kotlin-project]
+ *   bun scripts/gen-pkgmap.mjs [path-to-kotlin-project]
  */
 import fs from 'node:fs';
 import path from 'node:path';

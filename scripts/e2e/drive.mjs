@@ -4,7 +4,7 @@
 // only adb and Node built-ins. Every step saves a screenshot + UI dump to OUT_DIR and is recorded in report.json;
 // a failing step is logged and the walk recovers (back to Home) and continues, so one run shows as much as possible.
 //
-// Usage: node scripts/e2e/drive.mjs [outDir]   (env APP_ID, default com.fernwallet.app)
+// Usage: bun scripts/e2e/drive.mjs [outDir]   (env APP_ID, default com.fernwallet.app)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prints the e2e report as Markdown for $GITHUB_STEP_SUMMARY. Usage: node scripts/e2e/summary.mjs <outDir>
+// Prints the e2e report as Markdown for $GITHUB_STEP_SUMMARY. Usage: bun scripts/e2e/summary.mjs <outDir>
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

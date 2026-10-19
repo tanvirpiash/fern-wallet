@@ -3,7 +3,7 @@
  * Generates `src/R/*` from the Kotlin project's Android resources, so ported code can keep
  * referencing `R.string.x` / `R.drawable.x` exactly like the original.
  *
- *   node scripts/gen-resources.mjs [path-to-kotlin-project]
+ *   bun scripts/gen-resources.mjs [path-to-kotlin-project]
  *
  * - res/values*\/strings.xml  -> src/R/string.ts (ids) + src/R/strings/<locale>.ts (translations)
  * - res/drawable*\/*.xml       -> src/R/drawables.ts (VectorDrawable converted to SVG markup)
@@ -45,7 +45,8 @@ function walk(dir, out = []) {
 }
 
 const all = walk(SRC).filter((f) => f.includes('/src/main/res/') && !f.includes('/ci-actions/'));
-all.sort((a, b) => priorityOf(a) - priorityOf(b));
+// deterministic order (readdir order differs between filesystems and runtimes; gradient ids are numbered in order)
+all.sort((a, b) => priorityOf(a) - priorityOf(b) || (a < b ? -1 : a > b ? 1 : 0));
 
 fs.rmSync(OUT_R, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT_R, 'strings'), { recursive: true });

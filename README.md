@@ -25,16 +25,17 @@ parent folder, which is a fork of Ivy Wallet.
 
 ## Requirements
 
-- Node.js 22.13+, 24.3+ or 26 (CI uses 24)
+- [bun](https://bun.sh) 1.4+ (package manager and script runner; CI uses 1.4.2)
+- Node.js 22.13+, 24.3+ or 26 as a runtime (Gradle's React Native plugin and the tools call `node`; CI uses 24)
 - JDK 17, the Android SDK (with `ANDROID_HOME` set) and a device or emulator
 - About 10 GB free disk for the first Gradle build
 
 ## Development
 
 ```bash
-npm ci
-npx expo run:android      # generates android/, builds a debug dev build, installs it, starts Metro
-npx expo start            # later: start Metro only, for the dev build that's already installed
+bun install --frozen-lockfile
+bunx expo run:android      # generates android/, builds a debug dev build, installs it, starts Metro
+bunx expo start            # later: start Metro only, for the dev build that's already installed
 ```
 
 **Expo Go won't work.** The app uses native modules that Expo Go doesn't include (widgets, Google
@@ -45,28 +46,31 @@ native changes in `app.json` or a config plugin (`plugins/withFernAndroid.js`), 
 project:
 
 ```bash
-npx expo prebuild --platform android --clean
+bunx expo prebuild --platform android --clean
 ```
 
 ## Scripts
 
-| Script                 | What it does                                                     |
-| ---------------------- | ---------------------------------------------------------------- |
-| `npm run android`      | `expo run:android` (debug build + install)                       |
-| `npm start`            | Metro dev server                                                 |
-| `npm run typecheck`    | `tsc -p tsconfig.app.json` (app, no Node types) + `tsc` (all)    |
-| `npm run lint`         | oxlint (`lint:types` for type-aware rules via `oxlint-tsgolint`) |
-| `npm run format`       | oxfmt (`format:check` in CI)                                     |
-| `npm test`             | vitest                                                           |
+| Script              | What it does                                                     |
+| ------------------- | ---------------------------------------------------------------- |
+| `bun run android`   | `expo run:android` (debug build + install)                       |
+| `bun run start`     | Metro dev server                                                 |
+| `bun run typecheck` | `tsc -p tsconfig.app.json` (app, no Node types) + `tsc` (all)    |
+| `bun run lint`      | oxlint (`lint:types` for type-aware rules via `oxlint-tsgolint`) |
+| `bun run format`    | oxfmt (`format:check` in CI)                                     |
+| `bun run test`      | vitest                                                           |
+
+Use bun only (no npm/npx/yarn): add dependencies with `bunx expo install <package>`, and after any dependency
+change check `bun install --frozen-lockfile` (what CI runs).
 
 Generators (rerun when the Kotlin side changes):
 
-- `node scripts/gen-resources.mjs`: regenerates `src/R` (strings, drawables, fonts) from the Kotlin
+- `bun scripts/gen-resources.mjs`: regenerates `src/R` (strings, drawables, fonts) from the Kotlin
   resources.
-- `node scripts/gen-room-schema.mjs`: regenerates the Room schema constants from the exported Room JSON.
-- `node scripts/gen-pkgmap.mjs`: regenerates `docs/porting/PKGMAP.tsv`.
+- `bun scripts/gen-room-schema.mjs`: regenerates the Room schema constants from the exported Room JSON.
+- `bun scripts/gen-pkgmap.mjs`: regenerates `docs/porting/PKGMAP.tsv`.
 
-To check config and dependency versions, run `npx expo-doctor` and `npx expo install --check`. The
+To check config and dependency versions, run `bunx expo-doctor` and `bunx expo install --check`. The
 `typescript` package is excluded from the install check on purpose (`expo.install.exclude`): this project
 uses TypeScript 7, which is newer than the version Expo recommends.
 
@@ -82,7 +86,7 @@ time.
 - **`FERN_DEBUG_SUFFIX=`** (empty): no suffix.
 
 ```bash
-FERN_DEBUG_SUFFIX=.debug npx expo prebuild --platform android --clean && npx expo run:android
+FERN_DEBUG_SUFFIX=.debug bunx expo prebuild --platform android --clean && bunx expo run:android
 ```
 
 Launcher shortcuts follow the suffix: the debug variant gets its own `shortcuts.xml`.
@@ -101,7 +105,7 @@ Signing is configured in `plugins/withFernAndroid.js`.
   warning. Don't distribute those APKs: a properly signed build can't update them in place.
 
 ```bash
-npx expo prebuild --platform android --clean
+bunx expo prebuild --platform android --clean
 cd android && SIGNING_STORE_FILE=/path/to/sign.jks SIGNING_STORE_PASSWORD=… \
   SIGNING_KEY_ALIAS=… SIGNING_KEY_PASSWORD=… ./gradlew assembleRelease
 # → android/app/build/outputs/apk/release/app-release.apk
@@ -134,7 +138,7 @@ A `DEVELOPER_ERROR` from sign-in means the package name or SHA-1 isn't registere
 `.github/workflows/ci.yml` runs on pushes to `master`/`main`, on `v*` tags, on pull requests, and
 manually. It has three jobs:
 
-1. **checks** (Node 24): `npm ci`, then `typecheck`, `lint`, `format:check` and `test`.
+1. **checks** (bun 1.4.2, Node 24 as runtime): `bun install --frozen-lockfile`, then `typecheck`, `lint`, `format:check` and `test`.
 2. **android** (JDK 17 Temurin, the Android SDK preinstalled on the runner): runs `expo prebuild`, then
    `./gradlew assembleRelease` (ABIs `arm64-v8a` and `x86_64`), and uploads the APK as a workflow
    artifact (kept 30 days). The artifact name says whether it's `signed` or `debugkey`.
