@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Charset } from './file/FileSystem';
+import type { Charset } from '@ivy/java/nio/charset';
 
 /**
  * NOTE(port): `java.io.File` returned by `testResource` — only `path` and `readText(charset)` are used by the tests.

@@ -19,7 +19,7 @@
  */
 import * as Effect from 'effect/Effect';
 import type { Json } from '@ivy/base/di/KotlinxSerializationModule';
-import { bytesToString, Charsets, toByteArray } from '@ivy/data/file/FileSystem';
+import { bytesToString, Charsets, toByteArray } from '@ivy/java/nio/charset';
 import type { KSerializer } from '@ivy/kotlinx/serialization';
 
 // ---------------------------------------------------------------- io.ktor.http

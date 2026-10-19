@@ -158,8 +158,8 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
         migrations: IvyRoomDatabase.migrations(),
       }),
     );
-    // NOTE(port): Room's generated `onValidateSchema` runs when the database is opened; the TS `RoomDatabase` doesn't
-    // validate on open, so the migrated schema is validated against the exported 130.json explicitly.
+    // NOTE(port): `RoomDatabase.open` runs Room's `onValidateSchema` after the migrations (against the schema's
+    // createSql); the migrated schema is also validated against the exported 130.json (dropped tables, identity hash).
     helper.validate(room, 130);
     // openHelper.writableDatabase.close()
     await Effect.runPromise(room.close());

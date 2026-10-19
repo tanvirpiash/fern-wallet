@@ -55,7 +55,8 @@ import { RootViewModel } from './RootViewModel';
  * `ensureAppRuntime()`.
  *
  * `Configuration.Provider` / `HiltWorkerFactory`: WorkManager doesn't exist; workers are expo-background-task tasks
- * built through their `*_AssistedFactory` from the runtime (the factories are part of `appLayer`).
+ * (the Drive worker through the `@ivy/androidx/work` WorkManager runtime) built through their `*_AssistedFactory`
+ * from the runtime (the factories are part of `appLayer`).
  */
 export class IvyAndroidApp {
   // @Inject lateinit var workerFactory: HiltWorkerFactory — NOTE(port): see class note.

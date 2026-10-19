@@ -1,9 +1,10 @@
 /**
- * `java.util.Locale` / `java.util.Currency` equivalents.
+ * `java.util.Locale` / `java.util.Currency` / `java.util.concurrent.TimeUnit` equivalents.
  *
  *   Locale.getDefault()           -> Locale.getDefault()
  *   Locale.US / Locale.ENGLISH    -> Locale.US / Locale.ENGLISH
  *   Currency.getInstance("USD")   -> Currency.getInstance('USD')
+ *   TimeUnit.MINUTES.toMillis(30) -> TimeUnit.MINUTES.toMillis(30)
  */
 import { getLocales } from 'expo-localization';
 
@@ -258,5 +259,73 @@ export class Currency {
 
   toString(): string {
     return this.currencyCode;
+  }
+}
+
+/** `java.util.concurrent.TimeUnit` — conversions truncate toward zero like Java (overflow saturation omitted). */
+export class TimeUnit {
+  private constructor(
+    readonly name: string,
+    /** the unit's length in nanoseconds */
+    private readonly nanos: number,
+  ) {}
+
+  static readonly NANOSECONDS = new TimeUnit('NANOSECONDS', 1);
+  static readonly MICROSECONDS = new TimeUnit('MICROSECONDS', 1e3);
+  static readonly MILLISECONDS = new TimeUnit('MILLISECONDS', 1e6);
+  static readonly SECONDS = new TimeUnit('SECONDS', 1e9);
+  static readonly MINUTES = new TimeUnit('MINUTES', 60e9);
+  static readonly HOURS = new TimeUnit('HOURS', 3600e9);
+  static readonly DAYS = new TimeUnit('DAYS', 86400e9);
+
+  static values(): TimeUnit[] {
+    return [
+      TimeUnit.NANOSECONDS,
+      TimeUnit.MICROSECONDS,
+      TimeUnit.MILLISECONDS,
+      TimeUnit.SECONDS,
+      TimeUnit.MINUTES,
+      TimeUnit.HOURS,
+      TimeUnit.DAYS,
+    ];
+  }
+
+  /** `unit.convert(sourceDuration, sourceUnit)` */
+  convert(sourceDuration: number, sourceUnit: TimeUnit): number {
+    return sourceUnit.nanos >= this.nanos
+      ? sourceDuration * (sourceUnit.nanos / this.nanos)
+      : Math.trunc(sourceDuration / (this.nanos / sourceUnit.nanos));
+  }
+
+  toNanos(duration: number): number {
+    return TimeUnit.NANOSECONDS.convert(duration, this);
+  }
+
+  toMicros(duration: number): number {
+    return TimeUnit.MICROSECONDS.convert(duration, this);
+  }
+
+  toMillis(duration: number): number {
+    return TimeUnit.MILLISECONDS.convert(duration, this);
+  }
+
+  toSeconds(duration: number): number {
+    return TimeUnit.SECONDS.convert(duration, this);
+  }
+
+  toMinutes(duration: number): number {
+    return TimeUnit.MINUTES.convert(duration, this);
+  }
+
+  toHours(duration: number): number {
+    return TimeUnit.HOURS.convert(duration, this);
+  }
+
+  toDays(duration: number): number {
+    return TimeUnit.DAYS.convert(duration, this);
+  }
+
+  toString(): string {
+    return this.name;
   }
 }

@@ -1,9 +1,10 @@
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
-import { BackgroundTaskResult } from 'expo-background-task';
 import { injectable } from '@ivy/di/Hilt';
-import { Context as AndroidContext } from '@ivy/android/content/Context';
+import { appRuntime } from '@ivy/di/AppRuntime';
+import type { Context as AndroidContext } from '@ivy/android/content/Context';
+import { CoroutineWorker, ListenableWorker, type WorkerParameters } from '@ivy/androidx/work';
 import { Intent } from '@ivy/android/content/Intent';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { stringRes } from '@ivy/base/legacy/GlobalUtils';
@@ -20,20 +21,19 @@ import { NotificationService } from '@ivy/wallet/android/notification/Notificati
 /**
  * `@HiltWorker class TransactionReminderWorker @AssistedInject constructor(...) : CoroutineWorker(appContext, params)`
  *
- * NOTE(port): there is no WorkManager on React Native. The worker keeps its shape; it is run as an
- * `expo-background-task` task (see `TransactionReminderLogic`) and built by
- * `TransactionReminderWorker_AssistedFactory` (Hilt's `HiltWorkerFactory`). `Result.success()` ->
- * `BackgroundTaskResult.Success`. `params` (`WorkerParameters`) has no equivalent and is unused.
+ * NOTE(port): runs on the `@ivy/androidx/work` runtime (WorkManager on expo-background-task; the unique works'
+ * tasks are defined in `TransactionReminderLogic.ts`). The runtime builds the worker with `createWorker`, through
+ * `TransactionReminderWorker_AssistedFactory` from the app runtime (Hilt's `HiltWorkerFactory`).
  */
-export class TransactionReminderWorker {
+export class TransactionReminderWorker extends CoroutineWorker {
   static readonly MINIMUM_TRANSACTIONS_PER_DAY = 1;
 
-  /** `CoroutineWorker.applicationContext` */
-  readonly applicationContext: AndroidContext;
+  /** NOTE(port): `TransactionReminderWorker::class.java.name` (see `WorkerClass`). */
+  static readonly workerClassName = 'com.ivy.wallet.domain.deprecated.logic.notification.TransactionReminderWorker';
 
   constructor(
     /** @Assisted */ appContext: AndroidContext,
-    /** @Assisted */ readonly params: unknown,
+    /** @Assisted */ params: WorkerParameters,
     private readonly transactionDao: TransactionDao,
     private readonly notificationService: NotificationService,
     private readonly sharedPrefs: SharedPrefs,
@@ -41,10 +41,10 @@ export class TransactionReminderWorker {
     private readonly timeProvider: TimeProvider,
     private readonly timeConverter: TimeConverter,
   ) {
-    this.applicationContext = appContext;
+    super(appContext, params);
   }
 
-  doWork(): Effect.Effect<BackgroundTaskResult> {
+  override doWork(): Effect.Effect<ListenableWorker.Result> {
     return Effect.gen({ self: this }, function* () {
       // withContext(Dispatchers.IO) {
       // with(timeConverter) {
@@ -75,7 +75,7 @@ export class TransactionReminderWorker {
         this.notificationService.showNotification(notification, 1);
       }
 
-      return BackgroundTaskResult.Success;
+      return ListenableWorker.Result.success();
       // }
     });
   }
@@ -96,6 +96,24 @@ export class TransactionReminderWorker {
 
   private fetchShowNotifications(): boolean {
     return this.sharedPrefs.getBoolean(SharedPrefs.SHOW_NOTIFICATIONS, true);
+  }
+
+  /**
+   * NOTE(port): `HiltWorkerFactory.createWorker(…)` for this class. Headless start: builds the app runtime
+   * (IvyAndroidApp.onCreate) when the task runs while the app is closed. Dynamic import: IvyAndroidApp imports the
+   * whole DI graph (incl. this module), a static import would create an import cycle at module init.
+   */
+  static createWorker(appContext: AndroidContext, params: WorkerParameters): Promise<TransactionReminderWorker> {
+    return import('@ivy/wallet/IvyAndroidApp')
+      .then(({ ensureAppRuntime }) => ensureAppRuntime())
+      .then(() =>
+        appRuntime().runPromise(
+          Effect.gen(function* () {
+            const factory = yield* TransactionReminderWorker_AssistedFactory.Tag;
+            return factory.create(appContext, params);
+          }).pipe(Effect.provide(TransactionReminderWorker_AssistedFactory.layer)),
+        ),
+      );
   }
 }
 
@@ -127,7 +145,7 @@ export class TransactionReminderWorker_AssistedFactory {
     private readonly timeConverter: TimeConverter,
   ) {}
 
-  create(appContext: AndroidContext, params: unknown): TransactionReminderWorker {
+  create(appContext: AndroidContext, params: WorkerParameters): TransactionReminderWorker {
     return new TransactionReminderWorker(
       appContext,
       params,

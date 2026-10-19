@@ -123,9 +123,11 @@ and let compaction happen; resume from "Next steps".
   screen with scope `drive.appdata`; Android OAuth clients for `com.fernwallet.app` (release + Play signing SHA-1) and
   debug `com.fernwallet.app.expo` (+ `.debug` if used) with the debug keystore SHA-1. No webClientId. app.json plugin
   entry works as is; needs a dev build. `DEVELOPER_ERROR` = unregistered package/SHA-1.
-- **Headless background tasks (C8/B1):** FIXED in D1 — tasks and the widget handler await `ensureAppRuntime()`. Still:
-  Drive auto-backup loses WorkManager constraints (network/battery) and retry/backoff.
-- Runtime gaps (C8): `Context.noBackupFilesDir` missing; ~~two HttpClients~~ FIXED (polish): one Ktor-like runtime client
+- **Headless background tasks (C8/B1):** FIXED in D1 — tasks and the widget handler await `ensureAppRuntime()`.
+  ~~Drive auto-backup loses WorkManager constraints/backoff~~ FIXED (iteration 7b): `src/androidx/work.ts` WorkManager
+  runtime (both Drive and the transaction reminder; reminder's 8 PM initial delay restored). Left: battery-not-low
+  can't be checked (no `expo-battery`); **device check:** shared-interval rescheduling (see iteration-7b log).
+- Runtime gaps (C8): ~~`Context.noBackupFilesDir` missing~~ ADDED (7b); ~~two HttpClients~~ FIXED (polish): one Ktor-like runtime client
   `src/io/ktor/client.ts` (`parameter()`, plugins); DI keys unchanged (`KtorClientModule.HttpClient`, `DriveHttpClient`).
 - Runtime gaps (C1): ~~opencsv-like parser exists twice~~ FIXED (polish): shared `src/com/opencsv.ts` (opencsv 5.9,
   like Kotlin everywhere); **port bug fixed:** the old private copy in `CSVImporter` differed from 5.9 in 3 corner cases
@@ -138,10 +140,16 @@ and let compaction happen; resume from "Next steps".
 - ~~Box multi-root alignment / no `Modifier.layout {}` (B3–B5 legacy UI)~~ obsolete: that UI was deleted in iteration 6.
 - `DecimalFormat(-0.0)` → now prints `-0.00` like Java (FIXED). `KeyboardActions.onAny` (ADDED). `OutlinedIconButton.shape` + `IconButtonDefaults.outlinedIconButtonBorder` + `BorderStroke.copy` (ADDED).
 - ~~`@ivy/java/time` lacks ISO_*/RFC_1123 and AM/PM parsing~~ FIXED in iteration 5 (E2).
-- `KSerializerImpl.encodeToString` prints JS numbers (backup has its own exact encoder); `Field.map(valueSpec)` missing (local serializer in ExchangeRatesResponse); Charset/UTF-16 + HttpClient live in data files — could move to runtime.
+- ~~`KSerializerImpl.encodeToString` prints JS numbers~~ / ~~`Field.map(valueSpec)`~~ / ~~Charset in data files~~ FIXED (7b):
+  kotlinx-style Double printing in the runtime (backup's private encoder removed), `Field.map`, `@ivy/java/nio/charset`.
 - ~~`ComposeViewModelTest.runTest` TODO~~ / ~~model-testing fixtures~~ DONE in iteration 5 (react-test-renderer, fast-check).
-- ~~Test infra (shared stubs, test tsconfig)~~ DONE in iteration 6. Optional parity: `RoomDatabase.open` schema
-  validation after migrate (Kotlin Room does).
+- ~~Test infra (shared stubs, test tsconfig)~~ DONE in iteration 6. ~~`RoomDatabase.open` schema validation~~ ADDED (7b):
+  Room's `onValidateSchema` after migrations (`src/android/room/TableInfo.ts`), `IllegalStateException` + rollback.
+- **Ivy naming (user asked 2026-10-19 "why everything starts with ivy"):** code names mirror Kotlin on purpose
+  (`com.ivy.*` → `@ivy/*` alias, `Ivy*` classes) for side-by-side reading. User-visible leftovers: reminder
+  notification title `'Ivy Wallet'` (TransactionReminderWorker), strings `widget_description`,
+  `review_ivy_wallet_description`, `warning_import_csv_file`, `download_email_file_description` (all locales).
+  `ImportType` "Ivy Wallet" / `from_ivy_or_another_app` name the import *source* (correct). **Awaiting user decision.**
 
 ## Iteration 4 log (screen agents → lead merges nav graph)
 Screens live in `src/fern/screens/<area>/` (main, edit, transactions, reports, loans, onboarding, settings, misc).
@@ -265,6 +273,25 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   page written for Google (accurate to the code: local DB, drive.appdata only, Drive `about` email, currency-api,
   no analytics; Limited Use statement).
 
+### Iteration 7b (2026-10-19, second session; still no device)
+- Found unlogged work: commits `6ec7f0f` (CI emulator smoke walk: `scripts/e2e/*`, uiautomator driver, results to the
+  `e2e-results` branch + artifact) and `79fbc97` (Fern gaps: Legend 2-decimal %, BottomNav swipe shortcuts, skeleton
+  variants, Keypad ± key, ListRow selected; LICENSE removed), plus an **uncommitted runtime-gaps package**: Room schema
+  validation, `Context.noBackupFilesDir`, `@ivy/java/nio/charset` (shared Charset), `Field.map`, kotlinx Double printing in
+  `encodeToString`, `TimeUnit`, WorkManager runtime `src/androidx/work.ts` (Drive worker on it). Reviewed, kept.
+- **Bug fixed in that package:** expo-background-task (Android) runs ALL registered tasks from one worker with ONE
+  interval (last `registerTaskAsync` wins; a new interval only applies when the task count goes 0 → 1). The package
+  re-registered per task (15 min first run / backoff), which (a) made the still-raw transaction reminder fire every
+  run → repeated notifications, (b) with one task, unregistered the task inside its own run → cancels the running
+  worker. Now: `syncSchedule` keeps one interval = delay to the earliest due unique work; outside a run it re-registers
+  all tasks (pending worker rescheduled), inside a run it only sets the interval via a no-op anchor task
+  (`androidx.work.scheduler`) — executing tasks are never unregistered. Every task skips runs before its due time.
+- Reminder ported onto the runtime (`TransactionReminderWorker extends CoroutineWorker`, `setInitialDelay` → **8 PM
+  start restored**, KEEP/REPLACE like Kotlin). `test/androidx-work.test.ts` (6 tests) models expo's scheduler.
+- Gates: typecheck 0, lint 0 errors / 6 warnings, oxfmt clean, vitest 51 files / 526 tests, `expo export` OK.
+- **Device checks added:** reminder fires once at ~8 PM (not repeatedly), Drive auto-backup runs ~15 min after
+  enabling, then daily; `adb shell dumpsys jobscheduler | grep EXPO_BACKGROUND_WORKER` shows the expected delay.
+
 ## Iteration 6 log (done 2026-10-19)
 - Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
   impossible; CI config is written but can't be run until the repo has a GitHub remote.
@@ -322,9 +349,8 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
 1. ~~Watch the first CI run~~ ✅ green (iteration 7). Check the run for the iteration-7 commit (first release job run
    only on the first `v*` tag — watch it then).
 2. Install the APK (or `npx expo run:android`), walk the device verification backlog above, fix runtime bugs.
-3. Remaining polish (optional): runtime gaps in open issues (HttpClient merge, shared opencsv parser,
-   ~~`ListSerializer`~~ done in iteration 7), the Fern gaps left in the iteration-6 log (`Legend` 2-decimal % only
-   matters for the showcase), the 6 remaining lint warnings (false positives / Kotlin-shaped empty ctors).
+3. ~~Remaining polish~~ done (7b: runtime gaps; Fern gaps in `79fbc97`). Left: 6 lint warnings (Kotlin-shaped empty
+   ctors), battery-not-low constraint. **Ivy naming decision** (open issues) — apply what the user picks.
 4. Gate: APK installs and the backlog is walked. Commit, update this file.
 
 ## Iteration 6 plan (done — kept for reference)

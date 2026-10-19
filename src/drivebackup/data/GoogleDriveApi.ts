@@ -3,7 +3,7 @@ import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
 import type { File } from 'expo-file-system';
 import { Json } from '@ivy/base/di/KotlinxSerializationModule';
-import { Charsets, toByteArray } from '@ivy/data/file/FileSystem';
+import { Charsets, toByteArray } from '@ivy/java/nio/charset';
 import { injectable } from '@ivy/di/Hilt';
 import { UUID } from '@ivy/kotlin/UUID';
 import { Field, serializable } from '@ivy/kotlinx/serialization';

@@ -4,6 +4,7 @@
  *   context.getString(R.string.total, a, b)   -> context.getString(R.string.total, a, b)
  *   stringResource(R.string.x)                -> stringResource(R.string.x)   (compose)
  *   context.filesDir / cacheDir               -> context.filesDir / context.cacheDir   (file:// URIs, expo-file-system)
+ *   context.noBackupFilesDir                  -> context.noBackupFilesDir
  */
 import * as EffectContext from 'effect/Context';
 import * as Layer from 'effect/Layer';
@@ -70,6 +71,14 @@ export class Context {
 
   get cacheDir(): string {
     return Paths.cache.uri.replace(/\/$/, '');
+  }
+
+  /**
+   * `context.noBackupFilesDir` (`/data/data/<pkg>/no_backup`, file:// URI string, no trailing slash): the sibling of
+   * `filesDir`, excluded from Android Auto Backup.
+   */
+  get noBackupFilesDir(): string {
+    return `${this.filesDir.replace(/\/files$/, '')}/no_backup`;
   }
 
   /** `context.getDatabasePath(name)` — Room's location: /data/data/<pkg>/databases/<name> */

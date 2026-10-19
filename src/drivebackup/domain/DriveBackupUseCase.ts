@@ -283,7 +283,7 @@ export class DriveBackupUseCase {
 
   private workDir(): Directory {
     // Not cacheDir: BackupDataUseCase wipes the whole cache directory after export/import
-    const dir = new Directory(noBackupFilesDir(this.context), 'drive_backup');
+    const dir = new Directory(this.context.noBackupFilesDir, 'drive_backup');
     if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
     return dir;
   }
@@ -328,12 +328,4 @@ function deleteFile(file: File): void {
   } catch {
     // java.io.File.delete() returns false instead of throwing
   }
-}
-
-/**
- * NOTE(port): `context.noBackupFilesDir` (`/data/data/<pkg>/no_backup`) isn't in the runtime `Context`; it's the
- * sibling of `filesDir`, like `Context.databasesDir`.
- */
-function noBackupFilesDir(context: Context): string {
-  return `${context.filesDir.replace(/\/files$/, '')}/no_backup`;
 }

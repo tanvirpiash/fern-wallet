@@ -14,9 +14,8 @@ import { DispatchersProvider } from '@ivy/base/threading/DispatchersProvider';
 import { groupBy, persistentListOf } from '@ivy/kotlin/collections';
 import { tryCatch, tryFinally } from '@ivy/kotlin/coroutines';
 import { kContains } from '@ivy/kotlin/equals';
-import { doubleToString, error, nn, type Pair } from '@ivy/kotlin/Kotlin';
+import { error, nn, type Pair } from '@ivy/kotlin/Kotlin';
 import type { UUID } from '@ivy/kotlin/UUID';
-import { FieldSpec, KSerializerImpl, type KSerializer } from '@ivy/kotlinx/serialization';
 import { DataObserver, DataWriteEvent } from '../DataObserver';
 import { AccountDao } from '../db/dao/read/AccountDao';
 import { BudgetDao } from '../db/dao/read/BudgetDao';
@@ -37,7 +36,8 @@ import { WriteSettingsDao } from '../db/dao/write/WriteSettingsDao';
 import { WriteTagAssociationDao } from '../db/dao/write/WriteTagAssociationDao';
 import { WriteTagDao } from '../db/dao/write/WriteTagDao';
 import { WriteTransactionDao } from '../db/dao/write/WriteTransactionDao';
-import { Charsets, FileSystem, toByteArray } from '../file/FileSystem';
+import { Charsets, toByteArray } from '@ivy/java/nio/charset';
+import { FileSystem } from '../file/FileSystem';
 import type { Account } from '../model/Account';
 import { AccountRepository } from '../repository/AccountRepository';
 import { AccountMapper } from '../repository/mapper/AccountMapper';
@@ -181,11 +181,7 @@ export class BackupDataUseCase {
         tagAssociations: tagAssociations,
       });
 
-      // NOTE(port): `json.encodeToString(completeData)`. The runtime's `encodeToString` prints Doubles the JS way
-      // (`0`, `1e21`); kotlinx prints Kotlin's `Double.toString()` (`0.0`, `1.0E21`). To keep the backup
-      // byte-compatible with the Kotlin app this walks the same KSerializer (encodeDefaults = false) and
-      // formats Doubles like Kotlin.
-      return kotlinxEncodeToString(IvyWalletCompleteData, completeData);
+      return this.json.encodeToString(IvyWalletCompleteData, completeData);
     });
   }
 
@@ -496,45 +492,4 @@ function javaHashMapToRecord(map: ReadonlyMap<string, string>): Record<string, s
   const out: Record<string, string> = {};
   for (const it of ordered) out[it.key] = it.value;
   return out;
-}
-
-/**
- * kotlinx `Json.encodeToString` (encodeDefaults = false) with Kotlin number formatting: walks the KSerializer's
- * field specs over its `encode()` output and prints Double/Float fields with Kotlin's `Double.toString()`.
- */
-function kotlinxEncodeToString<T>(serializer: KSerializer<T>, value: T): string {
-  return encodeObject(serializer as KSerializer<unknown>, serializer.encode(value));
-}
-
-function encodeObject(serializer: KSerializer<unknown>, encoded: Record<string, unknown>): string {
-  const specs = new Map<string, FieldSpec<unknown>>();
-  for (const [key, f] of Object.entries(serializer.fields as Record<string, FieldSpec<unknown>>)) {
-    specs.set(f.serialName ?? key, f);
-  }
-  const parts: string[] = [];
-  for (const [name, v] of Object.entries(encoded)) {
-    const spec = specs.get(name);
-    parts.push(`${JSON.stringify(name)}:${spec != null ? encodeJsonValue(spec, v) : JSON.stringify(v)}`);
-  }
-  return `{${parts.join(',')}}`;
-}
-
-function encodeJsonValue(spec: FieldSpec<unknown> | KSerializer<unknown>, v: unknown): string {
-  if (v === null || v === undefined) return 'null';
-  if (spec instanceof KSerializerImpl) return encodeObject(spec, v as Record<string, unknown>);
-  switch (spec.kind) {
-    case 'double':
-    case 'float':
-      return doubleToString(v as number);
-    case 'list':
-      return `[${(v as unknown[]).map((e) => encodeJsonValue(nn(spec.element), e)).join(',')}]`;
-    case 'object':
-      return encodeObject(spec.element as KSerializer<unknown>, v as Record<string, unknown>);
-    case 'map':
-      return `{${Object.entries(v as Record<string, unknown>)
-        .map(([k, e]) => `${JSON.stringify(k)}:${encodeJsonValue(nn(spec.element), e)}`)
-        .join(',')}}`;
-    default:
-      return JSON.stringify(v);
-  }
 }

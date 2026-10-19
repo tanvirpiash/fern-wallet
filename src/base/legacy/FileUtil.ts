@@ -1,5 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 import type { Context } from '@ivy/android/content/Context';
+import { Charsets, toByteArray } from '@ivy/java/nio/charset';
 import { runCatching } from '@ivy/kotlin/Kotlin';
 
 // NOTE(port): `android.net.Uri` has no runtime counterpart yet; URIs are their string form (`uri.toString()`).
@@ -24,7 +25,7 @@ export function writeToFile(context: Context, uri: string, content: string): voi
   try {
     // NOTE(port): `contentResolver.openFileDescriptor(uri, "w")` + `writer(charset = Charsets.UTF_16)` →
     // expo-file-system `File(uri).writeSync` with the same bytes Java writes (BOM + UTF-16BE).
-    new File(uri).writeSync(encodeUtf16(content));
+    new File(uri).writeSync(toByteArray(content, Charsets.UTF_16));
   } catch (e) {
     // NOTE(port): Kotlin catches FileNotFoundException / IOException; expo-file-system errors aren't typed, so
     // every error is caught and printed (`e.printStackTrace()`).
@@ -80,17 +81,4 @@ function uriPath(uri: string): string | null {
 /** `java.io.File(path).name` */
 function fileName(path: string): string {
   return path.substring(path.lastIndexOf('/') + 1);
-}
-
-/** Java `Charsets.UTF_16` encoder: big-endian with a byte-order mark. */
-function encodeUtf16(content: string): Uint8Array {
-  const bytes = new Uint8Array(2 + content.length * 2);
-  bytes[0] = 0xfe;
-  bytes[1] = 0xff;
-  for (let i = 0; i < content.length; i++) {
-    const unit = content.charCodeAt(i);
-    bytes[2 + i * 2] = unit >> 8;
-    bytes[3 + i * 2] = unit & 0xff;
-  }
-  return bytes;
 }

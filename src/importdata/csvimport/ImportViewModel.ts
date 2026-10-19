@@ -7,7 +7,8 @@ import { type MutableState, type State, mutableStateOf } from '@ivy/compose/runt
 import { ViewModel, viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
 import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
 import { ImportResult } from '@ivy/data/backup/ImportResult';
-import { Charsets, FileSystem } from '@ivy/data/file/FileSystem';
+import { FileSystem } from '@ivy/data/file/FileSystem';
+import { Charsets } from '@ivy/java/nio/charset';
 import { TestIdlingResource } from '@ivy/frp/test/TestIdlingResource';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { CSVImporter } from '@ivy/legacy/domain/deprecated/logic/csv/CSVImporter';

@@ -18,6 +18,13 @@ import * as Effect from 'effect/Effect';
 import { openDatabaseSync, type SQLiteBindValue, type SQLiteDatabase } from 'expo-sqlite';
 import { appContext } from '@ivy/android/content/Context';
 import { RoomDatabase, type Migration } from '@ivy/android/room/Room';
+import {
+  describeTable,
+  readTableInfo,
+  tableMatches,
+  type ColumnInfo,
+  type TableInfo,
+} from '@ivy/android/room/TableInfo';
 import { IllegalStateException } from '@ivy/kotlin/Kotlin';
 
 const SCHEMAS_DIR = path.resolve(import.meta.dirname, '../resources/room-schemas');
@@ -70,34 +77,9 @@ function createSqlOf(entity: EntityBundle): string {
   return entity.createSql.replace('${TABLE_NAME}', entity.tableName);
 }
 
-// ---------------------------------------------------------------- TableInfo (androidx.room.util.TableInfo)
+// ---------------------------------------------------------------- TableInfo (runtime `@ivy/android/room/TableInfo`)
 
-/** `SchemaInfoUtilKt.findAffinity` — SQLite's column affinity rules (https://www.sqlite.org/datatype3.html). */
-function findAffinity(type: string | null): string {
-  if (type == null) return 'BLOB';
-  const upper = type.toUpperCase();
-  if (upper.includes('INT')) return 'INTEGER';
-  if (upper.includes('CHAR') || upper.includes('CLOB') || upper.includes('TEXT')) return 'TEXT';
-  if (upper.includes('BLOB')) return 'BLOB';
-  if (upper.includes('REAL') || upper.includes('FLOA') || upper.includes('DOUB')) return 'REAL';
-  return 'NUMERIC';
-}
-
-interface ColumnInfo {
-  readonly name: string;
-  readonly affinity: string;
-  readonly notNull: boolean;
-  readonly primaryKeyPosition: number;
-  readonly defaultValue: string | null;
-}
-
-interface TableInfo {
-  readonly name: string;
-  readonly columns: ReadonlyMap<string, ColumnInfo>;
-  readonly foreignKeys: readonly string[];
-  readonly indices: readonly string[];
-}
-
+/** The expected `TableInfo` of an entity in Room's exported schema JSON. */
 function expectedTableInfo(entity: EntityBundle): TableInfo {
   const columns = new Map<string, ColumnInfo>();
   for (const f of entity.fields) {
@@ -115,75 +97,6 @@ function expectedTableInfo(entity: EntityBundle): TableInfo {
     foreignKeys: (entity.foreignKeys ?? []).map((it) => JSON.stringify(it)),
     indices: (entity.indices ?? []).map((it) => `${it.name}(${it.unique ? 'unique ' : ''}${it.columnNames.join(',')})`),
   };
-}
-
-/** `TableInfo.read(database, tableName)` */
-function readTableInfo(db: SQLiteDatabase, tableName: string): TableInfo {
-  const columns = new Map<string, ColumnInfo>();
-  for (const c of db.getAllSync<{ name: string; type: string; notnull: number; pk: number; dflt_value: string | null }>(
-    `PRAGMA table_info(\`${tableName}\`)`,
-  )) {
-    columns.set(c.name, {
-      name: c.name,
-      affinity: findAffinity(c.type),
-      notNull: c.notnull !== 0,
-      primaryKeyPosition: c.pk,
-      defaultValue: c.dflt_value,
-    });
-  }
-  const foreignKeys = db
-    .getAllSync<Record<string, unknown>>(`PRAGMA foreign_key_list(\`${tableName}\`)`)
-    .map((it) => JSON.stringify(it));
-  // Room only reads indices created with CREATE INDEX (origin 'c'); PK/unique auto-indices are skipped.
-  const indices = db
-    .getAllSync<{ name: string; unique: number; origin: string }>(`PRAGMA index_list(\`${tableName}\`)`)
-    .filter((it) => it.origin === 'c')
-    .map((it) => {
-      const cols = db
-        .getAllSync<{ seqno: number; name: string }>(`PRAGMA index_info(\`${it.name}\`)`)
-        .sort((a, b) => a.seqno - b.seqno)
-        .map((c) => c.name);
-      return `${it.name}(${it.unique ? 'unique ' : ''}${cols.join(',')})`;
-    });
-  return { name: tableName, columns, foreignKeys, indices };
-}
-
-/** `TableInfo.Column.defaultValueEqualsCommon` (ignores surrounding parentheses). */
-function defaultValueEquals(current: string, other: string | null): boolean {
-  if (current === other) return true;
-  const strip = (s: string) => {
-    let v = s.trim();
-    while (v.startsWith('(') && v.endsWith(')')) v = v.substring(1, v.length - 1).trim();
-    return v;
-  };
-  return other != null && strip(current) === strip(other);
-}
-
-/** `TableInfo.Column.equals` for an entity column (expected) vs. a database column (found). */
-function columnMatches(expected: ColumnInfo, found: ColumnInfo | undefined): boolean {
-  if (found == null) return false;
-  if (expected.primaryKeyPosition !== found.primaryKeyPosition) return false;
-  if (expected.name !== found.name) return false;
-  if (expected.notNull !== found.notNull) return false;
-  if (expected.defaultValue != null && !defaultValueEquals(expected.defaultValue, found.defaultValue)) return false;
-  return expected.affinity === found.affinity;
-}
-
-function tableMatches(expected: TableInfo, found: TableInfo): boolean {
-  if (expected.columns.size !== found.columns.size) return false;
-  for (const [name, col] of expected.columns) if (!columnMatches(col, found.columns.get(name))) return false;
-  if (expected.foreignKeys.join('|') !== found.foreignKeys.join('|')) return false;
-  return [...expected.indices].sort().join('|') === [...found.indices].sort().join('|');
-}
-
-function describeTable(t: TableInfo): string {
-  const cols = [...t.columns.values()]
-    .map(
-      (c) =>
-        `${c.name}(affinity=${c.affinity}, notNull=${c.notNull}, primaryKeyPosition=${c.primaryKeyPosition}, defaultValue='${c.defaultValue ?? 'undefined'}')`,
-    )
-    .join(', ');
-  return `TableInfo{name='${t.name}', columns={${cols}}, foreignKeys=[${t.foreignKeys.join(', ')}], indices=[${t.indices.join(', ')}]}`;
 }
 
 /** Room's schema validation (`onValidateSchema` / `MigrationTestHelper.validateMigration`). */

@@ -1,7 +1,9 @@
 /**
  * kotlinx.serialization equivalent: declare a `@Serializable` class's properties once with `Field`s and get
  *  - an Effect `Schema` used to decode JSON (validation, `ignoreUnknownKeys = true`, `isLenient = true`)
- *  - an encoder with kotlinx semantics (`encodeDefaults = false`: properties equal to their default are omitted)
+ *  - an encoder with kotlinx semantics (`encodeDefaults = false`: properties equal to their default are omitted);
+ *    `encodeToString` prints the JSON text like kotlinx (Double/Float with Kotlin's `Double.toString()`: `1.0`,
+ *    `1.0E21`; non-finite numbers are rejected like `allowSpecialFloatingPointValues = false`)
  *  - a `create(…)` that applies Kotlin constructor defaults
  * The same field specs drive Room column mapping (`@ivy/android/room`).
  *
@@ -25,6 +27,7 @@ import * as Schema from 'effect/Schema';
 import * as SchemaTransformation from 'effect/SchemaTransformation';
 import type { Instant, LocalDateTime } from '@ivy/java/time';
 import { Instant as JInstant, ZoneOffset } from '@ivy/java/time';
+import { doubleToString } from '@ivy/kotlin/Kotlin';
 import type { UUID } from '@ivy/kotlin/UUID';
 import { UUID as KUUID } from '@ivy/kotlin/UUID';
 
@@ -98,9 +101,11 @@ export const Field = {
     new FieldSpec<E>('enum', false, null, null, Object.values(values)),
   list: <E>(element: FieldSpec<E> | KSerializer<E>) =>
     new FieldSpec<E[]>('list', false, null, null, null, element as FieldSpec<unknown>),
-  /** `Map<String, String>` / `HashMap<String, String>` */
-  stringMap: () =>
-    new FieldSpec<Record<string, string>>('map', false, null, null, null, Field.string() as FieldSpec<unknown>),
+  /** `Map<String, V>` (a JSON object) with values described by `valueSpec`, e.g. `Map<String, Double>` → `Field.map(Field.double())` */
+  map: <V>(valueSpec: FieldSpec<V> | KSerializer<V>) =>
+    new FieldSpec<Record<string, V>>('map', false, null, null, null, valueSpec as FieldSpec<unknown>),
+  /** `Map<String, String>` / `HashMap<String, String>` (= `Field.map(Field.string())`) */
+  stringMap: () => Field.map(Field.string()),
   /** nested `@Serializable` object */
   obj: <E>(serializer: KSerializer<E>) =>
     new FieldSpec<E>('object', false, null, null, null, serializer as KSerializer<unknown>),
@@ -130,7 +135,7 @@ export function encodeValue(spec: FieldSpec<unknown> | KSerializer<unknown>, v: 
     case 'list':
       return (v as unknown[]).map((e) => encodeValue(s.element!, e));
     case 'map':
-      return { ...(v as Record<string, unknown>) };
+      return mapValues(v as Record<string, unknown>, (e) => encodeValue(s.element!, e));
     case 'object':
       return (s.element as KSerializer<unknown>).encode(v);
     default:
@@ -195,7 +200,7 @@ function primitiveSchema(spec: FieldSpec<unknown> | KSerializer<unknown>): Schem
       base = Schema.Array(primitiveSchema(s.element!) as never) as unknown as Schema.Top;
       break;
     case 'map':
-      base = Schema.Record(Schema.String, Schema.String) as unknown as Schema.Top;
+      base = Schema.Record(Schema.String, primitiveSchema(s.element!) as never) as unknown as Schema.Top;
       break;
     case 'object':
       base = (s.element as KSerializer<unknown>).schema as unknown as Schema.Top;
@@ -221,8 +226,54 @@ function reviveValue(spec: FieldSpec<unknown> | KSerializer<unknown>, v: unknown
       return Math.trunc(v as number);
     case 'list':
       return (v as unknown[]).map((e) => reviveValue(s.element!, e));
+    case 'map':
+      return mapValues(v as Record<string, unknown>, (e) => reviveValue(s.element!, e));
     default:
       return v;
+  }
+}
+
+function mapValues(v: Record<string, unknown>, f: (e: unknown) => unknown): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, e] of Object.entries(v)) out[k] = f(e);
+  return out;
+}
+
+// ---------------------------------------------------------------- JSON text (kotlinx `Json.encodeToString`)
+
+/**
+ * A Double/Float as kotlinx prints it: Kotlin's `Double.toString()` (`1.0`, `1.5E-4`). Non-finite values throw like
+ * kotlinx's default `allowSpecialFloatingPointValues = false` (`JsonEncodingException`, a `SerializationException`).
+ */
+function printDouble(v: number): string {
+  if (!Number.isFinite(v)) {
+    throw new SerializationException(
+      `Unexpected special floating-point value ${doubleToString(v)}. By default, non-finite floating point values are prohibited because they do not conform JSON specification. It is possible to deserialize them using 'JsonBuilder.allowSpecialFloatingPointValues = true'`,
+    );
+  }
+  return doubleToString(v);
+}
+
+/** An `encodeValue` result -> JSON text, formatted by the spec's kind like kotlinx's JSON encoder. */
+function printValue(spec: FieldSpec<unknown> | KSerializer<unknown>, v: unknown): string {
+  if (v === null || v === undefined) return 'null';
+  if (spec instanceof KSerializerImpl) return spec.printEncoded(v);
+  const s = spec as FieldSpec<unknown>;
+  switch (s.kind) {
+    case 'double':
+    case 'float':
+      return printDouble(v as number);
+    case 'list':
+      return `[${(v as unknown[]).map((e) => printValue(s.element!, e)).join(',')}]`;
+    case 'map':
+      return `{${Object.entries(v as Record<string, unknown>)
+        .map(([k, e]) => `${JSON.stringify(k)}:${printValue(s.element!, e)}`)
+        .join(',')}}`;
+    case 'object':
+      return printValue(s.element as KSerializer<unknown>, v);
+    default:
+      // strings, uuids, enums, booleans; Int/Long (and Instant/LocalDateTime epoch millis) print as integers
+      return JSON.stringify(v);
   }
 }
 
@@ -341,9 +392,24 @@ export class KSerializerImpl<T> {
     return out;
   }
 
-  /** `json.encodeToString(value)` */
+  /** `json.encodeToString(value)` — kotlinx's compact JSON text (see `printValue`). */
   encodeToString(value: T): string {
-    return JSON.stringify(this.encode(value));
+    return this.printEncoded(this.encode(value));
+  }
+
+  /** @internal `encode()` output -> JSON text: each property is printed by its field spec. */
+  printEncoded(encoded: unknown): string {
+    const specs = new Map<string, FieldSpec<unknown>>();
+    for (const key of Object.keys(this.fields) as (keyof T & string)[]) {
+      const f = this.fields[key] as FieldSpec<unknown>;
+      specs.set(f.serialName ?? key, f);
+    }
+    const parts: string[] = [];
+    for (const [name, v] of Object.entries(encoded as Record<string, unknown>)) {
+      const spec = specs.get(name);
+      parts.push(`${JSON.stringify(name)}:${spec != null ? printValue(spec, v) : JSON.stringify(v)}`);
+    }
+    return `{${parts.join(',')}}`;
   }
 }
 
@@ -390,6 +456,10 @@ class ListSerializerImpl<E> extends KSerializerImpl<readonly E[]> {
 
   override encode(value: readonly E[]): Record<string, unknown> {
     return value.map((e) => encodeValue(this.elementSerializer, e)) as unknown as Record<string, unknown>;
+  }
+
+  override printEncoded(encoded: unknown): string {
+    return `[${(encoded as readonly unknown[]).map((e) => printValue(this.elementSerializer, e)).join(',')}]`;
   }
 }
 

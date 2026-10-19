@@ -5,7 +5,8 @@ import * as Stream from 'effect/Stream';
 import { CSVReaderBuilder, StringReader, type LineValidator, type RowValidator } from '@ivy/com/opencsv';
 import { mutableStateOf, produceState, remember } from '@ivy/compose/runtime';
 import { ViewModel, viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
-import { type Charset, Charsets, FileSystem } from '@ivy/data/file/FileSystem';
+import { FileSystem } from '@ivy/data/file/FileSystem';
+import { type Charset, Charsets } from '@ivy/java/nio/charset';
 import { CSVImporterV2 } from '@ivy/importdata/csv/domain/CSVImporterV2';
 import { SAMPLE_SIZE, parseStatus } from '@ivy/importdata/csv/domain/ParseStatus';
 import {

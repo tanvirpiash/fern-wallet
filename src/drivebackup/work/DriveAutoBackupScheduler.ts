@@ -1,14 +1,23 @@
 import * as EffectContext from 'effect/Context';
 import type * as Layer from 'effect/Layer';
-import * as BackgroundTask from 'expo-background-task';
 import { Context } from '@ivy/android/content/Context';
+import {
+  BackoffPolicy,
+  Constraints,
+  defineUniqueWork,
+  ExistingPeriodicWorkPolicy,
+  NetworkType,
+  PeriodicWorkRequestBuilder,
+  WorkManager,
+} from '@ivy/androidx/work';
 import { injectable } from '@ivy/di/Hilt';
+import { TimeUnit } from '@ivy/java/util';
+import { DriveAutoBackupWorker } from './DriveAutoBackupWorker';
 
 /**
- * NOTE(port): WorkManager → `expo-background-task` (the task itself is defined in `DriveAutoBackupWorker.ts`,
- * which must be imported at app start). Differences: the OS schedules background tasks with a *minimum* interval
- * only; `Constraints` (network connected, battery not low) and the exponential backoff criteria can't be
- * expressed, so they're dropped. `ExistingPeriodicWorkPolicy.UPDATE` → registering again updates the interval.
+ * NOTE(port): WorkManager → the `@ivy/androidx/work` runtime on `expo-background-task` (see its header for what
+ * maps 1:1 and the gaps: `setRequiresBatteryNotLow` can't be checked, timing is best-effort). The unique work's
+ * task is defined at the bottom of this file, so this module must be imported at app start (`index.ts`).
  */
 export class DriveAutoBackupScheduler {
   static readonly Tag = EffectContext.Service<DriveAutoBackupScheduler>(
@@ -26,28 +35,32 @@ export class DriveAutoBackupScheduler {
   ) {}
 
   schedule(): void {
-    // Constraints.Builder()
-    //     .setRequiredNetworkType(NetworkType.CONNECTED)
-    //     .setRequiresBatteryNotLow(true)
-    // NOTE(port): not supported by expo-background-task (see class note).
+    const constraints = new Constraints.Builder()
+      .setRequiredNetworkType(NetworkType.CONNECTED)
+      .setRequiresBatteryNotLow(true)
+      .build();
 
-    // PeriodicWorkRequestBuilder<DriveAutoBackupWorker>(1, TimeUnit.DAYS)
-    //     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_MINUTES, TimeUnit.MINUTES)
-    const minimumIntervalMinutes = 24 * 60;
-    void DriveAutoBackupScheduler.BACKOFF_MINUTES;
+    const request = PeriodicWorkRequestBuilder(DriveAutoBackupWorker, 1, TimeUnit.DAYS)
+      .setConstraints(constraints)
+      .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, DriveAutoBackupScheduler.BACKOFF_MINUTES, TimeUnit.MINUTES)
+      .build();
 
-    // WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
-    BackgroundTask.registerTaskAsync(DriveAutoBackupScheduler.WORK_NAME, {
-      minimumInterval: minimumIntervalMinutes,
-    }).catch((e: unknown) => console.error(e));
+    WorkManager.getInstance(this.context).enqueueUniquePeriodicWork(
+      DriveAutoBackupScheduler.WORK_NAME,
+      ExistingPeriodicWorkPolicy.UPDATE,
+      request,
+    );
   }
 
   cancel(): void {
-    // WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
-    BackgroundTask.unregisterTaskAsync(DriveAutoBackupScheduler.WORK_NAME).catch(() => undefined);
+    WorkManager.getInstance(this.context).cancelUniqueWork(DriveAutoBackupScheduler.WORK_NAME);
   }
 
-  /** @internal (Kotlin `private const val`, shared with the task definition in `DriveAutoBackupWorker.ts`) */
+  /** @internal (Kotlin `private const val`, also used by the task definition below) */
   static readonly WORK_NAME = 'GOOGLE_DRIVE_AUTO_BACKUP_WORK';
   private static readonly BACKOFF_MINUTES = 30;
 }
+
+// NOTE(port): WorkManager's scheduler for this unique work (expo-task-manager needs the task at module scope).
+// The worker class is read lazily: `DriveAutoBackupWorker` → `DriveBackupUseCase` → this module is an import cycle.
+defineUniqueWork(DriveAutoBackupScheduler.WORK_NAME, () => DriveAutoBackupWorker);

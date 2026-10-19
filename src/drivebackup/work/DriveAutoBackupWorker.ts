@@ -4,46 +4,39 @@ import type * as Layer from 'effect/Layer';
 import * as Option from 'effect/Option';
 import * as Result from 'effect/Result';
 import * as Stream from 'effect/Stream';
-import * as BackgroundTask from 'expo-background-task';
-import * as TaskManager from 'expo-task-manager';
-import { Context as AndroidContext } from '@ivy/android/content/Context';
+import type { Context as AndroidContext } from '@ivy/android/content/Context';
+import { CoroutineWorker, ListenableWorker, type WorkerParameters } from '@ivy/androidx/work';
 import { appRuntime } from '@ivy/di/AppRuntime';
 import { injectable } from '@ivy/di/Hilt';
 import { DriveBackupPrefs } from '../data/DriveBackupPrefs';
 import { DriveBackupUseCase } from '../domain/DriveBackupUseCase';
-import { DriveAutoBackupScheduler } from './DriveAutoBackupScheduler';
 
 /**
  * `@HiltWorker class DriveAutoBackupWorker @AssistedInject constructor(...) : CoroutineWorker(appContext, params)`
  *
- * NOTE(port): there is no WorkManager on React Native. The worker keeps its shape and runs as an
- * `expo-background-task` task (defined at the bottom of this file — **this module must be imported at app start**),
- * built by `DriveAutoBackupWorker_AssistedFactory` (Hilt's `HiltWorkerFactory`).
- * `Result.success()` → `BackgroundTaskResult.Success`, `Result.failure()` → `Failed`. Background tasks can't ask
- * for a retry: `Result.retry()` → `Failed` (the OS runs the task again at its next interval), and there's no
- * `runAttemptCount` (always 0).
+ * NOTE(port): runs on the `@ivy/androidx/work` runtime (WorkManager on expo-background-task; the unique work's task
+ * is defined in `DriveAutoBackupScheduler.ts`). `runAttemptCount` and `Result.retry()` (exponential backoff from
+ * the scheduler's backoff criteria) behave like WorkManager. The runtime builds the worker with `createWorker`,
+ * through `DriveAutoBackupWorker_AssistedFactory` from the app runtime (Hilt's `HiltWorkerFactory`).
  */
-export class DriveAutoBackupWorker {
-  /** `CoroutineWorker.applicationContext` */
-  readonly applicationContext: AndroidContext;
-
-  /** `ListenableWorker.runAttemptCount` (see class note) */
-  readonly runAttemptCount: number = 0;
+export class DriveAutoBackupWorker extends CoroutineWorker {
+  /** NOTE(port): `DriveAutoBackupWorker::class.java.name` (see `WorkerClass`). */
+  static readonly workerClassName = 'com.ivy.drivebackup.work.DriveAutoBackupWorker';
 
   constructor(
     /** @Assisted */ appContext: AndroidContext,
-    /** @Assisted */ readonly params: unknown,
+    /** @Assisted */ params: WorkerParameters,
     private readonly driveBackupUseCase: DriveBackupUseCase,
     private readonly prefs: DriveBackupPrefs,
   ) {
-    this.applicationContext = appContext;
+    super(appContext, params);
   }
 
-  doWork(): Effect.Effect<BackgroundTask.BackgroundTaskResult> {
+  override doWork(): Effect.Effect<ListenableWorker.Result> {
     return Effect.gen({ self: this }, function* () {
       const settings = Option.getOrThrow(yield* Stream.runHead(this.prefs.settings));
       if (!settings.connected || !settings.autoBackupEnabled) {
-        return BackgroundTask.BackgroundTaskResult.Success;
+        return ListenableWorker.Result.success();
       }
 
       const result = yield* this.driveBackupUseCase.backup();
@@ -52,19 +45,37 @@ export class DriveAutoBackupWorker {
           switch (error._tag) {
             // Retrying won't help until the user reconnects in the app
             case 'ConsentRequired':
-              return BackgroundTask.BackgroundTaskResult.Failed;
+              return ListenableWorker.Result.failure();
             case 'Failure':
               return this.runAttemptCount < DriveAutoBackupWorker.MAX_ATTEMPTS
-                ? BackgroundTask.BackgroundTaskResult.Failed // Result.retry()
-                : BackgroundTask.BackgroundTaskResult.Failed;
+                ? ListenableWorker.Result.retry()
+                : ListenableWorker.Result.failure();
           }
         },
-        onSuccess: () => BackgroundTask.BackgroundTaskResult.Success,
+        onSuccess: () => ListenableWorker.Result.success(),
       });
     });
   }
 
   private static readonly MAX_ATTEMPTS = 3;
+
+  /**
+   * NOTE(port): `HiltWorkerFactory.createWorker(…)` for this class. Headless start: builds the app runtime
+   * (IvyAndroidApp.onCreate) when the task runs while the app is closed. Dynamic import: IvyAndroidApp imports the
+   * whole DI graph (incl. this module), a static import would create an import cycle at module init.
+   */
+  static createWorker(appContext: AndroidContext, params: WorkerParameters): Promise<DriveAutoBackupWorker> {
+    return import('@ivy/wallet/IvyAndroidApp')
+      .then(({ ensureAppRuntime }) => ensureAppRuntime())
+      .then(() =>
+        appRuntime().runPromise(
+          Effect.gen(function* () {
+            const factory = yield* DriveAutoBackupWorker_AssistedFactory.Tag;
+            return factory.create(appContext, params);
+          }).pipe(Effect.provide(DriveAutoBackupWorker_AssistedFactory.layer)),
+        ),
+      );
+  }
 }
 
 /** NOTE(port): what Hilt generates for `@AssistedInject` (used instead of `HiltWorkerFactory`). */
@@ -83,39 +94,7 @@ export class DriveAutoBackupWorker_AssistedFactory {
     private readonly prefs: DriveBackupPrefs,
   ) {}
 
-  create(appContext: AndroidContext, params: unknown): DriveAutoBackupWorker {
+  create(appContext: AndroidContext, params: WorkerParameters): DriveAutoBackupWorker {
     return new DriveAutoBackupWorker(appContext, params, this.driveBackupUseCase, this.prefs);
   }
-}
-
-/**
- * NOTE(port): WorkManager runs `DriveAutoBackupWorker` for the unique work name; with expo-task-manager the task
- * must be defined in the global scope, so this module has to be imported at app start (e.g. from the app entry
- * point). The worker is built through the app runtime (Hilt graph).
- */
-function runDriveAutoBackupWorker(taskName: string): Promise<BackgroundTask.BackgroundTaskResult> {
-  // NOTE(port, D1): headless start — build the app runtime (IvyAndroidApp.onCreate) when the task runs while the app
-  // is closed. Dynamic import: IvyAndroidApp imports the whole DI graph (incl. this module), a static import would
-  // create an import cycle at module init.
-  return import('@ivy/wallet/IvyAndroidApp')
-    .then(({ ensureAppRuntime }) => ensureAppRuntime())
-    .then(() =>
-      appRuntime().runPromise(
-        Effect.gen(function* () {
-          const appContext = yield* AndroidContext.Tag;
-          const factory = yield* DriveAutoBackupWorker_AssistedFactory.Tag;
-          return yield* factory.create(appContext, { taskName }).doWork();
-        }).pipe(Effect.provide(DriveAutoBackupWorker_AssistedFactory.layer), Effect.provide(AndroidContext.layer)),
-      ),
-    )
-    .catch((e: unknown) => {
-      console.error(`[runDriveAutoBackupWorker] failed`, e);
-      return BackgroundTask.BackgroundTaskResult.Failed;
-    });
-}
-
-if (!TaskManager.isTaskDefined(DriveAutoBackupScheduler.WORK_NAME)) {
-  TaskManager.defineTask(DriveAutoBackupScheduler.WORK_NAME, () =>
-    runDriveAutoBackupWorker(DriveAutoBackupScheduler.WORK_NAME),
-  );
 }
