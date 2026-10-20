@@ -2,7 +2,7 @@
  * `expo-router` for unit tests (aliased in vitest.config.mts). The imperative `router` keeps an in-memory stack and
  * records every call, so tests can assert navigation: `import { routerStub } from 'expo-router'`.
  */
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { passThrough } from './host';
 
 type Href = string | { pathname: string; params?: Record<string, string> };
@@ -61,22 +61,20 @@ export function useFocusEffect(effect: () => void | (() => void)): void {
 export const navigationStub = {
   focused: true,
   listeners: new Set<() => void>(),
-  isFocused(): boolean {
-    return navigationStub.focused;
-  },
-  /** Only the navigator `state` event is modeled. */
-  addListener(_event: 'state', cb: () => void): () => void {
-    navigationStub.listeners.add(cb);
-    return () => navigationStub.listeners.delete(cb);
-  },
   setFocused(focused: boolean): void {
     navigationStub.focused = focused;
     for (const cb of navigationStub.listeners) cb();
   },
 };
 
-export function useNavigation(): typeof navigationStub {
-  return navigationStub;
+export function useIsFocused(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      navigationStub.listeners.add(cb);
+      return () => navigationStub.listeners.delete(cb);
+    },
+    () => navigationStub.focused,
+  );
 }
 
 export function useNavigationContainerRef(): { isReady(): boolean } {

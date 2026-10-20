@@ -121,7 +121,9 @@ async function shot(name) {
   const texts = parseNodes(xml)
     .map((n) => [n.text, n.desc].filter(Boolean).join(' | '))
     .filter(Boolean);
-  writeFileSync(join(OUT, `${base}.txt`), texts.join('\n') + '\n');
+  // An empty dump = uiautomator failed (vs. a screen without texts: the window's nodes are still listed).
+  const header = xml === '' ? '(uiautomator dump failed)\n' : `(${parseNodes(xml).length} nodes)\n`;
+  writeFileSync(join(OUT, `${base}.txt`), header + texts.join('\n') + '\n');
   return base;
 }
 
