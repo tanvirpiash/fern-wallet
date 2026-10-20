@@ -6,7 +6,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { currencyCode, isPositiveNumber } from '@ivy/core/money/currency';
 import { showToast } from '@ivy/core/toast';
-import { getBaseCurrency, SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
+import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
+import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import { deleteRate, EXCHANGE_RATES_TABLE, findAllRates, saveRate, type ExchangeRate } from '../data/exchangeRates';
 import { syncExchangeRates } from '../logic/syncExchangeRates';
 

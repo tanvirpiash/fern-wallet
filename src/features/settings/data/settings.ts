@@ -2,17 +2,15 @@
  * The `settings` table (one row): base currency, theme, buffer, name (Kotlin `SettingsDao` + `WriteSettingsDao`).
  * `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
-import { getLocales } from 'expo-localization';
 import { execute, executeMany, queryAll, queryFirst } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
-import { currencyCode } from '@ivy/core/money/currency';
 import { Theme } from '@ivy/base/legacy/Theme';
 
 export { Theme };
 
 export const SETTINGS_TABLE = 'settings';
 
-/** Used when neither the settings nor the device region give a currency. */
+/** Used when neither the settings nor the device region give a currency (`logic/currency.ts`). */
 export const FALLBACK_CURRENCY = 'USD';
 
 export interface Settings {
@@ -51,13 +49,6 @@ export function toSettings(row: SettingsRow): Settings {
 
 export function toSettingsRow(value: Settings): SettingsRow {
   return { ...value, isSynced: fromBoolean(value.isSynced), isDeleted: fromBoolean(value.isDeleted) };
-}
-
-/** The base currency: the settings row's, else the device region's currency, else USD. */
-export async function getBaseCurrency(): Promise<string> {
-  const row = await queryFirst<{ readonly currency: string | null }>('SELECT * FROM settings LIMIT 1');
-  const code = row?.currency ?? getLocales()[0]?.currencyCode ?? null;
-  return (code != null ? currencyCode(code) : null) ?? FALLBACK_CURRENCY;
 }
 
 // ---------------------------------------------------------------- reads (SettingsDao)

@@ -21,6 +21,7 @@ import * as loanRecordsTable from '@ivy/features/loans/data/loanRecords';
 import * as loansTable from '@ivy/features/loans/data/loans';
 import * as plannedTable from '@ivy/features/planned/data/plannedPaymentRules';
 import * as settingsTable from '@ivy/features/settings/data/settings';
+import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import * as tagsTable from '@ivy/features/tags/data/tags';
 import * as transactionsTable from '@ivy/features/transactions/data/transactions';
 import { type BackupData, decodeBackupJson, encodeBackupJson } from './backupFormat';
@@ -257,7 +258,7 @@ async function importedAccount(account: Account, baseCurrency: () => Promise<str
 
 async function saveImportedAccounts(backupAccounts: readonly Account[]): Promise<void> {
   let base: Promise<string> | null = null;
-  const baseCurrency = () => (base ??= settingsTable.getBaseCurrency());
+  const baseCurrency = () => (base ??= getBaseCurrency());
   const accounts: Account[] = [];
   for (const it of backupAccounts) {
     const account = await importedAccount(it, baseCurrency);

@@ -7,7 +7,7 @@ import * as Effect from 'effect/Effect';
 import { useAppContext } from '@ivy/core/appContext';
 import { runLegacy } from '@ivy/core/legacy';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
-import { getBaseCurrency } from '@ivy/features/settings/data/settings';
+import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
 import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
 import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';

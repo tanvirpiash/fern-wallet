@@ -14,7 +14,7 @@ import { File } from 'expo-file-system';
 import { currencyCode } from '@ivy/core/money/currency';
 import * as accountsTable from '@ivy/features/accounts/data/accounts';
 import * as categoriesTable from '@ivy/features/categories/data/categories';
-import { getBaseCurrency } from '@ivy/features/settings/data/settings';
+import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import * as transactionsTable from '@ivy/features/transactions/data/transactions';
 import { type Transaction, TransactionType } from '@ivy/features/transactions/data/transactions';
 import { encodeUtf16 } from './textEncoding';

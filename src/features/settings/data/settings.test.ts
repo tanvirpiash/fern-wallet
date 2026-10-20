@@ -40,12 +40,6 @@ describe('settings data', () => {
     expect(await settings.findById('s1')).toBeNull();
   });
 
-  it('getBaseCurrency reads the row currency, else falls back', async () => {
-    expect(await settings.getBaseCurrency()).toMatch(/^[A-Z]{3}$/);
-    await settings.save(row({ currency: 'BGN' }));
-    expect(await settings.getBaseCurrency()).toBe('BGN');
-  });
-
   it('upserts and deletes', async () => {
     await settings.saveMany([row({ id: 'a' }), row({ id: 'b' })]);
     await settings.save(row({ id: 'a', bufferAmount: 5 }));
