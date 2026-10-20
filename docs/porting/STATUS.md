@@ -478,6 +478,18 @@ Progress log:
   loans+balance, planned, settings+flags+disclaimer, reports+piechart, transactions+search. Wave 2 (after merge):
   edit transaction, home/main/accounts (+customer journey), onboarding, import/CSV (one importer), Drive backup.
   Then the domain pass (legacy Acts/Logic → plain functions) and phase C.
+- 2026-10-20: **phase B complete** — wave 1 (categories+budgets, loans+balance, planned, settings+flags+disclaimer,
+  reports+piechart, transactions+search) and wave 2 (edit transaction, main+home+accounts+customer journey,
+  onboarding+import+CSV with **one CSV importer** (13 sample imports identical to both old importers → golden file
+  `test/resources/csv/expected.json`), Drive backup on fetch + google-signin directly) merged; **no ViewModels left**
+  (`viewModelLayers` removed); Ktor port deleted; RepositoryMemo self-invalidates on table changes; 94 test files /
+  845 tests. CI walk run 20 (`fd45767`): disclaimer → login → start fresh → currency pass (driver fixed for the accounts
+  step's Skip/Next).
+- **Domain pass (next):** model decision — the table-module models (`src/features/*/data`) are THE model layer;
+  `legacy/datamodel`, `data/model`, mappers and repositories go. D1 app context + time (`IvyWalletCtx` → zustand,
+  TimeProvider/Converter/Formatter → `core/time`, DateTimePicker → awaitable pickers); D4 backup + CSV export without
+  kotlinx (byte-exact golden tests); then D2 read-side Acts/Logic and D3 write-side creators/logic → plain functions,
+  `runLegacy` calls replaced; then phase C deletes compose/kotlin/java/di/frp/Effect/mobx.
 - Device checks added: reminder notifications at 8 PM (permission: Kotlin only declares POST_NOTIFICATIONS, never
   requests — kept), auto-backup task registered after enabling Drive auto-backup, lock after 60 s background.
 - 2026-10-20: **A1** `core/db` (`0318e9c`), **A2** `core/storage` (`598d95f`), **A3** `core/i18n`: `t()` over a
