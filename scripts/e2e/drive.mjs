@@ -266,7 +266,9 @@ async function main() {
       '-d',
       'fernwallet://add-transaction?add_transaction_type_extra=EXPENSE',
     );
-    if (!(await find(/^(Add|Save)$|Expense/, 15000))) throw new Error('no edit-transaction screen after the deep link');
+    // a new expense opens with the amount keypad on top ("Set")
+    if (!(await find(/^(Add|Save|Set)$|Expense/, 15000)))
+      throw new Error('no edit-transaction screen after the deep link');
   });
   await home();
 

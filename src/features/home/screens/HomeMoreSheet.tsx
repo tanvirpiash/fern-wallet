@@ -3,7 +3,7 @@
  * shortcuts (settings, categories, theme switch, planned payments, budgets, loans, reports, exchange rates, share),
  * the savings goal ("buffer") with its left-to-spend bar, and the open-source link.
  */
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Theme } from '@ivy/base/legacy/Theme';
@@ -160,12 +160,17 @@ export function HomeMoreSheet({
   onBufferClick: () => void;
 }): ReactNode {
   const { colors, radius, space } = useFern();
+  // Leaving Home closes the sheet first: a Modal left open on a covered (frozen) screen doesn't come back intact.
+  const open = (href: Href) => {
+    onDismiss();
+    router.push(href);
+  };
 
   return (
     <Sheet visible={visible} onDismiss={onDismiss}>
       <View style={{ gap: space.xl }}>
         <Tappable
-          onPress={() => router.push(Routes.search)}
+          onPress={() => open(Routes.search)}
           scale={false}
           accessibilityLabel={t('search_transactions')}
           style={{
@@ -187,22 +192,18 @@ export function HomeMoreSheet({
         <View>
           <SectionHeader title={t('quick_access')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.s }}>
-            <QuickTile icon={Icons.Settings} label={t('settings')} onPress={() => router.push(Routes.settings)} />
-            <QuickTile icon={Icons.Categories} label={t('categories')} onPress={() => router.push(Routes.categories)} />
+            <QuickTile icon={Icons.Settings} label={t('settings')} onPress={() => open(Routes.settings)} />
+            <QuickTile icon={Icons.Categories} label={t('categories')} onPress={() => open(Routes.categories)} />
             <QuickTile icon={themeIcon(theme)} label={themeLabel(theme)} onPress={onSwitchTheme} highlighted />
             <QuickTile
               icon={Icons.Planned}
               label={t('planned_payments')}
-              onPress={() => router.push(Routes.plannedPayments)}
+              onPress={() => open(Routes.plannedPayments)}
             />
-            <QuickTile icon={Icons.Budget} label={t('budgets')} onPress={() => router.push(Routes.budgets)} />
-            <QuickTile icon={Icons.Loans} label={t('loans')} onPress={() => router.push(Routes.loans)} />
-            <QuickTile icon={Icons.BarChart} label={t('reports')} onPress={() => router.push(Routes.report)} />
-            <QuickTile
-              icon={Icons.Coins}
-              label={t('exchange_rates')}
-              onPress={() => router.push(Routes.exchangeRates)}
-            />
+            <QuickTile icon={Icons.Budget} label={t('budgets')} onPress={() => open(Routes.budgets)} />
+            <QuickTile icon={Icons.Loans} label={t('loans')} onPress={() => open(Routes.loans)} />
+            <QuickTile icon={Icons.BarChart} label={t('reports')} onPress={() => open(Routes.report)} />
+            <QuickTile icon={Icons.Coins} label={t('exchange_rates')} onPress={() => open(Routes.exchangeRates)} />
           </View>
         </View>
 
