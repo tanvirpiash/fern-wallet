@@ -3,7 +3,6 @@ import * as Fiber from 'effect/Fiber';
 import * as Result from 'effect/Result';
 import { router } from 'expo-router';
 import { Context } from '@ivy/android/content/Context';
-import { refreshWidget } from '@ivy/base/legacy/GlobalUtils';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
@@ -64,7 +63,6 @@ import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/mode
 import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { SmartTitleSuggestionsLogic } from '@ivy/wallet/domain/deprecated/logic/SmartTitleSuggestionsLogic';
-import { WalletBalanceWidgetReceiver } from '@ivy/widget/balance/WalletBalanceWidget';
 import { EditTransactionViewEvent, EditTransactionViewState } from './EditTransactionViewEvent';
 
 /**
@@ -814,7 +812,7 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
               this.associateTagToTransaction(it, id);
             }
 
-            refreshWidget(WalletBalanceWidgetReceiver);
+            // NOTE(port): `refreshWidget(WalletBalanceWidgetReceiver)` dropped: widgets removed (user, 2026-10-20).
           }),
         );
 
@@ -942,7 +940,7 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
               yield* this.transactionRepo.save(domain);
             }
 
-            refreshWidget(WalletBalanceWidgetReceiver);
+            // NOTE(port): `refreshWidget(WalletBalanceWidgetReceiver)` dropped: widgets removed (user, 2026-10-20).
           }),
         );
 

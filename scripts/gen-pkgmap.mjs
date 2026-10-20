@@ -34,6 +34,9 @@ const DROPPED_MODULES = new Set([
   'feature/poll/public',
   'feature/contributors', // 2026-10-19: showed Ivy's GitHub contributors (no Ivy links in Fern)
   'feature/releases', // 2026-10-19: showed Ivy's GitHub releases
+  'widget/add-transaction', // 2026-10-20: home-screen widgets removed (user decision)
+  'widget/balance',
+  'widget/shared-base',
 ]);
 
 // Kotlin files replaced by Expo Router (user decision 2026-10-19): the app's own back stack and nav graph are not

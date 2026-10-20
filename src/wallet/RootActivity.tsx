@@ -9,7 +9,6 @@ import * as ScreenCapture from 'expo-screen-capture';
 import * as Sharing from 'expo-sharing';
 import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
-import { requestPinWidget } from 'react-native-android-widget';
 import { type ReactNode, useEffect, useState } from 'react';
 import { AppState, BackHandler, Dimensions, PixelRatio, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -42,9 +41,6 @@ import { sendToCrashlytics } from '@ivy/legacy/utils/FirebaseExt';
 import { R } from '@ivy/R';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
-import { WalletBalanceWidgetReceiver } from '@ivy/widget/balance/WalletBalanceWidget';
-import { AddTransactionWidget } from '@ivy/widget/transaction/AddTransactionWidget';
-import { AddTransactionWidgetCompact } from '@ivy/widget/transaction/AddTransactionWidgetCompact';
 import { ensureAppRuntime } from './IvyAndroidApp';
 import { type AuthenticationCallback, RootViewModel } from './RootViewModel';
 import { AppLockedScreen } from './ui/applocked/AppLockedScreen';
@@ -131,9 +127,7 @@ export class RootActivity implements RootScreen {
     // WindowCompat.setDecorFitsSystemWindows(window, false) — NOTE(port): edge-to-edge is the Expo default.
     this.setupDatePicker();
     this.setupTimePicker();
-    AddTransactionWidget.updateBroadcast(appContext);
-    AddTransactionWidgetCompact.updateBroadcast(appContext);
-    WalletBalanceWidgetReceiver.updateBroadcast(appContext);
+    // NOTE(port): Kotlin's widget `updateBroadcast(this)` calls dropped: widgets removed (user, 2026-10-20).
   }
 
   // private companion object
@@ -378,11 +372,6 @@ export class RootActivity implements RootScreen {
         }
       })
       .catch(() => this.openGooglePlayAppPage(packageName));
-  }
-
-  /** NOTE(port): `AppWidgetManager.requestPinAppWidget` -> react-native-android-widget `requestPinWidget`. */
-  pinWidget(widget: { readonly widgetName: string }): void {
-    requestPinWidget({ widgetName: widget.widgetName }).catch((e: unknown) => console.error(e));
   }
 
   /** NOTE(port): activity destroyed -> clear the activity-held ViewModel (`viewModels()` store). */

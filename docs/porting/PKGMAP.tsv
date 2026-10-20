@@ -669,12 +669,6 @@ main	temp/old-design	temp/old-design/src/main/java/com/ivy/design/utils/Keyboard
 main	temp/old-design	temp/old-design/src/main/java/com/ivy/design/utils/Padding.kt	src/design/utils/Padding.ts	58	fresh-ui
 main	temp/old-design	temp/old-design/src/main/java/com/ivy/design/utils/Preview.kt	src/design/utils/Preview.tsx	76	fresh-ui
 main	temp/old-design	temp/old-design/src/main/java/com/ivy/design/utils/View.kt	src/design/utils/View.ts	16	fresh-ui
-main	widget/add-transaction	widget/add-transaction/src/main/java/com/ivy/widget/transaction/AddTransactionWidget.kt	src/widget/transaction/AddTransactionWidget.tsx	65	ported
-main	widget/add-transaction	widget/add-transaction/src/main/java/com/ivy/widget/transaction/AddTransactionWidgetClick.kt	src/widget/transaction/AddTransactionWidgetClick.ts	70	ported
-main	widget/add-transaction	widget/add-transaction/src/main/java/com/ivy/widget/transaction/AddTransactionWidgetCompact.kt	src/widget/transaction/AddTransactionWidgetCompact.tsx	62	ported
-main	widget/balance	widget/balance/src/main/java/com/ivy/widget/balance/WalletBalanceWidget.kt	src/widget/balance/WalletBalanceWidget.tsx	195	ported
-main	widget/balance	widget/balance/src/main/java/com/ivy/widget/balance/WalletBalanceWidgetContent.kt	src/widget/balance/WalletBalanceWidgetContent.tsx	204	ported
-main	widget/shared-base	widget/shared-base/src/main/java/com/ivy/widget/WidgetBase.kt	src/widgets/WidgetBase.ts	38	ported
 test	shared/base	shared/base/src/test/java/com/ivy/base/time/impl/DeviceTimeProviderTest.kt	src/base/time/impl/DeviceTimeProviderTest.test.ts	25	ported
 test	shared/base	shared/base/src/test/java/com/ivy/base/time/impl/StandardTimeConverterPropertyTest.kt	src/base/time/impl/StandardTimeConverterPropertyTest.test.ts	108	ported
 test	shared/base	shared/base/src/test/java/com/ivy/base/time/impl/StandardTimeConverterTest.kt	src/base/time/impl/StandardTimeConverterTest.test.ts	244	ported

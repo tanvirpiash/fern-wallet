@@ -19,7 +19,7 @@ const ADD_TRANSACTION_PATH = 'add-transaction';
 /** `RootViewModel.EXTRA_ADD_TRANSACTION_TYPE` (duplicated to keep this module free of the RootViewModel import graph) */
 const EXTRA_ADD_TRANSACTION_TYPE = 'add_transaction_type_extra';
 
-/** NOTE(port): the root intent as a deep link. Also used by widget `OPEN_URI` click actions (see WidgetBase). */
+/** NOTE(port): the root intent as a deep link. */
 export function rootIntentUri(): string {
   return `${ROOT_SCHEME}://${ROOT_PATH}`;
 }

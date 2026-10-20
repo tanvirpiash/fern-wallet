@@ -28,9 +28,6 @@ export interface RootScreen {
 
   openGooglePlayAppPage(appId: string): void;
 
-  /**
-   * NOTE(port): `fun <T> pinWidget(widget: Class<T>)` → the widget object carrying its react-native-android-widget
-   * `widgetName` (used with `requestPinWidget`).
-   */
-  pinWidget(widget: { readonly widgetName: string }): void;
+  // NOTE(port): Kotlin `fun <T> pinWidget(widget: Class<T>)` is not ported: the home-screen widgets were removed (user
+  // decision 2026-10-20).
 }

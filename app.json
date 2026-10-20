@@ -76,46 +76,6 @@
       ],
       "@react-native-community/datetimepicker",
       "@react-native-google-signin/google-signin",
-      [
-        "react-native-android-widget",
-        {
-          "fonts": [
-            "./assets/fonts/Manrope_600SemiBold.ttf",
-            "./assets/fonts/Manrope_700Bold.ttf",
-            "./assets/fonts/Manrope_800ExtraBold.ttf"
-          ],
-          "widgets": [
-            {
-              "name": "AddTransactionWidget",
-              "label": "Add transaction",
-              "minWidth": "180dp",
-              "minHeight": "40dp",
-              "maxResizeWidth": "600dp",
-              "previewImage": "./assets/drawable/preview_widget_add_trn.png",
-              "resizeMode": "horizontal|vertical",
-              "updatePeriodMillis": 0
-            },
-            {
-              "name": "AddTransactionWidgetCompact",
-              "label": "Add transaction (compact)",
-              "minWidth": "110dp",
-              "minHeight": "40dp",
-              "previewImage": "./assets/drawable/preview_widget_add_trn_compact.png",
-              "resizeMode": "horizontal|vertical",
-              "updatePeriodMillis": 0
-            },
-            {
-              "name": "WalletBalanceWidget",
-              "label": "Wallet balance",
-              "minWidth": "240dp",
-              "minHeight": "120dp",
-              "previewImage": "./assets/drawable/preview_widget_wallet_balance.png",
-              "resizeMode": "horizontal|vertical",
-              "updatePeriodMillis": 0
-            }
-          ]
-        }
-      ],
       "./plugins/withFernAndroid.js",
       "expo-router"
     ]

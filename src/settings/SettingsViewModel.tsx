@@ -3,7 +3,6 @@ import * as Result from 'effect/Result';
 import * as IntentLauncher from 'expo-intent-launcher';
 import { Platform } from 'react-native';
 import { Context } from '@ivy/android/content/Context';
-import { refreshWidget } from '@ivy/base/legacy/GlobalUtils';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { Theme } from '@ivy/base/legacy/Theme';
 import { LaunchedEffect, mutableIntStateOf, mutableStateOf } from '@ivy/compose/runtime';
@@ -25,7 +24,6 @@ import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { StartDayOfMonthAct } from '@ivy/wallet/domain/action/global/StartDayOfMonthAct';
 import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/UpdateStartDayOfMonthAct';
 import { SettingsAct } from '@ivy/wallet/domain/action/settings/SettingsAct';
-import { WalletBalanceWidgetReceiver } from '@ivy/widget/balance/WalletBalanceWidget';
 import type { SettingsEvent } from './SettingsEvent';
 import { SettingsState } from './SettingsState';
 
@@ -407,7 +405,7 @@ export class SettingsViewModel extends ComposeViewModel<SettingsState, SettingsE
     this.viewModelScope.launch(
       Effect.sync(() => {
         this.sharedPrefs.putBoolean(SharedPrefs.APP_LOCK_ENABLED, lock);
-        refreshWidget(WalletBalanceWidgetReceiver);
+        // NOTE(port): `refreshWidget(WalletBalanceWidgetReceiver)` dropped: widgets removed (user, 2026-10-20).
       }),
     );
   }

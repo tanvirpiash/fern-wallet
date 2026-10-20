@@ -1,4 +1,3 @@
-import { requestWidgetUpdate, type RequestWidgetUpdateProps } from 'react-native-android-widget';
 import { appContext as androidAppContext, type Context, type StringResId } from '@ivy/android/content/Context';
 
 /**
@@ -20,18 +19,5 @@ export function stringRes(id: StringResId, ...args: string[]): string {
   return appContext.getString(id, ...args);
 }
 
-/**
- * @deprecated Legacy. Will be removed.
- *
- * NOTE(port): `widgetReceiver: Class<*>` → the widget's receiver object, which carries its react-native-android-widget
- * `widgetName` and `renderWidget`. Sending `ACTION_APPWIDGET_UPDATE` to every widget id becomes `requestWidgetUpdate`.
- */
-export function refreshWidget(widgetReceiver: {
-  readonly widgetName: string;
-  readonly renderWidget: RequestWidgetUpdateProps['renderWidget'];
-}): void {
-  requestWidgetUpdate({
-    widgetName: widgetReceiver.widgetName,
-    renderWidget: widgetReceiver.renderWidget,
-  }).catch((e: unknown) => console.error(e));
-}
+// NOTE(port): Kotlin `refreshWidget(widgetReceiver)` is not ported: the home-screen widgets were removed (user
+// decision 2026-10-20).

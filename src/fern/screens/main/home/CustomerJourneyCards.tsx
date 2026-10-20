@@ -13,7 +13,6 @@ import type { CustomerJourneyCardModel } from '@ivy/home/customerjourney/Custome
 const ICON_BY_ID: Readonly<Record<string, FernIcon>> = {
   adjust_balance: Icons.Wallet,
   add_planned_payment: Icons.Planned,
-  add_transaction_widget: Icons.Layers,
   expenses_pie_chart: Icons.PieChart,
   vote_card: Icons.Sparkles,
 };

@@ -729,7 +729,6 @@ export const drawable = {
   shape_widget_background: "shape_widget_background",
   spendee_logo: "spendee_logo",
   wallet_by_budgetbakers_logo: "wallet_by_budgetbakers_logo",
-  widget_compact_divider: "widget_compact_divider",
 } as const;
 
 export type DrawableRes = (typeof drawable)[keyof typeof drawable];

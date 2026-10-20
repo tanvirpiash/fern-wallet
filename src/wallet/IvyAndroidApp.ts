@@ -1,5 +1,4 @@
 import * as Layer from 'effect/Layer';
-import type { WidgetTaskHandler, WidgetTaskHandlerProps } from 'react-native-android-widget';
 import { AccountsViewModel } from '@ivy/accounts/AccountsViewModel';
 import { appContext, Context } from '@ivy/android/content/Context';
 import { AttributionsViewModel } from '@ivy/attributions/AttributionsViewModel';
@@ -37,11 +36,6 @@ import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { TransactionReminderWorker_AssistedFactory } from '@ivy/wallet/domain/deprecated/logic/notification/TransactionReminderWorker';
-import { WalletBalanceWidgetReceiver } from '@ivy/widget/balance/WalletBalanceWidget';
-import { AddTransactionWidget } from '@ivy/widget/transaction/AddTransactionWidget';
-import { AddTransactionWidgetClick } from '@ivy/widget/transaction/AddTransactionWidgetClick';
-import { AddTransactionWidgetCompact } from '@ivy/widget/transaction/AddTransactionWidgetCompact';
-import type { AppWidgetProvider } from '@ivy/widgets/WidgetBase';
 import { RootViewModel } from './RootViewModel';
 
 /**
@@ -50,7 +44,7 @@ import { RootViewModel } from './RootViewModel';
  * NOTE(port): `@HiltAndroidApp class IvyAndroidApp : Application()`. There is no Application object in React Native:
  * `onCreate()` is what every process start must run before using injected code — it builds the Hilt
  * `SingletonComponent` (the app `Layer`, see `appLayer`) into the app runtime. It runs for UI starts
- * (RootActivity) and headless starts (widget task handler, expo-background-task workers) through
+ * (RootActivity) and headless starts (expo-background-task workers) through
  * `ensureAppRuntime()`.
  *
  * `Configuration.Provider` / `HiltWorkerFactory`: WorkManager doesn't exist; workers are expo-background-task tasks
@@ -85,9 +79,7 @@ export class IvyAndroidApp {
         TimeProvider,
         TimeFormatter,
         DateTimePicker,
-        // @AndroidEntryPoint widget receivers
-        AddTransactionWidgetClick,
-        WalletBalanceWidgetReceiver,
+        // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
         // @HiltWorker workers
         TransactionReminderWorker_AssistedFactory,
         DriveAutoBackupWorker_AssistedFactory,
@@ -132,8 +124,8 @@ let starting: Promise<void> | null = null;
 
 /**
  * NOTE(port): the process-start hook (Android creates the Application before any Activity/receiver/worker). Idempotent
- * and safe to call concurrently; awaited by the app root and by every headless entry point (widget task handler,
- * background tasks) before they touch the runtime.
+ * and safe to call concurrently; awaited by the app root and by every headless entry point (background tasks) before
+ * they touch the runtime.
  */
 export function ensureAppRuntime(): Promise<void> {
   if (isAppRuntimeReady()) return Promise.resolve();
@@ -145,30 +137,3 @@ export function ensureAppRuntime(): Promise<void> {
   }
   return starting;
 }
-
-/**
- * NOTE(port): the manifest's `<receiver>` entries: react-native-android-widget routes every widget broadcast to this
- * single handler (registered in index.ts); it builds the runtime (headless start) and forwards to the provider.
- */
-function widgetProvider(widgetName: string): AppWidgetProvider | null {
-  switch (widgetName) {
-    case AddTransactionWidget.widgetName:
-      return new AddTransactionWidget();
-    case AddTransactionWidgetCompact.widgetName:
-      return new AddTransactionWidgetCompact();
-    case WalletBalanceWidgetReceiver.widgetName:
-      return WalletBalanceWidgetReceiver.instance();
-    default:
-      return null;
-  }
-}
-
-export const widgetTaskHandler: WidgetTaskHandler = async (props: WidgetTaskHandlerProps) => {
-  await ensureAppRuntime();
-  const provider = widgetProvider(props.widgetInfo.widgetName);
-  if (provider == null) {
-    console.warn(`[IvyAndroidApp] unknown widget ${props.widgetInfo.widgetName}`);
-    return;
-  }
-  await provider.onReceive(appContext, props);
-};

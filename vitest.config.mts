@@ -97,7 +97,6 @@ export default defineConfig({
       { find: /^react-native-reanimated$/, replacement: stub('react-native-reanimated.ts') },
       { find: /^react-native-gesture-handler$/, replacement: stub('react-native-gesture-handler.ts') },
       { find: /^react-native-worklets$/, replacement: stub('react-native-worklets.ts') },
-      { find: /^react-native-android-widget$/, replacement: stub('react-native-android-widget.ts') },
       { find: /^@react-native-community\/datetimepicker$/, replacement: stub('datetimepicker.ts') },
       { find: /^@react-native-google-signin\/google-signin$/, replacement: stub('google-signin.ts') },
     ],

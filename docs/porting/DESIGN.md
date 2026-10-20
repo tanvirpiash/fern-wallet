@@ -1,6 +1,6 @@
 # Fern design system
 
-The Fresh UI for Fern Wallet. Every screen, sheet and widget is built from this system. Never from the frozen legacy
+The Fresh UI for Fern Wallet. Every screen and sheet is built from this system. Never from the frozen legacy
 UI (`src/design`, `src/ui`, `src/wallet/ui/theme/**`, legacy components/modals) and never by copying a Kotlin layout.
 Kotlin screens are only a functional reference: what a screen shows and what it does.
 
@@ -120,5 +120,4 @@ outer layout. They take plain props. Screens are `composable(...)` (MobX observe
   agent builds them before the screen agents start.
 
 ## 4. Widgets
-Home-screen widgets (react-native-android-widget) use the same palette (`palettes[mode]`) and Manrope. Layout: a rounded `surface`
-card with the brand-green action and a muted label.
+Removed (user decision 2026-10-20): the app has no home-screen widgets.

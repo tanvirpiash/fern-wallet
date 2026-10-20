@@ -8,13 +8,12 @@ import { TransactionType } from '@ivy/base/model/TransactionType';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { PlannedPaymentRuleDao } from '@ivy/data/db/dao/read/PlannedPaymentRuleDao';
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
-import { Gradient, Green, GreenLight, Ivy, Orange, Red } from '@ivy/design/l0_system/Colors';
+import { Gradient, Green, Ivy, Orange, Red } from '@ivy/design/l0_system/Colors';
 import { injectable } from '@ivy/di/Hilt';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { MainTab } from '@ivy/legacy/data/model/MainTab';
 import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
-import { AddTransactionWidgetCompact } from '@ivy/widget/transaction/AddTransactionWidgetCompact';
 import { CustomerJourneyCardModel, CustomerJourneyDeps } from './CustomerJourneyCardModel';
 
 /** @deprecated Legacy code */
@@ -88,7 +87,7 @@ export class CustomerJourneyCardsProvider {
       CustomerJourneyCardsProvider.activeCards = [
         CustomerJourneyCardsProvider.adjustBalanceCard(),
         CustomerJourneyCardsProvider.addPlannedPaymentCard(),
-        CustomerJourneyCardsProvider.didYouKnow_pinAddTransactionWidgetCard(),
+        // NOTE(port): Kotlin `didYouKnow_pinAddTransactionWidgetCard()` omitted — widgets removed (user 2026-10-20).
         CustomerJourneyCardsProvider.didYouKnow_expensesPieChart(),
         // NOTE(port): Kotlin `voteCard()` omitted — poll feature dropped (user decision 2026-10-19).
       ];
@@ -130,23 +129,6 @@ export class CustomerJourneyCardsProvider {
             plannedPaymentRuleId: null,
           }),
         );
-      },
-    });
-  }
-
-  static didYouKnow_pinAddTransactionWidgetCard(): CustomerJourneyCardModel {
-    return CustomerJourneyCardModel({
-      id: 'add_transaction_widget',
-      condition: (trnCount, _plannedPaymentsCount, _ivyContext, _deps) => Effect.succeed(trnCount >= 3),
-      title: stringRes(R.string.did_you_know),
-      description: stringRes(R.string.widget_description),
-      cta: stringRes(R.string.add_widget),
-      ctaIcon: R.drawable.ic_custom_atom_s,
-      background: Gradient.solid(GreenLight),
-      hasDismiss: true,
-      onAction: (_ivyContext, ivyActivity) => {
-        // `ivyActivity.pinWidget(AddTransactionWidgetCompact::class.java)`
-        ivyActivity.pinWidget(AddTransactionWidgetCompact);
       },
     });
   }

@@ -337,7 +337,7 @@ export const AccountCard = composable(function AccountCard({ account, modifier =
 - **Box children**: the first child is in flow, later children are overlaid. A composable that emits several roots into a parent `Box` (e.g. modals) must position them itself (`Modifier.matchParentSize()`, `fillMaxSize()`, `align(...)`).
 - `LocalView.current` → `rootView`-like object (`hideKeyboard()`, `addKeyboardListener`); `hideKeyboard(view)` helpers keep their names.
 - `Toast.makeText(context, msg, LENGTH_SHORT).show()` works as is (`@ivy/android/widget/Toast`).
-- Android-only APIs (Intents, `startActivity`, file pickers, sharing, notifications, WorkManager, biometrics, Google Sign-In, widgets): use the Expo modules already installed (`expo-document-picker`, `expo-sharing`, `expo-file-system`, `expo-notifications`, `expo-background-task`, `expo-local-authentication`, `@react-native-google-signin/google-signin`, `react-native-android-widget`, `expo-linking`, `expo-intent-launcher`). Keep the Kotlin function names. Add `// NOTE(port): …` describing the platform replacement.
+- Android-only APIs (Intents, `startActivity`, file pickers, sharing, notifications, WorkManager, biometrics, Google Sign-In): use the Expo modules already installed (`expo-document-picker`, `expo-sharing`, `expo-file-system`, `expo-notifications`, `expo-background-task`, `expo-local-authentication`, `@react-native-google-signin/google-signin`, `expo-linking`, `expo-intent-launcher`). Keep the Kotlin function names. Add `// NOTE(port): …` describing the platform replacement.
 
 ### Navigation → Expo Router (user decision 2026-10-19)
 
@@ -361,7 +361,7 @@ ported**: navigation is Expo Router (native stack). One route file per screen in
   in-memory payload (`P.payloadList`).
 - New screen: add it to `Routes`, add `src/app/<path>.tsx` rendering it inside `<RestartOnFocus>` (Kotlin re-runs a
   screen's "on start" whenever it's shown again).
-- Deep links (widgets, shortcuts, notifications) are intents for `RootViewModel`; `src/app/+native-intent.tsx` keeps
+- Deep links (shortcuts, notifications) are intents for `RootViewModel`; `src/app/+native-intent.tsx` keeps
   Expo Router from routing them.
 
 ## 8. Quality bar
@@ -403,7 +403,7 @@ Kotlin unit tests are ported 1:1 to **vitest** (`bun run test`), next to the cod
     (`<View>` → `'View'`, via `test/stubs/host.ts`) so react-test-renderer trees stay readable; `FlatList` renders
     every item; APIs are inert Android defaults (`Platform.OS = 'android'`, 411×891 dp @2.625x, light scheme,
     `AppState` active). Spy on them (`vi.spyOn(Linking, 'openURL')`) to assert calls. Same pattern for
-    `react-native-svg` / `-safe-area-context` (zero insets) / `-gesture-handler` / `-worklets` / `-android-widget`,
+    `react-native-svg` / `-safe-area-context` (zero insets) / `-gesture-handler` / `-worklets`,
     `@react-native-community/datetimepicker`, `@react-native-google-signin/google-signin` (user cancels).
   - `react-native-reanimated`: animations jump to their target (`withTiming(v)` → `v`, callbacks fire at once),
     `useAnimatedStyle(fn)` evaluates `fn`, shared values are `{ value }`, layout animations are chainable no-ops.

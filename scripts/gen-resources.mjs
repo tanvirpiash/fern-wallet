@@ -22,7 +22,7 @@ const SRC = path.resolve(process.argv[2] ?? path.join(ROOT, '..'));
 const OUT_R = path.join(ROOT, 'src', 'R');
 const OUT_ASSETS = path.join(ROOT, 'assets');
 
-const MODULE_PRIORITY = ['shared/ui/core', 'temp/old-design', 'temp/legacy-code', 'feature', 'widget', 'app'];
+const MODULE_PRIORITY = ['shared/ui/core', 'temp/old-design', 'temp/legacy-code', 'feature', 'app'];
 
 function priorityOf(file) {
   const rel = path.relative(SRC, file);
@@ -44,7 +44,10 @@ function walk(dir, out = []) {
   return out;
 }
 
-const all = walk(SRC).filter((f) => f.includes('/src/main/res/') && !f.includes('/ci-actions/'));
+// widget/* modules: home-screen widgets removed (user decision 2026-10-20)
+const all = walk(SRC).filter(
+  (f) => f.includes('/src/main/res/') && !f.includes('/ci-actions/') && !path.relative(SRC, f).startsWith('widget/'),
+);
 // deterministic order (readdir order differs between filesystems and runtimes; gradient ids are numbered in order)
 all.sort((a, b) => priorityOf(a) - priorityOf(b) || (a < b ? -1 : a > b ? 1 : 0));
 

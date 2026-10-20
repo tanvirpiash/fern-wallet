@@ -731,5 +731,4 @@ export const drawables: Record<string, DrawableEntry> = {
   shape_widget_background: { kind: 'xml', xml: "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<selector xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <item>\n        <shape android:shape=\"rectangle\">\n            <corners android:radius=\"16dp\" />\n            <solid android:color=\"#E62b2c2d\" />\n        </shape>\n    </item>\n</selector>" },
   spendee_logo: { kind: 'bitmap', source: require("../../assets/drawable/spendee_logo.png") },
   wallet_by_budgetbakers_logo: { kind: 'bitmap', source: require("../../assets/drawable/wallet_by_budgetbakers_logo.png") },
-  widget_compact_divider: { kind: 'xml', xml: "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<shape xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <size\n        android:height=\"0dp\"\n        android:width=\"8dp\"/>\n</shape>" },
 };
