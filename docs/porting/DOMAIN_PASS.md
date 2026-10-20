@@ -96,7 +96,7 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   in C2-owned files: `src/data/model/exact/Result.ts`, `kEquals` plain structural equality,
   `src/compose/compositionLocal.ts`. Not kept: the unused RootActivity helpers (share app, store review, open URL) →
   `expo-store-review` now unused (still installed). Follow-up: a failed start keeps the splash forever (logged only).
-- **Next: C2** — still reachable legacy (importers in features/fern/app/core/navigation): `legacy` 47, `base` 41,
+- **C2 running** (worktree agent, from `9eb975b`) — still reachable legacy (importers in features/fern/app/core/navigation): `legacy` 47, `base` 41,
   `kotlin` 22, `wallet` 15, `java` 15, `data` 6 (`data/model` value classes, `tableModels.ts`), `design` 3,
   `compose` 2 (`image`, `text`, `ui`, `compositionLocal` for fern lists/editSheets), `R/drawables.ts`, `com` (keep);
   22 test files import them; `test/stubs/expo-router.ts` `setFocused` unused; `scripts/dev/*.py` mention old files.
