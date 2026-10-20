@@ -493,6 +493,9 @@ Progress log:
   TimeProvider/Converter/Formatter → `core/time`, DateTimePicker → awaitable pickers); D4 backup + CSV export without
   kotlinx (byte-exact golden tests); then D2 read-side Acts/Logic and D3 write-side creators/logic → plain functions,
   `runLegacy` calls replaced; then phase C deletes compose/kotlin/java/di/frp/Effect/mobx.
+- 2026-10-20: **D2b + D3 merged** (`b36f2e9`, `7ddb07e`): every read Act and all `deprecated/` logic are plain
+  functions in their features (equivalence-tested, details in DOMAIN_PASS.md); no production `runLegacy` caller left;
+  101 files / 1062 tests; CI run 24 (`9b1b167`) 21/21. Next: phase C.
 - Device checks added: reminder notifications at 8 PM (permission: Kotlin only declares POST_NOTIFICATIONS, never
   requests — kept), auto-backup task registered after enabling Drive auto-backup, lock after 60 s background.
 - 2026-10-20: **A1** `core/db` (`0318e9c`), **A2** `core/storage` (`598d95f`), **A3** `core/i18n`: `t()` over a

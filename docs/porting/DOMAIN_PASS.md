@@ -52,6 +52,28 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   D3 code. **For C:** history items are still legacy `Transaction` (BigDecimal) — UI components, `Screens.ts` and
   the reports→transactions hand-off consume it (`legacyAmount` bridges to `Money`); `decimal.test.ts` /
   `readActs.test.ts` import `@ivy/java/math`.
+- CI run 24 (`9b1b167`): **21/21**.
+- ~~D3~~ **merged** (`7ddb07e`): `accounts/logic/{accountCreator,walletAccount}.ts`,
+  `categories/logic/{categoryCreator,categoryLogic}.ts`, `planned/logic/{plannedPayments,plannedPaymentsGenerator}.ts`,
+  `loans/logic/loanTransactions.ts` (replaces `legacyBridge.ts`), `onboarding/logic/preloadData.ts`,
+  `settings/logic/logout.ts`, `exchange-rates/logic/exchangeRates.ts` (ExchangeRatesLogic); IvyFeatures was already
+  `features/feature-flags`. Equivalence: old vs new on identical seeds, return values + all 12 tables dumped
+  (`test/tableDump.ts`, `test/sequentialUuid.ts` mocks `expo-crypto`), `plannedAndLoans(now)` data set,
+  transactions-screen golden (80 cases, `test/resources/transactionsScreen/golden.json`). **Intended differences:**
+  multi-row writes are atomic now (a rule with null startDate/intervalN/intervalType still throws but leaves the
+  tables unchanged); loans base currency read fresh (Kotlin cached per process); `editCategory` ignores a blank name /
+  drops an icon with a space instead of throwing; `payOrGet` returns the paid row (`toAmount` may be null);
+  `CreateAccountData`/`CreateCategoryData.color` = ARGB int. Lead at merge: the 3 `TODO(D2b)` spots switched
+  (`calculateAccountBalance` → `accountBalance`; onboarding accounts → `findAll`; category history →
+  `legacyWithDateDividers(…, exchanger)` with the deprecated `convertAmount` exchange — golden still green), unused
+  `legacyService` removed, 23+ dead files deleted. **No production `runLegacy` caller is left** (only tests + the
+  `IvyAndroidApp` layer). 101 files / 1062 tests.
+- **Next: phase C.** Production code still imports (files under `src/features|fern|app|core|navigation`):
+  `legacy` 52, `base` 47, `navigation` 32 (keep), `wallet` 30, `data` 23, `kotlin` 22, `java` 20, `di` 15,
+  `design` 4, `com` 4 (keep: opencsv), `compose` 2; `domain`, `kotlinx`, `frp`, `android`, `androidx`, `ui`, `R`
+  0 (test-only → delete with their tests or move the tests). Dead-file scan: 0 dead, 79 test-only files (4.9k lines).
+  Biggest model shift left: history items / screens still use the legacy `Transaction` (BigDecimal) — move to table
+  models + `Money` (UI components, `Screens.ts` payload, reports→transactions hand-off).
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 
 ## Decisions (fixed)
