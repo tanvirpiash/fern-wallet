@@ -1,5 +1,6 @@
 /**
- * androidx.datastore (Preferences) equivalent backed by expo-sqlite kv-store, exposed through Effect.
+ * Transitional adapter (iteration 9): androidx.datastore (Preferences) API over `@ivy/core/storage/jsonStore`
+ * (same kv-store key and JSON), exposed through Effect. Goes away when its callers use the store directly.
  *
  *   val KEY = booleanPreferencesKey("x")             -> const KEY = booleanPreferencesKey('x')
  *   dataStore.data.map { it[KEY] ?: false }           -> dataStore.data.pipe(Stream.map((p) => p.get(KEY) ?? false))
@@ -10,7 +11,7 @@
 import * as Effect from 'effect/Effect';
 import * as Stream from 'effect/Stream';
 import * as SubscriptionRef from 'effect/SubscriptionRef';
-import Storage from 'expo-sqlite/kv-store';
+import { jsonStore, type JsonStore, type JsonValues } from '@ivy/core/storage/jsonStore';
 
 // oxlint-disable-next-line no-unused-vars -- phantom type parameter (Kotlin `Preferences.Key<T>`), carries the value type
 export class PreferencesKey<T> {
@@ -75,22 +76,13 @@ export class MutablePreferences extends Preferences {
 
 export class DataStore {
   private readonly ref: SubscriptionRef.SubscriptionRef<Preferences>;
+  private readonly store: JsonStore;
 
   constructor(readonly name: string) {
-    const raw = Storage.getItemSync(this.storageKey());
-    let initial = new Map<string, unknown>();
-    if (raw) {
-      try {
-        initial = new Map(Object.entries(JSON.parse(raw) as Record<string, unknown>));
-      } catch {
-        initial = new Map();
-      }
-    }
-    this.ref = Effect.runSync(SubscriptionRef.make(new Preferences(initial)));
-  }
-
-  private storageKey(): string {
-    return `datastore:${this.name}`;
+    this.store = jsonStore(`datastore:${name}`);
+    this.ref = Effect.runSync(SubscriptionRef.make(toPreferences(this.store.snapshot())));
+    // writes through `@ivy/core/storage/jsonStore` (new code) reach the Kotlin-shaped readers too
+    this.store.subscribe((values) => Effect.runSync(SubscriptionRef.set(this.ref, toPreferences(values))));
   }
 
   /** `dataStore.data` — current value followed by every update. */
@@ -110,12 +102,14 @@ export class DataStore {
       const mutable = current.toMutablePreferences();
       const r = transform(mutable);
       if (Effect.isEffect(r)) yield* r;
-      const next = new Preferences(new Map(mutable.values));
-      Storage.setItemSync(this.storageKey(), JSON.stringify(Object.fromEntries(next.values)));
-      yield* SubscriptionRef.set(this.ref, next);
-      return next;
+      this.store.replace(Object.fromEntries(mutable.values));
+      return yield* SubscriptionRef.get(this.ref);
     });
   }
+}
+
+function toPreferences(values: JsonValues): Preferences {
+  return new Preferences(new Map(Object.entries(values)));
 }
 
 const stores = new Map<string, DataStore>();

@@ -1,10 +1,10 @@
 /**
- * `android.content.SharedPreferences` backed by `expo-sqlite/kv-store` (synchronous, persistent).
- * Values are stored as JSON with their Java type, so `getInt` vs `getFloat` behave like Android.
+ * Transitional adapter (iteration 9): the Kotlin-shaped `SharedPreferences` API over `@ivy/core/storage/prefs`
+ * (same kv-store keys and format). Goes away when its callers use `prefs` directly.
  */
-import Storage from 'expo-sqlite/kv-store';
+import { prefsFile, type Prefs } from '@ivy/core/storage/prefs';
 
-type Stored = { t: 'i' | 'l' | 'f' | 's' | 'b' | 'ss'; v: unknown };
+type Change = { kind: 'set'; apply: (p: Prefs) => void } | { kind: 'remove' };
 
 export class SharedPreferences {
   private static readonly instances = new Map<string, SharedPreferences>();
@@ -12,142 +12,103 @@ export class SharedPreferences {
   static get(name: string): SharedPreferences {
     let p = SharedPreferences.instances.get(name);
     if (!p) {
-      p = new SharedPreferences(name);
+      p = new SharedPreferences(prefsFile(name));
       SharedPreferences.instances.set(name, p);
     }
     return p;
   }
 
-  private readonly listeners = new Set<(prefs: SharedPreferences, key: string | null) => void>();
+  private readonly listeners = new Map<(prefs: SharedPreferences, key: string | null) => void, () => void>();
 
-  private constructor(private readonly name: string) {}
-
-  private k(key: string): string {
-    return `prefs:${this.name}:${key}`;
-  }
-
-  private read(key: string): Stored | null {
-    const raw = Storage.getItemSync(this.k(key));
-    if (raw == null) return null;
-    try {
-      return JSON.parse(raw) as Stored;
-    } catch {
-      return null;
-    }
-  }
+  private constructor(readonly prefs: Prefs) {}
 
   contains(key: string): boolean {
-    return Storage.getItemSync(this.k(key)) != null;
+    return this.prefs.has(key);
   }
 
   get all(): Map<string, unknown> {
-    const prefix = this.k('');
-    const out = new Map<string, unknown>();
-    for (const key of Storage.getAllKeysSync()) {
-      if (key.startsWith(prefix)) out.set(key.slice(prefix.length), this.read(key.slice(prefix.length))?.v);
-    }
-    return out;
+    return this.prefs.entries();
   }
 
   getString(key: string, defValue: string | null): string | null {
-    const s = this.read(key);
-    return s && s.t === 's' ? (s.v as string | null) : defValue;
+    return this.prefs.getString(key, defValue);
   }
 
   getStringSet(key: string, defValue: Set<string> | null): Set<string> | null {
-    const s = this.read(key);
-    return s && s.t === 'ss' ? new Set(s.v as string[]) : defValue;
+    return this.prefs.getStringSet(key, defValue);
   }
 
   getInt(key: string, defValue: number): number {
-    const s = this.read(key);
-    if (s && s.t !== 'i') throw new Error(`ClassCastException: ${key} is not an Int`);
-    return s ? (s.v as number) : defValue;
+    return this.prefs.getInt(key, defValue);
   }
 
   getLong(key: string, defValue: number): number {
-    const s = this.read(key);
-    if (s && s.t !== 'l') throw new Error(`ClassCastException: ${key} is not a Long`);
-    return s ? (s.v as number) : defValue;
+    return this.prefs.getLong(key, defValue);
   }
 
   getFloat(key: string, defValue: number): number {
-    const s = this.read(key);
-    if (s && s.t !== 'f') throw new Error(`ClassCastException: ${key} is not a Float`);
-    return s ? (s.v as number) : defValue;
+    return this.prefs.getFloat(key, defValue);
   }
 
   getBoolean(key: string, defValue: boolean): boolean {
-    const s = this.read(key);
-    if (s && s.t !== 'b') throw new Error(`ClassCastException: ${key} is not a Boolean`);
-    return s ? (s.v as boolean) : defValue;
+    return this.prefs.getBoolean(key, defValue);
   }
 
   edit(): SharedPreferencesEditor {
-    return new SharedPreferencesEditor(this);
+    return new SharedPreferencesEditor(this.prefs);
   }
 
   registerOnSharedPreferenceChangeListener(l: (prefs: SharedPreferences, key: string | null) => void): void {
-    this.listeners.add(l);
+    if (!this.listeners.has(l))
+      this.listeners.set(
+        l,
+        this.prefs.subscribe((key) => l(this, key)),
+      );
   }
 
   unregisterOnSharedPreferenceChangeListener(l: (prefs: SharedPreferences, key: string | null) => void): void {
+    this.listeners.get(l)?.();
     this.listeners.delete(l);
-  }
-
-  /** @internal */
-  commitChanges(changes: Map<string, Stored | null>, clear: boolean): void {
-    if (clear) {
-      const prefix = this.k('');
-      for (const key of Storage.getAllKeysSync()) if (key.startsWith(prefix)) Storage.removeItemSync(key);
-      this.listeners.forEach((l) => l(this, null));
-    }
-    for (const [key, value] of changes) {
-      if (value == null) Storage.removeItemSync(this.k(key));
-      else Storage.setItemSync(this.k(key), JSON.stringify(value));
-      this.listeners.forEach((l) => l(this, key));
-    }
   }
 }
 
 export class SharedPreferencesEditor {
-  private readonly changes = new Map<string, Stored | null>();
+  private readonly changes = new Map<string, Change>();
   private clearAll = false;
 
-  constructor(private readonly prefs: SharedPreferences) {}
+  constructor(private readonly prefs: Prefs) {}
+
+  private set(key: string, apply: (p: Prefs) => void): this {
+    this.changes.set(key, { kind: 'set', apply });
+    return this;
+  }
 
   putString(key: string, value: string | null): this {
-    this.changes.set(key, value == null ? null : { t: 's', v: value });
-    return this;
+    return this.set(key, (p) => p.setString(key, value));
   }
 
   putStringSet(key: string, value: Set<string> | null): this {
-    this.changes.set(key, value == null ? null : { t: 'ss', v: Array.from(value) });
-    return this;
+    return this.set(key, (p) => p.setStringSet(key, value));
   }
 
   putInt(key: string, value: number): this {
-    this.changes.set(key, { t: 'i', v: value | 0 });
-    return this;
+    return this.set(key, (p) => p.setInt(key, value));
   }
 
   putLong(key: string, value: number): this {
-    this.changes.set(key, { t: 'l', v: Math.trunc(value) });
-    return this;
+    return this.set(key, (p) => p.setLong(key, value));
   }
 
   putFloat(key: string, value: number): this {
-    this.changes.set(key, { t: 'f', v: Math.fround(value) });
-    return this;
+    return this.set(key, (p) => p.setFloat(key, value));
   }
 
   putBoolean(key: string, value: boolean): this {
-    this.changes.set(key, { t: 'b', v: value });
-    return this;
+    return this.set(key, (p) => p.setBoolean(key, value));
   }
 
   remove(key: string): this {
-    this.changes.set(key, null);
+    this.changes.set(key, { kind: 'remove' });
     return this;
   }
 
@@ -157,7 +118,11 @@ export class SharedPreferencesEditor {
   }
 
   apply(): void {
-    this.prefs.commitChanges(this.changes, this.clearAll);
+    if (this.clearAll) this.prefs.clear();
+    for (const [key, change] of this.changes) {
+      if (change.kind === 'remove') this.prefs.remove(key);
+      else change.apply(this.prefs);
+    }
   }
 
   commit(): boolean {
