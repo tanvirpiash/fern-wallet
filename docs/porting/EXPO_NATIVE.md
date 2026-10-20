@@ -51,3 +51,12 @@ Shared tables live in the feature that owns them (`accounts`, `categories`, `tra
   and `test/viewmodel-imports.test.ts`, run `bun scripts/dead-files.mjs "$PWD"` and delete what it reports.
 - Gates before every commit: `bun run typecheck`, `bun run lint` (0 errors), `bun run format`, `bun run test`.
   `bunx expo export` rewrites `tsconfig.json` → `git checkout tsconfig.json` afterwards.
+
+## Bridges to not-yet-migrated code (`@ivy/core/legacy`)
+- Shared domain logic that hasn't been ported yet (legacy Acts / `*Logic` in `src/wallet/domain`, `src/legacy`,
+  `src/domain`) may be called from a hook or logic module with `await runLegacy(effect)` — resolve the service with
+  `Effect.gen(function* () { const act = yield* SomeAct.Tag; return yield* act.invoke(…) })`. Don't copy shared logic
+  into a feature; the domain pass ports it once.
+- App-wide legacy state (`IvyWalletCtx`: selected period, start day, main tab, theme) is MobX: read it with
+  `useLegacyValue(() => ivyWalletCtx().selectedPeriod)` (plain components don't re-render on MobX changes otherwise);
+  get the instance with `appRuntime().runSync(IvyWalletCtx.Tag)` or `ivyWalletCtx()` (composition local).
