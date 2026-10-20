@@ -1,13 +1,8 @@
 import type { ReactNode } from 'react';
-import { PieChartStatisticScreen } from '@ivy/fern/screens/reports/PieChartStatisticScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { PieChartStatisticScreen } from '@ivy/features/piechart/screens/PieChartStatisticScreen';
 import { Routes } from '@ivy/navigation/Screens';
 
 export default function PieChartRoute(): ReactNode {
   const screen = Routes.pieChart.useScreen();
-  return (
-    <RestartOnFocus>
-      <PieChartStatisticScreen screen={screen} />
-    </RestartOnFocus>
-  );
+  return <PieChartStatisticScreen screen={screen} />;
 }

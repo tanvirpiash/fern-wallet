@@ -22,16 +22,29 @@ import { LoanViewModel } from '@ivy/loans/loan/LoanViewModel';
 import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewModel';
 import { MainViewModel } from '@ivy/main/MainViewModel';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
-import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
 import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
 import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
-import { ReportViewModel } from '@ivy/reports/ReportViewModel';
 import { SearchViewModel } from '@ivy/search/SearchViewModel';
 import { SettingsViewModel } from '@ivy/settings/SettingsViewModel';
 import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
+import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
+import { TagRepository } from '@ivy/data/repository/TagRepository';
+import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
+import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
+import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
+import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
+import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
+import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
+import {
+  CalcTrnsIncomeExpenseAct,
+  LegacyCalcTrnsIncomeExpenseAct,
+} from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
+import { TrnsWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
+import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
+import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -74,6 +87,20 @@ export class IvyAndroidApp {
         TimeFormatter,
         DateTimePicker,
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
+        // `runLegacy` services of the Expo-native reports + pie chart features (src/features/reports, piechart)
+        AccountsAct,
+        CategoryRepository,
+        TagRepository,
+        TransactionRepository,
+        TransactionMapper,
+        ExchangeAct,
+        TrnsWithDateDivsAct,
+        TrnsWithRangeAndAccFiltersAct,
+        CalcTrnsIncomeExpenseAct,
+        LegacyCalcTrnsIncomeExpenseAct,
+        LegacyCategoryIncomeWithAccountFiltersAct,
+        PlannedPaymentsLogic,
+        ExportCsvUseCase,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -89,7 +116,6 @@ export class IvyAndroidApp {
       DisclaimerViewModel.deps,
       EditTransactionViewModel.deps,
       TransactionsViewModel.deps,
-      PieChartStatisticViewModel.deps,
       CategoriesViewModel.deps,
       SettingsViewModel.deps,
       PlannedPaymentsViewModel.deps,
@@ -97,7 +123,6 @@ export class IvyAndroidApp {
       BalanceViewModel.deps,
       ImportViewModel.deps,
       CSVViewModel.deps,
-      ReportViewModel.deps,
       BudgetViewModel.deps,
       LoanViewModel.deps,
       LoanDetailsViewModel.deps,

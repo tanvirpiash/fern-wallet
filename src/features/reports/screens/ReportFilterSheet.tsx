@@ -24,8 +24,9 @@ import { toDisplayLong } from '@ivy/legacy/data/model/TimePeriod';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
-import { ReportFilter, validate } from '@ivy/reports/ReportFilter';
 import { t } from '@ivy/core/i18n';
+import { useLegacyValue } from '@ivy/core/legacy';
+import { emptyFilter, type ReportFilter, validate } from '../logic/reportFilter';
 
 export interface ReportFilterSheetProps {
   visible: boolean;
@@ -36,9 +37,9 @@ export interface ReportFilterSheetProps {
   allTags: readonly Tag[];
   /** the applied filter (`state.filter`); the sheet edits a local copy */
   filter: ReportFilter | null;
-  /** `OnFilter({ filter })` */
+  /** applies the filter (null = "Clean filter") */
   onSetFilter: (filter: ReportFilter | null) => void;
-  /** `OnTagSearch({ data })` */
+  /** tag search (debounced by the screen) */
   onTagSearch: (query: string) => void;
 }
 
@@ -63,12 +64,14 @@ function FilterSheetBody({
 }: ReportFilterSheetProps): ReactNode {
   const { space } = useFern();
   const ivyContext = ivyWalletCtx();
+  const startDayOfMonth = useLegacyValue(() => ivyContext.startDayOfMonth);
+  const selectedPeriod = useLegacyValue(() => ivyContext.selectedPeriod);
   const { converter, provider, formatter } = timeServices();
   const [local, setLocal] = useState<ReportFilter | null>(filter);
-  const [baseFilter] = useState(() => ReportFilter.emptyFilter(baseCurrency));
+  const [baseFilter] = useState(() => emptyFilter(baseCurrency));
   const [open, setOpen] = useState<Dialogs>(null);
   const nonNull = (): ReportFilter => local ?? baseFilter;
-  const update = (patch: Partial<Omit<ReportFilter, 'id'>>): void => setLocal({ ...nonNull(), ...patch });
+  const update = (patch: Partial<ReportFilter>): void => setLocal({ ...nonNull(), ...patch });
 
   const valid = local != null && validate(local);
   const missing: string[] = [];
@@ -132,7 +135,7 @@ function FilterSheetBody({
 
   const periodLabel =
     local?.period != null
-      ? capitalizeLocal(toDisplayLong(local.period, ivyContext.startDayOfMonth, provider, converter, formatter))
+      ? capitalizeLocal(toDisplayLong(local.period, startDayOfMonth, provider, converter, formatter))
       : t('select_time_range');
 
   return (
@@ -336,7 +339,7 @@ function FilterSheetBody({
 
       <PeriodChooser
         visible={visible && open === 'period'}
-        period={local?.period ?? ivyContext.selectedPeriod}
+        period={local?.period ?? selectedPeriod}
         onDismiss={() => setOpen(null)}
         onSelect={(period) => update({ period })}
       />
