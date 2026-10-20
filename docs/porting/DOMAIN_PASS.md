@@ -15,8 +15,8 @@ Done = no `runLegacy`, no `src/{wallet,legacy,domain,data,base,frp,kotlin,kotlin
 except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` dependencies.
 
 ## State (update me)
-- 2026-10-20: phase B merged (`fd35105`…`46dd67a`), master `0ad2f85` pushed; CI walk for it pending (run 21 on
-  `861c6d0`: 13/21 steps — Home blank after Settings, fixed in `0ad2f85`).
+- 2026-10-20: phase B merged; CI run 21 (`861c6d0`) 13/21; run 22 (`0ad2f85`) 5/21 — onboarding accounts step at
+  opacity 0 (Reanimated `entering`), fixed by `FadeInView` and pushed; next walk verifies.
 - **Running (worktrees, not merged yet):**
   - ~~D1~~ **merged** (`906519a`): `src/core/appContext.ts` (zustand: selected period, start day, theme, backup flag),
     `src/core/time/{clock,format,period,pickers}.ts` (`setClock` test seam; `pickDate`/`pickDateOfInstant`/`pickTime`);
