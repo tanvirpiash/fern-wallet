@@ -33,8 +33,8 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   `src/core/values.ts`; equivalence-tested on 4 data sets (`test/repositoryDataSets.ts`). No new code uses the old
   repositories/mappers; they remain only as thin adapters for legacy Acts/Logic (bridge `src/data/repository/
   tableModels.ts`). DataObserver/RepositoryMemo/old mappers deleted. 91 files / 941 tests.
-- **Unpushed:** master is ahead of origin (D1, D4, D2a merges) — push once the CI walk of `3521d8b` has reported
-  (`git fetch origin e2e-results`; its subject names the tested sha), then check that walk's report.
+- CI run 23 (`3521d8b`): **20/21** — only `search` failed (driver didn't open the More sheet; fixed). Everything
+  through D2a pushed; check the next walk (`git fetch origin e2e-results`).
 - **Next:** D2b (read Acts) ∥ D3 (deprecated/ + writers) — launch both from this file; then C.
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 

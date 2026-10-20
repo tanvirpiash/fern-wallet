@@ -251,6 +251,7 @@ async function main() {
   }
 
   await step('search', async () => {
+    await tap('More'); // search sits at the top of the More sheet
     await tap(/^Search/);
     await sleep(1000);
   });
