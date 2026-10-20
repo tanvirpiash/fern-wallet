@@ -4,7 +4,6 @@ import type * as Layer from 'effect/Layer';
 import { router } from 'expo-router';
 import type { DataStore } from '@ivy/androidx/datastore/preferences';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
-import { DataObserver, DataWriteEvent } from '@ivy/data/DataObserver';
 import { IvyDataStore } from '@ivy/data/datastore/Datastore';
 import { UserDao } from '@ivy/data/db/dao/read/UserDao';
 import { WriteBudgetDao } from '@ivy/data/db/dao/write/WriteBudgetDao';
@@ -37,7 +36,6 @@ export class LogoutLogic {
     () =>
       [
         SharedPrefs,
-        DataObserver,
         IvyDataStore,
         AccountRepository,
         TransactionRepository,
@@ -53,7 +51,6 @@ export class LogoutLogic {
       ] as const,
     (
       sharedPrefs,
-      dataObserver,
       dataStore,
       accountRepository,
       transactionRepository,
@@ -69,7 +66,6 @@ export class LogoutLogic {
     ) =>
       new LogoutLogic(
         sharedPrefs,
-        dataObserver,
         dataStore,
         accountRepository,
         transactionRepository,
@@ -87,7 +83,6 @@ export class LogoutLogic {
 
   constructor(
     private readonly sharedPrefs: SharedPrefs,
-    private readonly dataObserver: DataObserver,
     private readonly dataStore: DataStore,
     private readonly accountRepository: AccountRepository,
     private readonly transactionRepository: TransactionRepository,
@@ -114,7 +109,8 @@ export class LogoutLogic {
         }),
       );
 
-      yield* this.dataObserver.post(DataWriteEvent.AllDataChange);
+      // NOTE(port): domain pass D2a — `dataObserver.post(AllDataChange)` is gone (nothing listened to it; the screens
+      // refetch through the table-change listener).
       // NOTE(port): Kotlin `resetTo(Onboarding)`: clearing the flags above sends the root layout's guards back to the
       // start (`useAppGate`).
     });

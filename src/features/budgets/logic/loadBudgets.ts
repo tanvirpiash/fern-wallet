@@ -12,8 +12,8 @@ import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { getAccountId, getValue } from '@ivy/data/temp/migration/TempMigrationUtils';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { findAll as findAllCategories } from '@ivy/features/categories/data/categories';
-import { domainCategories } from '@ivy/features/categories/logic/categoryList';
-import { getBaseCurrency } from '@ivy/features/settings/data/settings';
+import { validCategories } from '@ivy/features/categories/logic/categories';
+import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
 import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
@@ -72,11 +72,7 @@ export async function loadBudgetsOverview(): Promise<BudgetsOverview> {
     baseCurrency,
     timeRange,
     budgets: displayBudgets,
-    categories: domainCategories(categoryRows).map((it) => ({
-      id: it.id.value,
-      name: it.name.value,
-      color: it.color.value,
-    })),
+    categories: validCategories(categoryRows).map((it) => ({ id: it.id, name: it.name, color: it.color })),
     categoryBudgetsTotal: categoryTotal,
     appBudgetMax: appBudgetMax(budgets),
     totalRemainingBudget: calculateTotalRemainingBudget(displayBudgets, categoryTotal),

@@ -6,7 +6,7 @@ import { FlatList, View } from 'react-native';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { t } from '@ivy/core/i18n';
-import type { Category } from '@ivy/data/model/Category';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { openTransaction, PeriodChooser, TransactionRow } from '@ivy/fern/components';
 import {
   argbToHex,
@@ -42,7 +42,7 @@ const UNSPECIFIED_KEY = '__unspecified__';
 
 /** Donut/list key of a category amount (the Unspecified bucket has no category). */
 function keyOf(ca: CategoryAmount): string {
-  return ca.category?.id.value ?? UNSPECIFIED_KEY;
+  return ca.category?.id ?? UNSPECIFIED_KEY;
 }
 
 function moneyKindOf(type: TransactionType): MoneyKind {
@@ -68,18 +68,18 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
   const typeLabel = isExpense ? t('expenses') : t('income');
   const loading = state.loading;
   const colorOf = (ca: CategoryAmount): string =>
-    ca.category != null ? argbToHex(ca.category.color.value).slice(0, 7) : colors.textSubtle;
+    ca.category != null ? argbToHex(ca.category.color).slice(0, 7) : colors.textSubtle;
 
   const visible = state.categoryAmounts.filter((ca) => ca.amount !== 0);
   const selected = state.selectedCategory;
-  const selectedKey = selected != null ? selected.id.value : null;
+  const selectedKey = selected != null ? selected.id : null;
   const selectedAmount = selectedKey != null ? (visible.find((ca) => keyOf(ca) === selectedKey) ?? null) : null;
 
   const segments: DonutSegment[] = visible.map((ca) => ({
     key: keyOf(ca),
     value: ca.amount,
     color: colorOf(ca),
-    label: ca.category?.name.value ?? t('unspecified'),
+    label: ca.category?.name ?? t('unspecified'),
   }));
 
   // Kotlin PieChartView: a tap on a zone sends its category (null for Unspecified); the VM toggles the selection.
@@ -96,7 +96,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
   const openCategory = (ca: CategoryAmount): void =>
     router.push(
       Routes.transactions.href({
-        categoryId: ca.category?.id.value ?? null,
+        categoryId: ca.category?.id ?? null,
         unspecifiedCategory: ca.isCategoryUnspecified,
         accountIdFilterList: state.accountIdFilterList,
         transactions: ca.associatedTransactions,
@@ -148,7 +148,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
           {selectedAmount != null ? (
             <View style={{ alignItems: 'center', gap: 2 }}>
               <FText variant="label" color="textMuted" numberOfLines={1} align="center">
-                {selectedAmount.category?.name.value ?? t('unspecified')}
+                {selectedAmount.category?.name ?? t('unspecified')}
               </FText>
               <MoneyText amount={selectedAmount.amount} currency={state.baseCurrency} size="M" align="center" />
               <FText variant="caption" color="textMuted">
@@ -220,7 +220,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
         onPress={() => openCategory(ca)}
         onLongPress={() => state.clickCategory(ca.category)}
         scale={false}
-        accessibilityLabel={`${ca.category?.name.value ?? t('unspecified')}, ${percentOf(ca.amount, state.totalAmount)}`}
+        accessibilityLabel={`${ca.category?.name ?? t('unspecified')}, ${percentOf(ca.amount, state.totalAmount)}`}
         accessibilityState={{ selected: isSelected }}
         style={{
           flexDirection: 'row',
@@ -235,14 +235,14 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
         }}
       >
         {ca.category != null ? (
-          <ItemIcon iconName={ca.category.icon?.id ?? 'category'} color={ca.category.color.value} />
+          <ItemIcon iconName={ca.category.icon ?? 'category'} color={ca.category.color} />
         ) : (
           <ItemIcon iconName={null} color={null} neutral tint="textMuted" />
         )}
         <View style={{ flex: 1, gap: space.xs }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
             <FText variant="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>
-              {ca.category?.name.value ?? t('unspecified')}
+              {ca.category?.name ?? t('unspecified')}
             </FText>
             <MoneyText amount={ca.amount} currency={state.baseCurrency} size="M" align="right" />
           </View>

@@ -94,7 +94,7 @@ export function ReportScreen(): ReactNode {
           onUpcomingExpandedChange={state.setUpcomingExpanded}
           onOverdueExpandedChange={state.setOverdueExpanded}
           onAccountPress={(a) => openAccountTransactions(a.id)}
-          onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
+          onCategoryPress={(c) => openCategoryTransactions(c.id)}
           ListHeaderComponent={<ReportSummary state={state} onEditFilter={() => state.setFilterVisible(true)} />}
           emptyTitle={t('no_transactions')}
           emptyMessage={t('no_transactions_for_your_filter')}

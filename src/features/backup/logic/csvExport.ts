@@ -3,20 +3,20 @@
  * escaped like Apache Commons `escapeCsv` (minus backslashes), amounts as `#,##0.00` (HALF_EVEN, English symbols),
  * dates as ISO local date-times in the device time zone, `\n` line ends; the file is UTF-16 with a BOM.
  *
- * Transactions are taken like the Kotlin domain mapping did (`TransactionMapper.toDomain`): a transaction is left out
- * when it has no date, its amount isn't > 0, its account is missing / deleted / has a blank name, or it's a transfer
- * without a valid, different destination account. Titles, descriptions and names are trimmed (blank = empty),
- * currencies trimmed + upper case (an account without one uses the base currency).
+ * Transactions are taken like the Kotlin domain mapping did (`TransactionMapper.toDomain`, i.e.
+ * `transactionRules.toRepositoryForm`): a transaction is left out when it has no date, its amount isn't > 0, its
+ * account is missing / deleted / has a blank name, or it's a transfer without a valid, different destination account.
+ * Titles, descriptions and names are trimmed (blank = empty), currencies trimmed + upper case (an account without one
+ * uses the base currency: `findAllAccounts`); categories as `findAllCategories` lists them.
  */
 import { DateTimeException, DateTimeFormatter, Instant, type LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
 import { Decimal } from 'decimal.js';
 import { File } from 'expo-file-system';
-import { currencyCode } from '@ivy/core/money/currency';
-import * as accountsTable from '@ivy/features/accounts/data/accounts';
-import * as categoriesTable from '@ivy/features/categories/data/categories';
-import { getBaseCurrency } from '@ivy/features/settings/data/settings';
+import { validAccountsById, type ValidAccount } from '@ivy/features/accounts/logic/accounts';
+import { findAllCategories } from '@ivy/features/categories/logic/categories';
 import * as transactionsTable from '@ivy/features/transactions/data/transactions';
 import { type Transaction, TransactionType } from '@ivy/features/transactions/data/transactions';
+import { toRepositoryForm } from '@ivy/features/transactions/logic/transactionRules';
 import { encodeUtf16 } from './textEncoding';
 
 export const CSV_COLUMNS: readonly string[] = [
@@ -76,116 +76,60 @@ function escapeCsvValue(value: string): string {
   return escaped.replaceAll('\\', '');
 }
 
-/** Trimmed, null when blank (Kotlin `NotBlankTrimmedString`). */
-function notBlankTrimmed(text: string | null): string | null {
-  if (text == null) return null;
-  const trimmed = text.trim();
-  return trimmed.length === 0 ? null : trimmed;
-}
-
-const isPositive = (value: number | null): value is number => value != null && value > 0 && Number.isFinite(value);
-
-interface CsvAccount {
-  readonly name: string;
-  readonly currency: string;
-}
-
-/** Accounts as the Kotlin domain saw them: not deleted, non-blank (trimmed) name, currency or the base currency. */
-async function loadAccounts(): Promise<{
-  all: Map<string, CsvAccount>;
-  byId: (id: string) => Promise<CsvAccount | null>;
-}> {
-  let base: Promise<string> | null = null;
-  const baseCurrency = () => (base ??= getBaseCurrency());
-  const toCsvAccount = async (account: accountsTable.Account | null): Promise<CsvAccount | null> => {
-    if (account == null || account.isDeleted) return null;
-    const name = notBlankTrimmed(account.name);
-    if (name == null) return null;
-    const currency = account.currency != null ? currencyCode(account.currency) : null;
-    return { name, currency: currency ?? (await baseCurrency()) };
-  };
-  const all = new Map<string, CsvAccount>();
-  for (const account of await accountsTable.findAll()) {
-    const it = await toCsvAccount(account);
-    if (it != null) all.set(account.id, it);
-  }
-  const byId = async (id: string): Promise<CsvAccount | null> =>
-    all.get(id) ?? (await toCsvAccount(await accountsTable.findById(id)));
-  return { all, byId };
-}
-
-async function loadCategoryNames(): Promise<Map<string, string>> {
-  const names = new Map<string, string>();
-  for (const category of await categoriesTable.findAll()) {
-    const name = category.isDeleted ? null : notBlankTrimmed(category.name);
-    if (name != null) names.set(category.id, name);
-  }
-  return names;
-}
-
 /** One CSV line's values (null = empty), or null when Kotlin's domain mapping dropped the transaction. */
-async function csvValues(
+function csvValues(
   trn: Transaction,
-  accounts: Awaited<ReturnType<typeof loadAccounts>>,
+  accounts: ReadonlyMap<string, ValidAccount>,
   categoryNames: ReadonlyMap<string, string>,
   zone: ZoneId,
-): Promise<(string | null)[] | null> {
-  if (trn.isDeleted) return null;
-  const settled = trn.dateTime != null;
-  const time = trn.dateTime ?? trn.dueDate;
-  if (time == null) return null;
-  const account = await accounts.byId(trn.accountId);
-  if (account == null || !isPositive(trn.amount)) return null;
-
+): (string | null)[] | null {
+  const row = toRepositoryForm(trn, (id) => accounts.has(id));
+  if (row == null) return null;
+  const account = accounts.get(row.accountId)!;
+  const settled = row.dateTime != null;
+  const time = (row.dateTime ?? row.dueDate)!;
   const date = settled ? formatDate(time, zone) : null;
   const dueDate = !settled ? formatDate(time, zone) : null;
-  const title = notBlankTrimmed(trn.title);
-  const description = notBlankTrimmed(trn.description);
-  const category = trn.categoryId != null ? (categoryNames.get(trn.categoryId) ?? null) : null;
-  const accountName = accounts.all.get(trn.accountId)?.name ?? null;
+  const category = row.categoryId != null ? (categoryNames.get(row.categoryId) ?? null) : null;
 
-  switch (trn.type) {
+  switch (row.type) {
     case TransactionType.INCOME:
     case TransactionType.EXPENSE:
       return [
         date,
-        title,
+        row.title,
         category,
-        accountName,
-        formatCsvNumber(trn.amount),
+        account.name,
+        formatCsvNumber(row.amount),
         account.currency,
-        trn.type,
+        row.type,
         null,
         null,
         null,
         null,
         null,
-        description,
+        row.description,
         dueDate,
-        trn.id,
+        row.id,
       ];
     case TransactionType.TRANSFER: {
-      const toAccountId = trn.toAccountId;
-      if (toAccountId == null || toAccountId === trn.accountId) return null;
-      const toAccount = await accounts.byId(toAccountId);
-      if (toAccount == null) return null;
-      const receiveAmount = isPositive(trn.toAmount) ? trn.toAmount : trn.amount;
+      const toAccount = accounts.get(row.toAccountId!)!;
       return [
         date,
-        title,
+        row.title,
         category,
-        accountName,
+        account.name,
         formatCsvNumber(0),
         account.currency,
-        trn.type,
-        formatCsvNumber(trn.amount),
+        row.type,
+        formatCsvNumber(row.amount),
         account.currency,
-        accounts.all.get(toAccountId)?.name ?? null,
-        formatCsvNumber(receiveAmount),
+        toAccount.name,
+        formatCsvNumber(row.toAmount!),
         toAccount.currency,
-        description,
+        row.description,
         dueDate,
-        trn.id,
+        row.id,
       ];
     }
     default:
@@ -202,12 +146,12 @@ export async function exportCsv(
   zone: ZoneId = ZoneId.systemDefault(),
 ): Promise<string> {
   const trns = transactions ?? (await transactionsTable.findAll());
-  const accounts = await loadAccounts();
-  const categoryNames = await loadCategoryNames();
+  const accounts = await validAccountsById();
+  const categoryNames = new Map((await findAllCategories()).map((it) => [it.id, it.name]));
 
   let out = CSV_COLUMNS.join(CSV_SEPARATOR) + NEWLINE;
   for (const trn of trns) {
-    const values = await csvValues(trn, accounts, categoryNames, zone);
+    const values = csvValues(trn, accounts, categoryNames, zone);
     if (values == null) continue;
     out += values.map((it) => (it != null ? escapeCsvValue(it) : '')).join(CSV_SEPARATOR) + NEWLINE;
   }

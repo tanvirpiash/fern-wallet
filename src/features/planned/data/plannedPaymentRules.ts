@@ -8,9 +8,16 @@ import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/co
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { IntervalType } from '@ivy/data/model/IntervalType';
 
-export { IntervalType, TransactionType };
+export { TransactionType };
+
+/** How often a planned payment repeats (stored by name). */
+export enum IntervalType {
+  DAY = 'DAY',
+  WEEK = 'WEEK',
+  MONTH = 'MONTH',
+  YEAR = 'YEAR',
+}
 
 export const PLANNED_PAYMENT_RULES_TABLE = 'planned_payment_rules';
 

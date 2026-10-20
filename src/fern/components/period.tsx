@@ -12,7 +12,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { IntervalType } from '@ivy/data/model/IntervalType';
+import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { Button, FText, IconButton, Icons, Segmented, Sheet, Tappable, TextField, useFern, Icon } from '@ivy/fern/ui';
 import type { LocalDate, LocalDateTime } from '@ivy/java/time';
 import { setSelectedPeriod } from '@ivy/core/appContext';

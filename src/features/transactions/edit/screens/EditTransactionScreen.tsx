@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, ScrollView, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import { t } from '@ivy/core/i18n';
-import type { Category } from '@ivy/data/model/Category';
+import type { Category } from '@ivy/features/categories/data/categories';
 import {
   AccountEditSheet,
   AccountPicker,
@@ -153,7 +153,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
         type,
         amount: state.amount,
         accountId: state.account?.id ?? null,
-        categoryId: state.category?.id.value ?? null,
+        categoryId: state.category?.id ?? null,
         title,
         description: state.description,
       }),
@@ -176,9 +176,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
   const exchangeToCurrency = exchange.toCurrencyCode ?? state.currency;
 
   const selectedTagIds = state.transactionAssociatedTags;
-  const selectedTagNames = state.tags
-    .filter((tag) => selectedTagIds.some((id) => id.value === tag.id.value))
-    .map((tag) => tag.name.value);
+  const selectedTagNames = state.tags.filter((tag) => selectedTagIds.includes(tag.id)).map((tag) => tag.name);
 
   const suggestions = state.titleSuggestions.slice(0, SUGGESTIONS_LIMIT);
 
@@ -430,11 +428,11 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
         <ListGroup inset={72}>
           <FieldRow
             label={t('choose_category')}
-            value={state.category?.name.value ?? t('add_category')}
+            value={state.category?.name ?? t('add_category')}
             placeholder={state.category == null}
             leading={
               state.category != null ? (
-                <ItemIcon iconName={state.category.icon?.id ?? 'category'} color={state.category.color.value} />
+                <ItemIcon iconName={state.category.icon ?? 'category'} color={state.category.color} />
               ) : (
                 <ItemIcon iconName={null} color={null} neutral fallback={Icons.Categories} />
               )
@@ -576,7 +574,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
         visible={open === 'category'}
         onDismiss={closeIf('category')}
         categories={state.categories}
-        selectedId={state.category?.id.value ?? null}
+        selectedId={state.category?.id ?? null}
         onSelect={onCategoryPicked}
         onClear={() => state.onCategoryChanged(null)}
         onAddNew={() => showCategoryModal(null)}

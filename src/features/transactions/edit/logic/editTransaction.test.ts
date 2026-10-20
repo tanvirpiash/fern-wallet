@@ -11,7 +11,6 @@ import { account, category, transaction } from '../../../../../test/featureFixtu
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../../test/room/InMemoryRoom';
 import { runLegacy } from '@ivy/core/legacy';
 import { Color } from '@ivy/compose/ui/graphics';
-import { TagId } from '@ivy/data/model/Tag';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -29,6 +28,9 @@ import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import {
   associatedTagIds,
   associateTag,
+  createTag,
+  deleteTag,
+  findAllTags,
   defaultAccountId,
   deleteTransaction,
   duplicateTransaction,
@@ -42,6 +44,8 @@ import {
   NO_LOAN,
   removeTagAssociation,
   repositoryForm,
+  saveTag,
+  searchTags,
   transactionToSave,
   TransactionType,
   validateTransaction,
@@ -79,11 +83,14 @@ function plain(t: object | null): Record<string, unknown> | null {
 /** The old save path: legacy model → domain (null = not saved) → entity. */
 function legacyRepositoryForm(t: Transaction): Promise<object | null> {
   return runLegacy(
-    Effect.gen(function* () {
-      const mapper = yield* TransactionMapper.Tag;
-      const domain = yield* toDomain(legacy.toLegacyTransaction(t), mapper);
-      return domain != null ? mapper.toEntity(domain) : null;
-    }),
+    Effect.provide(
+      Effect.gen(function* () {
+        const mapper = yield* TransactionMapper.Tag;
+        const domain = yield* toDomain(legacy.toLegacyTransaction(t), mapper);
+        return domain != null ? mapper.toEntity(domain) : null;
+      }),
+      TransactionMapper.layer,
+    ),
   );
 }
 
@@ -214,11 +221,11 @@ describe('edit transaction logic', () => {
     });
 
     it('categories by orderNum, or by name (case-sensitive) when sorting ascending', async () => {
-      expect((await loadSortedCategories(false)).map((c) => c.name.value)).toEqual(['Food', 'bar']);
-      expect((await loadSortedCategories(true)).map((c) => c.name.value)).toEqual(['Food', 'bar']);
+      expect((await loadSortedCategories(false)).map((c) => c.name)).toEqual(['Food', 'bar']);
+      expect((await loadSortedCategories(true)).map((c) => c.name)).toEqual(['Food', 'bar']);
       await categories.save(category('0c000000-0000-0000-0000-0000000000c3', 'Apple', 2));
-      expect((await loadSortedCategories(true)).map((c) => c.name.value)).toEqual(['Apple', 'Food', 'bar']);
-      expect((await loadSortedCategories(false)).map((c) => c.name.value)).toEqual(['Food', 'bar', 'Apple']);
+      expect((await loadSortedCategories(true)).map((c) => c.name)).toEqual(['Apple', 'Food', 'bar']);
+      expect((await loadSortedCategories(false)).map((c) => c.name)).toEqual(['Food', 'bar', 'Apple']);
     });
   });
 
@@ -426,40 +433,38 @@ describe('edit transaction logic', () => {
     const lower = (s: string) => s.toLowerCase();
 
     it('create / search / rename / delete tags (TagRepository)', async () => {
-      expect(await legacy.createTag('   ', lower)).toBe(false);
-      expect(await legacy.createTag(' Trip ', lower)).toBe(true);
-      expect(await legacy.createTag('Work', lower)).toBe(true);
-      const all = await legacy.findAllTags();
-      expect(all.map((it) => it.name.value).sort()).toEqual(['trip', 'work']);
-      expect((await legacy.searchTags(' TR ', lower)).map((it) => it.name.value)).toEqual(['trip']);
-      expect(await legacy.searchTags('  ', lower)).toHaveLength(2);
-      const work = all.find((it) => it.name.value === 'work')!;
-      await legacy.saveTag({ ...work, name: { ...work.name, value: 'office' } });
-      expect((await tags.findById(work.id.value))?.name).toBe('office');
+      expect(await createTag('   ', lower)).toBe(false);
+      expect(await createTag(' Trip ', lower)).toBe(true);
+      expect(await createTag('Work', lower)).toBe(true);
+      const all = await findAllTags();
+      expect(all.map((it) => it.name).sort()).toEqual(['trip', 'work']);
+      expect((await searchTags(' TR ', lower)).map((it) => it.name)).toEqual(['trip']);
+      expect(await searchTags('  ', lower)).toHaveLength(2);
+      const work = all.find((it) => it.name === 'work')!;
+      await saveTag({ ...work, name: 'office' });
+      expect((await tags.findById(work.id))?.name).toBe('office');
     });
 
     it('associations, duplicate (new id, now, existing tags) and delete', async () => {
-      const list = await legacy.findAllTags();
-      const trip = list.find((it) => it.name.value === 'trip');
-      const office = list.find((it) => it.name.value === 'office');
+      const list = await findAllTags();
+      const trip = list.find((it) => it.name === 'trip');
+      const office = list.find((it) => it.name === 'office');
       const t = transaction(EXPENSE, USD, 9, FOOD, { dateTime: T2020, title: 'Taxi' });
       await writeTransaction(t);
       await associateTag(t.id, trip!.id);
       await associateTag(t.id, office!.id);
       await associateTag(t.id, office!.id); // replace, no duplicate
-      expect((await associatedTagIds(t.id)).map((it) => it.value).sort()).toEqual(
-        [trip!.id.value, office!.id.value].sort(),
-      );
+      expect((await associatedTagIds(t.id)).sort()).toEqual([trip!.id, office!.id].sort());
       await removeTagAssociation(t.id, office!.id);
       expect(await associatedTagIds(t.id)).toEqual([trip!.id]);
 
       const now = Instant.parse('2024-05-05T05:05:05Z');
-      const copyId = await duplicateTransaction(t, [trip!.id, TagId('gone')], now);
+      const copyId = await duplicateTransaction(t, [trip!.id, 'gone'], now);
       expect(copyId).not.toBe(t.id);
       expect(await transactions.findById(copyId)).toMatchObject({ title: 'Taxi', amount: 9, dateTime: now });
       expect(await associatedTagIds(copyId)).toEqual([trip!.id]);
 
-      await legacy.deleteTag(trip!);
+      await deleteTag(trip!.id);
       expect(await associatedTagIds(copyId)).toEqual([]);
 
       await deleteTransaction(t.id);
@@ -468,8 +473,8 @@ describe('edit transaction logic', () => {
 
     it('createCategory bridge returns the created category (null for a blank name)', async () => {
       const created = await legacy.createCategory({ name: ' Gym ', color: Color(0xff00ff00), icon: null });
-      expect(created?.name.value).toBe('Gym');
-      expect((await categories.findById(created!.id.value))?.name).toBe('Gym');
+      expect(created?.name).toBe('Gym');
+      expect((await categories.findById(created!.id))?.name).toBe('Gym');
       expect(await legacy.createCategory({ name: ' ', color: Color(0), icon: null })).toBeNull();
     });
   });

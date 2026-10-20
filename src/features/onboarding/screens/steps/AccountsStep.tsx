@@ -6,7 +6,7 @@ import { AccountEditSheet, AccountRow } from '@ivy/fern/components';
 import { Button, Card, Divider, FText, Icons, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import type { ImmutableList } from '@ivy/kotlin/collections';
 import type { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
-import type { Account } from '@ivy/legacy/datamodel/Account';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../components';

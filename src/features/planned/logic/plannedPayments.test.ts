@@ -31,7 +31,7 @@ describe('loadPlannedPayments', () => {
     expect(data.currency).toBe('USD');
     expect(data.accounts.map((a) => a.id)).toEqual(['acc']);
     // categories as the domain repository returns them: invalid names dropped
-    expect(data.categories.map((c) => c.id.value)).toEqual(['cat']);
+    expect(data.categories.map((c) => c.id)).toEqual(['cat']);
     // amount DESC
     expect(data.oneTime.map((r) => r.id)).toEqual(['o1', 'o2', 'o3']);
     expect(data.recurring.map((r) => r.id)).toEqual(['r1', 'r2']);

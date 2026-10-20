@@ -6,24 +6,17 @@
  *   <AccountEditSheet visible={open} onDismiss={…} account={null} baseCurrency={baseCurrency}
  *     onCreate={(data) => onEvent(OnboardingEvent.CreateAccount({ data }))}
  *     onEdit={(account, newBalance) => onEvent(OnboardingEvent.EditAccount({ account, newBalance }))} />
- *   // VMs that hold `AccountModalData | null` / `CategoryModalData | null`:
- *   <AccountEditSheet {...accountEditPropsFrom(state.accountModalData)} onDismiss={…} onCreate={…} onEdit={…} />
  */
-import * as Result from 'effect/Result';
 import { useState, type ReactNode } from 'react';
 import { Color } from '@ivy/compose/ui/graphics';
-import type { Category } from '@ivy/data/model/Category';
-import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
-import { IconAsset } from '@ivy/data/model/primitive/IconAsset';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
+import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { Button, Card, Icons, ListRow, Sheet, Switch, useFern } from '@ivy/fern/ui';
-import type { Account } from '@ivy/legacy/datamodel/Account';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
-import type { AccountModalData } from '@ivy/wallet/ui/theme/modal/edit/AccountModal';
-import type { CategoryModalData } from '@ivy/wallet/ui/theme/modal/edit/CategoryModal';
 import { AmountSheet } from './amount';
 import { DEFAULT_ITEM_COLOR } from './data/colors';
 import { AmountField, FormLabel, IconNameField } from './fields';
@@ -58,24 +51,6 @@ export interface AccountEditSheetProps {
   onCreate: (data: CreateAccountData) => void;
   /** edited account (name, currency, color, icon, includeInBalance) + the balance from the form */
   onEdit?: (account: Account, newBalance: number) => void;
-}
-
-/** The sheet props a VM's `AccountModalData | null` describes. */
-export function accountEditPropsFrom(
-  modal: AccountModalData | null,
-): Pick<
-  AccountEditSheetProps,
-  'visible' | 'account' | 'baseCurrency' | 'balance' | 'adjustBalanceMode' | 'forceNonZeroBalance' | 'autoFocus'
-> {
-  return {
-    visible: modal != null,
-    account: modal?.account ?? null,
-    baseCurrency: modal?.baseCurrency ?? '',
-    balance: modal?.balance ?? 0,
-    adjustBalanceMode: modal?.adjustBalanceMode ?? false,
-    forceNonZeroBalance: modal?.forceNonZeroBalance ?? false,
-    autoFocus: modal?.autoFocusKeyboard ?? true,
-  };
 }
 
 export function AccountEditSheet(props: AccountEditSheetProps): ReactNode {
@@ -243,17 +218,6 @@ export interface CategoryEditSheetProps {
   onEdit?: (updatedCategory: Category) => void;
 }
 
-/** The sheet props a VM's `CategoryModalData | null` describes. */
-export function categoryEditPropsFrom(
-  modal: CategoryModalData | null,
-): Pick<CategoryEditSheetProps, 'visible' | 'category' | 'autoFocus'> {
-  return {
-    visible: modal != null,
-    category: modal?.category ?? null,
-    autoFocus: modal?.autoFocusKeyboard ?? true,
-  };
-}
-
 export function CategoryEditSheet(props: CategoryEditSheetProps): ReactNode {
   const session = useOpenSession(props.visible);
   return <CategoryEditSheetBody key={session} {...props} />;
@@ -271,23 +235,16 @@ function CategoryEditSheetBody({
   // keep the category the sheet opened with while it animates out (see AccountEditSheetBody)
   const [openedCategory] = useState(categoryProp);
   const category = visible ? categoryProp : openedCategory;
-  const [name, setName] = useState(category?.name.value ?? initial?.name ?? '');
-  const [color, setColor] = useState(category?.color.value ?? initial?.color ?? DEFAULT_ITEM_COLOR);
-  const [icon, setIcon] = useState<string | null>(
-    category != null ? (category.icon?.id ?? null) : (initial?.icon ?? null),
-  );
+  const [name, setName] = useState(category?.name ?? initial?.name ?? '');
+  const [color, setColor] = useState(category?.color ?? initial?.color ?? DEFAULT_ITEM_COLOR);
+  const [icon, setIcon] = useState<string | null>(category != null ? category.icon : (initial?.icon ?? null));
   const [iconOpen, setIconOpen] = useState(false);
 
   const save = (): void => {
     if (category != null) {
-      const newName = Result.getOrNull(NotBlankTrimmedString.from(name.trim()));
+      const newName = notBlankTrimmed(name);
       if (newName != null) {
-        onEdit?.({
-          ...category,
-          name: newName,
-          color: ColorInt(normalizeArgb(color)),
-          icon: icon != null ? IconAsset.unsafe(icon) : null,
-        });
+        onEdit?.({ ...category, name: newName, color: normalizeArgb(color), icon: iconAsset(icon) });
       }
     } else {
       onCreate(CreateCategoryData({ name: name.trim(), color: Color(color), icon }));

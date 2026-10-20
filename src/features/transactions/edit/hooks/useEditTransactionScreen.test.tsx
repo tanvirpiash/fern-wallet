@@ -120,7 +120,7 @@ describe('useEditTransactionScreen', () => {
       hasChanges: false,
     });
     expect(screen.current().account?.id).toBe(USD2);
-    expect(screen.current().category?.name.value).toBe('Food');
+    expect(screen.current().category?.name).toBe('Food');
     expect(screen.current().accounts.map((it) => it.id)).toEqual([USD, USD2, EUR]);
 
     // zero amount: silently not saved
@@ -249,7 +249,7 @@ describe('useEditTransactionScreen', () => {
     const screen = await render(editScreen(t.id));
     await act(async () => screen.current().createTag('Trip'));
     await settle();
-    const trip = screen.current().tags.find((it) => it.name.value === 'trip')!;
+    const trip = screen.current().tags.find((it) => it.name === 'trip')!;
     expect(trip).toBeDefined();
 
     await act(async () => screen.current().selectTag(trip));
@@ -286,7 +286,7 @@ describe('useEditTransactionScreen', () => {
     expect(screen.current().category).toBeNull();
     await act(async () => screen.current().createCategory({ name: 'Rent', color: Color(0xff112233), icon: null }));
     await settle();
-    expect(screen.current().category?.name.value).toBe('Rent');
-    expect(screen.current().categories.map((it) => it.name.value)).toContain('Rent');
+    expect(screen.current().category?.name).toBe('Rent');
+    expect(screen.current().categories.map((it) => it.name)).toContain('Rent');
   });
 });

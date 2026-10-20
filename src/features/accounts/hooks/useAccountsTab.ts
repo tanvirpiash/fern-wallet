@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useAppContext } from '@ivy/core/appContext';
-import type { AccountData } from '@ivy/legacy/data/model/AccountData';
+import type { AccountTabItem } from '../logic/accountsTab';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
 import { useFeature } from '@ivy/features/feature-flags/hooks/useFeature';
@@ -48,7 +48,7 @@ export function useAccountsTab() {
     hideTotalBalance,
     reorderVisible,
     setReorderVisible,
-    reorder: (reorderedList: readonly AccountData[]) =>
+    reorder: (reorderedList: readonly AccountTabItem[]) =>
       void reorderAccounts(reorderedList).catch((e: unknown) => console.error('[accounts] reorder failed', e)),
   };
 }

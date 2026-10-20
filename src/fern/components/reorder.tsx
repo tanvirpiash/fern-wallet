@@ -4,9 +4,9 @@
  * order number (accounts, categories, budgets, loans).
  *
  *   <ReorderSheet visible={state.reorderVisible} onDismiss={() => onEvent(OnReorderModalVisible({ reorderVisible: false }))}
- *     items={state.accountsData} keyOf={(d) => d.account.id.value}
- *     renderItem={(d) => <ReorderItemLabel iconName={d.account.icon?.id ?? 'account'}
- *                                          color={d.account.color.value} title={d.account.name.value} />}
+ *     items={state.accountsData} keyOf={(d) => d.account.id}
+ *     renderItem={(d) => <ReorderItemLabel iconName={d.account.icon ?? 'account'}
+ *                                          color={d.account.color} title={d.account.name} />}
  *     onReordered={(reorderedList) => onEvent(OnReorder({ reorderedList }))} />
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';

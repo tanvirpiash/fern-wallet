@@ -6,9 +6,12 @@ import type { LocalDateTime } from '@js-joda/core';
 import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 import { epochMilliToLocalDateTime, localDateTimeToEpochMilli } from '@ivy/core/time/dbTime';
-import { LoanType } from '@ivy/data/model/LoanType';
 
-export { LoanType };
+/** Borrowed or lent (stored by name). */
+export enum LoanType {
+  BORROW = 'BORROW',
+  LEND = 'LEND',
+}
 
 export const LOANS_TABLE = 'loans';
 

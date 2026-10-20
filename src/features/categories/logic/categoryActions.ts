@@ -1,13 +1,12 @@
 /**
- * Categories screen writes (Kotlin `CategoriesViewModel.createCategory` / `reorder`). Category writes go through the
- * legacy `CategoryCreator` / `CategoryRepository` (bridged) so the repository's in-memory cache, which the
- * not-yet-migrated screens read, stays in sync. Both write the `categories` table, so the screen's query refetches.
+ * Categories screen writes (Kotlin `CategoriesViewModel.createCategory` / `reorder`). Creating goes through the legacy
+ * `CategoryCreator` (bridged until D3 ports it). Both write the `categories` table, so the screen's query refetches.
  */
 import * as Effect from 'effect/Effect';
 import { runLegacy } from '@ivy/core/legacy';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
+import { saveCategory } from './categories';
 import { sortCategories, type CategoryData } from './categoryList';
 import { saveSortOrder, SortOrder } from './sortOrder';
 
@@ -34,14 +33,9 @@ export async function reorderCategories(
 ): Promise<CategoryData[]> {
   const sortedList = sortCategories(newOrder, sortOrder);
   if (sortOrder.name === 'DEFAULT') {
-    await runLegacy(
-      Effect.gen(function* () {
-        const categoryRepository = yield* CategoryRepository.Tag;
-        for (const [index, categoryData] of sortedList.entries()) {
-          yield* categoryRepository.save({ ...categoryData.category, orderNum: index });
-        }
-      }),
-    );
+    for (const [index, categoryData] of sortedList.entries()) {
+      await saveCategory({ ...categoryData.category, orderNum: index });
+    }
   }
   saveSortOrder(sortOrder);
   return sortedList;

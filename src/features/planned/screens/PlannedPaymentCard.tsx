@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import type { Category } from '@ivy/data/model/Category';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { Card, Chip, ColorDot, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
@@ -31,10 +31,10 @@ export function PlannedPaymentCard({
 }): ReactNode {
   const { space } = useFern();
   const account = accounts.find((it) => it.id === rule.accountId) ?? null;
-  const category = rule.categoryId != null ? (categories.find((it) => it.id.value === rule.categoryId) ?? null) : null;
+  const category = rule.categoryId != null ? (categories.find((it) => it.id === rule.categoryId) ?? null) : null;
   const currency = account?.currency ?? baseCurrency;
   const startDate = rule.startDate != null ? toLocalDateTime(rule.startDate) : null;
-  const title = isNotNullOrBlank(rule.title) ? (rule.title ?? '') : (category?.name.value ?? typeLabel(rule.type));
+  const title = isNotNullOrBlank(rule.title) ? (rule.title ?? '') : (category?.name ?? typeLabel(rule.type));
 
   return (
     <Card
@@ -44,12 +44,7 @@ export function PlannedPaymentCard({
       style={{ gap: space.m }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <ItemIcon
-          iconName={category?.icon?.id ?? null}
-          color={category?.color.value ?? null}
-          size="m"
-          fallback={Icons.Planned}
-        />
+        <ItemIcon iconName={category?.icon ?? null} color={category?.color ?? null} size="m" fallback={Icons.Planned} />
         <View style={{ flex: 1, gap: 2 }}>
           <FText variant="bodyStrong" numberOfLines={1}>
             {title}
@@ -69,8 +64,8 @@ export function PlannedPaymentCard({
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           {category != null && (
             <Chip
-              label={category.name.value}
-              leading={<ColorDot color={category.color.value} size={10} />}
+              label={category.name}
+              leading={<ColorDot color={category.color} size={10} />}
               onPress={() => onCategoryPress(category)}
             />
           )}

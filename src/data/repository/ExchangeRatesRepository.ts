@@ -1,63 +1,22 @@
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
-import * as Result from 'effect/Result';
-import * as Stream from 'effect/Stream';
 import { injectable } from '@ivy/di/Hilt';
-import { DispatchersProvider } from '@ivy/base/threading/DispatchersProvider';
-import { mapNotNull } from '@ivy/kotlin/collections';
-import { ExchangeRatesDao } from '../db/dao/read/ExchangeRatesDao';
-import { WriteExchangeRatesDao } from '../db/dao/write/WriteExchangeRatesDao';
-import type { ExchangeRate } from '../model/ExchangeRate';
-import type { AssetCode } from '../model/primitive/AssetCode';
-import { ExchangeRateMapper } from './mapper/ExchangeRateMapper';
+import { deleteAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 
+/**
+ * NOTE(port): domain pass D2a — thin adapter over `@ivy/features/exchange-rates/data/exchangeRates` (which skips the
+ * rows `ExchangeRateMapper` rejected) with the one method the legacy code still calls (`LogoutLogic`); goes with D3.
+ */
 export class ExchangeRatesRepository {
   static readonly Tag = Context.Service<ExchangeRatesRepository>('com.ivy.data.repository.ExchangeRatesRepository');
   static readonly layer: Layer.Layer<ExchangeRatesRepository> = injectable(
     ExchangeRatesRepository.Tag,
-    () => [ExchangeRateMapper, ExchangeRatesDao, WriteExchangeRatesDao, DispatchersProvider] as const,
-    (mapper, exchangeRatesDao, writeExchangeRatesDao, dispatchers) =>
-      new ExchangeRatesRepository(mapper, exchangeRatesDao, writeExchangeRatesDao, dispatchers),
+    () => [] as const,
+    () => new ExchangeRatesRepository(),
   );
 
-  constructor(
-    private readonly mapper: ExchangeRateMapper,
-    private readonly exchangeRatesDao: ExchangeRatesDao,
-    private readonly writeExchangeRatesDao: WriteExchangeRatesDao,
-    private readonly dispatchers: DispatchersProvider,
-  ) {}
-
-  // NOTE(port): `fetchEurExchangeRates()` moved to the Expo-native `src/features/exchange-rates` (fetch client).
-
-  findAll(): Stream.Stream<ExchangeRate[]> {
-    return Stream.map(this.exchangeRatesDao.findAll(), (entities) =>
-      mapNotNull(entities, (it) => Result.getOrNull(this.mapper.toDomain(it))),
-    );
-  }
-
-  findAllManuallyOverridden(): Effect.Effect<ExchangeRate[]> {
-    return Effect.map(this.exchangeRatesDao.findAllManuallyOverridden(), (entities) =>
-      mapNotNull(entities, (it) => Result.getOrNull(this.mapper.toDomain(it))),
-    );
-  }
-
-  save(value: ExchangeRate): Effect.Effect<void> {
-    return Effect.suspend(() => this.writeExchangeRatesDao.save(this.mapper.toEntity(value)));
-  }
-
-  saveManyRates(values: readonly ExchangeRate[]): Effect.Effect<void> {
-    return Effect.suspend(() => this.writeExchangeRatesDao.saveMany(values.map((it) => this.mapper.toEntity(it))));
-  }
-
   deleteAll(): Effect.Effect<void> {
-    return this.writeExchangeRatesDao.deleteAll();
-  }
-
-  deleteByBaseCurrencyAndCurrency(baseCurrency: AssetCode, currency: AssetCode): Effect.Effect<void> {
-    return this.writeExchangeRatesDao.deleteByBaseCurrencyAndCurrency(
-      /* baseCurrency = */ baseCurrency.code,
-      /* currency = */ currency.code,
-    );
+    return Effect.promise(() => deleteAllRates());
   }
 }

@@ -14,9 +14,7 @@ import { createFile, shareFile } from '@ivy/core/files';
 import { t } from '@ivy/core/i18n';
 import { useAppContext } from '@ivy/core/appContext';
 import { appDataStore } from '@ivy/core/storage/jsonStore';
-import { Category, CategoryId } from '@ivy/data/model/Category';
-import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -39,16 +37,18 @@ const SHOW_ACCOUNT_COLORS_KEY = 'feature_show_account_color';
 
 /** The "Unspecified" pseudo category (a new id per screen, like the Kotlin VM's). */
 function unspecifiedCategory(): Category {
-  return Category({
-    name: NotBlankTrimmedString.unsafe(t('unspecified')),
-    color: ColorInt(Gray.toArgb()),
+  return {
+    name: t('unspecified'),
+    color: Gray.toArgb(),
     icon: null,
-    id: CategoryId(UUID.randomUUID()),
     orderNum: 0.0,
-  });
+    isSynced: false,
+    isDeleted: false,
+    id: UUID.randomUUID(),
+  };
 }
 
-/** All accounts (legacy model), shared with the pie chart screen. */
+/** All accounts (`AccountsAct`), shared with the pie chart screen. */
 export function useLegacyAccounts() {
   return useQuery({
     queryKey: ['legacyAccounts'],
@@ -98,7 +98,7 @@ export function useReportScreen() {
   }).data;
   const allAccounts = useLegacyAccounts();
   const categories = useQuery({
-    queryKey: ['report', 'categories', unspecified.id.value],
+    queryKey: ['report', 'categories', unspecified.id],
     meta: { tables: [CATEGORIES_TABLE] },
     queryFn: async () => [unspecified, ...(await loadCategories())],
     structuralSharing: false,
@@ -119,7 +119,7 @@ export function useReportScreen() {
 
   const { filter, revision, cleared } = applied;
   const reportQuery = useQuery({
-    queryKey: ['report', revision, baseCurrency, startDayOfMonth, unspecified.id.value],
+    queryKey: ['report', revision, baseCurrency, startDayOfMonth, unspecified.id],
     enabled: filter != null && !cleared && baseCurrency != null,
     meta: { tables: [TRANSACTIONS_TABLE, ACCOUNTS_TABLE, EXCHANGE_RATES_TABLE, TAGS_TABLE, TAGS_ASSOCIATION_TABLE] },
     queryFn: async () => {
@@ -128,7 +128,7 @@ export function useReportScreen() {
         filter: f,
         baseCurrency: baseCurrency!,
         accounts: f.accounts,
-        unspecifiedCategoryId: unspecified.id.value,
+        unspecifiedCategoryId: unspecified.id,
         range: f.period != null ? toRange(f.period, startDayOfMonth) : null,
       });
     },
@@ -211,7 +211,7 @@ export function useReportScreen() {
           filter,
           baseCurrency,
           accounts,
-          unspecifiedCategoryId: unspecified.id.value,
+          unspecifiedCategoryId: unspecified.id,
           range,
         });
         await exportCsvToFile(fileUri, rows);

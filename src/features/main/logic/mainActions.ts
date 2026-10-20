@@ -10,7 +10,7 @@ import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
-import { getBaseCurrency } from '@ivy/features/settings/data/settings';
+import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 
 /**
  * Kotlin `start()`: puts the "data backup completed" flag in the app context, then syncs the exchange rates for the

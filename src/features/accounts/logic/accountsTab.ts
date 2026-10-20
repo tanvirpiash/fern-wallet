@@ -6,19 +6,28 @@
  */
 import { runLegacy } from '@ivy/core/legacy';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { AccountRepository } from '@ivy/data/repository/AccountRepository';
+import { toDomainAccount } from '@ivy/data/repository/tableModels';
 import { toImmutableList } from '@ivy/kotlin/collections';
-import type { AccountData } from '@ivy/legacy/data/model/AccountData';
 import { toCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
 import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
 import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
-import { saveMany } from '../data/accounts';
+import { findAllAccounts, saveAccounts, type ValidAccount } from './accounts';
+
+/** One account of the tab (Kotlin `AccountData`). */
+export interface AccountTabItem {
+  readonly account: ValidAccount;
+  readonly balance: number;
+  /** the balance in the base currency (accounts in another currency only) */
+  readonly balanceBaseCurrency: number | null;
+  readonly monthlyExpenses: number;
+  readonly monthlyIncome: number;
+}
 
 export interface AccountsTabData {
   readonly baseCurrency: string;
-  readonly accountsData: readonly AccountData[];
+  readonly accountsData: readonly AccountTabItem[];
   /** wallet balance including the excluded accounts */
   readonly totalBalanceWithExcluded: number;
   /** wallet balance of the accounts included in the balance */
@@ -34,14 +43,26 @@ export async function loadAccountsTab(startDayOfMonth: number): Promise<Accounts
   const range = currentMonthRange(startDayOfMonth);
   // BaseCurrencyAct
   const baseCurrency = (await findSettings()).currency;
-  const accounts = toImmutableList(await runLegacy(AccountRepository.Tag.use((it) => it.findAll())));
+  const accounts = await findAllAccounts();
   const includeTransfersInCalc = prefs.getBoolean(PrefKey.transfersAsIncomeExpense, false);
 
-  const accountsData = await runLegacy(
+  // AccountDataAct keeps the order of its input accounts
+  const stats = await runLegacy(
     AccountDataAct.Tag.use((act) =>
-      act.invoke(AccountDataAct.Input({ accounts, range, baseCurrency, includeTransfersInCalc })),
+      act.invoke(
+        AccountDataAct.Input({
+          accounts: toImmutableList(accounts.map(toDomainAccount)),
+          range,
+          baseCurrency,
+          includeTransfersInCalc,
+        }),
+      ),
     ),
   );
+  const accountsData = accounts.map((account, index): AccountTabItem => {
+    const { balance, balanceBaseCurrency, monthlyExpenses, monthlyIncome } = stats[index]!;
+    return { account, balance, balanceBaseCurrency, monthlyExpenses, monthlyIncome };
+  });
   const totalWithExcluded = await runLegacy(
     CalcWalletBalanceAct.Tag.use((act) => act.invoke(CalcWalletBalanceAct.Input({ baseCurrency, withExcluded: true }))),
   );
@@ -58,21 +79,9 @@ export async function loadAccountsTab(startDayOfMonth: number): Promise<Accounts
 }
 
 /**
- * Kotlin `reorder(newOrder)`: each account gets its list position as `orderNum` (`AccountRepository.save`, i.e.
- * the domain account mapped back to its row: currency = the asset code, `isSynced` = true).
+ * Kotlin `reorder(newOrder)`: each account gets its list position as `orderNum` (`AccountRepository.save`: currency =
+ * the account's resolved currency, `isSynced` = true).
  */
-export async function reorderAccounts(newOrder: readonly AccountData[]): Promise<void> {
-  await saveMany(
-    newOrder.map(({ account }, index) => ({
-      name: account.name.value,
-      currency: account.asset.code,
-      color: account.color.value,
-      icon: account.icon?.id ?? null,
-      orderNum: index,
-      includeInBalance: account.includeInBalance,
-      isSynced: true,
-      isDeleted: false,
-      id: account.id.value,
-    })),
-  );
+export async function reorderAccounts(newOrder: readonly AccountTabItem[]): Promise<void> {
+  await saveAccounts(newOrder.map(({ account }, index) => ({ ...account, orderNum: index })));
 }

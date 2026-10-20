@@ -2,7 +2,7 @@
  * Texts of the planned-payment screens: type labels, money tone, the rule's recurrence text.
  */
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import type { IntervalType } from '@ivy/data/model/IntervalType';
+import type { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import type { MoneyKind } from '@ivy/fern/ui';
 import type { LocalDateTime } from '@ivy/java/time';
 import { forDisplay } from '@ivy/legacy/IntervalTypeExt';

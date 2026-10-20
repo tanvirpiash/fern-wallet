@@ -4,7 +4,7 @@
  */
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { Category } from '@ivy/data/model/Category';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { setSelectedPeriod, stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
@@ -22,7 +22,7 @@ import { type CategoryAmount, loadPieChart } from '../logic/pieChart';
 function ordered(amounts: readonly CategoryAmount[], selected: Category | null): readonly CategoryAmount[] {
   const byAmount = [...amounts].sort((a, b) => b.amount - a.amount);
   if (selected == null) return byAmount;
-  const isSelected = (it: CategoryAmount) => it.category?.id.value === selected.id.value;
+  const isSelected = (it: CategoryAmount) => it.category?.id === selected.id;
   return [...byAmount.filter(isSelected), ...byAmount.filter((it) => !isSelected(it))];
 }
 
@@ -109,6 +109,6 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
     },
     /** Kotlin `onCategoryClicked`: toggles the highlight (null = Unspecified clears it). */
     clickCategory: (category: Category | null) =>
-      setSelected((current) => (category == null || category.id.value === current?.id.value ? null : category)),
+      setSelected((current) => (category == null || category.id === current?.id ? null : category)),
   };
 }

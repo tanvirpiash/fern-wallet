@@ -9,7 +9,7 @@
  */
 import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
-import type { IntervalType } from '@ivy/data/model/IntervalType';
+import type { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { forDisplay as intervalForDisplay, incrementDate } from '@ivy/legacy/IntervalTypeExt';
 import { nowInstant, nowLocal, todayUtc, toUTC } from './clock';
 import { formatInstant } from './format';

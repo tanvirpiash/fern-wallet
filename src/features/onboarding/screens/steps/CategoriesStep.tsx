@@ -2,7 +2,7 @@
 // it, filtered by name), "Add new" (→ create sheet), Finish when there are categories, Skip when there are none.
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import type { Category } from '@ivy/data/model/Category';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { CategoryEditSheet, CategoryRow } from '@ivy/fern/components';
 import { Button, Card, Divider, FText, Icons, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import type { ImmutableList } from '@ivy/kotlin/collections';
@@ -16,7 +16,7 @@ export function visibleCategorySuggestions(
   suggestions: readonly CreateCategoryData[],
   categories: readonly Category[],
 ): CreateCategoryData[] {
-  const names = categories.map((it) => toLowerCaseLocal(it.name.value));
+  const names = categories.map((it) => toLowerCaseLocal(it.name));
   return suggestions.filter((s) => !names.includes(toLowerCaseLocal(s.name)));
 }
 
@@ -69,7 +69,7 @@ export function CategoriesStep({
         {!empty && (
           <Card padding={0} style={{ marginTop: space.xxl }}>
             {categories.map((c, i) => (
-              <View key={c.id.value}>
+              <View key={c.id}>
                 {i > 0 && <Divider inset={space.l + 44 + space.m} />}
                 <CategoryRow category={c} onPress={() => open(c)} />
               </View>

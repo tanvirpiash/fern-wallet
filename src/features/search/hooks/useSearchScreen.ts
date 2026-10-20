@@ -4,10 +4,9 @@
  */
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { runLegacy } from '@ivy/core/legacy';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { ACCOUNTS_TABLE, findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
+import { findAllCategories } from '@ivy/features/categories/logic/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findFirst as findSettings, SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@ivy/features/tags/data/tags';
@@ -47,7 +46,7 @@ export function useSearchScreen() {
   const categories = useQuery({
     queryKey: ['search', 'categories'],
     meta: { tables: [CATEGORIES_TABLE] },
-    queryFn: () => runLegacy(CategoryRepository.Tag.use((it) => it.findAll())),
+    queryFn: findAllCategories,
   }).data;
 
   return {

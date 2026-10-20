@@ -3,8 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import type { Category } from '@ivy/data/model/Category';
-import type { Tag, TagId } from '@ivy/data/model/Tag';
+import type { Category } from '@ivy/features/categories/data/categories';
+import type { Tag } from '@ivy/features/tags/data/tags';
 import { AmountSheet, PeriodChooser, TagPicker, useOpenSession } from '@ivy/fern/components';
 import {
   Button,
@@ -21,7 +21,7 @@ import {
   type FernIcon,
 } from '@ivy/fern/ui';
 import { toDisplayLong } from '@ivy/core/time/period';
-import type { Account } from '@ivy/legacy/datamodel/Account';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { t } from '@ivy/core/i18n';
 import { useAppContext } from '@ivy/core/appContext';
@@ -108,12 +108,12 @@ function FilterSheetBody({
   };
 
   const selectedCategories = local?.categories ?? [];
-  const isCategorySelected = (c: Category): boolean => selectedCategories.some((it) => it.id.value === c.id.value);
+  const isCategorySelected = (c: Category): boolean => selectedCategories.some((it) => it.id === c.id);
   const toggleCategory = (c: Category): void => {
     const current = nonNull().categories;
     update({
       categories: isCategorySelected(c)
-        ? current.filter((it) => it.id.value !== c.id.value)
+        ? current.filter((it) => it.id !== c.id)
         : [...current, c].sort((x, y) => x.orderNum - y.orderNum),
     });
   };
@@ -122,8 +122,7 @@ function FilterSheetBody({
 
   const includedTags = local?.includedTags ?? [];
   const excludedTags = local?.excludedTags ?? [];
-  const sameTag = (a: TagId, b: TagId): boolean => a.value === b.value;
-  const tagName = (id: TagId): string => allTags.find((t) => sameTag(t.id, id))?.name.value ?? 'Tag';
+  const tagName = (id: string): string => allTags.find((t) => t.id === id)?.name ?? 'Tag';
   const closeTags = (): void => {
     setOpen(null);
     // Kotlin: reset the tag list so a previous search doesn't stick
@@ -239,9 +238,9 @@ function FilterSheetBody({
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {categories.map((c) => (
               <Chip
-                key={c.id.value}
-                label={c.name.value}
-                leading={<ColorDot color={c.color.value} size={12} />}
+                key={c.id}
+                label={c.name}
+                leading={<ColorDot color={c.color} size={12} />}
                 selected={isCategorySelected(c)}
                 onPress={() => toggleCategory(c)}
               />
@@ -309,10 +308,10 @@ function FilterSheetBody({
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {includedTags.map((id) => (
               <Chip
-                key={id.value}
+                key={id}
                 label={tagName(id)}
                 icon={Icons.Tag}
-                onRemove={() => update({ includedTags: nonNull().includedTags.filter((it) => !sameTag(it, id)) })}
+                onRemove={() => update({ includedTags: nonNull().includedTags.filter((it) => it !== id) })}
               />
             ))}
             <Chip label={t('select_tags')} icon={Icons.Tags} onPress={() => setOpen('includeTags')} />
@@ -321,10 +320,10 @@ function FilterSheetBody({
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {excludedTags.map((id) => (
               <Chip
-                key={id.value}
+                key={id}
                 label={tagName(id)}
                 icon={Icons.Tag}
-                onRemove={() => update({ excludedTags: nonNull().excludedTags.filter((it) => !sameTag(it, id)) })}
+                onRemove={() => update({ excludedTags: nonNull().excludedTags.filter((it) => it !== id) })}
               />
             ))}
             <Chip label={t('select_tags')} icon={Icons.Tags} onPress={() => setOpen('excludeTags')} />
@@ -375,7 +374,7 @@ function FilterSheetBody({
         selectedTagIds={includedTags}
         onSearch={onTagSearch}
         onSelect={(tag) => update({ includedTags: [...nonNull().includedTags, tag.id] })}
-        onDeselect={(tag) => update({ includedTags: nonNull().includedTags.filter((it) => !sameTag(it, tag.id)) })}
+        onDeselect={(tag) => update({ includedTags: nonNull().includedTags.filter((it) => it !== tag.id) })}
       />
       <TagPicker
         visible={visible && open === 'excludeTags'}
@@ -385,7 +384,7 @@ function FilterSheetBody({
         selectedTagIds={excludedTags}
         onSearch={onTagSearch}
         onSelect={(tag) => update({ excludedTags: [...nonNull().excludedTags, tag.id] })}
-        onDeselect={(tag) => update({ excludedTags: nonNull().excludedTags.filter((it) => !sameTag(it, tag.id)) })}
+        onDeselect={(tag) => update({ excludedTags: nonNull().excludedTags.filter((it) => it !== tag.id) })}
       />
     </>
   );

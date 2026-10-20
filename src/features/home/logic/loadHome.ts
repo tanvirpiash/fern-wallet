@@ -13,15 +13,10 @@ import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistory
 import type { Theme } from '@ivy/base/legacy/Theme';
 import { runLegacy } from '@ivy/core/legacy';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import type { Category } from '@ivy/data/model/Category';
-import type { Transaction as DomainTransaction } from '@ivy/data/model/Transaction';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
+import { domainToLegacyTransaction } from '@ivy/data/repository/tableModels';
 import { toBigDecimal } from '@ivy/java/math';
 import { toUTCCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { toRange, type TimePeriod } from '@ivy/core/time/period';
-import type { Account as LegacyAccount } from '@ivy/legacy/datamodel/Account';
-import { toLegacyDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { HistoryWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/HistoryWithDateDivsAct';
 import { OverdueAct } from '@ivy/wallet/domain/action/viewmodel/home/OverdueAct';
 import { UpcomingAct } from '@ivy/wallet/domain/action/viewmodel/home/UpcomingAct';
@@ -29,7 +24,8 @@ import { CalcIncomeExpenseAct } from '@ivy/wallet/domain/action/wallet/CalcIncom
 import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import type { ClosedTimeRange } from '@ivy/wallet/domain/pure/data/ClosedTimeRange';
 import type { IncomeExpensePair } from '@ivy/wallet/domain/pure/data/IncomeExpensePair';
-import { findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
+import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
+import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
 import { type CustomerJourneyCard, loadCustomerJourneyCards } from './customerJourney';
 
@@ -44,7 +40,7 @@ export interface HomeData {
   readonly theme: Theme;
   readonly name: string;
   readonly baseCurrency: string;
-  readonly accounts: readonly LegacyAccount[];
+  readonly accounts: readonly Account[];
   readonly categories: readonly Category[];
   /** the wallet balance (accounts included in the balance), base currency */
   readonly balance: number;
@@ -71,9 +67,6 @@ function dueSection(stats: IncomeExpensePair, trns: readonly Transaction[]): Hom
   return { trns, income: stats.income.toDouble(), expenses: stats.expense.abs().toDouble() };
 }
 
-const toLegacyTransactions = (list: readonly DomainTransaction[]): Promise<Transaction[]> =>
-  runLegacy(TransactionMapper.Tag.useSync((mapper) => list.map((it) => toLegacyDomain(mapper.toEntity(it)))));
-
 export async function loadHome(period: TimePeriod, startDayOfMonth: number): Promise<HomeData> {
   const settings = await findSettings();
   const hideBalance = prefs.getBoolean(PrefKey.hideCurrentBalance, false);
@@ -83,7 +76,7 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
 
   // loadAppBaseData
   const accounts = await findAllAccounts();
-  const categories = await runLegacy(CategoryRepository.Tag.use((it) => it.findAll()));
+  const categories = await findAllCategories();
 
   // loadIncomeExpenseBalance
   const incomeExpense = await runLegacy(
@@ -119,8 +112,8 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
     // CalcBufferDiffAct
     bufferDiff: balance.minus(toBigDecimal(settings.bufferAmount)).toDouble(),
     history,
-    upcoming: dueSection(upcoming.upcoming, await toLegacyTransactions(upcoming.upcomingTrns)),
-    overdue: dueSection(overdue.overdue, await toLegacyTransactions(overdue.overdueTrns)),
+    upcoming: dueSection(upcoming.upcoming, upcoming.upcomingTrns.map(domainToLegacyTransaction)),
+    overdue: dueSection(overdue.overdue, overdue.overdueTrns.map(domainToLegacyTransaction)),
     hideBalance,
     hideIncome,
     customerJourneyCards: await loadCustomerJourneyCards(),

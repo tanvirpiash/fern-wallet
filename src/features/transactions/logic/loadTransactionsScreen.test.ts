@@ -9,9 +9,7 @@ import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test
 import { queryFirst } from '@ivy/core/db/database';
 import { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { runLegacy } from '@ivy/core/legacy';
-import { AccountId } from '@ivy/data/model/Account';
-import { AccountRepository } from '@ivy/data/repository/AccountRepository';
+import { findAccount } from '@ivy/features/accounts/logic/accounts';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { toBigDecimal } from '@ivy/java/math';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
@@ -175,7 +173,7 @@ describe('loadTransactionsScreen', () => {
     expect(ids(data.overdue.trns)).toEqual(['t5']);
     expect(data.overdue).toMatchObject({ income: 0, expenses: 7 });
     expect(ids(data.accounts)).toEqual(['acc1', 'acc2', 'acc3']);
-    expect(data.categories.map((it) => it.name.value)).toEqual(['Food', 'Fun']);
+    expect(data.categories.map((it) => it.name)).toEqual(['Food', 'Fun']);
   });
 
   it('account: the receiving side of a transfer', async () => {
@@ -209,7 +207,7 @@ describe('loadTransactionsScreen', () => {
 
   it('category: stats and history from the database', async () => {
     const data = await loadTransactionsScreen(target({ categoryId: 'cat1' }), PERIOD, 1);
-    expect(data.category?.name.value).toBe('Food');
+    expect(data.category?.name).toBe('Food');
     expect(data.account).toBeNull();
     expect(data.currency).toBe('USD');
     expect(data.balance).toBe(70);
@@ -261,7 +259,7 @@ describe('loadTransactionsScreen', () => {
       PERIOD,
       1,
     );
-    expect(data.category?.name.value).toBe('Account Transfers');
+    expect(data.category?.name).toBe('Account Transfers');
     expect(data.initWithTransactions).toBe(true);
     expect(data.income).toBe(0);
     expect(data.expenses).toBe(20);
@@ -340,7 +338,7 @@ describe('loadTransactionsScreen', () => {
       await queryFirst('SELECT isDeleted, isSynced FROM planned_payment_rules WHERE id = :id', { id: 'rule1' }),
     ).toEqual({ isDeleted: 1, isSynced: 0 });
     // the legacy repository cache (it served acc3 above) forgot it too
-    expect(await runLegacy(AccountRepository.Tag.use((it) => it.findById(AccountId('acc3'))))).toBeNull();
+    expect(await findAccount('acc3')).toBeNull();
     const data = await loadTransactionsScreen(target({ accountId: 'acc1' }), PERIOD, 1);
     expect(ids(data.accounts)).toEqual(['acc1', 'acc2']);
   });
@@ -349,6 +347,6 @@ describe('loadTransactionsScreen', () => {
     await deleteCategory('cat2');
     expect(await categories.findById('cat2')).toBeNull();
     const data = await loadTransactionsScreen(target({ accountId: 'acc1' }), PERIOD, 1);
-    expect(data.categories.map((it) => it.name.value)).toEqual(['Food']);
+    expect(data.categories.map((it) => it.name)).toEqual(['Food']);
   });
 });

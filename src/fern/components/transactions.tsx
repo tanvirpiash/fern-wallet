@@ -21,7 +21,8 @@ import { FlatList, View, type FlatListProps, type StyleProp, type ViewStyle } fr
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import type { Category } from '@ivy/data/model/Category';
+import type { Account } from '@ivy/features/accounts/data/accounts';
+import type { Category } from '@ivy/features/categories/data/categories';
 import {
   Button,
   ColorDot,
@@ -42,7 +43,6 @@ import {
 } from '@ivy/fern/ui';
 import type { LocalDate } from '@ivy/java/time';
 import type { LegacyDueSection } from '@ivy/legacy/data/DueSection';
-import type { Account } from '@ivy/legacy/datamodel/Account';
 import { dateNowLocal, dateNowUTC, formatLocal, timeNowUTC } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
@@ -203,7 +203,7 @@ export function TransactionRow({
 
   const account = accounts.find((a) => a.id === trn.accountId) ?? null;
   const toAccount = trn.toAccountId != null ? (accounts.find((a) => a.id === trn.toAccountId) ?? null) : null;
-  const category = trn.categoryId != null ? (categories.find((c) => c.id.value === trn.categoryId) ?? null) : null;
+  const category = trn.categoryId != null ? (categories.find((c) => c.id === trn.categoryId) ?? null) : null;
   const currency = account?.currency ?? baseCurrency;
   const toCurrency = toAccount?.currency ?? baseCurrency;
 
@@ -219,7 +219,7 @@ export function TransactionRow({
   const planned = trn.dueDate != null && trn.dateTime == null;
 
   const hasTitle = isNotNullOrBlank(trn.title);
-  const title = hasTitle ? trn.title! : (category?.name.value ?? typeLabel(trn.type));
+  const title = hasTitle ? trn.title! : (category?.name ?? typeLabel(trn.type));
   const description = transactionDescription(trn);
   const amount = trn.amount.toDouble();
 
@@ -238,7 +238,7 @@ export function TransactionRow({
       >
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m }}>
           {category != null ? (
-            <ItemIcon iconName={category.icon?.id ?? 'category'} color={category.color.value} />
+            <ItemIcon iconName={category.icon ?? 'category'} color={category.color} />
           ) : (
             <TypeTile type={trn.type} />
           )}
@@ -279,7 +279,7 @@ export function TransactionRow({
                       ·
                     </FText>
                     <MetaName
-                      label={category.name.value}
+                      label={category.name}
                       onPress={onCategoryPress ? () => onCategoryPress(category) : undefined}
                     />
                   </>
@@ -561,7 +561,7 @@ export interface TransactionHistoryListProps {
   onOverdueExpandedChange?: (expanded: boolean) => void;
   /** account name tap — `openAccountTransactions(account.id)` */
   onAccountPress?: (account: Account) => void;
-  /** category name tap — `openCategoryTransactions(category.id.value)` */
+  /** category name tap — `openCategoryTransactions(category.id)` */
   onCategoryPress?: (category: Category) => void;
   /** above the list (balance header, period selector, search field…) — scrolls with it */
   ListHeaderComponent?: ReactElement | null;

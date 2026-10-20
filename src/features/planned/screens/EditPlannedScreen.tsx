@@ -161,11 +161,11 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
             <ListRow
               leading={
                 state.category != null ? (
-                  <ItemIcon iconName={state.category.icon?.id ?? null} color={state.category.color.value} size="s" />
+                  <ItemIcon iconName={state.category.icon ?? null} color={state.category.color} size="s" />
                 ) : undefined
               }
               icon={state.category == null ? Icons.Categories : undefined}
-              title={state.category?.name.value ?? t('add_category')}
+              title={state.category?.name ?? t('add_category')}
               subtitle={state.category != null ? t('choose_category') : null}
               chevron
               onPress={() => state.setCategoryPickerVisible(true)}
@@ -259,7 +259,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
         visible={state.categoryPickerVisible}
         onDismiss={() => state.setCategoryPickerVisible(false)}
         categories={state.categories}
-        selectedId={state.category?.id.value ?? null}
+        selectedId={state.category?.id ?? null}
         onSelect={(newCategory) => {
           state.updateCategory(newCategory);
           // Kotlin opened the rule modal after every category pick; here only while the rule is still missing.

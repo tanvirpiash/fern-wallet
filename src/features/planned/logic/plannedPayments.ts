@@ -13,7 +13,7 @@ import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchange
 import * as settings from '@ivy/features/settings/data/settings';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import * as rules from '../data/plannedPaymentRules';
-import { loadCategories, type DomainCategory } from './categories';
+import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
 
 /** Every table `loadPlannedPayments` reads. */
 export const PLANNED_PAYMENTS_TABLES = [
@@ -26,7 +26,7 @@ export const PLANNED_PAYMENTS_TABLES = [
 
 export interface PlannedPayments {
   readonly currency: string;
-  readonly categories: readonly DomainCategory[];
+  readonly categories: readonly Category[];
   readonly accounts: readonly accounts.Account[];
   readonly oneTime: readonly rules.PlannedPaymentRule[];
   readonly oneTimeIncome: number;
@@ -38,7 +38,7 @@ export interface PlannedPayments {
 
 export async function loadPlannedPayments(): Promise<PlannedPayments> {
   const currency = (await settings.findFirst()).currency;
-  const categories = await loadCategories();
+  const categories = await findAllCategories();
   const accountList = await accounts.findAll();
   const oneTime = await rules.findAllByOneTime(true);
   const recurring = await rules.findAllByOneTime(false);

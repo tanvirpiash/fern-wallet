@@ -2,15 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import type { Category } from '../data/categories';
 import { reorderCategories } from './categoryActions';
-import {
-  applyNewOrder,
-  domainCategories,
-  searchCategories,
-  sortCategories,
-  toDomainCategory,
-  withNewOrderNum,
-  type CategoryData,
-} from './categoryList';
+import { toValidCategory, validCategories } from './categories';
+import { applyNewOrder, searchCategories, sortCategories, withNewOrderNum, type CategoryData } from './categoryList';
 import { readSortOrder, saveSortOrder, SORT_ORDERS, SortOrder, sortOrderFrom } from './sortOrder';
 
 const row = (id: string, name: string, orderNum: number, overrides: Partial<Category> = {}): Category => ({
@@ -25,21 +18,21 @@ const row = (id: string, name: string, orderNum: number, overrides: Partial<Cate
 });
 
 function data(name: string, orderNum: number, balance = 0, expenses = 0): CategoryData {
-  const category = toDomainCategory(row(name, name, orderNum));
+  const category = toValidCategory(row(name, name, orderNum));
   if (category == null) throw new Error('invalid category');
   return { category, monthlyBalance: balance, monthlyIncome: balance + expenses, monthlyExpenses: expenses };
 }
 
-const names = (list: readonly CategoryData[]) => list.map((it) => it.category.name.value);
+const names = (list: readonly CategoryData[]) => list.map((it) => it.category.name);
 
 describe('categories list (CategoriesViewModel)', () => {
   it('lists valid categories by orderNum, trimmed, without blank names', () => {
-    const list = domainCategories([row('a', '  Food ', 2), row('b', '   ', 0), row('c', 'Car', 1)]);
-    expect(list.map((it) => [it.id.value, it.name.value, it.orderNum])).toEqual([
+    const list = validCategories([row('a', '  Food ', 2), row('b', '   ', 0), row('c', 'Car', 1)]);
+    expect(list.map((it) => [it.id, it.name, it.orderNum])).toEqual([
       ['c', 'Car', 1],
       ['a', 'Food', 2],
     ]);
-    expect(toDomainCategory(row('d', 'Gone', 0, { isDeleted: true }))).toBeNull();
+    expect(toValidCategory(row('d', 'Gone', 0, { isDeleted: true }))).toBeNull();
   });
 
   it('sorts by each SortOrder (stable)', () => {
@@ -67,7 +60,7 @@ describe('categories list (CategoriesViewModel)', () => {
     const all = [data('a', 0), data('b', 1), data('c', 2)];
     const reordered = [all[2]!, all[0]!];
     const result = applyNewOrder(all, reordered);
-    expect(result.map((it) => [it.category.name.value, it.category.orderNum])).toEqual([
+    expect(result.map((it) => [it.category.name, it.category.orderNum])).toEqual([
       ['a', 1],
       ['b', 1],
       ['c', 0],
