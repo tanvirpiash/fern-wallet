@@ -1,16 +1,11 @@
-// UI: Fresh UI (Fern). Logic/contract from Kotlin `LoanDetailsScreen` (ported 1:1 in `@ivy/loans/loandetails`);
-// layout is new.
 /**
  * Loan details: a header card (name, type, total, paid progress, interest, account), the records list with the
  * starting record, "Add record" (FAB), edit (`LoanEditSheet`), record add/edit (`LoanRecordSheet`), delete behind a
- * `Dialog`, and the blocking "recalculating" overlay.
+ * `Dialog`, and the blocking "recalculating" overlay (`useLoanDetailsScreen`).
  */
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { composable } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
-import { LoanType } from '@ivy/data/model/LoanType';
 import { openAccountTransactions, timeServices } from '@ivy/fern/components';
 import {
   Badge,
@@ -34,43 +29,23 @@ import {
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
-import type { Account } from '@ivy/legacy/datamodel/Account';
-import type { Loan } from '@ivy/legacy/datamodel/Loan';
-import { humanReadableType } from '@ivy/legacy/LoanExt';
+import { t } from '@ivy/core/i18n';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
-import type { DisplayLoanRecord } from '@ivy/loans/loan/data/DisplayLoanRecord';
-import { DeleteLoanModalEvent } from '@ivy/loans/loandetails/events/DeleteLoanModalEvent';
-import { LoanDetailsScreenEvent } from '@ivy/loans/loandetails/events/LoanDetailsScreenEvent';
-import { LoanModalEvent } from '@ivy/loans/loandetails/events/LoanModalEvent';
-import { LoanRecordModalEvent } from '@ivy/loans/loandetails/events/LoanRecordModalEvent';
-import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewModel';
 import type { LoanDetailsScreen as LoanDetailsScreenType } from '@ivy/navigation/Screens';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
+import { LoanType, type Loan } from '../data/loans';
+import { useLoanDetailsScreen } from '../hooks/useLoanDetailsScreen';
+import type { DisplayLoanRecord } from '../logic/loanDetails';
 import { LoanEditSheet } from './LoanEditSheet';
 import { LoanRecordSheet } from './LoanRecordSheet';
-import { initialRecordKind, recordKind } from './shared';
-import { t } from '@ivy/core/i18n';
+import { initialRecordKind, loanTypeLabel, recordKind } from './shared';
 
-type DetailsEvent = Parameters<LoanDetailsViewModel['onEvent']>[0];
-
-export const LoanDetailsScreen = composable(function LoanDetailsScreen({
-  screen,
-}: {
-  screen: LoanDetailsScreenType;
-}): ReactNode {
-  const viewModel = screenScopedViewModel(LoanDetailsViewModel);
-  viewModel.screen = screen;
-  const state = viewModel.uiState();
-  const onEvent = (e: DetailsEvent): void => viewModel.onEvent(e);
+export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType }): ReactNode {
+  const state = useLoanDetailsScreen(screen.loanId);
   const { space } = useFern();
   const loan = state.loan;
-
-  // The VM raises `waitModalVisible` before an account-changing edit and never lowers it (Kotlin too). Hide the
-  // overlay locally once the edited loan has been reloaded (`state.loan` replaced), so the screen doesn't stay blocked.
-  const [waitLoan, setWaitLoan] = useState<{ loan: Loan | null } | null>(null);
-  if (state.waitModalVisible && waitLoan == null) setWaitLoan({ loan });
-  const showWait = state.waitModalVisible && (waitLoan == null || waitLoan.loan === loan);
 
   const header =
     loan != null ? (
@@ -82,7 +57,7 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
           amountPaid={state.amountPaid}
           interestPaid={state.loanAmountPaid}
           account={state.selectedLoanAccount}
-          onAmountClick={() => onEvent(LoanDetailsScreenEvent.OnAmountClick)}
+          onAmountClick={state.onAmountClick}
           onAccountClick={(a) => openAccountTransactions(a.id)}
         />
         <SectionHeader title="Records" />
@@ -120,30 +95,15 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
           actions={
             loan != null ? (
               <>
-                <IconButton
-                  icon={Icons.Edit}
-                  label={t('edit_loan')}
-                  onPress={() => onEvent(LoanDetailsScreenEvent.OnEditLoanClick)}
-                />
-                <IconButton
-                  icon={Icons.Delete}
-                  label={t('delete')}
-                  onPress={() => onEvent(DeleteLoanModalEvent.OnDismissDeleteLoan({ isDeleteModalVisible: true }))}
-                />
+                <IconButton icon={Icons.Edit} label={t('edit_loan')} onPress={state.onEditLoanClick} />
+                <IconButton icon={Icons.Delete} label={t('delete')} onPress={() => state.showDeleteModal(true)} />
               </>
             ) : undefined
           }
         />
       }
       fab={
-        loan != null ? (
-          <Fab
-            icon={Icons.Add}
-            label={t('add_record')}
-            extended
-            onPress={() => onEvent(LoanDetailsScreenEvent.OnAddRecord)}
-          />
-        ) : undefined
+        loan != null ? <Fab icon={Icons.Add} label={t('add_record')} extended onPress={state.onAddRecord} /> : undefined
       }
     >
       <FlatList
@@ -158,7 +118,7 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
             <LoanRecordRow
               loan={loan}
               record={item}
-              onPress={() => onEvent(LoanRecordModalEvent.OnClickLoanRecord({ displayLoanRecord: item }))}
+              onPress={() => state.onClickLoanRecord(item)}
               onAccountClick={(a) => openAccountTransactions(a.id)}
             />
           ) : null
@@ -169,47 +129,45 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
         modal={state.loanModalData}
         dateTime={state.dateTime}
         accounts={state.accounts}
-        onSetDate={() => onEvent(LoanModalEvent.OnChangeDate)}
-        onSetTime={() => onEvent(LoanModalEvent.OnChangeTime)}
-        onEditLoan={(editedLoan, createLoanTransaction) =>
-          onEvent(LoanModalEvent.OnEditLoanModal({ loan: editedLoan, createLoanTransaction }))
-        }
-        onCreateAccount={(data) => onEvent(LoanDetailsScreenEvent.OnCreateAccount({ data }))}
-        onPerformCalculations={() => onEvent(LoanModalEvent.PerformCalculation)}
-        onDismiss={() => onEvent(LoanModalEvent.OnDismissLoanModal)}
+        onSetDate={state.changeLoanDate}
+        onSetTime={state.changeLoanTime}
+        onEditLoan={state.editLoan}
+        onCreateAccount={state.createAccount}
+        onPerformCalculations={state.performCalculation}
+        onDismiss={state.dismissLoanModal}
       />
 
       <LoanRecordSheet
         modal={state.loanRecordModalData}
         dateTime={state.dateTime}
         accounts={state.accounts}
-        onSetDate={() => onEvent(LoanRecordModalEvent.OnChangeDate)}
-        onSetTime={() => onEvent(LoanRecordModalEvent.OnChangeTime)}
-        onCreate={(loanRecordData) => onEvent(LoanRecordModalEvent.OnCreateLoanRecord({ loanRecordData }))}
-        onEdit={(loanRecordData) => onEvent(LoanRecordModalEvent.OnEditLoanRecord({ loanRecordData }))}
-        onDelete={(loanRecord) => onEvent(LoanRecordModalEvent.OnDeleteLoanRecord({ loanRecord }))}
-        onCreateAccount={(data) => onEvent(LoanDetailsScreenEvent.OnCreateAccount({ data }))}
-        onDismiss={() => onEvent(LoanRecordModalEvent.OnDismissLoanRecord)}
+        onSetDate={state.changeRecordDate}
+        onSetTime={state.changeRecordTime}
+        onCreate={state.createLoanRecord}
+        onEdit={state.editLoanRecord}
+        onDelete={state.deleteLoanRecord}
+        onCreateAccount={state.createAccount}
+        onDismiss={state.dismissLoanRecordModal}
       />
 
       <Dialog
         visible={state.isDeleteModalVisible}
-        onDismiss={() => onEvent(DeleteLoanModalEvent.OnDismissDeleteLoan({ isDeleteModalVisible: false }))}
+        onDismiss={() => state.showDeleteModal(false)}
         title={t('confirm_deletion')}
         message={t('loan_confirm_deletion_description')}
         confirmLabel={t('delete')}
         destructive
-        onConfirm={() => onEvent(DeleteLoanModalEvent.OnDeleteLoan)}
+        onConfirm={state.deleteLoan}
       />
 
       <ProgressDialog
-        visible={showWait}
+        visible={state.waitModalVisible}
         title={t('confirm_account_change')}
         message={t('confirm_account_loan_change')}
       />
     </Screen>
   );
-});
+}
 
 // ---------------------------------------------------------------- header
 
@@ -254,7 +212,7 @@ function LoanHeaderCard({
             {loan.name}
           </FText>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, flexWrap: 'wrap' }}>
-            <Badge label={humanReadableType(loan)} tone={borrowed ? 'expense' : 'income'} size="s" />
+            <Badge label={loanTypeLabel(loan)} tone={borrowed ? 'expense' : 'income'} size="s" />
             {loan.dateTime != null && (
               <FText variant="caption" color="textMuted">
                 {formatter.format(loan.dateTime, TimeFormatter.Style.DateOnly({ includeWeekDay: false }))}

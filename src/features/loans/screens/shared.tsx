@@ -1,20 +1,26 @@
 /**
  * Area-local helpers for the Fresh UI loan screens (Loans, LoanDetails) and their sheets.
  *
+ * - `loanTypeLabel`: "BORROWED" / "LENT" (Kotlin `Loan.humanReadableType()`).
  * - `recordKind` / `initialRecordKind`: the transaction type a loan record stands for (Kotlin `LoanRecordItem`).
+ * - `notBlankTrimmed`: a form text trimmed, null when blank (Kotlin `NotBlankTrimmedString`).
  * - `ToggleRow`: a switch row (whole row toggles) for the loan form options.
  * Shared form fields (`FormLabel`, `IconNameField`, `AmountField`, `AccountField`, `DateTimeField`) and
  * `useStickyValue` live in `@ivy/fern/components`; the blocking overlay is `ProgressDialog` (`@ivy/fern/ui`).
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { LoanRecordType } from '@ivy/base/model/LoanRecordType';
-import { LoanType } from '@ivy/data/model/LoanType';
+import { t } from '@ivy/core/i18n';
 import { FText, Icon, Switch, Tappable, useFern, type FernIcon, type MoneyKind } from '@ivy/fern/ui';
-import type { Loan } from '@ivy/legacy/datamodel/Loan';
-import type { LoanRecord } from '@ivy/legacy/datamodel/LoanRecord';
+import { LoanType, type Loan } from '../data/loans';
+import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 
-// ---------------------------------------------------------------- loan record kinds
+// ---------------------------------------------------------------- loan type / record kinds
+
+/** Kotlin `Loan.humanReadableType()` */
+export function loanTypeLabel(loan: Loan): string {
+  return loan.type === LoanType.BORROW ? t('borrowed_uppercase') : t('lent_uppercase');
+}
 
 /** Kotlin `LoanRecordItem`: LEND increase → expense, decrease → income; BORROW the other way round. */
 export function recordKind(loan: Loan, record: LoanRecord): MoneyKind {
@@ -29,6 +35,12 @@ export function initialRecordKind(loan: Loan): MoneyKind {
 }
 
 // ---------------------------------------------------------------- form parts
+
+/** The text trimmed; null when blank. */
+export function notBlankTrimmed(text: string): string | null {
+  const trimmed = text.trim();
+  return trimmed === '' ? null : trimmed;
+}
 
 /** A switch row (whole row toggles) for form options. */
 export function ToggleRow({

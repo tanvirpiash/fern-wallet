@@ -10,7 +10,7 @@ import { Badge, Card, ColorDot, FText, ItemIcon, MoneyText, ProgressBar, useFern
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { humanReadableType } from '@ivy/legacy/LoanExt';
 import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
-import type { DisplayLoan } from '@ivy/loans/loan/data/DisplayLoan';
+import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
 
 export interface LoanCardProps {
   /** one item of `LoanScreenState.pendingLoans` / `completedLoans` */

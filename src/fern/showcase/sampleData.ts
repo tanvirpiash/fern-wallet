@@ -24,7 +24,7 @@ import { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
 import { Account } from '@ivy/legacy/datamodel/Account';
 import { Budget } from '@ivy/legacy/datamodel/Budget';
 import { Loan } from '@ivy/legacy/datamodel/Loan';
-import { DisplayLoan } from '@ivy/loans/loan/data/DisplayLoan';
+import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
 import { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/TransactionHistoryDateDivider';
 
 export interface SampleData {
@@ -203,16 +203,16 @@ export function makeSampleData(): SampleData {
     }),
   ];
 
-  const loans = [
-    DisplayLoan({
+  const loans: DisplayLoan[] = [
+    {
       loan: Loan({ name: 'Car loan', amount: 6000, type: LoanType.BORROW, color: 0xffe67b45 | 0, icon: 'vehicle' }),
       loanTotalAmount: 6000,
       amountPaid: 2250,
       currencyCode: 'EUR',
       formattedDisplayText: '2,250.00 EUR / 6,000.00 EUR (37.50%)',
       percentPaid: 0.375,
-    }),
-    DisplayLoan({
+    },
+    {
       loan: Loan({
         name: 'Ana',
         amount: 120,
@@ -226,7 +226,7 @@ export function makeSampleData(): SampleData {
       currencyCode: 'EUR',
       formattedDisplayText: '120.00 EUR / 120.00 EUR (100.00%)',
       percentPaid: 1,
-    }),
+    },
   ];
 
   const tag = (name: string, i: number): Tag =>

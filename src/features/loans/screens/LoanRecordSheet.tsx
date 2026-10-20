@@ -1,20 +1,18 @@
 /**
  * `LoanRecordSheet` — add or edit a loan record (a payment, or an increase of the loan) in a sheet, driven by the
- * VM's `LoanRecordModalData | null`.
+ * screen's `LoanRecordModalData | null`.
  *
  * Functional reference: Kotlin `LoanRecordModal` (legacy). Same output and rules:
- * - create → `CreateLoanRecordData`; edit → `EditLoanRecordData` (copied record + original, the "create
+ * - create → `NewLoanRecordData`; edit → `LoanRecordEdit` (copied record + original, the "create
  *   transaction" flag and "recalculate with today's rates");
  * - saving needs an amount > 0 and an account; a new record opens the amount keypad straight away;
  * - "Increase" records can't be interest (switching to Increase clears the flag);
  * - "recalculate" is offered when the record's currency differs from the loan's account currency;
  * - editing onto an account in another currency asks for confirmation; delete is behind a `Dialog`.
- * Date and time are picked by the VM (`onSetDate` / `onSetTime`).
+ * Date and time are picked by the screen hook (`onSetDate` / `onSetTime`).
  */
-import * as Result from 'effect/Result';
+import type { Instant } from '@js-joda/core';
 import { useState, type ReactNode } from 'react';
-import { LoanRecordType } from '@ivy/base/model/LoanRecordType';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
 import {
   AccountEditSheet,
   AccountField,
@@ -27,27 +25,25 @@ import {
   useStickyValue,
 } from '@ivy/fern/components';
 import { Button, Card, Dialog, Divider, IconButton, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
-import type { Instant } from '@ivy/java/time';
-import type { Account } from '@ivy/legacy/datamodel/Account';
-import type { LoanRecord } from '@ivy/legacy/datamodel/LoanRecord';
+import { t } from '@ivy/core/i18n';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
-import { CreateLoanRecordData } from '@ivy/wallet/domain/deprecated/logic/model/CreateLoanRecordData';
-import { EditLoanRecordData } from '@ivy/wallet/domain/deprecated/logic/model/EditLoanRecordData';
-import type { LoanRecordModalData } from '@ivy/wallet/ui/theme/modal/LoanRecordModal';
-import { ToggleRow } from './shared';
-import { t } from '@ivy/core/i18n';
+import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
+import type { LoanRecordEdit, NewLoanRecordData } from '../logic/loanWrites';
+import type { LoanRecordModalData } from '../logic/modals';
+import { notBlankTrimmed, ToggleRow } from './shared';
 
 export interface LoanRecordSheetProps {
-  /** `state.loanRecordModalData`: null = closed, `loanRecord == null` = create */
+  /** the screen's `loanRecordModalData`: null = closed, `loanRecord == null` = create */
   modal: LoanRecordModalData | null;
-  /** `state.dateTime` (the date/time picked for a new record) */
+  /** the screen's `dateTime` (the date/time picked for a new record) */
   dateTime: Instant;
   accounts: readonly Account[];
   onSetDate: () => void;
   onSetTime: () => void;
-  onCreate: (data: CreateLoanRecordData) => void;
-  onEdit: (data: EditLoanRecordData) => void;
+  onCreate: (data: NewLoanRecordData) => void;
+  onEdit: (data: LoanRecordEdit) => void;
   onDelete: (record: LoanRecord) => void;
   onCreateAccount: (data: CreateAccountData) => void;
   onDismiss: () => void;
@@ -105,36 +101,33 @@ function LoanRecordSheetBody({
   const enabled = amount > 0 && selectedAcc != null;
 
   const save = (): void => {
-    const noteValue = Result.getOrNull(NotBlankTrimmedString.from(note))?.value ?? null;
+    const noteValue = notBlankTrimmed(note);
     if (initialRecord != null) {
-      onEdit(
-        EditLoanRecordData({
-          newLoanRecord: {
-            ...initialRecord,
-            note: noteValue,
-            amount,
-            dateTime,
-            interest: loanInterest,
-            accountId: selectedAcc?.id ?? null,
-            loanRecordType: recordType,
-          },
-          originalLoanRecord: initialRecord,
-          createLoanRecordTransaction: createTrans,
-          reCalculateLoanAmount: reCalculate,
-        }),
-      );
-    } else {
-      onCreate(
-        CreateLoanRecordData({
+      onEdit({
+        newLoanRecord: {
+          ...initialRecord,
           note: noteValue,
           amount,
           dateTime,
           interest: loanInterest,
-          account: selectedAcc,
-          createLoanRecordTransaction: createTrans,
+          accountId: selectedAcc?.id ?? null,
           loanRecordType: recordType,
-        }),
-      );
+        },
+        originalLoanRecord: initialRecord,
+        createLoanRecordTransaction: createTrans,
+        reCalculateLoanAmount: reCalculate,
+      });
+    } else {
+      onCreate({
+        note: noteValue,
+        amount,
+        dateTime,
+        interest: loanInterest,
+        account: selectedAcc,
+        createLoanRecordTransaction: createTrans,
+        convertedAmount: null,
+        loanRecordType: recordType,
+      });
     }
     onDismiss();
   };

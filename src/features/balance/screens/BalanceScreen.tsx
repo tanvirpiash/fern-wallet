@@ -1,15 +1,11 @@
-// UI: Fresh UI (Fern). Logic/contract from Kotlin `BalanceScreen` (ported 1:1 in `@ivy/balance`); layout is new.
 /**
  * Balance: the wallet balance now, the planned payments of the chosen period, and the balance after them, laid out
- * as "now → planned → after". Period: ‹ › month steps or the `PeriodChooser`.
+ * as "now → planned → after". Period: ‹ › month steps or the `PeriodChooser` (`useBalanceScreen`).
  */
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { BalanceEvent } from '@ivy/balance/BalanceEvent';
-import { BalanceViewModel } from '@ivy/balance/BalanceViewModel';
-import { composable } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
+import { t } from '@ivy/core/i18n';
 import { PeriodChooser, timeServices } from '@ivy/fern/components';
 import {
   Card,
@@ -25,18 +21,15 @@ import {
   type FernIcon,
 } from '@ivy/fern/ui';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
-import { t } from '@ivy/core/i18n';
+import { useBalanceScreen } from '../hooks/useBalanceScreen';
 
-export const BalanceScreen = composable(function BalanceScreen(): ReactNode {
-  const viewModel = screenScopedViewModel(BalanceViewModel);
-  const state = viewModel.uiState();
-  const onEvent = (e: BalanceEvent): void => viewModel.onEvent(e);
+export function BalanceScreen(): ReactNode {
+  const state = useBalanceScreen();
   const { colors, space } = useFern();
   const [periodOpen, setPeriodOpen] = useState(false);
 
   const { converter, provider, formatter } = timeServices();
-  const periodLabel = toDisplayShort(state.period, ivyWalletCtx().startDayOfMonth, converter, provider, formatter);
+  const periodLabel = toDisplayShort(state.period, state.startDayOfMonth, converter, provider, formatter);
   const currency = state.baseCurrencyCode;
   const planned = state.plannedPaymentsAmount;
 
@@ -46,8 +39,8 @@ export const BalanceScreen = composable(function BalanceScreen(): ReactNode {
       <PeriodSelector
         label={periodLabel}
         showArrows={state.period.month != null}
-        onPrevious={() => onEvent(BalanceEvent.OnPreviousMonth)}
-        onNext={() => onEvent(BalanceEvent.OnNextMonth)}
+        onPrevious={state.previousMonth}
+        onNext={state.nextMonth}
         onPress={() => setPeriodOpen(true)}
         style={{ marginTop: space.s }}
       />
@@ -103,11 +96,11 @@ export const BalanceScreen = composable(function BalanceScreen(): ReactNode {
         visible={periodOpen}
         onDismiss={() => setPeriodOpen(false)}
         period={state.period}
-        onSelect={(timePeriod) => onEvent(BalanceEvent.OnSetPeriod({ timePeriod }))}
+        onSelect={state.setPeriod}
       />
     </Screen>
   );
-});
+}
 
 /** One step of the vertical "now → planned → after" timeline. */
 function FlowStep({

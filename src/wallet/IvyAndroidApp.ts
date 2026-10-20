@@ -1,7 +1,6 @@
 import * as Layer from 'effect/Layer';
 import { AccountsViewModel } from '@ivy/accounts/AccountsViewModel';
 import { appContext, Context } from '@ivy/android/content/Context';
-import { BalanceViewModel } from '@ivy/balance/BalanceViewModel';
 import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
@@ -13,6 +12,8 @@ import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
 import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
 import { AppStarter } from '@ivy/domain/AppStarter';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
+import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
+import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
 import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
@@ -20,8 +21,6 @@ import { CSVViewModel } from '@ivy/importdata/csv/CSVViewModel';
 import { ImportViewModel } from '@ivy/importdata/csvimport/ImportViewModel';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
-import { LoanViewModel } from '@ivy/loans/loan/LoanViewModel';
-import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewModel';
 import { MainViewModel } from '@ivy/main/MainViewModel';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
@@ -35,7 +34,6 @@ import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { AccountRepository } from '@ivy/data/repository/AccountRepository';
 import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { TagRepository } from '@ivy/data/repository/TagRepository';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
 import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
 import { CalcAccIncomeExpenseAct } from '@ivy/wallet/domain/action/account/CalcAccIncomeExpenseAct';
@@ -49,6 +47,8 @@ import {
 import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
 import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
+import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
+import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -121,6 +121,10 @@ export class IvyAndroidApp {
         LegacyCalcTrnsIncomeExpenseAct,
         LegacyTrnsWithDateDivsAct,
         TrnsWithDateDivsAct,
+        // Expo-native features call these through `runLegacy` (features/loans, features/balance)
+        LoanTransactionsLogic,
+        TransactionRepository,
+        CalcWalletBalanceAct,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -136,13 +140,10 @@ export class IvyAndroidApp {
       EditTransactionViewModel.deps,
       PieChartStatisticViewModel.deps,
       CategoriesViewModel.deps,
-      BalanceViewModel.deps,
       ImportViewModel.deps,
       CSVViewModel.deps,
       ReportViewModel.deps,
       BudgetViewModel.deps,
-      LoanViewModel.deps,
-      LoanDetailsViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }
