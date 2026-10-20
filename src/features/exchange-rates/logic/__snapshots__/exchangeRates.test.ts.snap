@@ -1,0 +1,264 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > invalid rows > amountInBaseCurrency and convertAmount for currency pairs 1`] = `
+[
+  " bgn  ← EUR: 12.34",
+  " bgn : EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  " bgn  ← USD: 12.34",
+  " bgn : USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  " bgn  ← GBP: 12.34",
+  " bgn : GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  " bgn  ←  gbp : 12.34",
+  " bgn :  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  " bgn  ← BGN: 12.34",
+  " bgn : BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  " bgn  ← JPY: 12.34",
+  " bgn : JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  " bgn  ← XXX: 12.34",
+  " bgn : XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← EUR: 12.34",
+  "USD: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← USD: 12.34",
+  "USD: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← GBP: 12.34",
+  "USD: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ←  gbp : 12.34",
+  "USD:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← BGN: 12.34",
+  "USD: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← JPY: 12.34",
+  "USD: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← XXX: 12.34",
+  "USD: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+]
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > invalid rows > every row's amount in the base currency, and the sum (throws without a settings row) 1`] = `
+{
+  "lines": [
+    "ok: 5 5 5",
+    "zero: 0 0 0",
+    "negative: -3 -3 -3",
+    "infinite: Infinity Infinity Infinity",
+    "blankAccount: 10 10 10",
+    "deletedAccount: 10 10 10",
+    "missingAccount: 10 10 10",
+    "noDestination: 10 10 10",
+    "self: 10 10 10",
+    "toDeleted: 10 10 10",
+    "toMissing: 10 10 10",
+    "toBlank: 10 10 10",
+    "validTransfer: 10 10 10",
+    "fromDefault: 1 1 1",
+    "noTime: 10 10 10",
+    "dueOnly: 10 10 10",
+  ],
+  "sum": "Infinity",
+}
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > multi-currency > amountInBaseCurrency and convertAmount for currency pairs 1`] = `
+[
+  "EUR ← EUR: 12.34",
+  "EUR: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.3916 6.6822 7.77 7.77 7.77 7.77",
+  "EUR ← USD: 11.425925925925926",
+  "EUR: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.194444444444444 7.77 6.187222222222221 7.194444444444444 7.194444444444444 7.194444444444444 7.194444444444444",
+  "EUR ← GBP: 14.348837209302326",
+  "EUR: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 9.034883720930232 9.757674418604651 7.77 9.034883720930232 9.034883720930232 9.034883720930232 9.034883720930232",
+  "EUR ←  gbp : 12.34",
+  "EUR:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.3916 6.6822 7.77 7.77 7.77 7.77",
+  "EUR ← BGN: 12.34",
+  "EUR: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.3916 6.6822 7.77 7.77 7.77 7.77",
+  "EUR ← JPY: 12.34",
+  "EUR: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.3916 6.6822 7.77 7.77 7.77 7.77",
+  "EUR ← XXX: 12.34",
+  "EUR: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.3916 6.6822 7.77 7.77 7.77 7.77",
+  "USD ← EUR: 12.34",
+  "USD: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← USD: 12.34",
+  "USD: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← GBP: 12.34",
+  "USD: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ←  gbp : 12.34",
+  "USD:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← BGN: 12.34",
+  "USD: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← JPY: 12.34",
+  "USD: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← XXX: 12.34",
+  "USD: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+]
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > multi-currency > every row's amount in the base currency, and the sum (throws without a settings row) 1`] = `
+{
+  "lines": [
+    "t12: 0.30000000000000004 0.30000000000000004 0.30000000000000004",
+    "t09: 42 42 42",
+    "t02: 12.5 12.5 12.5",
+    "t01: 1388.8888888888887 1500 1500",
+    "t03: 92.59259259259258 100 100",
+    "t04: 50 50 50",
+    "t05: 23.25581395348837 20 20",
+    "t06: 30 30 30",
+    "t10: 185.18518518518516 200 200",
+    "t11: 18.51851851851852 20 20",
+    "t08: 41 41 41",
+    "t07: 46.51162790697674 40 40",
+  ],
+  "sum": "1930.7526270456501",
+}
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > no settings > amountInBaseCurrency and convertAmount for currency pairs 1`] = `
+[
+  "EUR ← EUR: 12.34",
+  "EUR: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "EUR ← USD: 12.34",
+  "EUR: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "EUR ← GBP: 12.34",
+  "EUR: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "EUR ←  gbp : 12.34",
+  "EUR:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "EUR ← BGN: 12.34",
+  "EUR: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "EUR ← JPY: 12.34",
+  "EUR: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "EUR ← XXX: 12.34",
+  "EUR: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← EUR: 12.34",
+  "USD: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← USD: 12.34",
+  "USD: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← GBP: 12.34",
+  "USD: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ←  gbp : 12.34",
+  "USD:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← BGN: 12.34",
+  "USD: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← JPY: 12.34",
+  "USD: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← XXX: 12.34",
+  "USD: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+]
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > no settings > every row's amount in the base currency, and the sum (throws without a settings row) 1`] = `
+{
+  "lines": [
+    "n1: 1 1 1",
+  ],
+  "sum": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+}
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > planned and loans > amountInBaseCurrency and convertAmount for currency pairs 1`] = `
+[
+  "EUR ← EUR: 12.34",
+  "EUR: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.547 6.6045 7.77 7.77 7.77 7.77",
+  "EUR ← USD: 11.218181818181817",
+  "EUR: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.063636363636363 7.77 6.004090909090908 7.063636363636363 7.063636363636363 7.063636363636363 7.063636363636363",
+  "EUR ← GBP: 14.51764705882353",
+  "EUR: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 9.141176470588235 10.055294117647058 7.77 9.141176470588235 9.141176470588235 9.141176470588235 9.141176470588235",
+  "EUR ←  gbp : 12.34",
+  "EUR:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.547 6.6045 7.77 7.77 7.77 7.77",
+  "EUR ← BGN: 12.34",
+  "EUR: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.547 6.6045 7.77 7.77 7.77 7.77",
+  "EUR ← JPY: 12.34",
+  "EUR: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.547 6.6045 7.77 7.77 7.77 7.77",
+  "EUR ← XXX: 12.34",
+  "EUR: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.547 6.6045 7.77 7.77 7.77 7.77",
+  "USD ← EUR: 13.71111111111111",
+  "USD: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 8.633333333333333 8.633333333333333 8.633333333333333 8.633333333333333 8.633333333333333 8.633333333333333",
+  "USD ← USD: 12.34",
+  "USD: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 6.992999999999999 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← GBP: 12.34",
+  "USD: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 6.992999999999999 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ←  gbp : 12.34",
+  "USD:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 6.992999999999999 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← BGN: 12.34",
+  "USD: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 6.992999999999999 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← JPY: 12.34",
+  "USD: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 6.992999999999999 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← XXX: 12.34",
+  "USD: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 6.992999999999999 7.77 7.77 7.77 7.77 7.77 7.77",
+]
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > planned and loans > every row's amount in the base currency, and the sum (throws without a settings row) 1`] = `
+{
+  "lines": [
+    "s4: 3.3 3.3 3.3",
+    "s5: 0.30000000000000004 0.30000000000000004 0.30000000000000004",
+    "s8: 5 5 5",
+    "s9: 9 9 9",
+    "s2: 11.227272727272727 12.35 12.35",
+    "s3: 7.1 7.1 7.1",
+    "s11: 3.6363636363636362 4 4",
+    "d9: 11 12.222222222222221 11",
+    "s1: 1000 1111.111111111111 1000",
+    "s6: 50 55.55555555555556 50",
+    "lt2: 45.45454545454545 50 50",
+    "lt4: 63.63636363636363 70 70",
+    "lt1: 500 555.5555555555555 500",
+    "s7: 18.18181818181818 20 20",
+    "d11: 6 6 6",
+    "d1: 27.27272727272727 30 30",
+    "d6: 15 15 15",
+    "d2: 27.27272727272727 30 30",
+    "d13: 2.0454545454545454 2.25 2.25",
+    "d3: 27.27272727272727 30 30",
+    "d12: 1.5 1.6666666666666665 1.5",
+    "d4: 45.5 45.5 45.5",
+    "d8: 8 8.88888888888889 8",
+    "d5: 181.8181818181818 200 200",
+    "d7: 8 8.88888888888889 8",
+  ],
+  "sum": "2077.518181818182",
+}
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > tagged > amountInBaseCurrency and convertAmount for currency pairs 1`] = `
+[
+  "USD ← EUR: 12.34",
+  "USD: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← USD: 12.34",
+  "USD: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← GBP: 12.34",
+  "USD: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ←  gbp : 12.34",
+  "USD:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← BGN: 12.34",
+  "USD: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← JPY: 12.34",
+  "USD: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← XXX: 12.34",
+  "USD: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← EUR: 12.34",
+  "USD: EUR → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← USD: 12.34",
+  "USD: USD → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← GBP: 12.34",
+  "USD: GBP → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ←  gbp : 12.34",
+  "USD:  gbp  → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← BGN: 12.34",
+  "USD: BGN → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← JPY: 12.34",
+  "USD: JPY → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+  "USD ← XXX: 12.34",
+  "USD: XXX → [EUR,USD,GBP, gbp ,BGN,JPY,XXX]: 7.77 7.77 7.77 7.77 7.77 7.77 7.77",
+]
+`;
+
+exports[`exchange rates (Kotlin ExchangeRatesLogic) > tagged > every row's amount in the base currency, and the sum (throws without a settings row) 1`] = `
+{
+  "lines": [
+    "tx2: 4 4 4",
+    "tx1: 3 3 3",
+    "tx3: 5 5 5",
+    "tx4: 6 6 6",
+  ],
+  "sum": "18",
+}
+`;

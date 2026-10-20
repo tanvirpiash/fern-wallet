@@ -4,16 +4,17 @@ import { runLegacy } from '@ivy/core/legacy';
 import * as settings from '@ivy/features/settings/data/settings';
 import { Theme } from '@ivy/features/settings/data/settings';
 import { TimePeriod } from '@ivy/core/time/period';
+import { plannedPaymentsAmountFor } from '@ivy/features/planned/logic/plannedPayments';
 import { loadBalance } from './balance';
 
-// The wallet balance and the planned payments amount are legacy Acts (their own tests): the first `runLegacy` call
-// answers the balance (a BigDecimal), the second the planned payments of the period.
+// The wallet balance (a legacy Act through `runLegacy`, answering a BigDecimal) and the planned payments amount of
+// the period (`plannedPaymentsAmountFor`) have their own tests.
 vi.mock('@ivy/core/legacy', () => ({ runLegacy: vi.fn() }));
+vi.mock('@ivy/features/planned/logic/plannedPayments', () => ({ plannedPaymentsAmountFor: vi.fn() }));
 
 function legacyAnswers(balance: number, plannedPayments: number): void {
-  vi.mocked(runLegacy)
-    .mockResolvedValueOnce({ toDouble: () => balance })
-    .mockResolvedValueOnce(plannedPayments);
+  vi.mocked(runLegacy).mockResolvedValueOnce({ toDouble: () => balance });
+  vi.mocked(plannedPaymentsAmountFor).mockResolvedValueOnce(plannedPayments);
 }
 
 describe('loadBalance', () => {

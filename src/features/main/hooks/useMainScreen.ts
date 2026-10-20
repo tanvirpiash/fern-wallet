@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useBackHandler } from '@ivy/navigation/routing';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
+import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import { createAccount, startMain } from '../logic/mainActions';

@@ -15,8 +15,8 @@ import { Button, Card, Icons, ListRow, Sheet, Switch, useFern } from '@ivy/fern/
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
-import { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
-import { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
+import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
 import { AmountSheet } from './amount';
 import { DEFAULT_ITEM_COLOR } from './data/colors';
 import { AmountField, FormLabel, IconNameField } from './fields';
@@ -102,16 +102,14 @@ function AccountEditSheetBody({
         amount,
       );
     } else {
-      onCreate(
-        CreateAccountData({
-          name: name.trim(),
-          currency,
-          color: Color(color),
-          icon,
-          balance: amount,
-          includeBalance: includeInBalance,
-        }),
-      );
+      onCreate({
+        name: name.trim(),
+        currency,
+        color: normalizeArgb(color),
+        icon,
+        balance: amount,
+        includeBalance: includeInBalance,
+      });
     }
     onDismiss();
   };
@@ -247,7 +245,7 @@ function CategoryEditSheetBody({
         onEdit?.({ ...category, name: newName, color: normalizeArgb(color), icon: iconAsset(icon) });
       }
     } else {
-      onCreate(CreateCategoryData({ name: name.trim(), color: Color(color), icon }));
+      onCreate({ name: name.trim(), color: normalizeArgb(color), icon });
     }
     onDismiss();
   };

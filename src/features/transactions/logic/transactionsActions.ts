@@ -1,19 +1,16 @@
 /**
- * Actions of the account / category detail screen (Kotlin `TransactionsViewModel` events). Editing accounts /
- * categories and paying / skipping planned payments go through the legacy logic (balance adjustment, planned-payment
- * rules) via `runLegacy`.
+ * Actions of the account / category detail screen (Kotlin `TransactionsViewModel` events): deleting, editing
+ * accounts (with the balance adjustment) / categories, paying / skipping planned payments.
  */
-import * as Effect from 'effect/Effect';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { runLegacy } from '@ivy/core/legacy';
-import { toDomainCategory } from '@ivy/data/repository/tableModels';
+import { fromLegacyTransaction } from '@ivy/data/repository/tableModels';
 import type { UUID } from '@ivy/kotlin/UUID';
 import type { Account } from '@ivy/features/accounts/data/accounts';
+import { editAccount as editAccountWithBalance } from '@ivy/features/accounts/logic/accountCreator';
 import { deleteAccount as deleteAccountRow } from '@ivy/features/accounts/logic/accounts';
 import { deleteCategory as deleteCategoryRow, type Category } from '@ivy/features/categories/logic/categories';
-import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
-import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
+import { editCategory as saveEditedCategory } from '@ivy/features/categories/logic/categoryCreator';
+import { payOrGet as payOrGetPlanned, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
 import { deletedByAccountId as deletePlannedRulesOfAccount } from '@ivy/features/planned/data/plannedPaymentRules';
 import { deleteAllByAccountId as deleteTransactionsOfAccount } from '@ivy/features/transactions/data/transactions';
 
@@ -40,33 +37,25 @@ export function deletionConfirmed(
 
 /** Kotlin `editAccount` (`AccountCreator.editAccount`: saves the account and adjusts its balance). */
 export async function editAccount(account: Account, newBalance: number): Promise<void> {
-  await runLegacy(AccountCreator.Tag.use((it) => it.editAccount(account, newBalance, () => Effect.void)));
+  await editAccountWithBalance(account, newBalance);
 }
 
 /** Kotlin `editCategory` (`CategoryCreator.editCategory`; a blank name is ignored). */
 export async function editCategory(updatedCategory: Category): Promise<void> {
-  await runLegacy(
-    CategoryCreator.Tag.use((it) => it.editCategory(toDomainCategory(updatedCategory), () => Effect.void)),
-  );
+  await saveEditedCategory(updatedCategory);
 }
 
 /** Kotlin `payOrGet`: pays (expense) / gets (income) a planned payment now. */
 export async function payOrGet(transaction: Transaction): Promise<void> {
-  await runLegacy(
-    PlannedPaymentsLogic.Tag.use((it) => it.payOrGetLegacy(transaction, undefined, undefined, () => Effect.void)),
-  );
+  await payOrGetPlanned(fromLegacyTransaction(transaction));
 }
 
 /** Kotlin `skipTransaction`: deletes the planned occurrence without paying it. */
 export async function skipTransaction(transaction: Transaction): Promise<void> {
-  await runLegacy(
-    PlannedPaymentsLogic.Tag.use((it) => it.payOrGetLegacy(transaction, undefined, true, () => Effect.void)),
-  );
+  await payOrGetPlanned(fromLegacyTransaction(transaction), true);
 }
 
 /** Kotlin `skipTransactions` ("Skip all" overdue). */
 export async function skipTransactions(transactions: readonly Transaction[]): Promise<void> {
-  await runLegacy(
-    PlannedPaymentsLogic.Tag.use((it) => it.payOrGetLegacy(transactions, undefined, true, () => Effect.void)),
-  );
+  await skipPlannedPayments(transactions.map(fromLegacyTransaction));
 }

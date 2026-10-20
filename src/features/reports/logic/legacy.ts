@@ -12,7 +12,8 @@ import { findAllCategories, type Category } from '@ivy/features/categories/logic
 import { findAllTags, findTagsByText, type Tag } from '@ivy/features/tags/logic/tags';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
-import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
+import { fromLegacyTransaction } from '@ivy/data/repository/tableModels';
+import { payOrGet, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
 
 /** The app runtime's instance of a legacy service. */
 export function legacyService<T>(tag: Context.Service<T, T>): Promise<T> {
@@ -36,14 +37,12 @@ export function searchTags(query: string): Promise<readonly Tag[]> {
   return text.length > 0 ? findTagsByText(text) : findAllTags();
 }
 
-/** Pays (or gets) a planned transaction, or skips it (`PlannedPaymentsLogic.payOrGetLegacy`). */
+/** Pays (or gets) a planned transaction, or skips it (Kotlin `PlannedPaymentsLogic.payOrGetLegacy`). */
 export async function payOrSkipPlanned(transaction: LegacyTransaction, skip: boolean): Promise<void> {
-  const logic = await legacyService(PlannedPaymentsLogic.Tag);
-  await runLegacy(logic.payOrGetLegacy(transaction, undefined, skip, () => Effect.void));
+  await payOrGet(fromLegacyTransaction(transaction), skip);
 }
 
 /** Skips every given planned transaction ("Skip all"). */
 export async function skipAllPlanned(transactions: readonly LegacyTransaction[]): Promise<void> {
-  const logic = await legacyService(PlannedPaymentsLogic.Tag);
-  await runLegacy(logic.payOrGetLegacy(transactions, undefined, true, () => Effect.void));
+  await skipPlannedPayments(transactions.map(fromLegacyTransaction));
 }

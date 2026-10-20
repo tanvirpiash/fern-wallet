@@ -1,21 +1,18 @@
 /**
- * Equivalence of `createCategory` / `editCategory` with Kotlin `CategoryCreator` (old unit through the real app
- * runtime): each runs on an identical copy of the data set; the returned category and every table row are compared
- * exactly (same generated ids).
+ * Characterization of `createCategory` / `editCategory` (Kotlin `CategoryCreator`): the returned category and the
+ * rows each call adds / removes (sequential ids).
+ *
+ * Equivalence evidence: in commit 3be4b8c ("D3 (1/2)") this file ran the old `CategoryCreator` (real app runtime)
+ * and the new functions on identical copies of the same 5 data sets and compared the returned category and every
+ * table row exactly — all equal; the snapshots were recorded from the unchanged new functions right after.
+ * Difference: the old TS bridge threw on an edited category with a blank name / an icon with a space (its domain
+ * conversion ran first); `editCategory` ignores the blank name and drops the invalid icon (cases below).
  */
-import * as Effect from 'effect/Effect';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import { at, DATA_SETS, plannedAndLoans, seed, type DataSet } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
-import { dumpTables, type TableDump } from '../../../../test/tableDump';
-import { Color } from '@ivy/compose/ui/graphics';
-import { runLegacy } from '@ivy/core/legacy';
-import { fromDomainCategory, toDomainCategory } from '@ivy/data/repository/tableModels';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
-import type { Category } from '../data/categories';
+import { dumpTables, tableChanges } from '../../../../test/tableDump';
 import { findAllCategories } from './categories';
 import { createCategory, editCategory, type CreateCategoryData } from './categoryCreator';
 
@@ -24,21 +21,12 @@ vi.mock('expo-crypto', () => import('../../../../test/sequentialUuid'));
 const EMPTY: DataSet = { ...plannedAndLoans(at('2022-05-20T12:00:00Z')), name: 'no categories', categories: [] };
 const SETS: readonly DataSet[] = [...DATA_SETS, EMPTY];
 
-interface Run<T> {
-  readonly value?: T;
-  readonly error?: string;
-  readonly tables: TableDump;
-}
-
-async function runOn<T>(set: DataSet, f: () => Promise<T>): Promise<Run<T>> {
+async function runOn<T>(set: DataSet, f: () => Promise<T>) {
   await seed(set);
+  const before = await dumpTables();
   resetUuids();
-  try {
-    const value = await f();
-    return { value, tables: await dumpTables() };
-  } catch (e) {
-    return { error: String(e), tables: await dumpTables() };
-  }
+  const value = await f();
+  return { value, changes: tableChanges(before, await dumpTables()) };
 }
 
 const CREATE: readonly CreateCategoryData[] = [
@@ -48,48 +36,31 @@ const CREATE: readonly CreateCategoryData[] = [
   { name: '   ', color: 0, icon: null },
 ];
 
-describe('categories (CategoryCreator)', () => {
-  beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
-  });
+describe('categories (Kotlin CategoryCreator)', () => {
+  beforeAll(() => inMemoryIvyRoomDatabase());
   afterAll(() => closeInMemoryDatabase());
 
   describe.each(SETS)('$name', (set) => {
     it('createCategory: the stored category is returned (null for a blank name)', async () => {
-      for (const data of CREATE) {
-        const before = await runOn(set, async () => {
-          let created: Category | null = null;
-          await runLegacy(
-            CategoryCreator.Tag.use((it) =>
-              it.createCategory({ ...data, color: Color(data.color) }, (c) =>
-                Effect.sync(() => {
-                  created = fromDomainCategory(c);
-                }),
-              ),
-            ),
-          );
-          return created;
-        });
-        const after = await runOn(set, () => createCategory(data));
-        expect(after, data.name).toEqual(before);
-      }
+      const results: Record<string, unknown> = {};
+      for (const data of CREATE) results[data.name] = await runOn(set, () => createCategory(data));
+      expect(results).toMatchSnapshot();
     });
 
-    it('editCategory of every category (renamed, recolored, new icon)', async () => {
+    it('editCategory of every category (renamed, recolored, new icon; blank name / invalid icon)', async () => {
       await seed(set);
       const edits = (await findAllCategories()).flatMap((it) => [
         it,
         { ...it, name: ' Renamed ', color: 7, icon: ' Leaf ', orderNum: 9 },
         { ...it, icon: null, isSynced: false },
+        { ...it, name: '  ' },
+        { ...it, icon: 'a b' },
       ]);
-      for (const category of edits) {
-        const before = await runOn(set, () =>
-          runLegacy(CategoryCreator.Tag.use((it) => it.editCategory(toDomainCategory(category), () => Effect.void))),
-        );
-        const after = await runOn(set, () => editCategory(category));
-        expect(after, category.id).toEqual(before);
+      const results: Record<string, unknown> = {};
+      for (const [index, category] of edits.entries()) {
+        results[`${index} ${category.id}`] = await runOn(set, () => editCategory(category));
       }
+      expect(results).toMatchSnapshot();
     });
   });
 });

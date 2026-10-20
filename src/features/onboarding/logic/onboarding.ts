@@ -1,30 +1,34 @@
 /**
- * Onboarding work (Kotlin `OnboardingViewModel` + `OnboardingRouter`, non-UI parts). The settings row is written
- * with the settings data module; account / category creation, suggestions and preloading, balances and logout still
- * run the legacy code (`runLegacy`) — shared domain logic the domain pass ports once.
+ * Onboarding work (Kotlin `OnboardingViewModel` + `OnboardingRouter`, non-UI parts): the settings row, account /
+ * category creation, suggestions and preloading (`preloadData`), balances and logout. The account list still comes
+ * from the legacy `AccountsAct` (`runLegacy`, domain pass D2b).
  */
-import * as Effect from 'effect/Effect';
 import * as Crypto from 'expo-crypto';
 import { runLegacy } from '@ivy/core/legacy';
 import { currencyCode } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { toDomainCategory } from '@ivy/data/repository/tableModels';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
+import {
+  createAccount as createNewAccount,
+  editAccount as editAccountWithBalance,
+  type CreateAccountData,
+} from '@ivy/features/accounts/logic/accountCreator';
+import { calculateAccountBalance } from '@ivy/features/accounts/logic/walletAccount';
 import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
+import {
+  createCategory as createNewCategory,
+  editCategory as saveEditedCategory,
+  type CreateCategoryData,
+} from '@ivy/features/categories/logic/categoryCreator';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
 import { scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
 import { findAll as findAllSettings, findFirst, save, Theme } from '@ivy/features/settings/data/settings';
+import { logout as deleteAllData } from '@ivy/features/settings/logic/logout';
 import type { ImmutableList } from '@ivy/kotlin/collections';
 import { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
-import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
-import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
-import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
-import { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
-import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
+import * as preloadData from './preloadData';
 
 export type { CreateAccountData, CreateCategoryData };
 
@@ -59,17 +63,13 @@ export async function updateBaseCurrency(code: string): Promise<void> {
 
 /** Every account with its balance (account currency). */
 export async function loadAccountsWithBalance(): Promise<ImmutableList<AccountBalance>> {
-  return runLegacy(
-    Effect.gen(function* () {
-      const accountsAct = yield* AccountsAct.Tag;
-      const accountLogic = yield* WalletAccountLogic.Tag;
-      const result: AccountBalance[] = [];
-      for (const account of yield* accountsAct.invoke(undefined)) {
-        result.push(AccountBalance({ account, balance: yield* accountLogic.calculateAccountBalance(account) }));
-      }
-      return result;
-    }),
-  );
+  // TODO(D2b): switch to the plain accounts function
+  const accounts = await runLegacy(AccountsAct.Tag.use((act) => act.invoke(undefined)));
+  const result: AccountBalance[] = [];
+  for (const account of accounts) {
+    result.push(AccountBalance({ account, balance: await calculateAccountBalance(account) }));
+  }
+  return result;
 }
 
 export async function loadCategories(): Promise<readonly Category[]> {
@@ -78,46 +78,44 @@ export async function loadCategories(): Promise<readonly Category[]> {
 
 /** Creates the account (with its initial balance; ignored when the name is blank). */
 export async function createAccount(data: CreateAccountData): Promise<void> {
-  await runLegacy(AccountCreator.Tag.use((it) => it.createAccount(data, () => Effect.void)));
+  await createNewAccount(data);
 }
 
 /** Saves the account and adjusts its balance to `newBalance`. */
 export async function editAccount(account: Account, newBalance: number): Promise<void> {
-  await runLegacy(AccountCreator.Tag.use((it) => it.editAccount(account, newBalance, () => Effect.void)));
+  await editAccountWithBalance(account, newBalance);
 }
 
 export async function createCategory(data: CreateCategoryData): Promise<void> {
-  await runLegacy(CategoryCreator.Tag.use((it) => it.createCategory(data, () => Effect.void)));
+  await createNewCategory(data);
 }
 
 export async function editCategory(updatedCategory: Category): Promise<void> {
-  await runLegacy(
-    CategoryCreator.Tag.use((it) => it.editCategory(toDomainCategory(updatedCategory), () => Effect.void)),
-  );
+  await saveEditedCategory(updatedCategory);
 }
 
 /** Cash, bank and Revolut in `baseCurrency`. */
-export async function accountSuggestions(baseCurrency: string): Promise<ImmutableList<CreateAccountData>> {
-  return runLegacy(PreloadDataLogic.Tag.use((it) => Effect.succeed(it.accountSuggestions(baseCurrency))));
+export function accountSuggestions(baseCurrency: string): Promise<ImmutableList<CreateAccountData>> {
+  return Promise.resolve(preloadData.accountSuggestions(baseCurrency));
 }
 
-export async function categorySuggestions(): Promise<ImmutableList<CreateCategoryData>> {
-  return runLegacy(PreloadDataLogic.Tag.use((it) => Effect.succeed(it.categorySuggestions())));
+export function categorySuggestions(): Promise<ImmutableList<CreateCategoryData>> {
+  return Promise.resolve(preloadData.categorySuggestions());
 }
 
 /** "Skip" on the accounts step: creates Cash and Bank. */
 export async function preloadAccounts(): Promise<void> {
-  await runLegacy(PreloadDataLogic.Tag.use((it) => it.preloadAccounts()));
+  await preloadData.preloadAccounts();
 }
 
 /** "Skip" on the categories step: creates the default categories. */
 export async function preloadCategories(): Promise<void> {
-  await runLegacy(PreloadDataLogic.Tag.use((it) => it.preloadCategories()));
+  await preloadData.preloadCategories();
 }
 
 /** Deletes every table's rows and all settings (back from the currency step of a "logged in" user). */
 export async function logout(): Promise<void> {
-  await runLegacy(LogoutLogic.Tag.use((it) => it.logout()));
+  await deleteAllData();
 }
 
 /**

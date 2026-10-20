@@ -2,68 +2,26 @@ import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
 import { nn, toInt32 } from '@ivy/kotlin/Kotlin';
 import type { UUID } from '@ivy/kotlin/UUID';
-import { type BigDecimal, toBigDecimal } from '@ivy/java/math';
+import { type BigDecimal } from '@ivy/java/math';
 import type { LocalDate } from '@ivy/java/time';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import type { AccountDao } from '@ivy/data/db/dao/read/AccountDao';
-import type { SettingsDao } from '@ivy/data/db/dao/read/SettingsDao';
 import type { Tag, TagId } from '@ivy/data/model/Tag';
 import type { Transaction } from '@ivy/data/model/Transaction';
 import type { AccountRepository } from '@ivy/data/repository/AccountRepository';
-import type { TagRepository } from '@ivy/data/repository/TagRepository';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
-import { then } from '@ivy/frp/Composition';
 import type { Account } from '@ivy/legacy/datamodel/Account';
-import { toLegacyDomain as accountToLegacyDomain } from '@ivy/legacy/datamodel/temp/AccountExt';
 import {
   toImmutableLegacyTags,
   toLegacyDomain as transactionToLegacyDomain,
 } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { toEpochSeconds } from '@ivy/legacy/utils/DateExt';
 import { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/TransactionHistoryDateDivider';
-import type { ExchangeRatesLogic } from '@ivy/wallet/domain/deprecated/logic/currency/ExchangeRatesLogic';
 import type { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
 import { ExchangeTrnArgument, exchangeInBaseCurrency } from '@ivy/wallet/domain/pure/exchange/ExchangeTrns';
 import { LegacyFoldTransactions, sumTrns } from '@ivy/wallet/domain/pure/transaction/FoldTransactions';
 import { LegacyTrnFunctions, expenses, incomes } from '@ivy/wallet/domain/pure/transaction/TrnFunctions';
 import { toLocalDate, zone } from '@ivy/core/time/clock';
-
-/** @deprecated Migrate to actions */
-export function withDateDividers(
-  self: readonly Transaction[],
-  exchangeRatesLogic: ExchangeRatesLogic,
-  settingsDao: SettingsDao,
-  accountDao: AccountDao,
-  tagRepository: TagRepository,
-  accountRepository: AccountRepository,
-): Effect.Effect<TransactionHistoryItem[]> {
-  return Effect.gen(function* () {
-    return yield* transactionsWithDateDividers(
-      self, // transactions
-      (yield* settingsDao.findFirst()).currency, // baseCurrencyCode
-      accountRepository,
-      then(
-        (id: UUID) => accountDao.findById(id),
-        (it) => (it != null ? accountToLegacyDomain(it) : null),
-      ), // getAccount
-      (data, amount) =>
-        Effect.gen(function* () {
-          return Option.fromNullishOr(
-            toBigDecimal(
-              yield* exchangeRatesLogic.convertAmount(
-                data.baseCurrency, // baseCurrency
-                amount.toDouble(), // amount
-                Option.getOrNull(data.fromCurrency) ?? '', // fromCurrency
-                data.toCurrency, // toCurrency
-              ),
-            ),
-          );
-        }), // exchange
-      (tagsIds) => tagRepository.findByIds(tagsIds), // getTags
-    );
-  });
-}
 
 /** @Pure */
 export function transactionsWithDateDividers(
@@ -123,40 +81,13 @@ export function transactionsWithDateDividers(
   });
 }
 
-/** @deprecated Uses legacy Transaction */
+/**
+ * @deprecated Uses legacy Transaction
+ *
+ * NOTE(port): domain pass D3 — the `withDateDividers(exchangeRatesLogic, settingsDao, accountDao)` wrappers moved to
+ * their caller (`src/features/transactions/logic/loadTransactionsScreen.ts`, over the plain exchange helper).
+ */
 export const LegacyTrnDateDividers = {
-  /** @deprecated Migrate to actions */
-  withDateDividers(
-    self: readonly LegacyTransaction[],
-    exchangeRatesLogic: ExchangeRatesLogic,
-    settingsDao: SettingsDao,
-    accountDao: AccountDao,
-  ): Effect.Effect<TransactionHistoryItem[]> {
-    return Effect.gen(function* () {
-      return yield* LegacyTrnDateDividers.transactionsWithDateDividers(
-        self, // transactions
-        (yield* settingsDao.findFirst()).currency, // baseCurrencyCode
-        then(
-          (id: UUID) => accountDao.findById(id),
-          (it) => (it != null ? accountToLegacyDomain(it) : null),
-        ), // getAccount
-        (data, amount) =>
-          Effect.gen(function* () {
-            return Option.fromNullishOr(
-              toBigDecimal(
-                yield* exchangeRatesLogic.convertAmount(
-                  data.baseCurrency, // baseCurrency
-                  amount.toDouble(), // amount
-                  Option.getOrNull(data.fromCurrency) ?? '', // fromCurrency
-                  data.toCurrency, // toCurrency
-                ),
-              ),
-            );
-          }), // exchange
-      );
-    });
-  },
-
   /** @Pure */
   transactionsWithDateDividers(
     transactions: readonly LegacyTransaction[],

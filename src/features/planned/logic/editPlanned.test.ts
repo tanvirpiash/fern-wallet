@@ -1,8 +1,8 @@
 import { Instant, LocalDateTime } from '@js-joda/core';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
-import { account, category, legacyRuntime, rule, settingsRow } from '../../../../test/fixtures/planned';
+import { account, category, rule, settingsRow } from '../../../../test/fixtures/planned';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -32,7 +32,6 @@ async function form(overrides: Partial<PlannedForm> = {}): Promise<PlannedForm> 
 }
 
 describe('edit planned payment logic', () => {
-  beforeAll(legacyRuntime);
   beforeEach(async () => {
     await inMemoryIvyRoomDatabase();
     await settings.save(settingsRow('USD'));
@@ -163,10 +162,10 @@ describe('edit planned payment logic', () => {
   });
 
   it('createCategory returns the created category (null for a blank name)', async () => {
-    const data = { name: 'Travel', color: { toArgb: () => 5 }, icon: null } as never;
+    const data = { name: 'Travel', color: 5, icon: null };
     const created = await createCategory(data);
     expect(created?.name).toBe('Travel');
     expect((await categories.findAll()).map((c) => c.name)).toContain('Travel');
-    expect(await createCategory({ name: ' ', color: { toArgb: () => 5 }, icon: null } as never)).toBeNull();
+    expect(await createCategory({ name: ' ', color: 5, icon: null })).toBeNull();
   });
 });

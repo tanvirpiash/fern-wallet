@@ -1,0 +1,308 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > invalid rows > balance, income, expenses, history and planned sections of every category 1`] = `
+[
+  "ok range 0 filter 0: [fromDefault] balance 1 income 1 expenses 0",
+  "ok range 0 filter 1: [] balance 0 income 0 expenses 0",
+  "ok range 0 filter 2: [fromDefault] balance 1 income 1 expenses 0",
+  "ok range 0: upcoming [] +0 -0",
+  "ok range 0: overdue [] +0 -0",
+  "ok range 1 filter 0: [fromDefault] balance 1 income 1 expenses 0",
+  "ok range 1 filter 1: [] balance 0 income 0 expenses 0",
+  "ok range 1 filter 2: [fromDefault] balance 1 income 1 expenses 0",
+  "ok range 1: upcoming [] +0 -0",
+  "ok range 1: overdue [] +0 -0",
+  "ok range 2 filter 0: [] balance 0 income 0 expenses 0",
+  "ok range 2 filter 1: [] balance 0 income 0 expenses 0",
+  "ok range 2 filter 2: [] balance 0 income 0 expenses 0",
+  "ok range 2: upcoming [] +0 -0",
+  "ok range 2: overdue [] +0 -0",
+  "ok range 3 filter 0: [fromDefault] balance 1 income 1 expenses 0",
+  "ok range 3 filter 1: [] balance 0 income 0 expenses 0",
+  "ok range 3 filter 2: [fromDefault] balance 1 income 1 expenses 0",
+  "ok range 3: upcoming [] +0 -0",
+  "ok range 3: overdue [] +0 -0",
+  "icon range 0 filter 0: [] balance 0 income 0 expenses 0",
+  "icon range 0 filter 1: [] balance 0 income 0 expenses 0",
+  "icon range 0 filter 2: [] balance 0 income 0 expenses 0",
+  "icon range 0: upcoming [] +0 -0",
+  "icon range 0: overdue [] +0 -0",
+  "icon range 1 filter 0: [] balance 0 income 0 expenses 0",
+  "icon range 1 filter 1: [] balance 0 income 0 expenses 0",
+  "icon range 1 filter 2: [] balance 0 income 0 expenses 0",
+  "icon range 1: upcoming [] +0 -0",
+  "icon range 1: overdue [] +0 -0",
+  "icon range 2 filter 0: [] balance 0 income 0 expenses 0",
+  "icon range 2 filter 1: [] balance 0 income 0 expenses 0",
+  "icon range 2 filter 2: [] balance 0 income 0 expenses 0",
+  "icon range 2: upcoming [] +0 -0",
+  "icon range 2: overdue [] +0 -0",
+  "icon range 3 filter 0: [] balance 0 income 0 expenses 0",
+  "icon range 3 filter 1: [] balance 0 income 0 expenses 0",
+  "icon range 3 filter 2: [] balance 0 income 0 expenses 0",
+  "icon range 3: upcoming [] +0 -0",
+  "icon range 3: overdue [] +0 -0",
+  "emptyIcon range 0 filter 0: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 0 filter 1: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 0 filter 2: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 0: upcoming [] +0 -0",
+  "emptyIcon range 0: overdue [] +0 -0",
+  "emptyIcon range 1 filter 0: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 1 filter 1: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 1 filter 2: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 1: upcoming [] +0 -0",
+  "emptyIcon range 1: overdue [] +0 -0",
+  "emptyIcon range 2 filter 0: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 2 filter 1: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 2 filter 2: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 2: upcoming [] +0 -0",
+  "emptyIcon range 2: overdue [] +0 -0",
+  "emptyIcon range 3 filter 0: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 3 filter 1: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 3 filter 2: [] balance 0 income 0 expenses 0",
+  "emptyIcon range 3: upcoming [] +0 -0",
+  "emptyIcon range 3: overdue [] +0 -0",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > invalid rows > given lists: balance / income / expenses of the filtered accounts 1`] = `
+[
+  "filter 0: income 1 expenses Infinity balance -Infinity",
+  "filter 1: income 0 expenses Infinity balance -Infinity",
+  "filter 2: income 1 expenses 0 balance 1",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > invalid rows > unspecified: balance, income, expenses, history, planned sections 1`] = `
+[
+  "range 0: balance -5 income 0 expenses 5 history [ok,validTransfer]",
+  "range 0: upcoming [] +0 -0",
+  "range 0: overdue [] +0 -0",
+  "range 1: balance -5 income 0 expenses 5 history [ok,validTransfer]",
+  "range 1: upcoming [] +0 -0",
+  "range 1: overdue [] +0 -0",
+  "range 2: balance 0 income 0 expenses 0 history []",
+  "range 2: upcoming [] +0 -0",
+  "range 2: overdue [] +0 -0",
+  "range 3: balance -5 income 0 expenses 5 history [ok,validTransfer]",
+  "range 3: upcoming [] +0 -0",
+  "range 3: overdue [] +0 -0",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > multi-currency > balance, income, expenses, history and planned sections of every category 1`] = `
+[
+  "car range 0 filter 0: [] balance 0 income 0 expenses 0",
+  "car range 0 filter 1: [] balance 0 income 0 expenses 0",
+  "car range 0 filter 2: [] balance 0 income 0 expenses 0",
+  "car range 0: upcoming [t07] +0 -46.51162790697674",
+  "car range 0: overdue [] +0 -0",
+  "car range 1 filter 0: [] balance 0 income 0 expenses 0",
+  "car range 1 filter 1: [] balance 0 income 0 expenses 0",
+  "car range 1 filter 2: [] balance 0 income 0 expenses 0",
+  "car range 1: upcoming [t07] +0 -46.51162790697674",
+  "car range 1: overdue [] +0 -0",
+  "car range 2 filter 0: [] balance 0 income 0 expenses 0",
+  "car range 2 filter 1: [] balance 0 income 0 expenses 0",
+  "car range 2 filter 2: [] balance 0 income 0 expenses 0",
+  "car range 2: upcoming [t07] +0 -46.51162790697674",
+  "car range 2: overdue [] +0 -0",
+  "car range 3 filter 0: [] balance 0 income 0 expenses 0",
+  "car range 3 filter 1: [] balance 0 income 0 expenses 0",
+  "car range 3 filter 2: [] balance 0 income 0 expenses 0",
+  "car range 3: upcoming [] +0 -0",
+  "car range 3: overdue [] +0 -0",
+  "food range 0 filter 0: [t02,t01] balance 1376.3888888888887 income 1388.8888888888887 expenses 12.5",
+  "food range 0 filter 1: [t01] balance 1388.8888888888887 income 1388.8888888888887 expenses 0",
+  "food range 0 filter 2: [t02] balance -12.5 income 0 expenses 12.5",
+  "food range 0: upcoming [] +0 -0",
+  "food range 0: overdue [] +0 -0",
+  "food range 1 filter 0: [t02,t01] balance 1376.3888888888887 income 1388.8888888888887 expenses 12.5",
+  "food range 1 filter 1: [t01] balance 1388.8888888888887 income 1388.8888888888887 expenses 0",
+  "food range 1 filter 2: [t02] balance -12.5 income 0 expenses 12.5",
+  "food range 1: upcoming [] +0 -0",
+  "food range 1: overdue [] +0 -0",
+  "food range 2 filter 0: [] balance 0 income 0 expenses 0",
+  "food range 2 filter 1: [] balance 0 income 0 expenses 0",
+  "food range 2 filter 2: [] balance 0 income 0 expenses 0",
+  "food range 2: upcoming [] +0 -0",
+  "food range 2: overdue [] +0 -0",
+  "food range 3 filter 0: [t02,t01] balance 1376.3888888888887 income 1388.8888888888887 expenses 12.5",
+  "food range 3 filter 1: [t01] balance 1388.8888888888887 income 1388.8888888888887 expenses 0",
+  "food range 3 filter 2: [t02] balance -12.5 income 0 expenses 12.5",
+  "food range 3: upcoming [] +0 -0",
+  "food range 3: overdue [] +0 -0",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > multi-currency > given lists: balance / income / expenses of the filtered accounts 1`] = `
+[
+  "filter 0: income 1448.4074074074072 expenses 286.4968130921619 balance 1161.9105943152454",
+  "filter 1: income 1407.4074074074072 expenses 185.18518518518516 balance 1222.222222222222",
+  "filter 2: income 41 expenses 59.31162790697674 balance -18.311627906976742",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > multi-currency > unspecified: balance, income, expenses, history, planned sections 1`] = `
+[
+  "range 0: balance -208.66666666666663 income 18.51851851851852 expenses 227.18518518518516 history [t09,t03,t04,t05,t06,t10,t11]",
+  "range 0: upcoming [] +0 -0",
+  "range 0: overdue [] +0 -0",
+  "range 1: balance -208.96666666666664 income 18.51851851851852 expenses 227.48518518518517 history [t12,t09,t03,t04,t05,t06,t10,t11]",
+  "range 1: upcoming [] +0 -0",
+  "range 1: overdue [t08] +41 -0",
+  "range 2: balance 0 income 0 expenses 0 history []",
+  "range 2: upcoming [] +0 -0",
+  "range 2: overdue [] +0 -0",
+  "range 3: balance -208.66666666666663 income 18.51851851851852 expenses 227.18518518518516 history [t09,t03,t04,t05,t06,t10,t11]",
+  "range 3: upcoming [] +0 -0",
+  "range 3: overdue [t08] +41 -0",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > no settings > balance, income, expenses, history and planned sections of every category 1`] = `[]`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > no settings > given lists: balance / income / expenses of the filtered accounts 1`] = `
+[
+  "filter 0: income error expenses error balance error",
+  "filter 1: income error expenses error balance error",
+  "filter 2: income error expenses error balance error",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > no settings > unspecified: balance, income, expenses, history, planned sections 1`] = `
+[
+  "range 0: balance error income error expenses error history [n1]",
+  "range 0: upcoming error",
+  "range 0: overdue error",
+  "range 1: balance error income error expenses error history [n1]",
+  "range 1: upcoming error",
+  "range 1: overdue error",
+  "range 2: balance error income error expenses error history []",
+  "range 2: upcoming error",
+  "range 2: overdue error",
+  "range 3: balance error income error expenses error history [n1]",
+  "range 3: upcoming error",
+  "range 3: overdue error",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > planned and loans > balance, income, expenses, history and planned sections of every category 1`] = `
+[
+  "food range 0 filter 0: [s4,s8,s2,s3,s1,s6] balance 979.9727272727273 income 1003.3 expenses 23.327272727272728",
+  "food range 0 filter 1: [s2] balance -11.227272727272727 income 0 expenses 11.227272727272727",
+  "food range 0 filter 2: [s4,s3,s1,s6] balance 996.2 income 1003.3 expenses 7.1",
+  "food range 0: upcoming [d3,d5,d7] +189.8181818181818 -27.27272727272727",
+  "food range 0: overdue [d11,d2] +0 -33.272727272727266",
+  "food range 1 filter 0: [s4,s8,s2,s3,s1,s6] balance 979.9727272727273 income 1003.3 expenses 23.327272727272728",
+  "food range 1 filter 1: [s2] balance -11.227272727272727 income 0 expenses 11.227272727272727",
+  "food range 1 filter 2: [s4,s3,s1,s6] balance 996.2 income 1003.3 expenses 7.1",
+  "food range 1: upcoming [d3,d5,d7] +189.8181818181818 -27.27272727272727",
+  "food range 1: overdue [d11,d2] +0 -33.272727272727266",
+  "food range 2 filter 0: [] balance 0 income 0 expenses 0",
+  "food range 2 filter 1: [] balance 0 income 0 expenses 0",
+  "food range 2 filter 2: [] balance 0 income 0 expenses 0",
+  "food range 2: upcoming [d3,d5,d7] +189.8181818181818 -27.27272727272727",
+  "food range 2: overdue [] +0 -0",
+  "food range 3 filter 0: [s4,s8,s2,s3,s1,s6] balance 979.9727272727273 income 1003.3 expenses 23.327272727272728",
+  "food range 3 filter 1: [s2] balance -11.227272727272727 income 0 expenses 11.227272727272727",
+  "food range 3 filter 2: [s4,s3,s1,s6] balance 996.2 income 1003.3 expenses 7.1",
+  "food range 3: upcoming [] +0 -0",
+  "food range 3: overdue [d11,d2] +0 -33.272727272727266",
+  "loans range 0 filter 0: [] balance 0 income 0 expenses 0",
+  "loans range 0 filter 1: [] balance 0 income 0 expenses 0",
+  "loans range 0 filter 2: [] balance 0 income 0 expenses 0",
+  "loans range 0: upcoming [] +0 -0",
+  "loans range 0: overdue [] +0 -0",
+  "loans range 1 filter 0: [] balance 0 income 0 expenses 0",
+  "loans range 1 filter 1: [] balance 0 income 0 expenses 0",
+  "loans range 1 filter 2: [] balance 0 income 0 expenses 0",
+  "loans range 1: upcoming [] +0 -0",
+  "loans range 1: overdue [] +0 -0",
+  "loans range 2 filter 0: [] balance 0 income 0 expenses 0",
+  "loans range 2 filter 1: [] balance 0 income 0 expenses 0",
+  "loans range 2 filter 2: [] balance 0 income 0 expenses 0",
+  "loans range 2: upcoming [] +0 -0",
+  "loans range 2: overdue [] +0 -0",
+  "loans range 3 filter 0: [] balance 0 income 0 expenses 0",
+  "loans range 3 filter 1: [] balance 0 income 0 expenses 0",
+  "loans range 3 filter 2: [] balance 0 income 0 expenses 0",
+  "loans range 3: upcoming [] +0 -0",
+  "loans range 3: overdue [] +0 -0",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > planned and loans > given lists: balance / income / expenses of the filtered accounts 1`] = `
+[
+  "filter 0: income 1758.3 expenses 257.58181818181816 balance 1500.7181818181818",
+  "filter 1: income 200 expenses 204.1818181818182 balance -4.181818181818187",
+  "filter 2: income 1556.8 expenses 33.1 balance 1523.7",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > planned and loans > unspecified: balance, income, expenses, history, planned sections 1`] = `
+[
+  "range 0: balance 379.6090909090909 income 500 expenses 120.39090909090908 history [s5,s11,d9,lt2,lt4,lt1]",
+  "range 0: upcoming [d13,d4,d8] +45.5 -2.0454545454545454",
+  "range 0: overdue [d1,d6] +0 -42.272727272727266",
+  "range 1: balance 397.79090909090905 income 518.1818181818181 expenses 120.39090909090908 history [s5,s11,d9,lt2,lt4,lt1,s7]",
+  "range 1: upcoming [d13,d4,d8] +45.5 -2.0454545454545454",
+  "range 1: overdue [d1,d6] +0 -42.272727272727266",
+  "range 2: balance 0 income 0 expenses 0 history []",
+  "range 2: upcoming [d4,d8] +45.5 -0",
+  "range 2: overdue [] +0 -0",
+  "range 3: balance 397.79090909090905 income 518.1818181818181 expenses 120.39090909090908 history [s5,s11,d9,lt2,lt4,lt1,s7]",
+  "range 3: upcoming [] +0 -0",
+  "range 3: overdue [d1,d6] +0 -42.272727272727266",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > tagged > balance, income, expenses, history and planned sections of every category 1`] = `
+[
+  "food range 0 filter 0: [tx1] balance -3 income 0 expenses 3",
+  "food range 0 filter 1: [tx1] balance -3 income 0 expenses 3",
+  "food range 0 filter 2: [] balance 0 income 0 expenses 0",
+  "food range 0: upcoming [] +0 -0",
+  "food range 0: overdue [] +0 -0",
+  "food range 1 filter 0: [tx1] balance -3 income 0 expenses 3",
+  "food range 1 filter 1: [tx1] balance -3 income 0 expenses 3",
+  "food range 1 filter 2: [] balance 0 income 0 expenses 0",
+  "food range 1: upcoming [] +0 -0",
+  "food range 1: overdue [] +0 -0",
+  "food range 2 filter 0: [] balance 0 income 0 expenses 0",
+  "food range 2 filter 1: [] balance 0 income 0 expenses 0",
+  "food range 2 filter 2: [] balance 0 income 0 expenses 0",
+  "food range 2: upcoming [] +0 -0",
+  "food range 2: overdue [] +0 -0",
+  "food range 3 filter 0: [tx1] balance -3 income 0 expenses 3",
+  "food range 3 filter 1: [tx1] balance -3 income 0 expenses 3",
+  "food range 3 filter 2: [] balance 0 income 0 expenses 0",
+  "food range 3: upcoming [] +0 -0",
+  "food range 3: overdue [] +0 -0",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > tagged > given lists: balance / income / expenses of the filtered accounts 1`] = `
+[
+  "filter 0: income 4 expenses 9 balance -5",
+  "filter 1: income 0 expenses 9 balance -9",
+  "filter 2: income 4 expenses 0 balance 4",
+]
+`;
+
+exports[`category statistics (Kotlin WalletCategoryLogic) > tagged > unspecified: balance, income, expenses, history, planned sections 1`] = `
+[
+  "range 0: balance 4 income 4 expenses 0 history [tx2,tx3]",
+  "range 0: upcoming [] +0 -0",
+  "range 0: overdue [] +0 -0",
+  "range 1: balance 4 income 4 expenses 0 history [tx2,tx3]",
+  "range 1: upcoming [tx4] +0 -6",
+  "range 1: overdue [] +0 -0",
+  "range 2: balance 0 income 0 expenses 0 history []",
+  "range 2: upcoming [tx4] +0 -6",
+  "range 2: overdue [] +0 -0",
+  "range 3: balance 4 income 4 expenses 0 history [tx2,tx3]",
+  "range 3: upcoming [] +0 -0",
+  "range 3: overdue [] +0 -0",
+]
+`;

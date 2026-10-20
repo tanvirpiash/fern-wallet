@@ -1,7 +1,7 @@
 /**
  * Characterization of the edit-transaction logic (ported from `EditTransactionViewModel`) on an in-memory database
  * with the real app runtime: the write / read round trip is checked against the legacy repository path it replaces
- * (legacy `Transaction` → `TransactionMapper.toDomain` → `toEntity`), plus the bridged legacy services.
+ * (legacy `Transaction` → `TransactionMapper.toDomain` → `toEntity`), plus the shared logic the screen calls.
  * One database for the whole file: the legacy repositories keep in-memory caches across tests (app singletons).
  */
 import * as Effect from 'effect/Effect';
@@ -10,19 +10,24 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { account, category, transaction } from '../../../../../test/featureFixtures';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../../test/room/InMemoryRoom';
 import { runLegacy } from '@ivy/core/legacy';
-import { Color } from '@ivy/compose/ui/graphics';
+import { LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
+import { createCategory } from '@ivy/features/categories/logic/categoryCreator';
+import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
 import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import * as loans from '@ivy/features/loans/data/loans';
 import { LoanType } from '@ivy/features/loans/data/loans';
+import { updateAssociatedLoanData } from '@ivy/features/loans/logic/loanTransactions';
 import * as plannedRules from '@ivy/features/planned/data/plannedPaymentRules';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
+import { payOrGet } from '@ivy/features/planned/logic/plannedPayments';
 import * as settings from '@ivy/features/settings/data/settings';
 import * as tags from '@ivy/features/tags/data/tags';
 import * as transactions from '@ivy/features/transactions/data/transactions';
+import { toBigDecimal } from '@ivy/java/math';
 import { toDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import {
@@ -53,7 +58,30 @@ import {
   type ExchangeRateState,
   type Transaction,
 } from './editTransaction';
-import * as legacy from './legacy';
+
+/** The legacy model of a table row (the old edit bridge's conversion: keeps `isSynced` / `isDeleted`). */
+function toLegacy(t: Transaction): LegacyTransaction {
+  return LegacyTransaction({
+    accountId: t.accountId,
+    type: t.type,
+    amount: toBigDecimal(t.amount),
+    toAccountId: t.toAccountId,
+    toAmount: toBigDecimal(t.toAmount ?? t.amount),
+    title: t.title,
+    description: t.description,
+    dateTime: t.dateTime,
+    categoryId: t.categoryId,
+    dueDate: t.dueDate,
+    recurringRuleId: t.recurringRuleId,
+    paidFor: t.paidForDateTime,
+    attachmentUrl: t.attachmentUrl,
+    loanId: t.loanId,
+    loanRecordId: t.loanRecordId,
+    isSynced: t.isSynced,
+    isDeleted: t.isDeleted,
+    id: t.id,
+  });
+}
 
 const { INCOME, EXPENSE, TRANSFER } = TransactionType;
 const USD = '0a000000-0000-0000-0000-0000000000a1';
@@ -86,7 +114,7 @@ function legacyRepositoryForm(t: Transaction): Promise<object | null> {
     Effect.provide(
       Effect.gen(function* () {
         const mapper = yield* TransactionMapper.Tag;
-        const domain = yield* toDomain(legacy.toLegacyTransaction(t), mapper);
+        const domain = yield* toDomain(toLegacy(t), mapper);
         return domain != null ? mapper.toEntity(domain) : null;
       }),
       TransactionMapper.layer,
@@ -295,9 +323,9 @@ describe('edit transaction logic', () => {
       expect(reversed.state.exchangeRate).toBe(3); // other direction: not the custom rate
     });
 
-    it('convertAmount bridge (ExchangeRatesLogic)', async () => {
-      expect(await legacy.convertAmount('USD', 10, 'USD', 'EUR')).toBe(5);
-      expect(await legacy.convertAmount('USD', 10, 'EUR', 'USD')).toBe(20);
+    it('convertAmount (Kotlin ExchangeRatesLogic)', async () => {
+      expect(await convertAmount('USD', 10, 'USD', 'EUR')).toBe(5);
+      expect(await convertAmount('USD', 10, 'EUR', 'USD')).toBe(20);
     });
   });
 
@@ -387,11 +415,11 @@ describe('edit transaction logic', () => {
       });
     });
 
-    it('updateAssociatedLoanData bridge resolves (LoanTransactionsLogic)', async () => {
+    it('updateAssociatedLoanData resolves (Kotlin LoanTransactionsLogic)', async () => {
       const t = transaction(INCOME, USD, 100, null, { loanId: 'loan1', dateTime: T2020 });
       await transactions.save(t);
       await expect(
-        legacy.updateAssociatedLoanData(
+        updateAssociatedLoanData(
           t,
           () => {},
           () => {},
@@ -420,12 +448,12 @@ describe('edit transaction logic', () => {
       });
       const planned = transaction(EXPENSE, USD, 4, null, { dateTime: null, dueDate: T2030, recurringRuleId: 'rule1' });
       await transactions.save(planned);
-      const paid = await legacy.payPlannedPayment(planned);
+      const paid = await payOrGet(planned);
       expect(paid).toMatchObject({ id: planned.id, dueDate: null, paidForDateTime: T2030, isSynced: false });
       expect(paid?.dateTime).not.toBeNull();
       expect(await transactions.findById(planned.id)).toMatchObject({ dueDate: null, paidForDateTime: T2030 });
       expect(await plannedRules.findById('rule1')).toBeNull(); // paid one-time rule deleted
-      expect(await legacy.payPlannedPayment(transaction(EXPENSE, USD, 1, null))).toBeNull();
+      expect(await payOrGet(transaction(EXPENSE, USD, 1, null))).toBeNull();
     });
   });
 
@@ -471,11 +499,11 @@ describe('edit transaction logic', () => {
       expect(await transactions.findById(t.id)).toBeNull();
     });
 
-    it('createCategory bridge returns the created category (null for a blank name)', async () => {
-      const created = await legacy.createCategory({ name: ' Gym ', color: Color(0xff00ff00), icon: null });
+    it('createCategory returns the created category (null for a blank name)', async () => {
+      const created = await createCategory({ name: ' Gym ', color: 0xff00ff00 | 0, icon: null });
       expect(created?.name).toBe('Gym');
       expect((await categories.findById(created!.id))?.name).toBe('Gym');
-      expect(await legacy.createCategory({ name: ' ', color: Color(0), icon: null })).toBeNull();
+      expect(await createCategory({ name: ' ', color: 0, icon: null })).toBeNull();
     });
   });
 });

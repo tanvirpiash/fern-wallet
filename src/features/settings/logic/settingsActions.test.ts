@@ -5,13 +5,13 @@ import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findFirst, save, Theme, type Settings } from '../data/settings';
 
-const legacy = vi.hoisted(() => ({ runLegacy: vi.fn(async () => undefined) }));
+const logoutModule = vi.hoisted(() => ({ logout: vi.fn(async () => undefined) }));
 const files = vi.hoisted(() => ({
   createFile: vi.fn(async (_name: string, _mime: string): Promise<string | null> => 'content://new-file'),
   shareFile: vi.fn(async () => undefined),
 }));
 
-vi.mock('@ivy/core/legacy', () => legacy);
+vi.mock('./logout', () => logoutModule);
 vi.mock('@ivy/core/files', () => files);
 const backupModule = vi.hoisted(() => ({ exportBackup: vi.fn(async (_uri: string) => undefined) }));
 const csvModule = vi.hoisted(() => ({ exportCsvToFile: vi.fn(async (_uri: string) => true) }));
@@ -167,8 +167,8 @@ describe('settings actions', () => {
     expect(files.shareFile).toHaveBeenCalledWith('content://export', 'text/csv');
   });
 
-  it('delete all data runs the legacy logout', async () => {
+  it('delete all data runs logout', async () => {
     await deleteAllUserData();
-    expect(legacy.runLegacy).toHaveBeenCalledTimes(1);
+    expect(logoutModule.logout).toHaveBeenCalledTimes(1);
   });
 });

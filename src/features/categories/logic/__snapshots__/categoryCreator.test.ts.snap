@@ -1,0 +1,686 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`categories (Kotlin CategoryCreator) > invalid rows > createCategory: the stored category is returned (null for a blank name) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "value": null,
+  },
+  " Gym ": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Gym","color":-16711936,"icon":"fitness","orderNum":4,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -16711936,
+      "icon": "fitness",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Gym",
+      "orderNum": 4,
+    },
+  },
+  "Bad icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Bad icon","color":270544960,"icon":null,"orderNum":4,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": 270544960,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Bad icon",
+      "orderNum": 4,
+    },
+  },
+  "Plain": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Plain","color":-1,"icon":null,"orderNum":4,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -1,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Plain",
+      "orderNum": 4,
+    },
+  },
+}
+`;
+
+exports[`categories (Kotlin CategoryCreator) > invalid rows > editCategory of every category (renamed, recolored, new icon; blank name / invalid icon) 1`] = `
+{
+  "0 ok": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Ok","color":4278190335,"icon":"upper","orderNum":0,"isSynced":1,"isDeleted":0,"id":"ok"}",
+        ],
+        "removed": [
+          "{"name":"Ok","color":4278190335,"icon":"UPPER","orderNum":0,"isSynced":0,"isDeleted":0,"id":"ok"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "1 ok": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Renamed","color":7,"icon":"leaf","orderNum":9,"isSynced":1,"isDeleted":0,"id":"ok"}",
+        ],
+        "removed": [
+          "{"name":"Ok","color":4278190335,"icon":"UPPER","orderNum":0,"isSynced":0,"isDeleted":0,"id":"ok"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "10 emptyIcon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Empty icon","color":4278190335,"icon":null,"orderNum":3,"isSynced":1,"isDeleted":0,"id":"emptyIcon"}",
+        ],
+        "removed": [
+          "{"name":"Empty icon","color":4278190335,"icon":"","orderNum":3,"isSynced":0,"isDeleted":0,"id":"emptyIcon"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "11 emptyIcon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Renamed","color":7,"icon":"leaf","orderNum":9,"isSynced":1,"isDeleted":0,"id":"emptyIcon"}",
+        ],
+        "removed": [
+          "{"name":"Empty icon","color":4278190335,"icon":"","orderNum":3,"isSynced":0,"isDeleted":0,"id":"emptyIcon"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "12 emptyIcon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Empty icon","color":4278190335,"icon":null,"orderNum":3,"isSynced":1,"isDeleted":0,"id":"emptyIcon"}",
+        ],
+        "removed": [
+          "{"name":"Empty icon","color":4278190335,"icon":"","orderNum":3,"isSynced":0,"isDeleted":0,"id":"emptyIcon"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "13 emptyIcon": {
+    "changes": {},
+    "value": undefined,
+  },
+  "14 emptyIcon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Empty icon","color":4278190335,"icon":null,"orderNum":3,"isSynced":1,"isDeleted":0,"id":"emptyIcon"}",
+        ],
+        "removed": [
+          "{"name":"Empty icon","color":4278190335,"icon":"","orderNum":3,"isSynced":0,"isDeleted":0,"id":"emptyIcon"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "2 ok": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Ok","color":4278190335,"icon":null,"orderNum":0,"isSynced":1,"isDeleted":0,"id":"ok"}",
+        ],
+        "removed": [
+          "{"name":"Ok","color":4278190335,"icon":"UPPER","orderNum":0,"isSynced":0,"isDeleted":0,"id":"ok"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "3 ok": {
+    "changes": {},
+    "value": undefined,
+  },
+  "4 ok": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Ok","color":4278190335,"icon":null,"orderNum":0,"isSynced":1,"isDeleted":0,"id":"ok"}",
+        ],
+        "removed": [
+          "{"name":"Ok","color":4278190335,"icon":"UPPER","orderNum":0,"isSynced":0,"isDeleted":0,"id":"ok"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "5 icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Icon","color":4278190335,"icon":null,"orderNum":2,"isSynced":1,"isDeleted":0,"id":"icon"}",
+        ],
+        "removed": [
+          "{"name":"Icon","color":4278190335,"icon":"a b","orderNum":2,"isSynced":0,"isDeleted":0,"id":"icon"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "6 icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Renamed","color":7,"icon":"leaf","orderNum":9,"isSynced":1,"isDeleted":0,"id":"icon"}",
+        ],
+        "removed": [
+          "{"name":"Icon","color":4278190335,"icon":"a b","orderNum":2,"isSynced":0,"isDeleted":0,"id":"icon"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "7 icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Icon","color":4278190335,"icon":null,"orderNum":2,"isSynced":1,"isDeleted":0,"id":"icon"}",
+        ],
+        "removed": [
+          "{"name":"Icon","color":4278190335,"icon":"a b","orderNum":2,"isSynced":0,"isDeleted":0,"id":"icon"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "8 icon": {
+    "changes": {},
+    "value": undefined,
+  },
+  "9 icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Icon","color":4278190335,"icon":null,"orderNum":2,"isSynced":1,"isDeleted":0,"id":"icon"}",
+        ],
+        "removed": [
+          "{"name":"Icon","color":4278190335,"icon":"a b","orderNum":2,"isSynced":0,"isDeleted":0,"id":"icon"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+}
+`;
+
+exports[`categories (Kotlin CategoryCreator) > multi-currency > createCategory: the stored category is returned (null for a blank name) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "value": null,
+  },
+  " Gym ": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Gym","color":-16711936,"icon":"fitness","orderNum":2,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -16711936,
+      "icon": "fitness",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Gym",
+      "orderNum": 2,
+    },
+  },
+  "Bad icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Bad icon","color":270544960,"icon":null,"orderNum":2,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": 270544960,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Bad icon",
+      "orderNum": 2,
+    },
+  },
+  "Plain": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Plain","color":-1,"icon":null,"orderNum":2,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -1,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Plain",
+      "orderNum": 2,
+    },
+  },
+}
+`;
+
+exports[`categories (Kotlin CategoryCreator) > multi-currency > editCategory of every category (renamed, recolored, new icon; blank name / invalid icon) 1`] = `
+{
+  "0 car": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Car","color":4278190335,"icon":null,"orderNum":0,"isSynced":1,"isDeleted":0,"id":"car"}",
+        ],
+        "removed": [
+          "{"name":" Car ","color":4278190335,"icon":null,"orderNum":0,"isSynced":0,"isDeleted":0,"id":"car"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "1 car": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Renamed","color":7,"icon":"leaf","orderNum":9,"isSynced":1,"isDeleted":0,"id":"car"}",
+        ],
+        "removed": [
+          "{"name":" Car ","color":4278190335,"icon":null,"orderNum":0,"isSynced":0,"isDeleted":0,"id":"car"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "2 car": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Car","color":4278190335,"icon":null,"orderNum":0,"isSynced":1,"isDeleted":0,"id":"car"}",
+        ],
+        "removed": [
+          "{"name":" Car ","color":4278190335,"icon":null,"orderNum":0,"isSynced":0,"isDeleted":0,"id":"car"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "3 car": {
+    "changes": {},
+    "value": undefined,
+  },
+  "4 car": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Car","color":4278190335,"icon":null,"orderNum":0,"isSynced":1,"isDeleted":0,"id":"car"}",
+        ],
+        "removed": [
+          "{"name":" Car ","color":4278190335,"icon":null,"orderNum":0,"isSynced":0,"isDeleted":0,"id":"car"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "5 food": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Food","color":4278190335,"icon":"groceries","orderNum":1,"isSynced":1,"isDeleted":0,"id":"food"}",
+        ],
+        "removed": [
+          "{"name":"Food","color":4278190335,"icon":"Groceries","orderNum":1,"isSynced":0,"isDeleted":0,"id":"food"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "6 food": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Renamed","color":7,"icon":"leaf","orderNum":9,"isSynced":1,"isDeleted":0,"id":"food"}",
+        ],
+        "removed": [
+          "{"name":"Food","color":4278190335,"icon":"Groceries","orderNum":1,"isSynced":0,"isDeleted":0,"id":"food"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "7 food": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":1,"isSynced":1,"isDeleted":0,"id":"food"}",
+        ],
+        "removed": [
+          "{"name":"Food","color":4278190335,"icon":"Groceries","orderNum":1,"isSynced":0,"isDeleted":0,"id":"food"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "8 food": {
+    "changes": {},
+    "value": undefined,
+  },
+  "9 food": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":1,"isSynced":1,"isDeleted":0,"id":"food"}",
+        ],
+        "removed": [
+          "{"name":"Food","color":4278190335,"icon":"Groceries","orderNum":1,"isSynced":0,"isDeleted":0,"id":"food"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+}
+`;
+
+exports[`categories (Kotlin CategoryCreator) > no categories > createCategory: the stored category is returned (null for a blank name) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "value": null,
+  },
+  " Gym ": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Gym","color":-16711936,"icon":"fitness","orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -16711936,
+      "icon": "fitness",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Gym",
+      "orderNum": 1,
+    },
+  },
+  "Bad icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Bad icon","color":270544960,"icon":null,"orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": 270544960,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Bad icon",
+      "orderNum": 1,
+    },
+  },
+  "Plain": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Plain","color":-1,"icon":null,"orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -1,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Plain",
+      "orderNum": 1,
+    },
+  },
+}
+`;
+
+exports[`categories (Kotlin CategoryCreator) > no categories > editCategory of every category (renamed, recolored, new icon; blank name / invalid icon) 1`] = `{}`;
+
+exports[`categories (Kotlin CategoryCreator) > no settings > createCategory: the stored category is returned (null for a blank name) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "value": null,
+  },
+  " Gym ": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Gym","color":-16711936,"icon":"fitness","orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -16711936,
+      "icon": "fitness",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Gym",
+      "orderNum": 1,
+    },
+  },
+  "Bad icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Bad icon","color":270544960,"icon":null,"orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": 270544960,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Bad icon",
+      "orderNum": 1,
+    },
+  },
+  "Plain": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Plain","color":-1,"icon":null,"orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -1,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Plain",
+      "orderNum": 1,
+    },
+  },
+}
+`;
+
+exports[`categories (Kotlin CategoryCreator) > no settings > editCategory of every category (renamed, recolored, new icon; blank name / invalid icon) 1`] = `{}`;
+
+exports[`categories (Kotlin CategoryCreator) > tagged > createCategory: the stored category is returned (null for a blank name) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "value": null,
+  },
+  " Gym ": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Gym","color":-16711936,"icon":"fitness","orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -16711936,
+      "icon": "fitness",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Gym",
+      "orderNum": 1,
+    },
+  },
+  "Bad icon": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Bad icon","color":270544960,"icon":null,"orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": 270544960,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Bad icon",
+      "orderNum": 1,
+    },
+  },
+  "Plain": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Plain","color":-1,"icon":null,"orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "value": {
+      "color": -1,
+      "icon": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "isDeleted": false,
+      "isSynced": true,
+      "name": "Plain",
+      "orderNum": 1,
+    },
+  },
+}
+`;
+
+exports[`categories (Kotlin CategoryCreator) > tagged > editCategory of every category (renamed, recolored, new icon; blank name / invalid icon) 1`] = `
+{
+  "0 food": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":0,"isSynced":1,"isDeleted":0,"id":"food"}",
+        ],
+        "removed": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":0,"isSynced":0,"isDeleted":0,"id":"food"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "1 food": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Renamed","color":7,"icon":"leaf","orderNum":9,"isSynced":1,"isDeleted":0,"id":"food"}",
+        ],
+        "removed": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":0,"isSynced":0,"isDeleted":0,"id":"food"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "2 food": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":0,"isSynced":1,"isDeleted":0,"id":"food"}",
+        ],
+        "removed": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":0,"isSynced":0,"isDeleted":0,"id":"food"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+  "3 food": {
+    "changes": {},
+    "value": undefined,
+  },
+  "4 food": {
+    "changes": {
+      "categories": {
+        "added": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":0,"isSynced":1,"isDeleted":0,"id":"food"}",
+        ],
+        "removed": [
+          "{"name":"Food","color":4278190335,"icon":null,"orderNum":0,"isSynced":0,"isDeleted":0,"id":"food"}",
+        ],
+      },
+    },
+    "value": undefined,
+  },
+}
+`;

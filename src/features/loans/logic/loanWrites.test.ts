@@ -6,7 +6,7 @@ import * as loanRecords from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import * as loans from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
-import * as legacy from './legacyBridge';
+import * as loanSync from './loanTransactions';
 import {
   addLoan,
   addLoanRecord,
@@ -21,8 +21,8 @@ import {
   type NewLoanRecordData,
 } from './loanWrites';
 
-// The loan ↔ transaction sync is legacy code (its own tests); here only the calls are checked.
-vi.mock('./legacyBridge', () => ({
+// The loan ↔ transaction sync has its own tests (`loanTransactions.test.ts`); here only the calls are checked.
+vi.mock('./loanTransactions', () => ({
   createAssociatedLoanTransaction: vi.fn(async () => undefined),
   editAssociatedLoanTransaction: vi.fn(async () => undefined),
   deleteAssociatedLoanTransactions: vi.fn(async () => undefined),
@@ -139,38 +139,40 @@ describe('loan writes', () => {
     const data = newLoan();
     await addLoan(data);
     const [saved] = await loans.findAll();
-    expect(legacy.createAssociatedLoanTransaction).toHaveBeenCalledWith(data, saved?.id);
+    expect(loanSync.createAssociatedLoanTransaction).toHaveBeenCalledWith(data, saved?.id);
 
     await addLoan(newLoan({ amount: -1 }));
-    expect(legacy.createAssociatedLoanTransaction).toHaveBeenCalledTimes(1);
+    expect(loanSync.createAssociatedLoanTransaction).toHaveBeenCalledTimes(1);
   });
 
   it('editLoan recalculates records for the old → new account, syncs the transaction, then saves unsynced', async () => {
     const current = loan({ accountId: 'a1' });
     const edited = loan({ accountId: 'a2', name: 'Bike', amount: 500 });
     const order: string[] = [];
-    vi.mocked(legacy.recalculateLoanRecords).mockImplementationOnce(async () => void order.push('recalculate'));
-    vi.mocked(legacy.editAssociatedLoanTransaction).mockImplementationOnce(async () => void order.push('transaction'));
+    vi.mocked(loanSync.recalculateLoanRecords).mockImplementationOnce(async () => void order.push('recalculate'));
+    vi.mocked(loanSync.editAssociatedLoanTransaction).mockImplementationOnce(
+      async () => void order.push('transaction'),
+    );
 
     await editLoan(current, edited, true);
 
     expect(order).toEqual(['recalculate', 'transaction']);
-    expect(legacy.recalculateLoanRecords).toHaveBeenCalledWith('a1', 'a2', 'l1');
-    expect(legacy.editAssociatedLoanTransaction).toHaveBeenCalledWith(edited, true);
+    expect(loanSync.recalculateLoanRecords).toHaveBeenCalledWith('a1', 'a2', 'l1');
+    expect(loanSync.editAssociatedLoanTransaction).toHaveBeenCalledWith(edited, true);
     expect(await loans.findById('l1')).toEqual({ ...edited, isSynced: false });
   });
 
   it('editLoan without a loaded loan skips the recalculation; invalid edits are not saved', async () => {
     await editLoan(null, loan({ name: ' ' }), false);
-    expect(legacy.recalculateLoanRecords).not.toHaveBeenCalled();
-    expect(legacy.editAssociatedLoanTransaction).toHaveBeenCalledTimes(1);
+    expect(loanSync.recalculateLoanRecords).not.toHaveBeenCalled();
+    expect(loanSync.editAssociatedLoanTransaction).toHaveBeenCalledTimes(1);
     expect(await loans.findById('l1')).toBeNull();
   });
 
   it('removeLoan deletes its transactions and the loan', async () => {
     await loans.save(loan());
     expect(await removeLoan(loan())).toBe(true);
-    expect(legacy.deleteAssociatedLoanTransactions).toHaveBeenCalledWith('l1');
+    expect(loanSync.deleteAssociatedLoanTransactions).toHaveBeenCalledWith('l1');
     expect(await loans.findById('l1')).toBeNull();
   });
 
@@ -210,10 +212,10 @@ describe('loan writes', () => {
     const l = loan({ accountId: 'a9' });
     const data = newRecord();
     await addLoanRecord(l, data);
-    expect(legacy.convertedAmountForNewRecord).toHaveBeenCalledWith(data, 'a9');
+    expect(loanSync.convertedAmountForNewRecord).toHaveBeenCalledWith(data, 'a9');
     const [saved] = await loanRecords.findAllByLoanId('l1');
     expect(saved?.convertedAmount).toBe(42);
-    expect(legacy.createAssociatedLoanRecordTransaction).toHaveBeenCalledWith(l, saved?.id, {
+    expect(loanSync.createAssociatedLoanRecordTransaction).toHaveBeenCalledWith(l, saved?.id, {
       ...data,
       convertedAmount: 42,
     });
@@ -229,8 +231,8 @@ describe('loan writes', () => {
       createLoanRecordTransaction: false,
       reCalculateLoanAmount: true,
     });
-    expect(legacy.convertedAmountForEditedRecord).toHaveBeenCalledWith('a9', edited, original, true);
-    expect(legacy.editAssociatedLoanRecordTransaction).toHaveBeenCalledWith(l, edited, false);
+    expect(loanSync.convertedAmountForEditedRecord).toHaveBeenCalledWith('a9', edited, original, true);
+    expect(loanSync.editAssociatedLoanRecordTransaction).toHaveBeenCalledWith(l, edited, false);
     expect(await loanRecords.findById('r1')).toEqual({ ...edited, convertedAmount: 7, isSynced: false });
   });
 
@@ -238,6 +240,6 @@ describe('loan writes', () => {
     await loanRecords.save(record());
     await removeLoanRecord(record());
     expect(await loanRecords.findById('r1')).toBeNull();
-    expect(legacy.deleteAssociatedLoanRecordTransaction).toHaveBeenCalledWith('r1');
+    expect(loanSync.deleteAssociatedLoanRecordTransaction).toHaveBeenCalledWith('r1');
   });
 });

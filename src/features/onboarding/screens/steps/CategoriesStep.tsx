@@ -7,7 +7,7 @@ import { CategoryEditSheet, CategoryRow } from '@ivy/fern/components';
 import { Button, Card, Divider, FText, Icons, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import type { ImmutableList } from '@ivy/kotlin/collections';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
+import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../components';
 import { t } from '@ivy/core/i18n';
 
@@ -82,7 +82,7 @@ export function CategoriesStep({
           Tap a suggestion to add it.
         </FText>
         <SuggestionChips
-          suggestions={visible.map((s, i) => ({ key: String(i), name: s.name, color: s.color.toArgb() }))}
+          suggestions={visible.map((s, i) => ({ key: String(i), name: s.name, color: s.color }))}
           onAdd={(key) => {
             const s = visible[Number(key)];
             if (s) onCreateCategory(s);

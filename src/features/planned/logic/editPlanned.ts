@@ -3,25 +3,24 @@
  * (and regenerate its planned transactions), delete. Plus the create-flow focus helpers of Kotlin
  * `EditPlannedScreen` / `RecurringRule`.
  *
- * Generating the rule's transactions stays in the shared legacy `PlannedPaymentsGenerator`; creating accounts /
- * categories in the shared legacy `AccountCreator` / `CategoryCreator`.
+ * Generating the rule's transactions: `plannedPaymentsGenerator`; creating accounts / categories: the shared
+ * `accountCreator` / `categoryCreator`.
  */
 import * as Crypto from 'expo-crypto';
-import * as Effect from 'effect/Effect';
 import type { LocalDateTime } from '@js-joda/core';
-import { runLegacy } from '@ivy/core/legacy';
 import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
-import { fromDomainCategory, toDomainCategory } from '@ivy/data/repository/tableModels';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import { findCategory, type Category } from '@ivy/features/categories/logic/categories';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import type { EditPlannedScreen } from '@ivy/navigation/Screens';
-import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
-import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
-import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
+import { createAccount as createNewAccount, type CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+import {
+  createCategory as createNewCategory,
+  editCategory as saveEditedCategory,
+  type CreateCategoryData,
+} from '@ivy/features/categories/logic/categoryCreator';
 import * as rules from '../data/plannedPaymentRules';
+import { generatePlannedPayments } from './plannedPaymentsGenerator';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from '../data/plannedPaymentRules';
 
 /** What the edit screen shows and edits; `rule` is the loaded / new rule (`id`, `isDeleted`). */
@@ -129,12 +128,7 @@ export function plannedRuleToSave(form: PlannedForm): PlannedPaymentRule {
 /** Kotlin `save()` body: upsert the rule, then regenerate its not-yet-happened transactions. */
 export async function savePlannedRule(rule: PlannedPaymentRule): Promise<void> {
   await rules.save(rule);
-  await runLegacy(
-    Effect.gen(function* () {
-      const generator = yield* PlannedPaymentsGenerator.Tag;
-      yield* generator.generate(rule);
-    }),
-  );
+  await generatePlannedPayments(rule);
 }
 
 /** Kotlin `delete()`: the rule and its planned (not-yet-happened) transactions. */
@@ -144,39 +138,18 @@ export async function deletePlannedRule(ruleId: string): Promise<void> {
 }
 
 /** Kotlin `CategoryCreator.createCategory`: the created category, or null (blank name / failure, logged). */
-export async function createCategory(data: CreateCategoryData): Promise<Category | null> {
-  let created: Category | null = null;
-  await runLegacy(
-    Effect.gen(function* () {
-      const creator = yield* CategoryCreator.Tag;
-      yield* creator.createCategory(data, (it) =>
-        Effect.sync(() => {
-          created = fromDomainCategory(it);
-        }),
-      );
-    }),
-  );
-  return created;
+export function createCategory(data: CreateCategoryData): Promise<Category | null> {
+  return createNewCategory(data);
 }
 
 /** Kotlin `CategoryCreator.editCategory` */
-export async function editCategory(updatedCategory: Category): Promise<void> {
-  await runLegacy(
-    Effect.gen(function* () {
-      const creator = yield* CategoryCreator.Tag;
-      yield* creator.editCategory(toDomainCategory(updatedCategory), () => Effect.void);
-    }),
-  );
+export function editCategory(updatedCategory: Category): Promise<void> {
+  return saveEditedCategory(updatedCategory);
 }
 
 /** Kotlin `AccountCreator.createAccount` */
-export async function createAccount(data: CreateAccountData): Promise<void> {
-  await runLegacy(
-    Effect.gen(function* () {
-      const creator = yield* AccountCreator.Tag;
-      yield* creator.createAccount(data, () => Effect.void);
-    }),
-  );
+export function createAccount(data: CreateAccountData): Promise<void> {
+  return createNewAccount(data);
 }
 
 // ---------------------------------------------------------------- create flow (Kotlin EditPlannedScreen / RecurringRule)

@@ -4,13 +4,6 @@ import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { AppStarter } from '@ivy/domain/AppStarter';
-import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
-import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
-import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
-import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
-import { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
-import { ExchangeRatesLogic } from '@ivy/wallet/domain/deprecated/logic/currency/ExchangeRatesLogic';
 import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
 import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
 import { CalcAccIncomeExpenseAct } from '@ivy/wallet/domain/action/account/CalcAccIncomeExpenseAct';
@@ -20,10 +13,7 @@ import {
   LegacyTrnsWithDateDivsAct,
   TrnsWithDateDivsAct,
 } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
-import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
-import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
 import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
-import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
 import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
@@ -65,27 +55,10 @@ export class IvyAndroidApp {
    */
   static appLayer(): Layer.Layer<unknown> {
     return Layer.mergeAll(
+      component(Context, AppStarter),
+      // legacy Acts the Expo-native features still call through `runLegacy` (domain pass D2b ports them)
       component(
-        Context,
-        AppStarter,
-        // legacy services the migrated features call through `runLegacy` (Settings; Drive backup: BackupDataUseCase)
-        LogoutLogic,
-        // RootActivity @Inject fields
-        // legacy services the migrated features call through `runLegacy` (Settings)
-        // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
-        // Legacy services Expo-native features call through `runLegacy` (planned payments)
-        PlannedPaymentsLogic,
-        PlannedPaymentsGenerator,
-        CategoryCreator,
-        AccountCreator,
-      ),
-      // legacy services the Expo-native transactions + search features call through `runLegacy`
-      component(
-        AccountCreator,
-        CategoryCreator,
-        PlannedPaymentsLogic,
-        WalletAccountLogic,
-        WalletCategoryLogic,
+        // transactions + search, accounts / categories (D3: walletAccount, onboarding)
         AccTrnsAct,
         CalcAccBalanceAct,
         CalcAccIncomeExpenseAct,
@@ -93,33 +66,21 @@ export class IvyAndroidApp {
         LegacyCalcTrnsIncomeExpenseAct,
         LegacyTrnsWithDateDivsAct,
         TrnsWithDateDivsAct,
-        // Expo-native features call these through `runLegacy` (features/loans, features/balance)
-        LoanTransactionsLogic,
+        // balance
         CalcWalletBalanceAct,
-        // `runLegacy` services of the Expo-native reports + pie chart features (src/features/reports, piechart)
+        // reports + pie chart, onboarding
         AccountsAct,
         TrnsWithRangeAndAccFiltersAct,
         CalcTrnsIncomeExpenseAct,
         LegacyCategoryIncomeWithAccountFiltersAct,
-        // legacy services the migrated features call through `runLegacy` (categories, budgets)
+        // categories, budgets
         HistoryTrnsAct,
-        // `runLegacy` services of the Expo-native main / home / accounts tabs (src/features/home, accounts, main)
+        // main / home / accounts tabs
         HistoryWithDateDivsAct,
         UpcomingAct,
         OverdueAct,
         CalcIncomeExpenseAct,
         AccountDataAct,
-      ),
-      // legacy services the Expo-native edit transaction screen calls through `runLegacy`
-      // (src/features/transactions/edit/logic/legacy.ts)
-      component(
-        LoanTransactionsLogic,
-        PlannedPaymentsLogic,
-        CategoryCreator,
-        AccountCreator,
-        ExchangeRatesLogic,
-        // `runLegacy` services of the Expo-native onboarding feature
-        PreloadDataLogic,
       ),
     );
   }

@@ -1,6 +1,6 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
-import { account, category, legacyRuntime, rule, settingsRow } from '../../../../test/fixtures/planned';
+import { account, category, rule, settingsRow } from '../../../../test/fixtures/planned';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -9,7 +9,6 @@ import { IntervalType, TransactionType } from '../data/plannedPaymentRules';
 import { loadPlannedPayments } from './plannedPayments';
 
 describe('loadPlannedPayments', () => {
-  beforeAll(legacyRuntime);
   beforeEach(async () => {
     await inMemoryIvyRoomDatabase();
     await settings.save(settingsRow('USD'));

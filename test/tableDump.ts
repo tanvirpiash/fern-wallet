@@ -21,6 +21,22 @@ export const APP_TABLES = [
 
 export type TableDump = Record<string, string[]>;
 
+/** The rows `after` added / removed compared with `before`, per changed table. */
+export function tableChanges(
+  before: TableDump,
+  after: TableDump,
+): Record<string, { added: string[]; removed: string[] }> {
+  const out: Record<string, { added: string[]; removed: string[] }> = {};
+  for (const table of APP_TABLES) {
+    const was = new Set(before[table] ?? []);
+    const is = new Set(after[table] ?? []);
+    const added = (after[table] ?? []).filter((it) => !was.has(it));
+    const removed = (before[table] ?? []).filter((it) => !is.has(it));
+    if (added.length > 0 || removed.length > 0) out[table] = { added, removed };
+  }
+  return out;
+}
+
 export async function dumpTables(): Promise<TableDump> {
   const out: TableDump = {};
   for (const table of APP_TABLES) {

@@ -31,7 +31,7 @@ import { Button, Card, Dialog, Icons, Segmented, Sheet, TextField, useFern } fro
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
+import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { LoanType, type Loan } from '../data/loans';
 import type { NewLoanData } from '../logic/loanWrites';
 import type { LoanModalData } from '../logic/modals';
