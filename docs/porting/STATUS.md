@@ -426,7 +426,52 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   `SIGNING_KEY_PASSWORD`; without them a debug-key-signed release APK `…-debugkey-<sha>`). actionlint clean.
   `README.md` written (no Ivy links).
 
-## Next steps — Iteration 7 (start here)
+## Iteration 9 — Expo-native re-architecture (start here)
+User decisions (2026-10-20): **drop Effect** (async/await + try/catch, plain ES modules + one composition root,
+AbortController where "latest wins"), **TanStack Query + zustand + one `useXxxScreen` hook per screen** (DB-backed data
+via Query, invalidated by the expo-sqlite change listener; app-wide state in zustand; no ViewModels/MobX/RestartOnFocus),
+**feature-first layout**. Audit results (5 agents, 2026-10-20) are summarized in the phases below.
+
+Target layout:
+```
+src/app/            expo-router routes (thin: route → feature screen)
+src/core/db/        expo-sqlite: open (Room's databases/ dir, same name), user_version migrations 101→130 (+ keep
+                    room_master_table identity hash: Kotlin Fern uses the same package/key → in-place upgrade possible),
+                    change listener → query invalidation, exclusive transactions for multi-statement writes
+src/core/storage/   typed settings on expo-sqlite/kv-store — SAME keys as today (`prefs:<file>:<key>` {t,v},
+                    `datastore:ivy_wallet_datastore_v1` blob) or a one-time migration
+src/core/{i18n,money,time,files,notifications,background}/   t() over en.ts; decimal.js money with Java scale +
+                    HALF_EVEN; js-joda kept; pick/save/share as awaitable fns; expo-notifications; expo-background-task
+src/core/backup/    Ivy backup JSON byte-compat (UTF-16BE+BOM, encodeDefaults=false, Kotlin Double.toString,
+                    ignoreUnknownKeys) — only rewritten behind golden tests
+src/features/<x>/{data,logic,hooks,screens,components}/   x = accounts, transactions, categories, budgets, loans,
+                    planned, reports, home, settings, onboarding, import-export (ONE csv importer), backup (drive),
+                    exchange-rates, search, disclaimer, about
+src/shared/ui/      Fern design system (from src/fern/ui + components)
+```
+Keep (data compat / money correctness): js-joda, decimal.js (slim money module, Java scale/HALF_EVEN), opencsv parser
+core (as `parseCsv`), migrations' SQL, schema JSONs + migration tests, backup format, CSV export number format.
+
+Phases (each step: typecheck/lint/tests green, commit; delete what the dead-file scan reports):
+- **A. Core + shell (coexisting with the old code):** A1 `core/db` (old Room port delegates to it) · A2 `core/storage`
+  (old SharedPrefs/DataStore delegate) · A3 `core/i18n` · A4 money/time slim · A5 app shell: root layout with
+  `Stack.Protected` (disclaimer → onboarding → main, `redirectTo`), startup hook + splash, `useAppLock` (AppState
+  timestamp, 60 s), theme in zustand, deep links in `+native-intent` (→ `/edit-transaction?type=`), QueryClient +
+  db-change bridge; delete RootActivity/RootViewModel/IvyAppStarter/Intent.
+- **B. Features, smallest first** (attributions, features, disclaimer, search, exchange-rates, balance, planned,
+  categories, budgets, loans, settings, drive backup, import-export, reports/piechart, transactions, edit transaction,
+  home/main, onboarding): queries (plain fns over core/db, verbatim SQL), logic (plain async fns from the live
+  Acts/Logic — the unused "new" domain use cases are test-only), `useXxxScreen` hook, screen moved from src/fern.
+  Characterization tests before converting a large VM.
+- **C. Remove the emulation:** compose, ViewModel store, kotlin/*, java/* (except kept parts), androidx/*, android/*,
+  io/ktor, frp, di (Hilt/Effect), WorkManager runtime → `effect`, `mobx`, `mobx-react-lite` uninstalled.
+
+Progress log:
+- 2026-10-20: audits done; dead code deleted (`baab043` widgets, then 47 files / 2.1k lines with no importers;
+  scanner: import graph from index.ts + src/app, tests as extra roots). Generated `Schema101..129.ts` (except 122) are
+  unreferenced → drop with A1 (generator change).
+
+## Next steps — Iteration 7 (done/superseded — kept for reference)
 **Remote:** `git@github.com:tanvirahmed-apex/fern-expo.git` (private; `origin`, master pushed 2026-10-19 → first CI run).
 **Needs the user first:** (a) ~~GitHub remote + push~~ done; the 4 signing secrets (optional);
 (b) a device/emulator (or the CI APK); (c) Drive OAuth clients (see open issues); (d) ~~LICENSE decision~~ user (2026-10-19): **no LICENSE file** (the Expo template's MIT was removed; private repo).
