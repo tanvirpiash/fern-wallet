@@ -1,7 +1,7 @@
 /**
  * Settings screen actions (Kotlin `SettingsViewModel`). The settings row (currency, name, theme) is written here;
- * backup / CSV export and "delete all data" still run the legacy use cases (`runLegacy`) — the backup and CSV formats
- * are theirs.
+ * backup / CSV export go through `features/backup`; "delete all data" still runs the legacy `LogoutLogic`
+ * (`runLegacy`).
  */
 import { DateTimeFormatter, LocalDateTime } from '@js-joda/core';
 import * as Effect from 'effect/Effect';
@@ -10,8 +10,8 @@ import { createFile, shareFile } from '@ivy/core/files';
 import { runLegacy } from '@ivy/core/legacy';
 import { currencyCode } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
-import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
+import { exportBackup } from '@ivy/features/backup/logic/backup';
+import { exportCsvToFile } from '@ivy/features/backup/logic/csvExport';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { findFirst, save, Theme } from '../data/settings';
@@ -108,12 +108,7 @@ export async function exportToCsv(): Promise<void> {
   const uri = await createFile(`IvyWalletExport_${fileTimestamp()}.csv`, CREATE_FILE_MIME_TYPE);
   if (uri == null) return;
   // Kotlin ignores a failed write and shares the file anyway
-  await runLegacy(
-    Effect.gen(function* () {
-      const useCase = yield* ExportCsvUseCase.Tag;
-      return yield* useCase.exportToFile(uri);
-    }),
-  );
+  await exportCsvToFile(uri);
   await shareFile(uri, 'text/csv');
 }
 
@@ -126,12 +121,7 @@ export async function backupData(onProgress: (exporting: boolean) => void): Prom
   if (uri == null) return;
   onProgress(true);
   try {
-    await runLegacy(
-      Effect.gen(function* () {
-        const useCase = yield* BackupDataUseCase.Tag;
-        yield* useCase.exportToFile(uri);
-      }),
-    );
+    await exportBackup(uri);
   } finally {
     onProgress(false);
   }

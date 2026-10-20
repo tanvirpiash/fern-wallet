@@ -27,15 +27,9 @@ import { toRange } from '@ivy/core/time/period';
 import { UUID } from '@ivy/kotlin/UUID';
 import { getISOFormattedDateTime, timeNowUTC } from '@ivy/legacy/utils/DateExt';
 import { Gray } from '@ivy/wallet/ui/theme/IvyColors';
-import {
-  exportCsvToFile,
-  loadCategories,
-  loadLegacyAccounts,
-  payOrSkipPlanned,
-  searchTags,
-  skipAllPlanned,
-} from '../logic/legacy';
-import { buildReport, EMPTY_TOTALS, filterReportTransactions, reportIncomeExpenses } from '../logic/report';
+import { exportCsvToFile } from '@ivy/features/backup/logic/csvExport';
+import { loadCategories, loadLegacyAccounts, payOrSkipPlanned, searchTags, skipAllPlanned } from '../logic/legacy';
+import { buildReport, EMPTY_TOTALS, filterReportTransactionRows, reportIncomeExpenses } from '../logic/report';
 import { type ReportFilter, validate } from '../logic/reportFilter';
 
 /** Kotlin `tagSearchDebounceTimeInMills` */
@@ -213,15 +207,14 @@ export function useReportScreen() {
       setExporting(true);
       try {
         const range = filter.period != null ? toRange(filter.period, startDayOfMonth) : null;
-        await exportCsvToFile(fileUri, () =>
-          filterReportTransactions({
-            filter,
-            baseCurrency,
-            accounts,
-            unspecifiedCategoryId: unspecified.id.value,
-            range,
-          }),
-        );
+        const rows = await filterReportTransactionRows({
+          filter,
+          baseCurrency,
+          accounts,
+          unspecifiedCategoryId: unspecified.id.value,
+          range,
+        });
+        await exportCsvToFile(fileUri, rows);
         await shareFile(fileUri, 'text/csv');
       } catch (e) {
         logFailure('export')(e);

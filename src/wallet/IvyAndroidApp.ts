@@ -5,12 +5,10 @@ import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { CurrencyRepository } from '@ivy/data/repository/CurrencyRepository';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
-import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
 import { AppStarter } from '@ivy/domain/AppStarter';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
-import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
@@ -80,8 +78,8 @@ export class IvyAndroidApp {
         AppStarter,
         // legacy services the migrated features call through `runLegacy` (Settings; Drive backup: BackupDataUseCase)
         LogoutLogic,
-        BackupDataUseCase,
-        ExportCsvUseCase,
+        // RootActivity @Inject fields
+        // legacy services the migrated features call through `runLegacy` (Settings)
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
         // Legacy services Expo-native features call through `runLegacy` (planned payments)
         PlannedPaymentsLogic,
@@ -117,7 +115,6 @@ export class IvyAndroidApp {
         TrnsWithRangeAndAccFiltersAct,
         CalcTrnsIncomeExpenseAct,
         LegacyCategoryIncomeWithAccountFiltersAct,
-        ExportCsvUseCase,
         // legacy services the migrated features call through `runLegacy` (categories, budgets)
         HistoryTrnsAct,
         // `runLegacy` services of the Expo-native main / home / accounts tabs (src/features/home, accounts, main)
@@ -140,7 +137,6 @@ export class IvyAndroidApp {
         // `runLegacy` services of the Expo-native onboarding + import / CSV import features
         PreloadDataLogic,
         CurrencyRepository,
-        BackupDataUseCase,
       ),
     );
   }

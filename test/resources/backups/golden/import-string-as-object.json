@@ -1,0 +1,82 @@
+{
+  "result": {
+    "rowsFound": 0,
+    "transactionsImported": 0,
+    "accountsImported": 0,
+    "categoriesImported": 0,
+    "failedRows": []
+  },
+  "progress": [],
+  "tables": {
+    "accounts": [
+      {
+        "name": "Cash",
+        "currency": "USD",
+        "color": -16711936,
+        "icon": null,
+        "orderNum": 91,
+        "includeInBalance": 1,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000091"
+      },
+      {
+        "name": "Bank",
+        "currency": "GBP",
+        "color": -16711936,
+        "icon": null,
+        "orderNum": 92,
+        "includeInBalance": 1,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000092"
+      }
+    ],
+    "budgets": [],
+    "categories": [
+      {
+        "name": "Food",
+        "color": 255,
+        "icon": null,
+        "orderNum": 91,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "c0000000-0000-0000-0000-000000000091"
+      },
+      {
+        "name": "Unique existing",
+        "color": 255,
+        "icon": null,
+        "orderNum": 92,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "c0000000-0000-0000-0000-000000000092"
+      }
+    ],
+    "loans": [],
+    "loan_records": [],
+    "planned_payment_rules": [],
+    "settings": [
+      {
+        "theme": "DARK",
+        "currency": "EUR",
+        "bufferAmount": 0,
+        "name": "Me",
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "50000000-0000-0000-0000-000000000001"
+      }
+    ],
+    "transactions": [],
+    "tags": [],
+    "tags_association": []
+  },
+  "prefs": {
+    "hide_current_balance": true,
+    "last_selected_account_id": "a0000000-0000-0000-0000-000000000001",
+    "lock_app": true,
+    "onboarding_completed": true,
+    "show_notifications": false,
+    "transfers_as_inc_exp": true
+  }
+}

@@ -22,9 +22,12 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
     `src/core/time/{clock,format,period,pickers}.ts` (`setClock` test seam; `pickDate`/`pickDateOfInstant`/`pickTime`);
     IvyWalletCtx/IvyContext/time services/DateTimePicker/useLegacyValue deleted; 96 files / 883 tests.
     Leftover for D4: `src/base/time/TimeConverter.ts` + `TestTimeConverter` (adapter, only ExportCsvUseCase uses it).
-  - **D4** backup + CSV export without kotlinx — golden tests first. Branch `worktree-agent-ab5cfe9f66b6e3909`.
+  - ~~D4~~ **merged** (`bfdb993`): `src/features/backup/logic/{backup,backupFormat,csvExport,textEncoding,importResult}.ts`
+    — byte-identical to the old code (golden files from the old use cases in `test/resources/`, 44 import cases,
+    round trip); CSV export is UTF-16+BOM like Ivy; UTF-8 backups now also import. `src/kotlinx/serialization.ts` +
+    entity specs remain only for the Room adapter / legacy `.create()` (go in D2a/C). 94 files / 933 tests.
   - When an agent reports: merge (see "Merge procedure"), run gates, update this section + STATUS.
-- **Next:** D2a (repositories layer) after D1 + D4 are merged (they touch the same files), then D2b ∥ D3, then C.
+- **Next:** D2a (repositories layer) — D1 + D4 are merged, so it can start; then D2b ∥ D3, then C.
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 
 ## Decisions (fixed)

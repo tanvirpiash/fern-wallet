@@ -29,7 +29,13 @@ import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
 import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
 import { TrnsWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
 import { loadCategories, loadLegacyAccounts, searchTags } from './legacy';
-import { buildReport, filterReportTransactions, reportIncomeExpenses, type ReportQuery } from './report';
+import {
+  buildReport,
+  filterReportTransactionRows,
+  filterReportTransactions,
+  reportIncomeExpenses,
+  type ReportQuery,
+} from './report';
 import { type ReportFilter, validate } from './reportFilter';
 
 const { INCOME, EXPENSE, TRANSFER } = TransactionType;
@@ -209,6 +215,12 @@ describe('validate', () => {
 describe('filterReportTransactions', () => {
   it('keeps the period, the filter accounts and planned payments', async () => {
     expect(await matching()).toEqual([T(1), T(2), T(3), T(4), T(7), T(8)].sort());
+  });
+
+  it('gives the same transactions as table rows, in the same order (CSV export)', async () => {
+    const ids = (await filterReportTransactions(query())).map((it) => it.id.value);
+    expect(ids.length).toBeGreaterThan(0);
+    expect((await filterReportTransactionRows(query())).map((it) => it.id)).toEqual(ids);
   });
 
   it('matches nothing without a range', async () => {

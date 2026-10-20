@@ -9,10 +9,8 @@ import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transact
 import { runLegacy } from '@ivy/core/legacy';
 import type { Category } from '@ivy/data/model/Category';
 import type { Tag } from '@ivy/data/model/Tag';
-import type { Transaction } from '@ivy/data/model/Transaction';
 import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { TagRepository } from '@ivy/data/repository/TagRepository';
-import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
@@ -52,13 +50,4 @@ export async function payOrSkipPlanned(transaction: LegacyTransaction, skip: boo
 export async function skipAllPlanned(transactions: readonly LegacyTransaction[]): Promise<void> {
   const logic = await legacyService(PlannedPaymentsLogic.Tag);
   await runLegacy(logic.payOrGetLegacy(transactions, undefined, true, () => Effect.void));
-}
-
-/** Writes the Ivy CSV of `transactions()` to `fileUri` (`ExportCsvUseCase.exportToFile`); failures are ignored. */
-export async function exportCsvToFile(
-  fileUri: string,
-  transactions: () => Promise<readonly Transaction[]>,
-): Promise<void> {
-  const useCase = await legacyService(ExportCsvUseCase.Tag);
-  await runLegacy(useCase.exportToFile(fileUri, () => Effect.promise(transactions)));
 }

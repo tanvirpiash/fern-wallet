@@ -1,13 +1,10 @@
 /**
  * "Import from another app" (Kotlin `ImportViewModel.uploadFile`): a `.csv` file goes through the CSV importer with
- * the app's mapping; anything else is an Ivy backup (zip / JSON), imported by the legacy `BackupDataUseCase` (the
- * backup format is its own).
+ * the app's mapping; anything else is an Ivy backup (zip / JSON) (`features/backup`).
  */
-import * as Effect from 'effect/Effect';
 import { File } from 'expo-file-system';
-import { runLegacy } from '@ivy/core/legacy';
-import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
-import type { ImportResult } from '@ivy/data/backup/ImportResult';
+import { importBackup } from '@ivy/features/backup/logic/backup';
+import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { bytesToString, type Charset, Charsets } from '@ivy/java/nio/charset';
 import { isBlank } from '@ivy/kotlin/Kotlin';
 import { EMPTY_IMPORT_RESULT, importSourceCsv, type ProgressListener } from './csvImporter';
@@ -21,14 +18,7 @@ export async function importFile(
   onProgress: ProgressListener,
 ): Promise<ImportResult> {
   if (hasCsvExtension(uri)) return importCsvFile(uri, importType, onProgress);
-  return runLegacy(
-    Effect.gen(function* () {
-      const backupDataUseCase = yield* BackupDataUseCase.Tag;
-      return yield* backupDataUseCase.importBackupFile(uri, (progressPercent) =>
-        Effect.sync(() => onProgress(progressPercent)),
-      );
-    }),
-  );
+  return importBackup(uri, onProgress);
 }
 
 /** Ivy Wallet writes its CSV export as UTF-16; other apps' files are read as UTF-8. Errors → an empty result. */

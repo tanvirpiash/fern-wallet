@@ -1,34 +1,32 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import * as Effect from 'effect/Effect';
 import * as BackgroundTask from 'expo-background-task';
 import { File } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
 import { appDataStore } from '@ivy/core/storage/jsonStore';
 import { readDriveBackupSettings, setConnected } from '../data/driveBackupPrefs';
 import { DRIVE_APPDATA_SCOPE } from '../data/googleAuth';
 
-// The legacy BackupDataUseCase runs through `runLegacy`: a fake service writes / reads the zip.
+// The backup module is faked: it writes / reads the zip.
 const ZIP_BYTES = new Uint8Array([0x50, 0x4b, 3, 4, 1, 2, 3]);
 const backupData = vi.hoisted(() => ({
   exported: [] as string[],
   imported: [] as { uri: string; bytes: number[] }[],
 }));
-const fakeBackupDataUseCase = {
-  exportToFile: (uri: string) =>
-    Effect.sync(() => {
-      backupData.exported.push(uri);
-      new File(uri).writeSync(ZIP_BYTES);
-    }),
-  importBackupFile: (uri: string) =>
-    Effect.sync(() => {
-      backupData.imported.push({ uri, bytes: Array.from(new File(uri).bytesSync()) });
-      return { rowsFound: 0, transactionsImported: 5, accountsImported: 2, categoriesImported: 3, failedRows: [] };
-    }),
+const fakeBackup = vi.hoisted(() => ({
+  exportBackup: async (_uri: string): Promise<void> => undefined,
+  importBackup: async (_uri: string): Promise<unknown> => undefined,
+}));
+fakeBackup.exportBackup = async (uri: string) => {
+  backupData.exported.push(uri);
+  new File(uri).writeSync(ZIP_BYTES);
 };
-vi.mock('@ivy/core/legacy', () => ({
-  runLegacy: (effect: Effect.Effect<unknown, unknown, BackupDataUseCase>) =>
-    Effect.runPromise(Effect.provideService(effect, BackupDataUseCase.Tag, fakeBackupDataUseCase as never)),
+fakeBackup.importBackup = async (uri: string) => {
+  backupData.imported.push({ uri, bytes: Array.from(new File(uri).bytesSync()) });
+  return { rowsFound: 0, transactionsImported: 5, accountsImported: 2, categoriesImported: 3, failedRows: [] };
+};
+vi.mock('@ivy/features/backup/logic/backup', () => ({
+  exportBackup: (uri: string) => fakeBackup.exportBackup(uri),
+  importBackup: (uri: string) => fakeBackup.importBackup(uri),
 }));
 
 const { backup, disconnect, listBackups, onAuthorized, restore, setAutoBackupEnabled, MAX_BACKUPS } =
@@ -242,15 +240,12 @@ describe('Drive backup logic', () => {
 
   it('backups and restores never run at the same time', async () => {
     const order: string[] = [];
-    const original = fakeBackupDataUseCase.exportToFile;
-    fakeBackupDataUseCase.exportToFile = (uri: string) =>
-      Effect.andThen(
-        Effect.promise(() => new Promise((r) => setTimeout(r, 20))),
-        () => {
-          order.push('export');
-          return original(uri);
-        },
-      );
+    const original = fakeBackup.exportBackup;
+    fakeBackup.exportBackup = async (uri: string) => {
+      await new Promise((r) => setTimeout(r, 20));
+      order.push('export');
+      return original(uri);
+    };
     try {
       const done = Promise.all([
         backup().then(() => order.push('backup done')),
@@ -258,7 +253,7 @@ describe('Drive backup logic', () => {
       ]);
       await done;
     } finally {
-      fakeBackupDataUseCase.exportToFile = original;
+      fakeBackup.exportBackup = original;
     }
     expect(order).toEqual(['export', 'backup done', 'restore done']);
   });

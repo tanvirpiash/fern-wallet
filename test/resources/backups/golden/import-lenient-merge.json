@@ -1,0 +1,272 @@
+{
+  "result": {
+    "rowsFound": 2,
+    "transactionsImported": 2,
+    "accountsImported": 9,
+    "categoriesImported": 2,
+    "failedRows": []
+  },
+  "progress": [
+    0.4,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1
+  ],
+  "tables": {
+    "accounts": [
+      {
+        "name": "123",
+        "currency": "456",
+        "color": 5,
+        "icon": null,
+        "orderNum": 1.5,
+        "includeInBalance": 0,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "00000001-0002-0003-0004-000000000005"
+      },
+      {
+        "name": "Cash",
+        "currency": "GBP",
+        "color": 0,
+        "icon": "wallet",
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000091"
+      },
+      {
+        "name": "Bank",
+        "currency": "GBP",
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000092"
+      },
+      {
+        "name": "Cash",
+        "currency": "EUR",
+        "color": 1,
+        "icon": null,
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "aaaaaaaa-0000-0000-0000-00000000000a"
+      },
+      {
+        "name": "Spacey icon",
+        "currency": "EUR",
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "d0000000-0000-0000-0000-000000000005"
+      },
+      {
+        "name": "Twin",
+        "currency": "EUR",
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "d0000000-0000-0000-0000-000000000008"
+      }
+    ],
+    "budgets": [
+      {
+        "name": "B",
+        "amount": 12,
+        "categoryIdsSerialized": null,
+        "accountIdsSerialized": "a0000000-0000-0000-0000-000000000091",
+        "isSynced": 0,
+        "isDeleted": 0,
+        "orderId": 1,
+        "id": "b0000000-0000-0000-0000-000000000001"
+      }
+    ],
+    "categories": [
+      {
+        "name": "Food",
+        "color": -1,
+        "icon": null,
+        "orderNum": 0,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "c0000000-0000-0000-0000-000000000091"
+      },
+      {
+        "name": "Unique existing",
+        "color": 255,
+        "icon": null,
+        "orderNum": 92,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "c0000000-0000-0000-0000-000000000092"
+      },
+      {
+        "name": "New category",
+        "color": 2,
+        "icon": null,
+        "orderNum": 0,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "f0000000-0000-0000-0000-000000000002"
+      }
+    ],
+    "loans": [
+      {
+        "name": "L",
+        "amount": 5,
+        "type": "LEND",
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "accountId": null,
+        "note": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "dateTime": 1700000000123,
+        "id": "90000000-0000-0000-0000-000000000001"
+      },
+      {
+        "name": "L2",
+        "amount": 1e+21,
+        "type": "BORROW",
+        "color": 7,
+        "icon": null,
+        "orderNum": 0,
+        "accountId": "a0000000-0000-0000-0000-000000000091",
+        "note": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "dateTime": null,
+        "id": "90000000-0000-0000-0000-000000000002"
+      }
+    ],
+    "loan_records": [
+      {
+        "loanId": "90000000-0000-0000-0000-000000000001",
+        "amount": 0.00001,
+        "note": null,
+        "dateTime": 1700000000000,
+        "interest": 1,
+        "accountId": null,
+        "convertedAmount": null,
+        "loanRecordType": "DECREASE",
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "80000000-0000-0000-0000-000000000001"
+      }
+    ],
+    "planned_payment_rules": [
+      {
+        "startDate": null,
+        "intervalN": 2,
+        "intervalType": "WEEK",
+        "oneTime": 0,
+        "type": "EXPENSE",
+        "accountId": "a0000000-0000-0000-0000-000000000091",
+        "amount": 0,
+        "categoryId": "c0000000-0000-0000-0000-000000000091",
+        "title": null,
+        "description": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "60000000-0000-0000-0000-000000000001"
+      }
+    ],
+    "settings": [
+      {
+        "theme": "AMOLED_DARK",
+        "currency": "JPY",
+        "bufferAmount": 0,
+        "name": "7",
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "50000000-0000-0000-0000-000000000009"
+      }
+    ],
+    "transactions": [
+      {
+        "accountId": "a0000000-0000-0000-0000-000000000091",
+        "type": "EXPENSE",
+        "amount": 12.5,
+        "toAccountId": null,
+        "toAmount": null,
+        "title": "Lenient é \"quoted\" \\ \n",
+        "description": null,
+        "dateTime": 1700000000000,
+        "categoryId": "c0000000-0000-0000-0000-000000000091",
+        "dueDate": null,
+        "recurringRuleId": null,
+        "paidForDateTime": null,
+        "attachmentUrl": null,
+        "loanId": null,
+        "loanRecordId": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "e0000000-0000-0000-0000-000000000001"
+      },
+      {
+        "accountId": "00000001-0002-0003-0004-000000000005",
+        "type": "TRANSFER",
+        "amount": 0,
+        "toAccountId": "a0000000-0000-0000-0000-000000000092",
+        "toAmount": null,
+        "title": null,
+        "description": null,
+        "dateTime": 1700000000001,
+        "categoryId": null,
+        "dueDate": null,
+        "recurringRuleId": null,
+        "paidForDateTime": null,
+        "attachmentUrl": null,
+        "loanId": null,
+        "loanRecordId": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "e0000000-0000-0000-0000-000000000002"
+      }
+    ],
+    "tags": [
+      {
+        "id": "70000000-0000-0000-0000-000000000001",
+        "name": "T",
+        "description": null,
+        "color": 1,
+        "icon": null,
+        "orderNum": 0,
+        "dateTime": 5,
+        "isDeleted": 0,
+        "lastSyncedTime": 6
+      }
+    ],
+    "tags_association": [
+      {
+        "tagId": "70000000-0000-0000-0000-000000000001",
+        "associatedId": "e0000000-0000-0000-0000-000000000001",
+        "lastSyncedTime": 7,
+        "isDeleted": 0
+      }
+    ]
+  },
+  "prefs": {
+    "hide_current_balance": false,
+    "last_selected_account_id": "a0000000-0000-0000-0000-000000000001",
+    "lock_app": false,
+    "onboarding_completed": true,
+    "show_notifications": true,
+    "transfers_as_inc_exp": false
+  }
+}

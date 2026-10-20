@@ -1,0 +1,82 @@
+{
+  "result": {
+    "rowsFound": 1,
+    "transactionsImported": 1,
+    "accountsImported": 1,
+    "categoriesImported": 1,
+    "failedRows": []
+  },
+  "progress": [
+    0.05,
+    0.1,
+    0.4,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1
+  ],
+  "tables": {
+    "accounts": [
+      {
+        "name": "Small",
+        "currency": "USD",
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "d0000000-0000-0000-0000-000000000001"
+      }
+    ],
+    "budgets": [],
+    "categories": [
+      {
+        "name": "Small category",
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "f0000000-0000-0000-0000-000000000001"
+      }
+    ],
+    "loans": [],
+    "loan_records": [],
+    "planned_payment_rules": [],
+    "settings": [],
+    "transactions": [
+      {
+        "accountId": "d0000000-0000-0000-0000-000000000001",
+        "type": "INCOME",
+        "amount": 1,
+        "toAccountId": null,
+        "toAmount": null,
+        "title": null,
+        "description": null,
+        "dateTime": 1700000000000,
+        "categoryId": null,
+        "dueDate": null,
+        "recurringRuleId": null,
+        "paidForDateTime": null,
+        "attachmentUrl": null,
+        "loanId": null,
+        "loanRecordId": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "e0000000-0000-0000-0000-000000000001"
+      }
+    ],
+    "tags": [],
+    "tags_association": []
+  },
+  "prefs": {
+    "hide_current_balance": false,
+    "last_selected_account_id": "a0000000-0000-0000-0000-000000000001",
+    "lock_app": false,
+    "onboarding_completed": true,
+    "show_notifications": true,
+    "transfers_as_inc_exp": false
+  }
+}

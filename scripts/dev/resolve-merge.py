@@ -45,7 +45,9 @@ for rel in sys.argv[2:]:
         imported.update(n.strip().split(' as ')[-1] for n in m.group(1).split(','))
     text='\n'.join(l for l in text.split('\n')
                    if not (re.fullmatch(r'\s*(\w+)\.deps,', l) and re.fullmatch(r'\s*(\w+)\.deps,', l).group(1) not in imported)
-                   and not (re.fullmatch(r"\s*\['\w+', (\w+)\],", l) and re.fullmatch(r"\s*\['\w+', (\w+)\],", l).group(1) not in imported))
+                   and not (re.fullmatch(r"\s*\['\w+', (\w+)\],", l) and re.fullmatch(r"\s*\['\w+', (\w+)\],", l).group(1) not in imported)
+                   and not (re.fullmatch(r"\s+([A-Z]\w+),", l) and re.fullmatch(r"\s+([A-Z]\w+),", l).group(1) not in imported
+                            and not re.search(r"\b(class|const|function) " + re.fullmatch(r"\s+([A-Z]\w+),", l).group(1) + r"\b", text)))
     open(p,'w').write(text)
     print('resolved', rel, 'removed names:', sorted(removed))
 

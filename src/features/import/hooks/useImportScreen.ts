@@ -6,7 +6,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { pickFile } from '@ivy/core/files';
-import type { ImportResult } from '@ivy/data/backup/ImportResult';
+import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { importFinished, importSkip } from '@ivy/features/onboarding/logic/onboardingFlow';
 import { useBackHandler } from '@ivy/navigation/routing';
 import { importFile } from '../logic/importFile';

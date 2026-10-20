@@ -1,0 +1,33 @@
+{
+  "result": {
+    "rowsFound": 0,
+    "transactionsImported": 0,
+    "accountsImported": 0,
+    "categoriesImported": 0,
+    "failedRows": []
+  },
+  "progress": [
+    0.05,
+    0.1
+  ],
+  "tables": {
+    "accounts": [],
+    "budgets": [],
+    "categories": [],
+    "loans": [],
+    "loan_records": [],
+    "planned_payment_rules": [],
+    "settings": [],
+    "transactions": [],
+    "tags": [],
+    "tags_association": []
+  },
+  "prefs": {
+    "hide_current_balance": true,
+    "last_selected_account_id": "a0000000-0000-0000-0000-000000000001",
+    "lock_app": true,
+    "onboarding_completed": true,
+    "show_notifications": false,
+    "transfers_as_inc_exp": true
+  }
+}
