@@ -8,7 +8,6 @@ import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
-import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
 import { AppStarter } from '@ivy/domain/AppStarter';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
@@ -91,7 +90,7 @@ export class IvyAndroidApp {
         TimeProvider,
         TimeFormatter,
         DateTimePicker,
-        // legacy services the migrated features call through `runLegacy` (Settings)
+        // legacy services the migrated features call through `runLegacy` (Settings; Drive backup: BackupDataUseCase)
         LogoutLogic,
         BackupDataUseCase,
         ExportCsvUseCase,
@@ -149,7 +148,6 @@ export class IvyAndroidApp {
       EditTransactionViewModel.deps,
       ImportViewModel.deps,
       CSVViewModel.deps,
-      DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }
 }

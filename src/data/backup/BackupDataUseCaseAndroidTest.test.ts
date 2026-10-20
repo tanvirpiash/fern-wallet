@@ -4,7 +4,6 @@ import * as Effect from 'effect/Effect';
 import { File } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { appContext } from '@ivy/android/content/Context';
-import { Uri } from '@ivy/android/net/Uri';
 import { TestDispatchersProvider } from '@ivy/base/TestDispatchersProvider';
 import { Json } from '@ivy/base/di/KotlinxSerializationModule';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
@@ -133,12 +132,12 @@ describe('BackupDataUseCaseAndroidTest', () => {
     shouldBeSuccessful(reImportRes);
   }
 
-  function copyTestResourceToInternalStorage(resPath: string): Uri {
+  function copyTestResourceToInternalStorage(resPath: string): string {
     // `context.assets.open(resPath)` — NOTE(port): the androidTest assets are copied to test/resources/backups/android
     const inputStream = fs.readFileSync(path.join(ASSETS_DIR, path.basename(resPath)));
     const outputFile = tempAndroidFile('temp-backup', resPath.split('.').pop() ?? '');
     outputFile.write(new Uint8Array(inputStream));
-    return Uri.fromFile(outputFile.uri);
+    return outputFile.uri; // Uri.fromFile(outputFile)
   }
 
   /** `File.createTempFile(prefix, suffix, context.filesDir)` */

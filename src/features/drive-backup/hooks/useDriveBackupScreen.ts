@@ -1,0 +1,205 @@
+/**
+ * Google Drive backup screen state (Kotlin `DriveBackupViewModel`): the connection (from the stored Drive settings),
+ * auto backup, the last backup / error, the backups in Drive (loaded whenever the connection becomes usable) and the
+ * restore confirmation. Long-running actions (connect, disconnect, back up, restore) run one at a time (`busy`).
+ */
+import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { t } from '@ivy/core/i18n';
+import { showToast } from '@ivy/core/toast';
+import { DateTimeFormatter, FormatStyle, Instant, ZoneId } from '@ivy/java/time';
+import { jFormatLocale } from '@ivy/java/text';
+import { Locale } from '@ivy/java/util';
+import { readDriveBackupSettings } from '../data/driveBackupPrefs';
+import { authorizationFromConsent, authorize, requestConsent } from '../data/googleAuth';
+import {
+  backup,
+  disconnect,
+  errorMessage,
+  listBackups,
+  MAX_BACKUPS,
+  onAuthorized,
+  restore,
+  setAutoBackupEnabled,
+  type DriveBackup,
+  type DriveBackupError,
+} from '../logic/driveBackup';
+
+export type ConnectionUi =
+  | { readonly kind: 'disconnected' }
+  | { readonly kind: 'connected'; readonly email: string | null }
+  | { readonly kind: 'needsReconnect'; readonly email: string | null };
+
+export interface DriveBackupItemUi {
+  readonly id: string;
+  readonly createdAt: string;
+  readonly size: string | null;
+}
+
+const BYTES_IN_KB = 1024.0;
+const dateFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT);
+
+function formatDate(instant: Instant): string {
+  return dateFormatter.format(instant.atZone(ZoneId.systemDefault()));
+}
+
+function formatSize(bytes: number): string {
+  const kb = bytes / BYTES_IN_KB;
+  return kb < BYTES_IN_KB
+    ? jFormatLocale(Locale.getDefault(), '%.1f KB', kb)
+    : jFormatLocale(Locale.getDefault(), '%.1f MB', kb / BYTES_IN_KB);
+}
+
+function toUi(backup: DriveBackup): DriveBackupItemUi {
+  return {
+    id: backup.id,
+    createdAt: backup.createdAt != null ? formatDate(backup.createdAt) : backup.name,
+    size: backup.sizeBytes != null ? formatSize(backup.sizeBytes) : null,
+  };
+}
+
+function showError(message: string): void {
+  showToast(t('drive_backup_error', message));
+}
+
+function handleError(error: DriveBackupError): void {
+  // consentRequired: the screen switches to the "Reconnect" state via the stored settings
+  if (error.kind === 'failure') showError(error.message);
+}
+
+export function useDriveBackupScreen() {
+  const settings = useQuery({
+    queryKey: ['driveBackupSettings'],
+    meta: { settings: true },
+    queryFn: readDriveBackupSettings,
+  }).data;
+  const [backups, setBackups] = useState<readonly DriveBackupItemUi[]>([]);
+  const [backupsLoading, setBackupsLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [restoreCandidate, setRestoreCandidate] = useState<DriveBackupItemUi | null>(null);
+
+  let connection: ConnectionUi;
+  if (settings == null || !settings.connected) connection = { kind: 'disconnected' };
+  else if (settings.needsReconnect) connection = { kind: 'needsReconnect', email: settings.accountEmail };
+  else connection = { kind: 'connected', email: settings.accountEmail };
+
+  const loadBackups = async (): Promise<void> => {
+    setBackupsLoading(true);
+    const result = await listBackups();
+    if (!result.ok) handleError(result.error);
+    else setBackups(result.value.map(toUi));
+    setBackupsLoading(false);
+  };
+
+  // Load once whenever the connection becomes usable (open, connect, reconnect)
+  const usable = settings != null && settings.connected && !settings.needsReconnect;
+  const wasUsable = useRef(false);
+  const onUsableChanged = useEffectEvent((isUsable: boolean) => {
+    if (isUsable && !wasUsable.current) void loadBackups();
+    wasUsable.current = isUsable;
+  });
+  useEffect(() => onUsableChanged(usable), [usable]);
+
+  /** Runs [block] unless another action is running; resolves `undefined` when skipped. */
+  const launchBusy = async <T>(block: () => Promise<T>): Promise<T | undefined> => {
+    if (busyRef.current) return undefined;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      return await block();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  /** Saves the connection for a granted token (backups then load via the settings). */
+  const completeAuthorization = async (token: string): Promise<void> => {
+    const result = await onAuthorized(token);
+    if (!result.ok) handleError(result.error);
+  };
+
+  /** Google's consent UI (not busy while it's open), then the token it granted. */
+  const askConsent = async (): Promise<void> => {
+    const consent = await requestConsent();
+    if (!consent.granted) {
+      showToast(t('drive_backup_connect_cancelled'));
+      return;
+    }
+    const needsConsent = await launchBusy(async () => {
+      try {
+        const token = await authorizationFromConsent(consent.response);
+        if (token == null) return true;
+        await completeAuthorization(token);
+      } catch (e) {
+        console.error('[drive] Google Drive consent failed', e);
+        showToast(t('drive_backup_connect_cancelled'));
+      }
+      return false;
+    });
+    if (needsConsent === true) await askConsent();
+  };
+
+  const connect = async (): Promise<void> => {
+    const needsConsent = await launchBusy(async () => {
+      try {
+        const token = await authorize();
+        if (token == null) return true;
+        await completeAuthorization(token);
+      } catch (e) {
+        console.error('[drive] Google Drive authorization failed', e);
+        showError(errorMessage(e));
+      }
+      return false;
+    });
+    if (needsConsent === true) await askConsent();
+  };
+
+  return {
+    connection,
+    autoBackupEnabled: settings?.autoBackupEnabled ?? false,
+    maxBackups: MAX_BACKUPS,
+    lastBackup: settings?.lastBackupAt != null ? formatDate(Instant.ofEpochMilli(settings.lastBackupAt)) : null,
+    lastError: settings?.lastError ?? null,
+    backups,
+    backupsLoading,
+    busy,
+    restoreCandidate,
+
+    back: () => router.back(),
+    connect: () => void connect(),
+    disconnect: () =>
+      void launchBusy(async () => {
+        await disconnect();
+        setBackups([]);
+      }),
+    backupNow: () =>
+      void launchBusy(async () => {
+        const result = await backup();
+        if (!result.ok) handleError(result.error);
+        else {
+          showToast(t('drive_backup_success'));
+          await loadBackups();
+        }
+      }),
+    setAutoBackup: (enabled: boolean) => setAutoBackupEnabled(enabled),
+    refresh: () => void loadBackups(),
+    askRestore: (item: DriveBackupItemUi) => setRestoreCandidate(item),
+    dismissRestore: () => setRestoreCandidate(null),
+    confirmRestore: () => {
+      const item = restoreCandidate;
+      if (item == null) return;
+      setRestoreCandidate(null);
+      void launchBusy(async () => {
+        const result = await restore(item.id);
+        if (!result.ok) handleError(result.error);
+        else {
+          const r = result.value;
+          showToast(t('drive_backup_restored', r.transactionsImported, r.accountsImported, r.categoriesImported));
+        }
+      });
+    },
+  };
+}
