@@ -18,8 +18,10 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
 - 2026-10-20: phase B merged (`fd35105`…`46dd67a`), master `0ad2f85` pushed; CI walk for it pending (run 21 on
   `861c6d0`: 13/21 steps — Home blank after Settings, fixed in `0ad2f85`).
 - **Running (worktrees, not merged yet):**
-  - **D1** app context + time — `IvyWalletCtx` → zustand store in `src/core/`, TimeProvider/TimeConverter/TimeFormatter
-    → `src/core/time/*`, DateTimePicker → awaitable `pickDate/pickTime`. Branch `worktree-agent-a7769107ca9302394`.
+  - ~~D1~~ **merged** (`906519a`): `src/core/appContext.ts` (zustand: selected period, start day, theme, backup flag),
+    `src/core/time/{clock,format,period,pickers}.ts` (`setClock` test seam; `pickDate`/`pickDateOfInstant`/`pickTime`);
+    IvyWalletCtx/IvyContext/time services/DateTimePicker/useLegacyValue deleted; 96 files / 883 tests.
+    Leftover for D4: `src/base/time/TimeConverter.ts` + `TestTimeConverter` (adapter, only ExportCsvUseCase uses it).
   - **D4** backup + CSV export without kotlinx — golden tests first. Branch `worktree-agent-ab5cfe9f66b6e3909`.
   - When an agent reports: merge (see "Merge procedure"), run gates, update this section + STATUS.
 - **Next:** D2a (repositories layer) after D1 + D4 are merged (they touch the same files), then D2b ∥ D3, then C.
