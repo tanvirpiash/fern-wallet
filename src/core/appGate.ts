@@ -8,7 +8,7 @@ import { appDataStore } from '@ivy/core/storage/jsonStore';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 
 /** Data store key (same as the Kotlin app's `LocalLegalDataSource`). */
-const DISCLAIMER_ACCEPTED = 'disclaimer_accepted';
+export const DISCLAIMER_ACCEPTED = 'disclaimer_accepted';
 
 export interface AppGate {
   readonly disclaimerAccepted: boolean;

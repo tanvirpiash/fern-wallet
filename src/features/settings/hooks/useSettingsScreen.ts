@@ -1,0 +1,68 @@
+/**
+ * Settings screen state: the settings row (currency, name, theme), the switches and the start day of the month
+ * (stored settings), the export progress; the actions of `logic/settingsActions`.
+ */
+import { useQuery } from '@tanstack/react-query';
+import * as Application from 'expo-application';
+import { useState } from 'react';
+import { findFirst, SETTINGS_TABLE, Theme } from '../data/settings';
+import {
+  backupData,
+  deleteAllUserData,
+  exportToCsv,
+  readStartDayOfMonth,
+  readToggles,
+  setCurrency,
+  setName,
+  setStartDayOfMonth,
+  setToggle,
+  switchTheme,
+  type SettingsToggles,
+} from '../logic/settingsActions';
+
+const logFailure =
+  (what: string) =>
+  (e: unknown): void =>
+    console.error(`[settings] ${what} failed`, e);
+
+/** `versionName (versionCode)` */
+export function appVersionLabel(): string {
+  return `${Application.nativeApplicationVersion ?? ''} (${Number(Application.nativeBuildVersion ?? 0)})`;
+}
+
+export function useSettingsScreen() {
+  const settings = useQuery({ queryKey: ['settings'], meta: { tables: [SETTINGS_TABLE] }, queryFn: findFirst }).data;
+  const toggles = useQuery({ queryKey: ['settingsToggles'], meta: { settings: true }, queryFn: readToggles }).data;
+  const startDateOfMonth = useQuery({
+    queryKey: ['startDayOfMonth'],
+    meta: { settings: true },
+    queryFn: readStartDayOfMonth,
+  }).data;
+  const [exporting, setExporting] = useState(false);
+
+  return {
+    currencyCode: settings?.currency ?? '',
+    name: settings?.name ?? '',
+    currentTheme: settings?.theme ?? Theme.AUTO,
+    toggles: toggles ?? {
+      lockApp: false,
+      showNotifications: true,
+      hideCurrentBalance: false,
+      hideIncome: false,
+      treatTransfersAsIncomeExpense: false,
+    },
+    startDateOfMonth: startDateOfMonth ?? 1,
+    /** the backup is being written */
+    exporting,
+    versionLabel: appVersionLabel(),
+
+    setCurrency: (newCurrency: string) => void setCurrency(newCurrency).catch(logFailure('set currency')),
+    setName: (newName: string) => void setName(newName).catch(logFailure('set name')),
+    switchTheme: () => void switchTheme().catch(logFailure('switch theme')),
+    setStartDayOfMonth: (day: number) => void setStartDayOfMonth(day).catch(logFailure('set start day')),
+    setToggle: (toggle: keyof SettingsToggles, value: boolean) => setToggle(toggle, value),
+    exportToCsv: () => void exportToCsv().catch(logFailure('CSV export')),
+    backupData: () => void backupData(setExporting).catch(logFailure('backup')),
+    deleteAllUserData: () => void deleteAllUserData().catch(logFailure('delete all data')),
+  };
+}

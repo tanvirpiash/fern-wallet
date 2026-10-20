@@ -12,8 +12,6 @@ export interface Features {
   readonly showDecimalNumber: BoolFeature;
   readonly standardKeypadLayout: BoolFeature;
   readonly showAccountColorsInTransactions: BoolFeature;
-
-  readonly allFeatures: readonly BoolFeature[];
 }
 
 export const Features: Injectable<Features> = binding<Features>(

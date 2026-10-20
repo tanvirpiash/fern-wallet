@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { SettingsScreen } from '@ivy/fern/screens/settings/SettingsScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { SettingsScreen } from '@ivy/features/settings/screens/SettingsScreen';
 
 export default function SettingsRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <SettingsScreen />
-    </RestartOnFocus>
-  );
+  return <SettingsScreen />;
 }

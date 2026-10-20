@@ -9,15 +9,16 @@ import { BudgetViewModel } from '@ivy/budgets/BudgetViewModel';
 import { CategoriesViewModel } from '@ivy/categories/CategoriesViewModel';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
-import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
+import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
 import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
 import { AppStarter } from '@ivy/domain/AppStarter';
-import { FeaturesViewModel } from '@ivy/features/FeaturesViewModel';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
+import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { CSVViewModel } from '@ivy/importdata/csv/CSVViewModel';
 import { ImportViewModel } from '@ivy/importdata/csvimport/ImportViewModel';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
+import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { LoanViewModel } from '@ivy/loans/loan/LoanViewModel';
 import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewModel';
 import { MainViewModel } from '@ivy/main/MainViewModel';
@@ -27,9 +28,9 @@ import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
 import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
 import { ReportViewModel } from '@ivy/reports/ReportViewModel';
 import { SearchViewModel } from '@ivy/search/SearchViewModel';
-import { SettingsViewModel } from '@ivy/settings/SettingsViewModel';
 import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
+import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/UpdateStartDayOfMonthAct';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 
@@ -73,6 +74,11 @@ export class IvyAndroidApp {
         TimeProvider,
         TimeFormatter,
         DateTimePicker,
+        // legacy services the migrated features call through `runLegacy` (Settings)
+        LogoutLogic,
+        BackupDataUseCase,
+        ExportCsvUseCase,
+        UpdateStartDayOfMonthAct,
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
       ),
       ...IvyAndroidApp.viewModelLayers(),
@@ -86,12 +92,10 @@ export class IvyAndroidApp {
       HomeViewModel.deps,
       AccountsViewModel.deps,
       OnboardingViewModel.deps,
-      DisclaimerViewModel.deps,
       EditTransactionViewModel.deps,
       TransactionsViewModel.deps,
       PieChartStatisticViewModel.deps,
       CategoriesViewModel.deps,
-      SettingsViewModel.deps,
       PlannedPaymentsViewModel.deps,
       EditPlannedViewModel.deps,
       BalanceViewModel.deps,
@@ -102,7 +106,6 @@ export class IvyAndroidApp {
       LoanViewModel.deps,
       LoanDetailsViewModel.deps,
       SearchViewModel.deps,
-      FeaturesViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }
