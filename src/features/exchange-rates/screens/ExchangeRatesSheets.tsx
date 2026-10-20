@@ -19,7 +19,7 @@ import {
   useAmountInput,
   useFern,
 } from '@ivy/fern/ui';
-import type { RateUi } from '@ivy/exchangerates/data/RateUi';
+import type { RateUi } from '../hooks/useExchangeRatesScreen';
 import { localDecimalSeparator, localGroupingSeparator } from '@ivy/legacy/utils/AmountFormatting';
 import { t } from '@ivy/core/i18n';
 

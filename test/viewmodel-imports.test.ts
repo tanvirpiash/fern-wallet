@@ -6,7 +6,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
-import { ExchangeRatesViewModel } from '@ivy/exchangerates/ExchangeRatesViewModel';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
 import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
@@ -20,7 +19,6 @@ describe('ViewModel modules import on Node', () => {
   it.each([
     ['DriveBackupViewModel', DriveBackupViewModel],
     ['EditPlannedViewModel', EditPlannedViewModel],
-    ['ExchangeRatesViewModel', ExchangeRatesViewModel],
     ['HomeViewModel', HomeViewModel],
     ['PlannedPaymentsViewModel', PlannedPaymentsViewModel],
     ['SearchViewModel', SearchViewModel],

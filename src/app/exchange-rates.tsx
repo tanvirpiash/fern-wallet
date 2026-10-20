@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { ExchangeRatesScreen } from '@ivy/fern/screens/settings/ExchangeRatesScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { ExchangeRatesScreen } from '@ivy/features/exchange-rates/screens/ExchangeRatesScreen';
 
 export default function ExchangeRatesRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <ExchangeRatesScreen />
-    </RestartOnFocus>
-  );
+  return <ExchangeRatesScreen />;
 }

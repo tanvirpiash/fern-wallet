@@ -1,15 +1,10 @@
 /**
- * Exchange rates (Fresh UI). Logic = Kotlin `ExchangeRatesScreen` / `ExchangeRatesViewModel` 1:1: search by currency,
- * manual overrides (removable) and automatic rates, tap a rate to override it, add a manual rate.
+ * Exchange rates: search by currency, manual overrides (removable) and automatic rates, tap a rate to override it,
+ * add a manual rate (`useExchangeRatesScreen`).
  */
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { composable } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
-import type { RateUi } from '@ivy/exchangerates/data/RateUi';
-import { ExchangeRatesViewModel } from '@ivy/exchangerates/ExchangeRatesViewModel';
-import { RatesEvent } from '@ivy/exchangerates/RatesEvent';
 import { AmountSheet } from '@ivy/fern/components';
 import {
   EmptyState,
@@ -28,6 +23,7 @@ import {
   useFern,
   type GroupPosition,
 } from '@ivy/fern/ui';
+import { useExchangeRatesScreen, type RateUi } from '../hooks/useExchangeRatesScreen';
 import { AddRateSheet, formatRate, RATE_DECIMALS } from './ExchangeRatesSheets';
 import { t } from '@ivy/core/i18n';
 
@@ -54,16 +50,13 @@ function rateItems(rates: readonly RateUi[], manual: boolean): Item[] {
   }));
 }
 
-/** NOTE(port): Kotlin `BoxWithConstraintsScope.ExchangeRatesScreen()` — the scope receiver is dropped. */
-export const ExchangeRatesScreen = composable(function ExchangeRatesScreen(): ReactNode {
-  const viewModel = screenScopedViewModel(ExchangeRatesViewModel);
-  const state = viewModel.uiState();
+export function ExchangeRatesScreen(): ReactNode {
+  const state = useExchangeRatesScreen();
+  const { query, setQuery } = state;
   const { space } = useFern();
-  const [query, setQuery] = useState('');
   const [rateToUpdate, setRateToUpdate] = useState<RateUi | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
-  const onEvent = (e: RatesEvent): void => viewModel.onEvent(e);
 
   const searching = query.trim() !== '';
   const items: Item[] = [];
@@ -113,7 +106,7 @@ export const ExchangeRatesScreen = composable(function ExchangeRatesScreen(): Re
               setRateToUpdate(item.rate);
               setEditOpen(true);
             }}
-            onRemove={item.manual ? () => onEvent(RatesEvent.RemoveOverride({ rate: item.rate })) : undefined}
+            onRemove={item.manual ? () => void state.removeOverride(item.rate) : undefined}
           />
         );
     }
@@ -141,10 +134,7 @@ export const ExchangeRatesScreen = composable(function ExchangeRatesScreen(): Re
         ListHeaderComponent={
           <SearchField
             value={query}
-            onChangeText={(q) => {
-              setQuery(q);
-              onEvent(RatesEvent.Search({ query: q }));
-            }}
+            onChangeText={setQuery}
             placeholder="Search currency"
             style={{ marginTop: space.l }}
           />
@@ -162,18 +152,18 @@ export const ExchangeRatesScreen = composable(function ExchangeRatesScreen(): Re
         decimals={RATE_DECIMALS}
         requirePositive
         onConfirm={(newRate) => {
-          if (rateToUpdate != null) onEvent(RatesEvent.UpdateRate({ rate: rateToUpdate, newRate }));
+          if (rateToUpdate != null) void state.updateRate(rateToUpdate, newRate);
         }}
       />
       <AddRateSheet
         visible={addOpen}
         onDismiss={() => setAddOpen(false)}
         baseCurrency={state.baseCurrency}
-        onAdd={(rate) => onEvent(RatesEvent.AddRate({ rate }))}
+        onAdd={(rate) => void state.addRate(rate)}
       />
     </Screen>
   );
-});
+}
 
 // ---------------------------------------------------------------- row
 

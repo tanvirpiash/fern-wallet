@@ -14,7 +14,6 @@ import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
 import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
 import { DriveAutoBackupWorker_AssistedFactory } from '@ivy/drivebackup/work/DriveAutoBackupWorker';
 import { AppStarter } from '@ivy/domain/AppStarter';
-import { ExchangeRatesViewModel } from '@ivy/exchangerates/ExchangeRatesViewModel';
 import { FeaturesViewModel } from '@ivy/features/FeaturesViewModel';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
@@ -112,7 +111,6 @@ export class IvyAndroidApp {
       LoanViewModel.deps,
       LoanDetailsViewModel.deps,
       SearchViewModel.deps,
-      ExchangeRatesViewModel.deps,
       FeaturesViewModel.deps,
       AttributionsViewModel.deps,
       DriveBackupViewModel.deps,
