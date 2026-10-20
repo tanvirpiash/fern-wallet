@@ -1,14 +1,11 @@
 /**
- * Characterization of the transaction search (ported from `SearchViewModel.search`) on an in-memory database with the
- * real app runtime (`TrnsWithDateDivsAct` through `runLegacy`).
+ * Characterization of the transaction search (ported from `SearchViewModel.search`) on an in-memory database.
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
 import * as transactions from '@ivy/features/transactions/data/transactions';
@@ -45,7 +42,6 @@ const search = (query: string) => searchTransactions(normalizeQuery(query), 'USD
 describe('searchTransactions', () => {
   beforeAll(async () => {
     await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
     await settings.save({
       theme: settings.Theme.AUTO,
       currency: 'USD',

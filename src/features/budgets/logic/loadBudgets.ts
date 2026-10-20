@@ -1,25 +1,20 @@
 /**
  * Loads the Budgets screen data (Kotlin `BudgetViewModel.start`): the budgets with what they spent in the current
  * month (start day from the settings, also put in the app context like Kotlin `initStartDayOfMonthInMemory`), the
- * totals, and the categories for the chips. The month's transactions and the currency exchange are the shared legacy
- * Acts (bridged until the domain pass ports them).
+ * totals, and the categories for the chips. The month's transactions are the repository's (`findTransactionsBetween`),
+ * the expenses converted to the base currency (`exchange`).
  */
-import * as Effect from 'effect/Effect';
-import * as Option from 'effect/Option';
 import { setStartDayOfMonth } from '@ivy/core/appContext';
-import { runLegacy } from '@ivy/core/legacy';
+import { exchange } from '@ivy/core/money/exchange';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { getAccountId, getValue } from '@ivy/data/temp/migration/TempMigrationUtils';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { findAll as findAllCategories } from '@ivy/features/categories/data/categories';
 import { validCategories } from '@ivy/features/categories/logic/categories';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
-import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
-import { HistoryTrnsAct } from '@ivy/wallet/domain/action/transaction/HistoryTrnsAct';
-import { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
-import { trnCurrency } from '@ivy/wallet/domain/pure/transaction/TrnFunctions';
+import { trnCurrency, trnValue } from '@ivy/features/transactions/logic/incomeExpense';
+import { findTransactionsBetween, TransactionType } from '@ivy/features/transactions/logic/transactionRules';
 import { findAll as findAllBudgets, type Budget } from '../data/budgets';
 import {
   appBudgetMax,
@@ -59,9 +54,7 @@ export async function loadBudgetsOverview(): Promise<BudgetsOverview> {
     findAllBudgets(),
   ]);
   const startDayOfMonth = prefs.getInt(PrefKey.startDateOfMonth, 1);
-  const { timeRange, transactions } = await runLegacy(
-    monthTransactions(startDayOfMonth, budgets, accounts, baseCurrency),
-  );
+  const { timeRange, transactions } = await monthTransactions(startDayOfMonth, budgets, accounts, baseCurrency);
 
   const displayBudgets = budgets.map((budget) => ({
     budget,
@@ -80,40 +73,41 @@ export async function loadBudgetsOverview(): Promise<BudgetsOverview> {
 }
 
 /** The month's range and its transactions, expenses exchanged to the base currency (none without budgets). */
-function monthTransactions(
+async function monthTransactions(
   startDayOfMonth: number,
   budgets: readonly Budget[],
   accounts: readonly Account[],
   baseCurrency: string,
-) {
-  return Effect.gen(function* () {
-    const historyTrnsAct = yield* HistoryTrnsAct.Tag;
-    const exchangeAct = yield* ExchangeAct.Tag;
+): Promise<{ timeRange: FromToTimeRange; transactions: BudgetTransaction[] }> {
+  setStartDayOfMonth(startDayOfMonth);
+  const timeRange = toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth);
+  if (budgets.length === 0) return { timeRange, transactions: [] };
 
-    setStartDayOfMonth(startDayOfMonth);
-    const timeRange = toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth);
-    if (budgets.length === 0) return { timeRange, transactions: [] as BudgetTransaction[] };
-
-    const transactions: BudgetTransaction[] = [];
-    for (const it of yield* historyTrnsAct.invoke(toCloseTimeRange(timeRange))) {
-      const baseAmount =
-        it._tag === 'Expense'
-          ? (Option.getOrNull(
-              yield* exchangeAct.invoke(
-                ExchangeAct.Input({
-                  data: ExchangeData({ baseCurrency, fromCurrency: trnCurrency(it, accounts, baseCurrency) }),
-                  amount: getValue(it),
-                }),
-              ),
-            )?.toDouble() ?? null)
-          : null;
-      transactions.push({
-        type: it._tag,
-        accountId: getAccountId(it),
-        categoryId: it.category?.value ?? null,
-        baseAmount,
-      });
-    }
-    return { timeRange, transactions };
-  });
+  const { from, to } = toCloseTimeRange(timeRange);
+  const transactions: BudgetTransaction[] = [];
+  for (const it of await findTransactionsBetween(from, to)) {
+    const baseAmount =
+      it.type === TransactionType.EXPENSE
+        ? ((
+            await exchange(
+              { baseCurrency, fromCurrency: trnCurrency(it.accountId, accounts, baseCurrency) },
+              trnValue(it),
+            )
+          )?.toNumber() ?? null)
+        : null;
+    transactions.push({
+      type: TYPE_TAG[it.type],
+      accountId: it.accountId,
+      categoryId: it.categoryId,
+      baseAmount,
+    });
+  }
+  return { timeRange, transactions };
 }
+
+/** the domain transaction kind (`BudgetTransaction.type`) of a row type */
+const TYPE_TAG = {
+  [TransactionType.INCOME]: 'Income',
+  [TransactionType.EXPENSE]: 'Expense',
+  [TransactionType.TRANSFER]: 'Transfer',
+} as const;

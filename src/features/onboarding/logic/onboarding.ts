@@ -18,7 +18,6 @@ import type { ImmutableList } from '@ivy/kotlin/collections';
 import { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
-import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
@@ -59,12 +58,12 @@ export async function updateBaseCurrency(code: string): Promise<void> {
 
 /** Every account with its balance (account currency). */
 export async function loadAccountsWithBalance(): Promise<ImmutableList<AccountBalance>> {
+  const accounts = await findAllAccounts();
   return runLegacy(
     Effect.gen(function* () {
-      const accountsAct = yield* AccountsAct.Tag;
       const accountLogic = yield* WalletAccountLogic.Tag;
       const result: AccountBalance[] = [];
-      for (const account of yield* accountsAct.invoke(undefined)) {
+      for (const account of accounts) {
         result.push(AccountBalance({ account, balance: yield* accountLogic.calculateAccountBalance(account) }));
       }
       return result;

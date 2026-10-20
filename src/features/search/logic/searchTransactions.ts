@@ -1,17 +1,14 @@
 /**
  * Transaction search (Kotlin `SearchViewModel.search`): every transaction (`AllTrnsAct` = the repository's
  * `findAll`) whose title or description contains the query (case-insensitive, trimmed), grouped by day with date
- * dividers (shared `TrnsWithDateDivsAct`, via `runLegacy`).
+ * dividers (`withDateDividers`).
  */
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { runLegacy } from '@ivy/core/legacy';
-import { toDomainTransactions } from '@ivy/data/repository/tableModels';
+import { withDateDividers, type HistoryItem } from '@ivy/features/transactions/logic/history';
 import {
   allTransactionTagIds,
   findAllTransactions,
   type Transaction,
 } from '@ivy/features/transactions/logic/transactionRules';
-import { TrnsWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
 
 /** The query as Kotlin compares it: `query.lowercase().trim()`. */
 export function normalizeQuery(query: string): string {
@@ -30,13 +27,7 @@ export function matchesSearch(transaction: Transaction, normalizedQuery: string)
   return matchesQuery(transaction.title, normalizedQuery) || matchesQuery(transaction.description, normalizedQuery);
 }
 
-export async function searchTransactions(
-  normalizedQuery: string,
-  baseCurrency: string,
-): Promise<TransactionHistoryItem[]> {
+export async function searchTransactions(normalizedQuery: string, baseCurrency: string): Promise<HistoryItem[]> {
   const matching = (await findAllTransactions()).filter((it) => matchesSearch(it, normalizedQuery));
-  const transactions = await toDomainTransactions(matching, await allTransactionTagIds());
-  return runLegacy(
-    TrnsWithDateDivsAct.Tag.use((act) => act.invoke(TrnsWithDateDivsAct.Input({ baseCurrency, transactions }))),
-  );
+  return withDateDividers(matching, baseCurrency, await allTransactionTagIds());
 }

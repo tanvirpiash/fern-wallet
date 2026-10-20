@@ -1,14 +1,11 @@
 /**
  * Characterization of the report (Kotlin `ReportViewModel.filterTransactions` / `setFilter`) on an in-memory DB, with
- * the shared legacy Acts running in a real app runtime.
+ * the plain domain functions (exchange, history, income / expense).
  */
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { TagRepository } from '@ivy/data/repository/TagRepository';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { component } from '@ivy/di/Hilt';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import type { Category } from '@ivy/features/categories/data/categories';
@@ -18,11 +15,7 @@ import * as transactions from '@ivy/features/transactions/data/transactions';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { TimePeriod } from '@ivy/core/time/period';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
-import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
-import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
-import { TrnsWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
-import { loadCategories, loadLegacyAccounts, searchTags } from './legacy';
+import { loadCategories, loadAccounts, searchTags } from './legacy';
 import {
   buildReport,
   filterReportTransactionRows,
@@ -95,9 +88,6 @@ let salary: Category;
 
 beforeAll(async () => {
   await inMemoryIvyRoomDatabase();
-  await initAppRuntime(
-    component(AccountsAct, TagRepository, ExchangeAct, TrnsWithDateDivsAct, CalcTrnsIncomeExpenseAct),
-  );
   await accounts.saveMany([
     account(USD_ACC, 'Cash', 'USD', 0),
     account(EUR_ACC, 'Euro', 'EUR', 1),
@@ -150,7 +140,7 @@ beforeAll(async () => {
     { tagId: TAG_B, associatedId: T(3), lastSyncedTime: at, isDeleted: false },
   ]);
 
-  allAccounts = await loadLegacyAccounts();
+  allAccounts = await loadAccounts();
   const cats = await loadCategories();
   food = cats.find((it) => it.id === FOOD)!;
   salary = cats.find((it) => it.id === SALARY)!;
@@ -252,15 +242,15 @@ describe('buildReport', () => {
 
   it('builds totals, balance, history and the upcoming/overdue planned payments', async () => {
     const report = await buildReport(query(), now);
-    expect(report.incomeExpense.income.toDouble()).toBe(1070);
-    expect(report.incomeExpense.expense.toDouble()).toBe(80);
-    expect(report.incomeExpense.transferIncome.toDouble()).toBe(50);
-    expect(report.incomeExpense.transferExpense.toDouble()).toBe(50);
+    expect(report.incomeExpense.income.toNumber()).toBe(1070);
+    expect(report.incomeExpense.expense.toNumber()).toBe(80);
+    expect(report.incomeExpense.transferIncome.toNumber()).toBe(50);
+    expect(report.incomeExpense.transferExpense.toNumber()).toBe(50);
     expect(report.balance).toBe(990);
     expect(report.upcoming.map((it) => it.id)).toEqual([T(8)]);
-    expect(report.upcomingIncomeExpense.income.toDouble()).toBe(70);
+    expect(report.upcomingIncomeExpense.income.toNumber()).toBe(70);
     expect(report.overdue.map((it) => it.id)).toEqual([T(7)]);
-    expect(report.overdueIncomeExpense.expense.toDouble()).toBe(40);
+    expect(report.overdueIncomeExpense.expense.toNumber()).toBe(40);
     expect(report.transactions).toHaveLength(6);
     expect(report.accountIdFilters).toEqual([USD_ACC, EUR_ACC]);
     // newest first, with date dividers between the days
