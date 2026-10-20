@@ -4,7 +4,6 @@ import * as Application from 'expo-application';
 import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
 import { getCalendars } from 'expo-localization';
-import * as Sharing from 'expo-sharing';
 import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -27,18 +26,13 @@ import { LocalDate, LocalTime } from '@ivy/java/time';
 import { Constants } from '@ivy/legacy/Constants';
 import { LocalRootScreen } from '@ivy/legacy/IvyComposeApp';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
-import {
-  type ActivityResultLauncher,
-  activityForResultLauncher,
-  Intent as ActivityIntent,
-  simpleActivityForResultLauncher,
-} from '@ivy/legacy/utils/ActivityResultExt';
 import { sendToCrashlytics } from '@ivy/legacy/utils/FirebaseExt';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { ensureAppRuntime } from './IvyAndroidApp';
 import { AppLockGate } from '@ivy/features/app-lock/AppLockGate';
 import { followAppGate } from '@ivy/core/appGate';
+import { createFile, pickFile, shareFile } from '@ivy/core/files';
 import { followAppLock } from '@ivy/features/app-lock/appLock';
 import { cleanUpLegacyWork } from '@ivy/core/background/legacyWorkCleanup';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
@@ -89,16 +83,6 @@ export class RootActivity implements RootScreen {
       }),
     );
   }
-
-  /**
-   * NOTE(port): Kotlin has a `lateinit var createFileLauncher` property and a `createFileLauncher()` function with the
-   * same name (same for openFile); TS can't, so the properties are `_createFileLauncher` / `_openFileLauncher`.
-   */
-  private _createFileLauncher: ActivityResultLauncher<string> | null = null;
-  private onFileCreated: (fileUri: string) => void = () => {};
-
-  private _openFileLauncher: ActivityResultLauncher<void> | null = null;
-  private onFileOpened: (fileUri: string) => void = () => {};
 
   /**
    * `onCreate(savedInstanceState)`: `enableEdgeToEdge()` (Expo apps are edge-to-edge already) + `setupApp()`.
@@ -193,59 +177,20 @@ export class RootActivity implements RootScreen {
   // private fun isDarkThemeEnabled(ivyDesign, systemDarkTheme) — NOTE(port): replaced by Fern's `fernModeOf(theme,
   // systemDark)` (same mapping: LIGHT -> light, DARK/AMOLED_DARK -> dark, else system).
 
+  /**
+   * The not-yet-migrated ViewModels create / open files through `ivyContext` callbacks (Kotlin activity-result
+   * launchers); they're backed by the awaitable `@ivy/core/files`.
+   */
   private setupActivityForResultLaunchers(): void {
-    this.createFileLauncher();
-
-    this.openFileLauncher();
-  }
-
-  /** NOTE(port): ACTION_CREATE_DOCUMENT -> expo-file-system directory picker + createFile (ActivityResultExt). */
-  private createFileLauncher(): void {
-    this._createFileLauncher = activityForResultLauncher<string>(
-      this,
-      (_context, fileName) => ({
-        action: ActivityIntent.ACTION_CREATE_DOCUMENT,
-        // addCategory(Intent.CATEGORY_OPENABLE)
-        type: 'application/csv',
-        extras: { [ActivityIntent.EXTRA_TITLE]: fileName },
-        // NOTE(port): `DocumentsContract.EXTRA_INITIAL_URI` (Downloads) isn't supported by the Expo picker.
-      }),
-      (_resultCode, intent) => {
-        const data = intent?.data;
-        if (data != null) {
-          this.onFileCreated(data);
-        }
-      },
-    );
-
     this.ivyContext.createNewFile = (fileName, onFileCreatedCallback) => {
-      this.onFileCreated = onFileCreatedCallback;
-
-      this._createFileLauncher?.launch(fileName);
+      void createFile(fileName, 'application/csv').then((uri) => {
+        if (uri != null) onFileCreatedCallback(uri);
+      });
     };
-  }
-
-  /** NOTE(port): ACTION_OPEN_DOCUMENT -> expo-document-picker (ActivityResultExt). */
-  private openFileLauncher(): void {
-    this._openFileLauncher = simpleActivityForResultLauncher(
-      this,
-      {
-        action: ActivityIntent.ACTION_OPEN_DOCUMENT,
-        // addCategory(Intent.CATEGORY_OPENABLE)
-        type: '*/*',
-      },
-      (_resultCode, intent) => {
-        const data = intent?.data;
-        if (data != null) {
-          this.onFileOpened(data);
-        }
-      },
-    );
-
     this.ivyContext.openFile = (onFileOpenedCallback) => {
-      this.onFileOpened = onFileOpenedCallback;
-
-      this._openFileLauncher?.launch();
+      void pickFile().then((uri) => {
+        if (uri != null) onFileOpenedCallback(uri);
+      });
     };
   }
 
@@ -280,13 +225,12 @@ export class RootActivity implements RootScreen {
     });
   }
 
-  /** NOTE(port): ACTION_SEND chooser with EXTRA_STREAM -> expo-sharing. */
   shareCSVFile(fileUri: string): void {
-    Sharing.shareAsync(fileUri, { mimeType: 'text/csv' }).catch((e: unknown) => console.error(e));
+    void shareFile(fileUri, 'text/csv');
   }
 
   shareZipFile(fileUri: string): void {
-    Sharing.shareAsync(fileUri, { mimeType: 'application/zip' }).catch((e: unknown) => console.error(e));
+    void shareFile(fileUri, 'application/zip');
   }
 
   get isDebug(): boolean {
