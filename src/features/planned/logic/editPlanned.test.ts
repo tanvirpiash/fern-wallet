@@ -1,6 +1,6 @@
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
 import { account, category, rule, settingsRow } from '../../../../test/fixtures/planned';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -33,7 +33,7 @@ async function form(overrides: Partial<PlannedForm> = {}): Promise<PlannedForm> 
 
 describe('edit planned payment logic', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     await settings.save(settingsRow('USD'));
     await accounts.saveMany([
       account({ id: 'acc', orderNum: 0 }),

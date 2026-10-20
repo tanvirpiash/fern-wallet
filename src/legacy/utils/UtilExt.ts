@@ -1,5 +1,4 @@
 import * as LocalAuthentication from 'expo-local-authentication';
-import type { Context } from '@ivy/android/content/Context';
 import { Currency, Locale } from '@ivy/java/util';
 import { firstOrNull, joinToString } from '@ivy/kotlin/collections';
 
@@ -79,7 +78,7 @@ function refreshDeviceSecure(): void {
 
 refreshDeviceSecure();
 
-export function hasLockScreen(_context: Context): boolean {
+export function hasLockScreen(_context?: unknown): boolean {
   refreshDeviceSecure();
   return isDeviceSecure;
 }

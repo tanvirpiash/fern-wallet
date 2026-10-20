@@ -12,15 +12,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { plannedAndLoans, seed } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { resetClock, setClock } from '@ivy/core/time/clock';
 import { TimePeriod } from '@ivy/core/time/period';
 import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { BigDecimal } from '@ivy/java/math';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import { findAll as findAllTransactionRows, TransactionType } from '../data/transactions';
 import { loadTransactionsScreen, type TransactionsTarget } from './loadTransactionsScreen';
 
@@ -56,8 +54,7 @@ function serialize(value: unknown): unknown {
 
 describe('loadTransactionsScreen (golden)', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     setClock({ now: NOW, zone: ZoneOffset.ofHours(3) });
     await seed(SET);
   });

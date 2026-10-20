@@ -26,7 +26,7 @@ import {
   tempFile,
   toJson,
 } from '../../../../test/backupGolden';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { createBackupZip, exportBackup, generateBackupJson, importBackup } from './backup';
 import { exportCsv, exportCsvToFile } from './csvExport';
 import { encodeUtf16 } from './textEncoding';
@@ -50,7 +50,7 @@ async function importFile(name: string, bytes: Uint8Array) {
 
 describe('backup golden files', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     seedPrefs();
   });
   afterEach(() => closeInMemoryDatabase());
@@ -91,7 +91,7 @@ describe('backup golden files', () => {
     const rows = snapshot();
 
     closeInMemoryDatabase();
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     seedPrefs();
     await importBackup(tempFile('rt2.json', exported));
     expect(snapshot()).toEqual(rows);
@@ -103,7 +103,7 @@ describe('backup golden files', () => {
     expect(toJson(await importFile('utf8.json', new TextEncoder().encode(lenientBackup)))).toBe(expected);
 
     closeInMemoryDatabase();
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     seedPrefs();
     const withBom = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode(lenientBackup)]);
     expect(toJson(await importFile('utf8-bom.json', withBom))).toBe(expected);
@@ -112,7 +112,7 @@ describe('backup golden files', () => {
 
 describe('CSV export golden files', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     await seedCsvData();
   });
   afterEach(() => closeInMemoryDatabase());

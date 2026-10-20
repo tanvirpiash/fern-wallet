@@ -3,7 +3,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { execute } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
 import { scheduledStub } from '../../../test/stubs/expo-notifications';
 import { scheduleTransactionReminders } from './transactionReminder';
 
@@ -20,7 +20,7 @@ async function insertTransaction(at: LocalDateTime): Promise<void> {
 
 describe('transaction reminder', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     scheduledStub.clear();
     Storage.clearSync();
   });

@@ -4,25 +4,19 @@
  * trimmed + upper case, writes upsert by (base currency, currency).
  *
  * Equivalence evidence: in commit 801f754 ("D2a (1/2)") this file compared every read / write with the old repository
- * (real app runtime) — all equal; the snapshots were recorded from the unchanged module right after.
+ * (real app runtime, now deleted) — all equal; the snapshots were recorded from the unchanged module right after.
  */
-import * as Effect from 'effect/Effect';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { DATA_SETS, INVALID_ROWS, seed } from '../../../../test/repositoryDataSets';
 import { queryAll } from '@ivy/core/db/database';
-import { runLegacy } from '@ivy/core/legacy';
-import { ExchangeRatesRepository } from '@ivy/data/repository/ExchangeRatesRepository';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import { deleteAllRates, deleteRate, findAllRates, findManualOverrides, saveRate, saveRates } from './exchangeRates';
 
 const rows = () => queryAll('SELECT * FROM exchange_rates ORDER BY baseCurrency, currency');
 
 describe('exchange rates (ExchangeRatesRepository / ExchangeRateMapper)', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
   });
   afterAll(() => closeInMemoryDatabase());
 
@@ -51,16 +45,7 @@ describe('exchange rates (ExchangeRatesRepository / ExchangeRateMapper)', () => 
     });
   });
 
-  it('deleteAll (and the LogoutLogic adapter)', async () => {
-    await seed(INVALID_ROWS);
-    // not in the app layer (only LogoutLogic depends on it): built from its own layer
-    await runLegacy(
-      Effect.provide(
-        ExchangeRatesRepository.Tag.use((it) => it.deleteAll()),
-        ExchangeRatesRepository.layer,
-      ),
-    );
-    expect(await rows()).toEqual([]);
+  it('deleteAll', async () => {
     await seed(INVALID_ROWS);
     await deleteAllRates();
     expect(await rows()).toEqual([]);

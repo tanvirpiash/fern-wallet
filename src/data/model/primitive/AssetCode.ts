@@ -1,4 +1,4 @@
-import * as Result from 'effect/Result';
+import * as Result from '../exact/Result';
 import { valueClass } from '@ivy/kotlin/ValueClass';
 import { Exact } from '../exact/ExactDsl';
 import { NotBlankTrimmedString } from './NotBlankTrimmedString';
@@ -13,10 +13,9 @@ class AssetCodeCompanion extends Exact<string, AssetCode> {
   readonly exactName = 'AssetCode';
 
   spec(raw: string): Result.Result<AssetCode, string> {
-    return Result.gen(function* () {
-      const notBlankTrimmed = yield* NotBlankTrimmedString.from(raw);
-      return make(notBlankTrimmed.value.toUpperCase());
-    });
+    const notBlankTrimmed = NotBlankTrimmedString.from(raw);
+    if (Result.isFailure(notBlankTrimmed)) return notBlankTrimmed;
+    return Result.succeed(make(notBlankTrimmed.success.value.toUpperCase()));
   }
 
   get USD(): AssetCode {

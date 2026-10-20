@@ -1,7 +1,7 @@
 /**
- * The edit-transaction screen state end to end (Kotlin `EditTransactionViewModel` flows) on an in-memory database
- * with the real app runtime: start (new / existing / no accounts), create + save, edit mode auto-save, transfer
- * validation toasts, exchange-rate card, pay planned payment, tags, delete.
+ * The edit-transaction screen state end to end (Kotlin `EditTransactionViewModel` flows) on an in-memory database:
+ * start (new / existing / no accounts), create + save, edit mode auto-save, transfer validation toasts, exchange-rate
+ * card, pay planned payment, tags, delete.
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Instant } from '@js-joda/core';
@@ -9,11 +9,10 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { ToastAndroid } from 'react-native';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { account, category, transaction } from '../../../../../test/featureFixtures';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../../test/stubs/expo-router';
 import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -22,7 +21,6 @@ import * as tags from '@ivy/features/tags/data/tags';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { EditTransactionScreen } from '@ivy/navigation/Screens';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import { useEditTransactionScreen } from './useEditTransactionScreen';
 
 type Screen = ReturnType<typeof useEditTransactionScreen>;
@@ -69,8 +67,7 @@ const editScreen = (id: string) => EditTransactionScreen({ initialTransactionId:
 
 describe('useEditTransactionScreen', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     connectQueryInvalidation();
     await settings.save({
       theme: settings.Theme.AUTO,

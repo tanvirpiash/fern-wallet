@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryAll } from '@ivy/core/db/database';
 import { OnboardingStep, useOnboardingFlow } from '@ivy/features/onboarding/logic/onboardingFlow';
 import { freshWallet, readCsvResource } from '../../../../test/csvImportFixture';
-import { closeInMemoryDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
 import { INITIAL_MAPPINGS } from '../logic/columnMapping';
 import { useCsvImport } from '../logic/csvImportStore';

@@ -1,20 +1,17 @@
 /**
  * Characterization of the account / category detail screen data (ported from `TransactionsViewModel.start`) and its
- * actions, on an in-memory database with the real app runtime (the legacy Acts/Logic run through `runLegacy`).
- * One database for the whole file: the legacy repositories keep in-memory caches across tests (app singletons).
+ * actions, on an in-memory database. One database for the whole file: the tests build on each other's data.
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
 import { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { findAccount } from '@ivy/features/accounts/logic/accounts';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { toBigDecimal } from '@ivy/java/math';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { TimePeriod } from '@ivy/core/time/period';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import * as plannedRules from '@ivy/features/planned/data/plannedPaymentRules';
@@ -109,8 +106,7 @@ const historyTrns = (data: TransactionsData) =>
 
 describe('loadTransactionsScreen', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     await settings.save({
       theme: settings.Theme.AUTO,
       currency: 'USD',
@@ -337,7 +333,7 @@ describe('loadTransactionsScreen', () => {
     expect(
       await queryFirst('SELECT isDeleted, isSynced FROM planned_payment_rules WHERE id = :id', { id: 'rule1' }),
     ).toEqual({ isDeleted: 1, isSynced: 0 });
-    // the legacy repository cache (it served acc3 above) forgot it too
+    // the domain read (it served acc3 above) no longer finds it either
     expect(await findAccount('acc3')).toBeNull();
     const data = await loadTransactionsScreen(target({ accountId: 'acc1' }), PERIOD, 1);
     expect(ids(data.accounts)).toEqual(['acc1', 'acc2']);

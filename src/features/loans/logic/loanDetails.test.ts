@@ -1,6 +1,6 @@
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -95,7 +95,7 @@ describe('loanAmounts', () => {
 
 describe('loadLoanDetails', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     await settings.save({
       theme: Theme.AUTO,
       currency: 'EUR',

@@ -8,7 +8,7 @@
  * - strings are NOT generated any more: the English texts live in src/core/i18n/en.ts (iteration 9).
  * - res/drawable*\/*.xml       -> src/R/drawables.ts (VectorDrawable converted to SVG markup)
  * - res/drawable*\/*.png|webp  -> assets/drawable/* + src/R/drawables.ts (require() entries)
- * - res/font/*.ttf             -> assets/fonts/* + src/R/font.ts
+ * - res/font/*.ttf: not generated (the Fern UI uses Manrope from @expo-google-fonts; assets/fonts holds Manrope_* only).
  *
  * Resource precedence mirrors the Android resource merger: a module overrides the modules it
  * depends on. Order in MODULE_PRIORITY is lowest -> highest.
@@ -239,7 +239,7 @@ for (const f of all.filter((f) => /\/res\/drawable[^/]*\//.test(f))) {
 
 const dNames = Object.keys(drawables).sort();
 let dts = header;
-dts += "import type { DrawableEntry } from '@ivy/android/res/DrawableEntry';\n\n";
+dts += "import type { DrawableEntry } from '@ivy/R/DrawableEntry';\n\n";
 dts += 'export const drawables: Record<string, DrawableEntry> = {\n';
 for (const n of dNames) {
   const d = drawables[n];
@@ -253,29 +253,6 @@ for (const n of dNames) {
 }
 dts += '};\n';
 fs.writeFileSync(path.join(OUT_R, 'drawables.ts'), dts);
-// ---------------------------------------------------------------- fonts
-const fontDir = path.join(OUT_ASSETS, 'fonts');
-fs.mkdirSync(fontDir, { recursive: true });
-// assets/fonts also holds the Fern design fonts (Manrope_*, app.json expo-font plugin): only clear generated ones.
-for (const f of fs.readdirSync(fontDir)) {
-  if (!f.startsWith('Manrope_')) fs.rmSync(path.join(fontDir, f), { force: true });
-}
-const fonts = {};
-for (const f of all.filter((f) => /\/res\/font\/[^/]+\.(ttf|otf)$/.test(f))) {
-  const name = path.basename(f, path.extname(f));
-  fs.copyFileSync(f, path.join(fontDir, path.basename(f)));
-  fonts[name] = `../../assets/fonts/${path.basename(f)}`;
-}
-const fNames = Object.keys(fonts).sort();
-fs.writeFileSync(
-  path.join(OUT_R, 'font.ts'),
-  header +
-    'export const font = {\n' +
-    fNames.map((n) => `  ${n}: ${JSON.stringify(n)},`).join('\n') +
-    '\n} as const;\n\n/** For expo-font `useFonts`. */\nexport const fontAssets = {\n' +
-    fNames.map((n) => `  ${n}: require(${JSON.stringify(fonts[n])}),`).join('\n') +
-    '\n};\n',
-);
 
 // Drawables are looked up by name in `drawables` (no `R.drawable` ids / `R.color` / `R` index any more, iteration 9).
 
@@ -283,5 +260,5 @@ console.log(
   `drawables: ${dNames.length} ` +
     `(${dNames.filter((n) => drawables[n].kind === 'vector').length} vector, ` +
     `${dNames.filter((n) => drawables[n].kind === 'bitmap').length} bitmap, ` +
-    `${dNames.filter((n) => drawables[n].kind === 'xml').length} other) | fonts: ${fNames.length}`,
+    `${dNames.filter((n) => drawables[n].kind === 'xml').length} other)`,
 );

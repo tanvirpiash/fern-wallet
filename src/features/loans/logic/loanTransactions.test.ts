@@ -10,7 +10,7 @@
  */
 import { Instant, LocalDateTime, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { plannedAndLoans, seed, type DataSet } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { dumpTables, tableChanges } from '../../../../test/tableDump';
@@ -59,7 +59,7 @@ describe.each([SET, NO_LOAN_CATEGORY])('loan transactions (Kotlin LoanTransactio
   }
 
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     setClock({ now: NOW, zone: ZoneOffset.ofHours(3) });
     await seed(set);
     accounts = await findAllAccountRows();

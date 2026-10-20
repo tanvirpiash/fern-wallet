@@ -1,7 +1,5 @@
-import * as Effect from 'effect/Effect';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import * as budgets from './budgets';
 import type { Budget } from './budgets';
 
@@ -18,9 +16,8 @@ const budget = (overrides: Partial<Budget> = {}): Budget => ({
 });
 
 describe('budgets data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -59,13 +56,5 @@ describe('budgets data', () => {
     expect((await budgets.findAll()).map((it) => it.id)).toEqual(['b']);
     await budgets.deleteAll();
     expect(await budgets.findAll()).toEqual([]);
-  });
-
-  it('reads the same as the old BudgetDao', async () => {
-    await budgets.saveMany([
-      budget({ id: 'a', orderId: 2 }),
-      budget({ id: 'b', orderId: 1, accountIdsSerialized: 'x' }),
-    ]);
-    expect(await Effect.runPromise(db.budgetDao.findAll())).toEqual(await budgets.findAll());
   });
 });

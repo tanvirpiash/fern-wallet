@@ -1,9 +1,7 @@
-import * as Effect from 'effect/Effect';
 import { LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
 import * as loans from './loans';
 import { LoanType, type Loan } from './loans';
 
@@ -24,9 +22,8 @@ const loan = (overrides: Partial<Loan> = {}): Loan => ({
 });
 
 describe('loans data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -73,17 +70,5 @@ describe('loans data', () => {
     expect((await loans.findAll()).map((it) => it.id)).toEqual(['a']);
     await loans.deleteAll();
     expect(await loans.findAll()).toEqual([]);
-  });
-
-  it('reads the same as the old LoanDao', async () => {
-    await loans.saveMany([
-      loan({ id: 'a', orderNum: 2, dateTime: LocalDateTime.of(2023, 12, 31, 23, 59) }),
-      loan({ id: 'b', orderNum: 1 }),
-    ]);
-    const old = await Effect.runPromise(db.loanDao.findAll());
-    const now = await loans.findAll();
-    expect(old.map((it) => it.id)).toEqual(now.map((it) => it.id));
-    expect(old[1]?.dateTime?.toString()).toBe(now[1]?.dateTime?.toString());
-    expect(old.map((it) => ({ ...it, dateTime: null }))).toEqual(now.map((it) => ({ ...it, dateTime: null })));
   });
 });

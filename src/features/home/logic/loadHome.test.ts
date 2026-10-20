@@ -1,6 +1,6 @@
 /**
  * Characterization of the Home tab data (ported from `HomeViewModel.reload`) and its actions, on an in-memory
- * database (the actions' planned-payment logic runs in the real app runtime). One database for the whole file.
+ * database. One database for the whole file.
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -8,11 +8,9 @@ import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transact
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { setSelectedPeriod, useAppContext } from '@ivy/core/appContext';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { Month, TimePeriod } from '@ivy/core/time/period';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -76,8 +74,7 @@ let hadTransactionsBeforeSeed = true;
 
 describe('Home tab', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     await settings.save({
       theme: settings.Theme.DARK,
       currency: 'USD',

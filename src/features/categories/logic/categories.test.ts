@@ -3,18 +3,13 @@
  * realistic data sets.
  *
  * Equivalence evidence: in commit 801f754 ("D2a (1/2)") this file compared them with the old repository / mapper
- * (real app runtime) — all equal; the snapshots were recorded from the unchanged new functions right after. The
- * "adapter" tests check the thin `CategoryRepository` adapter the legacy code still uses.
+ * (real app runtime) — all equal; the snapshots were recorded from the unchanged new functions right after. The old
+ * repository / mapper and the `CategoryRepository` adapter have been deleted since.
  */
-import * as Effect from 'effect/Effect';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { category, DATA_SETS, INVALID_ROWS, MULTI_CURRENCY, seed } from '../../../../test/repositoryDataSets';
-import { runLegacy } from '@ivy/core/legacy';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { fromDomainCategory, toDomainCategory } from '@ivy/data/repository/tableModels';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as table from '../data/categories';
 import {
   categoryRow,
@@ -30,18 +25,11 @@ import {
   type Category,
 } from './categories';
 
-// the adapter isn't in the app layer any more (no new code calls it): built from its own layer
-const old = <A>(f: (repository: CategoryRepository) => Effect.Effect<A>): Promise<A> =>
-  runLegacy(Effect.provide(CategoryRepository.Tag.use(f), CategoryRepository.layer));
-
 const line = (c: Category) =>
   `${c.id} ${JSON.stringify(c.name)} icon=${c.icon ?? '-'} order=${c.orderNum} synced=${c.isSynced}`;
 
 describe('categories (CategoryRepository / CategoryMapper)', () => {
-  beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
-  });
+  beforeAll(() => openInMemoryDatabase());
   afterAll(() => closeInMemoryDatabase());
 
   describe.each(DATA_SETS)('$name', (set) => {
@@ -73,23 +61,15 @@ describe('categories (CategoryRepository / CategoryMapper)', () => {
       }
     });
 
-    it('adapter: CategoryRepository.findAll / findMaxOrderNum / save', async () => {
-      expect(await old((r) => r.findAll())).toEqual((await findAllCategories()).map(toDomainCategory));
-      expect(await old((r) => r.findMaxOrderNum())).toBe(await findMaxCategoryOrderNum());
+    it('tableModels: fromDomainCategory(toDomainCategory(category)) is its row', async () => {
       for (const it of await findAllCategories()) {
         const copy = { ...it, id: `${it.id}-copy`, isSynced: false };
-        await old((r) => r.save(toDomainCategory(copy)));
-        expect(await table.findById(copy.id)).toEqual(categoryRow(copy));
         expect(fromDomainCategory(toDomainCategory(copy))).toEqual(categoryRow(copy));
-        await deleteCategory(copy.id);
       }
     });
   });
 
-  it('deleteAll (and its adapter)', async () => {
-    await seed(MULTI_CURRENCY);
-    await old((r) => r.deleteAll());
-    expect(await table.findAll()).toEqual([]);
+  it('deleteAll', async () => {
     await seed(MULTI_CURRENCY);
     await deleteAllCategories();
     expect(await table.findAll()).toEqual([]);

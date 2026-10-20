@@ -10,7 +10,7 @@
  */
 import React, { type ReactNode } from 'react';
 import { Text as RNText, type TextStyle as RNTextStyle } from 'react-native';
-import { compositionLocalOf } from './runtime';
+import { compositionLocalOf } from './compositionLocal';
 import { Color, type ComposeColor, type TextUnit } from './ui/graphics';
 import { Modifier, type ModifierImpl } from './ui/Modifier';
 import { ModifiedView } from './ui/ModifiedView';

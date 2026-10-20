@@ -28,21 +28,26 @@ bunx expo install --check      # SDK version check (--fix to fix)
 Run lint, typecheck and tests before declaring any task done. After a dependency change also run
 `bun install --frozen-lockfile` (CI fails on an out-of-date `bun.lock`).
 
-## This project is a 1:1 port of a Kotlin app — read docs/porting/PORTING.md first
+## This project is a port of a Kotlin app — read docs/porting/EXPO_NATIVE.md first
 
-- Fern Wallet (Expo) is a line-for-line port of the Kotlin Android app in the parent folder (`..` = /home/tanvir/ivy-wallet). Every Kotlin file maps to
-  exactly one TS file (`docs/porting/PKGMAP.tsv`). Follow `docs/porting/PORTING.md` for every change.
-- Stack: Effect v4 (DI via `Context.Service` + `Layer`, async, errors, Stream, Schema), MobX-backed Compose
-  compatibility layer in `src/compose`, expo-sqlite Room port in `src/android/room`, js-joda for java.time.
-- **Navigation is Expo Router** (user decision; Kotlin's own `Navigation` back stack is not ported). One route file
-  per screen in `src/app/`, wrapped in `<RestartOnFocus>`; paths and typed arguments in `Routes`
-  (`src/navigation/Screens.ts`); ViewModels and screens use the imperative `router` (`router.push(Routes.settings)`,
-  `router.push(Routes.editTransaction.href({ … }))`). Mapping table: PORTING.md "Navigation → Expo Router".
-  Deep links go to `RootViewModel` (`src/app/+native-intent.tsx` keeps Expo Router from routing them).
+- Fern Wallet (Expo) ports the Kotlin Android app in the parent folder (`..` = /home/tanvir/ivy-wallet): behaviour
+  and data are identical, the architecture is Expo/React-native (iteration 9). Conventions:
+  `docs/porting/EXPO_NATIVE.md`; progress: `docs/porting/STATUS.md` + `docs/porting/DOMAIN_PASS.md`.
+- Stack: plain TypeScript modules + `async`/`await` (no Effect, no DI, no MobX, no Compose runtime); features in
+  `src/features/<f>/{data,logic,hooks,screens}` (one `useXxxScreen()` hook per screen, TanStack Query invalidated by
+  database / settings changes, zustand for app-wide state); `src/core/` = expo-sqlite database + migrations
+  (`core/db`), settings storage, i18n, money (decimal.js), time (js-joda), app start (`core/startup`). Fern UI in
+  `src/fern/`. Still being removed (phase C2): the Kotlin-shaped model/helper layer (`src/base`, `src/legacy`,
+  `src/wallet`, `src/data/model`, `src/data/repository/tableModels.ts`, `src/kotlin`, `src/java`, `src/design`,
+  `src/compose/{image,text,ui}`) — don't add new users.
+- **Navigation is Expo Router**. One route file per screen in `src/app/` (renders the feature screen; root layout
+  `src/app/_layout.tsx` = app start, providers, `Stack.Protected` gate); paths and typed arguments in `Routes`
+  (`src/navigation/Screens.ts`); screens use the imperative `router` (`router.push(Routes.settings)`,
+  `router.push(Routes.editTransaction.href({ … }))`). Deep links are mapped to routes in `src/app/+native-intent.tsx`.
 - Android only; Hermes (V1) engine.
-- Resources (`src/R`) are generated: `bun scripts/gen-resources.mjs`. Room schemas: `bun scripts/gen-room-schema.mjs`
-  (then `bun run format`).
-- Tests: `bun run test`.
+- Drawables (`src/R/drawables.ts`) are generated: `bun scripts/gen-resources.mjs`. Room schemas:
+  `bun scripts/gen-room-schema.mjs` (then `bun run format`).
+- Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`). Dead code: `bun scripts/dead-files.mjs "$PWD"`.
 
 ## Building with EAS
 

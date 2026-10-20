@@ -5,12 +5,13 @@
  *
  * Equivalence evidence: in commit 3be4b8c ("D3 (1/2)") this file ran the old units (real app runtime) and the new
  * functions on identical copies of the same 6 data sets and compared the returned values and every table row
- * exactly — all equal; the snapshots were recorded from the unchanged new functions right after. (The old upcoming /
- * overdue filter read today's date from the system clock, so that run pinned "now" to the day it ran, 2026-10-20.)
+ * exactly — all equal; the snapshots were recorded from the unchanged new functions right after. The old side has
+ * been deleted since. (The old upcoming / overdue filter read today's date from the system clock, so that run pinned
+ * "now" to the day it ran, 2026-10-20.)
  */
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import {
   DATA_SETS,
   MULTI_CURRENCY,
@@ -21,10 +22,8 @@ import {
 } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { dumpTables, tableChanges } from '../../../../test/tableDump';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { resetClock, setClock } from '@ivy/core/time/clock';
 import type { FromToTimeRange } from '@ivy/core/time/period';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as table from '../data/accounts';
 import type { Account } from '../data/accounts';
 import { createAccount, editAccount, type CreateAccountData } from './accountCreator';
@@ -76,8 +75,7 @@ const ids = (list: readonly { readonly id: string }[]) => list.map((it) => it.id
 
 describe('accounts (Kotlin AccountCreator / WalletAccountLogic)', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     setClock({ now: NOW, zone: ZoneOffset.ofHours(3) });
   });
   afterAll(() => {

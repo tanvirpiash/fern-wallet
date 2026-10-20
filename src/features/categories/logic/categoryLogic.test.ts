@@ -9,7 +9,7 @@
  */
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { DATA_SETS, plannedAndLoans, seed, type DataSet } from '../../../../test/repositoryDataSets';
 import { resetClock, setClock } from '@ivy/core/time/clock';
 import type { FromToTimeRange } from '@ivy/core/time/period';
@@ -55,7 +55,7 @@ const due = (p: Promise<CategoryDue>) =>
 
 describe('category statistics (Kotlin WalletCategoryLogic)', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     setClock({ now: NOW, zone: ZoneOffset.ofHours(3) });
   });
   afterAll(() => {

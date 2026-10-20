@@ -1,4 +1,3 @@
-import { LoanEntity } from '@ivy/data/db/entity/LoanEntity';
 import type { LoanType } from '@ivy/data/model/LoanType';
 import type { LocalDateTime } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
@@ -40,21 +39,4 @@ export function Loan(
     ...p,
     id: p.id ?? UUID.randomUUID(),
   };
-}
-
-export function toEntity(self: Loan): LoanEntity {
-  return LoanEntity.create({
-    name: self.name,
-    amount: self.amount,
-    type: self.type,
-    color: self.color,
-    icon: self.icon,
-    orderNum: self.orderNum,
-    accountId: self.accountId,
-    note: self.note,
-    isSynced: self.isSynced,
-    isDeleted: self.isDeleted,
-    id: self.id,
-    dateTime: self.dateTime,
-  });
 }

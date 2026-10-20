@@ -7,10 +7,9 @@
  *   can't (transaction lists) go through an in-memory payload store and the URL holds their id.
  * - Kotlin `resetBackStack(); navigateTo(X)` → `resetTo(href)`.
  * - Kotlin `nav.onBackPressed[screen] = { … }` → `useBackHandler(() => …)` in the screen (active while focused).
- * - Kotlin composes only the current screen, so returning to it re-runs its "on start": `RestartOnFocus`.
  */
-import { type Href, router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type Href, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { type ImmutableList, persistentListOf, toImmutableList } from '@ivy/kotlin/collections';
 
@@ -143,34 +142,4 @@ export function useBackHandler(onBack: () => boolean): void {
       return () => sub.remove();
     }, []),
   );
-}
-
-/**
- * Kotlin composes only the current screen: a screen covered by another one isn't composed until it's shown (Onboarding
- * under the Disclaimer, pushed right after it on the first start), and showing a screen again re-runs its "on start".
- * So `children` render only once the route is on top, and remount each time it's on top again after being covered.
- * NOTE(port): driven by `useIsFocused` (the navigator's focused-route context, current during render), not the focus
- * events: a screen covered before its first focus event was never restarted and its "on start" ran while frozen under
- * the cover (CI walk run 13: no onboarding login section after the disclaimer). `navigation.isFocused()` +
- * `addListener('state')` didn't work either (run 15: blank screen after the disclaimer; `isFocused()` is stale during
- * render and the state event doesn't re-render a frozen screen).
- */
-export function RestartOnFocus({ children }: { children?: ReactNode }): ReactNode {
-  const focused = useIsFocused();
-  // -1 = not composed yet (covered since the first render)
-  const [generation, setGeneration] = useState(focused ? 0 : -1);
-  const covered = useRef(!focused);
-  useEffect(() => {
-    if (!focused) {
-      covered.current = true;
-    } else if (covered.current) {
-      covered.current = false;
-      setGeneration((g) => g + 1);
-    }
-  }, [focused]);
-  return generation < 0 ? null : <RestartKey key={generation}>{children}</RestartKey>;
-}
-
-function RestartKey({ children }: { children?: ReactNode }): ReactNode {
-  return children;
 }

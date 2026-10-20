@@ -1,14 +1,12 @@
 import Storage from 'expo-sqlite/kv-store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { findAll as findAccounts } from '@ivy/features/accounts/data/accounts';
 import { findAll as findCategories } from '@ivy/features/categories/data/categories';
 import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findAll as findSettings, findFirst, Theme } from '@ivy/features/settings/data/settings';
 import { Green } from '@ivy/design/l0_system/Colors';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { scheduledStub } from '../../../../test/stubs/expo-notifications';
 import {
   accountSuggestions,
@@ -39,8 +37,7 @@ const EUR_RATES = JSON.stringify({ date: '2024-09-25', eur: { eur: 1, usd: 1.25,
 
 describe('onboarding logic', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     prefs.clear();
     scheduledStub.clear();
     Storage.clearSync();

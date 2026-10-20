@@ -1,4 +1,4 @@
-import * as Result from 'effect/Result';
+import * as Result from '../exact/Result';
 import { describe, expect, it } from 'vitest';
 import { NotBlankTrimmedString } from './NotBlankTrimmedString';
 

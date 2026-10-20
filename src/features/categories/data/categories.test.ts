@@ -1,7 +1,5 @@
-import * as Effect from 'effect/Effect';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import * as categories from './categories';
 import type { Category } from './categories';
 
@@ -17,9 +15,8 @@ const category = (overrides: Partial<Category> = {}): Category => ({
 });
 
 describe('categories data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -50,11 +47,5 @@ describe('categories data', () => {
     expect((await categories.findAll()).map((it) => it.id)).toEqual(['a']);
     await categories.deleteAll();
     expect(await categories.findAll()).toEqual([]);
-  });
-
-  it('reads the same as the old CategoryDao', async () => {
-    await categories.saveMany([category({ id: 'a', orderNum: 2, icon: null }), category({ id: 'b', orderNum: 1 })]);
-    expect(await Effect.runPromise(db.categoryDao.findAll())).toEqual(await categories.findAll());
-    expect(await Effect.runPromise(db.categoryDao.findById('a'))).toEqual(await categories.findById('a'));
   });
 });

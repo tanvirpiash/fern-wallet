@@ -5,7 +5,7 @@
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { account, transaction } from '../../../../test/featureFixtures';
 import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -18,7 +18,7 @@ const LONG_AGO = Instant.parse('2020-06-15T10:00:00Z');
 
 describe('Accounts tab', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     await settings.save({
       theme: settings.Theme.AUTO,
       currency: 'USD',

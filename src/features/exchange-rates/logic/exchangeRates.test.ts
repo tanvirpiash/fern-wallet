@@ -7,7 +7,7 @@
  * data sets — all equal; the snapshots were recorded from the unchanged new functions right after.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { at, DATA_SETS, plannedAndLoans, seed } from '../../../../test/repositoryDataSets';
 import { findFirstOrNull } from '@ivy/features/settings/data/settings';
 import { findAll as findAllTransactionRows } from '@ivy/features/transactions/data/transactions';
@@ -22,7 +22,7 @@ import {
 const CODES = ['EUR', 'USD', 'GBP', ' gbp ', 'BGN', 'JPY', 'XXX'];
 
 describe('exchange rates (Kotlin ExchangeRatesLogic)', () => {
-  beforeAll(() => inMemoryIvyRoomDatabase());
+  beforeAll(() => openInMemoryDatabase());
   afterAll(() => closeInMemoryDatabase());
 
   describe.each([...DATA_SETS, plannedAndLoans(at('2022-05-20T12:00:00Z'))])('$name', (set) => {

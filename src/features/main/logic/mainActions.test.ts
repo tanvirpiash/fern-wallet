@@ -1,13 +1,11 @@
 /**
  * Main screen logic (ported from `MainViewModel`): tab selection + back handling, the start (backup flag, exchange
- * rate sync for the base currency) and account creation (`accountCreator`; the balance through the app runtime).
+ * rate sync for the base currency) and account creation (`accountCreator`: account + initial balance transaction).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { useAppContext } from '@ivy/core/appContext';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -31,8 +29,7 @@ describe('main tab', () => {
 
 describe('main logic', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     await settings.save({
       theme: settings.Theme.AUTO,
       currency: 'EUR',

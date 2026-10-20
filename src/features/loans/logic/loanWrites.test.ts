@@ -1,6 +1,6 @@
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import * as loanRecords from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
@@ -105,7 +105,7 @@ const record = (overrides: Partial<LoanRecord> = {}): LoanRecord => ({
 describe('loan writes', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 

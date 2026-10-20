@@ -9,7 +9,7 @@
  * conversion ran first); `editCategory` ignores the blank name and drops the invalid icon (cases below).
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { at, DATA_SETS, plannedAndLoans, seed, type DataSet } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { dumpTables, tableChanges } from '../../../../test/tableDump';
@@ -37,7 +37,7 @@ const CREATE: readonly CreateCategoryData[] = [
 ];
 
 describe('categories (Kotlin CategoryCreator)', () => {
-  beforeAll(() => inMemoryIvyRoomDatabase());
+  beforeAll(() => openInMemoryDatabase());
   afterAll(() => closeInMemoryDatabase());
 
   describe.each(SETS)('$name', (set) => {

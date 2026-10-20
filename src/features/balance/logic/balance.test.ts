@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { Instant } from '@js-joda/core';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -28,7 +28,7 @@ async function legacyAnswers(balance: number, plannedPayments: number): Promise<
 describe('loadBalance', () => {
   beforeEach(async () => {
     vi.mocked(plannedPaymentsAmountFor).mockReset();
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     await settings.save({
       theme: Theme.AUTO,
       currency: 'BGN',
