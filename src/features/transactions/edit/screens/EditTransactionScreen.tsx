@@ -1,13 +1,10 @@
-// UI: Fresh UI (Fern). Logic 1:1 with Kotlin `EditTransactionScreen` (events, create-flow focus order, Save/Pay/Get
-// action rules, loan account-change confirmation, "add planned date" hand-off); the layout is the new design.
-import * as Effect from 'effect/Effect';
+// UI: Fresh UI (Fern). Kotlin `EditTransactionScreen` (create-flow focus order, Save/Pay/Get action rules, loan
+// account-change confirmation, "add planned date" hand-off); the layout is the new design. State:
+// `useEditTransactionScreen`.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, ScrollView, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
-import { composable, LaunchedEffect } from '@ivy/compose/runtime';
-import { TextFieldValue } from '@ivy/compose/textinput';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
+import { t } from '@ivy/core/i18n';
 import type { Category } from '@ivy/data/model/Category';
 import {
   AccountEditSheet,
@@ -17,7 +14,6 @@ import {
   CategoryPicker,
   TagPicker,
   timeServices,
-  useOpenSession,
 } from '@ivy/fern/components';
 import {
   Badge,
@@ -34,7 +30,6 @@ import {
   ProgressDialog,
   Screen,
   Segmented,
-  Sheet,
   Tappable,
   TextField,
   TopBar,
@@ -42,20 +37,16 @@ import {
   type FernIcon,
   type MoneyKind,
 } from '@ivy/fern/ui';
-import { take } from '@ivy/kotlin/collections';
-import type { Account } from '@ivy/legacy/datamodel/Account';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { Routes, type EditTransactionScreen as EditTransactionScreenData } from '@ivy/navigation/Screens';
-import { shouldFocusAmount, shouldFocusCategory, shouldFocusTitle } from '@ivy/transaction/EditTransactionScreen';
-import { EditTransactionViewEvent as E } from '@ivy/transaction/EditTransactionViewEvent';
-import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
-import { SUGGESTIONS_LIMIT } from '@ivy/wallet/domain/deprecated/logic/SmartTitleSuggestionsLogic';
-import type { CategoryModalData } from '@ivy/wallet/ui/theme/modal/edit/CategoryModal';
-import { FieldRow, modalDataOf } from './parts';
-import { t } from '@ivy/core/i18n';
+import { useEditTransactionScreen } from '../hooks/useEditTransactionScreen';
+import { shouldFocusAmount, shouldFocusCategory, shouldFocusTitle } from '../logic/createFlow';
+import { TransactionType, type Account } from '../logic/editTransaction';
+import { SUGGESTIONS_LIMIT } from '../logic/titleSuggestions';
+import { DescriptionSheet } from './DescriptionSheet';
+import { FieldRow } from './FieldRow';
 
 type Picker = 'amount' | 'account' | 'toAccount' | 'category' | 'tags' | 'description' | 'exchangeRate' | null;
 
@@ -66,21 +57,13 @@ const KIND: Record<TransactionType, Exclude<MoneyKind, 'neutral'>> = {
 };
 
 /** Kotlin `EditTransactionScreen(screen)`. */
-export const EditTransactionScreen = composable(function EditTransactionScreen({
-  screen,
-}: {
-  screen: EditTransactionScreenData;
-}): ReactNode {
-  const viewModel = screenScopedViewModel(EditTransactionViewModel);
-  const state = viewModel.uiState();
-  const onEvent = (event: E): void => viewModel.onEvent(event);
-
-  LaunchedEffect([], () => Effect.sync(() => viewModel.start(screen)));
+export function EditTransactionScreen({ screen }: { screen: EditTransactionScreenData }): ReactNode {
+  const state = useEditTransactionScreen(screen);
 
   const { colors, radius, space, motion } = useFern();
   const { converter, provider, formatter } = timeServices();
 
-  const editMode = screen.initialTransactionId != null;
+  const editMode = state.editMode;
   const type = state.transactionType;
   const loan = state.displayLoanHelper;
   const kind = KIND[type];
@@ -88,10 +71,10 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
   // Kotlin `onScreenStart { if (initialTransactionId == null) amountModalShown = true }`
   const [open, setOpen] = useState<Picker>(editMode ? null : 'amount');
   // Kotlin `categoryModalData`; the data stays while the sheet animates out
-  const [categoryModal, setCategoryModal] = useState<CategoryModalData | null>(null);
+  const [categoryModal, setCategoryModal] = useState<{ readonly category: Category | null } | null>(null);
   const [categoryModalVisible, setCategoryModalVisible] = useState(false);
   const showCategoryModal = (category: Category | null): void => {
-    setCategoryModal(modalDataOf(category));
+    setCategoryModal({ category });
     setCategoryModalVisible(true);
   };
   const [accountModalVisible, setAccountModalVisible] = useState(false);
@@ -129,26 +112,26 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
 
   const save = (closeScreen: boolean): void => {
     Keyboard.dismiss(); // Kotlin `view.hideKeyboard()`
-    onEvent(E.Save({ closeScreen }));
+    state.save(closeScreen);
   };
 
   const changeTitle = (text: string): void => {
     setTitle(text);
-    onEvent(E.OnTitleChanged({ newTitle: text }));
+    state.onTitleChanged(text);
   };
 
   const onAmountConfirmed = (amount: number): void => {
-    onEvent(E.OnAmountChanged({ newAmount: amount }));
+    state.onAmountChanged(amount);
     if (shouldFocusCategory(state.category)) {
       setOpen('category');
-    } else if (shouldFocusTitle(new TextFieldValue(title), type)) {
+    } else if (shouldFocusTitle(title, type)) {
       focusTitle();
     }
   };
 
   const onCategoryPicked = (category: Category): void => {
-    onEvent(E.OnCategoryChanged({ newCategory: category }));
-    if (shouldFocusTitle(new TextFieldValue(title), type)) {
+    state.onCategoryChanged(category);
+    if (shouldFocusTitle(title, type)) {
       focusTitle();
     } else if (shouldFocusAmount(state.amount)) {
       setOpen('amount');
@@ -159,16 +142,8 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
     if (loan.isLoan && (state.account?.currency ?? null) !== account.currency) {
       setPendingAccount(account);
     } else {
-      onEvent(E.OnAccountChanged({ newAccount: account }));
+      state.onAccountChanged(account);
     }
-  };
-
-  const pickDueDate = (): void => {
-    const dueDate = state.dueDate;
-    if (dueDate == null) return;
-    ivyWalletCtx().datePicker(null, null, converter.toLocalDate(dueDate), (date) =>
-      onEvent(E.OnDueDateChanged({ newDueDate: date.atTime(12, 0) })),
-    );
   };
 
   const addPlannedDate = (): void => {
@@ -206,7 +181,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
     .filter((tag) => selectedTagIds.some((id) => id.value === tag.id.value))
     .map((tag) => tag.name.value);
 
-  const suggestions = take([...state.titleSuggestions], SUGGESTIONS_LIMIT);
+  const suggestions = state.titleSuggestions.slice(0, SUGGESTIONS_LIMIT);
 
   const showDateTime = state.dueDate == null || state.dateTime != null;
   const localDateTime = converter.toLocalDateTime(state.dateTime ?? provider.utcNow());
@@ -232,13 +207,13 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
             icon: Icons.Check,
             onPress: () => {
               save(false);
-              onEvent(E.SetHasChanges({ hasChangesValue: false }));
+              state.setHasChanges(false);
             },
           }
         : {
             label: type === TransactionType.EXPENSE ? t('pay') : t('get'),
             icon: Icons.Success,
-            onPress: () => onEvent(E.OnPayPlannedPayment),
+            onPress: state.onPayPlannedPayment,
           };
     } else {
       primary = { label: t('save'), icon: Icons.Check, onPress: () => save(true) };
@@ -260,7 +235,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
           actions={
             editMode ? (
               <>
-                <IconButton icon={Icons.Copy} label="Duplicate" onPress={() => onEvent(E.Duplicate)} disabled={busy} />
+                <IconButton icon={Icons.Copy} label="Duplicate" onPress={state.duplicate} disabled={busy} />
                 <IconButton
                   icon={Icons.Delete}
                   label={t('delete')}
@@ -315,7 +290,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         ) : (
           <Segmented
             value={type}
-            onChange={(newTransactionType) => onEvent(E.OnSetTransactionType({ newTransactionType }))}
+            onChange={state.onSetTransactionType}
             disabled={busy}
             options={[
               { value: TransactionType.EXPENSE, label: t('expense'), icon: Icons.Expense },
@@ -405,7 +380,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                 <IconButton
                   icon={Icons.Refresh}
                   label="Reset exchange rate"
-                  onPress={() => onEvent(E.UpdateExchangeRate({ exRate: null }))}
+                  onPress={() => state.updateExchangeRate(null)}
                   disabled={busy}
                 />
               }
@@ -510,7 +485,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                 label={t('planned_for')}
                 value={formatter.formatLocal(state.dueDate, TimeFormatter.Style.DateOnly({ includeWeekDay: false }))}
                 leading={<ItemIcon iconName={null} color={null} neutral tint="accent" fallback={Icons.Planned} />}
-                onPress={pickDueDate}
+                onPress={state.onChangeDueDate}
                 disabled={busy}
               />
             )}
@@ -529,12 +504,8 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                 <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
                   {t('created_on')}
                 </FText>
-                <Chip
-                  label={dateText}
-                  icon={Icons.Calendar}
-                  onPress={busy ? undefined : () => onEvent(E.OnChangeDate)}
-                />
-                <Chip label={timeText} icon={Icons.Clock} onPress={busy ? undefined : () => onEvent(E.OnChangeTime)} />
+                <Chip label={dateText} icon={Icons.Calendar} onPress={busy ? undefined : state.onChangeDate} />
+                <Chip label={timeText} icon={Icons.Clock} onPress={busy ? undefined : state.onChangeTime} />
               </View>
             )}
           </ListGroup>
@@ -568,7 +539,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         subtitle={`1 ${state.currency} = ? ${exchangeToCurrency}`}
         currency={exchangeToCurrency}
         initialAmount={exchange.exchangeRate}
-        onConfirm={(exRate) => onEvent(E.UpdateExchangeRate({ exRate }))}
+        onConfirm={state.updateExchangeRate}
       />
 
       <AccountPicker
@@ -589,7 +560,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         accounts={state.accounts}
         baseCurrency={state.currency}
         selectedId={state.toAccount?.id ?? null}
-        onSelect={(newAccount) => onEvent(E.OnToAccountChanged({ newAccount }))}
+        onSelect={state.onToAccountChanged}
         onAddNew={() => setAccountModalVisible(true)}
       />
 
@@ -599,7 +570,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         account={null}
         baseCurrency={state.currency}
         balance={0}
-        onCreate={(data) => onEvent(E.CreateAccount({ data }))}
+        onCreate={state.createAccount}
       />
 
       <CategoryPicker
@@ -608,7 +579,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         categories={state.categories}
         selectedId={state.category?.id.value ?? null}
         onSelect={onCategoryPicked}
-        onClear={() => onEvent(E.OnCategoryChanged({ newCategory: null }))}
+        onClear={() => state.onCategoryChanged(null)}
         onAddNew={() => showCategoryModal(null)}
         onEdit={showCategoryModal}
       />
@@ -617,12 +588,12 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         visible={categoryModalVisible}
         onDismiss={() => setCategoryModalVisible(false)}
         category={categoryModal?.category ?? null}
-        autoFocus={categoryModal?.autoFocusKeyboard ?? true}
+        autoFocus
         onCreate={(data) => {
-          onEvent(E.CreateCategory({ data }));
+          state.createCategory(data);
           closeIf('category')();
         }}
-        onEdit={(updatedCategory) => onEvent(E.EditCategory({ updatedCategory }))}
+        onEdit={state.editCategory}
       />
 
       <TagPicker
@@ -630,23 +601,23 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         onDismiss={() => {
           closeIf('tags')();
           // Kotlin: reset the tag list, the user may have searched
-          onEvent(E.TagEvent.OnTagSearch({ query: '' }));
+          state.searchTags('');
         }}
         tags={state.tags}
         selectedTagIds={selectedTagIds}
-        onSearch={(query) => onEvent(E.TagEvent.OnTagSearch({ query }))}
-        onSelect={(selectedTag) => onEvent(E.TagEvent.OnTagSelect({ selectedTag }))}
-        onDeselect={(selectedTag) => onEvent(E.TagEvent.OnTagDeSelect({ selectedTag }))}
-        onCreate={(name) => onEvent(E.TagEvent.SaveTag({ name }))}
-        onEdit={(oldTag, newTag) => onEvent(E.TagEvent.OnTagEdit({ oldTag, newTag }))}
-        onDelete={(selectedTag) => onEvent(E.TagEvent.OnTagDelete({ selectedTag }))}
+        onSearch={state.searchTags}
+        onSelect={state.selectTag}
+        onDeselect={state.deselectTag}
+        onCreate={state.createTag}
+        onEdit={(_oldTag, newTag) => state.editTag(newTag)}
+        onDelete={state.deleteTag}
       />
 
       <DescriptionSheet
         visible={open === 'description'}
         onDismiss={closeIf('description')}
         description={state.description}
-        onChange={(newDescription) => onEvent(E.OnDescriptionChanged({ newDescription }))}
+        onChange={state.onDescriptionChanged}
       />
 
       <Dialog
@@ -658,7 +629,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         destructive
         onConfirm={() => {
           setDeleteVisible(false);
-          onEvent(E.Delete);
+          state.delete();
         }}
       />
 
@@ -669,7 +640,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         message={t('confirm_account_change_description')}
         confirmLabel={t('confirm')}
         onConfirm={() => {
-          if (pendingAccount != null) onEvent(E.OnAccountChanged({ newAccount: pendingAccount }));
+          if (pendingAccount != null) state.onAccountChanged(pendingAccount);
           setPendingAccount(null);
         }}
       />
@@ -677,84 +648,5 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
       {/* Kotlin `ProgressModal`: loan data is recalculated in the background */}
       <ProgressDialog visible={busy} title={t('confirm_account_change')} message={t('confirm_account_loan_change')} />
     </Screen>
-  );
-});
-
-// ---------------------------------------------------------------- DescriptionSheet
-
-/** Kotlin `DescriptionModal`: edit the description; delete clears it (null). */
-function DescriptionSheet({
-  visible,
-  onDismiss,
-  description,
-  onChange,
-}: {
-  visible: boolean;
-  onDismiss: () => void;
-  description: string | null;
-  onChange: (description: string | null) => void;
-}): ReactNode {
-  const session = useOpenSession(visible);
-  return (
-    <DescriptionSheetBody
-      key={session}
-      visible={visible}
-      onDismiss={onDismiss}
-      description={description}
-      onChange={onChange}
-    />
-  );
-}
-
-function DescriptionSheetBody({
-  visible,
-  onDismiss,
-  description,
-  onChange,
-}: {
-  visible: boolean;
-  onDismiss: () => void;
-  description: string | null;
-  onChange: (description: string | null) => void;
-}): ReactNode {
-  const { colors } = useFern();
-  const [text, setText] = useState(description ?? '');
-  return (
-    <Sheet
-      visible={visible}
-      onDismiss={onDismiss}
-      title={t('description')}
-      headerAction={
-        description != null ? (
-          <IconButton
-            icon={Icons.Delete}
-            label={t('delete')}
-            color={colors.danger}
-            onPress={() => {
-              onChange(null);
-              onDismiss();
-            }}
-          />
-        ) : undefined
-      }
-      footer={
-        <Button
-          label={t('save')}
-          onPress={() => {
-            onChange(text);
-            onDismiss();
-          }}
-          fullWidth
-        />
-      }
-    >
-      <TextField
-        value={text}
-        onChangeText={setText}
-        placeholder={t('description_text_field_hint')}
-        multiline
-        autoFocus
-      />
-    </Sheet>
   );
 }

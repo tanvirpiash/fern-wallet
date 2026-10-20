@@ -1,0 +1,292 @@
+/**
+ * The edit-transaction screen state end to end (Kotlin `EditTransactionViewModel` flows) on an in-memory database
+ * with the real app runtime: start (new / existing / no accounts), create + save, edit mode auto-save, transfer
+ * validation toasts, exchange-rate card, pay planned payment, tags, delete.
+ */
+import { QueryClientProvider } from '@tanstack/react-query';
+import { Instant } from '@js-joda/core';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { ToastAndroid } from 'react-native';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { account, category, transaction } from '../../../../../test/featureFixtures';
+import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../../test/room/InMemoryRoom';
+import { routerStub } from '../../../../../test/stubs/expo-router';
+import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
+import { Color } from '@ivy/compose/ui/graphics';
+import { prefs, PrefKey } from '@ivy/core/storage/prefs';
+import { initAppRuntime } from '@ivy/di/AppRuntime';
+import * as accounts from '@ivy/features/accounts/data/accounts';
+import * as categories from '@ivy/features/categories/data/categories';
+import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
+import * as settings from '@ivy/features/settings/data/settings';
+import * as tags from '@ivy/features/tags/data/tags';
+import * as transactions from '@ivy/features/transactions/data/transactions';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
+import { EditTransactionScreen } from '@ivy/navigation/Screens';
+import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
+import { useEditTransactionScreen } from './useEditTransactionScreen';
+
+type Screen = ReturnType<typeof useEditTransactionScreen>;
+
+const { EXPENSE, INCOME, TRANSFER } = TransactionType;
+const USD = '0a000000-0000-0000-0000-0000000000b1';
+const USD2 = '0a000000-0000-0000-0000-0000000000b2';
+const EUR = '0a000000-0000-0000-0000-0000000000b3';
+const FOOD = '0c000000-0000-0000-0000-0000000000d1';
+const T2020 = Instant.parse('2020-06-15T10:00:00Z');
+const T2030 = Instant.parse('2030-01-01T09:00:00Z');
+
+let renderer: ReactTestRenderer | null = null;
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+async function settle(): Promise<void> {
+  for (let i = 0; i < 30; i++) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
+}
+
+async function render(screen: EditTransactionScreen): Promise<{ current: () => Screen }> {
+  let latest!: Screen;
+  function Probe({ onRender }: { onRender: (state: Screen) => void }): null {
+    onRender(useEditTransactionScreen(screen));
+    return null;
+  }
+  await act(async () => {
+    renderer = create(
+      <QueryClientProvider client={queryClient}>
+        <Probe onRender={(state) => (latest = state)} />
+      </QueryClientProvider>,
+    );
+  });
+  await settle();
+  return { current: () => latest };
+}
+
+const newScreen = (type: TransactionType = EXPENSE, extras: { accountId?: string; categoryId?: string } = {}) =>
+  EditTransactionScreen({ initialTransactionId: null, type, ...extras });
+const editScreen = (id: string) => EditTransactionScreen({ initialTransactionId: id, type: EXPENSE });
+
+describe('useEditTransactionScreen', () => {
+  beforeAll(async () => {
+    await inMemoryIvyRoomDatabase();
+    await initAppRuntime(IvyAndroidApp.appLayer());
+    connectQueryInvalidation();
+    await settings.save({
+      theme: settings.Theme.AUTO,
+      currency: 'USD',
+      bufferAmount: 0,
+      name: '',
+      isSynced: false,
+      isDeleted: false,
+      id: '05000000-0000-0000-0000-000000000002',
+    });
+    await categories.save(category(FOOD, 'Food', 0));
+    await saveRates([{ baseCurrency: 'USD', currency: 'EUR', rate: 0.5, manualOverride: false }]);
+  });
+
+  afterAll(() => closeInMemoryDatabase());
+
+  beforeEach(() => {
+    routerStub.reset();
+    routerStub.stack = ['/main', '/edit-transaction'];
+    prefs.remove(PrefKey.lastSelectedAccountId);
+  });
+
+  afterEach(async () => {
+    await act(async () => renderer?.unmount());
+    renderer = null;
+    queryClient.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('no accounts: closes the screen; opened from a shortcut (nothing below) → Main', async () => {
+    routerStub.stack = ['/'];
+    await render(newScreen());
+    expect(routerStub.calls).toEqual(['replace /main']);
+  });
+
+  it('new transaction: last selected account, screen type / category; Add saves and closes', async () => {
+    await accounts.saveMany([account(USD, 'USD', 0), account(USD2, 'USD', 1), account(EUR, 'EUR', 2)]);
+    prefs.setString(PrefKey.lastSelectedAccountId, USD2);
+    const screen = await render(newScreen(INCOME, { categoryId: FOOD }));
+    expect(screen.current()).toMatchObject({
+      editMode: false,
+      transactionType: INCOME,
+      amount: 0,
+      currency: 'USD',
+      dateTime: null,
+      hasChanges: false,
+    });
+    expect(screen.current().account?.id).toBe(USD2);
+    expect(screen.current().category?.name.value).toBe('Food');
+    expect(screen.current().accounts.map((it) => it.id)).toEqual([USD, USD2, EUR]);
+
+    // zero amount: silently not saved
+    await act(async () => screen.current().save());
+    await settle();
+    expect(routerStub.calls).toEqual([]);
+
+    await act(async () => screen.current().onAmountChanged(12.5));
+    await act(async () => screen.current().onTitleChanged('  Salary '));
+    await settle();
+    expect(await transactions.findAll()).toEqual([]); // create mode: nothing saved yet
+
+    const before = Date.now();
+    await act(async () => screen.current().save());
+    await settle();
+    const [saved] = await transactions.findAll();
+    expect(saved).toMatchObject({
+      accountId: USD2,
+      type: INCOME,
+      amount: 12.5,
+      title: 'Salary',
+      categoryId: FOOD,
+      toAccountId: null,
+      toAmount: null,
+      dueDate: null,
+      isSynced: true,
+    });
+    expect(saved!.dateTime!.toEpochMilli()).toBeGreaterThanOrEqual(before - 1000);
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('edit mode: every change saves right away (no navigation); hasChanges', async () => {
+    const t = transaction(EXPENSE, USD, 5, null, { title: 'Bus', dateTime: T2020 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    expect(screen.current()).toMatchObject({ editMode: true, amount: 5, initialTitle: 'Bus', dateTime: T2020 });
+
+    await act(async () => screen.current().onTitleChanged('Train '));
+    await settle();
+    expect(await transactions.findById(t.id)).toMatchObject({ title: 'Train', amount: 5, dateTime: T2020 });
+    expect(screen.current().hasChanges).toBe(true);
+
+    await act(async () => screen.current().onAccountChanged((await accounts.findById(USD2))!));
+    await settle();
+    expect((await transactions.findById(t.id))?.accountId).toBe(USD2);
+    expect(prefs.getString(PrefKey.lastSelectedAccountId, null)).toBe(USD2);
+
+    await act(async () => screen.current().onDescriptionChanged(' note '));
+    await act(async () => screen.current().onCategoryChanged(screen.current().categories[0]!));
+    await settle();
+    expect(await transactions.findById(t.id)).toMatchObject({ description: 'note', categoryId: FOOD });
+    expect(routerStub.calls).toEqual([]);
+
+    await act(async () => screen.current().delete());
+    await settle();
+    expect(await transactions.findById(t.id)).toBeNull();
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('transfer: toasts for a missing / same destination; exchange-rate card for another currency', async () => {
+    const toast = vi.spyOn(ToastAndroid, 'show');
+    const screen = await render(newScreen(EXPENSE, { accountId: USD }));
+    await act(async () => screen.current().onAmountChanged(10));
+    await act(async () => screen.current().onSetTransactionType(TRANSFER));
+    await act(async () => screen.current().save());
+    expect(toast).toHaveBeenLastCalledWith('Select the transfer destination', ToastAndroid.LONG);
+
+    await act(async () => screen.current().onToAccountChanged((await accounts.findById(USD))!));
+    await settle();
+    await act(async () => screen.current().save());
+    expect(toast).toHaveBeenLastCalledWith(
+      'Select a different destination account for the transfer',
+      ToastAndroid.LONG,
+    );
+
+    await act(async () => screen.current().onToAccountChanged((await accounts.findById(EUR))!));
+    await settle();
+    expect(screen.current().customExchangeRateState).toEqual({
+      showCard: true,
+      toCurrencyCode: 'EUR',
+      fromCurrencyCode: 'USD',
+      exchangeRate: 0.5,
+      convertedAmount: 5,
+    });
+    await act(async () => screen.current().updateExchangeRate(0.8));
+    await settle();
+    expect(screen.current().customExchangeRateState).toMatchObject({ exchangeRate: 0.8, convertedAmount: 8 });
+
+    await act(async () => screen.current().save());
+    await settle();
+    const saved = (await transactions.findAll()).find((it) => it.type === TRANSFER);
+    expect(saved).toMatchObject({ accountId: USD, toAccountId: EUR, amount: 10, toAmount: 8 });
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('loaded transfer: destination account and its exchange rate', async () => {
+    const t = transaction(TRANSFER, USD, 4, null, { toAccountId: EUR, toAmount: 2, dateTime: T2020 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    expect(screen.current().toAccount?.id).toBe(EUR);
+    expect(screen.current().customExchangeRateState).toEqual({
+      showCard: true,
+      exchangeRate: 0.5,
+      convertedAmount: 2,
+      toCurrencyCode: 'EUR',
+      fromCurrencyCode: 'USD',
+    });
+  });
+
+  it('planned payment: Pay → paid now, saved and closed', async () => {
+    const t = transaction(EXPENSE, USD, 3, null, { dateTime: null, dueDate: T2030 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    expect(screen.current()).toMatchObject({ dueDate: T2030, dateTime: null });
+    await act(async () => screen.current().onPayPlannedPayment());
+    await settle();
+    const paid = await transactions.findById(t.id);
+    expect(paid).toMatchObject({ dueDate: null, paidForDateTime: T2030 });
+    expect(paid?.dateTime).not.toBeNull();
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('tags: create, select / deselect on the transaction, debounced search; duplicate copies them', async () => {
+    const t = transaction(EXPENSE, USD, 6, null, { title: 'Hotel', dateTime: T2020 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    await act(async () => screen.current().createTag('Trip'));
+    await settle();
+    const trip = screen.current().tags.find((it) => it.name.value === 'trip')!;
+    expect(trip).toBeDefined();
+
+    await act(async () => screen.current().selectTag(trip));
+    await settle();
+    expect(screen.current().transactionAssociatedTags).toEqual([trip.id]);
+    expect((await tags.findTagsByAssociatedId(t.id)).map((it) => it.name)).toEqual(['trip']);
+
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      await act(async () => screen.current().searchTags('zz'));
+      expect(screen.current().tags).toHaveLength(1); // not yet: 500 ms
+      await act(async () => {
+        vi.advanceTimersByTime(500);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle();
+    expect(screen.current().tags).toEqual([]);
+
+    await act(async () => screen.current().duplicate());
+    await settle();
+    const copy = (await transactions.findAll()).find((it) => it.title === 'Hotel' && it.id !== t.id)!;
+    expect((await tags.findTagsByAssociatedId(copy.id)).map((it) => it.name)).toEqual(['trip']);
+    expect(routerStub.calls).toEqual(['back']);
+
+    await act(async () => screen.current().deselectTag(trip));
+    await settle();
+    expect(screen.current().transactionAssociatedTags).toEqual([]);
+  });
+
+  it('create category from the sheet selects it', async () => {
+    const screen = await render(newScreen(EXPENSE, { accountId: USD }));
+    expect(screen.current().category).toBeNull();
+    await act(async () => screen.current().createCategory({ name: 'Rent', color: Color(0xff112233), icon: null }));
+    await settle();
+    expect(screen.current().category?.name.value).toBe('Rent');
+    expect(screen.current().categories.map((it) => it.name.value)).toContain('Rent');
+  });
+});
