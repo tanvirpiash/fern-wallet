@@ -25,8 +25,8 @@ import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { closeDay, formatDateWeekDayLong, formatNicely } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import type { RecurringRuleModalData } from '@ivy/wallet/ui/theme/modal/RecurringRuleModal';
-import { typeLabel } from './shared';
+import type { RecurringRuleDraft } from '../hooks/useEditPlannedScreen';
+import { typeLabel } from './labels';
 import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- payment type
@@ -97,8 +97,8 @@ export function PaymentTypeSheet({
 // ---------------------------------------------------------------- recurring rule
 
 export interface RecurringRuleSheetProps {
-  /** VM `recurringRuleModalData` (null = closed) */
-  modal: RecurringRuleModalData | null;
+  /** the rule it opens with (null = closed) */
+  modal: RecurringRuleDraft | null;
   onDismiss: () => void;
   /** Kotlin `onRuleChanged(startDate, oneTime, intervalN, intervalType)` (the sheet has already been dismissed) */
   onRuleChanged: (startDate: LocalDateTime, oneTime: boolean, intervalN: number, intervalType: IntervalType) => void;

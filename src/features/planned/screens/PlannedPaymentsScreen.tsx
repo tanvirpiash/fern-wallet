@@ -1,44 +1,37 @@
 // UI: Fresh UI (Fern). Kotlin `PlannedPaymentsScreen` + `PlannedPaymentsLazyColumn` + `PlannedPaymentsBottomBar` —
 // same sections, events and navigation, new layout (top bar back instead of the bottom close button, a Fab to add).
+// State: `usePlannedPaymentsScreen`.
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { rememberLazyListState } from '@ivy/compose/foundation/lazy';
-import { composable } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
+import { t } from '@ivy/core/i18n';
 import { openAccountTransactions, openCategoryTransactions } from '@ivy/fern/components';
 import { EmptyState, Fab, FText, Icon, Icons, MoneyText, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
-import type { PlannedPaymentRule } from '@ivy/legacy/datamodel/PlannedPaymentRule';
 import { Routes } from '@ivy/navigation/Screens';
-import { onPlannedPaymentClick } from '@ivy/planned/list/PlannedPaymentsLazyColumn';
-import { PlannedPaymentsScreenEvent } from '@ivy/planned/list/PlannedPaymentsScreenEvent';
-import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
+import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
+import { usePlannedPaymentsScreen } from '../hooks/usePlannedPaymentsScreen';
 import { PlannedPaymentCard } from './PlannedPaymentCard';
-import { t } from '@ivy/core/i18n';
 
 type Item =
   | { readonly kind: 'section'; readonly key: string; readonly which: 'oneTime' | 'recurring' }
   | { readonly kind: 'rule'; readonly key: string; readonly rule: PlannedPaymentRule };
 
-/** NOTE(port): Kotlin `BoxWithConstraintsScope.PlannedPaymentsScreen(screen)` — the screen has no arguments. */
-export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen(): ReactNode {
-  const viewModel = screenScopedViewModel(PlannedPaymentsViewModel);
-  const state = viewModel.uiState(); // self-starts (LaunchedEffect inside)
-  const listState = rememberLazyListState();
+export function PlannedPaymentsScreen(): ReactNode {
+  const state = usePlannedPaymentsScreen();
   const { space } = useFern();
 
   const items: Item[] = [];
-  if (state.oneTimePlannedPayment.length > 0) {
+  if (state.oneTime.length > 0) {
     items.push({ kind: 'section', key: 'section-oneTime', which: 'oneTime' });
-    if (state.isOneTimePaymentsExpanded) {
-      for (const rule of state.oneTimePlannedPayment) items.push({ kind: 'rule', key: `rule-${rule.id}`, rule });
+    if (state.oneTimeExpanded) {
+      for (const rule of state.oneTime) items.push({ kind: 'rule', key: `rule-${rule.id}`, rule });
     }
   }
-  if (state.recurringPlannedPayment.length > 0) {
+  if (state.recurring.length > 0) {
     items.push({ kind: 'section', key: 'section-recurring', which: 'recurring' });
-    if (state.isRecurringPaymentsExpanded) {
-      for (const rule of state.recurringPlannedPayment) items.push({ kind: 'rule', key: `rule-${rule.id}`, rule });
+    if (state.recurringExpanded) {
+      for (const rule of state.recurring) items.push({ kind: 'rule', key: `rule-${rule.id}`, rule });
     }
   }
 
@@ -48,18 +41,12 @@ export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen()
       return (
         <SectionToggle
           title={t(oneTime ? 'one_time_payments' : 'recurring_payments')}
-          count={oneTime ? state.oneTimePlannedPayment.length : state.recurringPlannedPayment.length}
+          count={oneTime ? state.oneTime.length : state.recurring.length}
           currency={state.currency}
           income={oneTime ? state.oneTimeIncome : state.recurringIncome}
           expenses={Math.abs(oneTime ? state.oneTimeExpenses : state.recurringExpenses)}
-          expanded={oneTime ? state.isOneTimePaymentsExpanded : state.isRecurringPaymentsExpanded}
-          onExpandedChange={(isExpanded) =>
-            viewModel.onEvent(
-              oneTime
-                ? PlannedPaymentsScreenEvent.OnOneTimePaymentsExpanded({ isExpanded })
-                : PlannedPaymentsScreenEvent.OnRecurringPaymentsExpanded({ isExpanded }),
-            )
-          }
+          expanded={oneTime ? state.oneTimeExpanded : state.recurringExpanded}
+          onExpandedChange={oneTime ? state.setOneTimeExpanded : state.setRecurringExpanded}
         />
       );
     }
@@ -69,7 +56,7 @@ export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen()
         categories={state.categories}
         accounts={state.accounts}
         baseCurrency={state.currency}
-        onPress={(rule) => onPlannedPaymentClick(listState, rule)}
+        onPress={state.openRule}
         onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
         onAccountPress={(a) => openAccountTransactions(a.id)}
       />
@@ -108,7 +95,7 @@ export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen()
       />
     </Screen>
   );
-});
+}
 
 /** Kotlin `SectionDivider` (expand/collapse + the section's income and expenses). */
 function SectionToggle({

@@ -12,6 +12,7 @@ import { component } from '@ivy/di/Hilt';
 import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
 import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
 import { AppStarter } from '@ivy/domain/AppStarter';
+import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { FeaturesViewModel } from '@ivy/features/FeaturesViewModel';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
@@ -23,13 +24,14 @@ import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewMode
 import { MainViewModel } from '@ivy/main/MainViewModel';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
-import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
-import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
 import { ReportViewModel } from '@ivy/reports/ReportViewModel';
 import { SearchViewModel } from '@ivy/search/SearchViewModel';
 import { SettingsViewModel } from '@ivy/settings/SettingsViewModel';
 import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
+import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
+import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
+import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 
@@ -74,6 +76,11 @@ export class IvyAndroidApp {
         TimeFormatter,
         DateTimePicker,
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
+        // Legacy services Expo-native features call through `runLegacy` (planned payments)
+        PlannedPaymentsLogic,
+        PlannedPaymentsGenerator,
+        CategoryCreator,
+        AccountCreator,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -92,8 +99,6 @@ export class IvyAndroidApp {
       PieChartStatisticViewModel.deps,
       CategoriesViewModel.deps,
       SettingsViewModel.deps,
-      PlannedPaymentsViewModel.deps,
-      EditPlannedViewModel.deps,
       BalanceViewModel.deps,
       ImportViewModel.deps,
       CSVViewModel.deps,

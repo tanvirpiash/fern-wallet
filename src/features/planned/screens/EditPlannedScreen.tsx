@@ -1,22 +1,11 @@
 // UI: Fresh UI (Fern). Kotlin `EditPlannedScreen` — the same create flow (Type → Amount → Category → Recurring rule
-// → Title), events and modals; a new full-screen form layout with the pickers in sheets.
-import * as Effect from 'effect/Effect';
+// → Title), events and modals; a new full-screen form layout with the pickers in sheets. State: `useEditPlannedScreen`.
 import { router } from 'expo-router';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { View, type TextInputInstance } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { composable, LaunchedEffect } from '@ivy/compose/runtime';
-import { TextFieldValue } from '@ivy/compose/textinput';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
-import {
-  AccountEditSheet,
-  accountEditPropsFrom,
-  AccountPicker,
-  AmountSheet,
-  CategoryEditSheet,
-  categoryEditPropsFrom,
-  CategoryPicker,
-} from '@ivy/fern/components';
+import { t } from '@ivy/core/i18n';
+import { AccountEditSheet, AccountPicker, AmountSheet, CategoryEditSheet, CategoryPicker } from '@ivy/fern/components';
 import {
   Button,
   Card,
@@ -38,105 +27,40 @@ import {
 } from '@ivy/fern/ui';
 import { formatDateOnly } from '@ivy/legacy/utils/DateExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { mandatoryFilled, type EditPlannedScreen as EditPlannedScreenArgs } from '@ivy/navigation/Screens';
+import type { EditPlannedScreen as EditPlannedScreenArgs } from '@ivy/navigation/Screens';
+import { useEditPlannedScreen } from '../hooks/useEditPlannedScreen';
 import {
+  hasRecurringRule,
   shouldFocusAmount,
   shouldFocusCategory,
   shouldFocusRecurring,
   shouldFocusTitle,
-} from '@ivy/planned/edit/EditPlannedScreen';
-import { EditPlannedScreenEvent as E, type EditPlannedScreenEvent } from '@ivy/planned/edit/EditPlannedScreenEvent';
-import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
-import { hasRecurringRule } from '@ivy/planned/edit/RecurringRule';
+} from '../logic/editPlanned';
 import { DescriptionSheet, PaymentTypeSheet, RecurringRuleSheet } from './EditPlannedSheets';
-import {
-  accountModalData,
-  categoryModalData,
-  moneyKind,
-  recurringRuleModalData,
-  repeatsText,
-  typeLabel,
-} from './shared';
-import { t } from '@ivy/core/i18n';
+import { moneyKind, repeatsText, typeLabel } from './labels';
 
 /** Delay before focusing the title, so the closing sheet's window is gone (Kotlin `titleFocus.requestFocus()`). */
 const TITLE_FOCUS_DELAY_MS = 380;
 
 /**
- * NOTE(port): Kotlin `BoxWithConstraintsScope.EditPlannedScreen(screen)`.
- *
  * Flow Empty: Type -> Amount -> Category -> Recurring Rule -> Title
  * Flow Amount + Category: Recurring Rule -> Title
  */
-export const EditPlannedScreen = composable(function EditPlannedScreen({
-  screen,
-}: {
-  screen: EditPlannedScreenArgs;
-}): ReactNode {
-  const viewModel = screenScopedViewModel(EditPlannedViewModel);
-  const state = viewModel.uiState();
+export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs }): ReactNode {
+  const state = useEditPlannedScreen(screen);
   const { space } = useFern();
-  const onEvent = (event: EditPlannedScreenEvent): void => viewModel.onEvent(event);
 
-  // Kotlin `remember(state.initialTitle) { mutableStateOf(TextFieldValue(state.initialTitle.orEmpty())) }`
-  const [title, setTitle] = useState(state.initialTitle ?? '');
-  const [titleFor, setTitleFor] = useState(state.initialTitle);
-  if (titleFor !== state.initialTitle) {
-    setTitleFor(state.initialTitle);
-    setTitle(state.initialTitle ?? '');
-  }
+  const title = state.title ?? '';
   const titleRef = useRef<TextInputInstance>(null);
   const focusTitle = (): void => {
     setTimeout(() => titleRef.current?.focus(), TITLE_FOCUS_DELAY_MS);
   };
 
-  // Kotlin `EditBottomSheet` showed the accounts inline; here they're a picker sheet (no VM state for it).
-  const [accountPickerVisible, setAccountPickerVisible] = useState(false);
-
-  const editMode = screen.plannedPaymentRuleId != null;
-  const type = state.transactionType;
-
-  const showRecurringRuleModal = (): void =>
-    onEvent(
-      E.OnRecurringRuleModalDataChanged({
-        recurringRuleModalData: recurringRuleModalData(
-          state.startDate,
-          state.intervalN,
-          state.intervalType,
-          state.oneTime,
-        ),
-      }),
-    );
-
-  LaunchedEffect([], () =>
-    Effect.sync(() => {
-      viewModel.start(screen);
-      // Kotlin `onScreenStart { … }`
-      if (screen.plannedPaymentRuleId == null) {
-        // Create mode
-        if (mandatoryFilled(screen)) {
-          // Flow Convert (Amount, Account, Category). NOTE: the rule fields of a new rule are empty; Kotlin read them
-          // from the (activity-scoped, possibly stale) VM state of the first frame.
-          onEvent(
-            E.OnRecurringRuleModalDataChanged({
-              recurringRuleModalData: recurringRuleModalData(null, null, null, false),
-            }),
-          );
-        } else {
-          // Flow Empty
-          onEvent(E.OnTransactionTypeModalVisible({ visible: true }));
-        }
-      }
-    }),
-  );
-
+  const editMode = state.editMode;
+  const type = state.type;
+  const showRecurringRuleModal = state.openRecurringRule;
   const ruleSet = hasRecurringRule(state.startDate, state.intervalN, state.intervalType, state.oneTime);
-  // Same checks as the VM's `validate()` (save is a silent no-op otherwise).
-  const canSave =
-    type !== TransactionType.TRANSFER &&
-    state.amount !== 0 &&
-    state.startDate != null &&
-    (state.oneTime || (state.intervalN != null && state.intervalN > 0 && state.intervalType != null));
+  const canSave = state.canSave;
 
   return (
     <Screen
@@ -148,11 +72,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
           backIcon={Icons.Close}
           actions={
             editMode ? (
-              <IconButton
-                icon={Icons.Delete}
-                label={t('delete')}
-                onPress={() => onEvent(E.OnDeleteTransactionModalVisible({ visible: true }))}
-              />
+              <IconButton icon={Icons.Delete} label={t('delete')} onPress={() => state.setDeleteDialogVisible(true)} />
             ) : undefined
           }
         />
@@ -164,7 +84,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
               Set an amount and a planned date to save.
             </FText>
           )}
-          <Button label={t('save')} size="l" fullWidth disabled={!canSave} onPress={() => onEvent(E.OnSave())} />
+          <Button label={t('save')} size="l" fullWidth disabled={!canSave} onPress={() => void state.save()} />
         </View>
       }
     >
@@ -174,11 +94,11 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
           <Chip
             label={typeLabel(type)}
             icon={type === TransactionType.INCOME ? Icons.Income : Icons.Expense}
-            onPress={() => onEvent(E.OnTransactionTypeModalVisible({ visible: true }))}
+            onPress={() => state.setTypeSheetVisible(true)}
             style={{ alignSelf: 'flex-start' }}
           />
           <Tappable
-            onPress={() => onEvent(E.OnAmountModalVisible({ visible: true }))}
+            onPress={() => state.setAmountSheetVisible(true)}
             scale={false}
             accessibilityLabel="Amount"
             style={{ gap: space.xs }}
@@ -202,10 +122,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
         <TextField
           inputRef={titleRef}
           value={title}
-          onChangeText={(text) => {
-            setTitle(text);
-            onEvent(E.OnTitleChanged({ newTitle: text }));
-          }}
+          onChangeText={state.updateTitle}
           label={
             type === TransactionType.INCOME
               ? t('income_title')
@@ -219,7 +136,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
             if (shouldFocusRecurring(state.startDate, state.intervalN, state.intervalType, state.oneTime)) {
               showRecurringRuleModal();
             } else {
-              onEvent(E.OnSave());
+              void state.save();
             }
           }}
         />
@@ -238,7 +155,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
             title={state.account?.name ?? t('account')}
             subtitle={t('account')}
             chevron
-            onPress={() => setAccountPickerVisible(true)}
+            onPress={() => state.setAccountPickerVisible(true)}
           />
           {type !== TransactionType.TRANSFER && (
             <ListRow
@@ -251,7 +168,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
               title={state.category?.name.value ?? t('add_category')}
               subtitle={state.category != null ? t('choose_category') : null}
               chevron
-              onPress={() => onEvent(E.OnCategoryModalVisible({ visible: true }))}
+              onPress={() => state.setCategoryPickerVisible(true)}
             />
           )}
           {ruleSet && state.startDate != null ? (
@@ -280,7 +197,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
             title={isNotNullOrBlank(state.description) ? t('description') : t('add_description')}
             subtitle={isNotNullOrBlank(state.description) ? state.description : null}
             chevron
-            onPress={() => onEvent(E.OnDescriptionModalVisible({ visible: true }))}
+            onPress={() => state.setDescriptionSheetVisible(true)}
           />
         </ListGroup>
 
@@ -297,110 +214,113 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
       {/* ---- sheets & dialogs ---- */}
 
       <PaymentTypeSheet
-        visible={state.transactionTypeModalVisible}
-        onDismiss={() => onEvent(E.OnTransactionTypeModalVisible({ visible: false }))}
+        visible={state.typeSheetVisible}
+        onDismiss={() => state.setTypeSheetVisible(false)}
         selected={type}
         onSelect={(newTransactionType) => {
-          onEvent(E.OnTransactionTypeModalVisible({ visible: false }));
-          onEvent(E.OnSetTransactionType({ newTransactionType }));
+          state.setTypeSheetVisible(false);
+          state.updateType(newTransactionType);
           if (shouldFocusAmount(state.amount)) {
-            onEvent(E.OnAmountModalVisible({ visible: true }));
+            state.setAmountSheetVisible(true);
           }
         }}
       />
 
       <AmountSheet
-        visible={state.amountModalVisible}
-        onDismiss={() => onEvent(E.OnAmountModalVisible({ visible: false }))}
+        visible={state.amountSheetVisible}
+        onDismiss={() => state.setAmountSheetVisible(false)}
         currency={state.currency}
         initialAmount={state.amount}
         tone={moneyKind(type) === 'income' ? 'income' : moneyKind(type) === 'expense' ? 'expense' : 'transfer'}
         title={typeLabel(type)}
         onConfirm={(newAmount) => {
-          onEvent(E.OnAmountChanged({ newAmount }));
+          state.updateAmount(newAmount);
           if (shouldFocusCategory(state.category, type)) {
-            onEvent(E.OnCategoryModalVisible({ visible: true }));
+            state.setCategoryPickerVisible(true);
           } else if (shouldFocusRecurring(state.startDate, state.intervalN, state.intervalType, state.oneTime)) {
             showRecurringRuleModal();
-          } else if (shouldFocusTitle(new TextFieldValue(title), type)) {
+          } else if (shouldFocusTitle(title, type)) {
             focusTitle();
           }
         }}
       />
 
       <AccountPicker
-        visible={accountPickerVisible}
-        onDismiss={() => setAccountPickerVisible(false)}
+        visible={state.accountPickerVisible}
+        onDismiss={() => state.setAccountPickerVisible(false)}
         accounts={state.accounts}
         baseCurrency={state.currency}
         selectedId={state.account?.id ?? null}
-        onSelect={(newAccount) => onEvent(E.OnAccountChanged({ newAccount }))}
-        onAddNew={() =>
-          onEvent(E.OnAccountModalDataChanged({ accountModalData: accountModalData(null, state.currency, 0.0) }))
-        }
+        onSelect={state.updateAccount}
+        onAddNew={() => state.setAccountEditVisible(true)}
       />
 
       <CategoryPicker
-        visible={state.categoryModalVisible}
-        onDismiss={() => onEvent(E.OnCategoryModalVisible({ visible: false }))}
+        visible={state.categoryPickerVisible}
+        onDismiss={() => state.setCategoryPickerVisible(false)}
         categories={state.categories}
         selectedId={state.category?.id.value ?? null}
         onSelect={(newCategory) => {
-          onEvent(E.OnCategoryChanged({ newCategory }));
+          state.updateCategory(newCategory);
           // Kotlin opened the rule modal after every category pick; here only while the rule is still missing.
           if (shouldFocusRecurring(state.startDate, state.intervalN, state.intervalType, state.oneTime)) {
             showRecurringRuleModal();
-          } else if (shouldFocusTitle(new TextFieldValue(title), type)) {
+          } else if (shouldFocusTitle(title, type)) {
             focusTitle();
           }
         }}
-        onClear={() => onEvent(E.OnCategoryChanged({ newCategory: null }))}
-        onAddNew={() => onEvent(E.OnCategoryModalDataChanged({ categoryModalData: categoryModalData(null) }))}
-        onEdit={(c) => onEvent(E.OnCategoryModalDataChanged({ categoryModalData: categoryModalData(c) }))}
+        onClear={() => state.updateCategory(null)}
+        onAddNew={() => state.setCategoryEdit({ category: null })}
+        onEdit={(category) => state.setCategoryEdit({ category })}
       />
 
+      {/* Kotlin `AccountModalData(account = null, baseCurrency = currency, balance = 0.0)` */}
       <AccountEditSheet
-        {...accountEditPropsFrom(state.accountModalData)}
-        onDismiss={() => onEvent(E.OnAccountModalDataChanged({ accountModalData: null }))}
-        onCreate={(data) => onEvent(E.OnCreateAccount({ data }))}
+        visible={state.accountEditVisible}
+        account={null}
+        baseCurrency={state.currency}
+        balance={0.0}
+        onDismiss={() => state.setAccountEditVisible(false)}
+        onCreate={(data) => void state.createAccount(data)}
       />
 
       <CategoryEditSheet
-        {...categoryEditPropsFrom(state.categoryModalData)}
-        onDismiss={() => onEvent(E.OnCategoryModalDataChanged({ categoryModalData: null }))}
-        onCreate={(data) => onEvent(E.OnCreateCategory({ data }))}
-        onEdit={(updatedCategory) => onEvent(E.OnEditCategory({ updatedCategory }))}
+        visible={state.categoryEdit != null}
+        category={state.categoryEdit?.category ?? null}
+        onDismiss={() => state.setCategoryEdit(null)}
+        onCreate={(data) => void state.createCategory(data)}
+        onEdit={(updatedCategory) => void state.editCategory(updatedCategory)}
       />
 
       <RecurringRuleSheet
-        modal={state.recurringRuleModalData}
-        onDismiss={() => onEvent(E.OnRecurringRuleModalDataChanged({ recurringRuleModalData: null }))}
+        modal={state.recurringRule}
+        onDismiss={state.closeRecurringRule}
         onRuleChanged={(startDate, oneTime, intervalN, intervalType) => {
-          onEvent(E.OnRuleChanged({ startDate, oneTime, intervalN, intervalType }));
+          state.updateRule(startDate, oneTime, intervalN, intervalType);
           if (shouldFocusCategory(state.category, type)) {
-            onEvent(E.OnCategoryModalVisible({ visible: true }));
-          } else if (shouldFocusTitle(new TextFieldValue(title), type)) {
+            state.setCategoryPickerVisible(true);
+          } else if (shouldFocusTitle(title, type)) {
             focusTitle();
           }
         }}
       />
 
       <DescriptionSheet
-        visible={state.descriptionModalVisible}
-        onDismiss={() => onEvent(E.OnDescriptionModalVisible({ visible: false }))}
+        visible={state.descriptionSheetVisible}
+        onDismiss={() => state.setDescriptionSheetVisible(false)}
         description={state.description}
-        onDescriptionChanged={(newDescription) => onEvent(E.OnDescriptionChanged({ newDescription }))}
+        onDescriptionChanged={state.updateDescription}
       />
 
       <Dialog
-        visible={state.deleteTransactionModalVisible}
-        onDismiss={() => onEvent(E.OnDeleteTransactionModalVisible({ visible: false }))}
+        visible={state.deleteDialogVisible}
+        onDismiss={() => state.setDeleteDialogVisible(false)}
         title={t('confirm_deletion')}
         message={t('planned_payment_confirm_deletion_description')}
         confirmLabel={t('delete')}
         destructive
-        onConfirm={() => onEvent(E.OnDelete)}
+        onConfirm={() => void state.delete()}
       />
     </Screen>
   );
-});
+}
