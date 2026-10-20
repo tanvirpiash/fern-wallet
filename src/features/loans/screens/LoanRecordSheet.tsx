@@ -27,7 +27,7 @@ import { Button, Card, Dialog, Divider, IconButton, Icons, Segmented, Sheet, Tex
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
+import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import type { LoanRecordEdit, NewLoanRecordData } from '../logic/loanWrites';
 import type { LoanRecordModalData } from '../logic/modals';

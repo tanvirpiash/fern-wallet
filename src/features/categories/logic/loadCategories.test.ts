@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Color } from '@ivy/compose/ui/graphics';
 import { CAR, FOOD, seedWallet } from '../../../../test/featureFixtures';
 import { findAll } from '../data/categories';
 import { createCategory, reorderCategories } from './categoryActions';
@@ -31,8 +30,8 @@ describe('loadCategoriesWithStats', () => {
       [FOOD, 1],
     ]);
 
-    await createCategory({ name: ' Gym ', color: Color(0xff112233 | 0), icon: null });
-    await createCategory({ name: '   ', color: Color(0), icon: null });
+    await createCategory({ name: ' Gym ', color: 0xff112233 | 0, icon: null });
+    await createCategory({ name: '   ', color: 0, icon: null });
     const rows = await findAll();
     expect(rows.map((it) => [it.name, it.orderNum])).toEqual([
       ['Car', 0],

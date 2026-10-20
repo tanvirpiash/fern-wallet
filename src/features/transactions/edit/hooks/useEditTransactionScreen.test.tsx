@@ -12,7 +12,6 @@ import { account, category, transaction } from '../../../../../test/featureFixtu
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../../test/room/InMemoryRoom';
 import { routerStub } from '../../../../../test/stubs/expo-router';
 import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
-import { Color } from '@ivy/compose/ui/graphics';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -284,7 +283,7 @@ describe('useEditTransactionScreen', () => {
   it('create category from the sheet selects it', async () => {
     const screen = await render(newScreen(EXPENSE, { accountId: USD }));
     expect(screen.current().category).toBeNull();
-    await act(async () => screen.current().createCategory({ name: 'Rent', color: Color(0xff112233), icon: null }));
+    await act(async () => screen.current().createCategory({ name: 'Rent', color: 0xff112233 | 0, icon: null }));
     await settle();
     expect(screen.current().category?.name).toBe('Rent');
     expect(screen.current().categories.map((it) => it.name)).toContain('Rent');

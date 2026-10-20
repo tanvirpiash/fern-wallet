@@ -10,10 +10,10 @@ import { useState } from 'react';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
+import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { LOANS_TABLE, type Loan } from '../data/loans';
 import { LOAN_RECORDS_TABLE, type LoanRecord } from '../data/loanRecords';
-import { createAccount } from '../logic/legacyBridge';
+import { createAccount } from '@ivy/features/accounts/logic/accountCreator';
 import { loadLoanDetails, type DisplayLoanRecord } from '../logic/loanDetails';
 import {
   addLoanRecord,

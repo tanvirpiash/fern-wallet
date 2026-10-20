@@ -1,15 +1,13 @@
 /**
  * The Balance screen's numbers (Kotlin `BalanceViewModel.start`): the wallet balance now, the planned payments of a
  * period (× the months ahead) and the balance after them. The wallet balance and the planned payments amount are
- * `walletBalance` and the shared legacy `PlannedPaymentsLogic` (called through `runLegacy`).
+ * `walletBalance` and `plannedPaymentsAmountFor`.
  */
-import * as Effect from 'effect/Effect';
-import { runLegacy } from '@ivy/core/legacy';
 import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
 import { walletBalance } from '@ivy/features/accounts/logic/balance';
 import { findFirst } from '@ivy/features/settings/data/settings';
 import { toRange, type TimePeriod } from '@ivy/core/time/period';
-import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
+import { plannedPaymentsAmountFor } from '@ivy/features/planned/logic/plannedPayments';
 
 export interface BalanceData {
   readonly baseCurrencyCode: string;
@@ -42,12 +40,7 @@ export async function loadBalance(period: TimePeriod, numberOfMonthsAhead: numbe
 
   // + positive if Income > Expenses else - negative
   const range = toRange(period, useAppContext.getState().startDayOfMonth);
-  const plannedPayments = await runLegacy(
-    Effect.gen(function* () {
-      const plannedPaymentsLogic = yield* PlannedPaymentsLogic.Tag;
-      return yield* plannedPaymentsLogic.plannedPaymentsAmountFor(range);
-    }),
-  );
+  const plannedPayments = await plannedPaymentsAmountFor(range);
   const plannedPaymentsAmount = plannedPayments * (numberOfMonthsAhead >= 0 ? numberOfMonthsAhead : 1.0);
 
   return {

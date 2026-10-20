@@ -1,8 +1,5 @@
-import * as Effect from 'effect/Effect';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Context } from '@ivy/android/content/Context';
 import { appDataStore } from '@ivy/core/storage/jsonStore';
-import { IvyFeatures } from '@ivy/domain/features/IvyFeatures';
 import { featureSections } from '../hooks/useFeatureFlagsScreen';
 import {
   ALL_FEATURE_FLAGS,
@@ -65,14 +62,5 @@ describe('feature flags', () => {
       ['Undefined', 'x'],
       ['Other', 'y'],
     ]);
-  });
-
-  it('the legacy `Features` adapter reads the same store', async () => {
-    const features = new IvyFeatures();
-    const context = {} as Context;
-    expect(await Effect.runPromise(features.sortCategoriesAscending.isEnabled(context))).toBe(false);
-    appDataStore.update({ feature_sort_categories_ascending: true });
-    expect(await Effect.runPromise(features.sortCategoriesAscending.isEnabled(context))).toBe(true);
-    expect(await Effect.runPromise(features.showDecimalNumber.isEnabled(context))).toBe(true);
   });
 });

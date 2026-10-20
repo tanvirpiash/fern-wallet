@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
-import { runLegacy } from '@ivy/core/legacy';
 import { Instant } from '@js-joda/core';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -8,11 +7,12 @@ import { Theme } from '@ivy/features/settings/data/settings';
 import { saveMany as saveTransactions, TransactionType } from '@ivy/features/transactions/data/transactions';
 import { TimePeriod } from '@ivy/core/time/period';
 import { account, transaction } from '../../../../test/featureFixtures';
+import { plannedPaymentsAmountFor } from '@ivy/features/planned/logic/plannedPayments';
 import { loadBalance } from './balance';
 
-// The planned payments amount is legacy logic (its own tests): `runLegacy` answers it. The wallet balance comes from
-// one BGN account whose only transaction is an income of `balance`.
-vi.mock('@ivy/core/legacy', () => ({ runLegacy: vi.fn() }));
+// The planned payments amount of the period (`plannedPaymentsAmountFor`) has its own tests and is mocked. The wallet
+// balance comes from one BGN account whose only transaction is an income of `balance`.
+vi.mock('@ivy/features/planned/logic/plannedPayments', () => ({ plannedPaymentsAmountFor: vi.fn() }));
 
 async function legacyAnswers(balance: number, plannedPayments: number): Promise<void> {
   await accounts.saveMany([account('acc', 'BGN', 0)]);
@@ -22,12 +22,12 @@ async function legacyAnswers(balance: number, plannedPayments: number): Promise<
       dateTime: Instant.parse('2020-01-01T00:00:00Z'),
     }),
   ]);
-  vi.mocked(runLegacy).mockResolvedValueOnce(plannedPayments);
+  vi.mocked(plannedPaymentsAmountFor).mockResolvedValueOnce(plannedPayments);
 }
 
 describe('loadBalance', () => {
   beforeEach(async () => {
-    vi.mocked(runLegacy).mockReset();
+    vi.mocked(plannedPaymentsAmountFor).mockReset();
     await inMemoryIvyRoomDatabase();
     await settings.save({
       theme: Theme.AUTO,

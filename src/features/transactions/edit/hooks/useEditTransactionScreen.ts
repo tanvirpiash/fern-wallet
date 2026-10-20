@@ -22,8 +22,11 @@ import * as settings from '@ivy/features/settings/data/settings';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
 import { resetTo } from '@ivy/navigation/routing';
 import { Routes, type EditTransactionScreen } from '@ivy/navigation/Screens';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
-import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
+import { createAccount, type CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+import { createCategory, editCategory, type CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
+import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
+import { updateAssociatedLoanData } from '@ivy/features/loans/logic/loanTransactions';
+import { payOrGet } from '@ivy/features/planned/logic/plannedPayments';
 import {
   associateTag,
   associatedTagIds,
@@ -56,7 +59,6 @@ import {
   type Tag,
   type Transaction,
 } from '../logic/editTransaction';
-import * as legacy from '../logic/legacy';
 import { suggestTitles } from '../logic/titleSuggestions';
 import {
   nowInstant,
@@ -280,7 +282,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       );
 
       if (f.loaded.loanId != null) {
-        await legacy.updateAssociatedLoanData(
+        await updateAssociatedLoanData(
           { ...f.loaded },
           () => set({ backgroundProcessingStarted: true }),
           () => set({ backgroundProcessingStarted: false }),
@@ -340,7 +342,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         exchangeRate: options.exchangeRate ?? null,
         resetRate: options.resetRate ?? false,
       },
-      legacy.convertAmount,
+      convertAmount,
     );
     set({ customExchangeRateState: next.state });
     if (next.save) saveIfEditMode();
@@ -495,7 +497,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     onPayPlannedPayment: (): void =>
       launch(
         (async () => {
-          const paid = await legacy.payPlannedPayment(loadedTransaction());
+          const paid = await payOrGet(loadedTransaction());
           if (paid == null) return;
           fields.current.loaded = paid;
           fields.current.paidHistory = paid.paidForDateTime;
@@ -525,14 +527,14 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     createCategory: (data: CreateCategoryData): void =>
       launch(
         (async () => {
-          const created = await legacy.createCategory(data);
+          const created = await createCategory(data);
           if (created != null) onCategoryChanged(created);
         })(),
       ),
 
-    editCategory: (updatedCategory: Category): void => launch(legacy.editCategory(updatedCategory)),
+    editCategory: (updatedCategory: Category): void => launch(editCategory(updatedCategory)),
 
-    createAccount: (data: CreateAccountData): void => launch(legacy.createAccount(data)),
+    createAccount: (data: CreateAccountData): void => launch(createAccount(data)),
 
     save,
 

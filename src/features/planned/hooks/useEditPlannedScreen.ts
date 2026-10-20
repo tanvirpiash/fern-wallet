@@ -12,8 +12,8 @@ import * as accounts from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import * as settings from '@ivy/features/settings/data/settings';
 import { mandatoryFilled, type EditPlannedScreen } from '@ivy/navigation/Screens';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
-import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
+import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
 import {
   createAccount,
   createCategory,

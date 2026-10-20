@@ -1,21 +1,14 @@
 /**
- * Calls into the not-yet-migrated shared domain code used by the report and pie chart screens (`runLegacy`), plus
- * the account / category / tag lists they show (table models).
+ * The account / category / tag lists the report and pie chart screens show (table models) and their planned
+ * payment actions (pay / skip of the legacy `Transaction`s the report state holds).
  */
-import * as Effect from 'effect/Effect';
-import type * as Context from 'effect/Context';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import { runLegacy } from '@ivy/core/legacy';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
 import { findAllTags, findTagsByText, type Tag } from '@ivy/features/tags/logic/tags';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
-
-/** The app runtime's instance of a legacy service. */
-export function legacyService<T>(tag: Context.Service<T, T>): Promise<T> {
-  return runLegacy(Effect.service(tag));
-}
+import { fromLegacyTransaction } from '@ivy/data/repository/tableModels';
+import { payOrGet, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
 
 /** Every account (Kotlin `AccountsAct`: the table rows, deleted ones left out, by `orderNum`). */
 export function loadAccounts(): Promise<readonly Account[]> {
@@ -33,14 +26,12 @@ export function searchTags(query: string): Promise<readonly Tag[]> {
   return text.length > 0 ? findTagsByText(text) : findAllTags();
 }
 
-/** Pays (or gets) a planned transaction, or skips it (`PlannedPaymentsLogic.payOrGetLegacy`). */
+/** Pays (or gets) a planned transaction, or skips it (Kotlin `PlannedPaymentsLogic.payOrGetLegacy`). */
 export async function payOrSkipPlanned(transaction: LegacyTransaction, skip: boolean): Promise<void> {
-  const logic = await legacyService(PlannedPaymentsLogic.Tag);
-  await runLegacy(logic.payOrGetLegacy(transaction, undefined, skip, () => Effect.void));
+  await payOrGet(fromLegacyTransaction(transaction), skip);
 }
 
 /** Skips every given planned transaction ("Skip all"). */
 export async function skipAllPlanned(transactions: readonly LegacyTransaction[]): Promise<void> {
-  const logic = await legacyService(PlannedPaymentsLogic.Tag);
-  await runLegacy(logic.payOrGetLegacy(transactions, undefined, true, () => Effect.void));
+  await skipPlannedPayments(transactions.map(fromLegacyTransaction));
 }

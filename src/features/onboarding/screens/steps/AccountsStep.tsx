@@ -8,7 +8,7 @@ import type { ImmutableList } from '@ivy/kotlin/collections';
 import type { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
+import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../components';
 import { t } from '@ivy/core/i18n';
 
@@ -98,7 +98,7 @@ export function AccountsStep({
           Tap a suggestion to add it.
         </FText>
         <SuggestionChips
-          suggestions={visible.map((s, i) => ({ key: String(i), name: s.name, color: s.color.toArgb() }))}
+          suggestions={visible.map((s, i) => ({ key: String(i), name: s.name, color: s.color }))}
           onAdd={(key) => {
             const s = visible[Number(key)];
             if (s) onCreateAccount(s);

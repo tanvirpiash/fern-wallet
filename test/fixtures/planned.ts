@@ -1,24 +1,9 @@
-/**
- * Test fixtures for the planned-payment logic tests: rows for the in-memory database and the legacy services the
- * logic reaches through `runLegacy` (built once per test file on the app runtime).
- */
+/** Test fixtures for the planned-payment logic tests: rows for the in-memory database. */
 import { Instant } from '@js-joda/core';
-import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
-import { component } from '@ivy/di/Hilt';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { Theme, type Settings } from '@ivy/features/settings/data/settings';
-import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
-import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
-import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from '@ivy/features/planned/data/plannedPaymentRules';
-
-export async function legacyRuntime(): Promise<void> {
-  if (!isAppRuntimeReady()) {
-    await initAppRuntime(component(PlannedPaymentsLogic, PlannedPaymentsGenerator, CategoryCreator, AccountCreator));
-  }
-}
 
 export const settingsRow = (currency = 'USD'): Settings => ({
   theme: Theme.AUTO,

@@ -1,14 +1,10 @@
 /**
  * Main screen logic (Kotlin `MainViewModel`): the start (base currency, backup flag, exchange-rate sync) and creating
- * an account from the new-account sheet (legacy `AccountCreator` via `runLegacy`: account + initial balance
- * transaction).
+ * an account from the new-account sheet (`accountCreator`: account + initial balance transaction).
  */
-import * as Effect from 'effect/Effect';
 import { setDataBackupCompleted } from '@ivy/core/appContext';
-import { runLegacy } from '@ivy/core/legacy';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
+import { createAccount as createNewAccount, type CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 
@@ -24,5 +20,5 @@ export async function startMain(): Promise<void> {
 
 /** Kotlin `createAccount(data)`. */
 export async function createAccount(data: CreateAccountData): Promise<void> {
-  await runLegacy(AccountCreator.Tag.use((it) => it.createAccount(data, () => Effect.void)));
+  await createNewAccount(data);
 }

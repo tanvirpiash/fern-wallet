@@ -1,27 +1,42 @@
 /**
  * What the account / category detail screen shows for a period (Kotlin `TransactionsViewModel.start` and its
  * `initFor*` branches): header numbers, the period's history with date dividers, upcoming and overdue planned
- * payments. Account numbers: `accounts/logic/balance`; history: `./history`; the category / unspecified branches and
- * the account's planned payments are the shared legacy logic (`WalletAccountLogic`, `WalletCategoryLogic`), called
- * through `runLegacy` until the domain pass ports them.
+ * payments. Account numbers: `accounts/logic/balance`; history: `./history`; the account's planned payments:
+ * `walletAccount`; the category / unspecified branches: `categoryLogic`.
  */
-import type * as Effect from 'effect/Effect';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { runLegacy } from '@ivy/core/legacy';
 import { t } from '@ivy/core/i18n';
 import { Money } from '@ivy/core/money/decimal';
 import { exchange } from '@ivy/core/money/exchange';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
-import { domainToLegacyTransaction, toDomainCategory, toLegacyTransaction } from '@ivy/data/repository/tableModels';
+import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
+import { accountOverdue, accountUpcoming } from '@ivy/features/accounts/logic/walletAccount';
+import {
+  calculateCategoryExpenses,
+  calculateCategoryIncome,
+  calculateUnspecifiedBalance,
+  calculateUnspecifiedExpenses,
+  calculateUnspecifiedIncome,
+  categoryBalance,
+  historyByCategory,
+  historyUnspecified,
+  ofAccounts,
+  overdueByCategory,
+  overdueUnspecified,
+  sumOfAccounts,
+  upcomingByCategory,
+  upcomingUnspecified,
+  type TypedAmount,
+} from '@ivy/features/categories/logic/categoryLogic';
+import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
+import type { Transaction as TableTransaction } from '../data/transactions';
 import { RedLight } from '@ivy/design/l0_system/Colors';
 import { UUID } from '@ivy/kotlin/UUID';
 import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { toRange, type TimePeriod } from '@ivy/core/time/period';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
-import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
 import {
   findAll as findAllAccounts,
   findById as findAccountById,
@@ -149,12 +164,6 @@ export async function loadTransactionsScreen(
   };
 }
 
-const accountLogic = <A>(f: (logic: WalletAccountLogic) => Effect.Effect<A>): Promise<A> =>
-  runLegacy(WalletAccountLogic.Tag.use(f));
-
-const categoryLogic = <A>(f: (logic: WalletCategoryLogic) => Effect.Effect<A>): Promise<A> =>
-  runLegacy(WalletCategoryLogic.Tag.use(f));
-
 /** Kotlin `initForAccount`. */
 async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
   const { baseCurrency, range } = common;
@@ -196,17 +205,35 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
     expenses: incomeExpense.expense.toNumber(),
     initWithTransactions: false,
     history,
-    upcoming: {
-      income: await accountLogic((it) => it.calculateUpcomingIncome(initialAccount, range)),
-      expenses: await accountLogic((it) => it.calculateUpcomingExpenses(initialAccount, range)),
-      trns: (await accountLogic((it) => it.upcoming(initialAccount, range))).map(domainToLegacyTransaction),
-    },
-    overdue: {
-      income: await accountLogic((it) => it.calculateOverdueIncome(initialAccount, range)),
-      expenses: await accountLogic((it) => it.calculateOverdueExpenses(initialAccount, range)),
-      trns: (await accountLogic((it) => it.overdue(initialAccount, range))).map(domainToLegacyTransaction),
-    },
+    upcoming: legacyDue(await accountUpcoming(initialAccount.id, range)),
+    overdue: legacyDue(await accountOverdue(initialAccount.id, range)),
   };
+}
+
+/** A planned section with its transactions as the legacy model the screen shows. */
+function legacyDue(due: { trns: readonly TableTransaction[]; income: number; expenses: number }): DueTotals {
+  return { trns: due.trns.map((it) => toLegacyTransaction(it)), income: due.income, expenses: due.expenses };
+}
+
+/** The amount (as a double) and type of a legacy transaction. */
+const typedAmount = (it: Transaction): TypedAmount => ({
+  accountId: it.accountId,
+  type: it.type,
+  amount: it.amount.toDouble(),
+});
+
+/**
+ * Kotlin `LegacyTrnDateDividers.withDateDividers(exchangeRatesLogic, …)`: the transactions grouped by day, each day
+ * after a divider with its income / expenses in the base currency, converted with the deprecated `convertAmount`
+ * (account currency, else the base currency; a missing account converts from "").
+ */
+async function withDateDividers(transactions: readonly Transaction[]): Promise<TransactionHistoryItem[]> {
+  const baseCurrency = (await findSettings()).currency;
+  return legacyWithDateDividers(transactions, baseCurrency, async (accountId, amount) => {
+    const account = await findAccountById(accountId);
+    const fromCurrency = account != null ? (account.currency ?? baseCurrency) : '';
+    return Money.of(await convertAmount(baseCurrency, amount.toNumber(), fromCurrency, baseCurrency));
+  });
 }
 
 /**
@@ -223,31 +250,32 @@ async function forCategory(
   const accountFilterSet: ReadonlySet<UUID> = new Set(accountFilterList);
   const validCategory = await findCategory(categoryId);
   if (validCategory == null) throw new Error('category not found');
-  const category = toDomainCategory(validCategory);
 
   let balance: number;
   let income: number;
   let expenses: number;
   let history: TransactionHistoryItem[];
   if (transactions == null) {
-    balance = await categoryLogic((it) => it.calculateCategoryBalance(category, range, accountFilterSet));
-    income = await categoryLogic((it) => it.calculateCategoryIncome(category, range, accountFilterSet));
-    expenses = await categoryLogic((it) => it.calculateCategoryExpenses(category, range, accountFilterSet));
-    history = await categoryLogic((it) =>
-      it.historyByCategoryAccountWithDateDividers(category, range, new Set(accountFilterList)),
-    );
+    const categoryHistory = await historyByCategory(categoryId, range, accountFilterSet);
+    balance = await categoryBalance(categoryHistory);
+    income = await calculateCategoryIncome(categoryId, range, accountFilterSet);
+    expenses = await calculateCategoryExpenses(categoryId, range, accountFilterSet);
+    history = await withDateDividers(categoryHistory.map((it) => toLegacyTransaction(it)));
   } else {
     const trans = transactions.filter((it) => it.type !== TransactionType.TRANSFER && it.categoryId === categoryId);
     const incomeTrans = transactions.filter((it) => it.categoryId === categoryId && it.type === TransactionType.INCOME);
     const expenseTrans = transactions.filter(
       (it) => it.categoryId === categoryId && it.type === TransactionType.EXPENSE,
     );
-    balance = await categoryLogic((it) => it.calculateCategoryBalance(category, range, accountFilterSet, trans));
-    income = await categoryLogic((it) => it.calculateCategoryIncome(incomeTrans, accountFilterSet));
-    expenses = await categoryLogic((it) => it.calculateCategoryExpenses(expenseTrans, accountFilterSet));
-    history = await categoryLogic((it) =>
-      it.historyByCategoryAccountWithDateDividers(category, range, new Set(accountFilterList), trans),
-    );
+    // Kotlin quirk: when nothing of the list is left for the category, the stats and history come from the database
+    const categoryHistory: readonly Transaction[] =
+      trans.length > 0
+        ? ofAccounts(trans, accountFilterSet)
+        : (await historyByCategory(categoryId, range, accountFilterSet)).map((it) => toLegacyTransaction(it));
+    balance = await categoryBalance(categoryHistory.map(typedAmount));
+    income = await sumOfAccounts(incomeTrans.map(typedAmount), accountFilterSet);
+    expenses = await sumOfAccounts(expenseTrans.map(typedAmount), accountFilterSet);
+    history = await withDateDividers(categoryHistory);
   }
 
   return {
@@ -259,16 +287,8 @@ async function forCategory(
     expenses,
     initWithTransactions: transactions != null,
     history,
-    upcoming: {
-      income: await categoryLogic((it) => it.calculateUpcomingIncomeByCategory(category, range)),
-      expenses: await categoryLogic((it) => it.calculateUpcomingExpensesByCategory(category, range)),
-      trns: await categoryLogic((it) => it.upcomingByCategoryLegacy(category, range)),
-    },
-    overdue: {
-      income: await categoryLogic((it) => it.calculateOverdueIncomeByCategory(category, range)),
-      expenses: await categoryLogic((it) => it.calculateOverdueExpensesByCategory(category, range)),
-      trns: await categoryLogic((it) => it.overdueByCategoryLegacy(category, range)),
-    },
+    upcoming: legacyDue(await upcomingByCategory(categoryId, range)),
+    overdue: legacyDue(await overdueByCategory(categoryId, range)),
   };
 }
 
@@ -278,22 +298,14 @@ async function forUnspecified(common: Common): Promise<Detail> {
   return {
     account: null,
     category: null,
-    balance: await categoryLogic((it) => it.calculateUnspecifiedBalance(range)),
+    balance: await calculateUnspecifiedBalance(range),
     balanceBaseCurrency: null,
-    income: await categoryLogic((it) => it.calculateUnspecifiedIncome(range)),
-    expenses: await categoryLogic((it) => it.calculateUnspecifiedExpenses(range)),
+    income: await calculateUnspecifiedIncome(range),
+    expenses: await calculateUnspecifiedExpenses(range),
     initWithTransactions: false,
-    history: await categoryLogic((it) => it.historyUnspecified(range)),
-    upcoming: {
-      income: await categoryLogic((it) => it.calculateUpcomingIncomeUnspecified(range)),
-      expenses: await categoryLogic((it) => it.calculateUpcomingExpensesUnspecified(range)),
-      trns: await categoryLogic((it) => it.upcomingUnspecifiedLegacy(range)),
-    },
-    overdue: {
-      income: await categoryLogic((it) => it.calculateOverdueIncomeUnspecified(range)),
-      expenses: await categoryLogic((it) => it.calculateOverdueExpensesUnspecified(range)),
-      trns: await categoryLogic((it) => it.overdueUnspecifiedLegacy(range)),
-    },
+    history: await withDateDividers((await historyUnspecified(range)).map((it) => toLegacyTransaction(it))),
+    upcoming: legacyDue(await upcomingUnspecified(range)),
+    overdue: legacyDue(await overdueUnspecified(range)),
   };
 }
 

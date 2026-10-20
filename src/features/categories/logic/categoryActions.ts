@@ -1,25 +1,17 @@
 /**
- * Categories screen writes (Kotlin `CategoriesViewModel.createCategory` / `reorder`). Creating goes through the legacy
- * `CategoryCreator` (bridged until D3 ports it). Both write the `categories` table, so the screen's query refetches.
+ * Categories screen writes (Kotlin `CategoriesViewModel.createCategory` / `reorder`). Both write the `categories`
+ * table, so the screen's query refetches.
  */
-import * as Effect from 'effect/Effect';
-import { runLegacy } from '@ivy/core/legacy';
-import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
-import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
 import { saveCategory } from './categories';
+import { createCategory as createNewCategory, type CreateCategoryData } from './categoryCreator';
 import { sortCategories, type CategoryData } from './categoryList';
 import { saveSortOrder, SortOrder } from './sortOrder';
 
 export type { CreateCategoryData };
 
 /** Creates the category (ignored when the name is blank). */
-export function createCategory(data: CreateCategoryData): Promise<void> {
-  return runLegacy(
-    Effect.gen(function* () {
-      const categoryCreator = yield* CategoryCreator.Tag;
-      yield* categoryCreator.createCategory(data, () => Effect.void);
-    }),
-  );
+export async function createCategory(data: CreateCategoryData): Promise<void> {
+  await createNewCategory(data);
 }
 
 /**

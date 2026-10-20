@@ -4,16 +4,7 @@ import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { AppStarter } from '@ivy/domain/AppStarter';
-import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
-import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
-import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
-import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
-import { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
-import { ExchangeRatesLogic } from '@ivy/wallet/domain/deprecated/logic/currency/ExchangeRatesLogic';
-import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
-import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
-import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
+import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -45,40 +36,26 @@ export class IvyAndroidApp {
    */
   static appLayer(): Layer.Layer<unknown> {
     return Layer.mergeAll(
+      component(Context, AppStarter),
+      // legacy Acts the Expo-native features still call through `runLegacy` (domain pass D2b ports them)
       component(
         Context,
         AppStarter,
         // legacy services the migrated features call through `runLegacy` (Settings; Drive backup: BackupDataUseCase)
-        LogoutLogic,
         // RootActivity @Inject fields
         // legacy services the migrated features call through `runLegacy` (Settings)
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
         // Legacy services Expo-native features call through `runLegacy` (planned payments)
-        PlannedPaymentsLogic,
-        PlannedPaymentsGenerator,
-        CategoryCreator,
-        AccountCreator,
       ),
       // legacy services the Expo-native transactions + search features call through `runLegacy`
       component(
-        AccountCreator,
-        CategoryCreator,
-        PlannedPaymentsLogic,
-        WalletAccountLogic,
-        WalletCategoryLogic,
         // Expo-native features call these through `runLegacy` (features/loans)
-        LoanTransactionsLogic,
-      ),
-      // legacy services the Expo-native edit transaction screen calls through `runLegacy`
-      // (src/features/transactions/edit/logic/legacy.ts)
-      component(
-        LoanTransactionsLogic,
-        PlannedPaymentsLogic,
-        CategoryCreator,
-        AccountCreator,
-        ExchangeRatesLogic,
-        // `runLegacy` services of the Expo-native onboarding feature
-        PreloadDataLogic,
+        // transactions + search, accounts / categories (D3: walletAccount, onboarding)
+        // balance
+        // reports + pie chart, onboarding
+        // categories, budgets
+        // main / home / accounts tabs
+        AccountDataAct,
       ),
     );
   }

@@ -1,0 +1,337 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`onboarding defaults (Kotlin PreloadDataLogic) > preloadAccounts / preloadCategories — invalid rows 1`] = `
+{
+  "accounts": {
+    "accounts": {
+      "added": [
+        "{"name":"Bank","currency":"BGN","color":-13293952,"icon":"bank","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        "{"name":"Cash","currency":"BGN","color":-15414114,"icon":"cash","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      ],
+      "removed": [],
+    },
+  },
+  "categories": {
+    "categories": {
+      "added": [
+        "{"name":"Bills & Fees","color":-49056,"icon":"bills","orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        "{"name":"Entertainment","color":-876752,"icon":"game","orderNum":4,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000005"}",
+        "{"name":"Food & Drinks","color":-15414114,"icon":"fooddrink","orderNum":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        "{"name":"Gifts","color":-13099,"icon":"gift","orderNum":6,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000007"}",
+        "{"name":"Groceries","color":-5573920,"icon":"groceries","orderNum":3,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000004"}",
+        "{"name":"Health","color":-2765569,"icon":"health","orderNum":7,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000008"}",
+        "{"name":"Investments","color":-13293952,"icon":"leaf","orderNum":8,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000009"}",
+        "{"name":"Loans","color":-14261632,"icon":"loan","orderNum":9,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-00000000000a"}",
+        "{"name":"Shopping","color":-9744897,"icon":"shopping","orderNum":5,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000006"}",
+        "{"name":"Transport","color":-2151,"icon":"transport","orderNum":2,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000003"}",
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`onboarding defaults (Kotlin PreloadDataLogic) > preloadAccounts / preloadCategories — multi-currency 1`] = `
+{
+  "accounts": {
+    "accounts": {
+      "added": [
+        "{"name":"Bank","currency":"EUR","color":-13293952,"icon":"bank","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        "{"name":"Cash","currency":"EUR","color":-15414114,"icon":"cash","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      ],
+      "removed": [],
+    },
+  },
+  "categories": {
+    "categories": {
+      "added": [
+        "{"name":"Bills & Fees","color":-49056,"icon":"bills","orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        "{"name":"Entertainment","color":-876752,"icon":"game","orderNum":4,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000005"}",
+        "{"name":"Food & Drinks","color":-15414114,"icon":"fooddrink","orderNum":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        "{"name":"Gifts","color":-13099,"icon":"gift","orderNum":6,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000007"}",
+        "{"name":"Groceries","color":-5573920,"icon":"groceries","orderNum":3,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000004"}",
+        "{"name":"Health","color":-2765569,"icon":"health","orderNum":7,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000008"}",
+        "{"name":"Investments","color":-13293952,"icon":"leaf","orderNum":8,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000009"}",
+        "{"name":"Loans","color":-14261632,"icon":"loan","orderNum":9,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-00000000000a"}",
+        "{"name":"Shopping","color":-9744897,"icon":"shopping","orderNum":5,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000006"}",
+        "{"name":"Transport","color":-2151,"icon":"transport","orderNum":2,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000003"}",
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`onboarding defaults (Kotlin PreloadDataLogic) > preloadAccounts / preloadCategories — no settings 1`] = `
+{
+  "accounts": {
+    "accounts": {
+      "added": [
+        "{"name":"Bank","currency":"USD","color":-13293952,"icon":"bank","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        "{"name":"Cash","currency":"USD","color":-15414114,"icon":"cash","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      ],
+      "removed": [],
+    },
+  },
+  "categories": {
+    "categories": {
+      "added": [
+        "{"name":"Bills & Fees","color":-49056,"icon":"bills","orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        "{"name":"Entertainment","color":-876752,"icon":"game","orderNum":4,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000005"}",
+        "{"name":"Food & Drinks","color":-15414114,"icon":"fooddrink","orderNum":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        "{"name":"Gifts","color":-13099,"icon":"gift","orderNum":6,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000007"}",
+        "{"name":"Groceries","color":-5573920,"icon":"groceries","orderNum":3,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000004"}",
+        "{"name":"Health","color":-2765569,"icon":"health","orderNum":7,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000008"}",
+        "{"name":"Investments","color":-13293952,"icon":"leaf","orderNum":8,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000009"}",
+        "{"name":"Loans","color":-14261632,"icon":"loan","orderNum":9,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-00000000000a"}",
+        "{"name":"Shopping","color":-9744897,"icon":"shopping","orderNum":5,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000006"}",
+        "{"name":"Transport","color":-2151,"icon":"transport","orderNum":2,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000003"}",
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`onboarding defaults (Kotlin PreloadDataLogic) > preloadAccounts / preloadCategories — tagged 1`] = `
+{
+  "accounts": {
+    "accounts": {
+      "added": [
+        "{"name":"Bank","currency":"USD","color":-13293952,"icon":"bank","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        "{"name":"Cash","currency":"USD","color":-15414114,"icon":"cash","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      ],
+      "removed": [],
+    },
+  },
+  "categories": {
+    "categories": {
+      "added": [
+        "{"name":"Bills & Fees","color":-49056,"icon":"bills","orderNum":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        "{"name":"Entertainment","color":-876752,"icon":"game","orderNum":4,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000005"}",
+        "{"name":"Food & Drinks","color":-15414114,"icon":"fooddrink","orderNum":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        "{"name":"Gifts","color":-13099,"icon":"gift","orderNum":6,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000007"}",
+        "{"name":"Groceries","color":-5573920,"icon":"groceries","orderNum":3,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000004"}",
+        "{"name":"Health","color":-2765569,"icon":"health","orderNum":7,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000008"}",
+        "{"name":"Investments","color":-13293952,"icon":"leaf","orderNum":8,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000009"}",
+        "{"name":"Loans","color":-14261632,"icon":"loan","orderNum":9,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-00000000000a"}",
+        "{"name":"Shopping","color":-9744897,"icon":"shopping","orderNum":5,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000006"}",
+        "{"name":"Transport","color":-2151,"icon":"transport","orderNum":2,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000003"}",
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`onboarding defaults (Kotlin PreloadDataLogic) > suggestions 1`] = `
+{
+  "accounts": [
+    [
+      {
+        "balance": 0,
+        "color": -15414114,
+        "currency": "EUR",
+        "icon": "cash",
+        "includeBalance": true,
+        "name": "Cash",
+      },
+      {
+        "balance": 0,
+        "color": -13293952,
+        "currency": "EUR",
+        "icon": "bank",
+        "includeBalance": true,
+        "name": "Bank",
+      },
+      {
+        "balance": 0,
+        "color": -11746305,
+        "currency": "EUR",
+        "icon": "revolut",
+        "includeBalance": true,
+        "name": "Revolut",
+      },
+    ],
+    [
+      {
+        "balance": 0,
+        "color": -15414114,
+        "currency": "usd",
+        "icon": "cash",
+        "includeBalance": true,
+        "name": "Cash",
+      },
+      {
+        "balance": 0,
+        "color": -13293952,
+        "currency": "usd",
+        "icon": "bank",
+        "includeBalance": true,
+        "name": "Bank",
+      },
+      {
+        "balance": 0,
+        "color": -11746305,
+        "currency": "usd",
+        "icon": "revolut",
+        "includeBalance": true,
+        "name": "Revolut",
+      },
+    ],
+    [
+      {
+        "balance": 0,
+        "color": -15414114,
+        "currency": "",
+        "icon": "cash",
+        "includeBalance": true,
+        "name": "Cash",
+      },
+      {
+        "balance": 0,
+        "color": -13293952,
+        "currency": "",
+        "icon": "bank",
+        "includeBalance": true,
+        "name": "Bank",
+      },
+      {
+        "balance": 0,
+        "color": -11746305,
+        "currency": "",
+        "icon": "revolut",
+        "includeBalance": true,
+        "name": "Revolut",
+      },
+    ],
+  ],
+  "categories": [
+    {
+      "color": -15414114,
+      "icon": "fooddrink",
+      "name": "Food & Drinks",
+    },
+    {
+      "color": -49056,
+      "icon": "bills",
+      "name": "Bills & Fees",
+    },
+    {
+      "color": -2151,
+      "icon": "transport",
+      "name": "Transport",
+    },
+    {
+      "color": -5573920,
+      "icon": "groceries",
+      "name": "Groceries",
+    },
+    {
+      "color": -876752,
+      "icon": "game",
+      "name": "Entertainment",
+    },
+    {
+      "color": -9744897,
+      "icon": "shopping",
+      "name": "Shopping",
+    },
+    {
+      "color": -13099,
+      "icon": "gift",
+      "name": "Gifts",
+    },
+    {
+      "color": -2765569,
+      "icon": "health",
+      "name": "Health",
+    },
+    {
+      "color": -13293952,
+      "icon": "leaf",
+      "name": "Investments",
+    },
+    {
+      "color": -14261632,
+      "icon": "loan",
+      "name": "Loans",
+    },
+    {
+      "color": -12223514,
+      "icon": "vehicle",
+      "name": "Car",
+    },
+    {
+      "color": -4980737,
+      "icon": "work",
+      "name": "Work",
+    },
+    {
+      "color": -12196229,
+      "icon": "house",
+      "name": "Home",
+    },
+    {
+      "color": -15540,
+      "icon": "restaurant",
+      "name": "Restaurant",
+    },
+    {
+      "color": -13082,
+      "icon": "family",
+      "name": "Family",
+    },
+    {
+      "color": -12196122,
+      "icon": "people",
+      "name": "Social life",
+    },
+    {
+      "color": -1672379,
+      "icon": "orderfood2",
+      "name": "Order food",
+    },
+    {
+      "color": -4987137,
+      "icon": "travel",
+      "name": "Travel",
+    },
+    {
+      "color": -45825,
+      "icon": "fitness",
+      "name": "Fitness",
+    },
+    {
+      "color": -4557,
+      "icon": "selfdevelopment",
+      "name": "Self-development",
+    },
+    {
+      "color": -6684741,
+      "icon": "clothes2",
+      "name": "Clothes",
+    },
+    {
+      "color": -45914,
+      "icon": "makeup",
+      "name": "Beauty",
+    },
+    {
+      "color": -11746305,
+      "icon": "education",
+      "name": "Education",
+    },
+    {
+      "color": -9063,
+      "icon": "pet",
+      "name": "Pet",
+    },
+    {
+      "color": -3977985,
+      "icon": "sports",
+      "name": "Sports",
+    },
+  ],
+}
+`;

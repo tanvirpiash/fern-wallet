@@ -110,13 +110,17 @@ export async function withDateDividers(
   return out;
 }
 
-/** Kotlin `LegacyTrnsWithDateDivsAct`: legacy `Transaction`s grouped by the local day of their date. */
+/**
+ * Kotlin `LegacyTrnsWithDateDivsAct`: legacy `Transaction`s grouped by the local day of their date. `exchangeToBase`
+ * converts an account's amount to the base currency (default: `ExchangeAct`; the deprecated category logic passes
+ * its own, see `loadTransactionsScreen`).
+ */
 export async function legacyWithDateDividers(
   transactions: readonly LegacyTransaction[],
   baseCurrency: string,
+  exchangeToBase: (accountId: string, amount: Money) => Promise<Money> = baseCurrencyExchanger(baseCurrency),
 ): Promise<HistoryItem[]> {
   if (transactions.length === 0) return [];
-  const exchangeToBase = baseCurrencyExchanger(baseCurrency);
   const sum = async (list: readonly LegacyTransaction[]) => {
     let total = Money.ZERO;
     for (const it of list) total = total.plus(await exchangeToBase(it.accountId, legacyAmount(it.amount)));

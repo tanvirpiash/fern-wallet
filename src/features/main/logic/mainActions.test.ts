@@ -1,13 +1,11 @@
 /**
  * Main screen logic (ported from `MainViewModel`): tab selection + back handling, the start (backup flag, exchange
- * rate sync for the base currency) and account creation through the real app runtime (`AccountCreator`).
+ * rate sync for the base currency) and account creation (`accountCreator`; the balance through the app runtime).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Color } from '@ivy/compose/ui/graphics';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { useAppContext } from '@ivy/core/appContext';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import { findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
@@ -57,9 +55,14 @@ describe('main logic', () => {
   });
 
   it('creates an account with its initial balance', async () => {
-    await createAccount(
-      CreateAccountData({ name: 'Wallet', currency: 'EUR', color: Color(0xff00ff00), icon: null, balance: 12 }),
-    );
+    await createAccount({
+      name: 'Wallet',
+      currency: 'EUR',
+      color: 0xff00ff00 | 0,
+      icon: null,
+      balance: 12,
+      includeBalance: true,
+    });
     const [account] = await findAllAccounts();
     expect([account?.name, account?.currency, account?.includeInBalance]).toEqual(['Wallet', 'EUR', true]);
     expect((await findAllTransactions()).map((it) => [it.accountId, it.amount])).toEqual([[account?.id, 12]]);

@@ -1,0 +1,1387 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > generate: a recurring rule after N happened transactions skips N slots; a one-time rule with one keeps it 1`] = `
+{
+  "o1": {
+    "added": 0,
+    "dueDates": "",
+    "error": undefined,
+    "first": [],
+    "last": [],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d5"}",
+    ],
+  },
+  "r1": {
+    "added": 34,
+    "dueDates": "2022-03-15T10:00:00.000Z 2022-04-15T10:00:00.000Z 2022-05-15T10:00:00.000Z 2022-06-15T10:00:00.000Z 2022-07-15T10:00:00.000Z 2022-08-15T10:00:00.000Z 2022-09-15T10:00:00.000Z 2022-10-15T10:00:00.000Z 2022-11-15T10:00:00.000Z 2022-12-15T10:00:00.000Z 2023-01-15T10:00:00.000Z 2023-02-15T10:00:00.000Z 2023-03-15T10:00:00.000Z 2023-04-15T10:00:00.000Z 2023-05-15T10:00:00.000Z 2023-06-15T10:00:00.000Z 2023-07-15T10:00:00.000Z 2023-08-15T10:00:00.000Z 2023-09-15T10:00:00.000Z 2023-10-15T10:00:00.000Z 2023-11-15T10:00:00.000Z 2023-12-15T10:00:00.000Z 2024-01-15T10:00:00.000Z 2024-02-15T10:00:00.000Z 2024-03-15T10:00:00.000Z 2024-04-15T10:00:00.000Z 2024-05-15T10:00:00.000Z 2024-06-15T10:00:00.000Z 2024-07-15T10:00:00.000Z 2024-08-15T10:00:00.000Z 2024-09-15T10:00:00.000Z 2024-10-15T10:00:00.000Z 2024-11-15T10:00:00.000Z 2024-12-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1647338400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1650016800000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1734256800000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000022"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d2"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d3"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d1"}",
+    ],
+  },
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > generate: every rule of the planned data set (old rules without an interval throw) 1`] = `
+{
+  "0 o1": {
+    "added": 1,
+    "dueDates": "2022-05-25T12:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "last": [
+      "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d5"}",
+    ],
+  },
+  "1 o2": {
+    "added": 1,
+    "dueDates": "2022-05-15T12:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "last": [
+      "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d6"}",
+    ],
+  },
+  "10 r8": {
+    "added": 0,
+    "dueDates": "",
+    "error": "Error: NullPointerException: intervalType",
+    "first": [],
+    "last": [],
+    "otherTables": [],
+    "removed": [],
+  },
+  "11 r9": {
+    "added": 72,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-01-22T10:00:00.000Z 2022-01-29T10:00:00.000Z 2022-02-05T10:00:00.000Z 2022-02-12T10:00:00.000Z 2022-02-19T10:00:00.000Z 2022-02-26T10:00:00.000Z 2022-03-05T10:00:00.000Z 2022-03-12T10:00:00.000Z 2022-03-19T10:00:00.000Z 2022-03-26T10:00:00.000Z 2022-04-02T10:00:00.000Z 2022-04-09T10:00:00.000Z 2022-04-16T10:00:00.000Z 2022-04-23T10:00:00.000Z 2022-04-30T10:00:00.000Z 2022-05-07T10:00:00.000Z 2022-05-14T10:00:00.000Z 2022-05-21T10:00:00.000Z 2022-05-28T10:00:00.000Z 2022-06-04T10:00:00.000Z 2022-06-11T10:00:00.000Z 2022-06-18T10:00:00.000Z 2022-06-25T10:00:00.000Z 2022-07-02T10:00:00.000Z 2022-07-09T10:00:00.000Z 2022-07-16T10:00:00.000Z 2022-07-23T10:00:00.000Z 2022-07-30T10:00:00.000Z 2022-08-06T10:00:00.000Z 2022-08-13T10:00:00.000Z 2022-08-20T10:00:00.000Z 2022-08-27T10:00:00.000Z 2022-09-03T10:00:00.000Z 2022-09-10T10:00:00.000Z 2022-09-17T10:00:00.000Z 2022-09-24T10:00:00.000Z 2022-10-01T10:00:00.000Z 2022-10-08T10:00:00.000Z 2022-10-15T10:00:00.000Z 2022-10-22T10:00:00.000Z 2022-10-29T10:00:00.000Z 2022-11-05T10:00:00.000Z 2022-11-12T10:00:00.000Z 2022-11-19T10:00:00.000Z 2022-11-26T10:00:00.000Z 2022-12-03T10:00:00.000Z 2022-12-10T10:00:00.000Z 2022-12-17T10:00:00.000Z 2022-12-24T10:00:00.000Z 2022-12-31T10:00:00.000Z 2023-01-07T10:00:00.000Z 2023-01-14T10:00:00.000Z 2023-01-21T10:00:00.000Z 2023-01-28T10:00:00.000Z 2023-02-04T10:00:00.000Z 2023-02-11T10:00:00.000Z 2023-02-18T10:00:00.000Z 2023-02-25T10:00:00.000Z 2023-03-04T10:00:00.000Z 2023-03-11T10:00:00.000Z 2023-03-18T10:00:00.000Z 2023-03-25T10:00:00.000Z 2023-04-01T10:00:00.000Z 2023-04-08T10:00:00.000Z 2023-04-15T10:00:00.000Z 2023-04-22T10:00:00.000Z 2023-04-29T10:00:00.000Z 2023-05-06T10:00:00.000Z 2023-05-13T10:00:00.000Z 2023-05-20T10:00:00.000Z 2023-05-27T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"blankCur","type":"INCOME","amount":1,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r9","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"blankCur","type":"INCOME","amount":1,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642845600000,"recurringRuleId":"r9","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"blankCur","type":"INCOME","amount":1,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1685181600000,"recurringRuleId":"r9","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000048"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "12 gone": {
+    "added": 36,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-02-15T10:00:00.000Z 2022-03-15T10:00:00.000Z 2022-04-15T10:00:00.000Z 2022-05-15T10:00:00.000Z 2022-06-15T10:00:00.000Z 2022-07-15T10:00:00.000Z 2022-08-15T10:00:00.000Z 2022-09-15T10:00:00.000Z 2022-10-15T10:00:00.000Z 2022-11-15T10:00:00.000Z 2022-12-15T10:00:00.000Z 2023-01-15T10:00:00.000Z 2023-02-15T10:00:00.000Z 2023-03-15T10:00:00.000Z 2023-04-15T10:00:00.000Z 2023-05-15T10:00:00.000Z 2023-06-15T10:00:00.000Z 2023-07-15T10:00:00.000Z 2023-08-15T10:00:00.000Z 2023-09-15T10:00:00.000Z 2023-10-15T10:00:00.000Z 2023-11-15T10:00:00.000Z 2023-12-15T10:00:00.000Z 2024-01-15T10:00:00.000Z 2024-02-15T10:00:00.000Z 2024-03-15T10:00:00.000Z 2024-04-15T10:00:00.000Z 2024-05-15T10:00:00.000Z 2024-06-15T10:00:00.000Z 2024-07-15T10:00:00.000Z 2024-08-15T10:00:00.000Z 2024-09-15T10:00:00.000Z 2024-10-15T10:00:00.000Z 2024-11-15T10:00:00.000Z 2024-12-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"eur","type":"INCOME","amount":1000,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"gone","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"eur","type":"INCOME","amount":1000,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1644919200000,"recurringRuleId":"gone","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"eur","type":"INCOME","amount":1000,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1734256800000,"recurringRuleId":"gone","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000024"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "13 r4": {
+    "added": 3,
+    "dueDates": "2022-01-15T10:00:00.000Z 2023-01-15T10:00:00.000Z 2024-01-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"eur","type":"INCOME","amount":1200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r4","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"eur","type":"INCOME","amount":1200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1673776800000,"recurringRuleId":"r4","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"eur","type":"INCOME","amount":1200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1705312800000,"recurringRuleId":"r4","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000003"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "14 o1": {
+    "added": 1,
+    "dueDates": "2022-05-25T12:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "last": [
+      "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d5"}",
+    ],
+  },
+  "15 r2": {
+    "added": 72,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-01-29T10:00:00.000Z 2022-02-12T10:00:00.000Z 2022-02-26T10:00:00.000Z 2022-03-12T10:00:00.000Z 2022-03-26T10:00:00.000Z 2022-04-09T10:00:00.000Z 2022-04-23T10:00:00.000Z 2022-05-07T10:00:00.000Z 2022-05-21T10:00:00.000Z 2022-06-04T10:00:00.000Z 2022-06-18T10:00:00.000Z 2022-07-02T10:00:00.000Z 2022-07-16T10:00:00.000Z 2022-07-30T10:00:00.000Z 2022-08-13T10:00:00.000Z 2022-08-27T10:00:00.000Z 2022-09-10T10:00:00.000Z 2022-09-24T10:00:00.000Z 2022-10-08T10:00:00.000Z 2022-10-22T10:00:00.000Z 2022-11-05T10:00:00.000Z 2022-11-19T10:00:00.000Z 2022-12-03T10:00:00.000Z 2022-12-17T10:00:00.000Z 2022-12-31T10:00:00.000Z 2023-01-14T10:00:00.000Z 2023-01-28T10:00:00.000Z 2023-02-11T10:00:00.000Z 2023-02-25T10:00:00.000Z 2023-03-11T10:00:00.000Z 2023-03-25T10:00:00.000Z 2023-04-08T10:00:00.000Z 2023-04-22T10:00:00.000Z 2023-05-06T10:00:00.000Z 2023-05-20T10:00:00.000Z 2023-06-03T10:00:00.000Z 2023-06-17T10:00:00.000Z 2023-07-01T10:00:00.000Z 2023-07-15T10:00:00.000Z 2023-07-29T10:00:00.000Z 2023-08-12T10:00:00.000Z 2023-08-26T10:00:00.000Z 2023-09-09T10:00:00.000Z 2023-09-23T10:00:00.000Z 2023-10-07T10:00:00.000Z 2023-10-21T10:00:00.000Z 2023-11-04T10:00:00.000Z 2023-11-18T10:00:00.000Z 2023-12-02T10:00:00.000Z 2023-12-16T10:00:00.000Z 2023-12-30T10:00:00.000Z 2024-01-13T10:00:00.000Z 2024-01-27T10:00:00.000Z 2024-02-10T10:00:00.000Z 2024-02-24T10:00:00.000Z 2024-03-09T10:00:00.000Z 2024-03-23T10:00:00.000Z 2024-04-06T10:00:00.000Z 2024-04-20T10:00:00.000Z 2024-05-04T10:00:00.000Z 2024-05-18T10:00:00.000Z 2024-06-01T10:00:00.000Z 2024-06-15T10:00:00.000Z 2024-06-29T10:00:00.000Z 2024-07-13T10:00:00.000Z 2024-07-27T10:00:00.000Z 2024-08-10T10:00:00.000Z 2024-08-24T10:00:00.000Z 2024-09-07T10:00:00.000Z 2024-09-21T10:00:00.000Z 2024-10-05T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1643450400000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1728122400000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000048"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653220800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d4"}",
+    ],
+  },
+  "16 r1": {
+    "added": 35,
+    "dueDates": "2022-02-15T10:00:00.000Z 2022-03-15T10:00:00.000Z 2022-04-15T10:00:00.000Z 2022-05-15T10:00:00.000Z 2022-06-15T10:00:00.000Z 2022-07-15T10:00:00.000Z 2022-08-15T10:00:00.000Z 2022-09-15T10:00:00.000Z 2022-10-15T10:00:00.000Z 2022-11-15T10:00:00.000Z 2022-12-15T10:00:00.000Z 2023-01-15T10:00:00.000Z 2023-02-15T10:00:00.000Z 2023-03-15T10:00:00.000Z 2023-04-15T10:00:00.000Z 2023-05-15T10:00:00.000Z 2023-06-15T10:00:00.000Z 2023-07-15T10:00:00.000Z 2023-08-15T10:00:00.000Z 2023-09-15T10:00:00.000Z 2023-10-15T10:00:00.000Z 2023-11-15T10:00:00.000Z 2023-12-15T10:00:00.000Z 2024-01-15T10:00:00.000Z 2024-02-15T10:00:00.000Z 2024-03-15T10:00:00.000Z 2024-04-15T10:00:00.000Z 2024-05-15T10:00:00.000Z 2024-06-15T10:00:00.000Z 2024-07-15T10:00:00.000Z 2024-08-15T10:00:00.000Z 2024-09-15T10:00:00.000Z 2024-10-15T10:00:00.000Z 2024-11-15T10:00:00.000Z 2024-12-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1644919200000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1647338400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1734256800000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000023"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d2"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d3"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d1"}",
+    ],
+  },
+  "17 o2": {
+    "added": 1,
+    "dueDates": "2022-05-15T12:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "last": [
+      "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d6"}",
+    ],
+  },
+  "18 r5": {
+    "added": 0,
+    "dueDates": "",
+    "error": "Error: NullPointerException: intervalN",
+    "first": [],
+    "last": [],
+    "otherTables": [],
+    "removed": [],
+  },
+  "19 r8": {
+    "added": 0,
+    "dueDates": "",
+    "error": "Error: NullPointerException: intervalType",
+    "first": [],
+    "last": [],
+    "otherTables": [],
+    "removed": [],
+  },
+  "2 o3": {
+    "added": 1,
+    "dueDates": "2022-01-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"gbp","type":"EXPENSE","amount":4,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"o3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "last": [
+      "{"accountId":"gbp","type":"EXPENSE","amount":4,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"o3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "20 o3": {
+    "added": 1,
+    "dueDates": "2022-01-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"gbp","type":"EXPENSE","amount":4,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"o3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "last": [
+      "{"accountId":"gbp","type":"EXPENSE","amount":4,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"o3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "21 r3": {
+    "added": 72,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-01-18T10:00:00.000Z 2022-01-21T10:00:00.000Z 2022-01-24T10:00:00.000Z 2022-01-27T10:00:00.000Z 2022-01-30T10:00:00.000Z 2022-02-02T10:00:00.000Z 2022-02-05T10:00:00.000Z 2022-02-08T10:00:00.000Z 2022-02-11T10:00:00.000Z 2022-02-14T10:00:00.000Z 2022-02-17T10:00:00.000Z 2022-02-20T10:00:00.000Z 2022-02-23T10:00:00.000Z 2022-02-26T10:00:00.000Z 2022-03-01T10:00:00.000Z 2022-03-04T10:00:00.000Z 2022-03-07T10:00:00.000Z 2022-03-10T10:00:00.000Z 2022-03-13T10:00:00.000Z 2022-03-16T10:00:00.000Z 2022-03-19T10:00:00.000Z 2022-03-22T10:00:00.000Z 2022-03-25T10:00:00.000Z 2022-03-28T10:00:00.000Z 2022-03-31T10:00:00.000Z 2022-04-03T10:00:00.000Z 2022-04-06T10:00:00.000Z 2022-04-09T10:00:00.000Z 2022-04-12T10:00:00.000Z 2022-04-15T10:00:00.000Z 2022-04-18T10:00:00.000Z 2022-04-21T10:00:00.000Z 2022-04-24T10:00:00.000Z 2022-04-27T10:00:00.000Z 2022-04-30T10:00:00.000Z 2022-05-03T10:00:00.000Z 2022-05-06T10:00:00.000Z 2022-05-09T10:00:00.000Z 2022-05-12T10:00:00.000Z 2022-05-15T10:00:00.000Z 2022-05-18T10:00:00.000Z 2022-05-21T10:00:00.000Z 2022-05-24T10:00:00.000Z 2022-05-27T10:00:00.000Z 2022-05-30T10:00:00.000Z 2022-06-02T10:00:00.000Z 2022-06-05T10:00:00.000Z 2022-06-08T10:00:00.000Z 2022-06-11T10:00:00.000Z 2022-06-14T10:00:00.000Z 2022-06-17T10:00:00.000Z 2022-06-20T10:00:00.000Z 2022-06-23T10:00:00.000Z 2022-06-26T10:00:00.000Z 2022-06-29T10:00:00.000Z 2022-07-02T10:00:00.000Z 2022-07-05T10:00:00.000Z 2022-07-08T10:00:00.000Z 2022-07-11T10:00:00.000Z 2022-07-14T10:00:00.000Z 2022-07-17T10:00:00.000Z 2022-07-20T10:00:00.000Z 2022-07-23T10:00:00.000Z 2022-07-26T10:00:00.000Z 2022-07-29T10:00:00.000Z 2022-08-01T10:00:00.000Z 2022-08-04T10:00:00.000Z 2022-08-07T10:00:00.000Z 2022-08-10T10:00:00.000Z 2022-08-13T10:00:00.000Z 2022-08-16T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"none","type":"EXPENSE","amount":3,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"none","type":"EXPENSE","amount":3,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642500000000,"recurringRuleId":"r3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"none","type":"EXPENSE","amount":3,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1660644000000,"recurringRuleId":"r3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000048"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "22 r6": {
+    "added": 72,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"eur","type":"EXPENSE","amount":2,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r6","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"eur","type":"EXPENSE","amount":2,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r6","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"eur","type":"EXPENSE","amount":2,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r6","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000048"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "23 r7": {
+    "added": 0,
+    "dueDates": "",
+    "error": undefined,
+    "first": [],
+    "last": [],
+    "otherTables": [],
+    "removed": [],
+  },
+  "24 r9": {
+    "added": 72,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-01-22T10:00:00.000Z 2022-01-29T10:00:00.000Z 2022-02-05T10:00:00.000Z 2022-02-12T10:00:00.000Z 2022-02-19T10:00:00.000Z 2022-02-26T10:00:00.000Z 2022-03-05T10:00:00.000Z 2022-03-12T10:00:00.000Z 2022-03-19T10:00:00.000Z 2022-03-26T10:00:00.000Z 2022-04-02T10:00:00.000Z 2022-04-09T10:00:00.000Z 2022-04-16T10:00:00.000Z 2022-04-23T10:00:00.000Z 2022-04-30T10:00:00.000Z 2022-05-07T10:00:00.000Z 2022-05-14T10:00:00.000Z 2022-05-21T10:00:00.000Z 2022-05-28T10:00:00.000Z 2022-06-04T10:00:00.000Z 2022-06-11T10:00:00.000Z 2022-06-18T10:00:00.000Z 2022-06-25T10:00:00.000Z 2022-07-02T10:00:00.000Z 2022-07-09T10:00:00.000Z 2022-07-16T10:00:00.000Z 2022-07-23T10:00:00.000Z 2022-07-30T10:00:00.000Z 2022-08-06T10:00:00.000Z 2022-08-13T10:00:00.000Z 2022-08-20T10:00:00.000Z 2022-08-27T10:00:00.000Z 2022-09-03T10:00:00.000Z 2022-09-10T10:00:00.000Z 2022-09-17T10:00:00.000Z 2022-09-24T10:00:00.000Z 2022-10-01T10:00:00.000Z 2022-10-08T10:00:00.000Z 2022-10-15T10:00:00.000Z 2022-10-22T10:00:00.000Z 2022-10-29T10:00:00.000Z 2022-11-05T10:00:00.000Z 2022-11-12T10:00:00.000Z 2022-11-19T10:00:00.000Z 2022-11-26T10:00:00.000Z 2022-12-03T10:00:00.000Z 2022-12-10T10:00:00.000Z 2022-12-17T10:00:00.000Z 2022-12-24T10:00:00.000Z 2022-12-31T10:00:00.000Z 2023-01-07T10:00:00.000Z 2023-01-14T10:00:00.000Z 2023-01-21T10:00:00.000Z 2023-01-28T10:00:00.000Z 2023-02-04T10:00:00.000Z 2023-02-11T10:00:00.000Z 2023-02-18T10:00:00.000Z 2023-02-25T10:00:00.000Z 2023-03-04T10:00:00.000Z 2023-03-11T10:00:00.000Z 2023-03-18T10:00:00.000Z 2023-03-25T10:00:00.000Z 2023-04-01T10:00:00.000Z 2023-04-08T10:00:00.000Z 2023-04-15T10:00:00.000Z 2023-04-22T10:00:00.000Z 2023-04-29T10:00:00.000Z 2023-05-06T10:00:00.000Z 2023-05-13T10:00:00.000Z 2023-05-20T10:00:00.000Z 2023-05-27T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"blankCur","type":"INCOME","amount":1,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r9","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"blankCur","type":"INCOME","amount":1,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642845600000,"recurringRuleId":"r9","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"blankCur","type":"INCOME","amount":1,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1685181600000,"recurringRuleId":"r9","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000048"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "3 r1": {
+    "added": 35,
+    "dueDates": "2022-02-15T10:00:00.000Z 2022-03-15T10:00:00.000Z 2022-04-15T10:00:00.000Z 2022-05-15T10:00:00.000Z 2022-06-15T10:00:00.000Z 2022-07-15T10:00:00.000Z 2022-08-15T10:00:00.000Z 2022-09-15T10:00:00.000Z 2022-10-15T10:00:00.000Z 2022-11-15T10:00:00.000Z 2022-12-15T10:00:00.000Z 2023-01-15T10:00:00.000Z 2023-02-15T10:00:00.000Z 2023-03-15T10:00:00.000Z 2023-04-15T10:00:00.000Z 2023-05-15T10:00:00.000Z 2023-06-15T10:00:00.000Z 2023-07-15T10:00:00.000Z 2023-08-15T10:00:00.000Z 2023-09-15T10:00:00.000Z 2023-10-15T10:00:00.000Z 2023-11-15T10:00:00.000Z 2023-12-15T10:00:00.000Z 2024-01-15T10:00:00.000Z 2024-02-15T10:00:00.000Z 2024-03-15T10:00:00.000Z 2024-04-15T10:00:00.000Z 2024-05-15T10:00:00.000Z 2024-06-15T10:00:00.000Z 2024-07-15T10:00:00.000Z 2024-08-15T10:00:00.000Z 2024-09-15T10:00:00.000Z 2024-10-15T10:00:00.000Z 2024-11-15T10:00:00.000Z 2024-12-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1644919200000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1647338400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1734256800000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000023"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d2"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d3"}",
+      "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d1"}",
+    ],
+  },
+  "4 r2": {
+    "added": 72,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-01-29T10:00:00.000Z 2022-02-12T10:00:00.000Z 2022-02-26T10:00:00.000Z 2022-03-12T10:00:00.000Z 2022-03-26T10:00:00.000Z 2022-04-09T10:00:00.000Z 2022-04-23T10:00:00.000Z 2022-05-07T10:00:00.000Z 2022-05-21T10:00:00.000Z 2022-06-04T10:00:00.000Z 2022-06-18T10:00:00.000Z 2022-07-02T10:00:00.000Z 2022-07-16T10:00:00.000Z 2022-07-30T10:00:00.000Z 2022-08-13T10:00:00.000Z 2022-08-27T10:00:00.000Z 2022-09-10T10:00:00.000Z 2022-09-24T10:00:00.000Z 2022-10-08T10:00:00.000Z 2022-10-22T10:00:00.000Z 2022-11-05T10:00:00.000Z 2022-11-19T10:00:00.000Z 2022-12-03T10:00:00.000Z 2022-12-17T10:00:00.000Z 2022-12-31T10:00:00.000Z 2023-01-14T10:00:00.000Z 2023-01-28T10:00:00.000Z 2023-02-11T10:00:00.000Z 2023-02-25T10:00:00.000Z 2023-03-11T10:00:00.000Z 2023-03-25T10:00:00.000Z 2023-04-08T10:00:00.000Z 2023-04-22T10:00:00.000Z 2023-05-06T10:00:00.000Z 2023-05-20T10:00:00.000Z 2023-06-03T10:00:00.000Z 2023-06-17T10:00:00.000Z 2023-07-01T10:00:00.000Z 2023-07-15T10:00:00.000Z 2023-07-29T10:00:00.000Z 2023-08-12T10:00:00.000Z 2023-08-26T10:00:00.000Z 2023-09-09T10:00:00.000Z 2023-09-23T10:00:00.000Z 2023-10-07T10:00:00.000Z 2023-10-21T10:00:00.000Z 2023-11-04T10:00:00.000Z 2023-11-18T10:00:00.000Z 2023-12-02T10:00:00.000Z 2023-12-16T10:00:00.000Z 2023-12-30T10:00:00.000Z 2024-01-13T10:00:00.000Z 2024-01-27T10:00:00.000Z 2024-02-10T10:00:00.000Z 2024-02-24T10:00:00.000Z 2024-03-09T10:00:00.000Z 2024-03-23T10:00:00.000Z 2024-04-06T10:00:00.000Z 2024-04-20T10:00:00.000Z 2024-05-04T10:00:00.000Z 2024-05-18T10:00:00.000Z 2024-06-01T10:00:00.000Z 2024-06-15T10:00:00.000Z 2024-06-29T10:00:00.000Z 2024-07-13T10:00:00.000Z 2024-07-27T10:00:00.000Z 2024-08-10T10:00:00.000Z 2024-08-24T10:00:00.000Z 2024-09-07T10:00:00.000Z 2024-09-21T10:00:00.000Z 2024-10-05T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1643450400000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1728122400000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000048"}",
+    ],
+    "otherTables": [],
+    "removed": [
+      "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653220800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d4"}",
+    ],
+  },
+  "5 r3": {
+    "added": 72,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-01-18T10:00:00.000Z 2022-01-21T10:00:00.000Z 2022-01-24T10:00:00.000Z 2022-01-27T10:00:00.000Z 2022-01-30T10:00:00.000Z 2022-02-02T10:00:00.000Z 2022-02-05T10:00:00.000Z 2022-02-08T10:00:00.000Z 2022-02-11T10:00:00.000Z 2022-02-14T10:00:00.000Z 2022-02-17T10:00:00.000Z 2022-02-20T10:00:00.000Z 2022-02-23T10:00:00.000Z 2022-02-26T10:00:00.000Z 2022-03-01T10:00:00.000Z 2022-03-04T10:00:00.000Z 2022-03-07T10:00:00.000Z 2022-03-10T10:00:00.000Z 2022-03-13T10:00:00.000Z 2022-03-16T10:00:00.000Z 2022-03-19T10:00:00.000Z 2022-03-22T10:00:00.000Z 2022-03-25T10:00:00.000Z 2022-03-28T10:00:00.000Z 2022-03-31T10:00:00.000Z 2022-04-03T10:00:00.000Z 2022-04-06T10:00:00.000Z 2022-04-09T10:00:00.000Z 2022-04-12T10:00:00.000Z 2022-04-15T10:00:00.000Z 2022-04-18T10:00:00.000Z 2022-04-21T10:00:00.000Z 2022-04-24T10:00:00.000Z 2022-04-27T10:00:00.000Z 2022-04-30T10:00:00.000Z 2022-05-03T10:00:00.000Z 2022-05-06T10:00:00.000Z 2022-05-09T10:00:00.000Z 2022-05-12T10:00:00.000Z 2022-05-15T10:00:00.000Z 2022-05-18T10:00:00.000Z 2022-05-21T10:00:00.000Z 2022-05-24T10:00:00.000Z 2022-05-27T10:00:00.000Z 2022-05-30T10:00:00.000Z 2022-06-02T10:00:00.000Z 2022-06-05T10:00:00.000Z 2022-06-08T10:00:00.000Z 2022-06-11T10:00:00.000Z 2022-06-14T10:00:00.000Z 2022-06-17T10:00:00.000Z 2022-06-20T10:00:00.000Z 2022-06-23T10:00:00.000Z 2022-06-26T10:00:00.000Z 2022-06-29T10:00:00.000Z 2022-07-02T10:00:00.000Z 2022-07-05T10:00:00.000Z 2022-07-08T10:00:00.000Z 2022-07-11T10:00:00.000Z 2022-07-14T10:00:00.000Z 2022-07-17T10:00:00.000Z 2022-07-20T10:00:00.000Z 2022-07-23T10:00:00.000Z 2022-07-26T10:00:00.000Z 2022-07-29T10:00:00.000Z 2022-08-01T10:00:00.000Z 2022-08-04T10:00:00.000Z 2022-08-07T10:00:00.000Z 2022-08-10T10:00:00.000Z 2022-08-13T10:00:00.000Z 2022-08-16T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"none","type":"EXPENSE","amount":3,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"none","type":"EXPENSE","amount":3,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642500000000,"recurringRuleId":"r3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"none","type":"EXPENSE","amount":3,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1660644000000,"recurringRuleId":"r3","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000048"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "6 r4": {
+    "added": 3,
+    "dueDates": "2022-01-15T10:00:00.000Z 2023-01-15T10:00:00.000Z 2024-01-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"eur","type":"INCOME","amount":1200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r4","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"eur","type":"INCOME","amount":1200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1673776800000,"recurringRuleId":"r4","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"eur","type":"INCOME","amount":1200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1705312800000,"recurringRuleId":"r4","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000003"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "7 r5": {
+    "added": 0,
+    "dueDates": "",
+    "error": "Error: NullPointerException: intervalN",
+    "first": [],
+    "last": [],
+    "otherTables": [],
+    "removed": [],
+  },
+  "8 r6": {
+    "added": 72,
+    "dueDates": "2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z 2022-01-15T10:00:00.000Z",
+    "error": undefined,
+    "first": [
+      "{"accountId":"eur","type":"EXPENSE","amount":2,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r6","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+      "{"accountId":"eur","type":"EXPENSE","amount":2,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r6","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+    ],
+    "last": [
+      "{"accountId":"eur","type":"EXPENSE","amount":2,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1642240800000,"recurringRuleId":"r6","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000048"}",
+    ],
+    "otherTables": [],
+    "removed": [],
+  },
+  "9 r7": {
+    "added": 0,
+    "dueDates": "",
+    "error": undefined,
+    "first": [],
+    "last": [],
+    "otherTables": [],
+    "removed": [],
+  },
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > invalid rows > pay / skip one planned transaction (every row; non-planned ones are left alone) 1`] = `
+{
+  "dueOnly skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"other","type":"EXPENSE","amount":10,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":"blank","dueDate":null,"recurringRuleId":null,"paidForDateTime":1893456000000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"dueOnly"}",
+        ],
+        "removed": [
+          "{"accountId":"other","type":"EXPENSE","amount":10,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"blank","dueDate":1893456000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"dueOnly"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "other",
+      "amount": 10,
+      "attachmentUrl": null,
+      "categoryId": "blank",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "dueOnly",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2030-01-01T00:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > invalid rows > skip all (a list with planned and settled transactions) 1`] = `
+{
+  "changes": {
+    "transactions": {
+      "added": [],
+      "removed": [
+        "{"accountId":"other","type":"EXPENSE","amount":10,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"blank","dueDate":1893456000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"dueOnly"}",
+      ],
+    },
+  },
+  "value": undefined,
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > invalid rows > totals: one-time / recurring income and expenses, planned amount of ranges 1`] = `
+{
+  "oneTimeExpenses": "0",
+  "oneTimeIncome": "0",
+  "plannedPaymentsAmountFor": [
+    "0",
+    "-10",
+    "0",
+    "0",
+    "-10",
+    "0",
+  ],
+  "recurringExpenses": "0",
+  "recurringIncome": "0",
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > multi-currency > pay / skip one planned transaction (every row; non-planned ones are left alone) 1`] = `
+{
+  "t07 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"EXPENSE","amount":40,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":"car","dueDate":null,"recurringRuleId":"rule1","paidForDateTime":1654041600000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"t07"}",
+        ],
+        "removed": [
+          "{"accountId":"gbp","type":"EXPENSE","amount":40,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"car","dueDate":1654041600000,"recurringRuleId":"rule1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"t07"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "gbp",
+      "amount": 40,
+      "attachmentUrl": null,
+      "categoryId": "car",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "t07",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-06-01T00:00:00Z",
+      "recurringRuleId": "rule1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "t08 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":41,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":null,"dueDate":null,"recurringRuleId":"rule1","paidForDateTime":1648771200000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"t08"}",
+        ],
+        "removed": [
+          "{"accountId":"none","type":"INCOME","amount":41,"toAccountId":"usd","toAmount":3,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1648771200000,"recurringRuleId":"rule1","paidForDateTime":null,"attachmentUrl":"file://receipt","loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"t08"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "none",
+      "amount": 41,
+      "attachmentUrl": "file://receipt",
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "t08",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-04-01T00:00:00Z",
+      "recurringRuleId": "rule1",
+      "title": null,
+      "toAccountId": "usd",
+      "toAmount": 3,
+      "type": "INCOME",
+    },
+  },
+  "t08 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"none","type":"INCOME","amount":41,"toAccountId":"usd","toAmount":3,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1648771200000,"recurringRuleId":"rule1","paidForDateTime":null,"attachmentUrl":"file://receipt","loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"t08"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "none",
+      "amount": 41,
+      "attachmentUrl": "file://receipt",
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "t08",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-04-01T00:00:00Z",
+      "recurringRuleId": "rule1",
+      "title": null,
+      "toAccountId": "usd",
+      "toAmount": 3,
+      "type": "INCOME",
+    },
+  },
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > multi-currency > skip all (a list with planned and settled transactions) 1`] = `
+{
+  "changes": {
+    "transactions": {
+      "added": [],
+      "removed": [
+        "{"accountId":"gbp","type":"EXPENSE","amount":40,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"car","dueDate":1654041600000,"recurringRuleId":"rule1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"t07"}",
+        "{"accountId":"none","type":"INCOME","amount":41,"toAccountId":"usd","toAmount":3,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1648771200000,"recurringRuleId":"rule1","paidForDateTime":null,"attachmentUrl":"file://receipt","loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"t08"}",
+      ],
+    },
+  },
+  "value": undefined,
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > multi-currency > totals: one-time / recurring income and expenses, planned amount of ranges 1`] = `
+{
+  "oneTimeExpenses": "0",
+  "oneTimeIncome": "0",
+  "plannedPaymentsAmountFor": [
+    "-88.51162790697674",
+    "-47.51162790697674",
+    "-46.51162790697674",
+    "-1",
+    "-46.51162790697674",
+    "-1",
+  ],
+  "recurringExpenses": "0",
+  "recurringIncome": "0",
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > no settings > pay / skip one planned transaction (every row; non-planned ones are left alone) 1`] = `{}`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > no settings > skip all (a list with planned and settled transactions) 1`] = `
+{
+  "changes": {},
+  "value": undefined,
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > no settings > totals: one-time / recurring income and expenses, planned amount of ranges 1`] = `
+{
+  "oneTimeExpenses": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+  "oneTimeIncome": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+  "plannedPaymentsAmountFor": [
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+  ],
+  "recurringExpenses": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+  "recurringIncome": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > planned and loans > pay / skip one planned transaction (every row; non-planned ones are left alone) 1`] = `
+{
+  "d1 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":null,"dueDate":null,"recurringRuleId":"r1","paidForDateTime":1652184000000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d1"}",
+        ],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d1"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 30,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d1",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-10T12:00:00Z",
+      "recurringRuleId": "r1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d1 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d1"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 30,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d1",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-10T12:00:00Z",
+      "recurringRuleId": "r1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d11 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"jpy","type":"EXPENSE","amount":6,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":"food","dueDate":null,"recurringRuleId":null,"paidForDateTime":1651320000000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d11"}",
+        ],
+        "removed": [
+          "{"accountId":"jpy","type":"EXPENSE","amount":6,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1651320000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d11"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "jpy",
+      "amount": 6,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d11",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-04-30T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d11 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"jpy","type":"EXPENSE","amount":6,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1651320000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d11"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "jpy",
+      "amount": 6,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d11",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-04-30T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d12 skip=false": {
+    "changes": {},
+    "value": {
+      "accountId": "blankName",
+      "amount": 1.5,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d12",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-21T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "INCOME",
+    },
+  },
+  "d12 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"blankName","type":"INCOME","amount":1.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653134400000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d12"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "blankName",
+      "amount": 1.5,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d12",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-21T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "INCOME",
+    },
+  },
+  "d13 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":2.25,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":1653048000000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d13"}",
+        ],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":2.25,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653048000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d13"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 2.25,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d13",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-20T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d13 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":2.25,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653048000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d13"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 2.25,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d13",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-20T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d2 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":"food","dueDate":null,"recurringRuleId":"r1","paidForDateTime":1652961600000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d2"}",
+        ],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d2"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 30,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d2",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-19T12:00:00Z",
+      "recurringRuleId": "r1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d2 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d2"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 30,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d2",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-19T12:00:00Z",
+      "recurringRuleId": "r1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d3 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":"food","dueDate":null,"recurringRuleId":"r1","paidForDateTime":1653134400000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d3"}",
+        ],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d3"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 30,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d3",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-21T12:00:00Z",
+      "recurringRuleId": "r1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d3 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d3"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 30,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d3",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-21T12:00:00Z",
+      "recurringRuleId": "r1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d4 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":null,"dueDate":null,"recurringRuleId":"r2","paidForDateTime":1653220800000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d4"}",
+        ],
+        "removed": [
+          "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653220800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d4"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "gbp",
+      "amount": 45.5,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d4",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-22T12:00:00Z",
+      "recurringRuleId": "r2",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "INCOME",
+    },
+  },
+  "d4 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653220800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d4"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "gbp",
+      "amount": 45.5,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d4",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-22T12:00:00Z",
+      "recurringRuleId": "r2",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "INCOME",
+    },
+  },
+  "d5 skip=false": {
+    "changes": {
+      "planned_payment_rules": {
+        "added": [],
+        "removed": [
+          "{"startDate":1653480000000,"intervalN":1,"intervalType":"MONTH","oneTime":1,"type":"INCOME","accountId":"usd","amount":200,"categoryId":null,"title":null,"description":null,"isSynced":1,"isDeleted":0,"id":"o1"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":"food","dueDate":null,"recurringRuleId":"o1","paidForDateTime":1653480000000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d5"}",
+        ],
+        "removed": [
+          "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d5"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 200,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d5",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-25T12:00:00Z",
+      "recurringRuleId": "o1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "INCOME",
+    },
+  },
+  "d5 skip=true": {
+    "changes": {
+      "planned_payment_rules": {
+        "added": [],
+        "removed": [
+          "{"startDate":1653480000000,"intervalN":1,"intervalType":"MONTH","oneTime":1,"type":"INCOME","accountId":"usd","amount":200,"categoryId":null,"title":null,"description":null,"isSynced":1,"isDeleted":0,"id":"o1"}",
+        ],
+      },
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d5"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 200,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d5",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-25T12:00:00Z",
+      "recurringRuleId": "o1",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "INCOME",
+    },
+  },
+  "d6 skip=false": {
+    "changes": {
+      "planned_payment_rules": {
+        "added": [],
+        "removed": [
+          "{"startDate":1652616000000,"intervalN":1,"intervalType":"MONTH","oneTime":1,"type":"EXPENSE","accountId":"none","amount":15,"categoryId":null,"title":null,"description":null,"isSynced":1,"isDeleted":0,"id":"o2"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":null,"dueDate":null,"recurringRuleId":"o2","paidForDateTime":1652616000000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d6"}",
+        ],
+        "removed": [
+          "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d6"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "none",
+      "amount": 15,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d6",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-15T12:00:00Z",
+      "recurringRuleId": "o2",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d6 skip=true": {
+    "changes": {
+      "planned_payment_rules": {
+        "added": [],
+        "removed": [
+          "{"startDate":1652616000000,"intervalN":1,"intervalType":"MONTH","oneTime":1,"type":"EXPENSE","accountId":"none","amount":15,"categoryId":null,"title":null,"description":null,"isSynced":1,"isDeleted":0,"id":"o2"}",
+        ],
+      },
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d6"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "none",
+      "amount": 15,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d6",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-15T12:00:00Z",
+      "recurringRuleId": "o2",
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+  "d7 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"INCOME","amount":8,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":"food","dueDate":null,"recurringRuleId":null,"paidForDateTime":1654776000000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d7"}",
+        ],
+        "removed": [
+          "{"accountId":"eur","type":"INCOME","amount":8,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1654776000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d7"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "eur",
+      "amount": 8,
+      "attachmentUrl": null,
+      "categoryId": "food",
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d7",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-06-09T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "INCOME",
+    },
+  },
+  "d8 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"TRANSFER","amount":8,"toAccountId":"usd","toAmount":8,"title":null,"description":null,"dateTime":1653048000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":1653307200000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"d8"}",
+        ],
+        "removed": [
+          "{"accountId":"eur","type":"TRANSFER","amount":8,"toAccountId":"usd","toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653307200000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d8"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "eur",
+      "amount": 8,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d8",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-23T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": "usd",
+      "toAmount": null,
+      "type": "TRANSFER",
+    },
+  },
+  "d8 skip=true": {
+    "changes": {
+      "transactions": {
+        "added": [],
+        "removed": [
+          "{"accountId":"eur","type":"TRANSFER","amount":8,"toAccountId":"usd","toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653307200000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d8"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "eur",
+      "amount": 8,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "d8",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-05-23T12:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": "usd",
+      "toAmount": null,
+      "type": "TRANSFER",
+    },
+  },
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > planned and loans > skip all (a list with planned and settled transactions) 1`] = `
+{
+  "changes": {
+    "planned_payment_rules": {
+      "added": [],
+      "removed": [
+        "{"startDate":1652616000000,"intervalN":1,"intervalType":"MONTH","oneTime":1,"type":"EXPENSE","accountId":"none","amount":15,"categoryId":null,"title":null,"description":null,"isSynced":1,"isDeleted":0,"id":"o2"}",
+        "{"startDate":1653480000000,"intervalN":1,"intervalType":"MONTH","oneTime":1,"type":"INCOME","accountId":"usd","amount":200,"categoryId":null,"title":null,"description":null,"isSynced":1,"isDeleted":0,"id":"o1"}",
+      ],
+    },
+    "transactions": {
+      "added": [],
+      "removed": [
+        "{"accountId":"blankName","type":"INCOME","amount":1.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653134400000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d12"}",
+        "{"accountId":"eur","type":"INCOME","amount":8,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1654776000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d7"}",
+        "{"accountId":"eur","type":"TRANSFER","amount":8,"toAccountId":"usd","toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653307200000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d8"}",
+        "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653220800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d4"}",
+        "{"accountId":"jpy","type":"EXPENSE","amount":6,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1651320000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d11"}",
+        "{"accountId":"none","type":"EXPENSE","amount":15,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652616000000,"recurringRuleId":"o2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d6"}",
+        "{"accountId":"usd","type":"EXPENSE","amount":2.25,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653048000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d13"}",
+        "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d2"}",
+        "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d3"}",
+        "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d1"}",
+        "{"accountId":"usd","type":"INCOME","amount":200,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653480000000,"recurringRuleId":"o1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d5"}",
+      ],
+    },
+  },
+  "value": undefined,
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > planned and loans > totals: one-time / recurring income and expenses, planned amount of ranges 1`] = `
+{
+  "oneTimeExpenses": "19",
+  "oneTimeIncome": "181.8181818181818",
+  "plannedPaymentsAmountFor": [
+    "120.95454545454547",
+    "120.95454545454547",
+    "209.54545454545453",
+    "-86.54545454545453",
+    "180.22727272727272",
+    "-68.86363636363635",
+  ],
+  "recurringExpenses": "68.70960227272727",
+  "recurringIncome": "208.72251420454546",
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > tagged > pay / skip one planned transaction (every row; non-planned ones are left alone) 1`] = `
+{
+  "tx4 skip=false": {
+    "changes": {
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":6,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":1653048000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":1656633600000,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"tx4"}",
+        ],
+        "removed": [
+          "{"accountId":"usd","type":"EXPENSE","amount":6,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1656633600000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"tx4"}",
+        ],
+      },
+    },
+    "value": {
+      "accountId": "usd",
+      "amount": 6,
+      "attachmentUrl": null,
+      "categoryId": null,
+      "dateTime": "2022-05-20T12:00:00Z",
+      "description": null,
+      "dueDate": null,
+      "id": "tx4",
+      "isDeleted": false,
+      "isSynced": false,
+      "loanId": null,
+      "loanRecordId": null,
+      "paidForDateTime": "2022-07-01T00:00:00Z",
+      "recurringRuleId": null,
+      "title": null,
+      "toAccountId": null,
+      "toAmount": null,
+      "type": "EXPENSE",
+    },
+  },
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > tagged > skip all (a list with planned and settled transactions) 1`] = `
+{
+  "changes": {
+    "transactions": {
+      "added": [],
+      "removed": [
+        "{"accountId":"usd","type":"EXPENSE","amount":6,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1656633600000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"tx4"}",
+      ],
+    },
+  },
+  "value": undefined,
+}
+`;
+
+exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > tagged > totals: one-time / recurring income and expenses, planned amount of ranges 1`] = `
+{
+  "oneTimeExpenses": "0",
+  "oneTimeIncome": "0",
+  "plannedPaymentsAmountFor": [
+    "0",
+    "-6",
+    "-6",
+    "0",
+    "-6",
+    "0",
+  ],
+  "recurringExpenses": "0",
+  "recurringIncome": "0",
+}
+`;

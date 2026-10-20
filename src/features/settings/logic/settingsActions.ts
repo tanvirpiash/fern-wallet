@@ -1,20 +1,17 @@
 /**
  * Settings screen actions (Kotlin `SettingsViewModel`). The settings row (currency, name, theme) is written here;
- * backup / CSV export go through `features/backup`; "delete all data" still runs the legacy `LogoutLogic`
- * (`runLegacy`).
+ * backup / CSV export go through `features/backup`; "delete all data" is `logout`.
  */
 import { DateTimeFormatter, LocalDateTime } from '@js-joda/core';
-import * as Effect from 'effect/Effect';
 import { setDataBackupCompleted, setTheme, updateStartDayOfMonth } from '@ivy/core/appContext';
 import { createFile, shareFile } from '@ivy/core/files';
-import { runLegacy } from '@ivy/core/legacy';
 import { currencyCode } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { exportBackup } from '@ivy/features/backup/logic/backup';
 import { exportCsvToFile } from '@ivy/features/backup/logic/csvExport';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
-import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { findFirst, save, Theme } from '../data/settings';
+import { logout } from './logout';
 
 /** The theme after `theme` when the user taps the theme row. */
 export function nextTheme(theme: Theme): Theme {
@@ -132,10 +129,5 @@ export async function backupData(onProgress: (exporting: boolean) => void): Prom
 
 /** Deletes every table's rows and all settings; the app gate then goes back to the start (disclaimer). */
 export async function deleteAllUserData(): Promise<void> {
-  await runLegacy(
-    Effect.gen(function* () {
-      const logic = yield* LogoutLogic.Tag;
-      yield* logic.logout();
-    }),
-  );
+  await logout();
 }

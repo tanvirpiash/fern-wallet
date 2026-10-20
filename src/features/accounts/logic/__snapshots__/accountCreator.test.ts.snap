@@ -1,0 +1,2680 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > empty > calculateAccountBalance, upcoming / overdue of every account 1`] = `[]`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > empty > createAccount (account row + balance adjustment) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "error": undefined,
+  },
+  " Wallet ": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"EUR","color":-16711936,"icon":"cash","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":12.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Debt": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Debt","currency":"GBP","color":2131763248,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"EXPENSE","amount":7.25,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "No currency": {
+    "changes": {},
+    "error": undefined,
+  },
+  "Tiny": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Tiny","currency":"JPY","color":0,"icon":"x","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":0.30000000000000004,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Zero": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Zero","currency":"USD","color":-1,"icon":null,"orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > empty > editAccount (normalized row + adjustment to the new balance) of every account 1`] = `{}`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > invalid rows > calculateAccountBalance, upcoming / overdue of every account 1`] = `
+[
+  "usd: balance -15",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "other: balance 10",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [dueOnly] +0 -10 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "blankName: balance 0",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "deleted: balance 0",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "none: balance 1",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+]
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > invalid rows > createAccount (account row + balance adjustment) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "error": undefined,
+  },
+  " Wallet ": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"EUR","color":-16711936,"icon":"cash","orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":12.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Debt": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Debt","currency":"GBP","color":2131763248,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"EXPENSE","amount":7.25,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "No currency": {
+    "changes": {},
+    "error": undefined,
+  },
+  "Tiny": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Tiny","currency":"JPY","color":0,"icon":"x","orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":0.30000000000000004,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Zero": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Zero","currency":"USD","color":-1,"icon":null,"orderNum":5,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > invalid rows > editAccount (normalized row + adjustment to the new balance) of every account 1`] = `
+{
+  "0 usd → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"usd","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 usd → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"usd","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":15,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 usd → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"usd","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":138.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"usd","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"usd","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":15,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"usd","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":138.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 other → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"other"}",
+        ],
+        "removed": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"other"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"other","type":"EXPENSE","amount":20,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 other → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"other"}",
+        ],
+        "removed": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"other"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"other","type":"EXPENSE","amount":10,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 other → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"other"}",
+        ],
+        "removed": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"other"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"other","type":"INCOME","amount":113.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 other → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"other"}",
+        ],
+        "removed": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"other"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"other","type":"EXPENSE","amount":20,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 other → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"other"}",
+        ],
+        "removed": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"other"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"other","type":"EXPENSE","amount":10,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 other → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"other"}",
+        ],
+        "removed": [
+          "{"name":"Other","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"other"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"other","type":"INCOME","amount":113.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "4 blankName → -10": {
+    "changes": {},
+    "error": undefined,
+  },
+  "4 blankName → 0": {
+    "changes": {},
+    "error": undefined,
+  },
+  "4 blankName → 123.45": {
+    "changes": {},
+    "error": undefined,
+  },
+  "5 blankName → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankName"}",
+        ],
+        "removed": [
+          "{"name":"   ","currency":"USD","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankName"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blankName","type":"EXPENSE","amount":10,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "5 blankName → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankName"}",
+        ],
+        "removed": [
+          "{"name":"   ","currency":"USD","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankName"}",
+        ],
+      },
+    },
+    "error": undefined,
+  },
+  "5 blankName → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankName"}",
+        ],
+        "removed": [
+          "{"name":"   ","currency":"USD","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankName"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blankName","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Default","currency":"BGN","color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Default","currency":null,"color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":11,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Default","currency":"BGN","color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Default","currency":null,"color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":1,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Default","currency":"BGN","color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Default","currency":null,"color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":122.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Default","currency":null,"color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":11,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Default","currency":null,"color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":1,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Default","currency":null,"color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":122.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "8 deleted → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"deleted"}",
+        ],
+        "removed": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":1,"id":"deleted"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"deleted","type":"EXPENSE","amount":10,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "8 deleted → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"deleted"}",
+        ],
+        "removed": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":1,"id":"deleted"}",
+        ],
+      },
+    },
+    "error": undefined,
+  },
+  "8 deleted → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"deleted"}",
+        ],
+        "removed": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":1,"id":"deleted"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"deleted","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > multi-currency > calculateAccountBalance, upcoming / overdue of every account 1`] = `
+[
+  "usd: balance 1220",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "eur: balance 29.5",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "gbp: balance 30",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [t07] +0 -40",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "none: balance -10",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [t08] +41 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "blank: balance 0",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+]
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > multi-currency > createAccount (account row + balance adjustment) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "error": undefined,
+  },
+  " Wallet ": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"EUR","color":-16711936,"icon":"cash","orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":12.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Debt": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Debt","currency":"GBP","color":2131763248,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"EXPENSE","amount":7.25,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "No currency": {
+    "changes": {},
+    "error": undefined,
+  },
+  "Tiny": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Tiny","currency":"JPY","color":0,"icon":"x","orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":0.30000000000000004,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Zero": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Zero","currency":"USD","color":-1,"icon":null,"orderNum":5,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > multi-currency > editAccount (normalized row + adjustment to the new balance) of every account 1`] = `
+{
+  "0 usd → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"cash","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"Cash","orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":1230,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 usd → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"cash","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"Cash","orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":1220,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 usd → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"cash","orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"Cash","orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":1096.55,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"Cash","orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":1230,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"Cash","orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":1220,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"Cash","orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":1096.55,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 eur → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"  Bank  ","currency":" eur ","color":4278255360,"icon":" bank ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":39.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 eur → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"  Bank  ","currency":" eur ","color":4278255360,"icon":" bank ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":29.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 eur → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"  Bank  ","currency":" eur ","color":4278255360,"icon":" bank ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"INCOME","amount":93.95,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 eur → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"  Bank  ","currency":" eur ","color":4278255360,"icon":" bank ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":39.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 eur → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"  Bank  ","currency":" eur ","color":4278255360,"icon":" bank ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":29.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 eur → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"  Bank  ","currency":" eur ","color":4278255360,"icon":" bank ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"INCOME","amount":93.95,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "4 gbp → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"EXPENSE","amount":40,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "4 gbp → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "4 gbp → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"INCOME","amount":93.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "5 gbp → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"EXPENSE","amount":40,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "5 gbp → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "5 gbp → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"INCOME","amount":93.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"No currency","currency":"EUR","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"No currency","currency":"EUR","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":10,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"No currency","currency":"EUR","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":133.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":3,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":3,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":10,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":3,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":133.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "8 blank → -10": {
+    "changes": {},
+    "error": undefined,
+  },
+  "8 blank → 0": {
+    "changes": {},
+    "error": undefined,
+  },
+  "8 blank → 123.45": {
+    "changes": {},
+    "error": undefined,
+  },
+  "9 blank → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blank"}",
+        ],
+        "removed": [
+          "{"name":"Blank currency","currency":"   ","color":4278255360,"icon":"two words","orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blank"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blank","type":"INCOME","amount":2,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "9 blank → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blank"}",
+        ],
+        "removed": [
+          "{"name":"Blank currency","currency":"   ","color":4278255360,"icon":"two words","orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blank"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blank","type":"INCOME","amount":12,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "9 blank → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blank"}",
+        ],
+        "removed": [
+          "{"name":"Blank currency","currency":"   ","color":4278255360,"icon":"two words","orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blank"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blank","type":"INCOME","amount":135.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > no settings > calculateAccountBalance, upcoming / overdue of every account 1`] = `
+[
+  "none: balance -1",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+]
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > no settings > createAccount (account row + balance adjustment) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "error": undefined,
+  },
+  " Wallet ": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"EUR","color":-16711936,"icon":"cash","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":12.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Debt": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Debt","currency":"GBP","color":2131763248,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"EXPENSE","amount":7.25,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "No currency": {
+    "changes": {},
+    "error": undefined,
+  },
+  "Tiny": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Tiny","currency":"JPY","color":0,"icon":"x","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":0.30000000000000004,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Zero": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Zero","currency":"USD","color":-1,"icon":null,"orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > no settings > editAccount (normalized row + adjustment to the new balance) of every account 1`] = `
+{
+  "0 none → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Wallet","currency":null,"color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":9,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 none → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Wallet","currency":null,"color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":1,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 none → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Wallet","currency":null,"color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":124.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 none → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Wallet","currency":null,"color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":9,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 none → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Wallet","currency":null,"color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":1,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 none → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"Wallet","currency":null,"color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":124.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > planned and loans > calculateAccountBalance, upcoming / overdue of every account 1`] = `
+[
+  "eur: balance 1439",
+  "  range 0: upcoming [d8,d7] +8 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [d8,d7] +8 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [d8,d7] +8 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "usd: balance -61.35",
+  "  range 0: upcoming [d13,d3,d5] +200 -32.25 / overdue [d1,d2] +0 -60",
+  "  range 1: upcoming [d13,d3,d5] +200 -32.25 / overdue [d1,d2] +0 -60",
+  "  range 2: upcoming [d3,d5] +200 -30 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [d1,d2] +0 -60",
+  "gbp: balance -4.1",
+  "  range 0: upcoming [d4] +45.5 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [d4] +45.5 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [d4] +45.5 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "none: balance 3.3",
+  "  range 0: upcoming [] +0 -0 / overdue [d6] +0 -15",
+  "  range 1: upcoming [] +0 -0 / overdue [d6] +0 -15",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [d6] +0 -15",
+  "blankCur: balance 0",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "jpy: balance -0.30000000000000004",
+  "  range 0: upcoming [] +0 -0 / overdue [d11] +0 -6",
+  "  range 1: upcoming [] +0 -0 / overdue [d11] +0 -6",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [d11] +0 -6",
+  "blankName: balance 0",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "gone: balance 0",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+]
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > planned and loans > createAccount (account row + balance adjustment) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "error": undefined,
+  },
+  " Wallet ": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"EUR","color":-16711936,"icon":"cash","orderNum":8,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":12.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Debt": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Debt","currency":"GBP","color":2131763248,"icon":null,"orderNum":8,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"EXPENSE","amount":7.25,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "No currency": {
+    "changes": {},
+    "error": undefined,
+  },
+  "Tiny": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Tiny","currency":"JPY","color":0,"icon":"x","orderNum":8,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":0.30000000000000004,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Zero": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Zero","currency":"USD","color":-1,"icon":null,"orderNum":8,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > planned and loans > editAccount (normalized row + adjustment to the new balance) of every account 1`] = `
+{
+  "0 eur → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":1449,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 eur → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":1439,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 eur → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":1315.55,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 eur → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":1449,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 eur → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":1439,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 eur → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Bank","currency":"EUR","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":1315.55,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "10 jpy → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"jpy"}",
+        ],
+        "removed": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"jpy"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"jpy","type":"EXPENSE","amount":9.7,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "10 jpy → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"jpy"}",
+        ],
+        "removed": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"jpy"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"jpy","type":"INCOME","amount":0.30000000000000004,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "10 jpy → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"jpy"}",
+        ],
+        "removed": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"jpy"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"jpy","type":"INCOME","amount":123.75,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "11 jpy → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":5,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"jpy"}",
+        ],
+        "removed": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"jpy"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"jpy","type":"EXPENSE","amount":9.7,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "11 jpy → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":5,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"jpy"}",
+        ],
+        "removed": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"jpy"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"jpy","type":"INCOME","amount":0.30000000000000004,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "11 jpy → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":5,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"jpy"}",
+        ],
+        "removed": [
+          "{"name":"Yen","currency":"JPY","color":4278255360,"icon":null,"orderNum":5,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"jpy"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"jpy","type":"INCOME","amount":123.75,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "12 blankName → -10": {
+    "changes": {},
+    "error": undefined,
+  },
+  "12 blankName → 0": {
+    "changes": {},
+    "error": undefined,
+  },
+  "12 blankName → 123.45": {
+    "changes": {},
+    "error": undefined,
+  },
+  "13 blankName → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":6,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankName"}",
+        ],
+        "removed": [
+          "{"name":"  ","currency":"EUR","color":4278255360,"icon":null,"orderNum":6,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankName"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blankName","type":"EXPENSE","amount":10,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "13 blankName → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":6,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankName"}",
+        ],
+        "removed": [
+          "{"name":"  ","currency":"EUR","color":4278255360,"icon":null,"orderNum":6,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankName"}",
+        ],
+      },
+    },
+    "error": undefined,
+  },
+  "13 blankName → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":6,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankName"}",
+        ],
+        "removed": [
+          "{"name":"  ","currency":"EUR","color":4278255360,"icon":null,"orderNum":6,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankName"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blankName","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "14 gone → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":7,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gone"}",
+        ],
+        "removed": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":7,"includeInBalance":1,"isSynced":0,"isDeleted":1,"id":"gone"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gone","type":"EXPENSE","amount":1,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "14 gone → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":7,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gone"}",
+        ],
+        "removed": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":7,"includeInBalance":1,"isSynced":0,"isDeleted":1,"id":"gone"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gone","type":"INCOME","amount":9,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "14 gone → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":7,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gone"}",
+        ],
+        "removed": [
+          "{"name":"Gone","currency":"USD","color":4278255360,"icon":null,"orderNum":7,"includeInBalance":1,"isSynced":0,"isDeleted":1,"id":"gone"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gone","type":"INCOME","amount":132.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 usd → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"cash","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":" Cash ","currency":"USD","color":4278255360,"icon":" Cash ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":51.35,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 usd → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"cash","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":" Cash ","currency":"USD","color":4278255360,"icon":" Cash ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":61.35,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 usd → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":"cash","orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":" Cash ","currency":"USD","color":4278255360,"icon":" Cash ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":184.8,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 usd → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":" Cash ","currency":"USD","color":4278255360,"icon":" Cash ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":51.35,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 usd → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":" Cash ","currency":"USD","color":4278255360,"icon":" Cash ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":61.35,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 usd → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":" Cash ","currency":"USD","color":4278255360,"icon":" Cash ","orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":184.8,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "4 gbp → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":" gbp ","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"EXPENSE","amount":5.9,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "4 gbp → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":" gbp ","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"INCOME","amount":4.1,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "4 gbp → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"London","currency":"GBP","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":" gbp ","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"INCOME","amount":127.55,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "5 gbp → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":" gbp ","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"EXPENSE","amount":5.9,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "5 gbp → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":" gbp ","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"INCOME","amount":4.1,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "5 gbp → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"gbp"}",
+        ],
+        "removed": [
+          "{"name":"London","currency":" gbp ","color":4278255360,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":0,"isDeleted":0,"id":"gbp"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"gbp","type":"INCOME","amount":127.55,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"No currency","currency":"EUR","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":13.3,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"No currency","currency":"EUR","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":3.3,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "6 none → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"No currency","currency":"EUR","color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":120.15,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":3,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":13.3,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":3,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"EXPENSE","amount":3.3,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "7 none → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":3,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"none"}",
+        ],
+        "removed": [
+          "{"name":"No currency","currency":null,"color":4278255360,"icon":null,"orderNum":3,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"none"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"none","type":"INCOME","amount":120.15,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "8 blankCur → -10": {
+    "changes": {},
+    "error": undefined,
+  },
+  "8 blankCur → 0": {
+    "changes": {},
+    "error": undefined,
+  },
+  "8 blankCur → 123.45": {
+    "changes": {},
+    "error": undefined,
+  },
+  "9 blankCur → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankCur"}",
+        ],
+        "removed": [
+          "{"name":"Blank currency","currency":"  ","color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankCur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blankCur","type":"EXPENSE","amount":5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "9 blankCur → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankCur"}",
+        ],
+        "removed": [
+          "{"name":"Blank currency","currency":"  ","color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankCur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blankCur","type":"INCOME","amount":5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "9 blankCur → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":4,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"blankCur"}",
+        ],
+        "removed": [
+          "{"name":"Blank currency","currency":"  ","color":4278255360,"icon":null,"orderNum":4,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"blankCur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"blankCur","type":"INCOME","amount":128.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > tagged > calculateAccountBalance, upcoming / overdue of every account 1`] = `
+[
+  "usd: balance -8",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [tx4] +0 -6",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+  "eur: balance 8.5",
+  "  range 0: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 1: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 2: upcoming [] +0 -0 / overdue [] +0 -0",
+  "  range 3: upcoming [] +0 -0 / overdue [] +0 -0",
+]
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > tagged > createAccount (account row + balance adjustment) 1`] = `
+{
+  "   ": {
+    "changes": {},
+    "error": undefined,
+  },
+  " Wallet ": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Wallet","currency":"EUR","color":-16711936,"icon":"cash","orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":12.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Debt": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Debt","currency":"GBP","color":2131763248,"icon":null,"orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"EXPENSE","amount":7.25,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "No currency": {
+    "changes": {},
+    "error": undefined,
+  },
+  "Tiny": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Tiny","currency":"JPY","color":0,"icon":"x","orderNum":2,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"00000000-0000-4000-8000-000000000001","type":"INCOME","amount":0.30000000000000004,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "Zero": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Zero","currency":"USD","color":-1,"icon":null,"orderNum":2,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
+
+exports[`accounts (Kotlin AccountCreator / WalletAccountLogic) > tagged > editAccount (normalized row + adjustment to the new balance) of every account 1`] = `
+{
+  "0 usd → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":2,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 usd → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":8,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "0 usd → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":131.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":2,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":8,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "1 usd → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":0,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"usd"}",
+        ],
+        "removed": [
+          "{"name":"Cash","currency":"USD","color":4278255360,"icon":null,"orderNum":0,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"usd"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"usd","type":"INCOME","amount":131.45,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 eur → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":18.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 eur → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":8.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "2 eur → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"INCOME","amount":114.95,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 eur → -10": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":18.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 eur → 0": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"EXPENSE","amount":8.5,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+  "3 eur → 123.45": {
+    "changes": {
+      "accounts": {
+        "added": [
+          "{"name":"Renamed","currency":"USD","color":4278255360,"icon":"bank","orderNum":1,"includeInBalance":0,"isSynced":1,"isDeleted":0,"id":"eur"}",
+        ],
+        "removed": [
+          "{"name":"Euro","currency":"EUR","color":4278255360,"icon":null,"orderNum":1,"includeInBalance":1,"isSynced":0,"isDeleted":0,"id":"eur"}",
+        ],
+      },
+      "transactions": {
+        "added": [
+          "{"accountId":"eur","type":"INCOME","amount":114.95,"toAccountId":null,"toAmount":null,"title":"Adjust balance","description":null,"dateTime":1792508400000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+        ],
+        "removed": [],
+      },
+    },
+    "error": undefined,
+  },
+}
+`;
