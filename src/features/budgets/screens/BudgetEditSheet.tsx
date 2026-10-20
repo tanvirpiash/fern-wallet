@@ -1,5 +1,5 @@
 /**
- * Create / edit a budget — the fresh `BudgetModal`. Driven by the VM's `BudgetModalData`.
+ * Create / edit a budget — the fresh `BudgetModal`, driven by the screen's `BudgetModal`.
  *
  * Functional reference: Kotlin `BudgetModal` — name, amount (amount modal), categories (multi-select; none = total
  * budget), the budget's account ids are kept as they were (no UI, like Kotlin). Save is enabled when the name is not
@@ -7,8 +7,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { determineBudgetType } from '@ivy/budgets/BudgetExt';
-import type { BudgetModalData } from '@ivy/budgets/BudgetModal';
+import { t } from '@ivy/core/i18n';
 import { AmountSheet, useOpenSession } from '@ivy/fern/components';
 import {
   Button,
@@ -24,15 +23,14 @@ import {
   TextField,
   useFern,
 } from '@ivy/fern/ui';
-import type { UUID } from '@ivy/kotlin/UUID';
-import { Budget, parseAccountIds, parseCategoryIds } from '@ivy/legacy/datamodel/Budget';
-import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { CreateBudgetData } from '@ivy/wallet/domain/deprecated/logic/model/CreateBudgetData';
-import { t } from '@ivy/core/i18n';
+import type { Budget } from '../data/budgets';
+import type { BudgetModal } from '../hooks/useBudgetsScreen';
+import type { CreateBudgetData } from '../logic/budgetActions';
+import { determineBudgetType, parseAccountIds, parseCategoryIds, serializeIds } from '../logic/budgetIds';
 
 export interface BudgetEditSheetProps {
-  /** `BudgetScreenState.budgetModalData` (null = closed) */
-  modal: BudgetModalData | null;
+  /** null = closed */
+  modal: BudgetModal | null;
   onDismiss: () => void;
   onCreate: (data: CreateBudgetData) => void;
   onEdit: (budget: Budget) => void;
@@ -63,14 +61,14 @@ function BudgetEditSheetBody({
 
   const [name, setName] = useState(initialBudget?.name ?? '');
   const [amount, setAmount] = useState(initialBudget?.amount ?? 0.0);
-  const [categoryIds, setCategoryIds] = useState<readonly UUID[]>(() =>
+  const [categoryIds, setCategoryIds] = useState<readonly string[]>(() =>
     initialBudget != null ? parseCategoryIds(initialBudget) : [],
   );
-  const [accountIds] = useState<readonly UUID[]>(() => (initialBudget != null ? parseAccountIds(initialBudget) : []));
+  const [accountIds] = useState<readonly string[]>(() => (initialBudget != null ? parseAccountIds(initialBudget) : []));
   const [amountVisible, setAmountVisible] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
 
-  const canSave = isNotNullOrBlank(name) && amount > 0.0;
+  const canSave = name.trim().length > 0 && amount > 0.0;
 
   const save = (): void => {
     if (initialBudget != null) {
@@ -78,23 +76,21 @@ function BudgetEditSheetBody({
         ...initialBudget,
         name: name.trim(),
         amount,
-        categoryIdsSerialized: Budget.serialize(categoryIds),
-        accountIdsSerialized: Budget.serialize(accountIds),
+        categoryIdsSerialized: serializeIds(categoryIds),
+        accountIdsSerialized: serializeIds(accountIds),
       });
     } else {
-      onCreate(
-        CreateBudgetData({
-          name: name.trim(),
-          amount,
-          categoryIdsSerialized: Budget.serialize(categoryIds),
-          accountIdsSerialized: Budget.serialize(accountIds),
-        }),
-      );
+      onCreate({
+        name: name.trim(),
+        amount,
+        categoryIdsSerialized: serializeIds(categoryIds),
+        accountIdsSerialized: serializeIds(accountIds),
+      });
     }
     onDismiss();
   };
 
-  const toggle = (id: UUID): void =>
+  const toggle = (id: string): void =>
     setCategoryIds((ids) => (ids.includes(id) ? ids.filter((it) => it !== id) : [...ids, id]));
 
   return (
@@ -163,14 +159,14 @@ function BudgetEditSheetBody({
             </FText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
               {(modal?.categories ?? []).map((category) => {
-                const id = category.id.value;
+                const id = category.id;
                 const selected = categoryIds.includes(id);
                 return (
                   <Chip
                     key={id}
-                    label={category.name.value}
+                    label={category.name}
                     selected={selected}
-                    leading={<ColorDot color={category.color.value} />}
+                    leading={<ColorDot color={category.color} />}
                     onPress={() => toggle(id)}
                   />
                 );

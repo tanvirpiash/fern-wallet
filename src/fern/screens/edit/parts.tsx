@@ -1,9 +1,9 @@
 /**
- * Area-local building blocks for the "edit" Fresh UI screens (Edit transaction, Categories, Budgets).
+ * Area-local building blocks for the "edit" Fresh UI screens (Edit transaction).
  *
  * - `FieldRow`: a tappable "label / value" form row (opens a picker or sheet); group them in a `ListGroup inset={72}`
  *   with `ItemIcon` (or a `neutral` one) as `leading`.
- * - `modalDataOf`: the `CategoryModalData` value the Categories VM expects.
+ * - `modalDataOf`: a `CategoryModalData` value (category edit sheet).
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';

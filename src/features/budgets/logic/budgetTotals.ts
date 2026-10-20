@@ -1,0 +1,69 @@
+/**
+ * Budget numbers (Kotlin `BudgetViewModel`): what each budget spent this month, the biggest app budget, the sum of
+ * the category budgets and how much of it is left.
+ */
+import { t } from '@ivy/core/i18n';
+import { format } from '@ivy/legacy/utils/AmountFormatting';
+import type { Budget } from '../data/budgets';
+import { isCategoryBudget, parseAccountIds, parseCategoryIds } from './budgetIds';
+
+export interface DisplayBudget {
+  readonly budget: Budget;
+  readonly spentAmount: number;
+}
+
+/** A transaction of the month as the budgets see it. */
+export interface BudgetTransaction {
+  readonly type: 'Income' | 'Expense' | 'Transfer';
+  readonly accountId: string;
+  readonly categoryId: string | null;
+  /** an expense's amount in the base currency (null when it can't be exchanged); unused for the other types */
+  readonly baseAmount: number | null;
+}
+
+/**
+ * The budget's spending: its expenses (in the base currency) in its accounts and categories (no filter = all).
+ * Income and transfers are ignored; an expense that can't be exchanged counts 0.
+ */
+export function calculateSpentAmount(budget: Budget, transactions: readonly BudgetTransaction[]): number {
+  const accountsFilter = parseAccountIds(budget);
+  const categoryFilter = parseCategoryIds(budget);
+  let sum = 0.0;
+  for (const it of transactions) {
+    if (accountsFilter.length !== 0 && !accountsFilter.includes(it.accountId)) continue;
+    if (categoryFilter.length !== 0 && (it.categoryId == null || !categoryFilter.includes(it.categoryId))) continue;
+    sum += it.type === 'Expense' ? (it.baseAmount ?? 0.0) : 0.0;
+  }
+  return sum;
+}
+
+/** The biggest app (no categories) budget, 0 when there's none. */
+export function appBudgetMax(budgets: readonly Budget[]): number {
+  const amounts = budgets.filter((it) => !isCategoryBudget(it)).map((it) => it.amount);
+  return amounts.length === 0 ? 0.0 : amounts.reduce((max, it) => (it > max ? it : max));
+}
+
+export function categoryBudgetsTotal(budgets: readonly Budget[]): number {
+  return budgets.filter(isCategoryBudget).reduce((sum, it) => sum + it.amount, 0.0);
+}
+
+/** The category budgets' total minus what they spent (negative = exceeded). */
+export function calculateTotalRemainingBudget(budgets: readonly DisplayBudget[], categoryBudgetsTotal: number): number {
+  const spent = budgets.filter((it) => isCategoryBudget(it.budget)).reduce((sum, it) => sum + it.spentAmount, 0.0);
+  return categoryBudgetsTotal - spent;
+}
+
+/** "…left from category budgets" / "budget exceeded by…"; null without category budgets. */
+export function totalRemainingBudgetText(
+  totalRemainingBudget: number,
+  categoryBudgetsTotal: number,
+  baseCurrency: string,
+): string | null {
+  if (!(categoryBudgetsTotal > 0)) return null;
+  const budgetExceeded = totalRemainingBudget < 0;
+  return t(
+    budgetExceeded ? 'budget_exceeded_info' : 'total_budget_info',
+    format(Math.abs(totalRemainingBudget), baseCurrency),
+    baseCurrency,
+  );
+}

@@ -4,7 +4,6 @@
  */
 export * from './accounts';
 export * from './amount';
-export * from './budgets';
 export * from './categories';
 export { ALL_ITEM_COLORS, COLOR_SECTIONS, DEFAULT_ITEM_COLOR, sameArgb, type ColorSection } from './data/colors';
 export { ICON_SECTIONS, type IconSection } from './data/icons';

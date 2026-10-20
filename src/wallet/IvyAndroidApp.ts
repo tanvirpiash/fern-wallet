@@ -5,8 +5,7 @@ import { BalanceViewModel } from '@ivy/balance/BalanceViewModel';
 import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
-import { BudgetViewModel } from '@ivy/budgets/BudgetViewModel';
-import { CategoriesViewModel } from '@ivy/categories/CategoriesViewModel';
+import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
@@ -32,6 +31,11 @@ import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewMo
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
+import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
+import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
+import { HistoryTrnsAct } from '@ivy/wallet/domain/action/transaction/HistoryTrnsAct';
+import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
+import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -74,6 +78,13 @@ export class IvyAndroidApp {
         TimeFormatter,
         DateTimePicker,
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
+        // legacy services the migrated features call through `runLegacy` (categories, budgets)
+        CategoryRepository,
+        CategoryCreator,
+        LegacyCategoryIncomeWithAccountFiltersAct,
+        TrnsWithRangeAndAccFiltersAct,
+        HistoryTrnsAct,
+        ExchangeAct,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -90,7 +101,6 @@ export class IvyAndroidApp {
       EditTransactionViewModel.deps,
       TransactionsViewModel.deps,
       PieChartStatisticViewModel.deps,
-      CategoriesViewModel.deps,
       SettingsViewModel.deps,
       PlannedPaymentsViewModel.deps,
       EditPlannedViewModel.deps,
@@ -98,7 +108,6 @@ export class IvyAndroidApp {
       ImportViewModel.deps,
       CSVViewModel.deps,
       ReportViewModel.deps,
-      BudgetViewModel.deps,
       LoanViewModel.deps,
       LoanDetailsViewModel.deps,
       SearchViewModel.deps,

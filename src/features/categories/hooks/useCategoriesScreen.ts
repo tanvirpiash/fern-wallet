@@ -1,0 +1,96 @@
+/**
+ * Categories screen state: the categories with this month's numbers, sorted by the saved sort order and filtered by
+ * the search; the reorder / sort / create sheets; actions to reorder, sort and create.
+ */
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
+import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
+import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import { CATEGORIES_TABLE } from '../data/categories';
+import { createCategory, reorderCategories, type CreateCategoryData } from '../logic/categoryActions';
+import {
+  applyNewOrder,
+  searchCategories,
+  sortCategories,
+  withNewOrderNum,
+  type CategoryData,
+} from '../logic/categoryList';
+import { readCategoriesDisplaySettings, type CategoriesDisplaySettings } from '../logic/displaySettings';
+import { loadCategoriesWithStats, type CategoriesWithStats } from '../logic/loadCategories';
+import { SORT_ORDERS, SortOrder } from '../logic/sortOrder';
+
+const CATEGORIES_KEY = ['categoriesWithStats'] as const;
+const DISPLAY_KEY = ['categoriesDisplaySettings'] as const;
+
+export function useCategoriesScreen() {
+  const queryClient = useQueryClient();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [reorderModalVisible, setReorderModalVisible] = useState(false);
+  const [sortModalVisible, setSortModalVisible] = useState(false);
+  const [categoryModalVisible, setCategoryModalVisible] = useState(false);
+
+  const data = useQuery({
+    queryKey: CATEGORIES_KEY,
+    meta: { tables: [CATEGORIES_TABLE, ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, EXCHANGE_RATES_TABLE] },
+    queryFn: loadCategoriesWithStats,
+  }).data;
+  const display =
+    useQuery({
+      queryKey: DISPLAY_KEY,
+      meta: { settings: true },
+      queryFn: async () => readCategoriesDisplaySettings(),
+    }).data ?? null;
+
+  const sortOrder = display?.sortOrder ?? SortOrder.DEFAULT;
+  const categories = searchCategories(sortCategories(data?.categories ?? [], sortOrder), searchQuery);
+
+  /** Shows the outcome right away; the queries refetch after the writes. */
+  const showOrder = (newOrder: readonly CategoryData[], newSortOrder: SortOrder): void => {
+    if (newSortOrder.name === 'DEFAULT') {
+      queryClient.setQueryData<CategoriesWithStats>(CATEGORIES_KEY, (old) =>
+        old != null ? { ...old, categories: applyNewOrder(old.categories, newOrder) } : old,
+      );
+    }
+    queryClient.setQueryData<CategoriesDisplaySettings>(DISPLAY_KEY, (old) =>
+      old != null ? { ...old, sortOrder: newSortOrder } : old,
+    );
+  };
+
+  const reorder = async (newOrder: readonly CategoryData[], newSortOrder: SortOrder): Promise<void> => {
+    showOrder(sortCategories(newOrder, newSortOrder), newSortOrder);
+    await reorderCategories(newOrder, newSortOrder);
+  };
+
+  return {
+    /** null while loading */
+    baseCurrency: data?.baseCurrency ?? null,
+    loading: data == null,
+    categories,
+    searchQuery,
+    setSearchQuery,
+    compactCategoriesModeEnabled: display?.compactCategoriesModeEnabled ?? false,
+    showCategorySearchBar: display?.showCategorySearchBar ?? true,
+
+    sortOrder,
+    sortOrderItems: SORT_ORDERS,
+    sortModalVisible,
+    setSortModalVisible,
+    /** Kotlin: the shown (search-filtered) list is re-sorted and the order saved. */
+    sortBy: (newSortOrder: SortOrder) => reorder(categories, newSortOrder),
+
+    reorderModalVisible,
+    setReorderModalVisible,
+    /** The reorder sheet's result: its positions become the order numbers. */
+    saveOrder: (items: readonly CategoryData[]) =>
+      reorder(
+        items.map((it, index) => withNewOrderNum(it, index)),
+        SortOrder.DEFAULT,
+      ),
+
+    categoryModalVisible,
+    setCategoryModalVisible,
+    createCategory: (data: CreateCategoryData) => createCategory(data),
+  };
+}
