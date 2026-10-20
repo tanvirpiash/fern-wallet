@@ -1,0 +1,12 @@
+Date,Title,Category,Account,Amount,Type,Transfer Amount,To Account,Description,Due Date
+15/01/2023 14:30,Coffee,food,cash,3.50,EXPENSE,,,Morning,
+16/01/2023 09:00,Salary,Work,Bank,"1,500.00",INCOME,,,,
+17/01/2023 10:00,Move,,Bank,200,TRANSFER,250,Savings,,
+,Rent,Housing,Bank,800,EXPENSE,,,,20/02/2023 12:00
+18/01/2023 11:00,Zero,Food,Bank,0,EXPENSE,,,,
+19/01/2023 11:00,Unknown,Food,Bank,5,REFUND,,,,
+2023-01-20T08:15:00,Iso,Food,Revolut card,7.25,EXPENSE,,,,
+21/01/2023 3:04 PM,Lunch,Restaurants,Cash,12.40,EXPENSE,,,"with ""Bob""",
+22/01/2023 10:00,Self,,Bank,10,TRANSFER,10,bank,,
+23/01/2023 10:00,No account,Food,,10,EXPENSE,,,,
+24/01/2023 10:00,Negative,Food,Bank,-42.5,EXPENSE,,,,

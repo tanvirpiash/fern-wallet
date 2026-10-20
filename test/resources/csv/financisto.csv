@@ -1,0 +1,6 @@
+date,time,account,amount,currency,original amount,original currency,category,parent,payee,location,project,note
+2023-01-15,14:30:00,Cash,-15.00,USD,,,Food,,Cafe,Expense,,lunch
+2023-01-16,09:00:00,Bank,1200.00,USD,,,Salary,,ACME,,,
+2023-01-17,10:00:00,Bank,-100.00,USD,,,,,,Transfer,,out
+2023-01-17,10:00:00,Savings,100.00,USD,,,,,,Transfer,,in
+2023-01-18,11:00:00,Cash,-3.00,USD,,,Food,,Kiosk,,,snack

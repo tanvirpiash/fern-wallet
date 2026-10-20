@@ -1,19 +1,21 @@
 /**
- * Regression test (not a Kotlin port): date parsing of the two CSV importers on the `@ivy/java/time` runtime.
+ * Regression test (not a Kotlin port): date parsing of the CSV importer's two row mappers on the `@ivy/java/time`
+ * runtime (`src/features/import/logic`).
  *
- * - CSVImporterV2 (`src/importdata/csv/domain/ParseFields.ts` `parseDate`) tries `possibleDateFormats` (with `MMM`).
- * - The legacy `CSVImporter` (`src/legacy/domain/deprecated/logic/csv/CSVImporter.ts` `mapDate`) tries 12/24-h
- *   patterns (with `a`), date-only patterns and the ISO/RFC-1123 formatters. Its class pulls the UI graph into
- *   Node, so its parse calls are replayed here verbatim (pattern lists copied from the Kotlin source).
+ * - Manual column mapping (Kotlin `CSVImporterV2`; `parseFields.ts` `parseDate`) tries `possibleDateFormats` (with
+ *   `MMM`).
+ * - App exports (Kotlin `CSVImporter`; `csvImporter.ts` `mapDate`) try 12/24-h patterns (with `a`), date-only
+ *   patterns and the ISO/RFC-1123 formatters. `mapDate` is private, so its parse calls are replayed here verbatim
+ *   (pattern lists copied from the Kotlin source).
  *
  * Expectations follow java.time with `Locale.getDefault()` = en-US (`test/stubs/expo-localization.ts`):
  * `ofPattern` formatters parse strictly and case-sensitively with `ResolverStyle.SMART`.
  */
 import { describe, expect, it } from 'vitest';
-import { ReadCsvUseCase } from '@ivy/domain/usecase/csv/ReadCsvUseCase';
-import { ColumnMapping, CSVRow, DateMetadata } from '@ivy/importdata/csv/CSVState';
-import { extractValue, parseDate } from '@ivy/importdata/csv/domain/ParseFields';
-import { parseStatus } from '@ivy/importdata/csv/domain/ParseStatus';
+import { parseCsv } from '@ivy/com/opencsv';
+import { DateMetadata, type ColumnMapping, type CsvRow } from '@ivy/features/import/logic/columnMapping';
+import { extractValue, parseDate } from '@ivy/features/import/logic/parseFields';
+import { parseStatus } from '@ivy/features/import/logic/parseStatus';
 import { DateTimeFormatter, DateTimeParseException, LocalDate, LocalDateTime } from '@ivy/java/time';
 import { Locale } from '@ivy/java/util';
 
@@ -223,7 +225,7 @@ describe('DateTimeFormatter parses localized text (en-US default locale)', () =>
   });
 });
 
-describe('CSVImporterV2 parseDate', () => {
+describe('manual mapping parseDate (Kotlin CSVImporterV2)', () => {
   describe.each([
     [DateMetadata.DateFirst, V2_DATE_FIRST],
     [DateMetadata.MonthFirst, V2_MONTH_FIRST],
@@ -272,15 +274,15 @@ describe('CSVImporterV2 parseDate', () => {
       '2023 Mar 7,Book,12,Expense',
       'not a date,Broken,1,Expense',
     ].join('\n');
-    const rows = new ReadCsvUseCase().readCsv(csv).map((it) => CSVRow({ values: [...it] }));
-    const dateMapping = ColumnMapping<DateMetadata>({
+    const rows: CsvRow[] = parseCsv(csv).map((values) => ({ values }));
+    const dateMapping: ColumnMapping<DateMetadata> = {
       ivyColumn: 'Date',
       helpInfo: '',
       name: 'Date',
       index: 0,
       metadata: DateMetadata.MonthFirst,
       required: true,
-    });
+    };
 
     // when
     const dates = rows.slice(1).map((row) => parseDate(extractValue(row, dateMapping), dateMapping.metadata));
@@ -298,7 +300,7 @@ describe('CSVImporterV2 parseDate', () => {
   });
 });
 
-describe('legacy CSVImporter mapDate patterns', () => {
+describe('app export mapDate patterns (Kotlin CSVImporter)', () => {
   it.each(LEGACY_DATE_TIME)('parses a sample of "%s"', (pattern) => {
     // given
     const sample = DateTimeFormatter.ofPattern(pattern).format(SOURCE);

@@ -1,0 +1,165 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import Storage from 'expo-sqlite/kv-store';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
+import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { initAppRuntime } from '@ivy/di/AppRuntime';
+import { findAll as findAccounts, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
+import { findAll as findCategories } from '@ivy/features/categories/data/categories';
+import { findAll as findSettings } from '@ivy/features/settings/data/settings';
+import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
+import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
+import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { routerStub } from '../../../../test/stubs/expo-router';
+import { importSkip, OnboardingStep, useOnboardingFlow } from '../logic/onboardingFlow';
+import { useOnboardingScreen } from './useOnboardingScreen';
+
+type Screen = ReturnType<typeof useOnboardingScreen>;
+
+const EUR_RATES = JSON.stringify({ date: '2024-09-25', eur: { eur: 1, usd: 1.25 } });
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let renderer: ReactTestRenderer | null = null;
+
+async function render(): Promise<{ current: () => Screen }> {
+  let latest!: Screen;
+  function Probe({ onRender }: { onRender: (screen: Screen) => void }): null {
+    onRender(useOnboardingScreen());
+    return null;
+  }
+  await act(async () => {
+    renderer = create(
+      <QueryClientProvider client={queryClient}>
+        <Probe onRender={(screen) => (latest = screen)} />
+      </QueryClientProvider>,
+    );
+  });
+  return { current: () => latest };
+}
+
+async function untilStep(screen: { current: () => Screen }, step: OnboardingStep): Promise<void> {
+  await vi.waitFor(() => expect(screen.current().step).toBe(step), { timeout: 3000 });
+}
+
+/** Runs an action and waits until the screen settles on `step`. */
+async function run(screen: { current: () => Screen }, action: () => void, step: OnboardingStep): Promise<void> {
+  await act(async () => action());
+  await untilStep(screen, step);
+}
+
+describe('useOnboardingScreen', () => {
+  beforeEach(async () => {
+    await inMemoryIvyRoomDatabase();
+    await initAppRuntime(IvyAndroidApp.appLayer());
+    connectQueryInvalidation();
+    queryClient.clear();
+    prefs.clear();
+    Storage.clearSync();
+    routerStub.reset();
+    useOnboardingFlow.setState({ step: OnboardingStep.CATEGORIES });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(EUR_RATES, { status: 200 })),
+    );
+  });
+  afterEach(async () => {
+    await act(async () => renderer?.unmount());
+    renderer = null;
+    closeInMemoryDatabase();
+    vi.unstubAllGlobals();
+  });
+
+  it('starts over at the splash, creates the settings row, shows login after a second', async () => {
+    const screen = await render();
+    expect(screen.current().step).toBe(OnboardingStep.SPLASH);
+    await untilStep(screen, OnboardingStep.LOGIN);
+    expect(await findSettings()).toHaveLength(1);
+    expect(screen.current().currency).toEqual(IvyCurrency.getDefault());
+  });
+
+  it('fresh user: login → path → currency → accounts → categories → done', async () => {
+    const screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+
+    await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
+    // back on "choose path" goes to login; on login it isn't handled (leaves the app)
+    await run(screen, () => screen.current().back(), OnboardingStep.LOGIN);
+    await run(screen, () => screen.current().back(), OnboardingStep.LOGIN);
+    expect(routerStub.calls).toEqual([]);
+
+    await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
+    await run(screen, () => screen.current().startFresh(), OnboardingStep.CURRENCY);
+    await run(screen, () => screen.current().back(), OnboardingStep.CHOOSE_PATH);
+    await run(screen, () => screen.current().startFresh(), OnboardingStep.CURRENCY);
+
+    const eur = IvyCurrency.fromCode('EUR')!;
+    await run(screen, () => screen.current().setBaseCurrency(eur), OnboardingStep.ACCOUNTS);
+    expect((await findSettings())[0].currency).toBe('EUR');
+    expect(screen.current().currency.code).toBe('EUR');
+    expect(screen.current().accounts).toEqual([]);
+    expect(screen.current().accountSuggestions.map((it) => [it.name, it.currency])).toEqual([
+      ['Cash', 'EUR'],
+      ['Bank', 'EUR'],
+      ['Revolut', 'EUR'],
+    ]);
+
+    // a suggestion chip creates the account right away; the list follows the table
+    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]));
+    await vi.waitFor(() => expect(screen.current().accounts.map((it) => it.account.name)).toEqual(['Cash']));
+
+    await run(screen, () => screen.current().onAddAccountsDone(), OnboardingStep.CATEGORIES);
+    expect(screen.current().categories).toEqual([]);
+    expect(screen.current().categorySuggestions.length).toBeGreaterThan(5);
+    await act(async () => screen.current().createCategory(screen.current().categorySuggestions[0]));
+    await vi.waitFor(() => expect(screen.current().categories).toHaveLength(1));
+    await run(screen, () => screen.current().back(), OnboardingStep.ACCOUNTS);
+    await run(screen, () => screen.current().onAddAccountsDone(), OnboardingStep.CATEGORIES);
+
+    await act(async () => screen.current().onAddCategoriesDone());
+    await vi.waitFor(() => expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(true));
+    // no navigation call: the root layout's guard leaves onboarding
+    expect(routerStub.calls).toEqual([]);
+    await untilStep(screen, OnboardingStep.SPLASH);
+  });
+
+  it('import from onboarding: opens Import, its skip continues at the currency step', async () => {
+    const screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
+    await act(async () => screen.current().startImport());
+    expect(routerStub.calls).toEqual(['push /import?launchedFromOnboarding=true']);
+    await run(screen, () => importSkip(), OnboardingStep.CURRENCY);
+  });
+
+  it('a user who already has accounts (imported) completes onboarding when setting the currency', async () => {
+    const screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    await saveAccounts([
+      {
+        name: 'Imported',
+        currency: 'USD',
+        color: 0,
+        icon: null,
+        orderNum: 0,
+        includeInBalance: true,
+        isSynced: false,
+        isDeleted: false,
+        id: '0a000000-0000-0000-0000-000000000001',
+      },
+    ]);
+    await act(async () => screen.current().setBaseCurrency(IvyCurrency.fromCode('USD')!));
+    await vi.waitFor(() => expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(true));
+    expect(useOnboardingFlow.getState().isLogin).toBe(true);
+  });
+
+  it('skipping accounts and categories preloads the defaults', async () => {
+    const screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    await run(screen, () => screen.current().setBaseCurrency(IvyCurrency.fromCode('USD')!), OnboardingStep.ACCOUNTS);
+    await run(screen, () => screen.current().onAddAccountsSkip(), OnboardingStep.CATEGORIES);
+    await vi.waitFor(async () => expect((await findAccounts()).map((it) => it.name)).toEqual(['Cash', 'Bank']));
+    await act(async () => screen.current().onAddCategoriesSkip());
+    await vi.waitFor(async () => expect((await findCategories()).length).toBeGreaterThan(5));
+    expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(true);
+  });
+});

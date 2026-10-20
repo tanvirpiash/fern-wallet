@@ -1,0 +1,5 @@
+Date,Account,Category,Subcategory,Note,INR,Income/Expense,Description,Amount,Currency,Account
+01/15/2023 14:30:00,Cash,Food,Snacks,Chips,2.5,Expense,Late night,2.5,INR,2.5
+01/16/2023 09:00:00,HDFC,Salary,,Pay,50000,Income,,"50,000.00",INR,50000
+01/17/2023 10:00:00,HDFC,Transfer,,To cash,1000,Transfer-Out,,1000,INR,1000
+01/18/2023 10:00:00,Cash,Food,,Fix,5,Exp.,,5,INR,5

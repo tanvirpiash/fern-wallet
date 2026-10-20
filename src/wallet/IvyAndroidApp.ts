@@ -5,6 +5,7 @@ import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
+import { CurrencyRepository } from '@ivy/data/repository/CurrencyRepository';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
@@ -16,16 +17,14 @@ import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
 import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
-import { CSVViewModel } from '@ivy/importdata/csv/CSVViewModel';
-import { ImportViewModel } from '@ivy/importdata/csvimport/ImportViewModel';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { MainViewModel } from '@ivy/main/MainViewModel';
-import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
+import { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
 import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/UpdateStartDayOfMonthAct';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { AccountRepository } from '@ivy/data/repository/AccountRepository';
@@ -134,6 +133,10 @@ export class IvyAndroidApp {
         ExportCsvUseCase,
         // legacy services the migrated features call through `runLegacy` (categories, budgets)
         HistoryTrnsAct,
+        // `runLegacy` services of the Expo-native onboarding + import / CSV import features
+        PreloadDataLogic,
+        CurrencyRepository,
+        BackupDataUseCase,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -145,10 +148,7 @@ export class IvyAndroidApp {
       MainViewModel.deps,
       HomeViewModel.deps,
       AccountsViewModel.deps,
-      OnboardingViewModel.deps,
       EditTransactionViewModel.deps,
-      ImportViewModel.deps,
-      CSVViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }

@@ -1,0 +1,1839 @@
+{
+  "ivy-v1.csv": {
+    "result": {
+      "rowsFound": 11,
+      "transactionsImported": 8,
+      "accountsImported": 3,
+      "categoriesImported": 3,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Bank",
+          "currency": "USD",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Revolut card",
+          "currency": "USD",
+          "color": -13293952,
+          "icon": null,
+          "orderNum": 3,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Savings",
+          "currency": "USD",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Housing",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Restaurants",
+          "color": -45825,
+          "icon": null,
+          "orderNum": 3,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Work",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 12.4,
+          "toAmount": null,
+          "title": "Lunch",
+          "description": "with \"Bob\"",
+          "dateTime": 1674270240000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Restaurants"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 3.5,
+          "toAmount": null,
+          "title": "Coffee",
+          "description": "Morning",
+          "dateTime": 1673749800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 42.5,
+          "toAmount": null,
+          "title": "Negative",
+          "description": null,
+          "dateTime": 1674511200000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 7.25,
+          "toAmount": null,
+          "title": "Iso",
+          "description": null,
+          "dateTime": 1674180900000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Revolut card",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 800,
+          "toAmount": null,
+          "title": "Rent",
+          "description": null,
+          "dateTime": null,
+          "dueDate": 1676851200000,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Housing"
+        },
+        {
+          "type": "INCOME",
+          "amount": 1500,
+          "toAmount": null,
+          "title": "Salary",
+          "description": null,
+          "dateTime": 1673816400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Work"
+        },
+        {
+          "type": "TRANSFER",
+          "amount": 250,
+          "toAmount": 250,
+          "title": "Move",
+          "description": null,
+          "dateTime": 1673906400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": "Savings",
+          "category": null
+        }
+      ]
+    }
+  },
+  "ivy-v2.csv": {
+    "result": {
+      "rowsFound": 6,
+      "transactionsImported": 6,
+      "accountsImported": 3,
+      "categoriesImported": 3,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "EUR Bank",
+          "currency": "EUR",
+          "color": -13421773,
+          "icon": "bank",
+          "orderNum": 5,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Fun account",
+          "currency": "USD",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 8,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Savings",
+          "currency": "GBP",
+          "color": -65536,
+          "icon": "safe",
+          "orderNum": 7,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Education",
+          "color": -9744897,
+          "icon": "books",
+          "orderNum": 4.5,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Fun",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 5.5,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -16711936,
+          "icon": "work",
+          "orderNum": 3.5,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 15,
+          "toAmount": null,
+          "title": "Book",
+          "description": null,
+          "dateTime": 1673992800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Education"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 25.1,
+          "toAmount": null,
+          "title": "Groceries",
+          "description": "Weekly",
+          "dateTime": 1673749800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 5,
+          "toAmount": null,
+          "title": "Bad color",
+          "description": null,
+          "dateTime": 1674079200000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Fun account",
+          "toAccount": null,
+          "category": "Fun"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 99,
+          "toAmount": null,
+          "title": "Planned",
+          "description": null,
+          "dateTime": null,
+          "dueDate": 1677628800000,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "INCOME",
+          "amount": 2000,
+          "toAmount": null,
+          "title": "Salary",
+          "description": null,
+          "dateTime": 1673816400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "EUR Bank",
+          "toAccount": null,
+          "category": "Salary"
+        },
+        {
+          "type": "TRANSFER",
+          "amount": 300,
+          "toAmount": 280.5,
+          "title": "To savings",
+          "description": null,
+          "dateTime": 1673906400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "EUR Bank",
+          "toAccount": "Savings",
+          "category": null
+        }
+      ]
+    }
+  },
+  "money-manager.csv": {
+    "result": {
+      "rowsFound": 4,
+      "transactionsImported": 2,
+      "accountsImported": 1,
+      "categoriesImported": 1,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "HDFC",
+          "currency": "INR",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 2.5,
+          "toAmount": null,
+          "title": "Chips",
+          "description": "Late night",
+          "dateTime": 1673749800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "INCOME",
+          "amount": 50000,
+          "toAmount": null,
+          "title": "Pay",
+          "description": null,
+          "dateTime": 1673816400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "HDFC",
+          "toAccount": null,
+          "category": "Salary"
+        }
+      ]
+    }
+  },
+  "wallet-budgetbakers.csv": {
+    "result": {
+      "rowsFound": 3,
+      "transactionsImported": 2,
+      "accountsImported": 2,
+      "categoriesImported": 2,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Cash wallet",
+          "currency": "BGN",
+          "color": -15414114,
+          "icon": null,
+          "orderNum": 2,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Revolut",
+          "currency": "EUR",
+          "color": -13293952,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Groceries",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 5,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1673906400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash wallet",
+          "toAccount": null,
+          "category": "Groceries"
+        },
+        {
+          "type": "INCOME",
+          "amount": 2000,
+          "toAmount": null,
+          "title": "January",
+          "description": null,
+          "dateTime": 1673816400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Revolut",
+          "toAccount": null,
+          "category": "Salary"
+        }
+      ]
+    }
+  },
+  "spendee.csv": {
+    "result": {
+      "rowsFound": 4,
+      "transactionsImported": 3,
+      "accountsImported": 1,
+      "categoriesImported": 2,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "My Wallet",
+          "currency": "EUR",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food & Drink",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 3,
+          "toAmount": null,
+          "title": "Coffee",
+          "description": null,
+          "dateTime": 1674014400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "My Wallet",
+          "toAccount": null,
+          "category": "Food & Drink"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 8.4,
+          "toAmount": null,
+          "title": "Pizza",
+          "description": null,
+          "dateTime": 1673771400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "My Wallet",
+          "toAccount": null,
+          "category": "Food & Drink"
+        },
+        {
+          "type": "INCOME",
+          "amount": 1800,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1673838000000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "My Wallet",
+          "toAccount": null,
+          "category": "Salary"
+        }
+      ]
+    }
+  },
+  "monefy.csv": {
+    "result": {
+      "rowsFound": 4,
+      "transactionsImported": 4,
+      "accountsImported": 1,
+      "categoriesImported": 2,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Card",
+          "currency": "EUR",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Car",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 1,
+          "toAmount": null,
+          "title": "US date",
+          "description": null,
+          "dateTime": 1674000000000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Card",
+          "toAccount": null,
+          "category": "Car"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 12.5,
+          "toAmount": null,
+          "title": "Lunch",
+          "description": null,
+          "dateTime": 1673740800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 40,
+          "toAmount": null,
+          "title": "Fuel",
+          "description": null,
+          "dateTime": 1673913600000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Card",
+          "toAccount": null,
+          "category": "Car"
+        },
+        {
+          "type": "INCOME",
+          "amount": 1500,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1673827200000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Salary"
+        }
+      ]
+    }
+  },
+  "one-money.csv": {
+    "result": {
+      "rowsFound": 3,
+      "transactionsImported": 2,
+      "accountsImported": 1,
+      "categoriesImported": 1,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Bank",
+          "currency": "USD",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 7.5,
+          "toAmount": null,
+          "title": "Bagel",
+          "description": null,
+          "dateTime": 1673740800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "INCOME",
+          "amount": 900,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1673827200000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Salary"
+        }
+      ]
+    }
+  },
+  "bluecoins.csv": {
+    "result": {
+      "rowsFound": 3,
+      "transactionsImported": 2,
+      "accountsImported": 2,
+      "categoriesImported": 2,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Bank",
+          "currency": "USD",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Wallet",
+          "currency": "USD",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Bonus",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Bus",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 2.2,
+          "toAmount": null,
+          "title": "Bus",
+          "description": "Ticket",
+          "dateTime": 1673749800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Wallet",
+          "toAccount": null,
+          "category": "Bus"
+        },
+        {
+          "type": "INCOME",
+          "amount": 250,
+          "toAmount": null,
+          "title": "Bonus",
+          "description": null,
+          "dateTime": 1673816400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Bonus"
+        }
+      ]
+    }
+  },
+  "ktw-money-manager.csv": {
+    "result": {
+      "rowsFound": 3,
+      "transactionsImported": 3,
+      "accountsImported": 1,
+      "categoriesImported": 1,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Bank",
+          "currency": "JPY",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 1200,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1673906400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 9.99,
+          "toAmount": null,
+          "title": "Ramen",
+          "description": null,
+          "dateTime": 1673749800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "INCOME",
+          "amount": 300000,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1673816400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Salary"
+        }
+      ]
+    }
+  },
+  "fortune-city.csv": {
+    "result": {
+      "rowsFound": 4,
+      "transactionsImported": 3,
+      "accountsImported": 1,
+      "categoriesImported": 2,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Bank",
+          "currency": "TWD",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Income",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Shopping",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 12,
+          "toAmount": null,
+          "title": "Noodles",
+          "description": null,
+          "dateTime": 1682910240000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 499,
+          "toAmount": null,
+          "title": "Shoes",
+          "description": null,
+          "dateTime": 1674197100000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Shopping"
+        },
+        {
+          "type": "INCOME",
+          "amount": 30000,
+          "toAmount": null,
+          "title": "Salary",
+          "description": null,
+          "dateTime": 1673730000000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Income"
+        }
+      ]
+    }
+  },
+  "financisto.csv": {
+    "result": {
+      "rowsFound": 4,
+      "transactionsImported": 4,
+      "accountsImported": 2,
+      "categoriesImported": 1,
+      "failedRows": []
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Bank",
+          "currency": "USD",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Savings",
+          "currency": "USD",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 15,
+          "toAmount": null,
+          "title": "Cafe",
+          "description": "lunch",
+          "dateTime": 1673749800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "EXPENSE",
+          "amount": 3,
+          "toAmount": null,
+          "title": "Kiosk",
+          "description": "snack",
+          "dateTime": 1673996400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "INCOME",
+          "amount": 1200,
+          "toAmount": null,
+          "title": "ACME",
+          "description": null,
+          "dateTime": 1673816400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": null,
+          "category": "Salary"
+        },
+        {
+          "type": "TRANSFER",
+          "amount": 100,
+          "toAmount": 100,
+          "title": null,
+          "description": "out",
+          "dateTime": 1673906400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": "Savings",
+          "category": null
+        }
+      ]
+    }
+  },
+  "manual.csv#monthFirst": {
+    "result": {
+      "rowsFound": 8,
+      "transactionsImported": 3,
+      "accountsImported": 2,
+      "categoriesImported": 1,
+      "failedRows": [
+        {
+          "index": 3,
+          "content": [
+            "15/01/2023 10:00",
+            "Cash",
+            "USD",
+            "Got",
+            "1,234.56",
+            "",
+            "",
+            "",
+            "Salary",
+            "Pay",
+            ""
+          ]
+        },
+        {
+          "index": 5,
+          "content": [
+            "2023 Mar 7",
+            "Bank",
+            "eur",
+            "Spent",
+            "0",
+            "",
+            "",
+            "",
+            "Food",
+            "Zero",
+            ""
+          ]
+        },
+        {
+          "index": 6,
+          "content": [
+            "not a date",
+            "Cash",
+            "USD",
+            "Spent",
+            "1",
+            "",
+            "",
+            "",
+            "Food",
+            "Broken",
+            ""
+          ]
+        },
+        {
+          "index": 7,
+          "content": [
+            "05/02/2023",
+            "",
+            "USD",
+            "Spent",
+            "1",
+            "",
+            "",
+            "",
+            "Food",
+            "No wallet",
+            ""
+          ]
+        },
+        {
+          "index": 8,
+          "content": [
+            "06/02/2023",
+            "Cash",
+            "USD",
+            "Unknown",
+            "7",
+            "",
+            "",
+            "",
+            "Food",
+            "No type",
+            ""
+          ]
+        }
+      ]
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Bank",
+          "currency": "EUR",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Savings",
+          "currency": "GBP",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "includeInBalance": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Fun",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 3.5,
+          "toAmount": null,
+          "title": "Coffee",
+          "description": "morning",
+          "dateTime": 1673719200000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "INCOME",
+          "amount": 12,
+          "toAmount": null,
+          "title": "Positive",
+          "description": null,
+          "dateTime": 1685642400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Fun"
+        },
+        {
+          "type": "TRANSFER",
+          "amount": 85.5,
+          "toAmount": 85.5,
+          "title": "Transfer",
+          "description": null,
+          "dateTime": 1673839800000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Bank",
+          "toAccount": "Savings",
+          "category": null
+        }
+      ]
+    }
+  },
+  "manual.csv#dateFirstMultipliers": {
+    "result": {
+      "rowsFound": 8,
+      "transactionsImported": 3,
+      "accountsImported": 0,
+      "categoriesImported": 2,
+      "failedRows": [
+        {
+          "index": 2,
+          "content": [
+            "Jan 15, 2023",
+            "Cash",
+            "USD",
+            "Spent",
+            "-3.50",
+            "",
+            "",
+            "",
+            "food",
+            "Coffee",
+            "morning"
+          ]
+        },
+        {
+          "index": 4,
+          "content": [
+            "2023-01-16 09:30:00",
+            "Bank",
+            "EUR",
+            "Moved",
+            "100",
+            "Savings",
+            "GBP",
+            "85.5",
+            "",
+            "Transfer",
+            ""
+          ]
+        },
+        {
+          "index": 5,
+          "content": [
+            "2023 Mar 7",
+            "Bank",
+            "eur",
+            "Spent",
+            "0",
+            "",
+            "",
+            "",
+            "Food",
+            "Zero",
+            ""
+          ]
+        },
+        {
+          "index": 6,
+          "content": [
+            "not a date",
+            "Cash",
+            "USD",
+            "Spent",
+            "1",
+            "",
+            "",
+            "",
+            "Food",
+            "Broken",
+            ""
+          ]
+        },
+        {
+          "index": 7,
+          "content": [
+            "05/02/2023",
+            "",
+            "USD",
+            "Spent",
+            "1",
+            "",
+            "",
+            "",
+            "Food",
+            "No wallet",
+            ""
+          ]
+        }
+      ]
+    },
+    "wallet": {
+      "accounts": [
+        {
+          "name": "Cash",
+          "currency": "USD",
+          "color": -16711936,
+          "icon": "cash",
+          "orderNum": 0,
+          "includeInBalance": 1,
+          "isSynced": 0,
+          "isDeleted": 0
+        }
+      ],
+      "categories": [
+        {
+          "name": "Food",
+          "color": -65536,
+          "icon": "groceries",
+          "orderNum": 0,
+          "isSynced": 0,
+          "isDeleted": 0
+        },
+        {
+          "name": "Fun",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "isSynced": 1,
+          "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -9744897,
+          "icon": null,
+          "orderNum": 1,
+          "isSynced": 1,
+          "isDeleted": 0
+        }
+      ],
+      "transactions": [
+        {
+          "type": "INCOME",
+          "amount": 0.07,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1675620000000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Food"
+        },
+        {
+          "type": "INCOME",
+          "amount": 0.12,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1675620000000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Fun"
+        },
+        {
+          "type": "INCOME",
+          "amount": 12.3456,
+          "toAmount": null,
+          "title": null,
+          "description": null,
+          "dateTime": 1673755200000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Cash",
+          "toAccount": null,
+          "category": "Salary"
+        }
+      ]
+    }
+  }
+}

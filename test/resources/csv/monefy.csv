@@ -1,0 +1,5 @@
+date,account,category,amount,currency,converted amount,currency,description
+15/01/2023,Cash,Food,-12.5,USD,-12.5,USD,Lunch
+16/01/2023,Cash,Salary,1500,USD,1500,USD,
+17/01/2023,Card,Car,-40,EUR,-44,USD,Fuel
+01/18/2023,Card,Car,-1,EUR,-1,USD,US date

@@ -1,0 +1,5 @@
+Account,Category,Amount,Currency,Date,Description
+Cash,Food,12,TWD,1/5/2023 3:04 PM,Noodles
+Bank,Income,30000,TWD,15/1/2023 09:00,Salary
+Bank,Shopping,499,TWD,01-20-23 18:45,Shoes
+Cash,Food,0,TWD,1/21/2023 10:00,Free

@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { OnboardingScreen } from '@ivy/fern/screens/onboarding/OnboardingScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { OnboardingScreen } from '@ivy/features/onboarding/screens/OnboardingScreen';
 
 export default function OnboardingRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <OnboardingScreen />
-    </RestartOnFocus>
-  );
+  return <OnboardingScreen />;
 }

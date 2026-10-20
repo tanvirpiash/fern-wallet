@@ -1,0 +1,4 @@
+(1)Type,Date,Time,Title,Amount,Currency,Exchange Rate,Parent Category,Category,Account,Notes,Labels,Status
+Expense,2023-01-15 14:30:00,14:30,Bus,2.2,USD,1,Transport,Bus,Wallet,Ticket,,
+Income,2023/01/16 09:00:00,09:00,Bonus,250,USD,1,Income,Bonus,Bank,,,
+Transfer,2023-01-17 10:00:00,10:00,Move,20,USD,1,(Transfer),(Transfer),Bank,,,

@@ -1,0 +1,112 @@
+/**
+ * Manual CSV import state (Kotlin `CSVViewModel`): the picked file's rows, the column mappings and the import's
+ * progress / result. It's a module store like the Kotlin activity-scoped ViewModel: leaving the screen keeps the file
+ * and the mappings (finishing an import clears the file; the mappings stay).
+ */
+import { create } from 'zustand';
+import { parseCsv } from '@ivy/com/opencsv';
+import type { ImportResult } from '@ivy/data/backup/ImportResult';
+import { type Charset, Charsets } from '@ivy/java/nio/charset';
+import { INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
+import { importMappedCsv } from './csvImporter';
+import { readTextFile } from './importFile';
+
+export type CsvImportStatus =
+  | { readonly _tag: 'Idle' }
+  | { readonly _tag: 'Processing'; readonly percent: number }
+  | { readonly _tag: 'Result'; readonly importResult: ImportResult };
+
+export interface CsvImportState {
+  readonly status: CsvImportStatus;
+  /** the header row */
+  readonly columns: CsvRow | null;
+  /** every row, the header first */
+  readonly csv: readonly CsvRow[] | null;
+  readonly mappings: ColumnMappings;
+}
+
+const IDLE: CsvImportStatus = { _tag: 'Idle' };
+
+export const useCsvImport = create<CsvImportState>(() => ({
+  status: IDLE,
+  columns: null,
+  csv: null,
+  mappings: INITIAL_MAPPINGS,
+}));
+
+/**
+ * Reads the picked file. A file with fewer than 3 columns is read again as `;`-separated (`,` → space, `;` → `,`).
+ * Values are trimmed.
+ */
+export function filePicked(uri: string): void {
+  readCsv(uri, false);
+  const columnsSize = useCsvImport.getState().columns?.values.length ?? null;
+  if (columnsSize != null && columnsSize < 3) readCsv(uri, true);
+  const csv = useCsvImport.getState().csv;
+  useCsvImport.setState({
+    csv: csv != null ? csv.map((row) => ({ values: row.values.map((it) => it.trim()) })) : null,
+  });
+}
+
+function readCsv(uri: string, normalizeCsv: boolean): void {
+  try {
+    const csv = processFile(uri, normalizeCsv);
+    useCsvImport.setState({ csv, columns: csv?.[0] ?? null });
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+/** UTF-8 first; a file that doesn't parse is read again as UTF-16. */
+function processFile(uri: string, normalizeCsv: boolean, charset: Charset = Charsets.UTF_8): CsvRow[] | null {
+  try {
+    const fileContent = readTextFile(uri, charset);
+    if (fileContent == null) return null;
+    const finalCsv = normalizeCsv ? fileContent.replaceAll(',', ' ').replaceAll(';', ',') : fileContent;
+    const parsed = parseCsv(finalCsv).map((values) => ({ values }));
+    return parsed.length > 0 ? parsed : null;
+  } catch {
+    return charset !== Charsets.UTF_16 ? processFile(uri, normalizeCsv, Charsets.UTF_16) : null;
+  }
+}
+
+/** Maps `field` to the CSV column `index` (header `name`). */
+export function mapColumn(field: MappingField, index: number, name: string): void {
+  const { mappings } = useCsvImport.getState();
+  useCsvImport.setState({ mappings: { ...mappings, [field]: { ...mappings[field], index, name } } });
+}
+
+/** Changes a field's metadata (amount multiplier, type keywords, date order). */
+export function setMetadata<F extends 'amount' | 'toAmount' | 'type' | 'date'>(
+  field: F,
+  metadata: ColumnMappings[F]['metadata'],
+): void {
+  const { mappings } = useCsvImport.getState();
+  useCsvImport.setState({ mappings: { ...mappings, [field]: { ...mappings[field], metadata } } });
+}
+
+/** Imports the rows with the current mappings, reporting the progress; ends on the result. */
+export async function continueImport(): Promise<void> {
+  const { csv, mappings } = useCsvImport.getState();
+  if (csv == null) return;
+  const importResult = await importMappedCsv(csv, mappings, (progressPercent) =>
+    useCsvImport.setState({ status: { _tag: 'Processing', percent: Math.round(progressPercent * 100) } }),
+  );
+  useCsvImport.setState({ status: { _tag: 'Result', importResult } });
+}
+
+/** Back from the result to the mapping. */
+export function showMapping(): void {
+  useCsvImport.setState({ status: IDLE });
+}
+
+/** Whether the finished import imported any transaction. */
+export function importSucceeded(): boolean {
+  const { status } = useCsvImport.getState();
+  return status._tag === 'Result' ? status.importResult.transactionsImported > 0 : false;
+}
+
+/** After the result: forgets the file (the mappings stay). */
+export function clearFile(): void {
+  useCsvImport.setState({ status: IDLE, csv: null, columns: null });
+}

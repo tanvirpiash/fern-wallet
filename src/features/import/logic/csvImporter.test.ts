@@ -1,0 +1,201 @@
+/**
+ * Characterization tests for the merged CSV importer. `test/resources/csv/expected.json` was written by the old
+ * Kotlin-port importers (`CSVImporter` for app exports, `CSVImporterV2` for the manual mapping) on the same sample
+ * files before they were deleted: the merged importer must store exactly the same accounts, categories and
+ * transactions and report the same result.
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { parseCsv } from '@ivy/com/opencsv';
+import { queryAll } from '@ivy/core/db/database';
+import { Charsets, toByteArray } from '@ivy/java/nio/charset';
+import {
+  CSV_RESOURCES,
+  dumpWallet,
+  freshWallet,
+  readCsvResource,
+  trimmedRows,
+  useFixedClock,
+} from '../../../../test/csvImportFixture';
+import { closeInMemoryDatabase } from '../../../../test/room/InMemoryRoom';
+import { DateMetadata, INITIAL_MAPPINGS, type ColumnMapping, type ColumnMappings } from './columnMapping';
+import { EMPTY_IMPORT_RESULT, importMappedCsv, importSourceCsv } from './csvImporter';
+import { importCsvFile, importFile } from './importFile';
+import { ImportType } from './importType';
+import { normalizeCsv, sourceMapping } from './sourceMappings';
+
+const SOURCE_CASES: readonly (readonly [string, ImportType])[] = [
+  ['ivy-v1.csv', ImportType.IVY],
+  ['ivy-v2.csv', ImportType.IVY],
+  ['money-manager.csv', ImportType.MONEY_MANAGER],
+  ['wallet-budgetbakers.csv', ImportType.WALLET_BY_BUDGET_BAKERS],
+  ['spendee.csv', ImportType.SPENDEE],
+  ['monefy.csv', ImportType.MONEFY],
+  ['one-money.csv', ImportType.ONE_MONEY],
+  ['bluecoins.csv', ImportType.BLUE_COINS],
+  ['ktw-money-manager.csv', ImportType.KTW_MONEY_MANAGER],
+  ['fortune-city.csv', ImportType.FORTUNE_CITY],
+  ['financisto.csv', ImportType.FINANCISTO],
+];
+
+function mapped<M>(mapping: ColumnMapping<M>, index: number, metadata: M = mapping.metadata): ColumnMapping<M> {
+  return { ...mapping, index, name: `col${index}`, metadata };
+}
+
+const MAPPED_CASES: Record<string, ColumnMappings> = {
+  monthFirst: {
+    ...INITIAL_MAPPINGS,
+    date: mapped(INITIAL_MAPPINGS.date, 0, DateMetadata.MonthFirst),
+    account: mapped(INITIAL_MAPPINGS.account, 1),
+    accountCurrency: mapped(INITIAL_MAPPINGS.accountCurrency, 2),
+    type: mapped(INITIAL_MAPPINGS.type, 3, { income: 'Got', expense: 'Spent', transfer: 'Moved' }),
+    amount: mapped(INITIAL_MAPPINGS.amount, 4),
+    toAccount: mapped(INITIAL_MAPPINGS.toAccount, 5),
+    toAccountCurrency: mapped(INITIAL_MAPPINGS.toAccountCurrency, 6),
+    toAmount: mapped(INITIAL_MAPPINGS.toAmount, 7),
+    category: mapped(INITIAL_MAPPINGS.category, 8),
+    title: mapped(INITIAL_MAPPINGS.title, 9),
+    description: mapped(INITIAL_MAPPINGS.description, 10),
+  },
+  dateFirstMultipliers: {
+    ...INITIAL_MAPPINGS,
+    date: mapped(INITIAL_MAPPINGS.date, 0),
+    account: mapped(INITIAL_MAPPINGS.account, 1),
+    type: mapped(INITIAL_MAPPINGS.type, 4, { income: '', expense: '', transfer: null }),
+    amount: mapped(INITIAL_MAPPINGS.amount, 4, -100),
+    toAccount: mapped(INITIAL_MAPPINGS.toAccount, 5),
+    toAmount: mapped(INITIAL_MAPPINGS.toAmount, 7, 10),
+    category: mapped(INITIAL_MAPPINGS.category, 8),
+    title: mapped(INITIAL_MAPPINGS.title, 10),
+  },
+};
+
+const golden = JSON.parse(fs.readFileSync(path.join(CSV_RESOURCES, 'expected.json'), 'utf8')) as Record<
+  string,
+  { result: unknown; wallet: unknown }
+>;
+
+const noProgress = (): void => undefined;
+
+function tempFile(name: string, bytes: Uint8Array | string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fern-csv-'));
+  const file = path.join(dir, name);
+  fs.writeFileSync(file, bytes);
+  return `file://${file}`;
+}
+
+describe('CSV importer', () => {
+  beforeEach(async () => {
+    useFixedClock();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await freshWallet();
+  });
+  afterEach(() => {
+    closeInMemoryDatabase();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  describe('imports app exports like the old CSVImporter', () => {
+    it.each(SOURCE_CASES)('%s (%s)', async (file, type) => {
+      // given
+      const csv = normalizeCsv(readCsvResource(file), type);
+
+      // when
+      const result = await importSourceCsv(csv, sourceMapping(type, csv.split('\n')[0] ?? null), noProgress);
+
+      // then
+      expect({ result, wallet: await dumpWallet() }).toEqual(golden[file]);
+    });
+  });
+
+  describe('imports a manually mapped CSV like the old CSVImporterV2', () => {
+    it.each(Object.keys(MAPPED_CASES))('manual.csv mapped %s', async (name) => {
+      // given
+      const rows = trimmedRows(parseCsv(readCsvResource('manual.csv')));
+
+      // when
+      const result = await importMappedCsv(rows, MAPPED_CASES[name], noProgress);
+
+      // then
+      expect({ result, wallet: await dumpWallet() }).toEqual(golden[`manual.csv#${name}`]);
+    });
+
+    it('lists the rows that failed (1-based, header = row 1)', async () => {
+      const rows = trimmedRows(parseCsv(readCsvResource('manual.csv')));
+      const result = await importMappedCsv(rows, MAPPED_CASES.monthFirst, noProgress);
+      expect(result.failedRows.map((it) => it.index)).toEqual([3, 5, 6, 7, 8]);
+      expect(result.failedRows[0].content).toEqual(rows[2].values);
+    });
+  });
+
+  it('app exports never list failed rows (Kotlin quirk)', async () => {
+    const csv = readCsvResource('ivy-v1.csv');
+    const result = await importSourceCsv(csv, sourceMapping(ImportType.IVY, csv.split('\n')[0]), noProgress);
+    expect(result.rowsFound - result.transactionsImported).toBe(3);
+    expect(result.failedRows).toEqual([]);
+  });
+
+  it('reports progress: mapping is the first half, saving the second', async () => {
+    const progress: number[] = [];
+    const csv = readCsvResource('ktw-money-manager.csv');
+    await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), (p) => progress.push(p));
+    expect(progress).toEqual([0, 1 / 6, 2 / 6, 0.5, 0.5 + 1 / 6, 0.5 + 2 / 6]);
+  });
+
+  it('dates no pattern parses fall back to one year before now (UTC)', async () => {
+    const csv = 'Date,Type,Category,Amount,Currency,Note,Wallet\nyesterday-ish,Expense,Food,1,USD,,Cash\n';
+    await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
+    const [row] = await queryAll<{ dateTime: number }>('SELECT dateTime FROM transactions');
+    // 2025-10-20T00:00 as a local (UTC+6) date-time
+    expect(row.dateTime).toBe(Date.parse('2025-10-20T00:00:00+06:00'));
+  });
+
+  it('an amount that is no decimal (NaN) fails the whole import before any transaction is saved', async () => {
+    const csv =
+      'Date,Type,Category,Amount,Currency,Note,Wallet\n15/01/2023 14:30,Expense,Food,2,USD,,Cash\n15/01/2023 14:30,Expense,Food,NaN,USD,,Cash\n';
+    await expect(importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress)).rejects.toThrow();
+    expect(await queryAll('SELECT * FROM transactions')).toEqual([]);
+  });
+
+  describe('importing a picked file', () => {
+    it('reads an Ivy Wallet CSV as UTF-16', async () => {
+      const uri = tempFile('export.csv', toByteArray(readCsvResource('ivy-v1.csv'), Charsets.UTF_16));
+      const result = await importFile(uri, ImportType.IVY, noProgress);
+      expect({ result, wallet: await dumpWallet() }).toEqual(golden['ivy-v1.csv']);
+    });
+
+    it('reads other apps as UTF-8 and normalizes Wallet by BudgetBakers', async () => {
+      const uri = tempFile('records.CSV', readCsvResource('wallet-budgetbakers.csv'));
+      const result = await importFile(uri, ImportType.WALLET_BY_BUDGET_BAKERS, noProgress);
+      expect({ result, wallet: await dumpWallet() }).toEqual(golden['wallet-budgetbakers.csv']);
+    });
+
+    it('an empty, blank or missing file imports nothing', async () => {
+      expect(await importCsvFile(tempFile('a.csv', ''), ImportType.SPENDEE, noProgress)).toEqual(EMPTY_IMPORT_RESULT);
+      expect(await importCsvFile(tempFile('b.csv', ' \n '), ImportType.SPENDEE, noProgress)).toEqual(
+        EMPTY_IMPORT_RESULT,
+      );
+      expect(await importCsvFile('file:///nope/missing.csv', ImportType.SPENDEE, noProgress)).toEqual(
+        EMPTY_IMPORT_RESULT,
+      );
+    });
+
+    it('a CSV that fails to parse imports nothing', async () => {
+      const uri = tempFile('broken.csv', 'Date,Type\n"unterminated,Expense\n');
+      expect(await importCsvFile(uri, ImportType.KTW_MONEY_MANAGER, noProgress)).toEqual(EMPTY_IMPORT_RESULT);
+    });
+
+    it('any other file is an Ivy backup (zip)', async () => {
+      const zip = path.resolve(CSV_RESOURCES, '../backups/android/450-150.zip');
+      const result = await importFile(`file://${zip}`, ImportType.IVY, noProgress);
+      expect(result.transactionsImported).toBeGreaterThan(0);
+      expect(result.rowsFound).toBe(result.transactionsImported);
+      expect((await queryAll('SELECT id FROM transactions')).length).toBeGreaterThanOrEqual(
+        result.transactionsImported,
+      );
+    });
+  });
+});
