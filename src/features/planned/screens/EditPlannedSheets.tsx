@@ -3,7 +3,7 @@
 // Same inputs/outputs as the Kotlin modals; new layout.
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { useOpenSession } from '@ivy/fern/components';
 import {

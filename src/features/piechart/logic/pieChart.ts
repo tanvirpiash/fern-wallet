@@ -4,12 +4,11 @@
  * set, and the total.
  *
  * The composition (usable accounts, per-category amounts, transfers category, total) over the period's transactions
- * of the accounts (`transactionsOfAccounts`), the totals (`legacyCalcTrnsIncomeExpense`) and the category amounts
+ * of the accounts (`transactionsOfAccounts`), the totals (`itemsIncomeExpense`) and the category amounts
  * (`categoryIncomeWithAccountFilters`); the categories are the valid ones (`findAllCategories`). Amounts stay `Money`
  * (Kotlin `BigDecimal`) until the result, like Kotlin.
  */
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { Money } from '@ivy/core/money/decimal';
 import type { Account } from '@ivy/features/accounts/data/accounts';
@@ -18,10 +17,8 @@ import { categoryIncomeWithAccountFilters } from '@ivy/features/categories/logic
 import { RedLight } from '@ivy/design/l0_system/Colors';
 import { loadCategories, loadAccounts } from '@ivy/features/reports/logic/legacy';
 import { transactionsOfAccounts } from '@ivy/features/transactions/logic/history';
-import {
-  legacyCalcTrnsIncomeExpense,
-  type IncomeExpenseTransferPair,
-} from '@ivy/features/transactions/logic/incomeExpense';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import { itemsIncomeExpense, type IncomeExpenseTransferPair } from '@ivy/features/transactions/logic/incomeExpense';
 import { UUID } from '@ivy/kotlin/UUID';
 import type { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 
@@ -30,7 +27,7 @@ export interface CategoryAmount {
   readonly category: Category | null;
   readonly amount: number;
   /** the category's transactions; only filled for given transactions (report → pie chart) */
-  readonly associatedTransactions: readonly Transaction[];
+  readonly associatedTransactions: readonly TransactionItem[];
   readonly isCategoryUnspecified: boolean;
 }
 
@@ -44,7 +41,7 @@ export interface PieChartInput {
   readonly treatTransferAsIncExp: boolean;
   readonly showAccountTransfersCategory: boolean;
   /** non-empty: chart these instead of the period's transactions */
-  readonly existingTransactions: readonly Transaction[];
+  readonly existingTransactions: readonly TransactionItem[];
 }
 
 export interface PieChart {
@@ -92,7 +89,7 @@ function amountOf(type: TransactionType, incomeExpense: IncomeExpenseTransferPai
 
 async function categoryAmounts(
   input: PieChartInput,
-  transactions: readonly Transaction[],
+  transactions: readonly TransactionItem[],
   accountsUsed: readonly Account[],
 ): Promise<CategoryAmount[]> {
   const withAssociated = input.existingTransactions.length !== 0;
@@ -125,7 +122,7 @@ function withAccountTransfers(
   input: PieChartInput,
   amounts: readonly CategoryAmount[],
   incomeExpense: IncomeExpenseTransferPair,
-  transactions: readonly Transaction[],
+  transactions: readonly TransactionItem[],
 ): CategoryAmount[] {
   // Kotlin `BigDecimal ==` is `equals` (scale-sensitive)
   const noTransfers =
@@ -173,7 +170,7 @@ export async function loadPieChart(input: PieChartInput): Promise<PieChart> {
     transactions = await transactionsOfAccounts(input.range, new Set(accountsUsed.map((it) => it.id)));
   }
 
-  const incomeExpense = await legacyCalcTrnsIncomeExpense(transactions, accountsUsed, input.baseCurrency);
+  const incomeExpense = await itemsIncomeExpense(transactions, accountsUsed, input.baseCurrency);
   const amounts = withAccountTransfers(
     input,
     await categoryAmounts(input, transactions, accountsUsed),

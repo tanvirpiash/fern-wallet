@@ -6,7 +6,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
 import type { Category } from '@ivy/features/categories/data/categories';
 import type { TimePeriod } from '@ivy/core/time/period';
@@ -30,6 +29,7 @@ import {
   skipTransactions,
 } from '../logic/transactionsActions';
 import { useShowAccountColors } from './useShowAccountColors';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 const TABLES = [
   ACCOUNTS_TABLE,
@@ -45,7 +45,7 @@ const TABLES = [
 /** A stable id per in-memory transaction list (route payload), for the query key. */
 const payloadIds = new WeakMap<object, number>();
 let nextPayloadId = 1;
-function payloadId(list: readonly Transaction[]): number {
+function payloadId(list: readonly TransactionItem[]): number {
   if (list.length === 0) return 0;
   let id = payloadIds.get(list);
   if (id == null) {
@@ -147,8 +147,8 @@ export function useTransactionsScreen(target: TransactionsTarget) {
     nextMonth: () => changeMonth(1),
     previousMonth: () => changeMonth(-1),
 
-    payOrGet: (transaction: Transaction) => payOrGet(transaction),
-    skip: (transaction: Transaction) => skipTransaction(transaction),
+    payOrGet: (transaction: TransactionItem) => payOrGet(transaction),
+    skip: (transaction: TransactionItem) => skipTransaction(transaction),
     skipAllVisible,
     setSkipAllVisible,
     /** skips every overdue planned payment */

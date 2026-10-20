@@ -8,8 +8,6 @@
  */
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import { TransactionType } from '@ivy/base/model/TransactionType';
 import { createFile, shareFile } from '@ivy/core/files';
 import { t } from '@ivy/core/i18n';
 import { useAppContext } from '@ivy/core/appContext';
@@ -20,7 +18,7 @@ import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findFirst, SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@ivy/features/tags/data/tags';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import { TRANSACTIONS_TABLE, TransactionType } from '@ivy/features/transactions/data/transactions';
 import { toRange } from '@ivy/core/time/period';
 import { UUID } from '@ivy/kotlin/UUID';
 import { getISOFormattedDateTime, timeNowUTC } from '@ivy/legacy/utils/DateExt';
@@ -29,6 +27,7 @@ import { exportCsvToFile } from '@ivy/features/backup/logic/csvExport';
 import { loadCategories, loadAccounts, payOrSkipPlanned, searchTags, skipAllPlanned } from '../logic/legacy';
 import { buildReport, EMPTY_TOTALS, filterReportTransactionRows, reportIncomeExpenses } from '../logic/report';
 import { type ReportFilter, validate } from '../logic/reportFilter';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 /** Kotlin `tagSearchDebounceTimeInMills` */
 const TAG_SEARCH_DEBOUNCE_MS = 500;
@@ -222,8 +221,8 @@ export function useReportScreen() {
         setExporting(false);
       }
     },
-    payOrGet: (trn: LegacyTransaction) => void payOrSkipPlanned(trn, false).catch(logFailure('pay')),
-    skip: (trn: LegacyTransaction) => void payOrSkipPlanned(trn, true).catch(logFailure('skip')),
-    skipAll: (trns: readonly LegacyTransaction[]) => void skipAllPlanned(trns).catch(logFailure('skip all')),
+    payOrGet: (trn: TransactionItem) => void payOrSkipPlanned(trn, false).catch(logFailure('pay')),
+    skip: (trn: TransactionItem) => void payOrSkipPlanned(trn, true).catch(logFailure('skip')),
+    skipAll: (trns: readonly TransactionItem[]) => void skipAllPlanned(trns).catch(logFailure('skip all')),
   };
 }

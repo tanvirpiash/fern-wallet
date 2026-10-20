@@ -1,5 +1,5 @@
 /**
- * Transaction history: `TransactionRow` (one transaction or planned payment), `DateDividerRow`, `DueSectionHeader`
+ * TransactionItem history: `TransactionRow` (one transaction or planned payment), `DateDividerRow`, `DueSectionHeader`
  * and `TransactionHistoryList` (FlatList with Upcoming/Overdue sections, date dividers and an empty state).
  *
  *   <Screen topBar={…} padded={false}>
@@ -18,9 +18,7 @@
  */
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { FlatList, View, type FlatListProps, type StyleProp, type ViewStyle } from 'react-native';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { Category } from '@ivy/features/categories/data/categories';
 import {
@@ -42,31 +40,24 @@ import {
   type MoneyKind,
 } from '@ivy/fern/ui';
 import type { LocalDate } from '@ivy/java/time';
-import type { LegacyDueSection } from '@ivy/legacy/data/DueSection';
 import { dateNowLocal, dateNowUTC, formatLocal, timeNowUTC } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import type { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/TransactionHistoryDateDivider';
 import { t } from '@ivy/core/i18n';
 import { nowInstant, toLocalDateTime } from '@ivy/core/time/clock';
 import { formatInstant } from '@ivy/core/time/format';
-
-// ---------------------------------------------------------------- history item guards
-
-/** `item is Transaction` */
-export function isTransaction(item: TransactionHistoryItem): item is Transaction {
-  return item._tag === 'Transaction';
-}
-
-/** `item is TransactionHistoryDateDivider` */
-export function isDateDivider(item: TransactionHistoryItem): item is TransactionHistoryDateDivider {
-  return item._tag === 'TransactionHistoryDateDivider';
-}
+import {
+  isDateDivider,
+  isTransaction,
+  type DateDivider,
+  type HistoryItem,
+  type TransactionItem,
+} from '@ivy/features/transactions/logic/transactionItem';
 
 // ---------------------------------------------------------------- TransactionRow
 
 export interface TransactionRowProps {
-  transaction: Transaction;
+  transaction: TransactionItem;
   /** all accounts (legacy model) — resolves account, to-account and currency */
   accounts: readonly Account[];
   categories: readonly Category[];
@@ -74,11 +65,11 @@ export interface TransactionRowProps {
   /** `shouldShowAccountSpecificColorInTransactions`: account color dots next to account names */
   showAccountColor?: boolean;
   /** tap on the row (Kotlin: only when the account still exists) */
-  onPress?: (transaction: Transaction) => void;
+  onPress?: (transaction: TransactionItem) => void;
   /** planned payment "Pay"/"Get" (shown when `dueDate != null && dateTime == null`) */
-  onPayOrGet?: (transaction: Transaction) => void;
+  onPayOrGet?: (transaction: TransactionItem) => void;
   /** planned payment "Skip" */
-  onSkip?: (transaction: Transaction) => void;
+  onSkip?: (transaction: TransactionItem) => void;
   /** tap on the account name (Kotlin badge → `TransactionsScreen(accountId)`) */
   onAccountPress?: (account: Account) => void;
   /** tap on the category name (Kotlin badge → `TransactionsScreen(categoryId)`) */
@@ -89,10 +80,10 @@ export interface TransactionRowProps {
 }
 
 /** Kotlin `getTransactionDescription`. */
-function transactionDescription(trn: Transaction): string | null {
+function transactionDescription(trn: TransactionItem): string | null {
   if (isNotNullOrBlank(trn.description)) return trn.description;
-  if (trn.recurringRuleId != null && trn.dueDate == null && trn.paidFor != null) {
-    const paidFor = toLocalDateTime(trn.paidFor);
+  if (trn.recurringRuleId != null && trn.dueDate == null && trn.paidForDateTime != null) {
+    const paidFor = toLocalDateTime(trn.paidForDateTime);
     return t('bill_paid', capitalizeLocal(paidFor.month().name().toLowerCase()), paidFor.year().toString());
   }
   return null;
@@ -221,7 +212,7 @@ export function TransactionRow({
   const hasTitle = isNotNullOrBlank(trn.title);
   const title = hasTitle ? trn.title! : (category?.name ?? typeLabel(trn.type));
   const description = transactionDescription(trn);
-  const amount = trn.amount.toDouble();
+  const amount = trn.amount;
 
   const deleted = t('deleted');
   const accountName = account?.name ?? deleted;
@@ -286,7 +277,7 @@ export function TransactionRow({
                 )}
               </View>
               {isTransfer && toCurrency !== currency && (
-                <MoneyText amount={trn.toAmount.toDouble()} currency={toCurrency} size="S" align="right" />
+                <MoneyText amount={trn.toAmount} currency={toCurrency} size="S" align="right" />
               )}
             </View>
             {trn.dueDate != null && (
@@ -382,28 +373,13 @@ export function DateDividerRow({ date, income, expenses, baseCurrency, first, st
 
 // ---------------------------------------------------------------- DueSectionHeader
 
-/** An upcoming/overdue section, from `LegacyDueSection` (Home) or plain values (TransactionsState). */
+/** An upcoming/overdue section (Home, account / category transactions, report). */
 export interface DueSectionData {
-  readonly trns: readonly Transaction[];
+  readonly trns: readonly TransactionItem[];
   readonly expanded: boolean;
   /** section totals, positive numbers */
   readonly income: number;
   readonly expenses: number;
-}
-
-export type DueSection = LegacyDueSection | DueSectionData;
-
-export function dueSectionData(section: DueSection | null | undefined): DueSectionData | null {
-  if (section == null) return null;
-  if ('stats' in section) {
-    return {
-      trns: section.trns,
-      expanded: section.expanded,
-      income: section.stats.income.toDouble(),
-      expenses: section.stats.expense.abs().toDouble(),
-    };
-  }
-  return section;
 }
 
 export interface DueSectionHeaderProps {
@@ -491,17 +467,17 @@ export type HistoryListItem =
       readonly which: 'upcoming' | 'overdue';
       readonly section: DueSectionData;
     }
-  | { readonly kind: 'trn'; readonly key: string; readonly trn: Transaction; readonly pos: GroupPosition }
+  | { readonly kind: 'trn'; readonly key: string; readonly trn: TransactionItem; readonly pos: GroupPosition }
   | {
       readonly kind: 'divider';
       readonly key: string;
-      readonly divider: TransactionHistoryDateDivider;
+      readonly divider: DateDivider;
       readonly first: boolean;
     };
 
 /** Flattens sections + history into list rows (pure; exported for tests and custom lists). */
 export function buildHistoryItems(
-  history: readonly TransactionHistoryItem[],
+  history: readonly HistoryItem[],
   upcoming: DueSectionData | null,
   overdue: DueSectionData | null,
 ): HistoryListItem[] {
@@ -518,7 +494,7 @@ export function buildHistoryItems(
   due('upcoming', upcoming);
   due('overdue', overdue);
 
-  let run: Transaction[] = [];
+  let run: TransactionItem[] = [];
   const flush = (): void => {
     run.forEach((trn, i) => out.push({ kind: 'trn', key: `h:${trn.id}`, trn, pos: positionInGroup(i, run.length) }));
     run = [];
@@ -541,22 +517,22 @@ export function buildHistoryItems(
 }
 
 export interface TransactionHistoryListProps {
-  history: readonly TransactionHistoryItem[];
-  /** Home: `state.upcoming` (LegacyDueSection); Transactions: `{ trns, expanded, income, expenses }`; null = none */
-  upcoming?: DueSection | null;
-  overdue?: DueSection | null;
+  history: readonly HistoryItem[];
+  /** `{ trns, expanded, income, expenses }`; null = none */
+  upcoming?: DueSectionData | null;
+  overdue?: DueSectionData | null;
   baseCurrency: string;
   accounts: readonly Account[];
   categories: readonly Category[];
   /** `shouldShowAccountSpecificColorInTransactions` */
   showAccountColors?: boolean;
   /** Kotlin: every item opens `EditTransactionScreen` — use `openTransaction(trn)` */
-  onTransactionPress: (transaction: Transaction) => void;
+  onTransactionPress: (transaction: TransactionItem) => void;
   /** planned payment "Pay"/"Get" (no button when omitted) */
-  onPayOrGet?: (transaction: Transaction) => void;
-  onSkip?: (transaction: Transaction) => void;
+  onPayOrGet?: (transaction: TransactionItem) => void;
+  onSkip?: (transaction: TransactionItem) => void;
   /** overdue "Skip all" */
-  onSkipAll?: (transactions: readonly Transaction[]) => void;
+  onSkipAll?: (transactions: readonly TransactionItem[]) => void;
   onUpcomingExpandedChange?: (expanded: boolean) => void;
   onOverdueExpandedChange?: (expanded: boolean) => void;
   /** account name tap — `openAccountTransactions(account.id)` */
@@ -613,8 +589,8 @@ export function TransactionHistoryList({
   flatListProps,
 }: TransactionHistoryListProps): ReactNode {
   const { space } = useFern();
-  const up = dueSectionData(upcoming);
-  const over = dueSectionData(overdue);
+  const up = upcoming ?? null;
+  const over = overdue ?? null;
   const items = buildHistoryItems(history, up, over);
 
   const renderItem = ({ item }: { item: HistoryListItem }): ReactElement => {

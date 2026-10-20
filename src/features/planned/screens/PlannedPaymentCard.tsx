@@ -2,7 +2,7 @@
 // (card → edit, category/account → their detail screens), new layout.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { Card, Chip, ColorDot, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';

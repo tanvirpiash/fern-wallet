@@ -20,7 +20,7 @@ type Dec = InstanceType<typeof D>;
 /** The scale of a decimal literal ("1.50" → 2, "1E+3" → -3, "1.0E10" → -9), like `BigDecimal(String)`. */
 function scaleOf(text: string): number {
   const m = /^[+-]?(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(text.trim());
-  if (!m) throw new Error(`NumberFormatException: ${text}`);
+  if (!m) throw new Error(`NumberFormatException: Character array is missing "exponent" mark 'e' or 'E'. (${text})`);
   return (m[2]?.length ?? 0) - (m[3] ? parseInt(m[3], 10) : 0);
 }
 

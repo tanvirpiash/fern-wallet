@@ -2,7 +2,7 @@ import type { BigDecimal } from '@ivy/java/math';
 import type { Instant, LocalDate, LocalTime } from '@ivy/java/time';
 import { persistentListOf, type ImmutableList } from '@ivy/kotlin/collections';
 import { UUID } from '@ivy/kotlin/UUID';
-import type { TransactionType } from '../model/TransactionType';
+import type { TransactionType } from '@ivy/features/transactions/data/transactions';
 import type { LegacyTag } from './LegacyTag';
 import type { TransactionHistoryItem } from './TransactionHistoryItem';
 

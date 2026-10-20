@@ -12,7 +12,7 @@
  */
 import { DateTimeFormatter, LocalDate, LocalDateTime, ZoneId, ZoneOffset, type Instant } from '@ivy/java/time';
 import * as Crypto from 'expo-crypto';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import { IVY_COLOR_PICKER_COLORS_FREE } from '@ivy/design/IvyColorPicker';
 import { Green, IvyDark } from '@ivy/design/l0_system/Colors';

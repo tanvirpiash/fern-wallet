@@ -1,4 +1,4 @@
-import { LoanType } from '@ivy/data/model/LoanType';
+import { LoanType } from '@ivy/features/loans/data/loans';
 import type { Loan } from '@ivy/legacy/datamodel/Loan';
 import { t } from '@ivy/core/i18n';
 

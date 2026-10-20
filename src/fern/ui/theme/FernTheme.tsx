@@ -5,7 +5,7 @@
  *   const { colors, type, space } = useFern();
  */
 import { createContext, use, useMemo, type ReactNode } from 'react';
-import { Theme } from '@ivy/base/legacy/Theme';
+import { Theme } from '@ivy/features/settings/data/settings';
 import {
   elevation,
   fontFamily,

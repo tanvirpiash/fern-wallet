@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
+import { LoanType } from '@ivy/features/loans/data/loans';
 import { Instant, LocalDateTime, ZoneOffset } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
-import { LoanType } from '@ivy/data/model/LoanType';
 import {
   MigrationTestHelper,
   migrationFrom,

@@ -1,8 +1,8 @@
 /**
  * Golden test of the account / category detail screen data on the planned-and-loans data set: every mode (account,
  * category with / without account filter, a category of a Reports list — incl. a list that leaves nothing for the
- * category, account transfers, unspecified) × several periods, serialized exactly (amounts, `BigDecimal`s, dates,
- * history order, planned sections).
+ * category, account transfers, unspecified) × several periods, serialized exactly (amounts, dates, history order,
+ * planned sections).
  *
  * The golden file `test/resources/transactionsScreen/golden.json` was recorded from the code before the domain pass
  * D3 (legacy `WalletAccountLogic` / `WalletCategoryLogic` through the app runtime), on the day "now" is pinned to (the
@@ -17,10 +17,9 @@ import { plannedAndLoans, seed } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { resetClock, setClock } from '@ivy/core/time/clock';
 import { TimePeriod } from '@ivy/core/time/period';
-import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
-import { BigDecimal } from '@ivy/java/math';
 import { findAll as findAllTransactionRows, TransactionType } from '../data/transactions';
 import { loadTransactionsScreen, type TransactionsTarget } from './loadTransactionsScreen';
+import { transactionItem } from './transactionItem';
 
 vi.mock('expo-crypto', () => import('../../../../test/sequentialUuid'));
 
@@ -45,11 +44,9 @@ const target = (p: Partial<TransactionsTarget>): TransactionsTarget => ({
   ...p,
 });
 
-/** Stable text of the screen data: `BigDecimal`s with their scale, dates as ISO text. */
+/** Stable text of the screen data: dates as ISO text. */
 function serialize(value: unknown): unknown {
-  return JSON.parse(
-    JSON.stringify(value, (_key, v: unknown) => (v instanceof BigDecimal ? `BigDecimal(${v.toString()})` : v)),
-  );
+  return JSON.parse(JSON.stringify(value));
 }
 
 describe('loadTransactionsScreen (golden)', () => {
@@ -65,10 +62,10 @@ describe('loadTransactionsScreen (golden)', () => {
 
   it('every mode × period equals the recorded output', async () => {
     const rows = await findAllTransactionRows();
-    const reportList = rows.map((it) => toLegacyTransaction(it));
+    const reportList = rows.map((it) => transactionItem(it));
     const otherCategoryOnly = rows
       .filter((it) => it.type === TransactionType.INCOME && it.categoryId == null)
-      .map((it) => toLegacyTransaction({ ...it, categoryId: 'car' }));
+      .map((it) => transactionItem({ ...it, categoryId: 'car' }));
 
     const targets: Record<string, TransactionsTarget> = {};
     for (const account of SET.accounts) targets[`account ${account.id}`] = target({ accountId: account.id });

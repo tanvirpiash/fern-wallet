@@ -8,7 +8,7 @@
  *   setSelectedPeriod(period)
  */
 import { create } from 'zustand';
-import { Theme } from '@ivy/base/legacy/Theme';
+import { Theme } from '@ivy/features/settings/data/settings';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { todayUtc } from '@ivy/core/time/clock';
 import { currentMonthPeriod, incrementMonthPeriod, type TimePeriod } from '@ivy/core/time/period';

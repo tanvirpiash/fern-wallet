@@ -4,8 +4,6 @@
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { setSelectedPeriod, useAppContext } from '@ivy/core/appContext';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
@@ -28,6 +26,7 @@ import {
   switchTheme,
 } from './homeActions';
 import { loadHome, type HomeData } from './loadHome';
+import type { HistoryItem, TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 const { INCOME, EXPENSE } = TransactionType;
 const Y2020 = Instant.parse('2020-06-15T10:00:00Z');
@@ -66,7 +65,7 @@ const tx = (id: string, overrides: Partial<Transaction>): Transaction => ({
 
 const historyIds = (data: HomeData) =>
   data.history
-    .filter((it: TransactionHistoryItem): it is LegacyTransaction => it._tag === 'Transaction')
+    .filter((it: HistoryItem): it is TransactionItem => it._tag === 'Transaction')
     .map((it) => it.id)
     .sort();
 

@@ -1,17 +1,14 @@
 /**
- * A category's income / expenses (Kotlin `LegacyCategoryIncomeWithAccountFiltersAct`): the given legacy
- * `Transaction`s of the category (null = without a category) from one of the filter accounts (no filter = every
- * account), totalled in the base currency like `legacyCalcTrnsIncomeExpense` with the filter accounts.
+ * A category's income / expenses (Kotlin `LegacyCategoryIncomeWithAccountFiltersAct`): the given
+ * transaction items of the category (null = without a category) from one of the filter accounts (no filter = every
+ * account), totalled in the base currency like `itemsIncomeExpense` with the filter accounts.
  */
-import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import {
-  legacyCalcTrnsIncomeExpense,
-  type IncomeExpenseTransferPair,
-} from '@ivy/features/transactions/logic/incomeExpense';
+import { itemsIncomeExpense, type IncomeExpenseTransferPair } from '@ivy/features/transactions/logic/incomeExpense';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 export function categoryIncomeWithAccountFilters(
-  transactions: readonly LegacyTransaction[],
+  transactions: readonly TransactionItem[],
   accountFilterList: readonly Account[],
   categoryId: string | null,
   baseCurrency: string,
@@ -20,5 +17,5 @@ export function categoryIncomeWithAccountFilters(
   const ofCategory = transactions
     .filter((it) => it.categoryId === categoryId)
     .filter((it) => accountFilterSet.size === 0 || accountFilterSet.has(it.accountId));
-  return legacyCalcTrnsIncomeExpense(ofCategory, accountFilterList, baseCurrency);
+  return itemsIncomeExpense(ofCategory, accountFilterList, baseCurrency);
 }

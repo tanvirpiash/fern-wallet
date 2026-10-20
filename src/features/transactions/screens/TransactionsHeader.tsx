@@ -2,7 +2,7 @@
 // `IncomeExpensesCards`, `PeriodSelector`) — same data and actions, new layout.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import type { Category } from '@ivy/features/categories/data/categories';
 import {
   Badge,

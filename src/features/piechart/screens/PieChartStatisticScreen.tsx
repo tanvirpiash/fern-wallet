@@ -3,8 +3,7 @@
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { openTransaction, PeriodChooser, TransactionRow } from '@ivy/fern/components';
@@ -37,6 +36,7 @@ import { toDisplayShort } from '@ivy/core/time/period';
 import { Routes, type PieChartStatisticScreen as PieChartStatisticScreenData } from '@ivy/navigation/Screens';
 import { usePieChartScreen } from '../hooks/usePieChartScreen';
 import type { CategoryAmount } from '../logic/pieChart';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 const UNSPECIFIED_KEY = '__unspecified__';
 
@@ -58,7 +58,7 @@ function moneyKindOf(type: TransactionType): MoneyKind {
 
 type Item =
   | { readonly kind: 'category'; readonly key: string; readonly ca: CategoryAmount }
-  | { readonly kind: 'trn'; readonly key: string; readonly trn: Transaction; readonly pos: GroupPosition };
+  | { readonly kind: 'trn'; readonly key: string; readonly trn: TransactionItem; readonly pos: GroupPosition };
 
 export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticScreenData }): ReactNode {
   const state = usePieChartScreen(screen);

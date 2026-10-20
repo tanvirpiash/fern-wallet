@@ -3,10 +3,10 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
+import { isTransaction } from '@ivy/features/transactions/logic/transactionItem';
 import {
-  isTransaction,
   openAccountTransactions,
   openCategoryTransactions,
   openTransaction,

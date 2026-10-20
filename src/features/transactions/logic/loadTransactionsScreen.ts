@@ -4,14 +4,10 @@
  * payments. Account numbers: `accounts/logic/balance`; history: `./history`; the account's planned payments:
  * `walletAccount`; the category / unspecified branches: `categoryLogic`.
  */
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { TransactionType } from '@ivy/base/model/TransactionType';
 import { t } from '@ivy/core/i18n';
 import { Money } from '@ivy/core/money/decimal';
 import { exchange } from '@ivy/core/money/exchange';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
-import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import { accountOverdue, accountUpcoming } from '@ivy/features/accounts/logic/walletAccount';
 import {
   calculateCategoryExpenses,
@@ -28,10 +24,9 @@ import {
   sumOfAccounts,
   upcomingByCategory,
   upcomingUnspecified,
-  type TypedAmount,
 } from '@ivy/features/categories/logic/categoryLogic';
 import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
-import type { Transaction as TableTransaction } from '../data/transactions';
+import { type Transaction as TableTransaction, TransactionType } from '../data/transactions';
 import { RedLight } from '@ivy/design/l0_system/Colors';
 import { UUID } from '@ivy/kotlin/UUID';
 import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
@@ -46,8 +41,9 @@ import { findAccount } from '@ivy/features/accounts/logic/accounts';
 import { accountBalance, accountIncomeExpense, accountTransactions } from '@ivy/features/accounts/logic/balance';
 import { findAllCategories, findCategory, type Category } from '@ivy/features/categories/logic/categories';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
-import { legacyWithDateDividers } from './history';
-import { legacyCalcTrnsIncomeExpense } from './incomeExpense';
+import { itemsWithDateDividers } from './history';
+import { transactionItem, type HistoryItem, type TransactionItem } from './transactionItem';
+import { itemsIncomeExpense } from './incomeExpense';
 
 /** The screen's arguments (`TransactionsScreen` route params). */
 export interface TransactionsTarget {
@@ -56,12 +52,12 @@ export interface TransactionsTarget {
   readonly unspecifiedCategory: boolean | null;
   readonly accountIdFilterList: readonly UUID[];
   /** a fixed transaction list (opened from Reports) */
-  readonly transactions: readonly Transaction[];
+  readonly transactions: readonly TransactionItem[];
 }
 
 /** A section of planned payments: the list and its totals. */
 export interface DueTotals {
-  readonly trns: readonly Transaction[];
+  readonly trns: readonly TransactionItem[];
   readonly income: number;
   readonly expenses: number;
 }
@@ -82,7 +78,7 @@ export interface TransactionsData {
   /** opened with a fixed transaction list: the period can't change */
   readonly initWithTransactions: boolean;
   readonly treatTransfersAsIncomeExpense: boolean;
-  readonly history: readonly TransactionHistoryItem[];
+  readonly history: readonly HistoryItem[];
   readonly upcoming: DueTotals;
   readonly overdue: DueTotals;
 }
@@ -190,8 +186,8 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
 
   // Kotlin quirk: `AccTrnsAct` reads the transactions without their tags, so the history shows none
   const trns = await accountTransactions(initialAccount.id, toCloseTimeRange(range));
-  const history = await legacyWithDateDividers(
-    trns.map((it) => toLegacyTransaction(it)),
+  const history = await itemsWithDateDividers(
+    trns.map((it) => transactionItem(it)),
     baseCurrency,
   );
 
@@ -205,31 +201,24 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
     expenses: incomeExpense.expense.toNumber(),
     initWithTransactions: false,
     history,
-    upcoming: legacyDue(await accountUpcoming(initialAccount.id, range)),
-    overdue: legacyDue(await accountOverdue(initialAccount.id, range)),
+    upcoming: dueItems(await accountUpcoming(initialAccount.id, range)),
+    overdue: dueItems(await accountOverdue(initialAccount.id, range)),
   };
 }
 
-/** A planned section with its transactions as the legacy model the screen shows. */
-function legacyDue(due: { trns: readonly TableTransaction[]; income: number; expenses: number }): DueTotals {
-  return { trns: due.trns.map((it) => toLegacyTransaction(it)), income: due.income, expenses: due.expenses };
+/** A planned section with its transactions as the items the screen shows. */
+function dueItems(due: { trns: readonly TableTransaction[]; income: number; expenses: number }): DueTotals {
+  return { trns: due.trns.map((it) => transactionItem(it)), income: due.income, expenses: due.expenses };
 }
-
-/** The amount (as a double) and type of a legacy transaction. */
-const typedAmount = (it: Transaction): TypedAmount => ({
-  accountId: it.accountId,
-  type: it.type,
-  amount: it.amount.toDouble(),
-});
 
 /**
  * Kotlin `LegacyTrnDateDividers.withDateDividers(exchangeRatesLogic, …)`: the transactions grouped by day, each day
  * after a divider with its income / expenses in the base currency, converted with the deprecated `convertAmount`
  * (account currency, else the base currency; a missing account converts from "").
  */
-async function withDateDividers(transactions: readonly Transaction[]): Promise<TransactionHistoryItem[]> {
+async function withDateDividers(transactions: readonly TransactionItem[]): Promise<HistoryItem[]> {
   const baseCurrency = (await findSettings()).currency;
-  return legacyWithDateDividers(transactions, baseCurrency, async (accountId, amount) => {
+  return itemsWithDateDividers(transactions, baseCurrency, async (accountId, amount) => {
     const account = await findAccountById(accountId);
     const fromCurrency = account != null ? (account.currency ?? baseCurrency) : '';
     return Money.of(await convertAmount(baseCurrency, amount.toNumber(), fromCurrency, baseCurrency));
@@ -244,7 +233,7 @@ async function forCategory(
   common: Common,
   categoryId: UUID,
   accountFilterList: readonly UUID[],
-  transactions: readonly Transaction[] | null,
+  transactions: readonly TransactionItem[] | null,
 ): Promise<Detail> {
   const { range } = common;
   const accountFilterSet: ReadonlySet<UUID> = new Set(accountFilterList);
@@ -254,13 +243,13 @@ async function forCategory(
   let balance: number;
   let income: number;
   let expenses: number;
-  let history: TransactionHistoryItem[];
+  let history: HistoryItem[];
   if (transactions == null) {
     const categoryHistory = await historyByCategory(categoryId, range, accountFilterSet);
     balance = await categoryBalance(categoryHistory);
     income = await calculateCategoryIncome(categoryId, range, accountFilterSet);
     expenses = await calculateCategoryExpenses(categoryId, range, accountFilterSet);
-    history = await withDateDividers(categoryHistory.map((it) => toLegacyTransaction(it)));
+    history = await withDateDividers(categoryHistory.map((it) => transactionItem(it)));
   } else {
     const trans = transactions.filter((it) => it.type !== TransactionType.TRANSFER && it.categoryId === categoryId);
     const incomeTrans = transactions.filter((it) => it.categoryId === categoryId && it.type === TransactionType.INCOME);
@@ -268,13 +257,13 @@ async function forCategory(
       (it) => it.categoryId === categoryId && it.type === TransactionType.EXPENSE,
     );
     // Kotlin quirk: when nothing of the list is left for the category, the stats and history come from the database
-    const categoryHistory: readonly Transaction[] =
+    const categoryHistory: readonly TransactionItem[] =
       trans.length > 0
         ? ofAccounts(trans, accountFilterSet)
-        : (await historyByCategory(categoryId, range, accountFilterSet)).map((it) => toLegacyTransaction(it));
-    balance = await categoryBalance(categoryHistory.map(typedAmount));
-    income = await sumOfAccounts(incomeTrans.map(typedAmount), accountFilterSet);
-    expenses = await sumOfAccounts(expenseTrans.map(typedAmount), accountFilterSet);
+        : (await historyByCategory(categoryId, range, accountFilterSet)).map((it) => transactionItem(it));
+    balance = await categoryBalance(categoryHistory);
+    income = await sumOfAccounts(incomeTrans, accountFilterSet);
+    expenses = await sumOfAccounts(expenseTrans, accountFilterSet);
     history = await withDateDividers(categoryHistory);
   }
 
@@ -287,8 +276,8 @@ async function forCategory(
     expenses,
     initWithTransactions: transactions != null,
     history,
-    upcoming: legacyDue(await upcomingByCategory(categoryId, range)),
-    overdue: legacyDue(await overdueByCategory(categoryId, range)),
+    upcoming: dueItems(await upcomingByCategory(categoryId, range)),
+    overdue: dueItems(await overdueByCategory(categoryId, range)),
   };
 }
 
@@ -303,9 +292,9 @@ async function forUnspecified(common: Common): Promise<Detail> {
     income: await calculateUnspecifiedIncome(range),
     expenses: await calculateUnspecifiedExpenses(range),
     initWithTransactions: false,
-    history: await withDateDividers((await historyUnspecified(range)).map((it) => toLegacyTransaction(it))),
-    upcoming: legacyDue(await upcomingUnspecified(range)),
-    overdue: legacyDue(await overdueUnspecified(range)),
+    history: await withDateDividers((await historyUnspecified(range)).map((it) => transactionItem(it))),
+    upcoming: dueItems(await upcomingUnspecified(range)),
+    overdue: dueItems(await overdueUnspecified(range)),
   };
 }
 
@@ -324,9 +313,9 @@ export function accountTransfersCategory(): Category {
 
 /** The transfers without a category from or to one of the filtered accounts. */
 export function accountTransfers(
-  transactions: readonly Transaction[],
+  transactions: readonly TransactionItem[],
   accountFilterList: readonly UUID[],
-): Transaction[] {
+): TransactionItem[] {
   const accountFilterIdSet = new Set(accountFilterList);
   return transactions.filter(
     (it) =>
@@ -343,12 +332,12 @@ export function accountTransfers(
 async function forAccountTransfers(
   common: Common,
   accountFilterList: readonly UUID[],
-  transactions: readonly Transaction[],
+  transactions: readonly TransactionItem[],
 ): Promise<Detail> {
   const { baseCurrency } = common;
   const trans = accountTransfers(transactions, accountFilterList);
   const accounts = accountFilterList.flatMap((accId) => common.accounts.find((it) => it.id === accId) ?? []);
-  const historyIncomeExpense = await legacyCalcTrnsIncomeExpense(trans, accounts, baseCurrency);
+  const historyIncomeExpense = await itemsIncomeExpense(trans, accounts, baseCurrency);
   const income = historyIncomeExpense.transferIncome.toNumber();
   const expenses = historyIncomeExpense.transferExpense.toNumber();
   return {
@@ -359,7 +348,7 @@ async function forAccountTransfers(
     income,
     expenses,
     initWithTransactions: true,
-    history: await legacyWithDateDividers(transactions, baseCurrency),
+    history: await itemsWithDateDividers(transactions, baseCurrency),
     upcoming: NO_DUE,
     overdue: NO_DUE,
   };

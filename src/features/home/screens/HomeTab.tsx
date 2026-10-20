@@ -15,7 +15,7 @@ import {
   TransactionHistoryList,
 } from '@ivy/fern/components';
 import { Dialog, Screen, useFern } from '@ivy/fern/ui';
-import { Theme } from '@ivy/base/legacy/Theme';
+import { Theme } from '@ivy/features/settings/data/settings';
 import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
 import { useHomeScreen } from '../hooks/useHomeScreen';
 import { CustomerJourneyCards } from './CustomerJourneyCards';

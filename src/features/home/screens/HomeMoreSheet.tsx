@@ -6,7 +6,7 @@
 import { type Href, router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Theme } from '@ivy/base/legacy/Theme';
+import { Theme } from '@ivy/features/settings/data/settings';
 import {
   Card,
   FText,

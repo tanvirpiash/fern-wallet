@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDatabaseSync } from 'expo-sqlite';
 import { databasesDirectory, prepareDatabase } from '@ivy/core/db/database';
 import { UUID } from '@ivy/kotlin/UUID';
-import { LoanType } from '@ivy/data/model/LoanType';
+import { LoanType } from '@ivy/features/loans/data/loans';
 import { MigrationTestHelper, migrationFrom } from '../../../test/db/MigrationTestHelper';
 
 const TestDb = 'migration-test';

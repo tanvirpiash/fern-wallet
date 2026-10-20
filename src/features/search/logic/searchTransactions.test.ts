@@ -4,13 +4,12 @@
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
 import { normalizeQuery, searchTransactions } from './searchTransactions';
+import type { HistoryItem, TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 const tx = (id: string, day: string, overrides: Partial<Transaction>): Transaction => ({
   accountId: 'acc1',
@@ -34,8 +33,8 @@ const tx = (id: string, day: string, overrides: Partial<Transaction>): Transacti
   ...overrides,
 });
 
-const trnIds = (history: readonly TransactionHistoryItem[]) =>
-  history.flatMap((it) => (it._tag === 'Transaction' ? [(it as LegacyTransaction).id] : []));
+const trnIds = (history: readonly HistoryItem[]) =>
+  history.flatMap((it) => (it._tag === 'Transaction' ? [(it as TransactionItem).id] : []));
 
 const search = (query: string) => searchTransactions(normalizeQuery(query), 'USD');
 

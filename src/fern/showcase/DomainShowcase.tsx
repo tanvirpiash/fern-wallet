@@ -4,7 +4,6 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { notBlankTrimmed } from '@ivy/core/values';
 import { newTag } from '@ivy/features/tags/logic/tags';
 import type { Tag } from '@ivy/features/tags/data/tags';
@@ -27,8 +26,6 @@ import {
   FormLabel,
   IconNameField,
   IconPicker,
-  isDateDivider,
-  isTransaction,
   LoanCard,
   PeriodChooser,
   ReorderItemLabel,
@@ -43,6 +40,7 @@ import { UUID } from '@ivy/kotlin/UUID';
 import { toDisplayShort, type TimePeriod } from '@ivy/core/time/period';
 import { makeSampleData, type SampleData } from './sampleData';
 import { nowLocal } from '@ivy/core/time/clock';
+import { type TransactionItem, isDateDivider, isTransaction } from '@ivy/features/transactions/logic/transactionItem';
 
 type Open =
   | 'history'
@@ -86,7 +84,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
   const [order, setOrder] = useState(data.accountsData);
   const close = (): void => setOpen(null);
   const say = (s: string): void => setLog(s);
-  const trnSay = (what: string) => (t: Transaction) => say(`${what}: ${t.title ?? t.type}`);
+  const trnSay = (what: string) => (t: TransactionItem) => say(`${what}: ${t.title ?? t.type}`);
   const periodLabel = toDisplayShort(period, 1);
 
   const shownTags = tagQuery === '' ? tags : tags.filter((t) => t.name.includes(tagQuery));

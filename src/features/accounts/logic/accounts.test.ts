@@ -16,7 +16,6 @@ import {
   NO_SETTINGS,
   seed,
 } from '../../../../test/repositoryDataSets';
-import { fromDomainAccount, toDomainAccount } from '@ivy/data/repository/tableModels';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import * as table from '../data/accounts';
 import {
@@ -65,13 +64,6 @@ describe('accounts (AccountRepository / AccountMapper / CurrencyRepository)', ()
         expect(await table.findById(it.id)).toEqual({ ...it, isSynced: true, isDeleted: false });
         await deleteAccount(it.id);
         expect(await table.findById(it.id)).toBeNull();
-      }
-    });
-
-    it('tableModels: fromDomainAccount(toDomainAccount(account)) is its row', async () => {
-      for (const it of await findAllAccounts()) {
-        const copy = { ...it, id: `${it.id}-copy`, isSynced: false };
-        expect(fromDomainAccount(toDomainAccount(copy))).toEqual(accountRow(copy));
       }
     });
   });

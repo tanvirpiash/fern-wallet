@@ -1,4 +1,4 @@
-import { IntervalType } from '@ivy/data/model/IntervalType';
+import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { ChronoUnit, ZoneOffset, type Instant } from '@ivy/java/time';
 import { t } from '@ivy/core/i18n';
 

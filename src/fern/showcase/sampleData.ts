@@ -1,11 +1,10 @@
 /**
  * Sample domain data for the showcase's domain-component sections. Built on demand (UUIDs are random).
  */
-import { LegacyTag } from '@ivy/base/legacy/LegacyTag';
-import { Transaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { TransactionType } from '@ivy/base/model/TransactionType';
-import { LoanType } from '@ivy/features/loans/data/loans';
+import * as Crypto from 'expo-crypto';
+import { Instant, LocalDate } from '@js-joda/core';
+import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
+import { LoanType, type Loan } from '@ivy/features/loans/data/loans';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { AccountTabItem } from '@ivy/features/accounts/logic/accountsTab';
 import type { Category } from '@ivy/features/categories/data/categories';
@@ -15,13 +14,14 @@ import { serializeIds } from '@ivy/features/budgets/logic/budgetIds';
 import type { DisplayBudget } from '@ivy/features/budgets/logic/budgetTotals';
 import type { CategoryData } from '@ivy/features/categories/logic/categoryList';
 import type { DueSectionData } from '@ivy/fern/components';
-import { toBigDecimal } from '@ivy/java/math';
-import { Instant, LocalDate } from '@ivy/java/time';
-import { UUID } from '@ivy/kotlin/UUID';
 import { TimePeriod, currentMonthPeriod } from '@ivy/core/time/period';
-import { Loan } from '@ivy/legacy/datamodel/Loan';
 import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
-import { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/TransactionHistoryDateDivider';
+import {
+  transactionItem,
+  type DateDivider,
+  type HistoryItem,
+  type TransactionItem,
+} from '@ivy/features/transactions/logic/transactionItem';
 
 export interface SampleData {
   readonly baseCurrency: string;
@@ -29,7 +29,7 @@ export interface SampleData {
   readonly accountsData: readonly AccountTabItem[];
   readonly categories: readonly Category[];
   readonly categoriesData: readonly CategoryData[];
-  readonly history: readonly TransactionHistoryItem[];
+  readonly history: readonly HistoryItem[];
   readonly upcoming: DueSectionData;
   readonly overdue: DueSectionData;
   readonly budgets: readonly DisplayBudget[];
@@ -40,16 +40,49 @@ export interface SampleData {
 
 const DAY = 24 * 60 * 60;
 
+const newId = (): string => Crypto.randomUUID();
+
+function divider(p: Omit<DateDivider, '_tag'>): DateDivider {
+  return { _tag: 'TransactionHistoryDateDivider', ...p };
+}
+
+function loan(p: Pick<Loan, 'name' | 'amount' | 'type' | 'color' | 'icon'> & Partial<Loan>): Loan {
+  return {
+    orderNum: 0,
+    accountId: null,
+    note: null,
+    isSynced: false,
+    isDeleted: false,
+    dateTime: null,
+    id: newId(),
+    ...p,
+  };
+}
+
+function sampleTag(name: string, i: number, now: Instant): Tag {
+  return {
+    id: newId(),
+    name,
+    description: null,
+    color: 0xff6b4dff | 0,
+    icon: null,
+    orderNum: i,
+    dateTime: now,
+    isDeleted: false,
+    lastSyncedTime: now,
+  };
+}
+
 function category(name: string, icon: string, color: number, orderNum: number): Category {
-  return { name, color: color | 0, icon, orderNum, isSynced: false, isDeleted: false, id: UUID.randomUUID() };
+  return { name, color: color | 0, icon, orderNum, isSynced: false, isDeleted: false, id: newId() };
 }
 
 function sampleBudget(p: Pick<Budget, 'name' | 'amount' | 'categoryIdsSerialized' | 'orderId'>): Budget {
-  return { ...p, accountIdsSerialized: null, isSynced: false, isDeleted: false, id: UUID.randomUUID() };
+  return { ...p, accountIdsSerialized: null, isSynced: false, isDeleted: false, id: newId() };
 }
 
 function Account(p: Pick<Account, 'name' | 'color' | 'icon' | 'currency' | 'orderNum'> & Partial<Account>): Account {
-  return { includeInBalance: true, isSynced: false, isDeleted: false, id: UUID.randomUUID(), ...p };
+  return { includeInBalance: true, isSynced: false, isDeleted: false, id: newId(), ...p };
 }
 
 /** The account as the Accounts tab shows it (its currency resolved). */
@@ -79,14 +112,37 @@ export function makeSampleData(): SampleData {
 
   const now = Instant.now();
   const today = LocalDate.now();
-  const trn = (p: Parameters<typeof Transaction>[0]): Transaction => Transaction(p);
+  const trn = (
+    p: Pick<Transaction, 'accountId' | 'type' | 'amount'> & Partial<Transaction> & { tags?: readonly Tag[] },
+  ): TransactionItem =>
+    transactionItem(
+      {
+        toAccountId: null,
+        toAmount: null,
+        title: null,
+        description: null,
+        dateTime: null,
+        categoryId: null,
+        dueDate: null,
+        recurringRuleId: null,
+        paidForDateTime: null,
+        attachmentUrl: null,
+        loanId: null,
+        loanRecordId: null,
+        isSynced: false,
+        isDeleted: false,
+        id: newId(),
+        ...p,
+      },
+      p.tags,
+    );
 
-  const history: TransactionHistoryItem[] = [
-    TransactionHistoryDateDivider({ date: today, income: 2400, expenses: 58.4 }),
+  const history: HistoryItem[] = [
+    divider({ date: today, income: 2400, expenses: 58.4 }),
     trn({
       accountId: bank.id,
       type: TransactionType.INCOME,
-      amount: toBigDecimal(2400),
+      amount: 2400,
       title: 'October salary',
       categoryId: salary.id,
       dateTime: now,
@@ -94,26 +150,26 @@ export function makeSampleData(): SampleData {
     trn({
       accountId: cash.id,
       type: TransactionType.EXPENSE,
-      amount: toBigDecimal(58.4),
+      amount: 58.4,
       title: null,
       categoryId: groceries.id,
       dateTime: now,
-      tags: [LegacyTag({ id: UUID.randomUUID(), name: 'weekly' })],
+      tags: [sampleTag('weekly', 0, now)],
     }),
-    TransactionHistoryDateDivider({ date: today.minusDays(1), income: 0, expenses: 0 }),
+    divider({ date: today.minusDays(1), income: 0, expenses: 0 }),
     trn({
       accountId: bank.id,
       type: TransactionType.TRANSFER,
-      amount: toBigDecimal(200),
+      amount: 200,
       toAccountId: usd.id,
-      toAmount: toBigDecimal(216.3),
+      toAmount: 216.3,
       title: 'Top up',
       dateTime: now.minusSeconds(DAY),
     }),
     trn({
       accountId: bank.id,
       type: TransactionType.EXPENSE,
-      amount: toBigDecimal(34.9),
+      amount: 34.9,
       title: 'Dinner with Ana',
       description: 'Pizza and drinks',
       categoryId: food.id,
@@ -125,18 +181,18 @@ export function makeSampleData(): SampleData {
     trn({
       accountId: bank.id,
       type: TransactionType.EXPENSE,
-      amount: toBigDecimal(950),
+      amount: 950,
       title: 'Rent',
       categoryId: rent.id,
       dueDate: now.plusSeconds(6 * DAY),
-      recurringRuleId: UUID.randomUUID(),
+      recurringRuleId: newId(),
     }),
   ];
   const overdueTrns = [
     trn({
       accountId: cash.id,
       type: TransactionType.EXPENSE,
-      amount: toBigDecimal(29.99),
+      amount: 29.99,
       title: 'Internet',
       dueDate: now.minusSeconds(3 * DAY),
     }),
@@ -189,7 +245,7 @@ export function makeSampleData(): SampleData {
 
   const loans: DisplayLoan[] = [
     {
-      loan: Loan({ name: 'Car loan', amount: 6000, type: LoanType.BORROW, color: 0xffe67b45 | 0, icon: 'vehicle' }),
+      loan: loan({ name: 'Car loan', amount: 6000, type: LoanType.BORROW, color: 0xffe67b45 | 0, icon: 'vehicle' }),
       loanTotalAmount: 6000,
       amountPaid: 2250,
       currencyCode: 'EUR',
@@ -197,7 +253,7 @@ export function makeSampleData(): SampleData {
       percentPaid: 0.375,
     },
     {
-      loan: Loan({
+      loan: loan({
         name: 'Ana',
         amount: 120,
         type: LoanType.LEND,
@@ -213,18 +269,6 @@ export function makeSampleData(): SampleData {
     },
   ];
 
-  const tag = (name: string, i: number): Tag => ({
-    id: UUID.randomUUID(),
-    name,
-    description: null,
-    color: 0xff6b4dff | 0,
-    icon: null,
-    orderNum: i,
-    dateTime: now,
-    isDeleted: false,
-    lastSyncedTime: now,
-  });
-
   return {
     baseCurrency,
     accounts,
@@ -236,7 +280,7 @@ export function makeSampleData(): SampleData {
     overdue: { trns: overdueTrns, expanded: true, income: 0, expenses: 29.99 },
     budgets,
     loans,
-    tags: [tag('weekly', 0), tag('trip', 1), tag('work', 2), tag('gift', 3)],
+    tags: ['weekly', 'trip', 'work', 'gift'].map((name, i) => sampleTag(name, i, now)),
     period: currentMonthPeriod(1),
   };
 }

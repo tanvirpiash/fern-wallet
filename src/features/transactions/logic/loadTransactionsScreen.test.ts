@@ -6,10 +6,7 @@ import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
-import { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { findAccount } from '@ivy/features/accounts/logic/accounts';
-import { toBigDecimal } from '@ivy/java/math';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { TimePeriod } from '@ivy/core/time/period';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -34,6 +31,7 @@ import {
   skipTransaction,
   skipTransactions,
 } from './transactionsActions';
+import { transactionItem, type HistoryItem, type TransactionItem } from './transactionItem';
 
 const { INCOME, EXPENSE, TRANSFER } = TransactionType;
 const Y2020 = Instant.parse('2020-06-15T10:00:00Z');
@@ -79,19 +77,8 @@ const target = (p: Partial<TransactionsTarget>): TransactionsTarget => ({
   ...p,
 });
 
-/** The legacy (route payload) form of a fixture transaction, as Reports passes it. */
-const legacy = (t: Transaction): LegacyTransaction =>
-  LegacyTransaction({
-    id: t.id,
-    accountId: t.accountId,
-    type: t.type,
-    amount: toBigDecimal(t.amount),
-    toAccountId: t.toAccountId,
-    toAmount: toBigDecimal(t.toAmount ?? t.amount),
-    categoryId: t.categoryId,
-    dateTime: t.dateTime,
-    dueDate: t.dueDate,
-  });
+/** The list-item (route payload) form of a fixture transaction, as Reports passes it. */
+const legacy = (t: Transaction): TransactionItem => transactionItem(t);
 
 const T1 = tx('t1', { type: INCOME, amount: 100, categoryId: 'cat1', dateTime: Y2020 });
 const T2 = tx('t2', { type: EXPENSE, amount: 30, categoryId: 'cat1', dateTime: Y2020 });
@@ -102,7 +89,7 @@ const UPCOMING = tx('t6', { type: INCOME, amount: 9, categoryId: 'cat1', dueDate
 
 const ids = (list: readonly { readonly id: string }[]) => list.map((it) => it.id).sort();
 const historyTrns = (data: TransactionsData) =>
-  ids(data.history.filter((it: TransactionHistoryItem): it is LegacyTransaction => it._tag === 'Transaction'));
+  ids(data.history.filter((it: HistoryItem): it is TransactionItem => it._tag === 'Transaction'));
 
 describe('loadTransactionsScreen', () => {
   beforeAll(async () => {

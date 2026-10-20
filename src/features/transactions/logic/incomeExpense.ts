@@ -1,6 +1,6 @@
 /**
  * Income / expense totals of transactions in the base currency (Kotlin `CalcTrnsIncomeExpenseAct` +
- * `WalletValueFunctions`, and the legacy-`Transaction` variants `LegacyCalcTrnsIncomeExpenseAct` +
+ * `WalletValueFunctions`, and over transaction items — Kotlin's legacy `Transaction` — `LegacyCalcTrnsIncomeExpenseAct` +
  * `WalletValueFunctionsLegacy`), plus the per-transaction exchange helpers (`ExchangeTrns`) the history and due
  * payments use. Money is summed like Kotlin's `BigDecimal` (`Money`), transaction by transaction.
  *
@@ -9,14 +9,13 @@
  *
  * Kotlin quirks kept:
  * - `calcTrnsIncomeExpense`: a transfer *into* one of the accounts counts its source amount in the source account's
- *   currency (`transferIncome`), not the destination amount; the legacy variant uses the destination amount/currency.
+ *   currency (`transferIncome`), not the destination amount; the items variant uses the destination amount/currency.
  * - an account not in `accounts` means the base currency (`trnCurrency`).
  */
-import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import { Money } from '@ivy/core/money/decimal';
 import { exchangeOrZero } from '@ivy/core/money/exchange';
 import { findById as findAccountRow, type Account } from '@ivy/features/accounts/data/accounts';
-import type { BigDecimal } from '@ivy/java/math';
+import type { TransactionItem } from './transactionItem';
 import { TransactionType, type Transaction } from './transactionRules';
 
 export interface IncomeExpensePair {
@@ -41,9 +40,6 @@ export const trnValue = (t: Transaction): Money => Money.of(t.amount);
 
 /** A transfer's destination value (repository form: always set for transfers). */
 export const trnToValue = (t: Transaction): Money => Money.of(t.toAmount ?? t.amount);
-
-/** A legacy `Transaction` amount (`BigDecimal`) as `Money` (same value and scale). */
-export const legacyAmount = (amount: BigDecimal): Money => Money.exact(amount.value.toFixed(), amount.scale);
 
 /** Kotlin `trnCurrency`: the account's currency in `accounts`, else the base currency. */
 export function trnCurrency(accountId: string, accounts: readonly Account[], baseCurrency: string): string {
@@ -101,19 +97,16 @@ export async function calcTrnsIncomeExpense(
 }
 
 /**
- * Kotlin `LegacyCalcTrnsIncomeExpenseAct` (legacy `Transaction`s, e.g. a list handed over from the report): like
+ * Kotlin `LegacyCalcTrnsIncomeExpenseAct` (transaction items, e.g. a list handed over from the report): like
  * `calcTrnsIncomeExpense`, but a transfer in counts its destination amount in the destination account's currency.
  */
-export async function legacyCalcTrnsIncomeExpense(
-  transactions: readonly LegacyTransaction[],
+export async function itemsIncomeExpense(
+  transactions: readonly TransactionItem[],
   accounts: readonly Account[],
   baseCurrency: string,
 ): Promise<IncomeExpenseTransferPair> {
-  const inBase = (accountId: string, amount: BigDecimal) =>
-    exchangeOrZero(
-      { baseCurrency, fromCurrency: trnCurrency(accountId, accounts, baseCurrency) },
-      legacyAmount(amount),
-    );
+  const inBase = (accountId: string, amount: number) =>
+    exchangeOrZero({ baseCurrency, fromCurrency: trnCurrency(accountId, accounts, baseCurrency) }, Money.of(amount));
   const hasAccount = (id: string | null) => accounts.some((it) => it.id === id);
 
   let { income, expense, transferIncome, transferExpense } = ZERO_INCOME_EXPENSE;

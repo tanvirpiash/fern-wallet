@@ -7,9 +7,12 @@ import type { Instant } from '@js-joda/core';
 import { execute, executeMany, queryAll, queryFirst, queryScalar, type Params } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
-import { TransactionType } from '@ivy/base/model/TransactionType';
 
-export { TransactionType };
+export enum TransactionType {
+  INCOME = 'INCOME',
+  EXPENSE = 'EXPENSE',
+  TRANSFER = 'TRANSFER',
+}
 
 export const TRANSACTIONS_TABLE = 'transactions';
 

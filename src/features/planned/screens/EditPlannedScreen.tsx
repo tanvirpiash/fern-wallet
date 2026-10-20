@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
 import { View, type TextInputInstance } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { AccountEditSheet, AccountPicker, AmountSheet, CategoryEditSheet, CategoryPicker } from '@ivy/fern/components';
 import {

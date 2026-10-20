@@ -1,14 +1,13 @@
 /**
  * The account / category / tag lists the report and pie chart screens show (table models) and their planned
- * payment actions (pay / skip of the legacy `Transaction`s the report state holds).
+ * payment actions (pay / skip of the transaction items the report state holds).
  */
-import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
 import { findAllTags, findTagsByText, type Tag } from '@ivy/features/tags/logic/tags';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import { fromLegacyTransaction } from '@ivy/data/repository/tableModels';
 import { payOrGet, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
+import { transactionOfItem, type TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 /** Every account (Kotlin `AccountsAct`: the table rows, deleted ones left out, by `orderNum`). */
 export function loadAccounts(): Promise<readonly Account[]> {
@@ -27,11 +26,11 @@ export function searchTags(query: string): Promise<readonly Tag[]> {
 }
 
 /** Pays (or gets) a planned transaction, or skips it (Kotlin `PlannedPaymentsLogic.payOrGetLegacy`). */
-export async function payOrSkipPlanned(transaction: LegacyTransaction, skip: boolean): Promise<void> {
-  await payOrGet(fromLegacyTransaction(transaction), skip);
+export async function payOrSkipPlanned(transaction: TransactionItem, skip: boolean): Promise<void> {
+  await payOrGet(transactionOfItem(transaction), skip);
 }
 
 /** Skips every given planned transaction ("Skip all"). */
-export async function skipAllPlanned(transactions: readonly LegacyTransaction[]): Promise<void> {
-  await skipPlannedPayments(transactions.map(fromLegacyTransaction));
+export async function skipAllPlanned(transactions: readonly TransactionItem[]): Promise<void> {
+  await skipPlannedPayments(transactions.map(transactionOfItem));
 }

@@ -3,7 +3,7 @@
  * `null` when the value doesn't parse. Number and date parsing keep the Java semantics (`@ivy/java/text`,
  * `@ivy/java/time`), so the same files import the same way.
  */
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { isNotBlank, toDoubleOrNull } from '@ivy/kotlin/Kotlin';
 import { DecimalFormat, NumberFormat } from '@ivy/java/text';
 import { DateTimeFormatter, DateTimeParseException, LocalDate, LocalDateTime } from '@ivy/java/time';

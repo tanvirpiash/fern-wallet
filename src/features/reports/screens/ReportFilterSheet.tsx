@@ -2,7 +2,7 @@
 // Sheet here). The filter logic (local `ReportFilter`, toggles, sorting by orderNum, min/max `> 0`) follows Kotlin.
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import type { Category } from '@ivy/features/categories/data/categories';
 import type { Tag } from '@ivy/features/tags/data/tags';
 import { AmountSheet, PeriodChooser, TagPicker, useOpenSession } from '@ivy/fern/components';

@@ -1,8 +1,8 @@
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { type ImmutableList, persistentListOf } from '@ivy/kotlin/collections';
 import type { UUID } from '@ivy/kotlin/UUID';
 import { P, paramRoute } from './routing';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 /**
  * Kotlin `Screens.kt` (the sealed `Screen` classes) → Expo Router routes (user decision 2026-10-19: navigation fully on
@@ -41,7 +41,7 @@ export interface TransactionsScreen {
   readonly unspecifiedCategory: boolean | null;
   readonly transactionType: TransactionType | null;
   readonly accountIdFilterList: readonly UUID[];
-  readonly transactions: readonly Transaction[];
+  readonly transactions: readonly TransactionItem[];
 }
 
 export function TransactionsScreen(p: Partial<TransactionsScreen>): TransactionsScreen {
@@ -60,7 +60,7 @@ export interface PieChartStatisticScreen {
   readonly type: TransactionType;
   readonly filterExcluded: boolean;
   readonly accountList: ImmutableList<UUID>;
-  readonly transactions: ImmutableList<Transaction>;
+  readonly transactions: ImmutableList<TransactionItem>;
   readonly treatTransfersAsIncomeExpense: boolean;
 }
 
@@ -131,13 +131,13 @@ export const Routes = {
     unspecifiedCategory: P.nullableBoolean,
     transactionType: P.nullableEnumOf(TransactionType),
     accountIdFilterList: P.stringList,
-    transactions: P.payloadList<Transaction>(),
+    transactions: P.payloadList<TransactionItem>(),
   }),
   pieChart: paramRoute('/pie-chart', PieChartStatisticScreen, {
     type: P.enumOf(TransactionType),
     filterExcluded: P.boolean,
     accountList: P.stringList,
-    transactions: P.payloadList<Transaction>(),
+    transactions: P.payloadList<TransactionItem>(),
     treatTransfersAsIncomeExpense: P.boolean,
   }),
   editPlanned: paramRoute('/edit-planned', EditPlannedScreen, {

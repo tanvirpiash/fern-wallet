@@ -1,4 +1,4 @@
-import type { LoanType } from '@ivy/data/model/LoanType';
+import type { LoanType } from '@ivy/features/loans/data/loans';
 import type { LocalDateTime } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
 
