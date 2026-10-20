@@ -40,6 +40,18 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   IvyFeatures, SharedPrefs and calls `AccountDataAct` via `runLegacy` with `// TODO(D2b)` markers. Neither deletes the
   old repositories/mappers. **After both merge (lead):** switch the TODO(D2b) spots to D2b's balance functions, delete
   the leftover Act adapters + repositories/mappers/`tableModels.ts` bridge, dead-file scan; then C.
+- ~~D2b~~ **merged** (`b36f2e9`): `src/core/money/{decimal,exchange}.ts` (`Money` = Kotlin BigDecimal value+scale,
+  HALF_EVEN div), `src/features/transactions/logic/{incomeExpense,history}.ts`, `src/features/accounts/logic/balance.ts`
+  (acc trns/balance/income-expense, `accountsData`, `walletBalance`, `walletIncomeExpense`),
+  `src/features/home/logic/dueTransactions.ts`, `src/features/categories/logic/categoryIncome.ts`; equivalence-tested
+  on 5 data sets (`test/readActs.test.ts` + snapshot; new `DUE_AND_RANGES` set). All Acts deleted except
+  **`AccountDataAct`** (plain adapter over `accountsData`, for `WalletAccountLogic`). 93 files / 984 tests.
+  Leftovers for after D3: unused `TransactionRepository` methods (`findAll`, `findAllBetween`,
+  `findAllByAccountAndBetween`, `findAllToAccountAndBetween`, `findAllDueToBetween`); `src/wallet/domain/pure/**`,
+  `TrnDateDividers`, `TransactionHistoryDateDivider` (also used by `fern/components/transactions.tsx`) used only by
+  D3 code. **For C:** history items are still legacy `Transaction` (BigDecimal) — UI components, `Screens.ts` and
+  the reports→transactions hand-off consume it (`legacyAmount` bridges to `Money`); `decimal.test.ts` /
+  `readActs.test.ts` import `@ivy/java/math`.
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 
 ## Decisions (fixed)
