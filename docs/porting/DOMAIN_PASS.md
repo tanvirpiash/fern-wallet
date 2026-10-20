@@ -75,7 +75,7 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   Biggest model shift left: history items / screens still use the legacy `Transaction` (BigDecimal) — move to table
   models + `Money` (UI components, `Screens.ts` payload, reports→transactions hand-off).
 - 2026-10-20: **phase C split in two sequential packages** (they'd collide on the same test files):
-  **C1 running** (worktree agent, launched after the D3 merge): remove the Effect/Hilt runtime (`di`,
+  **C1** (worktree agent, launched after the D3 merge): remove the Effect/Hilt runtime (`di`,
   `IvyAndroidApp`, `core/legacy.ts`), app shell `RootActivity` → root layout + `src/core/startup.ts`, free the tests
   from the old runtime (equivalence → characterization, snapshots unchanged), delete test-only legacy code
   (domain, ui, android, androidx, kotlinx, frp, R, Room port, repositories), uninstall effect/mobx if unused.
@@ -83,6 +83,23 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   table models + `Money`; `base`, `legacy/{utils,data,datamodel}`, `wallet/{domain,ui}`, `data/model`,
   `tableModels.ts`, `kotlin`, `java` (except what core absorbs), `design`, compose leftovers → core/features; then
   retire PKGMAP/PORTING (archive), README.
+- ~~C1~~ **merged** (`5510abb`): app shell → `src/core/startup.ts` (`startApp`/`useAppStarted`/`useAppTheme`) + root
+  layout (splash until started + fonts; QueryClient → SafeArea → FernRoot → AppLockGate → `Stack.Protected`);
+  `EnglishOnly` → `src/core/i18n/englishOnly.ts`. **Bug fixed by it:** after the D3 merge (`7ddb07e`, pushed as
+  `a6d7feb`) nothing opened the DB on the UI start path (only the deleted Room layer did) → every screen would fail
+  with "database is not open yet"; `startApp` awaits `openAppDatabase()`. Deleted 153 files / 9.8k lines: `di`,
+  `domain`, `ui`, `android` (Room port, Context, Intent, Toast…), `androidx`, `frp`, `kotlinx`, `data/{db,di,dao}`,
+  old repositories/mappers, `IvyAndroidApp`/`IvyAppStarter`/`RootActivity`, `core/legacy.ts`, compose runtime,
+  legacy fonts. **`effect`, `mobx`, `mobx-react-lite` uninstalled.** Tests 83 files / 891 (−18 files whose only
+  subject was deleted code; old-vs-new sides dropped; no snapshot/golden changed; migration tests now in
+  `src/core/db/*.test.ts` via `test/db/MigrationTestHelper.ts`; in-memory DB `test/db/inMemoryDb.ts`). Shims added
+  in C2-owned files: `src/data/model/exact/Result.ts`, `kEquals` plain structural equality,
+  `src/compose/compositionLocal.ts`. Not kept: the unused RootActivity helpers (share app, store review, open URL) →
+  `expo-store-review` now unused (still installed). Follow-up: a failed start keeps the splash forever (logged only).
+- **Next: C2** — still reachable legacy (importers in features/fern/app/core/navigation): `legacy` 47, `base` 41,
+  `kotlin` 22, `wallet` 15, `java` 15, `data` 6 (`data/model` value classes, `tableModels.ts`), `design` 3,
+  `compose` 2 (`image`, `text`, `ui`, `compositionLocal` for fern lists/editSheets), `R/drawables.ts`, `com` (keep);
+  22 test files import them; `test/stubs/expo-router.ts` `setFocused` unused; `scripts/dev/*.py` mention old files.
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 
 ## Decisions (fixed)

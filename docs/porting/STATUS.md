@@ -496,6 +496,9 @@ Progress log:
 - 2026-10-20: **D2b + D3 merged** (`b36f2e9`, `7ddb07e`): every read Act and all `deprecated/` logic are plain
   functions in their features (equivalence-tested, details in DOMAIN_PASS.md); no production `runLegacy` caller left;
   101 files / 1062 tests; CI run 24 (`9b1b167`) 21/21. Next: phase C.
+- 2026-10-20: **C1 merged** — legacy runtime gone (Effect/Hilt DI, Room port, compose runtime, mobx; deps
+  uninstalled), app shell = `src/core/startup.ts` + root layout; fixes the D3-merge start bug (DB never opened).
+  83 files / 891 tests. Next: C2 (models/helpers), see DOMAIN_PASS.md.
 - Device checks added: reminder notifications at 8 PM (permission: Kotlin only declares POST_NOTIFICATIONS, never
   requests — kept), auto-backup task registered after enabling Drive auto-backup, lock after 60 s background.
 - 2026-10-20: **A1** `core/db` (`0318e9c`), **A2** `core/storage` (`598d95f`), **A3** `core/i18n`: `t()` over a
