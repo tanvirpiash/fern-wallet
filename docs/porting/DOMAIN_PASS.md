@@ -35,7 +35,11 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   tableModels.ts`). DataObserver/RepositoryMemo/old mappers deleted. 91 files / 941 tests.
 - CI run 23 (`3521d8b`): **20/21** — only `search` failed (driver didn't open the More sheet; fixed). Everything
   through D2a pushed; check the next walk (`git fetch origin e2e-results`).
-- **Next:** D2b (read Acts) ∥ D3 (deprecated/ + writers) — launch both from this file; then C.
+- 2026-10-20: **D2b ∥ D3 running** (worktree agents, launched from `9b1b167`). D2b owns `src/wallet/domain/action/**`
+  (Acts still used by `deprecated/` stay as thin adapters); D3 owns both `deprecated/` folders, LogoutLogic,
+  IvyFeatures, SharedPrefs and calls `AccountDataAct` via `runLegacy` with `// TODO(D2b)` markers. Neither deletes the
+  old repositories/mappers. **After both merge (lead):** switch the TODO(D2b) spots to D2b's balance functions, delete
+  the leftover Act adapters + repositories/mappers/`tableModels.ts` bridge, dead-file scan; then C.
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 
 ## Decisions (fixed)
