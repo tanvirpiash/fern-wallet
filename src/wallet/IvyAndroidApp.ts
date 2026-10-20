@@ -1,7 +1,6 @@
 import * as Layer from 'effect/Layer';
 import { AccountsViewModel } from '@ivy/accounts/AccountsViewModel';
 import { appContext, Context } from '@ivy/android/content/Context';
-import { AttributionsViewModel } from '@ivy/attributions/AttributionsViewModel';
 import { BalanceViewModel } from '@ivy/balance/BalanceViewModel';
 import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
@@ -104,7 +103,6 @@ export class IvyAndroidApp {
       LoanDetailsViewModel.deps,
       SearchViewModel.deps,
       FeaturesViewModel.deps,
-      AttributionsViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }

@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { AttributionsScreenImpl } from '@ivy/fern/screens/misc/AttributionsScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { AttributionsScreen } from '@ivy/features/attributions/AttributionsScreen';
 
 export default function AttributionsRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <AttributionsScreenImpl />
-    </RestartOnFocus>
-  );
+  return <AttributionsScreen />;
 }
