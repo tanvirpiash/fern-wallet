@@ -3,8 +3,7 @@
 // handling. The layout is the new design.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import { useFern } from '@ivy/fern/ui';
+import { useFern, FadeInView } from '@ivy/fern/ui';
 import { useOnboardingScreen } from '../hooks/useOnboardingScreen';
 import { OnboardingStep } from '../logic/onboardingFlow';
 import { AccountsStep } from './steps/AccountsStep';
@@ -67,9 +66,9 @@ export function OnboardingScreen(): ReactNode {
   const stepKey = step === OnboardingStep.SPLASH ? OnboardingStep.LOGIN : step;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Animated.View key={stepKey} entering={FadeIn.duration(motion.base)} style={{ flex: 1 }}>
+      <FadeInView key={stepKey} duration={motion.base} style={{ flex: 1 }}>
         {content}
-      </Animated.View>
+      </FadeInView>
     </View>
   );
 }

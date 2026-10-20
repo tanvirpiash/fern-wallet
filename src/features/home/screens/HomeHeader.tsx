@@ -7,7 +7,6 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Card,
@@ -20,6 +19,7 @@ import {
   Tappable,
   useFern,
   type FernIcon,
+  FadeInView,
 } from '@ivy/fern/ui';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { SWIPE_DOWN_THRESHOLD_OPEN_MORE_MENU, useSwipeDown } from '@ivy/features/main/screens/gestures';
@@ -69,13 +69,13 @@ export function HomeTopBar({
         >
           <View style={{ flex: 1 }}>
             {expanded ? (
-              <Animated.View key="greeting" entering={FadeIn.duration(motion.fast)}>
+              <FadeInView key="greeting" duration={motion.fast}>
                 <FText variant="h2" numberOfLines={1}>
                   {greeting}
                 </FText>
-              </Animated.View>
+              </FadeInView>
             ) : (
-              <Animated.View key="balance" entering={FadeIn.duration(motion.fast)}>
+              <FadeInView key="balance" duration={motion.fast}>
                 <Tappable
                   onPress={onBalancePress}
                   scale={false}
@@ -84,7 +84,7 @@ export function HomeTopBar({
                 >
                   <MoneyText amount={balance} currency={currency} size="L" hidden={hideBalance} compact />
                 </Tappable>
-              </Animated.View>
+              </FadeInView>
             )}
           </View>
           <IconButton icon={Icons.ChevronDown} label="More" variant="tonal" size={40} onPress={onOpenMoreMenu} />

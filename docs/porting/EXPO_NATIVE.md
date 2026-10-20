@@ -63,3 +63,10 @@ Shared tables live in the feature that owns them (`accounts`, `categories`, `tra
 - App-wide session state (selected period, start day of month, running theme, backup flag) is the zustand store
   `@ivy/core/appContext` (`useAppContext((s) => s.selectedPeriod)` in components, `useAppContext.getState()` anywhere,
   legacy Effect code included).
+
+## Animations
+- **No Reanimated layout animations** (`entering=`, `exiting=`, `layout={…}`): on the emulator they sometimes never
+  start and leave content at opacity 0 (CI walks runs 13/16/22). Use explicit shared values (`useSharedValue` +
+  `withTiming`/`withSpring` + `useAnimatedStyle`) — for a mount fade use `FadeInView` from `@ivy/fern/ui`.
+- Close a `Sheet` (it's a `Modal`) before navigating away from it; a Modal left open on a covered (frozen) screen
+  doesn't come back intact.

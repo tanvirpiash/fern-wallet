@@ -17,3 +17,4 @@ export * from './selection';
 export { FernThemeProvider, fernModeOf, fernTheme, useFern, type FernTheme } from './theme/FernTheme';
 export { fernFontAssets } from './theme/fonts';
 export type { FernColors, FernMode, FernType } from './theme/tokens';
+export * from './fade';

@@ -8,11 +8,10 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { t } from '@ivy/core/i18n';
 import { AccountEditSheet } from '@ivy/fern/components';
-import { BottomNav, Icons, useFern } from '@ivy/fern/ui';
+import { BottomNav, Icons, useFern, FadeInView } from '@ivy/fern/ui';
 import { Routes } from '@ivy/navigation/Screens';
 import { AccountsTab } from '@ivy/features/accounts/screens/AccountsTab';
 import { HomeTab } from '@ivy/features/home/screens/HomeTab';
@@ -36,9 +35,9 @@ export function MainScreen(): ReactNode {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <GestureDetector gesture={tabSwipe}>
         <View style={{ flex: 1 }} collapsable={false}>
-          <Animated.View key={tab} entering={FadeIn.duration(motion.fast)} style={{ flex: 1 }}>
+          <FadeInView key={tab} duration={motion.fast} style={{ flex: 1 }}>
             {tab === 'home' ? <HomeTab /> : <AccountsTab onAddAccount={() => s.setAccountSheetVisible(true)} />}
-          </Animated.View>
+          </FadeInView>
         </View>
       </GestureDetector>
 
