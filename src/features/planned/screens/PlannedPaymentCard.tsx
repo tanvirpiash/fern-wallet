@@ -6,7 +6,7 @@ import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { Card, Chip, ColorDot, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
+import { isNotNullOrBlank } from '@ivy/core/text';
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 import { moneyKind, ruleText, typeLabel } from './labels';
 import { t } from '@ivy/core/i18n';

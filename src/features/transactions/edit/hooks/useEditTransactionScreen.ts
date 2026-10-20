@@ -19,7 +19,7 @@ import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
 import { useFeature } from '@ivy/features/feature-flags/hooks/useFeature';
 import * as settings from '@ivy/features/settings/data/settings';
-import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { toLowerCaseLocal } from '@ivy/core/text';
 import { resetTo } from '@ivy/navigation/routing';
 import { Routes, type EditTransactionScreen } from '@ivy/navigation/Screens';
 import { createAccount, type CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';

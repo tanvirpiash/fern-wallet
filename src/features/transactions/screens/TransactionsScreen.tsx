@@ -20,8 +20,6 @@ import {
   TransactionHistoryList,
 } from '@ivy/fern/components';
 import { Dialog, IconButton, Icons, Screen, TextField, TopBar } from '@ivy/fern/ui';
-import { persistentListOf } from '@ivy/kotlin/collections';
-import type { UUID } from '@ivy/kotlin/UUID';
 import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
 import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@ivy/navigation/Screens';
 import { useTransactionsScreen } from '../hooks/useTransactionsScreen';
@@ -78,7 +76,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
       router.push(
         Routes.pieChart.href({
           type,
-          accountList: persistentListOf<UUID>(account.id),
+          accountList: [account.id],
           filterExcluded: false,
           treatTransfersAsIncomeExpense: data?.treatTransfersAsIncomeExpense ?? false,
         }),

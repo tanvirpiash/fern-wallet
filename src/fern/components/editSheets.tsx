@@ -8,13 +8,11 @@
  *     onEdit={(account, newBalance) => onEvent(OnboardingEvent.EditAccount({ account, newBalance }))} />
  */
 import { useState, type ReactNode } from 'react';
-import { Color } from '@ivy/compose/ui/graphics';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { Button, Card, Icons, ListRow, Sheet, Switch, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
+import { isNotNullOrBlank } from '@ivy/core/text';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
 import { AmountSheet } from './amount';
@@ -23,10 +21,11 @@ import { AmountField, FormLabel, IconNameField } from './fields';
 import { useOpenSession } from './internal';
 import { ColorSwatches, CurrencyPicker, IconPicker } from './pickers';
 import { t } from '@ivy/core/i18n';
+import { currencyInfo } from '@ivy/core/money/currency';
 
-/** `Color(argb).toArgb()` — the signed int the Kotlin app stored. */
+/** Kotlin `Color(argb).toArgb()`: the signed 32-bit int the app stores. */
 function normalizeArgb(argb: number): number {
-  return Color(argb).toArgb();
+  return argb | 0;
 }
 
 // ---------------------------------------------------------------- AccountEditSheet
@@ -114,7 +113,7 @@ function AccountEditSheetBody({
     onDismiss();
   };
 
-  const currencyName = currency !== '' ? (IvyCurrency.fromCode(currency)?.name ?? '') : '';
+  const currencyName = currency !== '' ? (currencyInfo(currency)?.name ?? '') : '';
 
   return (
     <>

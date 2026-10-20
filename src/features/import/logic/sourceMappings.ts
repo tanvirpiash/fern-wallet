@@ -4,7 +4,7 @@
  * (Kotlin `CSVNormalizer`). Column numbers are 0-based.
  */
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { toLowerCaseLocal } from '@ivy/core/text';
 import type { ImportedTransaction, JoinResult, NamedItem } from './csvImporter';
 import { ImportType } from './importType';
 

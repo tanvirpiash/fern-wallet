@@ -1,5 +1,11 @@
-/** How Ivy Wallet files are encoded: Java's `Charsets.UTF_16` (big-endian BOM) for backups and CSV exports. */
+/**
+ * How Ivy Wallet files are encoded: Java's `Charsets.UTF_16` (big-endian BOM) for backups and CSV exports; CSV files
+ * of other apps are read as UTF-8 (`decodeText`).
+ */
 import { strFromU8 } from 'fflate';
+
+/** The two charsets the app reads files in (Java `Charsets.UTF_8` / `Charsets.UTF_16`). */
+export type Charset = 'UTF-8' | 'UTF-16';
 
 /** Java's `String.toByteArray(Charsets.UTF_16)`: a big-endian BOM (FE FF), then UTF-16BE code units. */
 export function encodeUtf16(text: string): Uint8Array {
@@ -27,6 +33,59 @@ function decodeUtf16(bytes: Uint8Array, start: number, littleEndian: boolean): s
   }
   if (i < bytes.length) codes.push(0xfffd); // a dangling byte: malformed input
   return out + String.fromCharCode(...codes);
+}
+
+/**
+ * Java's `String(bytes, charset)`: UTF-16 honours a BOM (big-endian without one, a dangling byte → U+FFFD); UTF-8
+ * replaces malformed sequences with U+FFFD.
+ */
+export function decodeText(bytes: Uint8Array, charset: Charset): string {
+  if (charset === 'UTF-16') {
+    if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return decodeUtf16(bytes, 2, false);
+    if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return decodeUtf16(bytes, 2, true);
+    return decodeUtf16(bytes, 0, false);
+  }
+  return decodeUtf8(bytes);
+}
+
+function decodeUtf8(bytes: Uint8Array): string {
+  const Decoder = (globalThis as { TextDecoder?: new (label: string) => { decode(b: Uint8Array): string } })
+    .TextDecoder;
+  if (Decoder) return new Decoder('utf-8').decode(bytes);
+  let out = '';
+  let i = 0;
+  while (i < bytes.length) {
+    const b = bytes[i];
+    let cp = 0xfffd;
+    let n = 1;
+    if (b < 0x80) cp = b;
+    else if (b >= 0xc2 && b < 0xe0 && i + 1 < bytes.length && (bytes[i + 1] & 0xc0) === 0x80) {
+      cp = ((b & 0x1f) << 6) | (bytes[i + 1] & 0x3f);
+      n = 2;
+    } else if (
+      b >= 0xe0 &&
+      b < 0xf0 &&
+      i + 2 < bytes.length &&
+      (bytes[i + 1] & 0xc0) === 0x80 &&
+      (bytes[i + 2] & 0xc0) === 0x80
+    ) {
+      cp = ((b & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f);
+      n = 3;
+    } else if (
+      b >= 0xf0 &&
+      b < 0xf5 &&
+      i + 3 < bytes.length &&
+      (bytes[i + 1] & 0xc0) === 0x80 &&
+      (bytes[i + 2] & 0xc0) === 0x80 &&
+      (bytes[i + 3] & 0xc0) === 0x80
+    ) {
+      cp = ((b & 0x07) << 18) | ((bytes[i + 1] & 0x3f) << 12) | ((bytes[i + 2] & 0x3f) << 6) | (bytes[i + 3] & 0x3f);
+      n = 4;
+    }
+    out += String.fromCodePoint(cp);
+    i += n;
+  }
+  return out;
 }
 
 /**

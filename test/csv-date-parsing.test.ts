@@ -1,6 +1,6 @@
 /**
- * Regression test (not a Kotlin port): date parsing of the CSV importer's two row mappers on the `@ivy/java/time`
- * runtime (`src/features/import/logic`).
+ * Regression test (not a Kotlin port): date parsing of the CSV importer's two row mappers with
+ * `@ivy/core/time/dateTimeFormatter` (`src/features/import/logic`).
  *
  * - Manual column mapping (Kotlin `CSVImporterV2`; `parseFields.ts` `parseDate`) tries `possibleDateFormats` (with
  *   `MMM`).
@@ -16,8 +16,9 @@ import { parseCsv } from '@ivy/com/opencsv';
 import { DateMetadata, type ColumnMapping, type CsvRow } from '@ivy/features/import/logic/columnMapping';
 import { extractValue, parseDate } from '@ivy/features/import/logic/parseFields';
 import { parseStatus } from '@ivy/features/import/logic/parseStatus';
-import { DateTimeFormatter, DateTimeParseException, LocalDate, LocalDateTime } from '@ivy/java/time';
-import { Locale } from '@ivy/java/util';
+import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
+import { Locale } from '@ivy/core/i18n/locale';
+import { DateTimeParseException, LocalDate, LocalDateTime } from '@js-joda/core';
 
 /** CSVImporterV2 `possibleDateFormats(DateMetadata.DateFirst)` */
 const V2_DATE_FIRST = [

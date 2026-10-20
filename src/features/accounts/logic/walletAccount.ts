@@ -6,7 +6,7 @@ import * as Crypto from 'expo-crypto';
 import { ZoneOffset, type Instant } from '@js-joda/core';
 import { currencyCode } from '@ivy/core/money/currency';
 import { nowInstant, todayUtc } from '@ivy/core/time/clock';
-import type { FromToTimeRange } from '@ivy/core/time/period';
+import { type FromToTimeRange, rangeFrom, overdueTo, rangeTo, upcomingFrom } from '@ivy/core/time/period';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import {
@@ -15,7 +15,6 @@ import {
   writeTransaction,
   type Transaction,
 } from '@ivy/features/transactions/logic/transactionRules';
-import { from, overdueTo, to, upcomingFrom } from '@ivy/legacy/data/model/FromToTimeRange';
 import type { Account, ValidAccount } from './accounts';
 import { accountBalance } from './balance';
 
@@ -122,7 +121,7 @@ function totals(trns: readonly Transaction[]): DueTransactions {
  * payments due from now (or the range start) to the range end, after today.
  */
 export async function accountUpcoming(accountId: string, range: FromToTimeRange): Promise<DueTransactions> {
-  const rows = await findDueBetweenByAccount(upcomingFrom(range), to(range), accountId);
+  const rows = await findDueBetweenByAccount(upcomingFrom(range), rangeTo(range), accountId);
   const threshold = todayStartOfDayUtc();
   // make sure that it's in the future
   return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && it.dueDate.isAfter(threshold)));
@@ -133,7 +132,7 @@ export async function accountUpcoming(accountId: string, range: FromToTimeRange)
  * payments due from the range start to now (or the range end), before today.
  */
 export async function accountOverdue(accountId: string, range: FromToTimeRange): Promise<DueTransactions> {
-  const rows = await findDueBetweenByAccount(from(range), overdueTo(range), accountId);
+  const rows = await findDueBetweenByAccount(rangeFrom(range), overdueTo(range), accountId);
   const threshold = todayStartOfDayUtc();
   // make sure that it's in the past
   return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && it.dueDate.isBefore(threshold)));

@@ -1,6 +1,4 @@
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { type ImmutableList, persistentListOf } from '@ivy/kotlin/collections';
-import type { UUID } from '@ivy/kotlin/UUID';
 import { P, paramRoute } from './routing';
 import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
@@ -22,25 +20,28 @@ export function CSVScreen(p: CSVScreen): CSVScreen {
 }
 
 export interface EditTransactionScreen {
-  readonly initialTransactionId: UUID | null;
+  readonly initialTransactionId: string | null;
   readonly type: TransactionType;
   // extras
-  readonly accountId: UUID | null;
-  readonly categoryId: UUID | null;
+  readonly accountId: string | null;
+  readonly categoryId: string | null;
 }
 
 export function EditTransactionScreen(
-  p: Omit<EditTransactionScreen, 'accountId' | 'categoryId'> & { accountId?: UUID | null; categoryId?: UUID | null },
+  p: Omit<EditTransactionScreen, 'accountId' | 'categoryId'> & {
+    accountId?: string | null;
+    categoryId?: string | null;
+  },
 ): EditTransactionScreen {
   return { accountId: null, categoryId: null, ...p };
 }
 
 export interface TransactionsScreen {
-  readonly accountId: UUID | null;
-  readonly categoryId: UUID | null;
+  readonly accountId: string | null;
+  readonly categoryId: string | null;
   readonly unspecifiedCategory: boolean | null;
   readonly transactionType: TransactionType | null;
-  readonly accountIdFilterList: readonly UUID[];
+  readonly accountIdFilterList: readonly string[];
   readonly transactions: readonly TransactionItem[];
 }
 
@@ -50,8 +51,8 @@ export function TransactionsScreen(p: Partial<TransactionsScreen>): Transactions
     categoryId: null,
     unspecifiedCategory: false,
     transactionType: null,
-    accountIdFilterList: persistentListOf(),
-    transactions: persistentListOf(),
+    accountIdFilterList: [],
+    transactions: [],
     ...p,
   };
 }
@@ -59,8 +60,8 @@ export function TransactionsScreen(p: Partial<TransactionsScreen>): Transactions
 export interface PieChartStatisticScreen {
   readonly type: TransactionType;
   readonly filterExcluded: boolean;
-  readonly accountList: ImmutableList<UUID>;
-  readonly transactions: ImmutableList<TransactionItem>;
+  readonly accountList: readonly string[];
+  readonly transactions: readonly TransactionItem[];
   readonly treatTransfersAsIncomeExpense: boolean;
 }
 
@@ -69,19 +70,19 @@ export function PieChartStatisticScreen(
 ): PieChartStatisticScreen {
   return {
     filterExcluded: true,
-    accountList: persistentListOf(),
-    transactions: persistentListOf(),
+    accountList: [],
+    transactions: [],
     treatTransfersAsIncomeExpense: false,
     ...p,
   };
 }
 
 export interface EditPlannedScreen {
-  readonly plannedPaymentRuleId: UUID | null;
+  readonly plannedPaymentRuleId: string | null;
   readonly type: TransactionType;
   readonly amount: number | null;
-  readonly accountId: UUID | null;
-  readonly categoryId: UUID | null;
+  readonly accountId: string | null;
+  readonly categoryId: string | null;
   readonly title: string | null;
   readonly description: string | null;
 }
@@ -105,7 +106,7 @@ export function ImportScreen(p: ImportScreen): ImportScreen {
 }
 
 export interface LoanDetailsScreen {
-  readonly loanId: UUID;
+  readonly loanId: string;
 }
 
 export function LoanDetailsScreen(p: LoanDetailsScreen): LoanDetailsScreen {

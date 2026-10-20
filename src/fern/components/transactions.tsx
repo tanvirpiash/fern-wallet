@@ -39,13 +39,11 @@ import {
   type GroupPosition,
   type MoneyKind,
 } from '@ivy/fern/ui';
-import type { LocalDate } from '@ivy/java/time';
-import { dateNowLocal, dateNowUTC, formatLocal, timeNowUTC } from '@ivy/legacy/utils/DateExt';
-import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
-import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
+import { capitalizeLocal, isNotNullOrBlank } from '@ivy/core/text';
+import type { LocalDate } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
-import { nowInstant, toLocalDateTime } from '@ivy/core/time/clock';
-import { formatInstant } from '@ivy/core/time/format';
+import { nowInstant, toLocalDateTime, today, todayUtc, nowUtc } from '@ivy/core/time/clock';
+import { formatInstant, formatDate } from '@ivy/core/time/format';
 import {
   isDateDivider,
   isTransaction,
@@ -204,8 +202,8 @@ export function TransactionRow({
 
   // Kotlin TypeAmountCurrency: upcoming / overdue expense styles
   const dueLocal = trn.dueDate != null ? toLocalDateTime(trn.dueDate) : null;
-  const upcomingExpense = isExpense && dueLocal != null && dueLocal.isAfter(timeNowUTC());
-  const overdueExpense = isExpense && dueLocal != null && dueLocal.isBefore(dateNowUTC().atStartOfDay());
+  const upcomingExpense = isExpense && dueLocal != null && dueLocal.isAfter(nowUtc());
+  const overdueExpense = isExpense && dueLocal != null && dueLocal.isBefore(todayUtc().atStartOfDay());
   const dueInFuture = trn.dueDate != null && trn.dueDate.isAfter(nowInstant());
   const planned = trn.dueDate != null && trn.dateTime == null;
 
@@ -333,15 +331,15 @@ export interface DateDividerRowProps {
 /** Day header of the history: "Today · October 19." and the day's cashflow (income − expenses). */
 export function DateDividerRow({ date, income, expenses, baseCurrency, first, style }: DateDividerRowProps): ReactNode {
   const { space } = useFern();
-  const today = dateNowLocal();
-  const dayLabel = date.equals(today)
+  const todayDate = today();
+  const dayLabel = date.equals(todayDate)
     ? t('today')
-    : date.equals(today.minusDays(1))
+    : date.equals(todayDate.minusDays(1))
       ? t('yesterday')
-      : date.equals(today.plusDays(1))
+      : date.equals(todayDate.plusDays(1))
         ? t('tomorrow')
-        : formatLocal(date, 'EEEE');
-  const dateLabel = formatLocal(date, today.year() === date.year() ? 'MMMM dd.' : 'MMM dd. yyy');
+        : formatDate(date, 'EEEE');
+  const dateLabel = formatDate(date, todayDate.year() === date.year() ? 'MMMM dd.' : 'MMM dd. yyy');
   return (
     <View
       accessibilityRole="header"

@@ -8,19 +8,19 @@
  * (`categoryIncomeWithAccountFilters`); the categories are the valid ones (`findAllCategories`). Amounts stay `Money`
  * (Kotlin `BigDecimal`) until the result, like Kotlin.
  */
+import * as Crypto from 'expo-crypto';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { Money } from '@ivy/core/money/decimal';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { categoryIncomeWithAccountFilters } from '@ivy/features/categories/logic/categoryIncome';
-import { RedLight } from '@ivy/design/l0_system/Colors';
-import { loadCategories, loadAccounts } from '@ivy/features/reports/logic/legacy';
+import { ARGB_RED_LIGHT } from '@ivy/core/colors';
+import { loadCategories, loadAccounts } from '@ivy/features/reports/logic/reportData';
 import { transactionsOfAccounts } from '@ivy/features/transactions/logic/history';
 import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 import { itemsIncomeExpense, type IncomeExpenseTransferPair } from '@ivy/features/transactions/logic/incomeExpense';
-import { UUID } from '@ivy/kotlin/UUID';
-import type { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
+import type { FromToTimeRange } from '@ivy/core/time/period';
 
 export interface CategoryAmount {
   /** null = Unspecified (transactions without a category) */
@@ -56,12 +56,12 @@ let accountTransfersCategory: Category | null = null;
 export function getAccountTransfersCategory(): Category {
   accountTransfersCategory ??= {
     name: t('account_transfers'),
-    color: RedLight.toArgb(),
+    color: ARGB_RED_LIGHT,
     icon: 'transfer',
     orderNum: 0.0,
     isSynced: false,
     isDeleted: false,
-    id: UUID.randomUUID(),
+    id: Crypto.randomUUID(),
   };
   return accountTransfersCategory;
 }

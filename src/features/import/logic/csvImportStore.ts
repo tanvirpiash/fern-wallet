@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import { parseCsv } from '@ivy/com/opencsv';
 import type { ImportResult } from '@ivy/features/backup/logic/importResult';
-import { type Charset, Charsets } from '@ivy/java/nio/charset';
+import type { Charset } from '@ivy/features/backup/logic/textEncoding';
 import { INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
 import { importMappedCsv } from './csvImporter';
 import { readTextFile } from './importFile';
@@ -58,7 +58,7 @@ function readCsv(uri: string, normalizeCsv: boolean): void {
 }
 
 /** UTF-8 first; a file that doesn't parse is read again as UTF-16. */
-function processFile(uri: string, normalizeCsv: boolean, charset: Charset = Charsets.UTF_8): CsvRow[] | null {
+function processFile(uri: string, normalizeCsv: boolean, charset: Charset = 'UTF-8'): CsvRow[] | null {
   try {
     const fileContent = readTextFile(uri, charset);
     if (fileContent == null) return null;
@@ -66,7 +66,7 @@ function processFile(uri: string, normalizeCsv: boolean, charset: Charset = Char
     const parsed = parseCsv(finalCsv).map((values) => ({ values }));
     return parsed.length > 0 ? parsed : null;
   } catch {
-    return charset !== Charsets.UTF_16 ? processFile(uri, normalizeCsv, Charsets.UTF_16) : null;
+    return charset !== 'UTF-16' ? processFile(uri, normalizeCsv, 'UTF-16') : null;
   }
 }
 

@@ -30,12 +30,11 @@ import {
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
-import { toImmutableList } from '@ivy/kotlin/collections';
 import { toDisplayShort } from '@ivy/core/time/period';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { Routes } from '@ivy/navigation/Screens';
 import { useReportScreen } from '../hooks/useReportScreen';
 import { ReportFilterSheet } from './ReportFilterSheet';
+import { formatAmount } from '@ivy/core/money/format';
 
 type ReportState = ReturnType<typeof useReportScreen>;
 
@@ -135,8 +134,8 @@ function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilt
     router.push(
       Routes.pieChart.href({
         type,
-        transactions: toImmutableList(state.transactions),
-        accountList: toImmutableList(state.accountIdFilters),
+        transactions: [...state.transactions],
+        accountList: [...state.accountIdFilters],
         treatTransfersAsIncomeExpense: state.transfersAsIncExp,
       }),
     );
@@ -266,7 +265,7 @@ function StatCard({
       </FText>
       {count > 0 && (
         <FText variant="caption" color="textSubtle" numberOfLines={1}>
-          {`Avg ${format(average, currency)} ${currency}`}
+          {`Avg ${formatAmount(average, currency)} ${currency}`}
         </FText>
       )}
     </>

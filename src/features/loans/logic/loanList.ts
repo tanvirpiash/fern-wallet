@@ -3,7 +3,6 @@
  * and completed, the "you owe" / "you're owed" totals, the accounts and the preselected account for a new loan.
  */
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import * as accountsData from '@ivy/features/accounts/data/accounts';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -11,6 +10,7 @@ import * as loansData from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
 import * as loanRecordsData from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
+import { formatAmount, formatDigits } from '@ivy/core/money/format';
 
 /** A loan as listed (Kotlin `DisplayLoan`). */
 export interface DisplayLoan {
@@ -64,7 +64,7 @@ function defaultAccount(accounts: readonly Account[]): Account | null {
 }
 
 const totalText = (total: number, currency: string): string =>
-  total !== 0.0 ? `${format(total, currency)} ${currency}` : '';
+  total !== 0.0 ? `${formatAmount(total, currency)} ${currency}` : '';
 
 export async function loadLoans(): Promise<LoansData> {
   const defaultCurrency = (await settings.findFirst()).currency;
@@ -90,10 +90,10 @@ export async function loadLoans(): Promise<LoansData> {
       loanTotalAmount,
       amountPaid,
       currencyCode: currCode,
-      formattedDisplayText: `${format(amountPaid, currCode)} ${currCode} / ${format(
+      formattedDisplayText: `${formatAmount(amountPaid, currCode)} ${currCode} / ${formatAmount(
         loanTotalAmount,
         currCode,
-      )} ${currCode} (${format(percentPaid * 100, 2)}%)`,
+      )} ${currCode} (${formatDigits(percentPaid * 100, 2)}%)`,
       percentPaid,
     });
   }

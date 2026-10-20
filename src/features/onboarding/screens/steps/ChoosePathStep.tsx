@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Banner, Card, FText, Icon, Icons, Screen, useFern, type FernIcon } from '@ivy/fern/ui';
-import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
+import { capitalizeLocal } from '@ivy/core/text';
 import { FlowTopBar, StepHeading } from '../components';
 import { t } from '@ivy/core/i18n';
 

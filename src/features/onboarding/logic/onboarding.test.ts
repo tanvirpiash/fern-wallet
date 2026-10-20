@@ -5,7 +5,7 @@ import { findAll as findAccounts } from '@ivy/features/accounts/data/accounts';
 import { findAll as findCategories } from '@ivy/features/categories/data/categories';
 import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findAll as findSettings, findFirst, Theme } from '@ivy/features/settings/data/settings';
-import { Green } from '@ivy/design/l0_system/Colors';
+import { ARGB_GREEN } from '@ivy/core/colors';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { scheduledStub } from '../../../../test/stubs/expo-notifications';
 import {
@@ -100,7 +100,7 @@ describe('onboarding logic', () => {
 
     let accounts = await loadAccountsWithBalance();
     expect(accounts.map((it) => [it.account.name, it.account.currency, it.account.color, it.balance])).toEqual([
-      ['Cash', 'USD', Green.toArgb(), 50],
+      ['Cash', 'USD', ARGB_GREEN, 50],
     ]);
     await editAccount({ ...accounts[0].account, name: 'Wallet' }, 20);
     accounts = await loadAccountsWithBalance();

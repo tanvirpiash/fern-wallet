@@ -22,7 +22,7 @@ import {
 } from '@ivy/fern/ui';
 import { toDisplayLong } from '@ivy/core/time/period';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
+import { capitalizeLocal } from '@ivy/core/text';
 import { t } from '@ivy/core/i18n';
 import { useAppContext } from '@ivy/core/appContext';
 import { emptyFilter, type ReportFilter, validate } from '../logic/reportFilter';

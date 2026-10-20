@@ -21,9 +21,9 @@ import {
   type FernIcon,
   FadeInView,
 } from '@ivy/fern/ui';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { SWIPE_DOWN_THRESHOLD_OPEN_MORE_MENU, useSwipeDown } from '@ivy/features/main/screens/gestures';
 import { t } from '@ivy/core/i18n';
+import { formatAmount } from '@ivy/core/money/format';
 
 export function HomeTopBar({
   expanded,
@@ -214,7 +214,7 @@ export function HomeSummary({
 
       {cashflow !== 0 && !hideBalance && !hideIncome && (
         <FText variant="label" color={cashflow < 0 ? 'textMuted' : 'income'} tabular align="center">
-          {t('cashflow', cashflow > 0 ? '+' : '', format(cashflow, currency), currency)}
+          {t('cashflow', cashflow > 0 ? '+' : '', formatAmount(cashflow, currency), currency)}
         </FText>
       )}
     </View>

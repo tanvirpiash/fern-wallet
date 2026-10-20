@@ -3,7 +3,7 @@
  * plugin `nativeAssets`).
  */
 import { describe, expect, it } from 'vitest';
-import { drawables } from '@ivy/R/drawables';
+import { drawables } from '@ivy/fern/ui/drawables';
 
 describe('Metro asset requires', () => {
   it('generated bitmaps resolve to file URIs', () => {

@@ -9,9 +9,9 @@
  */
 import type { ReactNode } from 'react';
 import { AmountDisplay, Button, Keypad, Sheet, useAmountInput } from '@ivy/fern/ui';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { useOpenSession } from './internal';
 import { t } from '@ivy/core/i18n';
+import { decimalPlaces } from '@ivy/core/money/currency';
 
 export interface AmountSheetProps {
   visible: boolean;
@@ -58,7 +58,7 @@ function AmountSheetBody({
   requirePositive = false,
   decimals: decimalsProp,
 }: AmountSheetProps): ReactNode {
-  const decimals = decimalsProp ?? Math.min(IvyCurrency.getDecimalPlaces(currency), 8);
+  const decimals = decimalsProp ?? Math.min(decimalPlaces(currency), 8);
   const input = useAmountInput({ initial: initialAmount === 0 ? null : initialAmount, decimals });
   const value = input.value;
   const canConfirm = requirePositive ? value != null && value > 0 : !requireValue || value != null;

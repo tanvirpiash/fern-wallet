@@ -66,6 +66,11 @@ export function todayUtc(): LocalDate {
   return LocalDate.ofInstant(nowFn(), ZoneOffset.UTC);
 }
 
+/** Now as a UTC date-time (the legacy `timeNowUTC()`). */
+export function nowUtc(): LocalDateTime {
+  return LocalDateTime.ofInstant(nowFn(), ZoneOffset.UTC);
+}
+
 // ---------------------------------------------------------------- safe bounds
 
 export const SafeOffsetDays = 365 * 10;

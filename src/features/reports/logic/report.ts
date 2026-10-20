@@ -30,9 +30,9 @@ import {
   ZERO_INCOME_EXPENSE,
   type IncomeExpenseTransferPair,
 } from '@ivy/features/transactions/logic/incomeExpense';
-import { type FromToTimeRange, includes } from '@ivy/legacy/data/model/FromToTimeRange';
-import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { toLowerCaseLocal } from '@ivy/core/text';
 import type { ReportFilter } from './reportFilter';
+import { type FromToTimeRange, rangeIncludes } from '@ivy/core/time/period';
 
 export type { IncomeExpenseTransferPair };
 
@@ -123,7 +123,7 @@ async function matchingTransactions(query: ReportQuery): Promise<Matching> {
       !excludedIds.has(it.id) &&
       filter.trnTypes.includes(it.type) &&
       range != null &&
-      includes(range, timeOf(it)) &&
+      rangeIncludes(range, timeOf(it)) &&
       trnAccountMatches(it, accountIds) &&
       (categoryIds.has(it.categoryId) || it.type === TransactionType.TRANSFER),
   );

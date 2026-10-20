@@ -27,15 +27,13 @@ import {
   Tappable,
   useFern,
 } from '@ivy/fern/ui';
-import { isBlank } from '@ivy/kotlin/Kotlin';
-import type { UUID } from '@ivy/kotlin/UUID';
-import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
+import { toLowerCaseLocal, isBlank } from '@ivy/core/text';
 import { AccountRow } from './accounts';
 import { CategoryRow } from './categories';
 import { COLOR_SECTIONS, sameArgb } from './data/colors';
 import { ICON_SECTIONS } from './data/icons';
 import { t } from '@ivy/core/i18n';
+import { type CurrencyInfo, availableCurrencies } from '@ivy/core/money/currency';
 
 /** Picker sheets with long lists get a fixed body height so they don't jump while filtering. */
 function useListHeight(fraction = 0.62): number {
@@ -47,10 +45,10 @@ function useListHeight(fraction = 0.62): number {
 
 type CurrencyItem =
   | { readonly kind: 'letter'; readonly key: string; readonly letter: string }
-  | { readonly kind: 'currency'; readonly key: string; readonly currency: IvyCurrency };
+  | { readonly kind: 'currency'; readonly key: string; readonly currency: CurrencyInfo };
 
 /** Kotlin `CurrencyList`: filter by code/name prefix, sort by code, crypto last, letter dividers. */
-function currencyItems(all: readonly IvyCurrency[], query: string): CurrencyItem[] {
+function currencyItems(all: readonly CurrencyInfo[], query: string): CurrencyItem[] {
   const q = toLowerCaseLocal(query.trim());
   const filtered = all
     .filter((it) => isBlank(q) || toLowerCaseLocal(it.code).startsWith(q) || toLowerCaseLocal(it.name).startsWith(q))
@@ -72,7 +70,7 @@ function currencyItems(all: readonly IvyCurrency[], query: string): CurrencyItem
 export interface CurrencyListProps {
   /** selected currency code */
   selected: string | null;
-  onSelect: (code: string, currency: IvyCurrency) => void;
+  onSelect: (code: string, currency: CurrencyInfo) => void;
   /** show the search field (default true) */
   searchable?: boolean;
   ListHeaderComponent?: ReactElement;
@@ -91,7 +89,7 @@ export function CurrencyList({
 }: CurrencyListProps): ReactNode {
   const { space } = useFern();
   const [query, setQuery] = useState('');
-  const all = useMemo(() => IvyCurrency.getAvailable(), []);
+  const all = useMemo(() => availableCurrencies(), []);
   const items = useMemo(() => currencyItems(all, query), [all, query]);
   return (
     <View style={[{ flex: 1, gap: space.s }, style]}>
@@ -134,7 +132,7 @@ export interface CurrencyPickerProps {
   /** selected currency code */
   selected: string | null;
   /** picked; the sheet closes itself */
-  onSelect: (code: string, currency: IvyCurrency) => void;
+  onSelect: (code: string, currency: CurrencyInfo) => void;
   /** default `R.string.choose_currency` */
   title?: string;
 }
@@ -356,13 +354,13 @@ export interface AccountPickerProps<A extends Account> {
   accounts: readonly A[];
   /** currency for accounts without their own */
   baseCurrency: string;
-  selectedId?: UUID | null;
+  selectedId?: string | null;
   /** picked; the sheet closes itself */
   onSelect: (account: A) => void;
   /** "Add account" row (open `AccountEditSheet`) */
   onAddNew?: () => void;
   /** accounts that can't be picked (e.g. the transfer's source account) */
-  disabledIds?: readonly UUID[];
+  disabledIds?: readonly string[];
   /** default `R.string.account` */
   title?: string;
 }
@@ -423,7 +421,7 @@ export interface CategoryPickerProps {
   onDismiss: () => void;
   categories: readonly Category[];
   /** selected `category.id` */
-  selectedId?: UUID | null;
+  selectedId?: string | null;
   /** picked; the sheet closes itself */
   onSelect: (category: Category) => void;
   /** "Clear" in the header while something is selected (EditTransaction: `OnCategoryChanged(null)`) */

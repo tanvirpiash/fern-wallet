@@ -4,11 +4,10 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { AccountEditSheet, AccountRow } from '@ivy/fern/components';
 import { Button, Card, Divider, FText, Icons, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
-import type { ImmutableList } from '@ivy/kotlin/collections';
-import type { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { toLowerCaseLocal } from '@ivy/core/text';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+import type { AccountBalance } from '../../logic/onboarding';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../components';
 import { t } from '@ivy/core/i18n';
 
@@ -38,8 +37,8 @@ export function AccountsStep({
   onSkip,
 }: {
   baseCurrency: string;
-  accounts: ImmutableList<AccountBalance>;
-  suggestions: ImmutableList<CreateAccountData>;
+  accounts: readonly AccountBalance[];
+  suggestions: readonly CreateAccountData[];
   onBack: () => void;
   onCreateAccount: (data: CreateAccountData) => void;
   onEditAccount: (account: Account, newBalance: number) => void;

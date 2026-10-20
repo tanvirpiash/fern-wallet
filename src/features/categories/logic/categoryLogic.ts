@@ -7,8 +7,14 @@
  * the deprecated exchange helper (`sumInBaseCurrency`: codes compared as stored, missing rate = 1:1). An empty
  * `accountFilterSet` means every account.
  */
-import { todayStartOfDayUtc, from, overdueTo, to, upcomingFrom } from '@ivy/legacy/data/model/FromToTimeRange';
-import type { FromToTimeRange } from '@ivy/core/time/period';
+import {
+  type FromToTimeRange,
+  todayStartOfDayUtc,
+  rangeFrom,
+  overdueTo,
+  rangeTo,
+  upcomingFrom,
+} from '@ivy/core/time/period';
 import {
   accountAmountInBaseCurrency,
   accountCurrencies,
@@ -49,7 +55,7 @@ export async function historyByCategory(
   range: FromToTimeRange,
   accountFilterSet: ReadonlySet<string> = new Set(),
 ): Promise<Transaction[]> {
-  return ofAccounts(await findByCategoryAndBetween(categoryId, from(range), to(range)), accountFilterSet);
+  return ofAccounts(await findByCategoryAndBetween(categoryId, rangeFrom(range), rangeTo(range)), accountFilterSet);
 }
 
 /**
@@ -84,7 +90,12 @@ export async function calculateCategoryIncome(
   range: FromToTimeRange,
   accountFilterSet: ReadonlySet<string> = new Set(),
 ): Promise<number> {
-  const trns = await findByCategoryAndTypeAndBetween(categoryId, TransactionType.INCOME, from(range), to(range));
+  const trns = await findByCategoryAndTypeAndBetween(
+    categoryId,
+    TransactionType.INCOME,
+    rangeFrom(range),
+    rangeTo(range),
+  );
   return sumInBaseCurrency(ofAccounts(trns, accountFilterSet));
 }
 
@@ -94,7 +105,12 @@ export async function calculateCategoryExpenses(
   range: FromToTimeRange,
   accountFilterSet: ReadonlySet<string> = new Set(),
 ): Promise<number> {
-  const trns = await findByCategoryAndTypeAndBetween(categoryId, TransactionType.EXPENSE, from(range), to(range));
+  const trns = await findByCategoryAndTypeAndBetween(
+    categoryId,
+    TransactionType.EXPENSE,
+    rangeFrom(range),
+    rangeTo(range),
+  );
   return sumInBaseCurrency(ofAccounts(trns, accountFilterSet));
 }
 
@@ -110,12 +126,16 @@ export function sumOfAccounts(list: readonly AccountAmount[], accountFilterSet: 
 
 /** Kotlin `calculateUnspecifiedIncome(range)` */
 export async function calculateUnspecifiedIncome(range: FromToTimeRange): Promise<number> {
-  return sumInBaseCurrency(await findUnspecifiedAndTypeAndBetween(TransactionType.INCOME, from(range), to(range)));
+  return sumInBaseCurrency(
+    await findUnspecifiedAndTypeAndBetween(TransactionType.INCOME, rangeFrom(range), rangeTo(range)),
+  );
 }
 
 /** Kotlin `calculateUnspecifiedExpenses(range)` */
 export async function calculateUnspecifiedExpenses(range: FromToTimeRange): Promise<number> {
-  return sumInBaseCurrency(await findUnspecifiedAndTypeAndBetween(TransactionType.EXPENSE, from(range), to(range)));
+  return sumInBaseCurrency(
+    await findUnspecifiedAndTypeAndBetween(TransactionType.EXPENSE, rangeFrom(range), rangeTo(range)),
+  );
 }
 
 /** Kotlin `calculateUnspecifiedBalance(range)` */
@@ -125,7 +145,7 @@ export async function calculateUnspecifiedBalance(range: FromToTimeRange): Promi
 
 /** Kotlin `historyUnspecified(range)` (before the date dividers): the period's transactions without a category. */
 export function historyUnspecified(range: FromToTimeRange): Promise<Transaction[]> {
-  return findUnspecifiedAndBetween(from(range), to(range));
+  return findUnspecifiedAndBetween(rangeFrom(range), rangeTo(range));
 }
 
 // ---------------------------------------------------------------- upcoming / overdue
@@ -159,20 +179,20 @@ async function due(trns: Transaction[]): Promise<CategoryDue> {
 
 /** Kotlin `upcomingByCategoryLegacy` + `calculateUpcomingIncomeByCategory` / `…ExpensesByCategory` */
 export async function upcomingByCategory(categoryId: string, range: FromToTimeRange): Promise<CategoryDue> {
-  return due(upcomingOnly(await findDueBetweenByCategory(upcomingFrom(range), to(range), categoryId)));
+  return due(upcomingOnly(await findDueBetweenByCategory(upcomingFrom(range), rangeTo(range), categoryId)));
 }
 
 /** Kotlin `overdueByCategoryLegacy` + `calculateOverdueIncomeByCategory` / `…ExpensesByCategory` */
 export async function overdueByCategory(categoryId: string, range: FromToTimeRange): Promise<CategoryDue> {
-  return due(overdueOnly(await findDueBetweenByCategory(from(range), overdueTo(range), categoryId)));
+  return due(overdueOnly(await findDueBetweenByCategory(rangeFrom(range), overdueTo(range), categoryId)));
 }
 
 /** Kotlin `upcomingUnspecifiedLegacy` + `calculateUpcomingIncomeUnspecified` / `…ExpensesUnspecified` */
 export async function upcomingUnspecified(range: FromToTimeRange): Promise<CategoryDue> {
-  return due(upcomingOnly(await findDueBetweenByCategoryUnspecified(upcomingFrom(range), to(range))));
+  return due(upcomingOnly(await findDueBetweenByCategoryUnspecified(upcomingFrom(range), rangeTo(range))));
 }
 
 /** Kotlin `overdueUnspecifiedLegacy` + `calculateOverdueIncomeUnspecified` / `…ExpensesUnspecified` */
 export async function overdueUnspecified(range: FromToTimeRange): Promise<CategoryDue> {
-  return due(overdueOnly(await findDueBetweenByCategoryUnspecified(from(range), overdueTo(range))));
+  return due(overdueOnly(await findDueBetweenByCategoryUnspecified(rangeFrom(range), overdueTo(range))));
 }

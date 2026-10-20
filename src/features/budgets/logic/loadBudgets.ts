@@ -11,8 +11,7 @@ import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts
 import { findAll as findAllCategories } from '@ivy/features/categories/data/categories';
 import { validCategories } from '@ivy/features/categories/logic/categories';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
-import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
+import { currentMonthPeriod, toRange, toClosedRange, type FromToTimeRange } from '@ivy/core/time/period';
 import { trnCurrency, trnValue } from '@ivy/features/transactions/logic/incomeExpense';
 import { findTransactionsBetween, TransactionType } from '@ivy/features/transactions/logic/transactionRules';
 import { findAll as findAllBudgets, type Budget } from '../data/budgets';
@@ -83,7 +82,7 @@ async function monthTransactions(
   const timeRange = toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth);
   if (budgets.length === 0) return { timeRange, transactions: [] };
 
-  const { from, to } = toCloseTimeRange(timeRange);
+  const { from, to } = toClosedRange(timeRange);
   const transactions: BudgetTransaction[] = [];
   for (const it of await findTransactionsBetween(from, to)) {
     const baseAmount =

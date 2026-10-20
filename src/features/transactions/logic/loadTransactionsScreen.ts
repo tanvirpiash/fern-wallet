@@ -4,6 +4,7 @@
  * payments. Account numbers: `accounts/logic/balance`; history: `./history`; the account's planned payments:
  * `walletAccount`; the category / unspecified branches: `categoryLogic`.
  */
+import * as Crypto from 'expo-crypto';
 import { t } from '@ivy/core/i18n';
 import { Money } from '@ivy/core/money/decimal';
 import { exchange } from '@ivy/core/money/exchange';
@@ -27,11 +28,9 @@ import {
 } from '@ivy/features/categories/logic/categoryLogic';
 import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
 import { type Transaction as TableTransaction, TransactionType } from '../data/transactions';
-import { RedLight } from '@ivy/design/l0_system/Colors';
-import { UUID } from '@ivy/kotlin/UUID';
-import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { toRange, type TimePeriod } from '@ivy/core/time/period';
-import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
+import { ARGB_RED_LIGHT } from '@ivy/core/colors';
+import { toRange, type TimePeriod, toClosedRange, type FromToTimeRange } from '@ivy/core/time/period';
+import { isNotNullOrBlank } from '@ivy/core/text';
 import {
   findAll as findAllAccounts,
   findById as findAccountById,
@@ -47,10 +46,10 @@ import { itemsIncomeExpense } from './incomeExpense';
 
 /** The screen's arguments (`TransactionsScreen` route params). */
 export interface TransactionsTarget {
-  readonly accountId: UUID | null;
-  readonly categoryId: UUID | null;
+  readonly accountId: string | null;
+  readonly categoryId: string | null;
   readonly unspecifiedCategory: boolean | null;
-  readonly accountIdFilterList: readonly UUID[];
+  readonly accountIdFilterList: readonly string[];
   /** a fixed transaction list (opened from Reports) */
   readonly transactions: readonly TransactionItem[];
 }
@@ -97,9 +96,9 @@ const NO_DUE: DueTotals = { trns: [], income: 0, expenses: 0 };
 
 /** Which `initFor*` branch the Kotlin `start(screen)` takes. */
 export type TransactionsMode =
-  | { readonly kind: 'account'; readonly accountId: UUID }
-  | { readonly kind: 'category'; readonly categoryId: UUID }
-  | { readonly kind: 'categoryWithTransactions'; readonly categoryId: UUID }
+  | { readonly kind: 'account'; readonly accountId: string }
+  | { readonly kind: 'category'; readonly categoryId: string }
+  | { readonly kind: 'categoryWithTransactions'; readonly categoryId: string }
   | { readonly kind: 'accountTransfers' }
   | { readonly kind: 'unspecified' };
 
@@ -161,7 +160,7 @@ export async function loadTransactionsScreen(
 }
 
 /** Kotlin `initForAccount`. */
-async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
+async function forAccount(common: Common, accountId: string): Promise<Detail> {
   const { baseCurrency, range } = common;
   const initialAccount = await findAccountById(accountId);
   if (initialAccount == null) throw new Error('account not found');
@@ -180,12 +179,12 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
 
   const incomeExpense = await accountIncomeExpense(
     validAccount.id,
-    toCloseTimeRange(range),
+    toClosedRange(range),
     common.treatTransfersAsIncomeExpense,
   );
 
   // Kotlin quirk: `AccTrnsAct` reads the transactions without their tags, so the history shows none
-  const trns = await accountTransactions(initialAccount.id, toCloseTimeRange(range));
+  const trns = await accountTransactions(initialAccount.id, toClosedRange(range));
   const history = await itemsWithDateDividers(
     trns.map((it) => transactionItem(it)),
     baseCurrency,
@@ -231,12 +230,12 @@ async function withDateDividers(transactions: readonly TransactionItem[]): Promi
  */
 async function forCategory(
   common: Common,
-  categoryId: UUID,
-  accountFilterList: readonly UUID[],
+  categoryId: string,
+  accountFilterList: readonly string[],
   transactions: readonly TransactionItem[] | null,
 ): Promise<Detail> {
   const { range } = common;
-  const accountFilterSet: ReadonlySet<UUID> = new Set(accountFilterList);
+  const accountFilterSet: ReadonlySet<string> = new Set(accountFilterList);
   const validCategory = await findCategory(categoryId);
   if (validCategory == null) throw new Error('category not found');
 
@@ -302,19 +301,19 @@ async function forUnspecified(common: Common): Promise<Detail> {
 export function accountTransfersCategory(): Category {
   return {
     name: t('account_transfers'),
-    color: RedLight.toArgb(),
+    color: ARGB_RED_LIGHT,
     icon: 'transfer',
     orderNum: 0.0,
     isSynced: false,
     isDeleted: false,
-    id: UUID.randomUUID(),
+    id: Crypto.randomUUID(),
   };
 }
 
 /** The transfers without a category from or to one of the filtered accounts. */
 export function accountTransfers(
   transactions: readonly TransactionItem[],
-  accountFilterList: readonly UUID[],
+  accountFilterList: readonly string[],
 ): TransactionItem[] {
   const accountFilterIdSet = new Set(accountFilterList);
   return transactions.filter(
@@ -331,7 +330,7 @@ export function accountTransfers(
  */
 async function forAccountTransfers(
   common: Common,
-  accountFilterList: readonly UUID[],
+  accountFilterList: readonly string[],
   transactions: readonly TransactionItem[],
 ): Promise<Detail> {
   const { baseCurrency } = common;

@@ -2,6 +2,7 @@
  * Pie chart screen state (Kotlin `PieChartStatisticViewModel`): the chart of the selected period (or of the
  * report's transactions), month navigation and the period picker, and the highlighted category.
  */
+import * as Crypto from 'expo-crypto';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { Category } from '@ivy/features/categories/data/categories';
@@ -10,10 +11,9 @@ import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { useLegacyAccounts } from '@ivy/features/reports/hooks/useReportScreen';
+import { useAllAccounts } from '@ivy/features/reports/hooks/useReportScreen';
 import { findFirst, SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import { UUID } from '@ivy/kotlin/UUID';
 import { toRange, type TimePeriod } from '@ivy/core/time/period';
 import type { PieChartStatisticScreen } from '@ivy/navigation/Screens';
 import { type CategoryAmount, loadPieChart } from '../logic/pieChart';
@@ -29,7 +29,7 @@ function ordered(amounts: readonly CategoryAmount[], selected: Category | null):
 export function usePieChartScreen(screen: PieChartStatisticScreen) {
   const startDayOfMonth = useAppContext((s) => s.startDayOfMonth);
   // per screen: the report's transactions travel in the screen, not in the query key
-  const [screenKey] = useState(() => UUID.randomUUID());
+  const [screenKey] = useState(() => Crypto.randomUUID());
   const [period, setPeriod] = useState<TimePeriod>(() => useAppContext.getState().selectedPeriod);
   const [selected, setSelected] = useState<Category | null>(null);
   const [periodModal, setPeriodModal] = useState<TimePeriod | null>(null);
@@ -39,7 +39,7 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
     meta: { tables: [SETTINGS_TABLE] },
     queryFn: async () => (await findFirst()).currency,
   }).data;
-  const accounts = useLegacyAccounts();
+  const accounts = useAllAccounts();
 
   const accountIdFilterList = screen.accountList;
   const chart = useQuery({

@@ -11,7 +11,6 @@
 import { type Href, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
-import { type ImmutableList, persistentListOf, toImmutableList } from '@ivy/kotlin/collections';
 
 // ---------------------------------------------------------------- params
 
@@ -61,14 +60,13 @@ export const P = {
   },
   stringList: {
     encode: (v) => (v.length === 0 ? undefined : v.join(',')),
-    decode: (r) => (r == null || r === '' ? persistentListOf() : toImmutableList(r.split(','))),
-  } satisfies Param<ImmutableList<string>>,
+    decode: (r) => (r == null || r === '' ? [] : r.split(',')),
+  } satisfies Param<readonly string[]>,
   /** A list that doesn't fit in a URL: passed by reference (in-memory), empty when the payload is gone. */
-  payloadList<T>(): Param<ImmutableList<T>> {
+  payloadList<T>(): Param<readonly T[]> {
     return {
       encode: (v) => (v.length === 0 ? undefined : putPayload(v)),
-      decode: (r) =>
-        r == null ? persistentListOf() : ((payloads.get(r) as ImmutableList<T> | undefined) ?? persistentListOf()),
+      decode: (r) => (r == null ? [] : ((payloads.get(r) as readonly T[] | undefined) ?? [])),
     };
   },
 } as const;

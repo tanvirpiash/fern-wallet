@@ -17,10 +17,19 @@ import {
   Tappable,
   useFern,
 } from '@ivy/fern/ui';
-import { Constants } from '@ivy/legacy/Constants';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { balancePrefix } from '@ivy/legacy/utils/WalletUtil';
 import { t } from '@ivy/core/i18n';
+
+/** Kotlin `Constants.CATEGORY_UNSPECIFIED_NAME` */
+const CATEGORY_UNSPECIFIED_NAME = 'Unspecified';
+
+/** Kotlin `balancePrefix(income, expenses)`: "+" for income only, "-" for (negative) expenses only. */
+function balancePrefix(income: number, expenses: number): string | null {
+  if (expenses !== 0.0 && income !== 0.0) return null;
+  if (expenses < 0.0 && income === 0.0) return '-';
+  if (income > 0.0 && expenses === 0.0) return '+';
+  return null;
+}
 
 export interface ItemHeaderProps {
   account: Account | null;
@@ -52,7 +61,7 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
   const { space, radius } = useFern();
   const { account, category } = p;
 
-  const name = account?.name ?? category?.name ?? (p.unspecified ? Constants.CATEGORY_UNSPECIFIED_NAME : '');
+  const name = account?.name ?? category?.name ?? (p.unspecified ? CATEGORY_UNSPECIFIED_NAME : '');
   const iconName = account?.icon ?? category?.icon ?? null;
   const color = account?.color ?? category?.color ?? null;
 

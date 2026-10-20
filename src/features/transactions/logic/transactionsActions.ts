@@ -2,7 +2,6 @@
  * Actions of the account / category detail screen (Kotlin `TransactionsViewModel` events): deleting, editing
  * accounts (with the balance adjustment) / categories, paying / skipping planned payments.
  */
-import type { UUID } from '@ivy/kotlin/UUID';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { editAccount as editAccountWithBalance } from '@ivy/features/accounts/logic/accountCreator';
 import { deleteAccount as deleteAccountRow } from '@ivy/features/accounts/logic/accounts';
@@ -14,14 +13,14 @@ import { deleteAllByAccountId as deleteTransactionsOfAccount } from '@ivy/featur
 import { transactionOfItem, type TransactionItem } from './transactionItem';
 
 /** Kotlin `deleteAccount`: its transactions, its planned payment rules (soft delete), then the account. */
-export async function deleteAccount(accountId: UUID): Promise<void> {
+export async function deleteAccount(accountId: string): Promise<void> {
   await deleteTransactionsOfAccount(accountId);
   await deletePlannedRulesOfAccount(accountId);
   await deleteAccountRow(accountId);
 }
 
 /** Kotlin `deleteCategory`. */
-export async function deleteCategory(categoryId: UUID): Promise<void> {
+export async function deleteCategory(categoryId: string): Promise<void> {
   await deleteCategoryRow(categoryId);
 }
 

@@ -10,8 +10,7 @@
  */
 import { Money } from '@ivy/core/money/decimal';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { toUTCCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { toRange, type ClosedTimeRange, type TimePeriod } from '@ivy/core/time/period';
+import { toRange, type ClosedTimeRange, type TimePeriod, toClosedRange } from '@ivy/core/time/period';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { walletBalance, walletIncomeExpense } from '@ivy/features/accounts/logic/balance';
 import { historyWithDateDividers, type HistoryItem } from '@ivy/features/transactions/logic/history';
@@ -52,7 +51,7 @@ export interface HomeData {
 
 /** The period's UTC range (Kotlin `toRange(period, startDayOfMonth, …).toUTCCloseTimeRange()`). */
 export function homeRange(period: TimePeriod, startDayOfMonth: number): ClosedTimeRange {
-  return toUTCCloseTimeRange(toRange(period, startDayOfMonth));
+  return toClosedRange(toRange(period, startDayOfMonth));
 }
 
 function dueSection(due: DueTransactions): HomeDueSection {

@@ -1,7 +1,7 @@
+import * as Crypto from 'expo-crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDatabaseSync } from 'expo-sqlite';
 import { databasesDirectory, prepareDatabase } from '@ivy/core/db/database';
-import { UUID } from '@ivy/kotlin/UUID';
 import { LoanType } from '@ivy/features/loans/data/loans';
 import { MigrationTestHelper, migrationFrom } from '../../../test/db/MigrationTestHelper';
 
@@ -34,11 +34,11 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
       preparedStatement.bindLong(4, 13);
       preparedStatement.bindString(5, 'ic');
       preparedStatement.bindDouble(6, 3.14);
-      preparedStatement.bindString(7, UUID.randomUUID());
+      preparedStatement.bindString(7, Crypto.randomUUID());
       preparedStatement.bindLong(8, 1);
       preparedStatement.bindLong(9, 0);
       preparedStatement.bindString(10, '');
-      preparedStatement.bindString(11, UUID.randomUUID());
+      preparedStatement.bindString(11, Crypto.randomUUID());
       preparedStatement.executeInsert();
       db.close();
     }
@@ -71,10 +71,10 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
       preparedStatement.bindLong(4, 13);
       preparedStatement.bindString(5, 'ic');
       preparedStatement.bindDouble(6, 3.14);
-      preparedStatement.bindString(7, UUID.randomUUID());
+      preparedStatement.bindString(7, Crypto.randomUUID());
       preparedStatement.bindLong(8, 1);
       preparedStatement.bindLong(9, 0);
-      preparedStatement.bindString(10, UUID.randomUUID());
+      preparedStatement.bindString(10, Crypto.randomUUID());
       preparedStatement.executeInsert();
       db.close();
     }
@@ -94,7 +94,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
 
   it('migrate126to127_LoanRecordType', async () => {
     // given
-    const loanId = UUID.randomUUID();
+    const loanId = Crypto.randomUUID();
     const noteString = 'here is your note';
     {
       const db = helper.createDatabase(TestDb, 126);
@@ -110,11 +110,11 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
       preparedStatement.bindString(3, noteString);
       preparedStatement.bindString(4, 'this will fail, LocalDateTimeNeeded');
       preparedStatement.bindLong(5, 0); // interest
-      preparedStatement.bindString(6, UUID.randomUUID());
+      preparedStatement.bindString(6, Crypto.randomUUID());
       preparedStatement.bindDouble(7, 3.14); // convertedAmount
       preparedStatement.bindLong(8, 1);
       preparedStatement.bindLong(9, 0);
-      preparedStatement.bindString(10, UUID.randomUUID());
+      preparedStatement.bindString(10, Crypto.randomUUID());
       preparedStatement.executeInsert();
       db.close();
     }

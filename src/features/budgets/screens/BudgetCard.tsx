@@ -8,10 +8,10 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { t } from '@ivy/core/i18n';
 import { Card, Chip, ColorDot, FText, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { determineBudgetType, parseCategoryIds } from '../logic/budgetIds';
 import type { DisplayBudget } from '../logic/budgetTotals';
 import type { BudgetCategory } from '../logic/loadBudgets';
+import { formatAmount } from '@ivy/core/money/format';
 
 export interface BudgetCardProps {
   data: DisplayBudget;
@@ -77,7 +77,7 @@ export function BudgetCard({
               />
             </View>
             <FText variant="amountS" color="textMuted" numberOfLines={1}>
-              {`${format(spent, baseCurrency)} / ${format(budget.amount, baseCurrency)} ${baseCurrency}`}
+              {`${formatAmount(spent, baseCurrency)} / ${formatAmount(budget.amount, baseCurrency)} ${baseCurrency}`}
             </FText>
           </View>
         </>

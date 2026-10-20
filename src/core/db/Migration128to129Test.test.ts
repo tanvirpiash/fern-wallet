@@ -1,8 +1,8 @@
+import * as Crypto from 'expo-crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { LoanType } from '@ivy/features/loans/data/loans';
-import { Instant, LocalDateTime, ZoneOffset } from '@ivy/java/time';
-import { UUID } from '@ivy/kotlin/UUID';
+import { Instant, LocalDateTime, ZoneOffset } from '@js-joda/core';
 import {
   MigrationTestHelper,
   migrationFrom,
@@ -52,8 +52,8 @@ describe('Migration128to129Test', () => {
 )`;
     const statement = self.compileStatement(sql);
 
-    const id = UUID.randomUUID();
-    const accountId = UUID.randomUUID();
+    const id = Crypto.randomUUID();
+    const accountId = Crypto.randomUUID();
     const type = TransactionType.INCOME;
     const amount = 10.0;
     const isSynced = true;
@@ -61,7 +61,7 @@ describe('Migration128to129Test', () => {
     statement.bindString(1, accountId);
     statement.bindString(2, type);
     statement.bindDouble(3, amount);
-    statement.bindString(4, UUID.randomUUID());
+    statement.bindString(4, Crypto.randomUUID());
     statement.bindNull(5);
     statement.bindString(6, title);
     statement.bindNull(7);
@@ -104,7 +104,7 @@ describe('Migration128to129Test', () => {
 )`;
     const statement = self.compileStatement(sql);
 
-    const id = UUID.randomUUID();
+    const id = Crypto.randomUUID();
     const currency = 'USD'; // Dummy currency
     const color = 0xffffff; // Dummy color (white)
     const icon = 'default_icon'; // Dummy icon
@@ -147,7 +147,7 @@ describe('Migration128to129Test', () => {
 )`;
     const statement = self.compileStatement(sql);
 
-    const id = UUID.randomUUID();
+    const id = Crypto.randomUUID();
     const color = 0xffffff; // Dummy color (white)
     const icon = 'default_icon'; // Dummy icon
     const orderNum = 1.0;
@@ -193,11 +193,11 @@ describe('Migration128to129Test', () => {
 )`;
     const statement = self.compileStatement(sql);
 
-    const id = UUID.randomUUID();
+    const id = Crypto.randomUUID();
     const color = 0xffffff; // Dummy color (white)
     const icon = 'default_icon'; // Dummy icon
     const orderNum = 1.0;
-    const accountId = UUID.randomUUID(); // Dummy accountId
+    const accountId = Crypto.randomUUID(); // Dummy accountId
     const isSynced = true;
     // Convert LocalDateTime to epoch milli
     const dateTime = LocalDateTime.now().toEpochSecond(ZoneOffset.UTC) * 1000;

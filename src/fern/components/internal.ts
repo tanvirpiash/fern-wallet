@@ -4,7 +4,6 @@
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
-import type { UUID } from '@ivy/kotlin/UUID';
 import { Routes } from '@ivy/navigation/Screens';
 import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
@@ -45,11 +44,11 @@ export function openTransaction(transaction: TransactionItem): void {
 }
 
 /** Kotlin account badge tap: the account's transactions. */
-export function openAccountTransactions(accountId: UUID): void {
+export function openAccountTransactions(accountId: string): void {
   router.push(Routes.transactions.href({ accountId, categoryId: null }));
 }
 
 /** Kotlin category badge tap: the category's transactions. */
-export function openCategoryTransactions(categoryId: UUID): void {
+export function openCategoryTransactions(categoryId: string): void {
   router.push(Routes.transactions.href({ accountId: null, categoryId }));
 }
