@@ -333,6 +333,21 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   app lock overlay hides the stack (TalkBack too); widget cold start + deep link while running → EditTransaction;
   onboarding → Main reset (no Onboarding under Main); `fernwallet://showcase` (dev) overlay.
 
+### Iteration 8 (2026-10-20; no device attached, `adb` now installed, ~14 GB free disk, /dev/kvm present)
+- Run 13 walk (`7bcc44f` = v1.0.2): launch + disclaimer pass, no JS errors; **bug: after accepting the disclaimer the
+  onboarding showed only the hero (login position), never the "Offline account" section** → 13 steps failed; back
+  then exited the app and the driver kept walking the launcher. Cause: Root pushes Onboarding then the Disclaimer
+  (after an async read); Onboarding mounted, its `start()` ran hidden, and it was covered before its first focus event
+  → `RestartOnFocus` (focus-event based) never restarted it; SPLASH → LOGIN rendered while frozen (`freezeOnBlur`), the
+  login section's reanimated `entering` never played. Fix `cb17b8b`: `RestartOnFocus` driven by navigator state
+  (`useSyncExternalStore` on `navigation.addListener('state')` + `isFocused()`): a route covered on its first render
+  isn't composed until shown (Kotlin composes only the top screen), remounts when shown again after being covered;
+  `RootViewModel` reads the disclaimer flag before navigating (start screen + Disclaimer in one tick).
+  `test/restart-on-focus.test.tsx` (stub `navigationStub.setFocused`). Driver: relaunch when the app left the
+  foreground, 15 s for the login section, deep-link step asserts the edit screen.
+- Gates: typecheck 0, lint 0 errors / 6 warnings, oxfmt clean, vitest 53 files / 534 tests, `expo export` OK.
+- **Device check:** first start → disclaimer → accept → splash ~1 s → login section slides in.
+
 ## Iteration 6 log (done 2026-10-19)
 - Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
   impossible; CI config is written but can't be run until the repo has a GitHub remote.
