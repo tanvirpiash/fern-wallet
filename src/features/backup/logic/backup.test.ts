@@ -6,7 +6,7 @@ import { saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
 import { saveMany as saveCategories } from '@ivy/features/categories/data/categories';
 import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
 import { resource, tempFile, utf16be, uuid } from '../../../../test/backupGolden';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { importBackup, importBackupJson } from './backup';
 import { BackupFormatError, decodeBackupJson, encodeBackupJson, normalizeUuid } from './backupFormat';
 import { CSV_COLUMNS, exportCsv, formatCsvNumber } from './csvExport';
@@ -80,7 +80,7 @@ describe('backup text encoding', () => {
 
 describe('backup import / export', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -103,7 +103,7 @@ describe('backup import / export', () => {
 
 describe('CSV export', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 

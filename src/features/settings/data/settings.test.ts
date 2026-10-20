@@ -1,8 +1,6 @@
-import * as Effect from 'effect/Effect';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { execute, queryScalar } from '@ivy/core/db/database';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
 import * as settings from './settings';
 import { Theme, type Settings } from './settings';
 import { deleteAllUsers } from './users';
@@ -19,9 +17,8 @@ const row = (overrides: Partial<Settings> = {}): Settings => ({
 });
 
 describe('settings data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -48,11 +45,6 @@ describe('settings data', () => {
     expect((await settings.findAll()).map((it) => it.id)).toEqual(['b']);
     await settings.deleteAll();
     expect(await settings.findAll()).toEqual([]);
-  });
-
-  it('reads the same as the old SettingsDao', async () => {
-    await settings.save(row({ theme: Theme.DARK }));
-    expect(await Effect.runPromise(db.settingsDao.findFirst())).toEqual(await settings.findFirst());
   });
 
   it('deleteAllUsers clears the legacy users table', async () => {

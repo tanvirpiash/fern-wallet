@@ -1,9 +1,7 @@
-import * as Effect from 'effect/Effect';
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
 import * as tags from './tags';
 import type { Tag, TagAssociation } from './tags';
 
@@ -33,9 +31,8 @@ const link = (tagId: string, associatedId: string, overrides: Partial<TagAssocia
 const ids = (list: readonly Tag[]) => list.map((it) => it.id);
 
 describe('tags data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -119,29 +116,5 @@ describe('tags data', () => {
     expect(ids(await tags.findAll())).toEqual(['b']);
     await tags.deleteAll();
     expect(await tags.findAll()).toEqual([]);
-  });
-
-  it('reads the same as the old TagDao / TagAssociationDao', async () => {
-    await tags.saveMany([tag({ id: 'a', orderNum: 1 }), tag({ id: 'b', orderNum: 0, description: 'x' })]);
-    await tags.saveAssociations([link('a', 'tx1'), link('b', 'tx1')]);
-    const norm = (list: readonly Tag[]) =>
-      list.map((it) => ({
-        ...it,
-        dateTime: it.dateTime.toEpochMilli(),
-        lastSyncedTime: it.lastSyncedTime.toEpochMilli(),
-      }));
-    expect(norm(await Effect.runPromise(db.tagDao.findAll()))).toEqual(norm(await tags.findAll()));
-    const oldMap = await Effect.runPromise(db.tagDao.findTagsByAssociatedIds(['tx1']));
-    const newMap = await tags.findTagsByAssociatedIds(['tx1']);
-    expect(norm(oldMap.get('tx1') ?? [])).toEqual(norm(newMap.get('tx1') ?? []));
-    const oldLinks = await Effect.runPromise(db.tagAssociationDao.findAll());
-    expect(oldLinks.map((it) => [it.tagId, it.associatedId, it.lastSyncedTime.toEpochMilli(), it.isDeleted])).toEqual(
-      (await tags.findAllAssociations()).map((it) => [
-        it.tagId,
-        it.associatedId,
-        it.lastSyncedTime.toEpochMilli(),
-        it.isDeleted,
-      ]),
-    );
   });
 });

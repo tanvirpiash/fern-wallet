@@ -1,18 +1,14 @@
 /**
- * Characterization of the edit-transaction logic (ported from `EditTransactionViewModel`) on an in-memory database
- * with the real app runtime: the write / read round trip is checked against the legacy repository path it replaces
- * (legacy `Transaction` → `TransactionMapper.toDomain` → `toEntity`), plus the shared logic the screen calls.
- * One database for the whole file: the legacy repositories keep in-memory caches across tests (app singletons).
+ * Characterization of the edit-transaction logic (ported from `EditTransactionViewModel`) on an in-memory database:
+ * the write / read round trip, plus the shared logic the screen calls. Equivalence evidence: the round-trip cases were
+ * compared with the legacy repository path they replace (legacy `Transaction` → `TransactionMapper.toDomain` →
+ * `toEntity`, deleted since); their expected rows are that old path's output.
+ * One database for the whole file: the tests build on each other's data.
  */
-import * as Effect from 'effect/Effect';
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { account, category, transaction } from '../../../../../test/featureFixtures';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../../test/room/InMemoryRoom';
-import { runLegacy } from '@ivy/core/legacy';
-import { LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../../test/db/inMemoryDb';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import { createCategory } from '@ivy/features/categories/logic/categoryCreator';
@@ -27,9 +23,6 @@ import { payOrGet } from '@ivy/features/planned/logic/plannedPayments';
 import * as settings from '@ivy/features/settings/data/settings';
 import * as tags from '@ivy/features/tags/data/tags';
 import * as transactions from '@ivy/features/transactions/data/transactions';
-import { toBigDecimal } from '@ivy/java/math';
-import { toDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import {
   associatedTagIds,
   associateTag,
@@ -59,30 +52,6 @@ import {
   type Transaction,
 } from './editTransaction';
 
-/** The legacy model of a table row (the old edit bridge's conversion: keeps `isSynced` / `isDeleted`). */
-function toLegacy(t: Transaction): LegacyTransaction {
-  return LegacyTransaction({
-    accountId: t.accountId,
-    type: t.type,
-    amount: toBigDecimal(t.amount),
-    toAccountId: t.toAccountId,
-    toAmount: toBigDecimal(t.toAmount ?? t.amount),
-    title: t.title,
-    description: t.description,
-    dateTime: t.dateTime,
-    categoryId: t.categoryId,
-    dueDate: t.dueDate,
-    recurringRuleId: t.recurringRuleId,
-    paidFor: t.paidForDateTime,
-    attachmentUrl: t.attachmentUrl,
-    loanId: t.loanId,
-    loanRecordId: t.loanRecordId,
-    isSynced: t.isSynced,
-    isDeleted: t.isDeleted,
-    id: t.id,
-  });
-}
-
 const { INCOME, EXPENSE, TRANSFER } = TransactionType;
 const USD = '0a000000-0000-0000-0000-0000000000a1';
 const USD2 = '0a000000-0000-0000-0000-0000000000a2';
@@ -97,7 +66,7 @@ const usd = account(USD, 'USD', 0);
 const usd2 = account(USD2, 'USD', 1);
 const eur = account(EUR, 'EUR', 2);
 
-/** Comparable plain values of a transaction row / entity (dates as epoch millis). */
+/** Comparable plain values of a transaction row (dates as epoch millis). */
 function plain(t: object | null): Record<string, unknown> | null {
   if (t == null) return null;
   const out: Record<string, unknown> = {};
@@ -108,24 +77,9 @@ function plain(t: object | null): Record<string, unknown> | null {
   return out;
 }
 
-/** The old save path: legacy model → domain (null = not saved) → entity. */
-function legacyRepositoryForm(t: Transaction): Promise<object | null> {
-  return runLegacy(
-    Effect.provide(
-      Effect.gen(function* () {
-        const mapper = yield* TransactionMapper.Tag;
-        const domain = yield* toDomain(toLegacy(t), mapper);
-        return domain != null ? mapper.toEntity(domain) : null;
-      }),
-      TransactionMapper.layer,
-    ),
-  );
-}
-
 describe('edit transaction logic', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     await settings.save({
       theme: settings.Theme.AUTO,
       currency: 'USD',
@@ -191,10 +145,28 @@ describe('edit transaction logic', () => {
       'transfer to a deleted account': transaction(TRANSFER, USD, 1, null, { toAccountId: DELETED }),
     };
 
+    /** The saved row as changes to the input (the old `TransactionMapper` path's output); null = not saved. */
+    const saved: Record<string, Partial<Transaction> | null> = {
+      'settled expense, padded / blank texts': {
+        title: 'Lunch',
+        description: null,
+        toAmount: null,
+        attachmentUrl: null,
+        isSynced: true,
+      },
+      'income with a stray destination': { toAccountId: null, toAmount: null, isSynced: true },
+      'planned payment': { toAmount: null, isSynced: true },
+      'paid planned payment keeps only the date': { dueDate: null, toAmount: null, isSynced: true },
+      'transfer with converted amount': { isSynced: true },
+      'transfer, invalid converted amount → amount': { toAmount: 10, isSynced: true },
+      'loan record transaction': { toAmount: null, isSynced: true },
+    };
+
     for (const [name, t] of Object.entries(cases)) {
       it(name, async () => {
-        const input = { ...t, toAmount: t.toAmount ?? t.amount }; // the legacy model always has a toAmount
-        expect(plain(await repositoryForm(input))).toEqual(plain(await legacyRepositoryForm(input)));
+        const input = { ...t, toAmount: t.toAmount ?? t.amount }; // the legacy model always had a toAmount
+        const changes = saved[name] ?? null;
+        expect(plain(await repositoryForm(input))).toEqual(changes != null ? plain({ ...input, ...changes }) : null);
       });
     }
 

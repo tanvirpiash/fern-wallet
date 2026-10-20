@@ -4,21 +4,14 @@
  *
  * Equivalence evidence: in commit 801f754 ("D2a (1/2)") this file compared them with the old repository / mapper
  * (real app runtime; `findAll` with the order of the repository cache, i.e. its 2nd+ read) — all equal; the
- * snapshots were recorded from the unchanged new functions right after. The "adapter" tests check the thin
- * `TagRepository` adapter the legacy Acts still use.
+ * snapshots were recorded from the unchanged new functions right after. The old repository / mapper and the
+ * `TagRepository` adapter have been deleted since.
  */
-import * as Effect from 'effect/Effect';
 import { Instant } from '@js-joda/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { DATA_SETS, seed, TAGGED, tag } from '../../../../test/repositoryDataSets';
-import { runLegacy } from '@ivy/core/legacy';
 import { resetClock, setClock } from '@ivy/core/time/clock';
-import { TagId } from '@ivy/data/model/Tag';
-import { TagRepository } from '@ivy/data/repository/TagRepository';
-import { toDomainTag } from '@ivy/data/repository/tableModels';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as table from '../data/tags';
 import {
   allTagIdsByAssociatedId,
@@ -38,18 +31,11 @@ import {
   type Tag,
 } from './tags';
 
-// the adapter isn't in the app layer any more (no new code calls it): built from its own layer
-const old = <A>(f: (repository: TagRepository) => Effect.Effect<A>): Promise<A> =>
-  runLegacy(Effect.provide(TagRepository.Tag.use(f), TagRepository.layer));
-
 const line = (t: Tag) => `${t.id} ${JSON.stringify(t.name)} icon=${t.icon ?? '-'} created=${t.dateTime.toString()}`;
 const lines = (list: readonly Tag[]) => list.map(line);
 
 describe('tags (TagRepository / TagMapper)', () => {
-  beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
-  });
+  beforeAll(() => openInMemoryDatabase());
   afterAll(() => closeInMemoryDatabase());
   afterEach(() => resetClock());
 
@@ -96,17 +82,9 @@ describe('tags (TagRepository / TagMapper)', () => {
         expect([await table.findById(copy.id), await table.findAssociationById(copy.id)]).toEqual([null, null]);
       }
     });
-
-    it('adapter: TagRepository.findByIds', async () => {
-      const ids = [...set.tags.map((it) => it.id), 'missing', 'work'];
-      expect(await old((r) => r.findByIds(ids.map(TagId)))).toEqual((await findTagsByIds(ids)).map(toDomainTag));
-    });
   });
 
-  it('deleteAll (and its adapter): every association, then every tag', async () => {
-    await seed(TAGGED);
-    await old((r) => r.deleteAll());
-    expect([await table.findAll(), await table.findAllAssociations()]).toEqual([[], []]);
+  it('deleteAll: every association, then every tag', async () => {
     await seed(TAGGED);
     await deleteAllTags();
     expect([await table.findAll(), await table.findAllAssociations()]).toEqual([[], []]);

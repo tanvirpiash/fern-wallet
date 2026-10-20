@@ -3,12 +3,11 @@
  * `getBaseCurrency` (`CurrencyRepository`) on realistic data sets.
  *
  * Equivalence evidence: in commit 801f754 ("D2a (1/2)") this file compared them with the old repository / mapper
- * (real app runtime) — all equal; the snapshots were recorded from the unchanged new functions right after. The
- * "adapter" tests check the thin `AccountRepository` / `CurrencyRepository` adapters the legacy Acts still use.
+ * (real app runtime) — all equal; the snapshots were recorded from the unchanged new functions right after. The old
+ * repository / mapper and the `AccountRepository` / `CurrencyRepository` adapters have been deleted since.
  */
-import * as Effect from 'effect/Effect';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import {
   account,
   DATA_SETS,
@@ -17,14 +16,8 @@ import {
   NO_SETTINGS,
   seed,
 } from '../../../../test/repositoryDataSets';
-import { runLegacy } from '@ivy/core/legacy';
-import { AccountId } from '@ivy/data/model/Account';
-import { AccountRepository } from '@ivy/data/repository/AccountRepository';
-import { CurrencyRepository } from '@ivy/data/repository/CurrencyRepository';
 import { fromDomainAccount, toDomainAccount } from '@ivy/data/repository/tableModels';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as table from '../data/accounts';
 import {
   accountRow,
@@ -39,18 +32,11 @@ import {
   type ValidAccount,
 } from './accounts';
 
-// the adapters aren't in the app layer any more (no new code calls them): built from their own layer
-const old = <A>(f: (repository: AccountRepository) => Effect.Effect<A>): Promise<A> =>
-  runLegacy(Effect.provide(AccountRepository.Tag.use(f), AccountRepository.layer));
-
 const line = (a: ValidAccount) =>
   `${a.id} ${JSON.stringify(a.name)} ${a.currency} icon=${a.icon ?? '-'} order=${a.orderNum} inBalance=${a.includeInBalance} synced=${a.isSynced}`;
 
 describe('accounts (AccountRepository / AccountMapper / CurrencyRepository)', () => {
-  beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
-  });
+  beforeAll(() => openInMemoryDatabase());
   afterAll(() => closeInMemoryDatabase());
 
   describe.each(DATA_SETS)('$name', (set) => {
@@ -82,30 +68,15 @@ describe('accounts (AccountRepository / AccountMapper / CurrencyRepository)', ()
       }
     });
 
-    it('adapter: CurrencyRepository.getBaseCurrency, AccountRepository.findById / save', async () => {
-      const currency = Effect.provide(
-        CurrencyRepository.Tag.use((it) => it.getBaseCurrency()),
-        CurrencyRepository.layer,
-      );
-      expect((await runLegacy(currency)).code).toBe(await getBaseCurrency());
-      for (const id of [...set.accounts.map((it) => it.id), 'missing']) {
-        const found = await findAccount(id);
-        expect(await old((r) => r.findById(AccountId(id)))).toEqual(found != null ? toDomainAccount(found) : null);
-      }
+    it('tableModels: fromDomainAccount(toDomainAccount(account)) is its row', async () => {
       for (const it of await findAllAccounts()) {
         const copy = { ...it, id: `${it.id}-copy`, isSynced: false };
-        await old((r) => r.save(toDomainAccount(copy)));
-        expect(await table.findById(copy.id)).toEqual(accountRow(copy));
         expect(fromDomainAccount(toDomainAccount(copy))).toEqual(accountRow(copy));
-        await deleteAccount(copy.id);
       }
     });
   });
 
-  it('deleteAll (and its adapter)', async () => {
-    await seed(MULTI_CURRENCY);
-    await old((r) => r.deleteAll());
-    expect(await table.findAll()).toEqual([]);
+  it('deleteAll', async () => {
     await seed(MULTI_CURRENCY);
     await deleteAllAccounts();
     expect(await table.findAll()).toEqual([]);

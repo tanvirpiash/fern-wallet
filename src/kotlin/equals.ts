@@ -1,6 +1,6 @@
 /**
- * Kotlin `==` on data classes / lists / maps is structural -> Effect `Equal.equals` (structural in v4 for
- * plain objects, arrays, Maps, Sets, Dates).
+ * Kotlin `==` on data classes / lists / maps is structural -> `kEquals` (plain objects, arrays, Maps, Sets and Dates
+ * are compared by content; other objects by their `equals(other)` method when they have one, else by reference).
  *
  *   a == b                (data classes)  -> kEquals(a, b)
  *   list.contains(x)      (data classes)  -> kContains(list, x)
@@ -9,18 +9,45 @@
  *   list - x                              -> kMinus(list, x)
  * Primitives / strings / enum values can keep `===`.
  */
-import * as Equal from 'effect/Equal';
-
 export function kEquals(a: unknown, b: unknown): boolean {
-  return Equal.equals(a, b);
+  if (a === b) return true;
+  if (typeof a === 'number' && typeof b === 'number') return Number.isNaN(a) && Number.isNaN(b);
+  if (a == null || b == null || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (a instanceof Date || b instanceof Date) {
+    return a instanceof Date && b instanceof Date && a.getTime() === b.getTime();
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((it, i) => kEquals(it, b[i]));
+  }
+  if (a instanceof Map || b instanceof Map) {
+    if (!(a instanceof Map && b instanceof Map) || a.size !== b.size) return false;
+    for (const [k, v] of a) if (!b.has(k) || !kEquals(v, b.get(k))) return false;
+    return true;
+  }
+  if (a instanceof Set || b instanceof Set) {
+    if (!(a instanceof Set && b instanceof Set) || a.size !== b.size) return false;
+    for (const it of a) if (!b.has(it) && ![...b].some((other) => kEquals(it, other))) return false;
+    return true;
+  }
+  const equalsMethod = (a as { equals?: unknown }).equals;
+  if (typeof equalsMethod === 'function') return Boolean((equalsMethod as (o: unknown) => unknown).call(a, b));
+  if (!isPlainObject(a) || !isPlainObject(b)) return false;
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  return keys.every((k) => Object.hasOwn(b, k) && kEquals(a[k], b[k]));
+}
+
+function isPlainObject(x: object): x is Record<string, unknown> {
+  const proto = Object.getPrototypeOf(x) as unknown;
+  return proto === Object.prototype || proto === null;
 }
 
 export function kContains<T>(items: readonly T[], x: T): boolean {
-  return items.some((it) => Equal.equals(it, x));
+  return items.some((it) => kEquals(it, x));
 }
 
 export function kIndexOf<T>(items: readonly T[], x: T): number {
-  return items.findIndex((it) => Equal.equals(it, x));
+  return items.findIndex((it) => kEquals(it, x));
 }
 
 export function kDistinct<T>(items: readonly T[]): T[] {

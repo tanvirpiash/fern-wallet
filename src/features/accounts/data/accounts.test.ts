@@ -1,8 +1,6 @@
-import * as Effect from 'effect/Effect';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { onTablesChanged, queryFirst } from '@ivy/core/db/database';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
 import * as accounts from './accounts';
 import type { Account } from './accounts';
 
@@ -20,9 +18,8 @@ const account = (overrides: Partial<Account> = {}): Account => ({
 });
 
 describe('accounts data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -75,12 +72,5 @@ describe('accounts data', () => {
     await accounts.deleteById('x');
     off();
     expect(seen).toEqual([accounts.ACCOUNTS_TABLE, accounts.ACCOUNTS_TABLE]);
-  });
-
-  it('reads the same as the old AccountDao', async () => {
-    await accounts.saveMany([account({ id: 'a', orderNum: 2, currency: null }), account({ id: 'b', orderNum: 1 })]);
-    const old = await Effect.runPromise(db.accountDao.findAll());
-    expect(old).toEqual(await accounts.findAll());
-    expect(await Effect.runPromise(db.accountDao.findMaxOrderNum())).toBe(await accounts.findMaxOrderNum());
   });
 });

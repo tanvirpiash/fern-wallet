@@ -6,20 +6,17 @@
  *
  * Equivalence evidence: in commit "D2b (1/3)" this file ran every old Act (real app runtime, same seeded in-memory
  * database) next to its new function and required identical results (money as exact value + scale, thrown errors by
- * message); the snapshots were recorded then and are unchanged since. Money is snapshotted as "value@scale".
+ * message); the snapshots were recorded then and are unchanged since. The `AccountDataAct` adapter over
+ * `accountsData` was checked against it here too until the adapter was deleted. Money is snapshotted as "value@scale".
  * The labels keep the Kotlin Act names.
  */
 import { Instant, ZoneOffset } from '@js-joda/core';
-import * as Effect from 'effect/Effect';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { runLegacy } from '@ivy/core/legacy';
 import { Money } from '@ivy/core/money/decimal';
 import { exchange } from '@ivy/core/money/exchange';
 import { resetClock, setClock } from '@ivy/core/time/clock';
 import { allTimeRange, type ClosedTimeRange, type FromToTimeRange } from '@ivy/core/time/period';
-import { toDomainAccount, toLegacyTransaction } from '@ivy/data/repository/tableModels';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { component } from '@ivy/di/Hilt';
+import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import * as accountsTable from '@ivy/features/accounts/data/accounts';
 import { findAllAccounts } from '@ivy/features/accounts/logic/accounts';
 import {
@@ -27,7 +24,6 @@ import {
   accountIncomeExpense,
   accountsData,
   accountTransactions,
-  type AccountData,
   walletBalance,
   walletIncomeExpense,
   type WalletBalanceInput,
@@ -52,9 +48,7 @@ import {
   transactionTagIds,
 } from '@ivy/features/transactions/logic/transactionRules';
 import { BigDecimal } from '@ivy/java/math';
-import { toImmutableList } from '@ivy/kotlin/collections';
-import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from './room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from './db/inMemoryDb';
 import { READ_ACT_DATA_SETS, seed, type DataSet } from './repositoryDataSets';
 
 const NOW = Instant.parse('2024-03-20T15:00:00Z');
@@ -119,8 +113,7 @@ const rangeName = (r: ClosedTimeRange | null) =>
 describe('read Acts → plain functions', () => {
   beforeAll(async () => {
     setClock({ now: NOW, zone: ZONE });
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(component(AccountDataAct));
+    await openInMemoryDatabase();
   });
   afterAll(() => {
     resetClock();
@@ -193,24 +186,6 @@ describe('read Acts → plain functions', () => {
                 it.monthlyExpenses,
               ]),
             );
-            // the adapter WalletAccountLogic still uses: the same numbers, the input's domain accounts
-            const accounts = toImmutableList(valid.map(toDomainAccount));
-            const adapted = await runLegacy(
-              Effect.provide(
-                AccountDataAct.Tag.use((a) =>
-                  a.invoke(AccountDataAct.Input({ accounts, baseCurrency, range, includeTransfersInCalc })),
-                ),
-                AccountDataAct.layer,
-              ),
-            );
-            expect(adapted.map((it) => it.account)).toEqual(accounts);
-            const numbers = (it: Omit<AccountData, 'account'>) => [
-              it.balance,
-              it.balanceBaseCurrency,
-              it.monthlyIncome,
-              it.monthlyExpenses,
-            ];
-            expect(adapted.map(numbers)).toEqual(data.map(numbers));
           }
         }
       }

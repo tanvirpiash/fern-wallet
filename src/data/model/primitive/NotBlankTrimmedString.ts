@@ -1,4 +1,4 @@
-import * as Result from 'effect/Result';
+import * as Result from '../exact/Result';
 import { isNotBlank } from '@ivy/kotlin/Kotlin';
 import { valueClass } from '@ivy/kotlin/ValueClass';
 import { Exact } from '../exact/ExactDsl';

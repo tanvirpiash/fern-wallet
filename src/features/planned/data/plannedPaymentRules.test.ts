@@ -1,9 +1,7 @@
-import * as Effect from 'effect/Effect';
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
 import * as rules from './plannedPaymentRules';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from './plannedPaymentRules';
 
@@ -29,9 +27,8 @@ const rule = (overrides: Partial<PlannedPaymentRule> = {}): PlannedPaymentRule =
 const ids = (list: readonly PlannedPaymentRule[]) => list.map((it) => it.id);
 
 describe('plannedPaymentRules data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -93,17 +90,5 @@ describe('plannedPaymentRules data', () => {
     expect(ids(await rules.findAll())).toEqual(['b']);
     await rules.deleteAll();
     expect(await rules.findAll()).toEqual([]);
-  });
-
-  it('reads the same as the old PlannedPaymentRuleDao', async () => {
-    await rules.saveMany([rule({ id: 'a', amount: 1 }), rule({ id: 'b', amount: 2, startDate: null })]);
-    const old = await Effect.runPromise(db.plannedPaymentRuleDao.findAll());
-    const now = await rules.findAll();
-    const norm = (list: readonly { startDate: Instant | null }[]) =>
-      list.map((it) => ({ ...it, startDate: it.startDate?.toEpochMilli() ?? null }));
-    expect(norm(old)).toEqual(norm(now));
-    expect(await Effect.runPromise(db.plannedPaymentRuleDao.countPlannedPayments())).toBe(
-      await rules.countPlannedPayments(),
-    );
   });
 });

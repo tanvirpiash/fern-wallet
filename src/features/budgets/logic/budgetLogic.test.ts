@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { findAll, save, type Budget } from '../data/budgets';
 import { createBudget, deleteBudget, editBudget, reorderBudgets } from './budgetActions';
 import { determineBudgetType, isCategoryBudget, parseIds, serializeIds } from './budgetIds';
@@ -104,7 +104,7 @@ describe('budget totals (BudgetViewModel)', () => {
 
 describe('budget writes (BudgetCreator)', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 

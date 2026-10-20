@@ -1,5 +1,5 @@
 import * as fc from 'fast-check';
-import * as Result from 'effect/Result';
+import * as Result from '../exact/Result';
 import { describe, it } from 'vitest';
 import { NonZeroDouble } from './NonZeroDouble';
 

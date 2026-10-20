@@ -4,13 +4,11 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { findAll as findAccounts, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
 import { findAll as findCategories } from '@ivy/features/categories/data/categories';
 import { findAll as findSettings } from '@ivy/features/settings/data/settings';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
 import { importSkip, OnboardingStep, useOnboardingFlow } from '../logic/onboardingFlow';
 import { useOnboardingScreen } from './useOnboardingScreen';
@@ -49,8 +47,7 @@ async function run(screen: { current: () => Screen }, action: () => void, step: 
 
 describe('useOnboardingScreen', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await openInMemoryDatabase();
     connectQueryInvalidation();
     queryClient.clear();
     prefs.clear();

@@ -8,7 +8,7 @@
  * after.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { DATA_SETS, seed, type DataSet } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { dumpTables, tableChanges } from '../../../../test/tableDump';
@@ -25,7 +25,7 @@ async function changes(set: DataSet, f: () => Promise<void>) {
 }
 
 describe('onboarding defaults (Kotlin PreloadDataLogic)', () => {
-  beforeAll(() => inMemoryIvyRoomDatabase());
+  beforeAll(() => openInMemoryDatabase());
   afterAll(() => closeInMemoryDatabase());
 
   it.each(DATA_SETS)('preloadAccounts / preloadCategories — $name', async (set) => {

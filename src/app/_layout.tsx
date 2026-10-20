@@ -1,30 +1,65 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import type { ReactNode } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+import { type ReactNode, useEffect } from 'react';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startHref, useAppGate } from '@ivy/core/appGate';
 import { queryClient } from '@ivy/core/query';
+import { useAppStarted, useAppTheme } from '@ivy/core/startup';
+import { AppLockGate } from '@ivy/features/app-lock/AppLockGate';
 import { useFern } from '@ivy/fern/ui';
-import { RootActivityHost } from '@ivy/wallet/RootActivity';
+import { FernRoot } from '@ivy/fern/ui/FernRoot';
+import { fernModeOf } from '@ivy/fern/ui/theme/FernTheme';
+import { fernFontAssets } from '@ivy/fern/ui/theme/fonts';
+
+// Keep the native splash screen until the app has started and the fonts are loaded.
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 /** A deep link straight to a screen (e.g. add transaction) keeps Main below it, so back lands on Main. */
 export const unstable_settings = { anchor: 'main' };
 
 /**
- * Root layout: app start-up + providers (`RootActivityHost`) around the screen stack. One route file per screen
- * (paths and arguments: `Routes` in src/navigation/Screens.ts); covered screens are frozen.
+ * Root layout: the app start (`@ivy/core/startup`: database, followers, reminders) and the fonts behind the splash
+ * screen, then the providers (safe area, Fern theme from the settings / system, app lock) around the screen stack.
+ * One route file per screen (paths and arguments: `Routes` in src/navigation/Screens.ts); covered screens are frozen.
+ * Deep links are mapped to routes in `+native-intent.tsx`.
  *
  * Which screens are reachable follows `useAppGate` (disclaimer → onboarding → app): when a flag changes, Expo Router
  * leaves the screens whose guard turned false and goes to `redirectTo`. Import / CSV import are open in every state
  * (onboarding's "import backup" and Settings both use them).
  */
 export default function RootLayout(): ReactNode {
+  const started = useAppStarted();
+  const [fontsLoaded, fontError] = useFonts(fernFontAssets);
+  const ready = started && (fontsLoaded || fontError != null);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => undefined);
+  }, [ready]);
+
   return (
     <QueryClientProvider client={queryClient}>
-      <RootActivityHost>
-        <ScreenStack />
-      </RootActivityHost>
+      {ready && (
+        <SafeAreaProvider>
+          <ThemedRoot>
+            <View style={{ flex: 1 }}>
+              <AppLockGate>
+                <ScreenStack />
+              </AppLockGate>
+            </View>
+          </ThemedRoot>
+        </SafeAreaProvider>
+      )}
     </QueryClientProvider>
   );
+}
+
+/** Fern theme: the running theme (saved, else the system's), following the system for "auto". */
+function ThemedRoot({ children }: { children?: ReactNode }): ReactNode {
+  const { theme, systemDark } = useAppTheme();
+  return <FernRoot mode={fernModeOf(theme, systemDark)}>{children}</FernRoot>;
 }
 
 function ScreenStack(): ReactNode {

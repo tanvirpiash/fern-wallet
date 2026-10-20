@@ -3,7 +3,7 @@
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -41,7 +41,7 @@ const search = (query: string) => searchTransactions(normalizeQuery(query), 'USD
 
 describe('searchTransactions', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     await settings.save({
       theme: settings.Theme.AUTO,
       currency: 'USD',

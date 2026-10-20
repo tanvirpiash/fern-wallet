@@ -5,8 +5,6 @@ import { DateTimeFormatter, LocalDateTime } from '@ivy/java/time';
 import { Locale } from '@ivy/java/util';
 import { doubleToString, toDoubleOrNull } from '@ivy/kotlin/Kotlin';
 import { kEquals } from '@ivy/kotlin/equals';
-import { UUID } from '@ivy/kotlin/UUID';
-import { Field, serializable } from '@ivy/kotlinx/serialization';
 
 describe('kotlin stdlib', () => {
   it('Double.toString like Kotlin', () => {
@@ -67,41 +65,6 @@ describe('java.time formatting', () => {
   });
 });
 
-describe('kotlinx serialization (entity declarations)', () => {
-  interface Acc {
-    readonly name: string;
-    readonly currency: string | null;
-    readonly color: number;
-    readonly orderNum: number;
-    readonly includeInBalance: boolean;
-    readonly isDeleted: boolean;
-    readonly id: UUID;
-  }
-  const Acc = serializable<Acc>({
-    name: Field.string(),
-    currency: Field.string().nullable().default(null),
-    color: Field.int(),
-    orderNum: Field.double().default(0),
-    includeInBalance: Field.boolean().default(true),
-    isDeleted: Field.boolean().default(false),
-    id: Field.uuid().default(() => UUID.randomUUID()),
-  });
-
-  it('create() applies the Kotlin constructor defaults', () => {
-    const a = Acc.create({ name: 'Cash', color: -1, id: '0f8fad5b-d9cb-469f-a165-70867728950e' });
-    expect(a).toEqual({
-      name: 'Cash',
-      currency: null,
-      color: -1,
-      orderNum: 0,
-      includeInBalance: true,
-      isDeleted: false,
-      id: '0f8fad5b-d9cb-469f-a165-70867728950e',
-    });
-    expect(() => Acc.create({ color: 1 })).toThrow();
-  });
-});
-
 describe('BigDecimal(double) exactness', () => {
   it('matches Java new BigDecimal(double) + HALF_EVEN', async () => {
     const { BigDecimal: BD, RoundingMode } = await import('@ivy/java/math');
@@ -109,19 +72,5 @@ describe('BigDecimal(double) exactness', () => {
     expect(new BD(0.125).setScale(2, RoundingMode.HALF_EVEN).toDouble()).toBe(0.12);
     expect(new BD(0.1).toPlainString()).toBe('0.1000000000000000055511151231257827021181583404541015625');
     expect(new BD(2.0).toPlainString()).toBe('2');
-  });
-});
-
-describe('coroutines helpers', () => {
-  it('tryCatch catches defects like catch (e: Exception)', async () => {
-    const Effect = await import('effect/Effect');
-    const { tryCatch, runCatchingEffect } = await import('@ivy/kotlin/coroutines');
-    const boom = Effect.promise(() => Promise.reject(new Error('db down')));
-    const r = await Effect.runPromise(tryCatch(boom, (e) => `caught: ${(e as Error).message}`));
-    expect(r).toBe('caught: db down');
-    const failed = await Effect.runPromise(runCatchingEffect(boom));
-    expect(failed.isFailure).toBe(true);
-    const ok = await Effect.runPromise(runCatchingEffect(Effect.succeed(5)));
-    expect(ok.getOrNull()).toBe(5);
   });
 });

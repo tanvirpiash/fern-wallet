@@ -1,4 +1,4 @@
-import * as Result from 'effect/Result';
+import * as Result from './Result';
 import { IllegalArgumentException } from '@ivy/kotlin/Kotlin';
 
 export class ExactError extends IllegalArgumentException {

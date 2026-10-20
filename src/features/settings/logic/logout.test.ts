@@ -8,7 +8,7 @@
  */
 import Storage from 'expo-sqlite/kv-store';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { at, link, plannedAndLoans, seed, tag } from '../../../../test/repositoryDataSets';
 import { APP_TABLES, dumpTables } from '../../../../test/tableDump';
 import { execute } from '@ivy/core/db/database';
@@ -55,7 +55,7 @@ function storage(): Record<string, string | null> {
 }
 
 describe('delete all data (Kotlin LogoutLogic)', () => {
-  beforeAll(() => inMemoryIvyRoomDatabase());
+  beforeAll(() => openInMemoryDatabase());
   afterAll(() => closeInMemoryDatabase());
 
   it('every table emptied, the app settings removed', async () => {

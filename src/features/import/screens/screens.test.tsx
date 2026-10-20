@@ -7,7 +7,7 @@ import { queryClient } from '@ivy/core/query';
 import { OnboardingStep, useOnboardingFlow } from '@ivy/features/onboarding/logic/onboardingFlow';
 import { OnboardingScreen } from '@ivy/features/onboarding/screens/OnboardingScreen';
 import { freshWallet } from '../../../../test/csvImportFixture';
-import { closeInMemoryDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { INITIAL_MAPPINGS } from '../logic/columnMapping';
 import { useCsvImport } from '../logic/csvImportStore';
 import { CsvScreen } from './CsvScreen';

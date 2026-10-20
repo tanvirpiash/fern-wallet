@@ -1,4 +1,4 @@
-import * as Result from 'effect/Result';
+import * as Result from '../exact/Result';
 import { valueClass } from '@ivy/kotlin/ValueClass';
 import { Exact } from '../exact/ExactDsl';
 import { NotBlankTrimmedString } from './NotBlankTrimmedString';
@@ -13,11 +13,11 @@ class IconAssetCompanion extends Exact<string, IconAsset> {
   readonly exactName = 'IconId';
 
   spec(raw: string): Result.Result<IconAsset, string> {
-    return Result.gen(function* () {
-      const notBlankTrimmed = (yield* NotBlankTrimmedString.from(raw)).value;
-      if (notBlankTrimmed.includes(' ')) return yield* Result.fail('Cannot contain spaces');
-      return make(notBlankTrimmed.toLowerCase());
-    });
+    const result = NotBlankTrimmedString.from(raw);
+    if (Result.isFailure(result)) return result;
+    const notBlankTrimmed = result.success.value;
+    if (notBlankTrimmed.includes(' ')) return Result.fail('Cannot contain spaces');
+    return Result.succeed(make(notBlankTrimmed.toLowerCase()));
   }
 }
 

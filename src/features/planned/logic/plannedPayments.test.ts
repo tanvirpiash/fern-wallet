@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { account, category, rule, settingsRow } from '../../../../test/fixtures/planned';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
@@ -10,7 +10,7 @@ import { loadPlannedPayments } from './plannedPayments';
 
 describe('loadPlannedPayments', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     await settings.save(settingsRow('USD'));
     await accounts.save(account());
     await categories.saveMany([category(), category({ id: 'blank', name: ' ' })]);

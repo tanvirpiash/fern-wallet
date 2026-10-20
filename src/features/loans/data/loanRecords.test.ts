@@ -1,9 +1,7 @@
-import * as Effect from 'effect/Effect';
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
 import * as loanRecords from './loanRecords';
 import { LoanRecordType, type LoanRecord } from './loanRecords';
 
@@ -25,9 +23,8 @@ const record = (overrides: Partial<LoanRecord> = {}): LoanRecord => ({
 });
 
 describe('loanRecords data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -92,18 +89,6 @@ describe('loanRecords data', () => {
     const row = loanRecords.toLoanRecordRow(record());
     expect(loanRecords.toLoanRecord({ ...row, loanRecordType: null as unknown as string }).loanRecordType).toBe(
       LoanRecordType.DECREASE,
-    );
-  });
-
-  it('reads the same as the old LoanRecordDao', async () => {
-    await loanRecords.saveMany([
-      record({ id: 'a', dateTime: at(1000), convertedAmount: 3 }),
-      record({ id: 'b', dateTime: at(2000), interest: true }),
-    ]);
-    const old = await Effect.runPromise(db.loanRecordDao.findAllByLoanId('loan'));
-    const now = await loanRecords.findAllByLoanId('loan');
-    expect(old.map((it) => ({ ...it, dateTime: it.dateTime.toEpochMilli() }))).toEqual(
-      now.map((it) => ({ ...it, dateTime: it.dateTime.toEpochMilli() })),
     );
   });
 });

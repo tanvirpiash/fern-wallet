@@ -11,7 +11,7 @@ import React, { type ReactNode } from 'react';
 import { Image as RNImage, View, type ImageStyle, type ImageSourcePropType } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { drawables } from '@ivy/R/drawables';
-import type { DrawableEntry } from '@ivy/android/res/DrawableEntry';
+import type { DrawableEntry } from '@ivy/R/DrawableEntry';
 import { LocalContentColor } from './text';
 import { Alignment } from './ui/Alignment';
 import { Color, ColorFilter, type ComposeColor } from './ui/graphics';

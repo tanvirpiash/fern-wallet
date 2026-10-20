@@ -10,7 +10,7 @@
  */
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { DATA_SETS, plannedAndLoans, seed, type DataSet } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { dumpTables, tableChanges } from '../../../../test/tableDump';
@@ -83,7 +83,7 @@ async function candidates() {
 
 describe('planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator)', () => {
   beforeAll(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     setClock({ now: NOW, zone: ZoneOffset.ofHours(3) });
   });
   afterAll(() => {

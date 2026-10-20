@@ -3,7 +3,7 @@
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
@@ -64,7 +64,7 @@ const trn = (n: number, p: Partial<transactions.Transaction>): transactions.Tran
 });
 
 beforeAll(async () => {
-  await inMemoryIvyRoomDatabase();
+  await openInMemoryDatabase();
   await accounts.saveMany([
     account(USD_ACC, 'USD', true),
     account(EUR_ACC, 'EUR', true),

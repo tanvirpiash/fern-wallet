@@ -1,9 +1,7 @@
 /**
- * Seed data for feature tests that run legacy code through `runLegacy`: an in-memory database plus the app runtime
- * (built once per test file from the production `IvyAndroidApp.appLayer()`).
+ * Seed data for feature tests: an in-memory database with a small wallet.
  */
 import { Instant } from '@js-joda/core';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { saveMany as saveAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { saveMany as saveCategories, type Category } from '@ivy/features/categories/data/categories';
 import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -13,8 +11,7 @@ import {
   TransactionType,
   type Transaction,
 } from '@ivy/features/transactions/data/transactions';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
-import { inMemoryIvyRoomDatabase } from './room/InMemoryRoom';
+import { openInMemoryDatabase } from './db/inMemoryDb';
 
 export const USD_ACCOUNT = '0a000000-0000-0000-0000-000000000001';
 export const EUR_ACCOUNT = '0a000000-0000-0000-0000-000000000002';
@@ -78,8 +75,7 @@ export function transaction(
  * expense 7 USD, and a Food expense from last year (ignored).
  */
 export async function seedWallet(): Promise<void> {
-  await inMemoryIvyRoomDatabase();
-  await initAppRuntime(IvyAndroidApp.appLayer());
+  await openInMemoryDatabase();
   await saveSettings({
     theme: Theme.AUTO,
     currency: 'USD',

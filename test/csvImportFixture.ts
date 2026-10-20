@@ -1,5 +1,5 @@
 /**
- * CSV import tests: sample exports (`test/resources/csv`), a fresh wallet (in-memory database + app runtime) and a
+ * CSV import tests: sample exports (`test/resources/csv`), a fresh wallet (in-memory database) and a
  * normalized dump of what an import stored (ids replaced by names, so two runs compare).
  *
  * Imports convert dates with the device zone and "now"; `useFixedClock` pins both (zone UTC+6, 2026-10-20), so the
@@ -10,12 +10,10 @@ import path from 'node:path';
 import { ZoneId, ZoneOffset } from '@js-joda/core';
 import { vi } from 'vitest';
 import { queryAll } from '@ivy/core/db/database';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
 import { saveMany as saveCategories } from '@ivy/features/categories/data/categories';
 import { save as saveSettings, Theme } from '@ivy/features/settings/data/settings';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
-import { inMemoryIvyRoomDatabase } from './room/InMemoryRoom';
+import { openInMemoryDatabase } from './db/inMemoryDb';
 
 export const CSV_RESOURCES = path.resolve(import.meta.dirname, 'resources/csv');
 
@@ -35,8 +33,7 @@ export const EXISTING_CATEGORY = '0c000000-0000-0000-0000-00000000000c';
 
 /** Base currency USD, an account "Cash" (USD) and a category "Food". */
 export async function freshWallet(): Promise<void> {
-  await inMemoryIvyRoomDatabase();
-  await initAppRuntime(IvyAndroidApp.appLayer());
+  await openInMemoryDatabase();
   await saveSettings({
     theme: Theme.AUTO,
     currency: 'USD',

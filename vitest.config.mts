@@ -28,44 +28,10 @@ function nativeAssets(): Plugin {
   };
 }
 
-/**
- * Vite's module runner resolves every import through an `async` function that returns the module namespace, so a
- * module exporting `then` (the legacy FRP `src/frp/Composition*.ts`) is treated as a thenable and its importers hang
- * forever. Metro and native ESM linking don't have this problem, so only the test build renames the export:
- * `export function then` → `export { then as __then }`, and `import { then } from '…/Composition'` →
- * `import { __then as then } …`.
- */
-const thenExport = /\bexport\s+function\s+then\b/;
-const compositionImport = /\bimport\s*\{([^}]*)\}\s*from\s*(['"])([^'"]*\/Composition(?:N)?)\2/g;
-
-function thenableExports(): Plugin {
-  return {
-    name: 'fern-test-thenable-exports',
-    enforce: 'pre',
-    transform(code, id) {
-      if (id.includes('/node_modules/')) return null;
-      let out = code;
-      if (thenExport.test(out)) {
-        out = `${out.replaceAll(new RegExp(thenExport, 'g'), 'function then')}\nexport { then as __then };\n`;
-      }
-      out = out.replace(compositionImport, (_match, names: string, quote: string, spec: string) => {
-        const renamed = names
-          .split(',')
-          .map((name) =>
-            name.replace(/^(\s*)then\b(?!\s+as\b)/, '$1__then as then').replace(/^(\s*)then(\s+as\b)/, '$1__then$2'),
-          )
-          .join(',');
-        return `import {${renamed}} from ${quote}${spec}${quote}`;
-      });
-      return out === code ? null : { code: out, map: null };
-    },
-  };
-}
-
 // Unit tests run on Node; native Expo / React Native modules are replaced by small stubs in test/stubs
 // (PORTING.md §9). Keep this list in sync with the packages `src/` imports.
 export default defineConfig({
-  plugins: [nativeAssets(), thenableExports()],
+  plugins: [nativeAssets()],
   define: {
     __DEV__: 'true',
   },

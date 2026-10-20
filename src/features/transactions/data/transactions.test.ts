@@ -1,10 +1,7 @@
-import * as Effect from 'effect/Effect';
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
-import type { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
-import type { TransactionEntity } from '@ivy/data/db/entity/TransactionEntity';
 import * as transactions from './transactions';
 import { TransactionType, type Transaction } from './transactions';
 
@@ -59,20 +56,9 @@ const FIXTURE: readonly Transaction[] = [
 
 const ids = (list: readonly Transaction[]) => list.map((it) => it.id);
 
-type Comparable = Pick<Transaction, 'dateTime' | 'dueDate' | 'paidForDateTime'> | TransactionEntity;
-/** Instants → epoch millis, so old (Room adapter) and new rows compare structurally. */
-const norm = (list: readonly Comparable[]) =>
-  list.map((it) => ({
-    ...it,
-    dateTime: it.dateTime?.toEpochMilli() ?? null,
-    dueDate: it.dueDate?.toEpochMilli() ?? null,
-    paidForDateTime: it.paidForDateTime?.toEpochMilli() ?? null,
-  }));
-
 describe('transactions data', () => {
-  let db: IvyRoomDatabase;
   beforeEach(async () => {
-    db = await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
   afterEach(() => closeInMemoryDatabase());
 
@@ -204,146 +190,6 @@ describe('transactions data', () => {
       expect(ids(await transactions.findAll())).toEqual(['t2', 't3', 't5']);
       await transactions.deleteAll();
       expect(await transactions.findByIds(['t6'])).toEqual([]);
-    });
-
-    it('reads the same as the old TransactionDao', async () => {
-      const dao = db.transactionDao;
-      const [s, e] = [at(0), at(9000)];
-      const cases: [string, Promise<Transaction[]>, Effect.Effect<TransactionEntity[]>][] = [
-        ['findAll', transactions.findAll(), dao.findAll()],
-        ['findAllByType', transactions.findAllByType(EXPENSE), dao.findAllByType(EXPENSE)],
-        [
-          'findAllByTypeAndAccount',
-          transactions.findAllByTypeAndAccount(EXPENSE, 'acc1'),
-          dao.findAllByTypeAndAccount(EXPENSE, 'acc1'),
-        ],
-        [
-          'findAllByTypeAndAccountBetween',
-          transactions.findAllByTypeAndAccountBetween(INCOME, 'acc1', s, e),
-          dao.findAllByTypeAndAccountBetween(INCOME, 'acc1', s, e),
-        ],
-        [
-          'findAllTransfersToAccount',
-          transactions.findAllTransfersToAccount('acc2'),
-          dao.findAllTransfersToAccount('acc2'),
-        ],
-        [
-          'findAllTransfersToAccountBetween',
-          transactions.findAllTransfersToAccountBetween('acc2', s, e),
-          dao.findAllTransfersToAccountBetween('acc2', s, e),
-        ],
-        ['findAllBetween', transactions.findAllBetween(s, e), dao.findAllBetween(s, e)],
-        [
-          'findAllByAccountAndBetween',
-          transactions.findAllByAccountAndBetween('acc2', s, e),
-          dao.findAllByAccountAndBetween('acc2', s, e),
-        ],
-        [
-          'findAllByCategoryAndBetween',
-          transactions.findAllByCategoryAndBetween('cat1', s, e),
-          dao.findAllByCategoryAndBetween('cat1', s, e),
-        ],
-        [
-          'findAllUnspecifiedAndBetween',
-          transactions.findAllUnspecifiedAndBetween(s, e),
-          dao.findAllUnspecifiedAndBetween(s, e),
-        ],
-        [
-          'findAllByCategoryAndTypeAndBetween',
-          transactions.findAllByCategoryAndTypeAndBetween('cat1', EXPENSE, s, e),
-          dao.findAllByCategoryAndTypeAndBetween('cat1', EXPENSE, s, e),
-        ],
-        [
-          'findAllUnspecifiedAndTypeAndBetween',
-          transactions.findAllUnspecifiedAndTypeAndBetween(INCOME, s, e),
-          dao.findAllUnspecifiedAndTypeAndBetween(INCOME, s, e),
-        ],
-        [
-          'findAllToAccountAndBetween',
-          transactions.findAllToAccountAndBetween('acc2', s, e),
-          dao.findAllToAccountAndBetween('acc2', s, e),
-        ],
-        ['findAllDueToBetween', transactions.findAllDueToBetween(s, e), dao.findAllDueToBetween(s, e)],
-        [
-          'findAllDueToBetweenByCategory',
-          transactions.findAllDueToBetweenByCategory(s, e, 'cat1'),
-          dao.findAllDueToBetweenByCategory(s, e, 'cat1'),
-        ],
-        [
-          'findAllDueToBetweenByCategoryUnspecified',
-          transactions.findAllDueToBetweenByCategoryUnspecified(s, e),
-          dao.findAllDueToBetweenByCategoryUnspecified(s, e),
-        ],
-        [
-          'findAllDueToBetweenByAccount',
-          transactions.findAllDueToBetweenByAccount(s, e, 'acc2'),
-          dao.findAllDueToBetweenByAccount(s, e, 'acc2'),
-        ],
-        ['findAllByRecurringRuleId', transactions.findAllByRecurringRuleId('rr'), dao.findAllByRecurringRuleId('rr')],
-        [
-          'findAllBetweenAndType',
-          transactions.findAllBetweenAndType(s, e, INCOME),
-          dao.findAllBetweenAndType(s, e, INCOME),
-        ],
-        [
-          'findAllBetweenAndRecurringRuleId',
-          transactions.findAllBetweenAndRecurringRuleId(s, e, 'rr'),
-          dao.findAllBetweenAndRecurringRuleId(s, e, 'rr'),
-        ],
-        ['findByIds', transactions.findByIds(['t1', 't6', 't8']), dao.findByIds(['t1', 't6', 't8'])],
-        [
-          'findByIsSyncedAndIsDeleted',
-          transactions.findByIsSyncedAndIsDeleted(false),
-          dao.findByIsSyncedAndIsDeleted(false),
-        ],
-        [
-          'findAllByTitleMatchingPattern',
-          transactions.findAllByTitleMatchingPattern('%coffee%'),
-          dao.findAllByTitleMatchingPattern('%coffee%'),
-        ],
-        ['findAllByCategory', transactions.findAllByCategory('cat1'), dao.findAllByCategory('cat1')],
-        ['findAllByAccount', transactions.findAllByAccount('acc1'), dao.findAllByAccount('acc1')],
-        ['findAllByLoanId', transactions.findAllByLoanId('loan'), dao.findAllByLoanId('loan')],
-      ];
-      for (const [name, now, old] of cases) {
-        expect(norm(await now), name).toEqual(norm(await Effect.runPromise(old)));
-      }
-
-      const one = async (now: Promise<Transaction | null>, old: Effect.Effect<TransactionEntity | null>) => {
-        const [a, b] = [await now, await Effect.runPromise(old)];
-        return [a == null ? null : norm([a]), b == null ? null : norm([b])];
-      };
-      const [a1, b1] = await one(transactions.findById('t7'), dao.findById('t7'));
-      expect(a1).toEqual(b1);
-      const [a2, b2] = await one(transactions.findLoanTransaction('loan'), dao.findLoanTransaction('loan'));
-      expect(a2).toEqual(b2);
-      const [a3, b3] = await one(transactions.findLoanRecordTransaction('rec'), dao.findLoanRecordTransaction('rec'));
-      expect(a3).toEqual(b3);
-
-      expect(await transactions.countHappenedTransactions()).toBe(
-        await Effect.runPromise(dao.countHappenedTransactions()),
-      );
-      expect(await transactions.countByTitleMatchingPattern('%e%')).toBe(
-        await Effect.runPromise(dao.countByTitleMatchingPattern('%e%')),
-      );
-      expect(await transactions.countByTitleMatchingPatternAndCategoryId('%e%', 'cat1')).toBe(
-        await Effect.runPromise(dao.countByTitleMatchingPatternAndCategoryId('%e%', 'cat1')),
-      );
-      expect(await transactions.countByTitleMatchingPatternAndAccountId('%e%', 'acc1')).toBe(
-        await Effect.runPromise(dao.countByTitleMatchingPatternAndAccountId('%e%', 'acc1')),
-      );
-    });
-
-    it('rows written by the old WriteTransactionDao read back identically', async () => {
-      await transactions.deleteAll();
-      const entities = await Effect.runPromise(db.transactionDao.findAll());
-      expect(entities).toEqual([]);
-      // write through the old DAO, read through the new module
-      const fixtureAsEntities = FIXTURE as unknown as TransactionEntity[];
-      await Effect.runPromise(db.writeTransactionDao.saveMany(fixtureAsEntities));
-      expect(norm(await transactions.findByIds(ids(FIXTURE)))).toEqual(
-        norm(await Effect.runPromise(db.transactionDao.findByIds(ids(FIXTURE)))),
-      );
     });
   });
 });

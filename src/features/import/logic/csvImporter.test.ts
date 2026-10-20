@@ -19,7 +19,7 @@ import {
   trimmedRows,
   useFixedClock,
 } from '../../../../test/csvImportFixture';
-import { closeInMemoryDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { DateMetadata, INITIAL_MAPPINGS, type ColumnMapping, type ColumnMappings } from './columnMapping';
 import { EMPTY_IMPORT_RESULT, importMappedCsv, importSourceCsv } from './csvImporter';
 import { importCsvFile, importFile } from './importFile';

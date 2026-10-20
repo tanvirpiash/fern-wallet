@@ -5,8 +5,9 @@ shims) to Expo's / React's own architecture. Behaviour stays identical; the Kotl
 remain the functional reference. Reference slice: `src/features/exchange-rates/` (data → logic → hook → screen).
 
 ## Stack
-- **No Effect** in new code: `async`/`await`, `try`/`catch`, plain functions and ES modules. Old Effect code calls new
-  code through a thin adapter (`Effect.promise(() => newFn())`, see `SyncExchangeRatesUseCase.ts`) until it's gone.
+- **No Effect, no DI:** `async`/`await`, `try`/`catch`, plain functions and ES modules (the Effect/Hilt runtime is gone
+  since phase C). **App start:** `src/app/_layout.tsx` + `@ivy/core/startup` (`startApp()`: followers, database open,
+  reminders; `useAppTheme()`); headless background tasks open what they need themselves.
 - **Database:** `@ivy/core/db/database` — `queryAll` / `queryFirst` / `queryScalar` / `queryColumn` for reads,
   `execute` / `executeMany` / `clearTables` / `transaction` for writes (serialized; they announce the changed table).
   SQL is the Kotlin `@Query` text **verbatim** with `:name` params (lists expand). Never open another connection.
@@ -39,7 +40,7 @@ src/features/<feature>/
   logic/     plain functions (ported from the live Kotlin Acts / *Logic / use cases)
   hooks/     useXxxScreen() — Query + local state + actions
   screens/   the Fern screens (moved from src/fern/screens/**), components local to the feature
-src/core/    db, storage, i18n, query, appGate, toast, money, time
+src/core/    db, storage, i18n, query, appGate, appContext, startup, toast, money, time, files, background
 ```
 Shared tables live in the feature that owns them (`accounts`, `categories`, `transactions`, `planned`, `budgets`,
 `loans`, `tags`, `settings`, `exchange-rates`); other features import them.
@@ -49,20 +50,14 @@ Shared tables live in the feature that owns them (`accounts`, `categories`, `tra
   backup JSON, same CSV formats.
 - Port behaviour from the **live** code path (legacy Acts/Logic that the current ViewModels call), including Kotlin
   quirks that users can see; drop dead branches. Write a test for each data module (in-memory DB:
-  `test/room/InMemoryRoom.ts`) and for non-trivial logic.
-- When a feature is done: delete its ViewModel/state/event files, remove the VM from `IvyAndroidApp.viewModelLayers`
-  and `test/viewmodel-imports.test.ts`, run `bun scripts/dead-files.mjs "$PWD"` and delete what it reports.
+  `test/db/inMemoryDb.ts`) and for non-trivial logic.
+- After removing code: run `bun scripts/dead-files.mjs "$PWD"` and delete what it reports (DEAD and TEST-ONLY).
 - Gates before every commit: `bun run typecheck`, `bun run lint` (0 errors), `bun run format`, `bun run test`.
   `bunx expo export` rewrites `tsconfig.json` → `git checkout tsconfig.json` afterwards.
 
-## Bridges to not-yet-migrated code (`@ivy/core/legacy`)
-- Shared domain logic that hasn't been ported yet (legacy Acts / `*Logic` in `src/wallet/domain`, `src/legacy`,
-  `src/domain`) may be called from a hook or logic module with `await runLegacy(effect)` — resolve the service with
-  `Effect.gen(function* () { const act = yield* SomeAct.Tag; return yield* act.invoke(…) })`. Don't copy shared logic
-  into a feature; the domain pass ports it once.
+## App-wide state
 - App-wide session state (selected period, start day of month, running theme, backup flag) is the zustand store
-  `@ivy/core/appContext` (`useAppContext((s) => s.selectedPeriod)` in components, `useAppContext.getState()` anywhere,
-  legacy Effect code included).
+  `@ivy/core/appContext` (`useAppContext((s) => s.selectedPeriod)` in components, `useAppContext.getState()` anywhere).
 
 ## Animations
 - **No Reanimated layout animations** (`entering=`, `exiting=`, `layout={…}`): on the emulator they sometimes never

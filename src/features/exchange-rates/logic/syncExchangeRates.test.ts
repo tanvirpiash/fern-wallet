@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { findAllRates, saveRate } from '../data/exchangeRates';
 import { syncExchangeRates } from './syncExchangeRates';
 
@@ -12,7 +12,7 @@ describe('syncExchangeRates', () => {
       'fetch',
       vi.fn(async () => new Response(EUR_RATES, { status: 200, headers: { 'Content-Type': 'application/json' } })),
     );
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
   });
 
   afterEach(() => {

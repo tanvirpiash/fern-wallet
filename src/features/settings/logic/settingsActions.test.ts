@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { resetAppContext, setTheme, useAppContext } from '@ivy/core/appContext';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -45,7 +45,7 @@ const row = (overrides: Partial<Settings> = {}): Settings => ({
 
 describe('settings actions', () => {
   beforeEach(async () => {
-    await inMemoryIvyRoomDatabase();
+    await openInMemoryDatabase();
     await save(row());
     prefs.clear();
     vi.clearAllMocks();

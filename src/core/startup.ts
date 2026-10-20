@@ -1,0 +1,84 @@
+/**
+ * App start (UI process), run once by the root layout before the first screen renders:
+ *  - app-wide followers: query invalidation on data / settings changes, the app gate, the app lock, reminder
+ *    rescheduling;
+ *  - one-time cleanup of the old WorkManager emulation's native registrations (background, failures only logged);
+ *  - the database: opened (created / migrated) before anything reads it;
+ *  - reminders scheduled (once onboarding is done).
+ *
+ * Headless starts (background tasks, `index.ts` imports) don't run this: each task opens what it needs itself
+ * (Drive auto-backup: `openAppDatabase()` in `runDriveAutoBackup`).
+ */
+import { useEffect, useState } from 'react';
+import { useColorScheme } from 'react-native';
+import { Theme } from '@ivy/base/legacy/Theme';
+import { initStartDayOfMonth, setTheme, useAppContext } from '@ivy/core/appContext';
+import { followAppGate } from '@ivy/core/appGate';
+import { cleanUpLegacyWork } from '@ivy/core/background/legacyWorkCleanup';
+import { openAppDatabase, queryScalar } from '@ivy/core/db/database';
+import { connectQueryInvalidation } from '@ivy/core/query';
+import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { followAppLock } from '@ivy/features/app-lock/appLock';
+import { followTransactionReminders, scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
+
+let starting: Promise<void> | null = null;
+
+/** The one-time app start (idempotent; a failed start can be retried). */
+export function startApp(): Promise<void> {
+  starting ??= runStart().catch((e: unknown) => {
+    starting = null;
+    throw e;
+  });
+  return starting;
+}
+
+async function runStart(): Promise<void> {
+  const remindersEnabled = () => prefs.getBoolean(PrefKey.onboardingCompleted, false);
+  connectQueryInvalidation();
+  followAppGate();
+  followAppLock();
+  followTransactionReminders(remindersEnabled);
+  cleanUpLegacyWork().catch((e: unknown) => console.warn('[startup] legacy work cleanup failed', e));
+  await openAppDatabase();
+  if (remindersEnabled()) {
+    scheduleTransactionReminders().catch((e: unknown) => console.warn('[startup] reminder scheduling failed', e));
+  }
+}
+
+/** Starts the app on mount; true once the start has completed (a failed start is logged and stays false). */
+export function useAppStarted(): boolean {
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    startApp()
+      .then(() => {
+        if (!cancelled) setStarted(true);
+      })
+      .catch((e: unknown) => console.error('[startup] start failed', e));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return started;
+}
+
+/**
+ * The running theme (Kotlin `RootViewModel.start`): the saved one, else the system's; reloaded when the system theme
+ * changes. Also puts the stored start day of the month into the app context. Returns the theme and whether the
+ * system is dark (for "follow the system" themes).
+ */
+export function useAppTheme(): { theme: Theme; systemDark: boolean } {
+  const systemDark = useColorScheme() === 'dark';
+  const theme = useAppContext((s) => s.theme);
+  useEffect(() => {
+    void loadTheme(systemDark);
+  }, [systemDark]);
+  return { theme, systemDark };
+}
+
+async function loadTheme(systemDark: boolean): Promise<void> {
+  const saved = await queryScalar<string>('SELECT theme FROM settings LIMIT 1');
+  const theme = (saved != null && (Object.values(Theme) as string[]).includes(saved) ? saved : null) as Theme | null;
+  setTheme(theme ?? (systemDark ? Theme.DARK : Theme.LIGHT));
+  initStartDayOfMonth();
+}
