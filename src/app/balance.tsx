@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { BalanceScreen } from '@ivy/fern/screens/loans/BalanceScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { BalanceScreen } from '@ivy/features/balance/screens/BalanceScreen';
 
 export default function BalanceRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <BalanceScreen />
-    </RestartOnFocus>
-  );
+  return <BalanceScreen />;
 }

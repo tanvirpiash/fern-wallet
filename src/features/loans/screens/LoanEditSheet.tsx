@@ -1,21 +1,18 @@
 /**
- * `LoanEditSheet` — create or edit a loan in a sheet, driven by the VM's `LoanModalData | null`.
+ * `LoanEditSheet` — create or edit a loan in a sheet, driven by the screen's `LoanModalData | null`.
  *
  * Functional reference: Kotlin `LoanModal` (legacy). Produces exactly what it produced:
- * - create → `CreateLoanData` (name trimmed, `Color(argb)`, note via `NotBlankTrimmedString`, account, the
+ * - create → `NewLoanData` (name trimmed, ARGB color, note trimmed or null when blank, account, the
  *   "create main transaction" flag, the picked date/time);
- * - edit → the copied `Loan` (`color.toArgb()`, `accountId`) + `createLoanTransaction`.
+ * - edit → the copied `Loan` (ARGB color, `accountId`) + `createLoanTransaction`.
  * Saving needs a name, an amount > 0 and an account. Editing a loan onto an account in another currency asks for
- * confirmation first, then calls `onPerformCalculations` (VM shows its wait overlay) before saving.
- * Date and time are picked by the VM (`onSetDate` / `onSetTime`); the shown value is `modal.loan.dateTime` or,
- * for a new loan, the VM's `dateTime`.
+ * confirmation first, then calls `onPerformCalculations` (the screen shows its wait overlay) before saving.
+ * Date and time are picked by the screen hook (`onSetDate` / `onSetTime`); the shown value is `modal.loan.dateTime`
+ * or, for a new loan, the hook's `dateTime`.
  */
-import * as Result from 'effect/Result';
+import type { Instant, LocalDateTime } from '@js-joda/core';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { Color } from '@ivy/compose/ui/graphics';
-import { LoanType } from '@ivy/data/model/LoanType';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
 import {
   AccountEditSheet,
   AccountField,
@@ -32,26 +29,24 @@ import {
   useStickyValue,
 } from '@ivy/fern/components';
 import { Button, Card, Dialog, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
-import type { Instant, LocalDateTime } from '@ivy/java/time';
-import type { Account } from '@ivy/legacy/datamodel/Account';
-import type { Loan } from '@ivy/legacy/datamodel/Loan';
-import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
-import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
-import { CreateLoanData } from '@ivy/wallet/domain/deprecated/logic/model/CreateLoanData';
-import type { LoanModalData } from '@ivy/wallet/ui/theme/modal/LoanModal';
-import { ToggleRow } from './shared';
 import { t } from '@ivy/core/i18n';
+import type { Account } from '@ivy/features/accounts/data/accounts';
+import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
+import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
+import { LoanType, type Loan } from '../data/loans';
+import type { NewLoanData } from '../logic/loanWrites';
+import type { LoanModalData } from '../logic/modals';
+import { notBlankTrimmed, ToggleRow } from './shared';
 
 export interface LoanEditSheetProps {
-  /** `state.loanModalData`: null = closed, `loan == null` = create */
+  /** the screen's `loanModalData`: null = closed, `loan == null` = create */
   modal: LoanModalData | null;
-  /** `state.dateTime` (the date/time picked for a new loan) */
+  /** the screen's `dateTime` (the date/time picked for a new loan) */
   dateTime: Instant;
   accounts: readonly Account[];
   onSetDate: () => void;
   onSetTime: () => void;
-  onCreateLoan?: (data: CreateLoanData) => void;
+  onCreateLoan?: (data: NewLoanData) => void;
   onEditLoan?: (loan: Loan, createLoanTransaction: boolean) => void;
   onCreateAccount: (data: CreateAccountData) => void;
   /** edit only: called before saving a currency-changing account switch (Kotlin `onPerformCalculations`) */
@@ -103,10 +98,10 @@ function LoanEditSheetBody({
   // Kotlin: `modal?.loan?.dateTime ?: dateTime.toLocalDateTime()` (re-read on every render: the VM updates it)
   const dateTime: LocalDateTime = data.loan?.dateTime ?? converter.toLocalDateTime(dateTimeParam);
 
-  const enabled = isNotNullOrBlank(name) && amount > 0 && selectedAcc != null;
+  const enabled = name.trim() !== '' && amount > 0 && selectedAcc != null;
 
   const save = (): void => {
-    const noteValue = Result.getOrNull(NotBlankTrimmedString.from(note))?.value ?? null;
+    const noteValue = notBlankTrimmed(note);
     if (loan != null) {
       onEditLoan?.(
         {
@@ -116,26 +111,24 @@ function LoanEditSheetBody({
           note: noteValue,
           type,
           amount,
-          color: Color(color).toArgb(),
+          color: color | 0, // `Color.toArgb()`
           icon,
           accountId: selectedAcc?.id ?? null,
         },
         createLoanTrans,
       );
     } else {
-      onCreateLoan?.(
-        CreateLoanData({
-          name: name.trim(),
-          type,
-          amount,
-          color: Color(color),
-          icon,
-          account: selectedAcc,
-          createLoanTransaction: createLoanTrans,
-          dateTime,
-          note: noteValue,
-        }),
-      );
+      onCreateLoan?.({
+        name: name.trim(),
+        type,
+        amount,
+        color,
+        icon,
+        account: selectedAcc,
+        createLoanTransaction: createLoanTrans,
+        dateTime,
+        note: noteValue,
+      });
     }
     onDismiss();
   };

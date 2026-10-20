@@ -1,34 +1,27 @@
-// UI: Fresh UI (Fern). Logic/contract from Kotlin `LoansScreen` (ported 1:1 in `@ivy/loans/loan`); layout is new.
 /**
  * Loans: what you owe / are owed, pending vs completed loans (segmented tabs), reorder, and "Add loan"
- * (`LoanEditSheet`). Tapping a loan opens `LoanDetailsScreen`.
+ * (`LoanEditSheet`). Tapping a loan opens `LoanDetailsScreen` (`useLoansScreen`).
  */
 import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { composable } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { LoanCard, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
 import { EmptyState, Fab, FText, IconButton, Icons, Screen, Segmented, TopBar, useFern } from '@ivy/fern/ui';
-import type { Account } from '@ivy/legacy/datamodel/Account';
-import { humanReadableType } from '@ivy/legacy/LoanExt';
-import type { DisplayLoan } from '@ivy/loans/loan/data/DisplayLoan';
-import { LoanScreenEvent } from '@ivy/loans/loan/LoanScreenEvent';
-import { LoanTab } from '@ivy/loans/loan/LoanTab';
-import { LoanViewModel } from '@ivy/loans/loan/LoanViewModel';
-import { Routes } from '@ivy/navigation/Screens';
-import { LoanEditSheet } from './LoanEditSheet';
 import { t } from '@ivy/core/i18n';
+import type { Account } from '@ivy/features/accounts/data/accounts';
+import { Routes } from '@ivy/navigation/Screens';
+import { LoanTab, useLoansScreen } from '../hooks/useLoansScreen';
+import type { DisplayLoan } from '../logic/loanList';
+import { LoanEditSheet } from './LoanEditSheet';
+import { loanTypeLabel } from './shared';
 
 const TAB_OPTIONS = [
   { value: LoanTab.PENDING, label: 'Pending', icon: Icons.Clock },
   { value: LoanTab.COMPLETED, label: 'Completed', icon: Icons.Success },
 ] as const;
 
-export const LoansScreen = composable(function LoansScreen(): ReactNode {
-  const viewModel = screenScopedViewModel(LoanViewModel);
-  const state = viewModel.uiState();
-  const onEvent = (e: LoanScreenEvent): void => viewModel.onEvent(e);
+export function LoansScreen(): ReactNode {
+  const state = useLoansScreen();
   const { space } = useFern();
 
   const pending = state.selectedTab === LoanTab.PENDING;
@@ -45,11 +38,7 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
   const header = (
     <View style={{ gap: space.l, paddingBottom: space.l }}>
       <OweSummary owe={state.totalOweAmount} owed={state.totalOwedAmount} />
-      <Segmented
-        options={TAB_OPTIONS}
-        value={state.selectedTab}
-        onChange={(tab) => onEvent(LoanScreenEvent.OnTabChanged({ tab }))}
-      />
+      <Segmented options={TAB_OPTIONS} value={state.selectedTab} onChange={state.setTab} />
     </View>
   );
 
@@ -66,20 +55,20 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
                 <IconButton
                   icon={state.paidOffLoanVisibility ? Icons.Hide : Icons.Show}
                   label={state.paidOffLoanVisibility ? 'Hide paid-off loans' : 'Show paid-off loans'}
-                  onPress={() => onEvent(LoanScreenEvent.OnTogglePaidOffLoanVisibility)}
+                  onPress={state.togglePaidOffLoanVisibility}
                 />
               )}
               <IconButton
                 icon={Icons.Sort}
                 label={t('reorder')}
                 disabled={tabLoans.length < 2}
-                onPress={() => onEvent(LoanScreenEvent.OnReOrderModalShow({ show: true }))}
+                onPress={() => state.showReorderModal(true)}
               />
             </>
           }
         />
       }
-      fab={<Fab icon={Icons.Add} label={t('add_loan')} extended onPress={() => onEvent(LoanScreenEvent.OnAddLoan)} />}
+      fab={<Fab icon={Icons.Add} label={t('add_loan')} extended onPress={state.addLoan} />}
     >
       <FlatList
         data={loans}
@@ -101,7 +90,7 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
               title="Paid-off loans are hidden"
               message={`${tabLoans.length} completed ${tabLoans.length === 1 ? 'loan' : 'loans'}`}
               action="Show"
-              onAction={() => onEvent(LoanScreenEvent.OnTogglePaidOffLoanVisibility)}
+              onAction={state.togglePaidOffLoanVisibility}
             />
           ) : (
             <EmptyState icon={Icons.Loans} title={t('no_loans')} message={t('no_loans_description')} />
@@ -111,7 +100,7 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
 
       <ReorderSheet
         visible={state.reorderModalVisible}
-        onDismiss={() => onEvent(LoanScreenEvent.OnReOrderModalShow({ show: false }))}
+        onDismiss={() => state.showReorderModal(false)}
         items={tabLoans}
         keyOf={(it) => it.loan.id}
         renderItem={(it) => (
@@ -119,25 +108,25 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
             iconName={it.loan.icon ?? 'loan'}
             color={it.loan.color}
             title={it.loan.name}
-            subtitle={humanReadableType(it.loan)}
+            subtitle={loanTypeLabel(it.loan)}
           />
         )}
-        onReordered={(reorderedList) => onEvent(LoanScreenEvent.OnReordered({ reorderedList }))}
+        onReordered={state.reorder}
       />
 
       <LoanEditSheet
         modal={state.loanModalData}
         dateTime={state.dateTime}
         accounts={state.accounts}
-        onSetDate={() => onEvent(LoanScreenEvent.OnChangeDate)}
-        onSetTime={() => onEvent(LoanScreenEvent.OnChangeTime)}
-        onCreateLoan={(createLoanData) => onEvent(LoanScreenEvent.OnLoanCreate({ createLoanData }))}
-        onCreateAccount={(accountData) => onEvent(LoanScreenEvent.OnCreateAccount({ accountData }))}
-        onDismiss={() => onEvent(LoanScreenEvent.OnLoanModalDismiss)}
+        onSetDate={state.changeDate}
+        onSetTime={state.changeTime}
+        onCreateLoan={state.createLoan}
+        onCreateAccount={state.createAccount}
+        onDismiss={state.dismissLoanModal}
       />
     </Screen>
   );
-});
+}
 
 /** "You owe" / "You're owed" tiles. Amounts are the VM's preformatted strings; `''` hides a tile. */
 function OweSummary({ owe, owed }: { owe: string; owed: string }): ReactNode {

@@ -1,0 +1,52 @@
+/**
+ * Balance screen state (Kotlin `BalanceViewModel`): the period shown and its numbers; actions to pick a period and to
+ * step a month back / ahead. Stepping ahead also counts the months ahead, which multiplies the planned payments
+ * (Kotlin `numberOfMonthsAhead`).
+ */
+import { useQuery } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
+import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
+import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import type { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import { loadBalance, selectedPeriod, startDayOfMonth, stepMonth } from '../logic/balance';
+
+/** One Kotlin `start(timePeriod)`: the period and the months-ahead count at that moment. */
+interface Start {
+  readonly seq: number;
+  readonly period: TimePeriod;
+  readonly numberOfMonthsAhead: number;
+}
+
+export function useBalanceScreen() {
+  const numberOfMonthsAhead = useRef(1);
+  const [start, setStart] = useState<Start>(() => ({ seq: 0, period: selectedPeriod(), numberOfMonthsAhead: 1 }));
+  const data = useQuery({
+    queryKey: ['balance', start.seq],
+    meta: { tables: [ACCOUNTS_TABLE, TRANSACTIONS_TABLE, EXCHANGE_RATES_TABLE, SETTINGS_TABLE], settings: true },
+    queryFn: () => loadBalance(start.period, start.numberOfMonthsAhead),
+    placeholderData: (previous) => previous,
+  }).data;
+
+  const restart = (period: TimePeriod): void =>
+    setStart((current) => ({ seq: current.seq + 1, period, numberOfMonthsAhead: numberOfMonthsAhead.current }));
+
+  const step = (increment: number): void => {
+    numberOfMonthsAhead.current += increment;
+    const period = stepMonth(start.period, increment);
+    if (period != null) restart(period);
+  };
+
+  return {
+    period: start.period,
+    startDayOfMonth: startDayOfMonth(),
+    baseCurrencyCode: data?.baseCurrencyCode ?? '',
+    currentBalance: data?.currentBalance ?? 0.0,
+    plannedPaymentsAmount: data?.plannedPaymentsAmount ?? 0.0,
+    balanceAfterPlannedPayments: data?.balanceAfterPlannedPayments ?? 0.0,
+    setPeriod: restart,
+    nextMonth: () => step(1),
+    previousMonth: () => step(-1),
+  };
+}

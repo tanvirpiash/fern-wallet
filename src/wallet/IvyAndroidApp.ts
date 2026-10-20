@@ -1,7 +1,6 @@
 import * as Layer from 'effect/Layer';
 import { AccountsViewModel } from '@ivy/accounts/AccountsViewModel';
 import { appContext, Context } from '@ivy/android/content/Context';
-import { BalanceViewModel } from '@ivy/balance/BalanceViewModel';
 import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
@@ -13,13 +12,14 @@ import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
 import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
 import { AppStarter } from '@ivy/domain/AppStarter';
 import { FeaturesViewModel } from '@ivy/features/FeaturesViewModel';
+import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
+import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { CSVViewModel } from '@ivy/importdata/csv/CSVViewModel';
 import { ImportViewModel } from '@ivy/importdata/csvimport/ImportViewModel';
+import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
-import { LoanViewModel } from '@ivy/loans/loan/LoanViewModel';
-import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewModel';
 import { MainViewModel } from '@ivy/main/MainViewModel';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
@@ -32,6 +32,9 @@ import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewMo
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
+import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
+import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
+import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -74,6 +77,13 @@ export class IvyAndroidApp {
         TimeFormatter,
         DateTimePicker,
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
+        // Expo-native features call these through `runLegacy` (features/loans, features/balance)
+        LoanTransactionsLogic,
+        AccountCreator,
+        TransactionRepository,
+        TransactionMapper,
+        CalcWalletBalanceAct,
+        PlannedPaymentsLogic,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -94,13 +104,10 @@ export class IvyAndroidApp {
       SettingsViewModel.deps,
       PlannedPaymentsViewModel.deps,
       EditPlannedViewModel.deps,
-      BalanceViewModel.deps,
       ImportViewModel.deps,
       CSVViewModel.deps,
       ReportViewModel.deps,
       BudgetViewModel.deps,
-      LoanViewModel.deps,
-      LoanDetailsViewModel.deps,
       SearchViewModel.deps,
       FeaturesViewModel.deps,
       DriveBackupViewModel.deps,
