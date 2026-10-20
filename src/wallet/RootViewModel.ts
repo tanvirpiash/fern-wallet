@@ -114,12 +114,16 @@ export class RootViewModel extends ViewModel {
             // initial app locked state
             this._appLocked.value = this.appLockEnabled;
 
+            // NOTE(port): the disclaimer flag is read before navigating (Kotlin reads it after), so the start screen
+            // and the Disclaimer over it are pushed in one tick: the start screen is never shown (or started) before
+            // the Disclaimer covers it, like Kotlin, where only the top screen is composed.
+            const showDisclaimer = !this.startedOnce && !(yield* this.legalRepo.isDisclaimerAccepted());
             if (this.isOnboardingCompleted()) {
               this.navigateOnboardedUser(intent);
             } else {
               this.showStartScreen(Routes.onboarding);
             }
-            if (!this.startedOnce && !(yield* this.legalRepo.isDisclaimerAccepted())) {
+            if (showDisclaimer) {
               router.push(Routes.disclaimer);
             }
             this.startedOnce = true;

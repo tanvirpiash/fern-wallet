@@ -57,6 +57,28 @@ export function useFocusEffect(effect: () => void | (() => void)): void {
   useEffect(effect, [effect]);
 }
 
+/** The route of a test tree: focused unless a test covers it (`navigationStub.setFocused(false)`). */
+export const navigationStub = {
+  focused: true,
+  listeners: new Set<() => void>(),
+  isFocused(): boolean {
+    return navigationStub.focused;
+  },
+  /** Only the navigator `state` event is modeled. */
+  addListener(_event: 'state', cb: () => void): () => void {
+    navigationStub.listeners.add(cb);
+    return () => navigationStub.listeners.delete(cb);
+  },
+  setFocused(focused: boolean): void {
+    navigationStub.focused = focused;
+    for (const cb of navigationStub.listeners) cb();
+  },
+};
+
+export function useNavigation(): typeof navigationStub {
+  return navigationStub;
+}
+
 export function useNavigationContainerRef(): { isReady(): boolean } {
   return { isReady: () => true };
 }

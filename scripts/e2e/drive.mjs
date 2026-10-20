@@ -100,6 +100,11 @@ const back = async () => {
   await sleep(1000);
 };
 
+// The app's window is on top (not the launcher after a back press exited it): the UI tree belongs to the app.
+async function appInForeground() {
+  return (await nodes()).some((n) => n.pkg === APP_ID);
+}
+
 function appRunning() {
   try {
     return adb('shell', 'pidof', APP_ID).trim().length > 0;
@@ -130,6 +135,7 @@ async function step(name, fn) {
     entry.error = String(e?.message ?? e);
   }
   entry.running = appRunning();
+  entry.foreground = entry.running && (await appInForeground());
   if (!entry.running) entry.ok = false;
   try {
     entry.screenshot = await shot(name);
@@ -141,7 +147,8 @@ async function step(name, fn) {
   console.log(
     `${entry.ok ? 'PASS' : 'FAIL'} ${name}${entry.error ? ` — ${entry.error}` : ''}${entry.running ? '' : ' (app not running)'}`,
   );
-  if (!entry.running) await launch();
+  // A crash (process gone) or a back press that left the app (launcher on top): start it again for the next step.
+  if (!entry.running || !entry.foreground) await launch();
   return entry.ok;
 }
 
@@ -152,8 +159,11 @@ async function launch() {
 
 // Back to the main screen (Home tab) after a failed or finished step.
 async function home() {
-  for (let i = 0; i < 4 && !(await visible('Home', 1500)); i++) await back();
-  if (!appRunning()) await launch();
+  for (let i = 0; i < 4 && !(await visible('Home', 1500)); i++) {
+    await back();
+    if (!(await appInForeground())) break;
+  }
+  if (!appRunning() || !(await appInForeground())) await launch();
   if (await visible('Home', 3000)) await tap('Home', 2000);
 }
 
@@ -186,7 +196,8 @@ async function main() {
     await step('disclaimer-accept', acceptDisclaimer);
   }
 
-  if (await visible('Offline account', 3000)) await step('onboarding-offline', () => tap('Offline account'));
+  // The login section appears ~1 s after the onboarding splash (OnboardingRouter.splashNext) + its entering animation.
+  if (await visible('Offline account', 15000)) await step('onboarding-offline', () => tap('Offline account'));
   if (await visible('Start fresh', 5000)) await step('onboarding-start-fresh', () => tap('Start fresh'));
   if (await visible(/^Set [A-Z]{3}$/, 5000)) await step('onboarding-currency', () => tap(/^Set [A-Z]{3}$/));
   if (await visible('Add accounts', 5000)) await step('onboarding-accounts', () => tap('Next'));
@@ -241,7 +252,7 @@ async function main() {
       '-d',
       'fernwallet://add-transaction?add_transaction_type_extra=EXPENSE',
     );
-    await sleep(3000);
+    if (!(await find(/^(Add|Save)$|Expense/, 15000))) throw new Error('no edit-transaction screen after the deep link');
   });
   await home();
 
