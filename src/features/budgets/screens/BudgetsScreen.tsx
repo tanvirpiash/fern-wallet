@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { t } from '@ivy/core/i18n';
-import { ReorderItemLabel, ReorderSheet, timeServices } from '@ivy/fern/components';
+import { ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
 import {
   Card,
   EmptyState,
@@ -18,7 +18,6 @@ import {
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
-import { toDisplay } from '@ivy/legacy/data/model/FromToTimeRange';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { useBudgetsScreen } from '../hooks/useBudgetsScreen';
 import { determineBudgetType, parseCategoryIds } from '../logic/budgetIds';
@@ -26,6 +25,7 @@ import type { DisplayBudget } from '../logic/budgetTotals';
 import type { BudgetsOverview } from '../logic/loadBudgets';
 import { BudgetCard } from './BudgetCard';
 import { BudgetEditSheet } from './BudgetEditSheet';
+import { rangeToDisplay } from '@ivy/core/time/period';
 
 export function BudgetsScreen(): ReactNode {
   const screen = useBudgetsScreen();
@@ -129,7 +129,7 @@ function BudgetHeader({
   const currency = overview.baseCurrency;
   const hasCategoryBudgets = overview.categoryBudgetsTotal > 0;
   const hasAppBudget = overview.appBudgetMax > 0;
-  const range = toDisplay(overview.timeRange, timeServices().formatter);
+  const range = rangeToDisplay(overview.timeRange);
 
   // Kotlin's "Budget info: …" line, kept as the tiles' accessibility text
   const categoryBudgetText = hasCategoryBudgets

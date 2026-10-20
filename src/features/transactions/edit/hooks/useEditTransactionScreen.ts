@@ -21,7 +21,6 @@ import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
 import { useFeature } from '@ivy/features/feature-flags/hooks/useFeature';
 import * as settings from '@ivy/features/settings/data/settings';
-import { timeServices } from '@ivy/fern/components';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
 import { resetTo } from '@ivy/navigation/routing';
 import { Routes, type EditTransactionScreen } from '@ivy/navigation/Screens';
@@ -54,6 +53,16 @@ import {
 } from '../logic/editTransaction';
 import * as legacy from '../logic/legacy';
 import { suggestTitles } from '../logic/titleSuggestions';
+import {
+  nowInstant,
+  nowLocalTime,
+  toLocalDate,
+  toLocalDateTime,
+  toLocalTime,
+  toUTC,
+  today,
+} from '@ivy/core/time/clock';
+import { pickDate, pickDateOfInstant, pickTime } from '@ivy/core/time/pickers';
 
 /** Kotlin `tagSearchDebounceTimeInMills` */
 const TAG_SEARCH_DEBOUNCE_MS = 500;
@@ -248,7 +257,6 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     try {
       const s = stateRef.current;
       const f = fields.current;
-      const { provider } = timeServices();
       f.loaded = transactionToSave(
         loadedTransaction(),
         {
@@ -263,7 +271,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
           paidFor: f.paidHistory,
           categoryId: s.category?.id.value ?? null,
         },
-        provider.utcNow(),
+        nowInstant(),
       );
 
       if (f.loaded.loanId != null) {
@@ -343,7 +351,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
   };
 
   const updateDateTime = (newDateTime: LocalDateTime): void => {
-    const newDateTimeUtc = timeServices().converter.toUTC(newDateTime);
+    const newDateTimeUtc = toUTC(newDateTime);
     updateLoaded({ dateTime: newDateTimeUtc });
     set({ dateTime: newDateTimeUtc });
     saveIfEditMode();
@@ -361,7 +369,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
   };
 
   const onDueDateChanged = (newDueDate: LocalDateTime | null): void => {
-    const newDueDateUtc = newDueDate != null ? timeServices().converter.toUTC(newDueDate) : null;
+    const newDueDateUtc = newDueDate != null ? toUTC(newDueDate) : null;
     updateLoaded({ dueDate: newDueDateUtc });
     set({ dueDate: newDueDateUtc });
     saveIfEditMode();
@@ -432,35 +440,45 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     onDueDateChanged,
 
     /** Kotlin `handleChangeDate`: the date picker; keeps the time (or now). */
-    onChangeDate: (): void => {
-      legacy.pickDate(fields.current.loaded?.dateTime ?? null, (localDate) => {
-        const { converter, provider } = timeServices();
-        const dateTime = loadedTransaction().dateTime;
-        const localTime = dateTime != null ? converter.toLocalTime(dateTime) : provider.localTimeNow();
-        updateDateTime(localDate.atTime(localTime));
-      });
-    },
+    onChangeDate: (): void =>
+      launch(
+        (async () => {
+          const localDate = await pickDateOfInstant(fields.current.loaded?.dateTime ?? null);
+          if (localDate == null) return;
+          const dateTime = loadedTransaction().dateTime;
+          const localTime = dateTime != null ? toLocalTime(dateTime) : nowLocalTime();
+          updateDateTime(localDate.atTime(localTime));
+        })(),
+      ),
 
     /** Kotlin `handleChangeTime`: the time picker; keeps the date (or today). */
-    onChangeTime: (): void => {
-      const { converter } = timeServices();
-      const initialDateTime = fields.current.loaded?.dateTime ?? null;
-      legacy.pickTime(
-        initialDateTime != null ? converter.toLocalDateTime(initialDateTime).toLocalTime() : null,
-        (localTime) => {
-          const { provider } = timeServices();
+    onChangeTime: (): void =>
+      launch(
+        (async () => {
+          const initialDateTime = fields.current.loaded?.dateTime ?? null;
+          const localTime = await pickTime({
+            initial: initialDateTime != null ? toLocalDateTime(initialDateTime).toLocalTime() : null,
+          });
+          if (localTime == null) return;
           const dateTime = loadedTransaction().dateTime;
-          const localDate = dateTime != null ? converter.toLocalDate(dateTime) : provider.localDateNow();
+          const localDate = dateTime != null ? toLocalDate(dateTime) : today();
           updateDateTime(localDate.atTime(localTime));
-        },
-      );
-    },
+        })(),
+      ),
 
-    /** The planned-for date picker; the new due date is at noon. */
+    /**
+     * The planned-for date picker; the new due date is at noon (cancelling sets the shown day at noon too: the Kotlin
+     * cancel listener reports the initial day).
+     */
     onChangeDueDate: (): void => {
       const dueDate = stateRef.current.dueDate;
       if (dueDate == null) return;
-      legacy.pickDueDate(timeServices().converter.toLocalDate(dueDate), (date) => onDueDateChanged(date.atTime(12, 0)));
+      launch(
+        (async () => {
+          const date = await pickDate({ initial: toLocalDate(dueDate) });
+          if (date != null) onDueDateChanged(date.atTime(12, 0));
+        })(),
+      );
     },
 
     onSetTransactionType: (newTransactionType: TransactionType): void => {
@@ -493,11 +511,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     duplicate: (): void =>
       launch(
         (async () => {
-          await duplicateTransaction(
-            loadedTransaction(),
-            stateRef.current.transactionAssociatedTags,
-            timeServices().provider.utcNow(),
-          );
+          await duplicateTransaction(loadedTransaction(), stateRef.current.transactionAssociatedTags, nowInstant());
           closeScreen();
         })(),
       ),

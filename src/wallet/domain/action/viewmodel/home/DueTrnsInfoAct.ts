@@ -1,7 +1,6 @@
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import type { Transaction } from '@ivy/data/model/Transaction';
 import { injectable } from '@ivy/di/Hilt';
 import { FPAction } from '@ivy/frp/action/FPAction';
@@ -15,21 +14,20 @@ import { IncomeExpensePair } from '../../../pure/data/IncomeExpensePair';
 import { ExchangeTrnArgument, exchangeInBaseCurrency } from '../../../pure/exchange/ExchangeTrns';
 import { sumTrns } from '../../../pure/transaction/FoldTransactions';
 import { expenses, incomes } from '../../../pure/transaction/TrnFunctions';
+import { today } from '@ivy/core/time/clock';
 
 export class DueTrnsInfoAct extends FPAction<DueTrnsInfoAct.Input, DueTrnsInfoAct.Output> {
   static readonly Tag = Context.Service<DueTrnsInfoAct>('com.ivy.wallet.domain.action.viewmodel.home.DueTrnsInfoAct');
   static readonly layer: Layer.Layer<DueTrnsInfoAct> = injectable(
     DueTrnsInfoAct.Tag,
-    () => [DueTrnsAct, AccountByIdAct, ExchangeAct, TimeProvider] as const,
-    (dueTrnsAct, accountByIdAct, exchangeAct, timeProvider) =>
-      new DueTrnsInfoAct(dueTrnsAct, accountByIdAct, exchangeAct, timeProvider),
+    () => [DueTrnsAct, AccountByIdAct, ExchangeAct] as const,
+    (dueTrnsAct, accountByIdAct, exchangeAct) => new DueTrnsInfoAct(dueTrnsAct, accountByIdAct, exchangeAct),
   );
 
   constructor(
     private readonly dueTrnsAct: DueTrnsAct,
     private readonly accountByIdAct: AccountByIdAct,
     private readonly exchangeAct: ExchangeAct,
-    private readonly timeProvider: TimeProvider,
   ) {
     super();
   }
@@ -42,7 +40,7 @@ export class DueTrnsInfoAct extends FPAction<DueTrnsInfoAct.Input, DueTrnsInfoAc
         }),
       this.dueTrnsAct,
       (trns: readonly Transaction[]) => {
-        const dateNow = this.timeProvider.localDateNow();
+        const dateNow = today();
         return trns.filter((it) => input.dueFilter(it, dateNow));
       },
       (dueTrns: readonly Transaction[]) =>

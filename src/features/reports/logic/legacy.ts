@@ -6,8 +6,6 @@
 import * as Effect from 'effect/Effect';
 import type * as Context from 'effect/Context';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { runLegacy } from '@ivy/core/legacy';
 import type { Category } from '@ivy/data/model/Category';
 import type { Tag } from '@ivy/data/model/Tag';
@@ -15,8 +13,6 @@ import type { Transaction } from '@ivy/data/model/Transaction';
 import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { TagRepository } from '@ivy/data/repository/TagRepository';
 import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
-import type { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { type TimePeriod, toRange } from '@ivy/legacy/data/model/TimePeriod';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
@@ -65,11 +61,4 @@ export async function exportCsvToFile(
 ): Promise<void> {
   const useCase = await legacyService(ExportCsvUseCase.Tag);
   await runLegacy(useCase.exportToFile(fileUri, () => Effect.promise(transactions)));
-}
-
-/** `TimePeriod.toRange` with the app's time services. */
-export async function periodRange(period: TimePeriod, startDayOfMonth: number): Promise<FromToTimeRange> {
-  const converter = await legacyService(TimeConverter.Tag);
-  const provider = await legacyService(TimeProvider.Tag);
-  return toRange(period, startDayOfMonth, converter, provider);
 }

@@ -7,7 +7,6 @@ import { useQuery } from '@tanstack/react-query';
 import type { LocalDateTime } from '@js-joda/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { timeServices } from '@ivy/fern/components';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
@@ -27,6 +26,7 @@ import {
 } from '../logic/loanWrites';
 import { LoanModalData, LoanRecordModalData } from '../logic/modals';
 import { pickLoanDate, pickLoanTime, pickRecordDate, pickRecordTime } from './loanDateTime';
+import { nowInstant, toUTC } from '@ivy/core/time/clock';
 
 /** Fire-and-forget like Kotlin's `viewModelScope.launch`: failures are logged. */
 function launch(work: Promise<unknown>): void {
@@ -34,7 +34,6 @@ function launch(work: Promise<unknown>): void {
 }
 
 export function useLoanDetailsScreen(loanId: string) {
-  const { provider, converter } = timeServices();
   const data = useQuery({
     queryKey: ['loanDetails', loanId],
     meta: { tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE, TRANSACTIONS_TABLE] },
@@ -48,7 +47,7 @@ export function useLoanDetailsScreen(loanId: string) {
   // the edited loan had been reloaded. Here it's lowered when that edit is done.
   const [waitModalVisible, setWaitModalVisible] = useState(false);
   /** the date-time picked for a new record */
-  const [dateTime, setDateTime] = useState(() => provider.utcNow());
+  const [dateTime, setDateTime] = useState(() => nowInstant());
 
   const baseCurrency = data?.baseCurrency ?? '';
   const loan = data?.loan ?? null;
@@ -63,13 +62,13 @@ export function useLoanDetailsScreen(loanId: string) {
         ? current
         : { ...current, loan: current.loan != null ? { ...current.loan, dateTime: newDateTime } : null },
     );
-    setDateTime(converter.toUTC(newDateTime));
+    setDateTime(toUTC(newDateTime));
   };
 
   /** Kotlin `updateDateTime`: an edited record gets the new date-time; the screen keeps it for a new one. */
   const updateRecordDateTime = (newDateTime: LocalDateTime): void => {
     if (loanRecordModalData == null) return;
-    const newDateTimeUtc = converter.toUTC(newDateTime);
+    const newDateTimeUtc = toUTC(newDateTime);
     setLoanRecordModalData((current) =>
       current == null
         ? current
@@ -118,13 +117,13 @@ export function useLoanDetailsScreen(loanId: string) {
     // ---------------------------------------------------------------- loan sheet
     dismissLoanModal: () => {
       setLoanModalData(null);
-      setDateTime(provider.utcNow());
+      setDateTime(nowInstant());
     },
     editLoan: (editedLoan: Loan, createTransaction: boolean) =>
       launch(editLoan(loan, editedLoan, createTransaction).finally(() => setWaitModalVisible(false))),
     performCalculation: () => setWaitModalVisible(true),
-    changeLoanDate: () => pickLoanDate(loanModalData, updateLoanDateTime),
-    changeLoanTime: () => pickLoanTime(loanModalData, updateLoanDateTime),
+    changeLoanDate: () => void pickLoanDate(loanModalData, updateLoanDateTime),
+    changeLoanTime: () => void pickLoanTime(loanModalData, updateLoanDateTime),
 
     // ---------------------------------------------------------------- record sheet
     onClickLoanRecord: (record: DisplayLoanRecord) =>
@@ -149,10 +148,10 @@ export function useLoanDetailsScreen(loanId: string) {
     },
     dismissLoanRecordModal: () => {
       setLoanRecordModalData(null);
-      setDateTime(provider.utcNow());
+      setDateTime(nowInstant());
     },
-    changeRecordDate: () => pickRecordDate(loanRecordModalData, updateRecordDateTime),
-    changeRecordTime: () => pickRecordTime(loanRecordModalData, updateRecordDateTime),
+    changeRecordDate: () => void pickRecordDate(loanRecordModalData, updateRecordDateTime),
+    changeRecordTime: () => void pickRecordTime(loanRecordModalData, updateRecordDateTime),
 
     // ---------------------------------------------------------------- delete dialog
     showDeleteModal: setDeleteModalVisible,

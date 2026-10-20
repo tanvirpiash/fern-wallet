@@ -4,13 +4,13 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import type { Category } from '@ivy/data/model/Category';
-import { timeServices } from '@ivy/fern/components';
 import { Card, Chip, ColorDot, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 import { moneyKind, ruleText, typeLabel } from './labels';
 import { t } from '@ivy/core/i18n';
+import { toLocalDateTime } from '@ivy/core/time/clock';
 
 export function PlannedPaymentCard({
   rule,
@@ -33,7 +33,7 @@ export function PlannedPaymentCard({
   const account = accounts.find((it) => it.id === rule.accountId) ?? null;
   const category = rule.categoryId != null ? (categories.find((it) => it.id.value === rule.categoryId) ?? null) : null;
   const currency = account?.currency ?? baseCurrency;
-  const startDate = rule.startDate != null ? timeServices().converter.toLocalDateTime(rule.startDate) : null;
+  const startDate = rule.startDate != null ? toLocalDateTime(rule.startDate) : null;
   const title = isNotNullOrBlank(rule.title) ? (rule.title ?? '') : (category?.name.value ?? typeLabel(rule.type));
 
   return (

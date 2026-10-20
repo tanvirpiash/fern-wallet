@@ -1,22 +1,14 @@
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { TimeConverter } from '@ivy/base/time/TimeConverter';
-import type { TimeProvider } from '@ivy/base/time/TimeProvider';
 import type { Transaction as DataTransaction } from '@ivy/data/model/Transaction';
 import { ZoneOffset, type Instant } from '@ivy/java/time';
 import { nn } from '@ivy/kotlin/Kotlin';
 import { dateNowUTC, ivyMaxTime, ivyMinTime } from '@ivy/legacy/utils/DateExt';
-import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
+import { nowInstant, nowLocal, toUTC } from '@ivy/core/time/clock';
+import type { FromToTimeRange } from '@ivy/core/time/period';
 import { ClosedTimeRange } from '@ivy/wallet/domain/pure/data/ClosedTimeRange';
 
-/** @Immutable */
-export interface FromToTimeRange {
-  readonly from: Instant | null;
-  readonly to: Instant | null;
-}
-
-export function FromToTimeRange(p: FromToTimeRange): FromToTimeRange {
-  return p;
-}
+/** The type and its texts live in `@ivy/core/time/period`; the legacy domain's range helpers stay here. */
+export { FromToTimeRange } from '@ivy/core/time/period';
 
 /** Kotlin member `fun from(): Instant` */
 export function from(self: FromToTimeRange): Instant {
@@ -28,13 +20,13 @@ export function to(self: FromToTimeRange): Instant {
   return self.to ?? ivyMaxTime();
 }
 
-export function upcomingFrom(self: FromToTimeRange, timeProvider: TimeProvider): Instant {
-  const startOfDayNowUTC = timeProvider.utcNow();
+export function upcomingFrom(self: FromToTimeRange): Instant {
+  const startOfDayNowUTC = nowInstant();
   return includes(self, startOfDayNowUTC) ? startOfDayNowUTC : from(self);
 }
 
-export function overdueTo(self: FromToTimeRange, timeProvider: TimeProvider): Instant {
-  const startOfDayNowUTC = timeProvider.utcNow();
+export function overdueTo(self: FromToTimeRange): Instant {
+  const startOfDayNowUTC = nowInstant();
   return includes(self, startOfDayNowUTC) ? startOfDayNowUTC : to(self);
 }
 
@@ -42,28 +34,9 @@ export function includes(self: FromToTimeRange, dateTime: Instant): boolean {
   return dateTime.isAfter(from(self)) && dateTime.isBefore(to(self));
 }
 
-export function toDisplay(self: FromToTimeRange, timeFormatter: TimeFormatter): string {
-  const style = TimeFormatter.Style.DateOnly({ includeWeekDay: false });
-  const from = self.from;
-  const to = self.to;
-  if (from != null && to != null) {
-    return `${timeFormatter.formatLocal(from, style)} - ${timeFormatter.formatLocal(to, style)}`;
-  } else if (from != null && to == null) {
-    return `From ${timeFormatter.formatLocal(from, style)}`;
-  } else if (from == null && to != null) {
-    return `To ${timeFormatter.formatLocal(to, style)}`;
-  } else {
-    return 'Range';
-  }
-}
-
 /** @deprecated Uses legacy Transaction */
-export function filterUpcomingLegacy(
-  self: Iterable<Transaction>,
-  timeProvider: TimeProvider,
-  timeConverter: TimeConverter,
-): Transaction[] {
-  const todayStartOfDayUtc_ = todayStartOfDayUtc(timeProvider, timeConverter);
+export function filterUpcomingLegacy(self: Iterable<Transaction>): Transaction[] {
+  const todayStartOfDayUtc_ = todayStartOfDayUtc();
   return Array.from(self).filter(
     // make sure that it's in the future
     (it) => it.dueDate != null && nn(it.dueDate).isAfter(todayStartOfDayUtc_),
@@ -80,20 +53,16 @@ export function filterUpcoming(self: Iterable<DataTransaction>): DataTransaction
 }
 
 /** @deprecated Uses legacy Transaction */
-export function filterOverdueLegacy(
-  self: Iterable<Transaction>,
-  timeProvider: TimeProvider,
-  timeConverter: TimeConverter,
-): Transaction[] {
-  const todayStartOfDayUTC = todayStartOfDayUtc(timeProvider, timeConverter);
+export function filterOverdueLegacy(self: Iterable<Transaction>): Transaction[] {
+  const todayStartOfDayUTC = todayStartOfDayUtc();
   return Array.from(self).filter(
     // make sure that it's in the past
     (it) => it.dueDate != null && nn(it.dueDate).isBefore(todayStartOfDayUTC),
   );
 }
 
-export function todayStartOfDayUtc(timeProvider: TimeProvider, timeConverter: TimeConverter): Instant {
-  return timeConverter.toUTC(timeProvider.localNow().withHour(0).withMinute(0).withSecond(0));
+export function todayStartOfDayUtc(): Instant {
+  return toUTC(nowLocal().withHour(0).withMinute(0).withSecond(0));
 }
 
 export function filterOverdue(self: Iterable<DataTransaction>): DataTransaction[] {

@@ -4,16 +4,13 @@
  * without the accounts excluded from the balance (`CalcWalletBalanceAct`). The stats are the shared legacy domain
  * logic, called through `runLegacy` until the domain pass ports them.
  */
-import * as Effect from 'effect/Effect';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { runLegacy } from '@ivy/core/legacy';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { AccountRepository } from '@ivy/data/repository/AccountRepository';
 import { toImmutableList } from '@ivy/kotlin/collections';
 import type { AccountData } from '@ivy/legacy/data/model/AccountData';
 import { toCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { TimePeriod, toRange } from '@ivy/legacy/data/model/TimePeriod';
+import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
 import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
 import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
@@ -30,17 +27,11 @@ export interface AccountsTabData {
 
 /** The current month for `startDayOfMonth` ("this must be monthly"). */
 function currentMonthRange(startDayOfMonth: number) {
-  return runLegacy(
-    Effect.gen(function* () {
-      const converter = yield* TimeConverter.Tag;
-      const provider = yield* TimeProvider.Tag;
-      return toCloseTimeRange(toRange(TimePeriod.currentMonth(startDayOfMonth), startDayOfMonth, converter, provider));
-    }),
-  );
+  return toCloseTimeRange(toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth));
 }
 
 export async function loadAccountsTab(startDayOfMonth: number): Promise<AccountsTabData> {
-  const range = await currentMonthRange(startDayOfMonth);
+  const range = currentMonthRange(startDayOfMonth);
   // BaseCurrencyAct
   const baseCurrency = (await findSettings()).currency;
   const accounts = toImmutableList(await runLegacy(AccountRepository.Tag.use((it) => it.findAll())));

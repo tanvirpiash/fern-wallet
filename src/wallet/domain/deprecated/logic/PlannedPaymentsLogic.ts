@@ -4,7 +4,6 @@ import type * as Layer from 'effect/Layer';
 import { injectable } from '@ivy/di/Hilt';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { AccountDao } from '@ivy/data/db/dao/read/AccountDao';
 import { PlannedPaymentRuleDao } from '@ivy/data/db/dao/read/PlannedPaymentRuleDao';
 import { SettingsDao } from '@ivy/data/db/dao/read/SettingsDao';
@@ -22,6 +21,7 @@ import { toLegacyDomain as accountToLegacyDomain } from '@ivy/legacy/datamodel/t
 import { toLegacyDomain as plannedPaymentRuleToLegacyDomain } from '@ivy/legacy/datamodel/temp/PlannedPaymentRuleExt';
 import { toDomain, toLegacyDomain as transactionToLegacyDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { ExchangeRatesLogic, sumByDoublePlannedInBaseCurrency } from './currency/ExchangeRatesLogic';
+import { nowInstant } from '@ivy/core/time/clock';
 
 /** @deprecated Migrate to FP Style */
 export class PlannedPaymentsLogic {
@@ -40,7 +40,6 @@ export class PlannedPaymentsLogic {
         TransactionMapper,
         WritePlannedPaymentRuleDao,
         TransactionRepository,
-        TimeProvider,
       ] as const,
     (
       plannedPaymentRuleDao,
@@ -51,7 +50,6 @@ export class PlannedPaymentsLogic {
       transactionMapper,
       plannedPaymentRuleWriter,
       transactionRepository,
-      timeProvider,
     ) =>
       new PlannedPaymentsLogic(
         plannedPaymentRuleDao,
@@ -62,7 +60,6 @@ export class PlannedPaymentsLogic {
         transactionMapper,
         plannedPaymentRuleWriter,
         transactionRepository,
-        timeProvider,
       ),
   );
 
@@ -75,7 +72,6 @@ export class PlannedPaymentsLogic {
     private readonly transactionMapper: TransactionMapper,
     private readonly plannedPaymentRuleWriter: WritePlannedPaymentRuleDao,
     private readonly transactionRepository: TransactionRepository,
-    private readonly timeProvider: TimeProvider,
   ) {}
 
   private static readonly AVG_DAYS_IN_MONTH = 30.436875;
@@ -274,7 +270,7 @@ export class PlannedPaymentsLogic {
         ...transaction,
         paidFor: transaction.dueDate,
         dueDate: null,
-        dateTime: this.timeProvider.utcNow(),
+        dateTime: nowInstant(),
         isSynced: false,
       };
 
@@ -432,7 +428,7 @@ export class PlannedPaymentsLogic {
       paidTransactions.map((it): Transaction => ({
         ...it,
         dueDate: null,
-        dateTime: this.timeProvider.utcNow(),
+        dateTime: nowInstant(),
         isSynced: false,
       }));
 

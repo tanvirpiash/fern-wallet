@@ -6,7 +6,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { LocalDateTime } from '@js-joda/core';
 import { useState } from 'react';
-import { timeServices } from '@ivy/fern/components';
 import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
@@ -18,6 +17,7 @@ import { loadLoans, type DisplayLoan } from '../logic/loanList';
 import { addLoan, reorderLoans, type NewLoanData } from '../logic/loanWrites';
 import { LoanModalData } from '../logic/modals';
 import { pickLoanDate, pickLoanTime } from './loanDateTime';
+import { nowInstant, toUTC } from '@ivy/core/time/clock';
 
 export enum LoanTab {
   PENDING = 'PENDING',
@@ -30,7 +30,6 @@ function launch(work: Promise<unknown>): void {
 }
 
 export function useLoansScreen() {
-  const { provider } = timeServices();
   const data = useQuery({
     queryKey: ['loans'],
     meta: { tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE], settings: true },
@@ -43,7 +42,7 @@ export function useLoansScreen() {
   const [reorderModalVisible, setReorderModalVisible] = useState(false);
   const [loanModalData, setLoanModalData] = useState<LoanModalData | null>(null);
   /** the date-time picked for a new loan */
-  const [dateTime, setDateTime] = useState(() => provider.utcNow());
+  const [dateTime, setDateTime] = useState(() => nowInstant());
 
   const baseCurrency = data?.baseCurrency ?? getDefaultFIATCurrency().currencyCode;
   const selectedAccount = data?.selectedAccount ?? null;
@@ -51,13 +50,12 @@ export function useLoansScreen() {
   /** Kotlin `updateDateTime`: an edited loan gets the new date-time; the screen keeps it for a new one. */
   const updateDateTime = (newDateTime: LocalDateTime): void => {
     if (loanModalData == null) return;
-    const { converter } = timeServices();
     setLoanModalData((current) =>
       current == null
         ? current
         : { ...current, loan: current.loan != null ? { ...current.loan, dateTime: newDateTime } : null },
     );
-    setDateTime(converter.toUTC(newDateTime));
+    setDateTime(toUTC(newDateTime));
   };
 
   return {
@@ -81,11 +79,11 @@ export function useLoansScreen() {
     addLoan: () => setLoanModalData(LoanModalData({ loan: null, baseCurrency, selectedAccount })),
     dismissLoanModal: () => {
       setLoanModalData(null);
-      setDateTime(provider.utcNow());
+      setDateTime(nowInstant());
     },
     createLoan: (data: NewLoanData) => launch(addLoan(data)),
     createAccount: (accountData: CreateAccountData) => launch(createAccount(accountData)),
-    changeDate: () => pickLoanDate(loanModalData, updateDateTime),
-    changeTime: () => pickLoanTime(loanModalData, updateDateTime),
+    changeDate: () => void pickLoanDate(loanModalData, updateDateTime),
+    changeTime: () => void pickLoanTime(loanModalData, updateDateTime),
   };
 }

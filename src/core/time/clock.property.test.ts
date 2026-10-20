@@ -1,9 +1,7 @@
 import * as fc from 'fast-check';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Instant, LocalDateTime, ZoneOffset } from '@ivy/java/time';
-import type { TimeConverter } from '../TimeConverter';
-import type { TimeProvider } from '../TimeProvider';
-import { StandardTimeConverter } from './StandardTimeConverter';
+import { Instant, LocalDateTime, ZoneOffset } from '@js-joda/core';
+import { afterEach, describe, expect, it } from 'vitest';
+import { resetClock, setClock, toLocalDate, toLocalDateTime, toUTC } from './clock';
 
 // region Kotest Arbs
 /** Kotest `Arb.zoneOffset()`: any offset in -18:00..+18:00 (second precision). */
@@ -48,25 +46,18 @@ const arbInstantNoEdgecases = fc.noBias(
 );
 // endregion
 
-describe('StandardTimeConverterPropertyTest', () => {
-  const timeProvider = { getZoneId: vi.fn() } as unknown as TimeProvider & {
-    getZoneId: ReturnType<typeof vi.fn>;
-  };
-
-  let converter: TimeConverter;
-
-  beforeEach(() => {
-    converter = new StandardTimeConverter(timeProvider);
-  });
+/** Kotlin `StandardTimeConverterPropertyTest` over the app clock. */
+describe('clock: conversion properties', () => {
+  afterEach(resetClock);
 
   it('LocalDateTime to Instant and backwards', () => {
     fc.assert(
       fc.property(arbZoneOffset, arbLocalDateTime, (zone, original) => {
         // Given
-        timeProvider.getZoneId.mockReturnValue(zone);
+        setClock({ zone });
 
         // When
-        const transformed = converter.toLocalDateTime(converter.toUTC(original));
+        const transformed = toLocalDateTime(toUTC(original));
 
         // Then
         expect(transformed).toEqual(original);
@@ -78,10 +69,10 @@ describe('StandardTimeConverterPropertyTest', () => {
     fc.assert(
       fc.property(arbZoneOffset, arbInstantNoEdgecases, (zone, original) => {
         // Given
-        timeProvider.getZoneId.mockReturnValue(zone);
+        setClock({ zone });
 
         // When
-        const transformed = converter.toUTC(converter.toLocalDateTime(original));
+        const transformed = toUTC(toLocalDateTime(original));
 
         // Then
         expect(transformed).toEqual(original);
@@ -93,13 +84,11 @@ describe('StandardTimeConverterPropertyTest', () => {
     fc.assert(
       fc.property(arbZoneOffset, arbInstantNoEdgecases, (zone, original) => {
         // Given
-        timeProvider.getZoneId.mockReturnValue(zone);
+        setClock({ zone });
 
         // When
-        const originalLocalDateTime = converter.toLocalDateTime(original);
-        const transformed = converter.toUTC(
-          converter.toLocalDate(original).atTime(originalLocalDateTime.toLocalTime()),
-        );
+        const originalLocalDateTime = toLocalDateTime(original);
+        const transformed = toUTC(toLocalDate(original).atTime(originalLocalDateTime.toLocalTime()));
 
         // Then
         expect(transformed).toEqual(original);
@@ -111,10 +100,10 @@ describe('StandardTimeConverterPropertyTest', () => {
     fc.assert(
       fc.property(arbZoneOffset, arbInstant, (zone, original) => {
         // Given
-        timeProvider.getZoneId.mockReturnValue(zone);
+        setClock({ zone });
 
         // When
-        converter.toUTC(converter.toLocalDateTime(original));
+        toUTC(toLocalDateTime(original));
 
         // Then
         // No crashes
@@ -126,11 +115,11 @@ describe('StandardTimeConverterPropertyTest', () => {
     fc.assert(
       fc.property(arbZoneOffset, arbInstant, (zone, original) => {
         // Given
-        timeProvider.getZoneId.mockReturnValue(zone);
+        setClock({ zone });
 
         // When
-        const originalLocalDateTime = converter.toLocalDateTime(original);
-        converter.toUTC(converter.toLocalDate(original).atTime(originalLocalDateTime.toLocalTime()));
+        const originalLocalDateTime = toLocalDateTime(original);
+        toUTC(toLocalDate(original).atTime(originalLocalDateTime.toLocalTime()));
 
         // Then
         // No crashes

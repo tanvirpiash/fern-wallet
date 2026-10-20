@@ -3,7 +3,7 @@ import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test
 import { runLegacy } from '@ivy/core/legacy';
 import * as settings from '@ivy/features/settings/data/settings';
 import { Theme } from '@ivy/features/settings/data/settings';
-import { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import { TimePeriod } from '@ivy/core/time/period';
 import { loadBalance } from './balance';
 
 // The wallet balance and the planned payments amount are legacy Acts (their own tests): the first `runLegacy` call

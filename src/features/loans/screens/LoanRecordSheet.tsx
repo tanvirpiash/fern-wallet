@@ -21,7 +21,6 @@ import {
   AmountSheet,
   DateTimeField,
   FormLabel,
-  timeServices,
   useStickyValue,
 } from '@ivy/fern/components';
 import { Button, Card, Dialog, Divider, IconButton, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
@@ -33,6 +32,7 @@ import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import type { LoanRecordEdit, NewLoanRecordData } from '../logic/loanWrites';
 import type { LoanRecordModalData } from '../logic/modals';
 import { notBlankTrimmed, ToggleRow } from './shared';
+import { toLocalDateTime } from '@ivy/core/time/clock';
 
 export interface LoanRecordSheetProps {
   /** the screen's `loanRecordModalData`: null = closed, `loanRecord == null` = create */
@@ -71,7 +71,6 @@ function LoanRecordSheetBody({
   onDismiss,
 }: LoanRecordSheetProps & { data: LoanRecordModalData; visible: boolean }): ReactNode {
   const { space } = useFern();
-  const { converter } = timeServices();
   const initialRecord = data.loanRecord;
 
   const [note, setNote] = useState(initialRecord?.note ?? '');
@@ -233,7 +232,7 @@ function LoanRecordSheetBody({
         </Card>
 
         <FormLabel>Date</FormLabel>
-        <DateTimeField dateTime={converter.toLocalDateTime(dateTime)} onSetDate={onSetDate} onSetTime={onSetTime} />
+        <DateTimeField dateTime={toLocalDateTime(dateTime)} onSetDate={onSetDate} onSetTime={onSetTime} />
 
         <FormLabel>{t('note')}</FormLabel>
         <TextField value={note} onChangeText={setNote} placeholder={t('note')} multiline autoCapitalize="sentences" />

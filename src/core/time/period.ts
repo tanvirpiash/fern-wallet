@@ -1,0 +1,218 @@
+/**
+ * Time periods (Kotlin `TimePeriod`, `Month`, `FromToTimeRange`, `LastNTimeRange`): a month of a year (months start
+ * on the "start day of month" setting), a from/to range, or the last N days/weeks/months/years — plus their ranges and
+ * texts. Plain values and functions over the app clock (`./clock`).
+ *
+ *   const period = currentMonthPeriod(startDayOfMonth)
+ *   const { from, to } = toRange(period, startDayOfMonth)
+ *   toDisplayShort(period, startDayOfMonth)                  // "March" / "Mar, 2021" / "Mar 5 - Apr 4"
+ */
+import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
+import { t } from '@ivy/core/i18n';
+import type { IntervalType } from '@ivy/data/model/IntervalType';
+import { forDisplay as intervalForDisplay, incrementDate } from '@ivy/legacy/IntervalTypeExt';
+import { nowInstant, nowLocal, todayUtc, toUTC } from './clock';
+import { formatInstant } from './format';
+
+// ---------------------------------------------------------------- Month
+
+export interface Month {
+  /** 1..12 */
+  readonly monthValue: number;
+  readonly name: string;
+}
+
+export function Month(p: Month): Month {
+  return p;
+}
+
+export namespace Month {
+  export function monthsList(): Month[] {
+    return [
+      Month({ monthValue: 1, name: t('january') }),
+      Month({ monthValue: 2, name: t('february') }),
+      Month({ monthValue: 3, name: t('march') }),
+      Month({ monthValue: 4, name: t('april') }),
+      Month({ monthValue: 5, name: t('may') }),
+      Month({ monthValue: 6, name: t('june') }),
+      Month({ monthValue: 7, name: t('july') }),
+      Month({ monthValue: 8, name: t('august') }),
+      Month({ monthValue: 9, name: t('september') }),
+      Month({ monthValue: 10, name: t('october') }),
+      Month({ monthValue: 11, name: t('november') }),
+      Month({ monthValue: 12, name: t('december') }),
+    ];
+  }
+
+  export function fromMonthValue(code: number): Month {
+    const month = monthsList().find((it) => it.monthValue === code);
+    if (month == null) throw new Error(`NoSuchElementException: no month ${code}`);
+    return month;
+  }
+}
+
+/** The month in the current (UTC) year, on today's day of month (clamped by js-joda). */
+export function monthDate(month: Month): LocalDate {
+  return todayUtc().withMonth(month.monthValue);
+}
+
+// ---------------------------------------------------------------- ranges
+
+export interface FromToTimeRange {
+  readonly from: Instant | null;
+  readonly to: Instant | null;
+}
+
+export function FromToTimeRange(p: FromToTimeRange): FromToTimeRange {
+  return p;
+}
+
+export interface LastNTimeRange {
+  readonly periodN: number;
+  readonly periodType: IntervalType;
+}
+
+export function LastNTimeRange(p: LastNTimeRange): LastNTimeRange {
+  return p;
+}
+
+/** Where the last-N range starts (now − N intervals). */
+export function lastNFrom(range: LastNTimeRange): Instant {
+  return incrementDate(range.periodType, nowInstant(), -range.periodN);
+}
+
+/** "3 weeks" */
+export function lastNForDisplay(range: LastNTimeRange): string {
+  return `${range.periodN} ${intervalForDisplay(range.periodType, range.periodN)}`;
+}
+
+/** "Mar 5 - Apr 4" / "From Mar 5" / "To Apr 4" / "Range" (device-local dates). */
+export function rangeToDisplay(range: FromToTimeRange): string {
+  const style = { weekDay: false };
+  const { from, to } = range;
+  if (from != null && to != null) return `${formatInstant(from, style)} - ${formatInstant(to, style)}`;
+  if (from != null) return `From ${formatInstant(from, style)}`;
+  if (to != null) return `To ${formatInstant(to, style)}`;
+  return 'Range';
+}
+
+// ---------------------------------------------------------------- TimePeriod
+
+export interface TimePeriod {
+  readonly month: Month | null;
+  readonly year: number | null;
+  readonly fromToRange: FromToTimeRange | null;
+  readonly lastNRange: LastNTimeRange | null;
+}
+
+export function TimePeriod(p: Partial<TimePeriod> = {}): TimePeriod {
+  return { month: null, year: null, fromToRange: null, lastNRange: null, ...p };
+}
+
+/**
+ * The monthly period running today (UTC date):
+ * 1. startDayOfMonth = 1, today = Nov. 10 → Nov. 1 - Nov. 30
+ * 2. startDayOfMonth = 10, today = Nov. 9 → Oct. 10 - Nov. 9
+ * 3. startDayOfMonth = 10, today = Nov. 10 → Nov. 10 - Dec. 9
+ */
+export function currentMonthPeriod(startDayOfMonth: number): TimePeriod {
+  const todayDate = todayUtc();
+  // e.g. month = Nov, startDate = 7: the period runs from Nov (7) till Dec (6) → a new period starts once today >= 7
+  const newPeriodStarted = todayDate.dayOfMonth() >= startDayOfMonth;
+  // not started yet: the ongoing period is the previous month's
+  const periodDate = newPeriodStarted ? todayDate : todayDate.minusMonths(1);
+  return TimePeriod({ month: Month.fromMonthValue(periodDate.monthValue()), year: periodDate.year() });
+}
+
+export function isValid(period: TimePeriod): boolean {
+  return period.month != null || period.fromToRange != null || period.lastNRange != null;
+}
+
+/** The month period `increment` months away from `month` of `year`. */
+export function incrementMonthPeriod(month: Month, increment: number, year: number): TimePeriod {
+  const incremented = monthDate(month).withYear(year).plusMonths(increment);
+  return TimePeriod({ month: Month.fromMonthValue(incremented.monthValue()), year: incremented.year() });
+}
+
+/** The day `targetDayOfMonth` of `date`'s month, or the month's last day when it's shorter. */
+export function withDayOfMonthSafe(date: LocalDate, targetDayOfMonth: number): LocalDate {
+  const maxDayOfMonth = date.lengthOfMonth();
+  return date.withDayOfMonth(targetDayOfMonth > maxDayOfMonth ? maxDayOfMonth : targetDayOfMonth);
+}
+
+export function atEndOfDay(date: LocalDate): LocalDateTime {
+  return date.atTime(23, 59, 59);
+}
+
+function startOfMonth(date: LocalDate): Instant {
+  return toUTC(date.withDayOfMonth(1).atStartOfDay());
+}
+
+function endOfMonth(date: LocalDate): Instant {
+  return toUTC(date.withDayOfMonth(date.lengthOfMonth()).atTime(LocalTime.MAX));
+}
+
+/** e.g. start day 14: 14.10 00:00 – 13.11 23:59:59 (device-local). */
+function customStartDayOfMonthPeriodRange(date: LocalDate, startDayOfMonth: number): readonly [Instant, Instant] {
+  const from = toUTC(withDayOfMonthSafe(date, startDayOfMonth).atStartOfDay());
+  // startDayOfMonth != 1 shifts the month N days forward, so `to` is in the next month (14.10-13.11, not 14.10-14.11)
+  const to = toUTC(atEndOfDay(withDayOfMonthSafe(date.plusMonths(1), startDayOfMonth).minusDays(1)));
+  return [from, to];
+}
+
+/** The period's instants. A period without month / range / last N is the current (UTC) month. */
+export function toRange(period: TimePeriod, startDayOfMonth: number): FromToTimeRange {
+  const { month, year, fromToRange, lastNRange } = period;
+  if (month != null) {
+    const date = year != null ? monthDate(month).withYear(year) : monthDate(month);
+    const [from, to] =
+      startDayOfMonth !== 1
+        ? customStartDayOfMonthPeriodRange(date, startDayOfMonth)
+        : ([startOfMonth(date), endOfMonth(date)] as const);
+    return FromToTimeRange({ from, to });
+  }
+  if (fromToRange != null) return fromToRange;
+  if (lastNRange != null) return FromToTimeRange({ from: lastNFrom(lastNRange), to: nowInstant() });
+  const date = todayUtc();
+  return FromToTimeRange({ from: startOfMonth(date), to: endOfMonth(date) });
+}
+
+const MonthNameAbbreviationLength = 3;
+
+function displayMonthStartingOn1st(period: TimePeriod, month: Month): string {
+  const year = period.year;
+  // another year: "Mar, 2021"
+  if (year != null && nowLocal().year() !== year) {
+    return `${month.name.substring(0, MonthNameAbbreviationLength)}, ${year}`;
+  }
+  return month.name;
+}
+
+/** The period chip text: "March", "Mar, 2021", "Mar 5 - Apr 4", "Last 3 weeks", "Custom". */
+export function toDisplayShort(period: TimePeriod, startDayOfMonth: number): string {
+  const { month, fromToRange, lastNRange } = period;
+  if (month != null) {
+    if (startDayOfMonth === 1) return displayMonthStartingOn1st(period, month);
+    const range = toRange(period, startDayOfMonth);
+    const style = { weekDay: false };
+    // Kotlin string templates print `null` for a null `range.from?.formatLocal(style)`
+    const fromText = range.from != null ? formatInstant(range.from, style) : 'null';
+    const toText = range.to != null ? formatInstant(range.to, style) : 'null';
+    return `${fromText} - ${toText}`;
+  }
+  if (fromToRange != null) return rangeToDisplay(fromToRange);
+  if (lastNRange != null) return `Last ${lastNForDisplay(lastNRange)}`;
+  return 'Custom';
+}
+
+/** The period in a sentence: "March", "Mar 5 - Apr 4", "the last 3 weeks". */
+export function toDisplayLong(period: TimePeriod, startDayOfMonth: number): string {
+  const { month, fromToRange, lastNRange } = period;
+  if (month != null) {
+    if (startDayOfMonth === 1) return displayMonthStartingOn1st(period, month);
+    return rangeToDisplay(toRange(period, startDayOfMonth));
+  }
+  if (fromToRange != null) return rangeToDisplay(fromToRange);
+  if (lastNRange != null) return `the last ${lastNForDisplay(lastNRange)}`;
+  return rangeToDisplay(toRange(period, startDayOfMonth));
+}

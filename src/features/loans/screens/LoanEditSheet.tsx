@@ -25,7 +25,6 @@ import {
   FormLabel,
   IconNameField,
   IconPicker,
-  timeServices,
   useStickyValue,
 } from '@ivy/fern/components';
 import { Button, Card, Dialog, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
@@ -37,6 +36,7 @@ import { LoanType, type Loan } from '../data/loans';
 import type { NewLoanData } from '../logic/loanWrites';
 import type { LoanModalData } from '../logic/modals';
 import { notBlankTrimmed, ToggleRow } from './shared';
+import { toLocalDateTime } from '@ivy/core/time/clock';
 
 export interface LoanEditSheetProps {
   /** the screen's `loanModalData`: null = closed, `loan == null` = create */
@@ -77,7 +77,6 @@ function LoanEditSheetBody({
 }: LoanEditSheetProps & { data: LoanModalData; visible: boolean }): ReactNode {
   const { space } = useFern();
   const loan = data.loan;
-  const { converter } = timeServices();
 
   const [name, setName] = useState(loan?.name ?? '');
   const [type, setType] = useState<LoanType>(loan?.type ?? LoanType.BORROW);
@@ -96,7 +95,7 @@ function LoanEditSheetBody({
   const [accountChangeOpen, setAccountChangeOpen] = useState(false);
 
   // Kotlin: `modal?.loan?.dateTime ?: dateTime.toLocalDateTime()` (re-read on every render: the VM updates it)
-  const dateTime: LocalDateTime = data.loan?.dateTime ?? converter.toLocalDateTime(dateTimeParam);
+  const dateTime: LocalDateTime = data.loan?.dateTime ?? toLocalDateTime(dateTimeParam);
 
   const enabled = name.trim() !== '' && amount > 0 && selectedAcc != null;
 

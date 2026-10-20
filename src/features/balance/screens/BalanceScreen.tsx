@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { t } from '@ivy/core/i18n';
-import { PeriodChooser, timeServices } from '@ivy/fern/components';
+import { PeriodChooser } from '@ivy/fern/components';
 import {
   Card,
   FText,
@@ -20,16 +20,14 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
+import { toDisplayShort } from '@ivy/core/time/period';
 import { useBalanceScreen } from '../hooks/useBalanceScreen';
 
 export function BalanceScreen(): ReactNode {
   const state = useBalanceScreen();
   const { colors, space } = useFern();
   const [periodOpen, setPeriodOpen] = useState(false);
-
-  const { converter, provider, formatter } = timeServices();
-  const periodLabel = toDisplayShort(state.period, state.startDayOfMonth, converter, provider, formatter);
+  const periodLabel = toDisplayShort(state.period, state.startDayOfMonth);
   const currency = state.baseCurrencyCode;
   const planned = state.plannedPaymentsAmount;
 

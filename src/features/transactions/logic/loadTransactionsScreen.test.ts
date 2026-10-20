@@ -15,7 +15,7 @@ import { AccountRepository } from '@ivy/data/repository/AccountRepository';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { toBigDecimal } from '@ivy/java/math';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import { TimePeriod } from '@ivy/core/time/period';
 import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';

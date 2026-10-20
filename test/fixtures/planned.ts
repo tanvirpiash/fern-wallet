@@ -3,8 +3,6 @@
  * logic reaches through `runLegacy` (built once per test file on the app runtime).
  */
 import { Instant } from '@js-joda/core';
-import { DeviceTimeProvider } from '@ivy/base/time/impl/DeviceTimeProvider';
-import { StandardTimeConverter } from '@ivy/base/time/impl/StandardTimeConverter';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import type { Account } from '@ivy/features/accounts/data/accounts';
@@ -15,8 +13,6 @@ import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCre
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from '@ivy/features/planned/data/plannedPaymentRules';
-
-export const time = new StandardTimeConverter(new DeviceTimeProvider());
 
 export async function legacyRuntime(): Promise<void> {
   if (!isAppRuntimeReady()) {

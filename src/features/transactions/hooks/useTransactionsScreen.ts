@@ -7,13 +7,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { appRuntime } from '@ivy/di/AppRuntime';
+import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
 import type { Category } from '@ivy/data/model/Category';
-import type { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
-import { incrementMonthPeriod } from '@ivy/legacy/data/model/Month';
+import type { TimePeriod } from '@ivy/core/time/period';
 import type { Account as LegacyAccount } from '@ivy/legacy/datamodel/Account';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
-import { dateNowUTC } from '@ivy/legacy/utils/DateExt';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -58,28 +55,24 @@ function payloadId(list: readonly Transaction[]): number {
   return id;
 }
 
-function walletCtx(): IvyWalletCtx {
-  return appRuntime().runSync(IvyWalletCtx.Tag) as IvyWalletCtx;
-}
-
 interface PeriodState {
   readonly period: TimePeriod;
   readonly startDayOfMonth: number;
 }
 
 /**
- * The app-wide selected period (`IvyWalletCtx`, a plain field): read when the screen is shown, like Kotlin's
+ * The app-wide selected period (`useAppContext`): read when the screen is shown, like Kotlin's
  * `start(screen)` (`timePeriod = ivyContext.selectedPeriod`), so returning from a screen that changed it shows the new
  * period. Changes made here are stored there too (period chooser, month arrows).
  */
 function useSelectedPeriod(): [PeriodState, (period: TimePeriod) => void] {
   const [state, setState] = useState<PeriodState>(() => {
-    const ctx = walletCtx();
+    const ctx = useAppContext.getState();
     return { period: ctx.selectedPeriod, startDayOfMonth: ctx.startDayOfMonth };
   });
   useFocusEffect(
     useCallback(() => {
-      const ctx = walletCtx();
+      const ctx = useAppContext.getState();
       setState((s) =>
         s.period === ctx.selectedPeriod && s.startDayOfMonth === ctx.startDayOfMonth
           ? s
@@ -122,9 +115,8 @@ export function useTransactionsScreen(target: TransactionsTarget) {
   const [confirmText, setConfirmText] = useState('');
 
   const changeMonth = (increment: number): void => {
-    const month = period.month;
-    const year = period.year ?? dateNowUTC().year();
-    if (month != null) setPeriod(incrementMonthPeriod(month, walletCtx(), increment, year));
+    const next = stepSelectedMonth(period, increment);
+    if (next != null) setPeriod(next);
   };
 
   const closeDelete = (): void => {

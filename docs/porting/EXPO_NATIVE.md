@@ -25,7 +25,10 @@ remain the functional reference. Reference slice: `src/features/exchange-rates/`
 - **Texts:** `t('key', …args)` from `@ivy/core/i18n`. **Navigation:** `router` + `Routes` (`src/navigation/Screens.ts`).
 - **Dates:** js-joda stays (`LocalDateTime`/`Instant`); DB columns hold epoch millis — `LocalDateTime` columns are
   UTC-based (`localDateTimeToEpochMilli` / `epochMilliToLocalDateTime` in `@ivy/core/time/dbTime`), `Instant`
-  columns are plain epoch millis. **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
+  columns are plain epoch millis. "Now", zone conversion, texts and periods are plain functions: `@ivy/core/time/clock`
+  (`nowInstant()`, `today()`, `toLocalDateTime(instant)`, `toUTC(localDateTime)`; tests pin it with `setClock`),
+  `…/format` (`formatDateTime(dt, { weekDay, time })`), `…/period` (`TimePeriod`, `toRange`, `toDisplayShort`);
+  native dialogs are awaitable: `await pickDate({ initial })` / `pickTime()` (`…/pickers`, null = cancelled). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
   with `BigDecimal` keep using the existing decimal helpers until `core/money` replaces them.
 - **IDs:** UUID strings (`Crypto.randomUUID()` from expo-crypto for new ids).
 
@@ -57,6 +60,6 @@ Shared tables live in the feature that owns them (`accounts`, `categories`, `tra
   `src/domain`) may be called from a hook or logic module with `await runLegacy(effect)` — resolve the service with
   `Effect.gen(function* () { const act = yield* SomeAct.Tag; return yield* act.invoke(…) })`. Don't copy shared logic
   into a feature; the domain pass ports it once.
-- App-wide legacy state (`IvyWalletCtx`: selected period, start day, main tab, theme) is MobX: read it with
-  `useLegacyValue(() => ivyWalletCtx().selectedPeriod)` (plain components don't re-render on MobX changes otherwise);
-  get the instance with `appRuntime().runSync(IvyWalletCtx.Tag)` or `ivyWalletCtx()` (composition local).
+- App-wide session state (selected period, start day of month, running theme, backup flag) is the zustand store
+  `@ivy/core/appContext` (`useAppContext((s) => s.selectedPeriod)` in components, `useAppContext.getState()` anywhere,
+  legacy Effect code included).

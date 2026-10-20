@@ -1,12 +1,12 @@
 import * as Option from 'effect/Option';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { convertToLocal } from '@ivy/base/time/TimeConversionExt';
 import type { Expense, Income, Transaction, Transfer } from '@ivy/data/model/Transaction';
 import { getAccountId } from '@ivy/data/temp/migration/TempMigrationUtils';
 import type { LocalDate } from '@ivy/java/time';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { accountCurrency } from '../account/AccountFunctions';
+import { zone } from '@ivy/core/time/clock';
 
 // @Pure
 export function expenses(transactions: readonly Transaction[]): Transaction[] {
@@ -25,14 +25,14 @@ export function transfers(transactions: readonly Transaction[]): Transaction[] {
 
 // @Pure
 export function isUpcoming(transaction: Transaction, dateNow: LocalDate): boolean {
-  const dueDate = convertToLocal(transaction.time).toLocalDate() ?? null;
+  const dueDate = transaction.time.atZone(zone()).toLocalDate() ?? null;
   if (dueDate == null) return false;
   return dateNow.isBefore(dueDate) || dateNow.isEqual(dueDate);
 }
 
 // @Pure
 export function isOverdue(transaction: Transaction, dateNow: LocalDate): boolean {
-  const dueDate = convertToLocal(transaction.time).toLocalDate() ?? null;
+  const dueDate = transaction.time.atZone(zone()).toLocalDate() ?? null;
   if (dueDate == null) return false;
   return dateNow.isAfter(dueDate);
 }

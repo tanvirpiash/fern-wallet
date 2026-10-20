@@ -1,17 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
+import { resetAppContext, setTheme, useAppContext } from '@ivy/core/appContext';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findFirst, save, Theme, type Settings } from '../data/settings';
 
-const legacyCtx = vi.hoisted(() => ({ switchTheme: vi.fn(), dataBackupCompleted: false }));
 const legacy = vi.hoisted(() => ({ runLegacy: vi.fn(async () => undefined) }));
 const files = vi.hoisted(() => ({
   createFile: vi.fn(async (_name: string, _mime: string): Promise<string | null> => 'content://new-file'),
   shareFile: vi.fn(async () => undefined),
 }));
 
-vi.mock('@ivy/di/AppRuntime', () => ({ appRuntime: () => ({ runSync: () => legacyCtx }) }));
 vi.mock('@ivy/core/legacy', () => legacy);
 vi.mock('@ivy/core/files', () => files);
 
@@ -46,7 +45,7 @@ describe('settings actions', () => {
     await save(row());
     prefs.clear();
     vi.clearAllMocks();
-    legacyCtx.dataBackupCompleted = false;
+    resetAppContext();
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response(EUR_RATES, { status: 200 })),
@@ -68,9 +67,10 @@ describe('settings actions', () => {
   });
 
   it('switchTheme saves the next theme (sync columns reset) and applies it to the running app', async () => {
+    setTheme(Theme.DARK);
     expect(await switchTheme()).toBe(Theme.LIGHT);
     expect(await findFirst()).toEqual(row({ theme: Theme.LIGHT, isSynced: false }));
-    expect(legacyCtx.switchTheme).toHaveBeenCalledWith(Theme.LIGHT);
+    expect(useAppContext.getState().theme).toBe(Theme.LIGHT);
   });
 
   it('setCurrency saves the currency as given and syncs the rates for it', async () => {
@@ -136,7 +136,7 @@ describe('settings actions', () => {
     expect(legacy.runLegacy).toHaveBeenCalledTimes(1);
     expect(progress).toEqual([true, false]);
     expect(prefs.getBoolean(PrefKey.dataBackupCompleted, false)).toBe(true);
-    expect(legacyCtx.dataBackupCompleted).toBe(true);
+    expect(useAppContext.getState().dataBackupCompleted).toBe(true);
     expect(files.shareFile).toHaveBeenCalledWith('content://new-file', 'application/zip');
   });
 

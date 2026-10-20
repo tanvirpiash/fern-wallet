@@ -1,6 +1,6 @@
-import type { TimeProvider } from '@ivy/base/time/TimeProvider';
 import type { Instant } from '@ivy/java/time';
 import { ivyMinTime } from '@ivy/legacy/utils/DateExt';
+import { nowInstant } from '@ivy/core/time/clock';
 
 export interface ClosedTimeRange {
   readonly from: Instant;
@@ -14,10 +14,10 @@ export function ClosedTimeRange(p: ClosedTimeRange): ClosedTimeRange {
 // companion object
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace ClosedTimeRange {
-  export function allTimeIvy(timeProvider: TimeProvider): ClosedTimeRange {
+  export function allTimeIvy(): ClosedTimeRange {
     return ClosedTimeRange({
       from: ivyMinTime(),
-      to: timeProvider.utcNow(),
+      to: nowInstant(),
     });
   }
 

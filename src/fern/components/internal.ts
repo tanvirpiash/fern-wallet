@@ -1,44 +1,14 @@
 /**
- * Shared helpers for the Fern domain components: time services, account normalisation, form sessions and the
+ * Shared helpers for the Fern domain components: account normalisation, form sessions and the
  * navigation targets the Kotlin list items used.
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import type { Account as DomainAccount } from '@ivy/data/model/Account';
-import { appRuntime } from '@ivy/di/AppRuntime';
 import type { UUID } from '@ivy/kotlin/UUID';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { Routes } from '@ivy/navigation/Screens';
-import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
-
-// ---------------------------------------------------------------- time services
-
-export interface TimeServices {
-  readonly converter: TimeConverter;
-  readonly provider: TimeProvider;
-  readonly formatter: TimeFormatter;
-}
-
-let cachedTime: TimeServices | null = null;
-
-/**
- * The app's `TimeConverter` / `TimeProvider` / `TimeFormatter` singletons (resolved once from the app runtime). The
- * Kotlin list items read them from `LocalTime*` composition locals, which belong to the frozen legacy design layer.
- */
-export function timeServices(): TimeServices {
-  if (cachedTime == null) {
-    const rt = appRuntime();
-    cachedTime = {
-      converter: rt.runSync(TimeConverter.Tag) as TimeConverter,
-      provider: rt.runSync(TimeProvider.Tag) as TimeProvider,
-      formatter: rt.runSync(TimeFormatter.Tag) as TimeFormatter,
-    };
-  }
-  return cachedTime;
-}
 
 // ---------------------------------------------------------------- accounts
 

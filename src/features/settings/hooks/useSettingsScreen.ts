@@ -59,7 +59,7 @@ export function useSettingsScreen() {
     setCurrency: (newCurrency: string) => void setCurrency(newCurrency).catch(logFailure('set currency')),
     setName: (newName: string) => void setName(newName).catch(logFailure('set name')),
     switchTheme: () => void switchTheme().catch(logFailure('switch theme')),
-    setStartDayOfMonth: (day: number) => void setStartDayOfMonth(day).catch(logFailure('set start day')),
+    setStartDayOfMonth: (day: number) => setStartDayOfMonth(day),
     setToggle: (toggle: keyof SettingsToggles, value: boolean) => setToggle(toggle, value),
     exportToCsv: () => void exportToCsv().catch(logFailure('CSV export')),
     backupData: () => void backupData(setExporting).catch(logFailure('backup')),

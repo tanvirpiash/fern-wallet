@@ -12,7 +12,7 @@ import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transact
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { createFile, shareFile } from '@ivy/core/files';
 import { t } from '@ivy/core/i18n';
-import { useLegacyValue } from '@ivy/core/legacy';
+import { useAppContext } from '@ivy/core/appContext';
 import { appDataStore } from '@ivy/core/storage/jsonStore';
 import { Category, CategoryId } from '@ivy/data/model/Category';
 import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
@@ -23,8 +23,8 @@ import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchange
 import { findFirst, SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@ivy/features/tags/data/tags';
 import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import { toRange } from '@ivy/core/time/period';
 import { UUID } from '@ivy/kotlin/UUID';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { getISOFormattedDateTime, timeNowUTC } from '@ivy/legacy/utils/DateExt';
 import { Gray } from '@ivy/wallet/ui/theme/IvyColors';
 import {
@@ -32,7 +32,6 @@ import {
   loadCategories,
   loadLegacyAccounts,
   payOrSkipPlanned,
-  periodRange,
   searchTags,
   skipAllPlanned,
 } from '../logic/legacy';
@@ -79,8 +78,7 @@ interface Applied {
 }
 
 export function useReportScreen() {
-  const ivyContext = ivyWalletCtx();
-  const startDayOfMonth = useLegacyValue(() => ivyContext.startDayOfMonth);
+  const startDayOfMonth = useAppContext((s) => s.startDayOfMonth);
   const [unspecified] = useState(unspecifiedCategory);
   const [applied, setApplied] = useState<Applied>({ filter: null, revision: 0, cleared: false });
   const [transfersAsIncExp, setTransfersAsIncExp] = useState(false);
@@ -137,7 +135,7 @@ export function useReportScreen() {
         baseCurrency: baseCurrency!,
         accounts: f.accounts,
         unspecifiedCategoryId: unspecified.id.value,
-        range: f.period != null ? await periodRange(f.period, startDayOfMonth) : null,
+        range: f.period != null ? toRange(f.period, startDayOfMonth) : null,
       });
     },
     structuralSharing: false,
@@ -214,7 +212,7 @@ export function useReportScreen() {
       if (fileUri == null) return;
       setExporting(true);
       try {
-        const range = filter.period != null ? await periodRange(filter.period, startDayOfMonth) : null;
+        const range = filter.period != null ? toRange(filter.period, startDayOfMonth) : null;
         await exportCsvToFile(fileUri, () =>
           filterReportTransactions({
             filter,

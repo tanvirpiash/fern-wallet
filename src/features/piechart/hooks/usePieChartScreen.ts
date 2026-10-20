@@ -5,20 +5,16 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { Category } from '@ivy/data/model/Category';
-import { useLegacyValue } from '@ivy/core/legacy';
+import { setSelectedPeriod, stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { useLegacyAccounts } from '@ivy/features/reports/hooks/useReportScreen';
-import { periodRange } from '@ivy/features/reports/logic/legacy';
 import { findFirst, SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
 import { UUID } from '@ivy/kotlin/UUID';
-import { incrementMonthPeriod } from '@ivy/legacy/data/model/Month';
-import type { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
-import { dateNowUTC } from '@ivy/legacy/utils/DateExt';
+import { toRange, type TimePeriod } from '@ivy/core/time/period';
 import type { PieChartStatisticScreen } from '@ivy/navigation/Screens';
 import { type CategoryAmount, loadPieChart } from '../logic/pieChart';
 
@@ -31,11 +27,10 @@ function ordered(amounts: readonly CategoryAmount[], selected: Category | null):
 }
 
 export function usePieChartScreen(screen: PieChartStatisticScreen) {
-  const ivyContext = ivyWalletCtx();
-  const startDayOfMonth = useLegacyValue(() => ivyContext.startDayOfMonth);
+  const startDayOfMonth = useAppContext((s) => s.startDayOfMonth);
   // per screen: the report's transactions travel in the screen, not in the query key
   const [screenKey] = useState(() => UUID.randomUUID());
-  const [period, setPeriod] = useState<TimePeriod>(() => ivyContext.selectedPeriod);
+  const [period, setPeriod] = useState<TimePeriod>(() => useAppContext.getState().selectedPeriod);
   const [selected, setSelected] = useState<Category | null>(null);
   const [periodModal, setPeriodModal] = useState<TimePeriod | null>(null);
 
@@ -61,7 +56,7 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
         screen.treatTransfersAsIncomeExpense;
       const result = await loadPieChart({
         baseCurrency: baseCurrency!,
-        range: await periodRange(period, startDayOfMonth),
+        range: toRange(period, startDayOfMonth),
         type: screen.type,
         accountIdFilterList,
         treatTransferAsIncExp,
@@ -83,10 +78,9 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
     setPeriod(next);
   };
   const moveMonth = (increment: number) => {
-    const month = shownPeriod.month;
-    const year = shownPeriod.year ?? dateNowUTC().year();
     // updates the app's selected period too (Kotlin `incrementMonthPeriod`)
-    if (month != null) load(incrementMonthPeriod(month, ivyContext, increment, year));
+    const next = stepSelectedMonth(shownPeriod, increment);
+    if (next != null) load(next);
   };
 
   return {
@@ -110,7 +104,7 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
     nextMonth: () => moveMonth(1),
     previousMonth: () => moveMonth(-1),
     setPeriod: (next: TimePeriod) => {
-      ivyContext.updateSelectedPeriodInMemory(next);
+      setSelectedPeriod(next);
       load(next);
     },
     /** Kotlin `onCategoryClicked`: toggles the highlight (null = Unspecified clears it). */

@@ -2,11 +2,10 @@
  * The edit-transaction screen's calls into not-yet-migrated shared code (`runLegacy`): the loan ↔ transaction sync
  * (`LoanTransactionsLogic`), paying a planned payment (`PlannedPaymentsLogic`), creating accounts / categories
  * (`AccountCreator` / `CategoryCreator`), exchange rates (`ExchangeRatesLogic`), the tag list (`TagRepository`, whose
- * in-memory cache decides the list order) and the app's date / time picker dialogs. Goes away with the domain pass.
+ * in-memory cache decides the list order). Goes away with the domain pass.
  */
 import * as Effect from 'effect/Effect';
 import * as Result from 'effect/Result';
-import type { Instant, LocalDate, LocalTime } from '@js-joda/core';
 import { LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import { runLegacy } from '@ivy/core/legacy';
 import type { Category as DomainCategory } from '@ivy/data/model/Category';
@@ -14,12 +13,9 @@ import type { Tag } from '@ivy/data/model/Tag';
 import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
 import { TagRepository } from '@ivy/data/repository/TagRepository';
 import { TagMapper } from '@ivy/data/repository/mapper/TagMapper';
-import { appRuntime } from '@ivy/di/AppRuntime';
 import type { Transaction } from '@ivy/features/transactions/data/transactions';
 import { toBigDecimal } from '@ivy/java/math';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { ExchangeRatesLogic } from '@ivy/wallet/domain/deprecated/logic/currency/ExchangeRatesLogic';
 import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
@@ -198,23 +194,4 @@ export async function saveTag(tag: Tag): Promise<void> {
 /** Kotlin `tagRepository.deleteById(id)`: the tag and all its associations. */
 export async function deleteTag(tag: Tag): Promise<void> {
   await runLegacy(TagRepository.Tag.use((repository) => repository.deleteById(tag.id)));
-}
-
-// ---------------------------------------------------------------- date / time pickers
-
-function dateTimePicker(): DateTimePicker {
-  return appRuntime().runSync(Effect.service(DateTimePicker.Tag));
-}
-
-export function pickDate(initialDate: Instant | null, onDatePick: (date: LocalDate) => void): void {
-  dateTimePicker().pickDate(initialDate, onDatePick);
-}
-
-export function pickTime(initialTime: LocalTime | null, onTimePick: (time: LocalTime) => void): void {
-  dateTimePicker().pickTime(initialTime, onTimePick);
-}
-
-/** The planned-for date picker (`ivyContext.datePicker`). */
-export function pickDueDate(initialDate: LocalDate, onDatePick: (date: LocalDate) => void): void {
-  ivyWalletCtx().datePicker(null, null, initialDate, onDatePick);
 }

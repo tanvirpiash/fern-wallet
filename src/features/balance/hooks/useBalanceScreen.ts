@@ -9,7 +9,7 @@ import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import type { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import type { TimePeriod } from '@ivy/core/time/period';
 import { loadBalance, selectedPeriod, startDayOfMonth, stepMonth } from '../logic/balance';
 
 /** One Kotlin `start(timePeriod)`: the period and the months-ahead count at that moment. */

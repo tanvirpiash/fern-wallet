@@ -1,15 +1,8 @@
 import type { Context } from '@ivy/android/content/Context';
 import { LocalContext, LocalView, type RootView } from '@ivy/compose/platform';
 import { compositionLocalOf } from '@ivy/compose/runtime';
-import { ivyContext } from '@ivy/design/api/IvyUI';
 import type { RootScreen } from '@ivy/domain/RootScreen';
 import { error } from '@ivy/kotlin/Kotlin';
-import type { IvyWalletCtx } from './IvyWalletCtx';
-
-/** @deprecated Old design system. Use `:ivy-design` and Material3 */
-export function ivyWalletCtx(): IvyWalletCtx {
-  return ivyContext() as IvyWalletCtx;
-}
 
 /**
  * @deprecated Old design system. Use `:ivy-design` and Material3

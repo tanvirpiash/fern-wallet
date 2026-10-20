@@ -1,36 +1,35 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { TestResourceProvider } from '@ivy/base/resource/TestResourceProvider';
-import type { TimeConverter } from '@ivy/base/time/TimeConverter';
-import type { TimeProvider } from '@ivy/base/time/TimeProvider';
-import { Instant, LocalDate, LocalDateTime, LocalTime, ZoneOffset } from '@ivy/java/time';
+import { LocalDate, LocalDateTime, LocalTime, ZoneOffset } from '@js-joda/core';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Locale } from '@ivy/java/util';
-import type { DevicePreferences } from '@ivy/ui/time/DevicePreferences';
-import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
-import { IvyTimeFormatter } from './IvyTimeFormatter';
+import { resetClock, setClock } from './clock';
+import {
+  formatDateTime,
+  formatInstant,
+  formatInstantUtc,
+  formatTime,
+  setUses24HourClock,
+  type DateStyle,
+} from './format';
 
-import Style = TimeFormatter.Style;
-
-describe('IvyTimeFormatterTest', () => {
-  const timeProvider = { localDateNow: vi.fn() };
-  const converter = { toLocalDateTime: vi.fn() };
-  const devicePreferences = {
-    locale: vi.fn(() => Locale.ENGLISH),
-    is24HourFormat: vi.fn(),
+/** Kotlin `IvyTimeFormatterTest` over the plain formatting functions (today / zone / 12-24h pinned per case). */
+describe('format', () => {
+  const Style = {
+    DateOnly: ({ includeWeekDay }: { includeWeekDay: boolean }): DateStyle => ({ weekDay: includeWeekDay }),
+    DateAndTime: ({ includeWeekDay }: { includeWeekDay: boolean }): DateStyle => ({
+      weekDay: includeWeekDay,
+      time: true,
+    }),
   };
+  /** "today" is `date` at noon in UTC */
+  const pinToday = (date: LocalDate): void =>
+    setClock({ now: date.atTime(12, 0).toInstant(ZoneOffset.UTC), zone: ZoneOffset.UTC });
 
-  let formatter: IvyTimeFormatter;
-
-  beforeEach(() => {
-    const resourceProvider = new TestResourceProvider();
-    resourceProvider.putString('yesterday', 'Yesterday');
-    resourceProvider.putString('today', 'Today');
-    resourceProvider.putString('tomorrow', 'Tomorrow');
-    formatter = new IvyTimeFormatter(
-      resourceProvider,
-      timeProvider as unknown as TimeProvider,
-      converter as unknown as TimeConverter,
-      devicePreferences as unknown as DevicePreferences,
-    );
+  const defaultLocale = Locale.getDefault();
+  beforeAll(() => Locale.setDefault(Locale.ENGLISH));
+  afterAll(() => Locale.setDefault(defaultLocale));
+  afterEach(() => {
+    resetClock();
+    setUses24HourClock(null);
   });
 
   const DateOnlyTestCases = {
@@ -98,11 +97,11 @@ describe('IvyTimeFormatterTest', () => {
 
   it.each(Object.entries(DateOnlyTestCases))('validate date-only formatting [%s]', (_name, testCase) => {
     // Given
-    timeProvider.localDateNow.mockReturnValue(testCase.today);
+    pinToday(testCase.today);
     const date = testCase.date;
 
     // When
-    const formatted = formatter.format(date, testCase.style);
+    const formatted = formatDateTime(date, testCase.style);
 
     // Then
     expect(formatted).toEqual(testCase.expectedFormatted);
@@ -148,12 +147,12 @@ describe('IvyTimeFormatterTest', () => {
 
   it.each(Object.entries(DateAndTimeTestCases))('validate date and time formatting [%s]', (_name, testCase) => {
     // Given
-    timeProvider.localDateNow.mockReturnValue(testCase.today);
-    devicePreferences.is24HourFormat.mockReturnValue(testCase.is24HourFormat);
+    pinToday(testCase.today);
+    setUses24HourClock(testCase.is24HourFormat);
     const date = testCase.date;
 
     // When
-    const formatted = formatter.format(date, testCase.style);
+    const formatted = formatDateTime(date, testCase.style);
 
     // Then
     expect(formatted).toEqual(testCase.expectedFormatted);
@@ -184,27 +183,24 @@ describe('IvyTimeFormatterTest', () => {
 
   it.each(Object.entries(TimeFormattingTestCase))('validate time formatting [%s]', (_name, testCase) => {
     // Given
-    devicePreferences.is24HourFormat.mockReturnValue(testCase.is24HourFormat);
+    setUses24HourClock(testCase.is24HourFormat);
     const time = testCase.time;
 
     // When
-    const formatted = formatter.format(time);
+    const formatted = formatTime(time);
 
     // Then
     expect(formatted).toEqual(testCase.expectedFormatted);
   });
 
   it.each(Object.entries(DateOnlyTestCases))('validate Instant - formatLocal (date-only) [%s]', (_name, testCase) => {
-    // Given
-    const instant = Instant.EPOCH;
-    converter.toLocalDateTime.mockImplementation((it: Instant) => {
-      if (!it.equals(instant)) throw new Error(`unexpected toLocalDateTime(${it})`);
-      return testCase.date;
-    });
-    timeProvider.localDateNow.mockReturnValue(testCase.today);
+    // Given: the device zone is UTC+3 and the instant is the case's local date-time there
+    pinToday(testCase.today);
+    setClock({ zone: ZoneOffset.ofHours(3) });
+    const instant = testCase.date.toInstant(ZoneOffset.ofHours(3));
 
     // When
-    const formatted = formatter.formatLocal(instant, testCase.style);
+    const formatted = formatInstant(instant, testCase.style);
 
     // Then
     expect(formatted).toEqual(testCase.expectedFormatted);
@@ -212,11 +208,11 @@ describe('IvyTimeFormatterTest', () => {
 
   it.each(Object.entries(DateOnlyTestCases))('validate Instant - formatUtc (date-only) [%s]', (_name, testCase) => {
     // Given
-    timeProvider.localDateNow.mockReturnValue(testCase.today);
+    pinToday(testCase.today);
     const instant = testCase.date.toInstant(ZoneOffset.UTC);
 
     // When
-    const formatted = formatter.formatUtc(instant, testCase.style);
+    const formatted = formatInstantUtc(instant, testCase.style);
 
     // Then
     expect(formatted).toEqual(testCase.expectedFormatted);

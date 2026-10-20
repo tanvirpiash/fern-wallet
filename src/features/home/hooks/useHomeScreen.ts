@@ -9,9 +9,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { appRuntime } from '@ivy/di/AppRuntime';
-import type { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
+import { setTheme } from '@ivy/core/appContext';
+import type { TimePeriod } from '@ivy/core/time/period';
 import { Routes } from '@ivy/navigation/Screens';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
@@ -61,10 +60,6 @@ const logFailure =
   (e: unknown): void =>
     console.error(`[home] ${what} failed`, e);
 
-function walletCtx(): IvyWalletCtx {
-  return appRuntime().runSync(IvyWalletCtx.Tag) as IvyWalletCtx;
-}
-
 /** `value` for `ms` after `reveal()`, then back (timer cleared on unmount). */
 function useTemporaryReveal(ms: number): [boolean, () => void] {
   const [revealed, setRevealed] = useState(false);
@@ -108,7 +103,7 @@ export function useHomeScreen() {
   // Kotlin `reload`: "used to restore the theme when user imports locally backed up data"
   const theme = data?.theme;
   useEffect(() => {
-    if (theme != null) walletCtx().switchTheme(theme);
+    if (theme != null) setTheme(theme);
   }, [theme]);
 
   const showAccountColors = useShowAccountColors();
