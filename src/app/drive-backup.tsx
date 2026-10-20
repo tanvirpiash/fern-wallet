@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { DriveBackupScreen } from '@ivy/fern/screens/settings/DriveBackupScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { DriveBackupScreen } from '@ivy/features/drive-backup/screens/DriveBackupScreen';
 
 export default function DriveBackupRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <DriveBackupScreen />
-    </RestartOnFocus>
-  );
+  return <DriveBackupScreen />;
 }

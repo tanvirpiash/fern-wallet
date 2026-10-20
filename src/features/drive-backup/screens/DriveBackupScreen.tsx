@@ -1,22 +1,9 @@
 /**
- * Google Drive backup (Fresh UI). Logic = Kotlin `DriveBackupScreen` / `DriveBackupViewModel` 1:1: the connection
- * card (disconnected / connected / needs reconnect), auto backup, "back up now", the backups list with restore and the
- * restore confirmation. The consent glue (launching Google's consent UI) lives here, like in Kotlin.
+ * Google Drive backup (Fresh UI): the connection card (disconnected / connected / needs reconnect), auto backup,
+ * "back up now", the backups list with restore and the restore confirmation. State: `useDriveBackupScreen`.
  */
-import * as Effect from 'effect/Effect';
-import * as Stream from 'effect/Stream';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { composable, LaunchedEffect } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
-import { RESULT_OK } from '@ivy/drivebackup/data/DriveAuthorizer';
-import {
-  DriveBackupUiEvent,
-  type ConnectionUi,
-  type DriveBackupItemUi,
-  type DriveBackupUiState,
-} from '@ivy/drivebackup/ui/DriveBackupStateEvent';
-import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
 import {
   Button,
   Card,
@@ -39,94 +26,76 @@ import {
   type FernIcon,
 } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
+import { useDriveBackupScreen, type ConnectionUi, type DriveBackupItemUi } from '../hooks/useDriveBackupScreen';
 
-type OnEvent = (event: DriveBackupUiEvent) => void;
+type ScreenState = ReturnType<typeof useDriveBackupScreen>;
 
-export const DriveBackupScreen = composable(function DriveBackupScreen(): ReactNode {
-  const viewModel = screenScopedViewModel(DriveBackupViewModel);
-  const uiState = viewModel.uiState();
-  const onEvent: OnEvent = (e) => viewModel.onEvent(e);
-
-  // Kotlin: `LaunchedEffect(viewModel) { consentRequests.collect { consentLauncher.launch(…) } }`.
-  // `launch` doesn't suspend the collector in Kotlin, so the promise is not awaited here either.
-  LaunchedEffect([viewModel], () =>
-    Stream.runForEach(viewModel.consentRequests, (pendingIntent) =>
-      Effect.sync(() => {
-        pendingIntent.launch().then(
-          (r) =>
-            viewModel.onEvent(DriveBackupUiEvent.ConsentResult({ granted: r.resultCode === RESULT_OK, data: r.data })),
-          () => viewModel.onEvent(DriveBackupUiEvent.ConsentResult({ granted: false, data: null })),
-        );
-      }),
-    ),
-  );
-
-  const connected = uiState.connection._tag === 'Connected';
+export function DriveBackupScreen(): ReactNode {
+  const screen = useDriveBackupScreen();
+  const connected = screen.connection.kind === 'connected';
 
   return (
-    <Screen
-      scroll
-      topBar={<TopBar title={t('drive_backup_title')} onBack={() => onEvent(DriveBackupUiEvent.BackClick)} border />}
-    >
-      <ConnectionCard connection={uiState.connection} busy={uiState.busy} onEvent={onEvent} />
+    <Screen scroll topBar={<TopBar title={t('drive_backup_title')} onBack={screen.back} border />}>
+      <ConnectionCard
+        connection={screen.connection}
+        busy={screen.busy}
+        onConnect={screen.connect}
+        onDisconnect={screen.disconnect}
+      />
 
       {connected && (
         <>
-          <BackupCard uiState={uiState} onEvent={onEvent} />
+          <BackupCard screen={screen} />
           <SectionHeader
             title={t('drive_backup_list_title')}
             trailing={
-              uiState.backupsLoading ? (
+              screen.backupsLoading ? (
                 <View style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
                   <Spinner size="small" />
                 </View>
               ) : (
-                <IconButton
-                  icon={Icons.Refresh}
-                  label={t('drive_backup_refresh')}
-                  onPress={() => onEvent(DriveBackupUiEvent.RefreshClick)}
-                />
+                <IconButton icon={Icons.Refresh} label={t('drive_backup_refresh')} onPress={screen.refresh} />
               )
             }
           />
-          <BackupsList uiState={uiState} onEvent={onEvent} />
+          <BackupsList screen={screen} />
         </>
       )}
 
       <Dialog
-        visible={uiState.restoreCandidate != null}
-        onDismiss={() => onEvent(DriveBackupUiEvent.RestoreDismiss)}
+        visible={screen.restoreCandidate != null}
+        onDismiss={screen.dismissRestore}
         title={t('drive_backup_restore_confirm_title')}
         message={
-          uiState.restoreCandidate != null
-            ? t('drive_backup_restore_confirm', uiState.restoreCandidate.createdAt)
+          screen.restoreCandidate != null
+            ? t('drive_backup_restore_confirm', screen.restoreCandidate.createdAt)
             : undefined
         }
         confirmLabel={t('drive_backup_restore')}
         cancelLabel={t('drive_backup_cancel')}
-        onConfirm={() => onEvent(DriveBackupUiEvent.RestoreConfirm)}
+        onConfirm={screen.confirmRestore}
       />
     </Screen>
   );
-});
+}
 
 // ---------------------------------------------------------------- connection
 
 function ConnectionCard({
   connection,
   busy,
-  onEvent,
+  onConnect: connect,
+  onDisconnect: disconnect,
 }: {
   connection: ConnectionUi;
   busy: boolean;
-  onEvent: OnEvent;
+  onConnect: () => void;
+  onDisconnect: () => void;
 }): ReactNode {
   const { space } = useFern();
-  const connect = (): void => onEvent(DriveBackupUiEvent.ConnectClick);
-  const disconnect = (): void => onEvent(DriveBackupUiEvent.DisconnectClick);
 
-  switch (connection._tag) {
-    case 'Disconnected':
+  switch (connection.kind) {
+    case 'disconnected':
       return (
         <Card style={{ marginTop: space.l, gap: space.l }}>
           <CardHeader icon={Icons.CloudOff} tone="neutral" title={t('drive_backup_intro_title')} />
@@ -143,7 +112,7 @@ function ConnectionCard({
           />
         </Card>
       );
-    case 'NeedsReconnect':
+    case 'needsReconnect':
       return (
         <Card style={{ marginTop: space.l, gap: space.l }}>
           <CardHeader icon={Icons.Warning} tone="danger" title={connection.email ?? t('drive_backup_title')} />
@@ -162,7 +131,7 @@ function ConnectionCard({
           </View>
         </Card>
       );
-    case 'Connected':
+    case 'connected':
       return (
         <Card style={{ marginTop: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           <CardHeader
@@ -216,7 +185,7 @@ function CardHeader({
 
 // ---------------------------------------------------------------- backup card
 
-function BackupCard({ uiState, onEvent }: { uiState: DriveBackupUiState; onEvent: OnEvent }): ReactNode {
+function BackupCard({ screen }: { screen: ScreenState }): ReactNode {
   const { space } = useFern();
   const title = t('drive_backup_auto_title');
   return (
@@ -224,38 +193,32 @@ function BackupCard({ uiState, onEvent }: { uiState: DriveBackupUiState; onEvent
       <ListRow
         icon={Icons.Recurring}
         title={title}
-        subtitle={t('drive_backup_auto_description', uiState.maxBackups)}
-        onPress={() => onEvent(DriveBackupUiEvent.AutoBackupToggle({ enabled: !uiState.autoBackupEnabled }))}
-        trailing={
-          <Switch
-            value={uiState.autoBackupEnabled}
-            onChange={(enabled) => onEvent(DriveBackupUiEvent.AutoBackupToggle({ enabled }))}
-            label={title}
-          />
-        }
+        subtitle={t('drive_backup_auto_description', screen.maxBackups)}
+        onPress={() => screen.setAutoBackup(!screen.autoBackupEnabled)}
+        trailing={<Switch value={screen.autoBackupEnabled} onChange={screen.setAutoBackup} label={title} />}
       />
       <Divider inset={space.l} />
       <View style={{ padding: space.l, gap: space.m }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
           <Icon icon={Icons.Clock} size={16} color="textMuted" />
           <FText variant="body" color="textMuted" style={{ flex: 1 }}>
-            {uiState.lastBackup != null ? t('drive_backup_last_backup', uiState.lastBackup) : t('drive_backup_never')}
+            {screen.lastBackup != null ? t('drive_backup_last_backup', screen.lastBackup) : t('drive_backup_never')}
           </FText>
         </View>
-        {uiState.lastError != null && (
+        {screen.lastError != null && (
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.s }}>
             <Icon icon={Icons.Error} size={16} color="danger" />
             <FText variant="caption" color="danger" style={{ flex: 1 }}>
-              {t('drive_backup_last_error', uiState.lastError)}
+              {t('drive_backup_last_error', screen.lastError)}
             </FText>
           </View>
         )}
         <Button
           label={t('drive_backup_now')}
           icon={Icons.CloudUpload}
-          onPress={() => onEvent(DriveBackupUiEvent.BackupNowClick)}
-          loading={uiState.busy}
-          disabled={uiState.busy}
+          onPress={screen.backupNow}
+          loading={screen.busy}
+          disabled={screen.busy}
           fullWidth
         />
       </View>
@@ -265,22 +228,17 @@ function BackupCard({ uiState, onEvent }: { uiState: DriveBackupUiState; onEvent
 
 // ---------------------------------------------------------------- backups list
 
-function BackupsList({ uiState, onEvent }: { uiState: DriveBackupUiState; onEvent: OnEvent }): ReactNode {
-  if (uiState.backups.length === 0) {
-    if (uiState.backupsLoading) {
+function BackupsList({ screen }: { screen: ScreenState }): ReactNode {
+  if (screen.backups.length === 0) {
+    if (screen.backupsLoading) {
       return <SkeletonList count={3} grouped trailing="none" />;
     }
     return <EmptyState icon={Icons.Cloud} title={t('drive_backup_empty')} />;
   }
   return (
     <ListGroup>
-      {uiState.backups.map((backup) => (
-        <BackupRow
-          key={backup.id}
-          backup={backup}
-          enabled={!uiState.busy}
-          onRestore={() => onEvent(DriveBackupUiEvent.RestoreClick({ backup }))}
-        />
+      {screen.backups.map((backup) => (
+        <BackupRow key={backup.id} backup={backup} enabled={!screen.busy} onRestore={() => screen.askRestore(backup)} />
       ))}
     </ListGroup>
   );
