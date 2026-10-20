@@ -5,8 +5,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Color } from '@ivy/compose/ui/graphics';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { appRuntime, initAppRuntime } from '@ivy/di/AppRuntime';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
+import { useAppContext } from '@ivy/core/appContext';
+import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
@@ -53,7 +53,7 @@ describe('main logic', () => {
     prefs.setBoolean(PrefKey.dataBackupCompleted, true);
     await startMain();
     expect(syncExchangeRates).toHaveBeenCalledWith('EUR');
-    expect((appRuntime().runSync(IvyWalletCtx.Tag) as IvyWalletCtx).dataBackupCompleted).toBe(true);
+    expect(useAppContext.getState().dataBackupCompleted).toBe(true);
   });
 
   it('creates an account with its initial balance', async () => {

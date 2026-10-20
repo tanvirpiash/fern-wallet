@@ -4,11 +4,10 @@
  * transaction).
  */
 import * as Effect from 'effect/Effect';
+import { setDataBackupCompleted } from '@ivy/core/appContext';
 import { runLegacy } from '@ivy/core/legacy';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { appRuntime } from '@ivy/di/AppRuntime';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
 import { getBaseCurrency } from '@ivy/features/settings/data/settings';
@@ -19,7 +18,7 @@ import { getBaseCurrency } from '@ivy/features/settings/data/settings';
  */
 export async function startMain(): Promise<void> {
   const baseCurrency = await getBaseCurrency();
-  appRuntime().runSync(IvyWalletCtx.Tag).dataBackupCompleted = prefs.getBoolean(PrefKey.dataBackupCompleted, false);
+  setDataBackupCompleted(prefs.getBoolean(PrefKey.dataBackupCompleted, false));
   await syncExchangeRates(baseCurrency).catch(() => undefined);
 }
 

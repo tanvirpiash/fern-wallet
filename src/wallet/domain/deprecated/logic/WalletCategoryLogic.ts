@@ -6,8 +6,6 @@ import type { UUID } from '@ivy/kotlin/UUID';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { AccountDao } from '@ivy/data/db/dao/read/AccountDao';
 import { SettingsDao } from '@ivy/data/db/dao/read/SettingsDao';
 import { type Category, CategoryId } from '@ivy/data/model/Category';
@@ -37,34 +35,9 @@ export class WalletCategoryLogic {
   );
   static readonly layer: Layer.Layer<WalletCategoryLogic> = injectable(
     WalletCategoryLogic.Tag,
-    () =>
-      [
-        AccountDao,
-        SettingsDao,
-        ExchangeRatesLogic,
-        TransactionRepository,
-        TransactionMapper,
-        TimeProvider,
-        TimeConverter,
-      ] as const,
-    (
-      accountDao,
-      settingsDao,
-      exchangeRatesLogic,
-      transactionRepository,
-      transactionMapper,
-      timeProvider,
-      timeConverter,
-    ) =>
-      new WalletCategoryLogic(
-        accountDao,
-        settingsDao,
-        exchangeRatesLogic,
-        transactionRepository,
-        transactionMapper,
-        timeProvider,
-        timeConverter,
-      ),
+    () => [AccountDao, SettingsDao, ExchangeRatesLogic, TransactionRepository, TransactionMapper] as const,
+    (accountDao, settingsDao, exchangeRatesLogic, transactionRepository, transactionMapper) =>
+      new WalletCategoryLogic(accountDao, settingsDao, exchangeRatesLogic, transactionRepository, transactionMapper),
   );
 
   constructor(
@@ -73,8 +46,6 @@ export class WalletCategoryLogic {
     private readonly exchangeRatesLogic: ExchangeRatesLogic,
     private readonly transactionRepository: TransactionRepository,
     private readonly transactionMapper: TransactionMapper,
-    private readonly timeProvider: TimeProvider,
-    private readonly timeConverter: TimeConverter,
   ) {}
 
   calculateCategoryBalance(
@@ -257,7 +228,6 @@ export class WalletCategoryLogic {
         this.exchangeRatesLogic,
         this.settingsDao,
         this.accountDao,
-        this.timeConverter,
       );
       // }
     });
@@ -294,7 +264,6 @@ export class WalletCategoryLogic {
         this.exchangeRatesLogic,
         this.settingsDao,
         this.accountDao,
-        this.timeConverter,
       );
       // }
     });
@@ -349,12 +318,10 @@ export class WalletCategoryLogic {
     return Effect.gen({ self: this }, function* () {
       return filterUpcomingLegacy(
         (yield* this.transactionRepository.findAllDueToBetweenByCategory(
-          upcomingFrom(range, this.timeProvider), // startDate
+          upcomingFrom(range), // startDate
           to(range), // endDate
           CategoryId(category.id.value), // categoryId
         )).map((it) => toLegacy(it, this.transactionMapper)),
-        this.timeProvider,
-        this.timeConverter,
       );
     });
   }
@@ -363,7 +330,7 @@ export class WalletCategoryLogic {
     return Effect.gen({ self: this }, function* () {
       return filterUpcoming(
         yield* this.transactionRepository.findAllDueToBetweenByCategory(
-          upcomingFrom(range, this.timeProvider), // startDate
+          upcomingFrom(range), // startDate
           to(range), // endDate
           CategoryId(category.id.value), // categoryId
         ),
@@ -376,11 +343,9 @@ export class WalletCategoryLogic {
     return Effect.gen({ self: this }, function* () {
       return filterUpcomingLegacy(
         (yield* this.transactionRepository.findAllDueToBetweenByCategoryUnspecified(
-          upcomingFrom(range, this.timeProvider), // startDate
+          upcomingFrom(range), // startDate
           to(range), // endDate
         )).map((it) => toLegacy(it, this.transactionMapper)),
-        this.timeProvider,
-        this.timeConverter,
       );
     });
   }
@@ -389,7 +354,7 @@ export class WalletCategoryLogic {
     return Effect.gen({ self: this }, function* () {
       return filterUpcoming(
         yield* this.transactionRepository.findAllDueToBetweenByCategoryUnspecified(
-          upcomingFrom(range, this.timeProvider), // startDate
+          upcomingFrom(range), // startDate
           to(range), // endDate
         ),
       );
@@ -446,11 +411,9 @@ export class WalletCategoryLogic {
       return filterOverdueLegacy(
         (yield* this.transactionRepository.findAllDueToBetweenByCategory(
           from(range), // startDate
-          overdueTo(range, this.timeProvider), // endDate
+          overdueTo(range), // endDate
           CategoryId(category.id.value), // categoryId
         )).map((it) => toLegacy(it, this.transactionMapper)),
-        this.timeProvider,
-        this.timeConverter,
       );
     });
   }
@@ -460,7 +423,7 @@ export class WalletCategoryLogic {
       return filterOverdue(
         yield* this.transactionRepository.findAllDueToBetweenByCategory(
           from(range), // startDate
-          overdueTo(range, this.timeProvider), // endDate
+          overdueTo(range), // endDate
           CategoryId(category.id.value), // categoryId
         ),
       );
@@ -473,10 +436,8 @@ export class WalletCategoryLogic {
       return filterOverdueLegacy(
         (yield* this.transactionRepository.findAllDueToBetweenByCategoryUnspecified(
           from(range), // startDate
-          overdueTo(range, this.timeProvider), // endDate
+          overdueTo(range), // endDate
         )).map((it) => toLegacy(it, this.transactionMapper)),
-        this.timeProvider,
-        this.timeConverter,
       );
     });
   }
@@ -486,7 +447,7 @@ export class WalletCategoryLogic {
       return filterOverdue(
         yield* this.transactionRepository.findAllDueToBetweenByCategoryUnspecified(
           from(range), // startDate
-          overdueTo(range, this.timeProvider), // endDate
+          overdueTo(range), // endDate
         ),
       );
     });

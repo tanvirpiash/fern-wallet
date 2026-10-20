@@ -6,9 +6,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { appRuntime } from '@ivy/di/AppRuntime';
+import { useAppContext } from '@ivy/core/appContext';
 import type { AccountData } from '@ivy/legacy/data/model/AccountData';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
 import { useFeature } from '@ivy/features/feature-flags/hooks/useFeature';
@@ -19,7 +18,7 @@ import { loadAccountsTab, reorderAccounts } from '../logic/accountsTab';
 
 const TABLES = [ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, EXCHANGE_RATES_TABLE];
 
-const readStartDayOfMonth = (): number => (appRuntime().runSync(IvyWalletCtx.Tag) as IvyWalletCtx).startDayOfMonth;
+const readStartDayOfMonth = (): number => useAppContext.getState().startDayOfMonth;
 
 export function useAccountsTab() {
   // the app context's start day of the month (Home puts the stored one there), read whenever the tab is shown

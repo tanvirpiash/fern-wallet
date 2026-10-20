@@ -6,8 +6,7 @@
  */
 import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
+import { setStartDayOfMonth } from '@ivy/core/appContext';
 import { runLegacy } from '@ivy/core/legacy';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { getAccountId, getValue } from '@ivy/data/temp/migration/TempMigrationUtils';
@@ -16,8 +15,7 @@ import { findAll as findAllCategories } from '@ivy/features/categories/data/cate
 import { domainCategories } from '@ivy/features/categories/logic/categoryList';
 import { getBaseCurrency } from '@ivy/features/settings/data/settings';
 import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { TimePeriod, toRange } from '@ivy/legacy/data/model/TimePeriod';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
+import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
 import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
 import { HistoryTrnsAct } from '@ivy/wallet/domain/action/transaction/HistoryTrnsAct';
 import { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
@@ -93,14 +91,11 @@ function monthTransactions(
   baseCurrency: string,
 ) {
   return Effect.gen(function* () {
-    const ivyContext = yield* IvyWalletCtx.Tag;
-    const timeConverter = yield* TimeConverter.Tag;
-    const timeProvider = yield* TimeProvider.Tag;
     const historyTrnsAct = yield* HistoryTrnsAct.Tag;
     const exchangeAct = yield* ExchangeAct.Tag;
 
-    ivyContext.setStartDayOfMonth(startDayOfMonth);
-    const timeRange = toRange(TimePeriod.currentMonth(startDayOfMonth), startDayOfMonth, timeConverter, timeProvider);
+    setStartDayOfMonth(startDayOfMonth);
+    const timeRange = toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth);
     if (budgets.length === 0) return { timeRange, transactions: [] as BudgetTransaction[] };
 
     const transactions: BudgetTransaction[] = [];

@@ -1,6 +1,5 @@
 import { getCalendars } from 'expo-localization';
-import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE } from '@ivy/base/time/TimeRange';
-import type { TimeConverter } from '@ivy/base/time/TimeConverter';
+import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE } from '@ivy/core/time/clock';
 import { DateTimeFormatter, Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@ivy/java/time';
 import { Locale } from '@ivy/java/util';
 import { t } from '@ivy/core/i18n';
@@ -270,19 +269,7 @@ export function convertUTCToLocal(self: LocalTime): LocalTime {
   return self.plusSeconds(offset);
 }
 
-export function startOfMonth(date: LocalDate, timeConverter: TimeConverter): Instant {
-  const startOfMonthLocal = date.withDayOfMonth(1).atStartOfDay();
-  return timeConverter.toUTC(startOfMonthLocal);
-}
-
-export function endOfMonth(date: LocalDate, timeConverter: TimeConverter): Instant {
-  const endOfMonthLocal = date.withDayOfMonth(date.lengthOfMonth()).atTime(LocalTime.MAX);
-  return timeConverter.toUTC(endOfMonthLocal);
-}
-
-export function atEndOfDay(self: LocalDate): LocalDateTime {
-  return self.atTime(23, 59, 59);
-}
+export { atEndOfDay, withDayOfMonthSafe } from '@ivy/core/time/period';
 
 export function ivyMinTime(): Instant {
   return INSTANT_MIN_SAFE;
@@ -290,9 +277,4 @@ export function ivyMinTime(): Instant {
 
 export function ivyMaxTime(): Instant {
   return INSTANT_MAX_SAFE;
-}
-
-export function withDayOfMonthSafe(self: LocalDate, targetDayOfMonth: number): LocalDate {
-  const maxDayOfMonth = self.lengthOfMonth();
-  return self.withDayOfMonth(targetDayOfMonth > maxDayOfMonth ? maxDayOfMonth : targetDayOfMonth);
 }

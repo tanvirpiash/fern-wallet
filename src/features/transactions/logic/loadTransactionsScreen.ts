@@ -9,8 +9,6 @@ import * as Option from 'effect/Option';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { runLegacy } from '@ivy/core/legacy';
 import { t } from '@ivy/core/i18n';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
@@ -28,7 +26,7 @@ import { RedLight } from '@ivy/design/l0_system/Colors';
 import { toBigDecimal } from '@ivy/java/math';
 import { UUID } from '@ivy/kotlin/UUID';
 import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { toRange, type TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import { toRange, type TimePeriod } from '@ivy/core/time/period';
 import type { Account as LegacyAccount } from '@ivy/legacy/datamodel/Account';
 import { toImmutableLegacyTags, toLegacyDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
@@ -128,7 +126,7 @@ export async function loadTransactionsScreen(
     categories: await runLegacy(CategoryRepository.Tag.use((it) => it.findAll())),
     accounts: await findAllAccounts(),
     treatTransfersAsIncomeExpense: prefs.getBoolean(PrefKey.transfersAsIncomeExpense, false),
-    range: await periodRange(period, startDayOfMonth),
+    range: toRange(period, startDayOfMonth),
   };
 
   let detail: Detail;
@@ -157,16 +155,6 @@ export async function loadTransactionsScreen(
     ...detail,
     currency: detail.currency ?? baseCurrency,
   };
-}
-
-function periodRange(period: TimePeriod, startDayOfMonth: number): Promise<FromToTimeRange> {
-  return runLegacy(
-    Effect.gen(function* () {
-      const converter = yield* TimeConverter.Tag;
-      const provider = yield* TimeProvider.Tag;
-      return toRange(period, startDayOfMonth, converter, provider);
-    }),
-  );
 }
 
 const accountLogic = <A>(f: (logic: WalletAccountLogic) => Effect.Effect<A>): Promise<A> =>

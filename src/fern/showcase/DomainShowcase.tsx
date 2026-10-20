@@ -35,7 +35,6 @@ import {
   ReorderItemLabel,
   ReorderSheet,
   TagPicker,
-  timeServices,
   TransactionHistoryList,
   TransactionRow,
 } from '@ivy/fern/components';
@@ -43,8 +42,9 @@ import { BudgetCard } from '@ivy/features/budgets/screens/BudgetCard';
 import { Banner, Button, Col, ColorDot, ItemIcon, Row, SectionHeader, Sheet, useFern } from '@ivy/fern/ui';
 import { Instant } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
-import { toDisplayShort, type TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import { toDisplayShort, type TimePeriod } from '@ivy/core/time/period';
 import { makeSampleData, type SampleData } from './sampleData';
+import { nowLocal } from '@ivy/core/time/clock';
 
 type Open =
   | 'history'
@@ -89,9 +89,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
   const close = (): void => setOpen(null);
   const say = (s: string): void => setLog(s);
   const trnSay = (what: string) => (t: Transaction) => say(`${what}: ${t.title ?? t.type}`);
-
-  const { converter, provider, formatter } = timeServices();
-  const periodLabel = toDisplayShort(period, 1, converter, provider, formatter);
+  const periodLabel = toDisplayShort(period, 1);
 
   const shownTags = tagQuery === '' ? tags : tags.filter((t) => t.name.value.includes(tagQuery));
   const opener = (label: string, o: Exclude<Open, null>): ReactNode => (
@@ -269,11 +267,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
         onPress={() => setOpen('account')}
       />
       <FormLabel>Date</FormLabel>
-      <DateTimeField
-        dateTime={timeServices().provider.localNow()}
-        onSetDate={() => say('Pick date')}
-        onSetTime={() => say('Pick time')}
-      />
+      <DateTimeField dateTime={nowLocal()} onSetDate={() => say('Pick date')} onSetTime={() => say('Pick time')} />
 
       <SectionHeader title="Domain · Pickers & sheets" />
       <Banner tone="info" title={log} />
@@ -380,7 +374,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
         period={period}
         onSelect={(p) => {
           setPeriod(p);
-          say(`Period: ${toDisplayShort(p, 1, converter, provider, formatter)}`);
+          say(`Period: ${toDisplayShort(p, 1)}`);
         }}
       />
       <AmountSheet

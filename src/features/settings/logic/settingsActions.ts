@@ -5,17 +5,15 @@
  */
 import { DateTimeFormatter, LocalDateTime } from '@js-joda/core';
 import * as Effect from 'effect/Effect';
+import { setDataBackupCompleted, setTheme, updateStartDayOfMonth } from '@ivy/core/appContext';
 import { createFile, shareFile } from '@ivy/core/files';
 import { runLegacy } from '@ivy/core/legacy';
 import { currencyCode } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
-import { appRuntime } from '@ivy/di/AppRuntime';
 import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
-import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/UpdateStartDayOfMonthAct';
 import { findFirst, save, Theme } from '../data/settings';
 
 /** The theme after `theme` when the user taps the theme row. */
@@ -52,19 +50,14 @@ export async function switchTheme(): Promise<Theme> {
   const settings = await findFirst();
   const theme = nextTheme(settings.theme);
   await save({ ...settings, theme, isSynced: false, isDeleted: false });
-  // the running theme still lives in the legacy app context (drives `FernRoot`)
-  appRuntime().runSync(IvyWalletCtx.Tag).switchTheme(theme);
+  // the running theme (drives `FernRoot`)
+  setTheme(theme);
   return theme;
 }
 
-/** 1..31; also re-initializes the selected period (legacy app context). Invalid days are ignored. */
-export async function setStartDayOfMonth(startDay: number): Promise<void> {
-  await runLegacy(
-    Effect.gen(function* () {
-      const act = yield* UpdateStartDayOfMonthAct.Tag;
-      return yield* act.invoke(startDay);
-    }),
-  );
+/** 1..31; also restarts the selected period at the current month (app context). Invalid days are ignored. */
+export function setStartDayOfMonth(startDay: number): void {
+  updateStartDayOfMonth(startDay);
 }
 
 export function readStartDayOfMonth(): number {
@@ -143,7 +136,7 @@ export async function backupData(onProgress: (exporting: boolean) => void): Prom
     onProgress(false);
   }
   prefs.setBoolean(PrefKey.dataBackupCompleted, true);
-  appRuntime().runSync(IvyWalletCtx.Tag).dataBackupCompleted = true;
+  setDataBackupCompleted(true);
   await shareFile(uri, 'application/zip');
 }
 

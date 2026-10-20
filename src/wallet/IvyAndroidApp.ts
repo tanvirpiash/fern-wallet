@@ -1,8 +1,6 @@
 import * as Layer from 'effect/Layer';
 import { appContext, Context } from '@ivy/android/content/Context';
 import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { CurrencyRepository } from '@ivy/data/repository/CurrencyRepository';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
@@ -13,14 +11,11 @@ import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreat
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
-import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/UpdateStartDayOfMonthAct';
-import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { AccountRepository } from '@ivy/data/repository/AccountRepository';
 import { TagRepository } from '@ivy/data/repository/TagRepository';
 import { TagMapper } from '@ivy/data/repository/mapper/TagMapper';
@@ -37,7 +32,6 @@ import {
 } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
 import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
 import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
-import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
@@ -84,17 +78,10 @@ export class IvyAndroidApp {
       component(
         Context,
         AppStarter,
-        // RootActivity @Inject fields
-        IvyWalletCtx,
-        TimeConverter,
-        TimeProvider,
-        TimeFormatter,
-        DateTimePicker,
         // legacy services the migrated features call through `runLegacy` (Settings; Drive backup: BackupDataUseCase)
         LogoutLogic,
         BackupDataUseCase,
         ExportCsvUseCase,
-        UpdateStartDayOfMonthAct,
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
         // Legacy services Expo-native features call through `runLegacy` (planned payments)
         PlannedPaymentsLogic,
@@ -150,11 +137,6 @@ export class IvyAndroidApp {
         ExchangeRatesLogic,
         TagRepository,
         TagMapper,
-        DateTimePicker,
-        IvyWalletCtx,
-        TimeConverter,
-        TimeProvider,
-        TimeFormatter,
         // `runLegacy` services of the Expo-native onboarding + import / CSV import features
         PreloadDataLogic,
         CurrencyRepository,

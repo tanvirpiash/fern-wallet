@@ -10,7 +10,6 @@ import {
   openAccountTransactions,
   openCategoryTransactions,
   openTransaction,
-  timeServices,
   TransactionHistoryList,
 } from '@ivy/fern/components';
 import {
@@ -32,7 +31,7 @@ import {
   useFern,
 } from '@ivy/fern/ui';
 import { toImmutableList } from '@ivy/kotlin/collections';
-import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
+import { toDisplayShort } from '@ivy/core/time/period';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { Routes } from '@ivy/navigation/Screens';
 import { useReportScreen } from '../hooks/useReportScreen';
@@ -124,7 +123,6 @@ export function ReportScreen(): ReactNode {
 
 function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilter: () => void }): ReactNode {
   const { space } = useFern();
-  const { converter, provider, formatter } = timeServices();
   const filter = state.filter;
 
   const trns = state.history.filter(isTransaction);
@@ -156,7 +154,7 @@ function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilt
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           {filter.period != null && (
             <Chip
-              label={toDisplayShort(filter.period, state.startDayOfMonth, converter, provider, formatter)}
+              label={toDisplayShort(filter.period, state.startDayOfMonth)}
               icon={Icons.Calendar}
               onPress={onEditFilter}
             />

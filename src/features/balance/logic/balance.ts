@@ -4,15 +4,10 @@
  * shared legacy logic (`CalcWalletBalanceAct`, `PlannedPaymentsLogic`) called through `runLegacy`.
  */
 import * as Effect from 'effect/Effect';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { runLegacy } from '@ivy/core/legacy';
-import { appRuntime } from '@ivy/di/AppRuntime';
+import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
 import { findFirst } from '@ivy/features/settings/data/settings';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
-import { incrementMonthPeriod } from '@ivy/legacy/data/model/Month';
-import { toRange, type TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
-import { dateNowUTC } from '@ivy/legacy/utils/DateExt';
+import { toRange, type TimePeriod } from '@ivy/core/time/period';
 import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 
@@ -23,22 +18,14 @@ export interface BalanceData {
   readonly balanceAfterPlannedPayments: number;
 }
 
-function ivyContext(): IvyWalletCtx {
-  return appRuntime().runSync(
-    Effect.gen(function* () {
-      return yield* IvyWalletCtx.Tag;
-    }),
-  );
-}
-
 /** The app-wide selected period (what the screen opens with). */
 export function selectedPeriod(): TimePeriod {
-  return ivyContext().selectedPeriod;
+  return useAppContext.getState().selectedPeriod;
 }
 
 /** The "start date of month" setting (month periods start on that day). */
 export function startDayOfMonth(): number {
-  return ivyContext().startDayOfMonth;
+  return useAppContext.getState().startDayOfMonth;
 }
 
 /**
@@ -46,9 +33,7 @@ export function startDayOfMonth(): number {
  * app-wide selected period, like Kotlin.
  */
 export function stepMonth(period: TimePeriod, increment: number): TimePeriod | null {
-  const month = period.month;
-  const year = period.year ?? dateNowUTC().year();
-  return month != null ? incrementMonthPeriod(month, ivyContext(), increment, year) : null;
+  return stepSelectedMonth(period, increment);
 }
 
 export async function loadBalance(period: TimePeriod, numberOfMonthsAhead: number): Promise<BalanceData> {
@@ -63,15 +48,11 @@ export async function loadBalance(period: TimePeriod, numberOfMonthsAhead: numbe
   ).toDouble();
 
   // + positive if Income > Expenses else - negative
+  const range = toRange(period, useAppContext.getState().startDayOfMonth);
   const plannedPayments = await runLegacy(
     Effect.gen(function* () {
       const plannedPaymentsLogic = yield* PlannedPaymentsLogic.Tag;
-      const ivyWalletCtx = yield* IvyWalletCtx.Tag;
-      const timeConverter = yield* TimeConverter.Tag;
-      const timeProvider = yield* TimeProvider.Tag;
-      return yield* plannedPaymentsLogic.plannedPaymentsAmountFor(
-        toRange(period, ivyWalletCtx.startDayOfMonth, timeConverter, timeProvider),
-      );
+      return yield* plannedPaymentsLogic.plannedPaymentsAmountFor(range);
     }),
   );
   const plannedPaymentsAmount = plannedPayments * (numberOfMonthsAhead >= 0 ? numberOfMonthsAhead : 1.0);

@@ -6,8 +6,6 @@ import { type BigDecimal, toBigDecimal } from '@ivy/java/math';
 import type { LocalDate } from '@ivy/java/time';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import type { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { convertToLocal } from '@ivy/base/time/TimeConversionExt';
 import type { AccountDao } from '@ivy/data/db/dao/read/AccountDao';
 import type { SettingsDao } from '@ivy/data/db/dao/read/SettingsDao';
 import type { Tag, TagId } from '@ivy/data/model/Tag';
@@ -29,6 +27,7 @@ import type { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
 import { ExchangeTrnArgument, exchangeInBaseCurrency } from '@ivy/wallet/domain/pure/exchange/ExchangeTrns';
 import { LegacyFoldTransactions, sumTrns } from '@ivy/wallet/domain/pure/transaction/FoldTransactions';
 import { LegacyTrnFunctions, expenses, incomes } from '@ivy/wallet/domain/pure/transaction/TrnFunctions';
+import { toLocalDate, zone } from '@ivy/core/time/clock';
 
 /** @deprecated Migrate to actions */
 export function withDateDividers(
@@ -83,7 +82,7 @@ export function transactionsWithDateDividers(
     const transactionsMapper = new TransactionMapper(accountRepository);
     const out: TransactionHistoryItem[] = [];
     for (const [date, transactionsForDate] of sortedDateGroups(transactions, (it) =>
-      convertToLocal(it.time).toLocalDate(),
+      it.time.atZone(zone()).toLocalDate(),
     )) {
       const arg = ExchangeTrnArgument({
         baseCurrency: baseCurrencyCode,
@@ -132,13 +131,11 @@ export const LegacyTrnDateDividers = {
     exchangeRatesLogic: ExchangeRatesLogic,
     settingsDao: SettingsDao,
     accountDao: AccountDao,
-    timeConverter: TimeConverter,
   ): Effect.Effect<TransactionHistoryItem[]> {
     return Effect.gen(function* () {
       return yield* LegacyTrnDateDividers.transactionsWithDateDividers(
         self, // transactions
         (yield* settingsDao.findFirst()).currency, // baseCurrencyCode
-        timeConverter,
         then(
           (id: UUID) => accountDao.findById(id),
           (it) => (it != null ? accountToLegacyDomain(it) : null),
@@ -164,7 +161,6 @@ export const LegacyTrnDateDividers = {
   transactionsWithDateDividers(
     transactions: readonly LegacyTransaction[],
     baseCurrencyCode: string,
-    timeConverter: TimeConverter,
 
     /** @SideEffect */
     getAccount: (accountId: UUID) => Effect.Effect<Account | null>,
@@ -176,7 +172,7 @@ export const LegacyTrnDateDividers = {
 
       const out: TransactionHistoryItem[] = [];
       for (const [date, transactionsForDate] of sortedDateGroups(transactions, (it) =>
-        it.dateTime != null ? timeConverter.toLocalDate(it.dateTime) : null,
+        it.dateTime != null ? toLocalDate(it.dateTime) : null,
       )) {
         const arg = ExchangeTrnArgument({
           baseCurrency: baseCurrencyCode,

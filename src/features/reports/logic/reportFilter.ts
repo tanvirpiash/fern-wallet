@@ -5,7 +5,7 @@
 import type { TransactionType } from '@ivy/base/model/TransactionType';
 import type { Category } from '@ivy/data/model/Category';
 import type { TagId } from '@ivy/data/model/Tag';
-import type { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import type { TimePeriod } from '@ivy/core/time/period';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 
 export interface ReportFilter {

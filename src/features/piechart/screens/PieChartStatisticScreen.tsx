@@ -7,7 +7,7 @@ import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { t } from '@ivy/core/i18n';
 import type { Category } from '@ivy/data/model/Category';
-import { openTransaction, PeriodChooser, timeServices, TransactionRow } from '@ivy/fern/components';
+import { openTransaction, PeriodChooser, TransactionRow } from '@ivy/fern/components';
 import {
   argbToHex,
   Button,
@@ -33,7 +33,7 @@ import {
   type GroupPosition,
   type MoneyKind,
 } from '@ivy/fern/ui';
-import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
+import { toDisplayShort } from '@ivy/core/time/period';
 import { Routes, type PieChartStatisticScreen as PieChartStatisticScreenData } from '@ivy/navigation/Screens';
 import { usePieChartScreen } from '../hooks/usePieChartScreen';
 import type { CategoryAmount } from '../logic/pieChart';
@@ -63,7 +63,6 @@ type Item =
 export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticScreenData }): ReactNode {
   const state = usePieChartScreen(screen);
   const { colors, space, radius } = useFern();
-  const { converter, provider, formatter } = timeServices();
 
   const isExpense = state.transactionType === TransactionType.EXPENSE;
   const typeLabel = isExpense ? t('expenses') : t('income');
@@ -119,7 +118,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
     <View style={{ gap: space.l, paddingTop: space.s }}>
       {!state.showCloseButtonOnly && !loading && (
         <PeriodSelector
-          label={toDisplayShort(state.period, state.startDayOfMonth, converter, provider, formatter)}
+          label={toDisplayShort(state.period, state.startDayOfMonth)}
           onPrevious={state.previousMonth}
           onNext={state.nextMonth}
           onPress={() => state.showPeriodModal(state.period)}

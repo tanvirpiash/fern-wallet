@@ -9,7 +9,6 @@ import type { Instant } from '@ivy/java/time';
 import { Transaction } from '@ivy/base/legacy/Transaction';
 import { LoanRecordType } from '@ivy/base/model/LoanRecordType';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { AccountDao } from '@ivy/data/db/dao/read/AccountDao';
 import { LoanDao } from '@ivy/data/db/dao/read/LoanDao';
 import { LoanRecordDao } from '@ivy/data/db/dao/read/LoanRecordDao';
@@ -30,12 +29,12 @@ import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { IVY_COLOR_PICKER_COLORS_FREE } from '@ivy/design/IvyColorPicker';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { type Loan, toEntity as loanToEntity } from '@ivy/legacy/datamodel/Loan';
 import { type LoanRecord, toEntity as loanRecordToEntity } from '@ivy/legacy/datamodel/LoanRecord';
 import { toDomain, toLegacyDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { ExchangeRatesLogic } from '@ivy/wallet/domain/deprecated/logic/currency/ExchangeRatesLogic';
+import { nowInstant } from '@ivy/core/time/clock';
 
 export class LoanTransactionsCore {
   static readonly Tag = Context.Service<LoanTransactionsCore>(
@@ -47,7 +46,6 @@ export class LoanTransactionsCore {
       [
         CategoryRepository,
         TransactionDao,
-        IvyWalletCtx,
         LoanRecordDao,
         LoanDao,
         SettingsDao,
@@ -57,12 +55,10 @@ export class LoanTransactionsCore {
         TransactionMapper,
         WriteLoanRecordDao,
         WriteLoanDao,
-        TimeProvider,
       ] as const,
     (
       categoryRepository,
       transactionDao,
-      ivyContext,
       loanRecordDao,
       loanDao,
       settingsDao,
@@ -72,12 +68,10 @@ export class LoanTransactionsCore {
       transactionMapper,
       writeLoanRecordDao,
       writeLoanDao,
-      timeProvider,
     ) =>
       new LoanTransactionsCore(
         categoryRepository,
         transactionDao,
-        ivyContext,
         loanRecordDao,
         loanDao,
         settingsDao,
@@ -87,7 +81,6 @@ export class LoanTransactionsCore {
         transactionMapper,
         writeLoanRecordDao,
         writeLoanDao,
-        timeProvider,
       ),
   );
 
@@ -98,7 +91,6 @@ export class LoanTransactionsCore {
   constructor(
     private readonly categoryRepository: CategoryRepository,
     private readonly transactionDao: TransactionDao,
-    private readonly ivyContext: IvyWalletCtx,
     private readonly loanRecordDao: LoanRecordDao,
     private readonly loanDao: LoanDao,
     private readonly settingsDao: SettingsDao,
@@ -108,7 +100,6 @@ export class LoanTransactionsCore {
     private readonly transactionMapper: TransactionMapper,
     private readonly writeLoanRecordDao: WriteLoanRecordDao,
     private readonly writeLoanDao: WriteLoanDao,
-    private readonly timeProvider: TimeProvider,
   ) {
     // init { CoroutineScope(Dispatchers.IO).launch { baseCurrencyCode = baseCurrency() } }
     // NOTE(port): runs on Effect's default runtime (the app runtime may still be building this layer).
@@ -178,7 +169,7 @@ export class LoanTransactionsCore {
           selectedAccountId,
           title ?? transaction.title,
           category?.id?.value ?? transaction.categoryId,
-          time ?? transaction.dateTime ?? this.timeProvider.utcNow(),
+          time ?? transaction.dateTime ?? nowInstant(),
           isLoanRecord,
           transaction,
           loanRecordType,
@@ -192,7 +183,7 @@ export class LoanTransactionsCore {
           selectedAccountId,
           title,
           category?.id?.value ?? null,
-          time ?? this.timeProvider.utcNow(),
+          time ?? nowInstant(),
           isLoanRecord,
           transaction,
           loanRecordType,
@@ -211,7 +202,7 @@ export class LoanTransactionsCore {
     selectedAccountId: UUID | null,
     title: string | null = null,
     categoryId: UUID | null = null,
-    time: Instant = this.timeProvider.utcNow(),
+    time: Instant = nowInstant(),
     isLoanRecord: boolean = false,
     transaction: Transaction | null = null,
     loanRecordType: LoanRecordType,
@@ -287,20 +278,17 @@ export class LoanTransactionsCore {
 
       let loanCategory: Category | null =
         categoryList.find((category) => category.name.value.toLowerCase().includes('loan')) ?? null;
+      // NOTE(port): Kotlin `if (ivyContext.isPremium || categoryList.size < 12)` — `isPremium` was always true
       if (loanCategory == null) {
-        if (this.ivyContext.isPremium || categoryList.length < 12) {
-          addCategoryToDb = true;
+        addCategoryToDb = true;
 
-          loanCategory = Category({
-            name: NotBlankTrimmedString.unsafe('Loans'),
-            color: ColorInt(IVY_COLOR_PICKER_COLORS_FREE[LoanTransactionsCore.DEFAULT_COLOR_INDEX].toArgb()),
-            icon: IconAsset.unsafe('loan'),
-            id: CategoryId(UUID.randomUUID()),
-            orderNum: 0.0,
-          });
-        } else {
-          loanCategory = null;
-        }
+        loanCategory = Category({
+          name: NotBlankTrimmedString.unsafe('Loans'),
+          color: ColorInt(IVY_COLOR_PICKER_COLORS_FREE[LoanTransactionsCore.DEFAULT_COLOR_INDEX].toArgb()),
+          icon: IconAsset.unsafe('loan'),
+          id: CategoryId(UUID.randomUUID()),
+          orderNum: 0.0,
+        });
       }
 
       if (addCategoryToDb) {

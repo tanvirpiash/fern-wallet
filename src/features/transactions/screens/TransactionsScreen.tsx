@@ -20,13 +20,12 @@ import {
   openCategoryTransactions,
   openTransaction,
   PeriodChooser,
-  timeServices,
   TransactionHistoryList,
 } from '@ivy/fern/components';
 import { Dialog, IconButton, Icons, Screen, TextField, TopBar } from '@ivy/fern/ui';
 import { persistentListOf } from '@ivy/kotlin/collections';
 import type { UUID } from '@ivy/kotlin/UUID';
-import { toDisplayLong, toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
+import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
 import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@ivy/navigation/Screens';
 import { useTransactionsScreen } from '../hooks/useTransactionsScreen';
 import { ItemHeader } from './TransactionsHeader';
@@ -40,10 +39,8 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
   // the edit sheets (Kotlin kept their data in local `remember { mutableStateOf<…ModalData?>(null) }`)
   const [accountSheet, setAccountSheet] = useState<AccountSheet>(null);
   const [categorySheetVisible, setCategorySheetVisible] = useState(false);
-
-  const time = timeServices();
-  const periodLabel = toDisplayShort(s.period, s.startDayOfMonth, time.converter, time.provider, time.formatter);
-  const periodLong = toDisplayLong(s.period, s.startDayOfMonth, time.provider, time.converter, time.formatter);
+  const periodLabel = toDisplayShort(s.period, s.startDayOfMonth);
+  const periodLong = toDisplayLong(s.period, s.startDayOfMonth);
 
   // Kotlin `hideEditAndDeleteButtonForAccountTransfer` (the temp "Account Transfers" category from Reports), plus
   // nothing to edit/delete for "Unspecified".

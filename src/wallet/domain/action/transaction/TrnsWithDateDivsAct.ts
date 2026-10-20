@@ -3,7 +3,6 @@ import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { AccountDao } from '@ivy/data/db/dao/read/AccountDao';
 import type { AccountEntity } from '@ivy/data/db/entity/AccountEntity';
 import type { TagId } from '@ivy/data/model/Tag';
@@ -78,14 +77,13 @@ export class LegacyTrnsWithDateDivsAct extends FPAction<LegacyTrnsWithDateDivsAc
   );
   static readonly layer: Layer.Layer<LegacyTrnsWithDateDivsAct> = injectable(
     LegacyTrnsWithDateDivsAct.Tag,
-    () => [AccountDao, ExchangeAct, TimeConverter] as const,
-    (accountDao, exchangeAct, timeConverter) => new LegacyTrnsWithDateDivsAct(accountDao, exchangeAct, timeConverter),
+    () => [AccountDao, ExchangeAct] as const,
+    (accountDao, exchangeAct) => new LegacyTrnsWithDateDivsAct(accountDao, exchangeAct),
   );
 
   constructor(
     private readonly accountDao: AccountDao,
     private readonly exchangeAct: ExchangeAct,
-    private readonly timeConverter: TimeConverter,
   ) {
     super();
   }
@@ -96,7 +94,6 @@ export class LegacyTrnsWithDateDivsAct extends FPAction<LegacyTrnsWithDateDivsAc
         return yield* LegacyTrnDateDividers.transactionsWithDateDividers(
           input.transactions,
           input.baseCurrency,
-          this.timeConverter,
 
           then(
             (id: UUID) => this.accountDao.findById(id),

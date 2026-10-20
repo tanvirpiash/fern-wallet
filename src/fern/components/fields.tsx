@@ -14,9 +14,8 @@ import { View } from 'react-native';
 import { FText, Icon, Icons, ItemIcon, MoneyText, Tappable, TextField, useFern, type FernIcon } from '@ivy/fern/ui';
 import type { LocalDateTime } from '@ivy/java/time';
 import type { Account } from '@ivy/legacy/datamodel/Account';
-import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
-import { timeServices } from './internal';
 import { t } from '@ivy/core/i18n';
+import { formatDateTime, formatTime } from '@ivy/core/time/format';
 
 // ---------------------------------------------------------------- FormLabel
 
@@ -223,7 +222,7 @@ function FieldTile({
 
 /**
  * Date (with weekday) + time tiles side by side. Each calls back so the screen can open the native picker
- * (`ivyWalletCtx().datePicker(…)` / `timePicker(…)`, or a VM event like `OnChangeDate`).
+ * (`pickDate` / `pickTime` of `@ivy/core/time/pickers`, or a VM event like `OnChangeDate`).
  */
 export function DateTimeField({
   dateTime,
@@ -235,9 +234,8 @@ export function DateTimeField({
   onSetTime: () => void;
 }): ReactNode {
   const { space } = useFern();
-  const { formatter } = timeServices();
-  const date = formatter.format(dateTime, TimeFormatter.Style.DateOnly({ includeWeekDay: true }));
-  const time = formatter.format(dateTime.toLocalTime());
+  const date = formatDateTime(dateTime, { weekDay: true });
+  const time = formatTime(dateTime.toLocalTime());
   return (
     <View style={{ flexDirection: 'row', gap: space.s }}>
       <FieldTile icon={Icons.Calendar} label={date} onPress={onSetDate} accessibilityLabel={`Date ${date}`} />

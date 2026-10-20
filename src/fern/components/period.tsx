@@ -1,7 +1,7 @@
 /**
  * `PeriodChooser` — the period sheet: a month (year switcher + 12 months), or a custom from/to range (native date
- * picker via `ivyWalletCtx().datePicker`), or "the last N days/weeks/months/years", or all time. Produces a
- * `TimePeriod` exactly like the Kotlin `ChoosePeriodModal` (and stores it with `updateSelectedPeriodInMemory`).
+ * picker via `pickDate` of `@ivy/core/time/pickers`), or "the last N days/weeks/months/years", or all time. Produces a
+ * `TimePeriod` exactly like the Kotlin `ChoosePeriodModal` (and stores it as the app's selected period).
  *
  *   // VM-driven (TransactionsState / PieChartStatisticState have `choosePeriodModal: ChoosePeriodModalData | null`)
  *   <PeriodChooser {...periodChooserProps(state.choosePeriodModal)}
@@ -15,15 +15,14 @@ import { View } from 'react-native';
 import { IntervalType } from '@ivy/data/model/IntervalType';
 import { Button, FText, IconButton, Icons, Segmented, Sheet, Tappable, TextField, useFern, Icon } from '@ivy/fern/ui';
 import type { LocalDate, LocalDateTime } from '@ivy/java/time';
-import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { LastNTimeRange } from '@ivy/legacy/data/model/LastNTimeRange';
-import { Month } from '@ivy/legacy/data/model/Month';
-import { isValid, TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
-import { dateNowUTC, formatDateOnlyWithYear } from '@ivy/legacy/utils/DateExt';
+import { setSelectedPeriod } from '@ivy/core/appContext';
+import { nowInstant, todayUtc, toLocalDateTime, toUTC } from '@ivy/core/time/clock';
+import { pickDate as pickDay } from '@ivy/core/time/pickers';
+import { FromToTimeRange, isValid, LastNTimeRange, Month, TimePeriod } from '@ivy/core/time/period';
+import { formatDateOnlyWithYear } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import type { ChoosePeriodModalData } from '@ivy/wallet/ui/theme/modal/ChoosePeriodModal';
-import { timeServices, useOpenSession } from './internal';
+import { useOpenSession } from './internal';
 import { t } from '@ivy/core/i18n';
 
 export interface PeriodChooserProps {
@@ -31,7 +30,7 @@ export interface PeriodChooserProps {
   onDismiss: () => void;
   /** the period to start from (`ChoosePeriodModalData.period`, `state.period`) */
   period: TimePeriod | null;
-  /** chosen period (already stored via `ivyWalletCtx().updateSelectedPeriodInMemory`); the sheet closes itself */
+  /** chosen period (already stored with `setSelectedPeriod`); the sheet closes itself */
   onSelect: (period: TimePeriod) => void;
 }
 
@@ -78,10 +77,8 @@ function SectionTitle({ title, active, first }: { title: string; active: boolean
 
 function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChooserProps): ReactNode {
   const { colors, radius, space } = useFern();
-  const ivyContext = ivyWalletCtx();
-  const { converter, provider } = timeServices();
   const [draft, setDraft] = useState<TimePeriod | null>(period);
-  const currentYear = dateNowUTC().year();
+  const currentYear = todayUtc().year();
   const [year, setYear] = useState(period?.month != null ? (period.year ?? currentYear) : currentYear);
   const lastN = draft?.lastNRange ?? null;
   const [nText, setNText] = useState(lastN != null ? String(lastN.periodN) : '');
@@ -91,8 +88,8 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   const selectedMonth = draft?.month != null ? { m: draft.month.monthValue, y: draft.year ?? currentYear } : null;
 
   // ---- from / to (Kotlin FromToRange / IntervalFromToDate)
-  const fromLocal = range?.from != null ? converter.toLocalDateTime(range.from) : null;
-  const toLocal = range?.to != null ? converter.toLocalDateTime(range.to) : null;
+  const fromLocal = range?.from != null ? toLocalDateTime(range.from) : null;
+  const toLocal = range?.to != null ? toLocalDateTime(range.to) : null;
   const setFrom = (from: LocalDateTime | null): void => {
     setDraft(
       TimePeriod({
@@ -100,8 +97,8 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
           from == null && range?.to == null
             ? null
             : range != null
-              ? { ...range, from: from != null ? converter.toUTC(from) : null }
-              : FromToTimeRange({ from: from != null ? converter.toUTC(from) : null, to: null }),
+              ? { ...range, from: from != null ? toUTC(from) : null }
+              : FromToTimeRange({ from: from != null ? toUTC(from) : null, to: null }),
       }),
     );
   };
@@ -112,19 +109,19 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
           range?.from == null && to == null
             ? null
             : range != null
-              ? { ...range, to: to != null ? converter.toUTC(to.plusDays(1).minusNanos(1)) : null }
-              : FromToTimeRange({ from: null, to: to != null ? converter.toUTC(to) : null }),
+              ? { ...range, to: to != null ? toUTC(to.plusDays(1).minusNanos(1)) : null }
+              : FromToTimeRange({ from: null, to: to != null ? toUTC(to) : null }),
       }),
     );
   };
-  const pickDate = (border: 'from' | 'to'): void => {
+  // cancelling reports `initial ?? max ?? min` like the Kotlin cancel listeners (see `pickDate`)
+  const pickDate = async (border: 'from' | 'to'): Promise<void> => {
     const current = border === 'from' ? fromLocal : toLocal;
     const other = border === 'from' ? toLocal : fromLocal;
     const min: LocalDate | null = border === 'to' ? (other?.toLocalDate().plusDays(1) ?? null) : null;
     const max: LocalDate | null = border === 'from' ? (other?.toLocalDate().minusDays(1) ?? null) : null;
-    ivyContext.datePicker(min, max, current?.toLocalDate() ?? null, (date) => {
-      (border === 'from' ? setFrom : setTo)(date.atStartOfDay());
-    });
+    const date = await pickDay({ initial: current?.toLocalDate() ?? null, min, max });
+    if (date != null) (border === 'from' ? setFrom : setTo)(date.atStartOfDay());
   };
 
   // ---- last N (Kotlin LastNPeriod)
@@ -149,12 +146,12 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   };
 
   // ---- all time (Kotlin AllTime)
-  const allTimeActive = range != null && range.from == null && range.to != null && range.to.isAfter(provider.utcNow());
+  const allTimeActive = range != null && range.from == null && range.to != null && range.to.isAfter(nowInstant());
 
   const valid = draft != null && isValid(draft) && (draft.lastNRange == null || draft.lastNRange.periodN > 0);
   const confirm = (): void => {
     if (draft == null) return;
-    ivyContext.updateSelectedPeriodInMemory(draft);
+    setSelectedPeriod(draft);
     onDismiss();
     onSelect(draft);
   };
@@ -175,7 +172,7 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
         }}
       >
         <Tappable
-          onPress={() => pickDate(border)}
+          onPress={() => void pickDate(border)}
           scale={false}
           accessibilityLabel={label}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 52 }}
@@ -280,7 +277,7 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
             TimePeriod({
               fromToRange: allTimeActive
                 ? null
-                : FromToTimeRange({ from: null, to: provider.utcNow().plusSeconds(24 * 60 * 60) }),
+                : FromToTimeRange({ from: null, to: nowInstant().plusSeconds(24 * 60 * 60) }),
             }),
           )
         }

@@ -6,7 +6,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { openAccountTransactions, timeServices } from '@ivy/fern/components';
+import { openAccountTransactions } from '@ivy/fern/components';
 import {
   Badge,
   Card,
@@ -33,7 +33,6 @@ import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import type { LoanDetailsScreen as LoanDetailsScreenType } from '@ivy/navigation/Screens';
-import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { LoanType, type Loan } from '../data/loans';
 import { useLoanDetailsScreen } from '../hooks/useLoanDetailsScreen';
@@ -41,6 +40,7 @@ import type { DisplayLoanRecord } from '../logic/loanDetails';
 import { LoanEditSheet } from './LoanEditSheet';
 import { LoanRecordSheet } from './LoanRecordSheet';
 import { initialRecordKind, loanTypeLabel, recordKind } from './shared';
+import { formatDateTime, formatInstant } from '@ivy/core/time/format';
 
 export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType }): ReactNode {
   const state = useLoanDetailsScreen(screen.loanId);
@@ -196,7 +196,6 @@ function LoanHeaderCard({
   onAccountClick: (account: Account) => void;
 }): ReactNode {
   const { colors, radius, space } = useFern();
-  const { formatter } = timeServices();
   const borrowed = loan.type === LoanType.BORROW;
   const percentPaid = percentOf(amountPaid, loanTotalAmount);
   const interestPercent = percentOf(interestPaid, loanTotalAmount);
@@ -215,7 +214,7 @@ function LoanHeaderCard({
             <Badge label={loanTypeLabel(loan)} tone={borrowed ? 'expense' : 'income'} size="s" />
             {loan.dateTime != null && (
               <FText variant="caption" color="textMuted">
-                {formatter.format(loan.dateTime, TimeFormatter.Style.DateOnly({ includeWeekDay: false }))}
+                {formatDateTime(loan.dateTime, { weekDay: false })}
               </FText>
             )}
           </View>
@@ -338,7 +337,6 @@ function LoanRecordRow({
   onAccountClick: (account: Account) => void;
 }): ReactNode {
   const { space } = useFern();
-  const { formatter } = timeServices();
   const r = record.loanRecord;
   const kind = recordKind(loan, r);
   const account = record.account;
@@ -352,7 +350,7 @@ function LoanRecordRow({
             {note ?? (kind === 'income' ? 'Money in' : 'Money out')}
           </FText>
           <FText variant="caption" color="textMuted" numberOfLines={1}>
-            {formatter.formatLocal(r.dateTime, TimeFormatter.Style.DateAndTime({ includeWeekDay: true }))}
+            {formatInstant(r.dateTime, { weekDay: true, time: true })}
           </FText>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
@@ -383,7 +381,6 @@ function LoanRecordRow({
 /** The loan itself as the first ("starting") record (Kotlin `InitialRecordItem`); not tappable. */
 function InitialRecordRow({ loan, currency }: { loan: Loan; currency: string }): ReactNode {
   const { space } = useFern();
-  const { formatter } = timeServices();
   const kind = initialRecordKind(loan);
   const note = loan.note != null && loan.note.trim() !== '' ? loan.note : null;
   return (
@@ -401,7 +398,7 @@ function InitialRecordRow({ loan, currency }: { loan: Loan; currency: string }):
           )}
           {loan.dateTime != null && (
             <FText variant="caption" color="textMuted" numberOfLines={1}>
-              {formatter.format(loan.dateTime, TimeFormatter.Style.DateAndTime({ includeWeekDay: true }))}
+              {formatDateTime(loan.dateTime, { weekDay: true, time: true })}
             </FText>
           )}
         </View>

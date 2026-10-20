@@ -4,13 +4,11 @@
  * The month range and the category stats are the shared legacy Acts (bridged until the domain pass ports them).
  */
 import * as Effect from 'effect/Effect';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
+import { useAppContext } from '@ivy/core/appContext';
 import { runLegacy } from '@ivy/core/legacy';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { getBaseCurrency } from '@ivy/features/settings/data/settings';
-import { TimePeriod, toRange } from '@ivy/legacy/data/model/TimePeriod';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
+import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
 import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
 import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
 import { findAll as findAllCategories } from '../data/categories';
@@ -30,15 +28,12 @@ export async function loadCategoriesWithStats(): Promise<CategoriesWithStats> {
 
 function monthlyStats(categories: readonly DomainCategory[], accounts: readonly Account[], baseCurrency: string) {
   return Effect.gen(function* () {
-    const ivyContext = yield* IvyWalletCtx.Tag;
-    const timeConverter = yield* TimeConverter.Tag;
-    const timeProvider = yield* TimeProvider.Tag;
     const trnsWithRangeAndAccFiltersAct = yield* TrnsWithRangeAndAccFiltersAct.Tag;
     const categoryIncomeWithAccountFiltersAct = yield* LegacyCategoryIncomeWithAccountFiltersAct.Tag;
 
-    const startDayOfMonth = ivyContext.startDayOfMonth;
+    const startDayOfMonth = useAppContext.getState().startDayOfMonth;
     // this must be monthly
-    const range = toRange(TimePeriod.currentMonth(startDayOfMonth), startDayOfMonth, timeConverter, timeProvider);
+    const range = toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth);
     const transactions = yield* trnsWithRangeAndAccFiltersAct.invoke(
       TrnsWithRangeAndAccFiltersAct.Input({ range, accountIdFilterSet: new Set(accounts.map((it) => it.id)) }),
     );

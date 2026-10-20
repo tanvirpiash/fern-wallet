@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import type { Category } from '@ivy/data/model/Category';
 import type { Tag, TagId } from '@ivy/data/model/Tag';
-import { AmountSheet, PeriodChooser, TagPicker, timeServices, useOpenSession } from '@ivy/fern/components';
+import { AmountSheet, PeriodChooser, TagPicker, useOpenSession } from '@ivy/fern/components';
 import {
   Button,
   Chip,
@@ -20,12 +20,11 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { toDisplayLong } from '@ivy/legacy/data/model/TimePeriod';
+import { toDisplayLong } from '@ivy/core/time/period';
 import type { Account } from '@ivy/legacy/datamodel/Account';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { t } from '@ivy/core/i18n';
-import { useLegacyValue } from '@ivy/core/legacy';
+import { useAppContext } from '@ivy/core/appContext';
 import { emptyFilter, type ReportFilter, validate } from '../logic/reportFilter';
 
 export interface ReportFilterSheetProps {
@@ -63,10 +62,8 @@ function FilterSheetBody({
   onTagSearch,
 }: ReportFilterSheetProps): ReactNode {
   const { space } = useFern();
-  const ivyContext = ivyWalletCtx();
-  const startDayOfMonth = useLegacyValue(() => ivyContext.startDayOfMonth);
-  const selectedPeriod = useLegacyValue(() => ivyContext.selectedPeriod);
-  const { converter, provider, formatter } = timeServices();
+  const startDayOfMonth = useAppContext((s) => s.startDayOfMonth);
+  const selectedPeriod = useAppContext((s) => s.selectedPeriod);
   const [local, setLocal] = useState<ReportFilter | null>(filter);
   const [baseFilter] = useState(() => emptyFilter(baseCurrency));
   const [open, setOpen] = useState<Dialogs>(null);
@@ -134,9 +131,7 @@ function FilterSheetBody({
   };
 
   const periodLabel =
-    local?.period != null
-      ? capitalizeLocal(toDisplayLong(local.period, startDayOfMonth, provider, converter, formatter))
-      : t('select_time_range');
+    local?.period != null ? capitalizeLocal(toDisplayLong(local.period, startDayOfMonth)) : t('select_time_range');
 
   return (
     <>

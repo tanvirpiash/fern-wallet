@@ -1,8 +1,7 @@
 import { ZoneId } from '@js-joda/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { appRuntime } from '@ivy/di/AppRuntime';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
+import { useAppContext } from '@ivy/core/appContext';
 import { CAR, EUR_ACCOUNT, FOOD, seedWallet } from '../../../../test/featureFixtures';
 import { saveMany } from '../data/budgets';
 import { loadBudgetsOverview } from './loadBudgets';
@@ -55,6 +54,6 @@ describe('loadBudgetsOverview', () => {
     ]);
     expect(overview.timeRange.from?.atZone(ZoneId.SYSTEM).dayOfMonth()).toBe(5);
     // Kotlin `initStartDayOfMonthInMemory`: the start day is put in the app context
-    expect(appRuntime().runSync(IvyWalletCtx.Tag).startDayOfMonth).toBe(5);
+    expect(useAppContext.getState().startDayOfMonth).toBe(5);
   });
 });

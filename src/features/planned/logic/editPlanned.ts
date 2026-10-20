@@ -8,8 +8,9 @@
  */
 import * as Crypto from 'expo-crypto';
 import * as Effect from 'effect/Effect';
-import type { Instant, LocalDateTime } from '@js-joda/core';
+import type { LocalDateTime } from '@js-joda/core';
 import { runLegacy } from '@ivy/core/legacy';
+import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
 import type { Category as DomainCategory } from '@ivy/data/model/Category';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as transactions from '@ivy/features/transactions/data/transactions';
@@ -22,12 +23,6 @@ import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/Pl
 import * as rules from '../data/plannedPaymentRules';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from '../data/plannedPaymentRules';
 import { findCategory } from './categories';
-
-/** `Instant` ⇄ device-local `LocalDateTime` (the legacy `TimeConverter`). */
-export interface RuleTimeConverter {
-  toLocalDateTime(self: Instant): LocalDateTime;
-  toUTC(self: LocalDateTime): Instant;
-}
 
 /** What the edit screen shows and edits; `rule` is the loaded / new rule (`id`, `isDeleted`). */
 export interface PlannedForm {
@@ -53,7 +48,6 @@ export interface PlannedForm {
 export async function loadPlannedForm(
   screen: EditPlannedScreen,
   accountList: readonly accounts.Account[],
-  time: RuleTimeConverter,
 ): Promise<PlannedForm> {
   const ruleId = screen.plannedPaymentRuleId;
   let rule: PlannedPaymentRule | null = null;
@@ -83,7 +77,7 @@ export async function loadPlannedForm(
   return {
     rule,
     type: rule.type,
-    startDate: rule.startDate != null ? time.toLocalDateTime(rule.startDate) : null,
+    startDate: rule.startDate != null ? toLocalDateTime(rule.startDate) : null,
     intervalN: rule.intervalN,
     intervalType: rule.intervalType,
     oneTime: rule.oneTime,
@@ -115,11 +109,11 @@ function required<T>(value: T | null | undefined, message: string): T {
  * The rule Kotlin `save()` writes. Throws like Kotlin's `?: error(…)` — note `intervalN` / `intervalType` are required
  * even for one-time rules, so an old one-time rule without them can't be saved (the error is only logged).
  */
-export function plannedRuleToSave(form: PlannedForm, time: RuleTimeConverter): PlannedPaymentRule {
+export function plannedRuleToSave(form: PlannedForm): PlannedPaymentRule {
   return {
     ...form.rule,
     type: form.type,
-    startDate: required(form.startDate != null ? time.toUTC(form.startDate) : null, 'no startDate'),
+    startDate: required(form.startDate != null ? toUTC(form.startDate) : null, 'no startDate'),
     intervalN: required(form.intervalN, 'no intervalN'),
     intervalType: required(form.intervalType, 'no intervalType'),
     oneTime: form.oneTime,

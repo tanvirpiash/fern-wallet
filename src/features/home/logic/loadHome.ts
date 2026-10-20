@@ -6,14 +6,11 @@
  * until the domain pass ports them.
  *
  * NOTE(port): Kotlin's `UpdateAccCacheAct` / `UpdateCategoriesCacheAct` filled `IvyWalletCtx.accountMap/categoryMap`;
- * nothing reads those maps any more, so they aren't filled.
+ * nothing read those maps any more, so they're gone.
  */
-import * as Effect from 'effect/Effect';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import type { Theme } from '@ivy/base/legacy/Theme';
-import { TimeConverter } from '@ivy/base/time/TimeConverter';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { runLegacy } from '@ivy/core/legacy';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import type { Category } from '@ivy/data/model/Category';
@@ -22,7 +19,7 @@ import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { toBigDecimal } from '@ivy/java/math';
 import { toUTCCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { toRange, type TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import { toRange, type TimePeriod } from '@ivy/core/time/period';
 import type { Account as LegacyAccount } from '@ivy/legacy/datamodel/Account';
 import { toLegacyDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { HistoryWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/HistoryWithDateDivsAct';
@@ -66,14 +63,8 @@ export interface HomeData {
 }
 
 /** The period's UTC range (Kotlin `toRange(period, startDayOfMonth, …).toUTCCloseTimeRange()`). */
-export function homeRange(period: TimePeriod, startDayOfMonth: number): Promise<ClosedTimeRange> {
-  return runLegacy(
-    Effect.gen(function* () {
-      const converter = yield* TimeConverter.Tag;
-      const provider = yield* TimeProvider.Tag;
-      return toUTCCloseTimeRange(toRange(period, startDayOfMonth, converter, provider));
-    }),
-  );
+export function homeRange(period: TimePeriod, startDayOfMonth: number): ClosedTimeRange {
+  return toUTCCloseTimeRange(toRange(period, startDayOfMonth));
 }
 
 function dueSection(stats: IncomeExpensePair, trns: readonly Transaction[]): HomeDueSection {
@@ -88,7 +79,7 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
   const hideBalance = prefs.getBoolean(PrefKey.hideCurrentBalance, false);
   const hideIncome = prefs.getBoolean(PrefKey.hideIncome, false);
   const baseCurrency = settings.currency;
-  const range = await homeRange(period, startDayOfMonth);
+  const range = homeRange(period, startDayOfMonth);
 
   // loadAppBaseData
   const accounts = await findAllAccounts();

@@ -9,7 +9,6 @@ import { toBigDecimal } from '@ivy/java/math';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { AccountId } from '@ivy/data/model/Account';
 import type { Expense, Income, Transaction as DomainTransaction } from '@ivy/data/model/Transaction';
 import type { Account as DomainAccount } from '@ivy/data/model/Account';
@@ -30,6 +29,7 @@ import { type Account, toDomainAccount } from '@ivy/legacy/datamodel/Account';
 import { toDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
 import { ClosedTimeRange } from '@ivy/wallet/domain/pure/data/ClosedTimeRange';
+import { nowInstant } from '@ivy/core/time/clock';
 
 /** @deprecated Migrate to FP Style */
 export class WalletAccountLogic {
@@ -38,24 +38,9 @@ export class WalletAccountLogic {
   );
   static readonly layer: Layer.Layer<WalletAccountLogic> = injectable(
     WalletAccountLogic.Tag,
-    () =>
-      [
-        TransactionRepository,
-        TransactionMapper,
-        AccountDataAct,
-        SharedPrefs,
-        CurrencyRepository,
-        TimeProvider,
-      ] as const,
-    (transactionRepository, transactionMapper, accountDataAct, sharedPrefs, currencyRepository, timeProvider) =>
-      new WalletAccountLogic(
-        transactionRepository,
-        transactionMapper,
-        accountDataAct,
-        sharedPrefs,
-        currencyRepository,
-        timeProvider,
-      ),
+    () => [TransactionRepository, TransactionMapper, AccountDataAct, SharedPrefs, CurrencyRepository] as const,
+    (transactionRepository, transactionMapper, accountDataAct, sharedPrefs, currencyRepository) =>
+      new WalletAccountLogic(transactionRepository, transactionMapper, accountDataAct, sharedPrefs, currencyRepository),
   );
 
   constructor(
@@ -64,7 +49,6 @@ export class WalletAccountLogic {
     private readonly accountDataAct: AccountDataAct,
     private readonly sharedPrefs: SharedPrefs,
     private readonly currencyRepository: CurrencyRepository,
-    private readonly timeProvider: TimeProvider,
   ) {}
 
   adjustBalance(
@@ -90,7 +74,7 @@ export class WalletAccountLogic {
             title: adjustTransactionTitle,
             amount: toBigDecimal(absoluteValue(diff)),
             toAmount: toBigDecimal(absoluteValue(diff)),
-            dateTime: this.timeProvider.utcNow(),
+            dateTime: nowInstant(),
             accountId: account.id,
             isSynced: trnIsSyncedFlag,
           }),
@@ -107,7 +91,7 @@ export class WalletAccountLogic {
             title: adjustTransactionTitle,
             amount: toBigDecimal(absoluteValue(diff)),
             toAmount: toBigDecimal(absoluteValue(diff)),
-            dateTime: this.timeProvider.utcNow(),
+            dateTime: nowInstant(),
             accountId: account.id,
             isSynced: trnIsSyncedFlag,
           }),
@@ -132,7 +116,7 @@ export class WalletAccountLogic {
       const accountsDataList = yield* this.accountDataAct.invoke(
         AccountDataAct.Input({
           accounts: toImmutableList(accountList),
-          range: ClosedTimeRange.allTimeIvy(this.timeProvider),
+          range: ClosedTimeRange.allTimeIvy(),
           baseCurrency: (yield* this.currencyRepository.getBaseCurrency()).code,
           includeTransfersInCalc: includeTransfersInCalc,
         }),
@@ -182,7 +166,7 @@ export class WalletAccountLogic {
     return Effect.gen({ self: this }, function* () {
       return filterUpcoming(
         yield* this.transactionRepository.findAllDueToBetweenByAccount(
-          upcomingFrom(range, this.timeProvider), // startDate
+          upcomingFrom(range), // startDate
           to(range), // endDate
           AccountId(account.id), // accountId
         ),
@@ -195,7 +179,7 @@ export class WalletAccountLogic {
       return filterOverdue(
         yield* this.transactionRepository.findAllDueToBetweenByAccount(
           from(range), // startDate
-          overdueTo(range, this.timeProvider), // endDate
+          overdueTo(range), // endDate
           AccountId(account.id), // accountId
         ),
       );

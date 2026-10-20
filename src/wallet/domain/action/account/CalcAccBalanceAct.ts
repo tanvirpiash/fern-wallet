@@ -2,7 +2,6 @@ import * as Arr from 'effect/Array';
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
-import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import type { Account } from '@ivy/data/model/Account';
 import type { Transaction } from '@ivy/data/model/Transaction';
 import { injectable } from '@ivy/di/Hilt';
@@ -19,14 +18,11 @@ export class CalcAccBalanceAct extends FPAction<CalcAccBalanceAct.Input, CalcAcc
   static readonly Tag = Context.Service<CalcAccBalanceAct>('com.ivy.wallet.domain.action.account.CalcAccBalanceAct');
   static readonly layer: Layer.Layer<CalcAccBalanceAct> = injectable(
     CalcAccBalanceAct.Tag,
-    () => [AccTrnsAct, TimeProvider] as const,
-    (accTrnsAct, timeProvider) => new CalcAccBalanceAct(accTrnsAct, timeProvider),
+    () => [AccTrnsAct] as const,
+    (accTrnsAct) => new CalcAccBalanceAct(accTrnsAct),
   );
 
-  constructor(
-    private readonly accTrnsAct: AccTrnsAct,
-    private readonly timeProvider: TimeProvider,
-  ) {
+  constructor(private readonly accTrnsAct: AccTrnsAct) {
     super();
   }
 
@@ -36,7 +32,7 @@ export class CalcAccBalanceAct extends FPAction<CalcAccBalanceAct.Input, CalcAcc
         Effect.gen({ self: this }, function* () {
           return AccTrnsAct.Input({
             accountId: input.account.id.value,
-            range: input.range ?? ClosedTimeRange.allTimeIvy(this.timeProvider),
+            range: input.range ?? ClosedTimeRange.allTimeIvy(),
           });
         }),
       this.accTrnsAct,

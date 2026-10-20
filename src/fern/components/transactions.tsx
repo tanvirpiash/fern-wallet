@@ -46,10 +46,10 @@ import type { Account } from '@ivy/legacy/datamodel/Account';
 import { dateNowLocal, dateNowUTC, formatLocal, timeNowUTC } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import type { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/TransactionHistoryDateDivider';
-import { timeServices } from './internal';
 import { t } from '@ivy/core/i18n';
+import { nowInstant, toLocalDateTime } from '@ivy/core/time/clock';
+import { formatInstant } from '@ivy/core/time/format';
 
 // ---------------------------------------------------------------- history item guards
 
@@ -92,7 +92,7 @@ export interface TransactionRowProps {
 function transactionDescription(trn: Transaction): string | null {
   if (isNotNullOrBlank(trn.description)) return trn.description;
   if (trn.recurringRuleId != null && trn.dueDate == null && trn.paidFor != null) {
-    const paidFor = timeServices().converter.toLocalDateTime(trn.paidFor);
+    const paidFor = toLocalDateTime(trn.paidFor);
     return t('bill_paid', capitalizeLocal(paidFor.month().name().toLowerCase()), paidFor.year().toString());
   }
   return null;
@@ -200,7 +200,6 @@ export function TransactionRow({
   style,
 }: TransactionRowProps): ReactNode {
   const { space } = useFern();
-  const { converter, provider, formatter } = timeServices();
 
   const account = accounts.find((a) => a.id === trn.accountId) ?? null;
   const toAccount = trn.toAccountId != null ? (accounts.find((a) => a.id === trn.toAccountId) ?? null) : null;
@@ -213,10 +212,10 @@ export function TransactionRow({
   const kind = typeKind(trn.type);
 
   // Kotlin TypeAmountCurrency: upcoming / overdue expense styles
-  const dueLocal = trn.dueDate != null ? converter.toLocalDateTime(trn.dueDate) : null;
+  const dueLocal = trn.dueDate != null ? toLocalDateTime(trn.dueDate) : null;
   const upcomingExpense = isExpense && dueLocal != null && dueLocal.isAfter(timeNowUTC());
   const overdueExpense = isExpense && dueLocal != null && dueLocal.isBefore(dateNowUTC().atStartOfDay());
-  const dueInFuture = trn.dueDate != null && trn.dueDate.isAfter(provider.utcNow());
+  const dueInFuture = trn.dueDate != null && trn.dueDate.isAfter(nowInstant());
   const planned = trn.dueDate != null && trn.dateTime == null;
 
   const hasTitle = isNotNullOrBlank(trn.title);
@@ -292,10 +291,7 @@ export function TransactionRow({
             </View>
             {trn.dueDate != null && (
               <FText variant="label" color={dueInFuture ? 'accent' : 'danger'} numberOfLines={1}>
-                {t(
-                  'due_on',
-                  formatter.formatLocal(trn.dueDate, TimeFormatter.Style.DateOnly({ includeWeekDay: true })),
-                )}
+                {t('due_on', formatInstant(trn.dueDate, { weekDay: true }))}
               </FText>
             )}
             {description != null && (

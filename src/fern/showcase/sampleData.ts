@@ -22,7 +22,7 @@ import { toBigDecimal } from '@ivy/java/math';
 import { Instant, LocalDate } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
 import { AccountData } from '@ivy/legacy/data/model/AccountData';
-import { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import { TimePeriod, currentMonthPeriod } from '@ivy/core/time/period';
 import { Account } from '@ivy/legacy/datamodel/Account';
 import { Loan } from '@ivy/legacy/datamodel/Loan';
 import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
@@ -250,6 +250,6 @@ export function makeSampleData(): SampleData {
     budgets,
     loans,
     tags: [tag('weekly', 0), tag('trip', 1), tag('work', 2), tag('gift', 3)],
-    period: TimePeriod.currentMonth(1),
+    period: currentMonthPeriod(1),
   };
 }

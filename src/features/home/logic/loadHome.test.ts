@@ -8,11 +8,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { appRuntime, initAppRuntime } from '@ivy/di/AppRuntime';
+import { setSelectedPeriod, useAppContext } from '@ivy/core/appContext';
+import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { Month } from '@ivy/legacy/data/model/Month';
-import { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
-import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
+import { Month, TimePeriod } from '@ivy/core/time/period';
 import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -167,7 +166,7 @@ describe('Home tab', () => {
   it('switches to the next theme and applies it', async () => {
     await switchTheme();
     expect((await settings.findFirst()).theme).toBe(settings.Theme.AMOLED_DARK);
-    expect((appRuntime().runSync(IvyWalletCtx.Tag) as IvyWalletCtx).theme).toBe(settings.Theme.AMOLED_DARK);
+    expect(useAppContext.getState().theme).toBe(settings.Theme.AMOLED_DARK);
   });
 
   it('pays an upcoming payment and skips the overdue ones', async () => {
@@ -200,7 +199,7 @@ describe('customer journey cards', () => {
 });
 
 describe('Home period', () => {
-  const ctx = () => appRuntime().runSync(IvyWalletCtx.Tag) as IvyWalletCtx;
+  const ctx = () => useAppContext.getState();
 
   it('puts the stored start day in the app context and keeps the selected period', () => {
     prefs.setInt(PrefKey.startDateOfMonth, 5);
@@ -210,7 +209,7 @@ describe('Home period', () => {
     expect(first.period).toBe(ctx().selectedPeriod);
 
     const chosen = TimePeriod({ month: Month.fromMonthValue(3), year: 2021 });
-    ctx().updateSelectedPeriodInMemory(chosen);
+    setSelectedPeriod(chosen);
     expect(initHomePeriod().period).toBe(chosen);
   });
 

@@ -13,11 +13,10 @@ import {
   openTransaction,
   PeriodChooser,
   TransactionHistoryList,
-  timeServices,
 } from '@ivy/fern/components';
 import { Dialog, Screen, useFern } from '@ivy/fern/ui';
 import { Theme } from '@ivy/base/legacy/Theme';
-import { toDisplayLong, toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
+import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
 import { useHomeScreen } from '../hooks/useHomeScreen';
 import { CustomerJourneyCards } from './CustomerJourneyCards';
 import { HomeSummary, HomeTopBar } from './HomeHeader';
@@ -30,15 +29,14 @@ export function HomeTab(): ReactNode {
   const s = useHomeScreen();
   const { data } = s;
   const { space } = useFern();
-  const time = timeServices();
 
   const baseCurrency = data?.baseCurrency ?? '';
   const balance = data?.balance ?? 0;
   const buffer = data?.buffer ?? 0;
   const cards = data?.customerJourneyCards ?? [];
 
-  const periodShort = toDisplayShort(s.period, s.startDayOfMonth, time.converter, time.provider, time.formatter);
-  const periodLong = toDisplayLong(s.period, s.startDayOfMonth, time.provider, time.converter, time.formatter);
+  const periodShort = toDisplayShort(s.period, s.startDayOfMonth);
+  const periodLong = toDisplayLong(s.period, s.startDayOfMonth);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>): void => {
     const expanded = e.nativeEvent.contentOffset.y <= COLLAPSE_AFTER_DP;

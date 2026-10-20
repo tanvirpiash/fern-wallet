@@ -1,7 +1,8 @@
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
-import { account, category, legacyRuntime, rule, settingsRow, time } from '../../../../test/fixtures/planned';
+import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
+import { account, category, legacyRuntime, rule, settingsRow } from '../../../../test/fixtures/planned';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -26,7 +27,6 @@ async function form(overrides: Partial<PlannedForm> = {}): Promise<PlannedForm> 
   const loaded = await loadPlannedForm(
     EditPlannedScreen({ plannedPaymentRuleId: 'rule', type: TransactionType.EXPENSE }),
     await accounts.findAll(),
-    time,
   );
   return { ...loaded, ...overrides };
 }
@@ -55,7 +55,6 @@ describe('edit planned payment logic', () => {
           title: 'Salary',
         }),
         await accounts.findAll(),
-        time,
       );
       expect(f.rule.id).toMatch(/^[0-9a-f-]{36}$/);
       expect(f).toMatchObject({
@@ -76,7 +75,7 @@ describe('edit planned payment logic', () => {
     it('an existing rule: its fields, start date in local time, account and category', async () => {
       await rules.save(rule({ accountId: 'eur', categoryId: 'cat', title: 'Rent', description: 'flat', amount: 700 }));
       const f = await form();
-      expect(f.startDate).toEqual(time.toLocalDateTime(Instant.parse('2026-01-15T10:00:00Z')));
+      expect(f.startDate).toEqual(toLocalDateTime(Instant.parse('2026-01-15T10:00:00Z')));
       expect(f).toMatchObject({ amount: 700, title: 'Rent', initialTitle: 'Rent', description: 'flat' });
       expect(f.account?.currency).toBe('EUR');
       expect(f.category?.id.value).toBe('cat');
@@ -114,9 +113,9 @@ describe('edit planned payment logic', () => {
     it('takes the form fields, trims title / description, marks unsynced', async () => {
       await rules.save(rule());
       const f = await form({ title: ' Gym ', description: ' monthly ', amount: 30, startDate: noon });
-      expect(plannedRuleToSave(f, time)).toEqual({
+      expect(plannedRuleToSave(f)).toEqual({
         ...rule(),
-        startDate: time.toUTC(noon),
+        startDate: toUTC(noon),
         title: 'Gym',
         description: 'monthly',
         amount: 30,
@@ -129,7 +128,7 @@ describe('edit planned payment logic', () => {
       await rules.save(rule({ oneTime: true, intervalN: null, intervalType: null }));
       const f = await form({ amount: 99 });
       expect(validatePlannedForm(f)).toBe(true);
-      expect(() => plannedRuleToSave(f, time)).toThrow('no intervalN');
+      expect(() => plannedRuleToSave(f)).toThrow('no intervalN');
     });
   });
 

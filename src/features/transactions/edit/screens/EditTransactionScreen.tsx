@@ -13,7 +13,6 @@ import {
   CategoryEditSheet,
   CategoryPicker,
   TagPicker,
-  timeServices,
 } from '@ivy/fern/components';
 import {
   Badge,
@@ -39,7 +38,6 @@ import {
 } from '@ivy/fern/ui';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { Routes, type EditTransactionScreen as EditTransactionScreenData } from '@ivy/navigation/Screens';
-import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { useEditTransactionScreen } from '../hooks/useEditTransactionScreen';
 import { shouldFocusAmount, shouldFocusCategory, shouldFocusTitle } from '../logic/createFlow';
@@ -47,6 +45,8 @@ import { TransactionType, type Account } from '../logic/editTransaction';
 import { SUGGESTIONS_LIMIT } from '../logic/titleSuggestions';
 import { DescriptionSheet } from './DescriptionSheet';
 import { FieldRow } from './FieldRow';
+import { nowInstant, toLocalDateTime } from '@ivy/core/time/clock';
+import { formatDateTime, formatInstant, formatTime } from '@ivy/core/time/format';
 
 type Picker = 'amount' | 'account' | 'toAccount' | 'category' | 'tags' | 'description' | 'exchangeRate' | null;
 
@@ -61,7 +61,6 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
   const state = useEditTransactionScreen(screen);
 
   const { colors, radius, space, motion } = useFern();
-  const { converter, provider, formatter } = timeServices();
 
   const editMode = state.editMode;
   const type = state.transactionType;
@@ -184,9 +183,9 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
   const suggestions = state.titleSuggestions.slice(0, SUGGESTIONS_LIMIT);
 
   const showDateTime = state.dueDate == null || state.dateTime != null;
-  const localDateTime = converter.toLocalDateTime(state.dateTime ?? provider.utcNow());
-  const dateText = formatter.format(localDateTime, TimeFormatter.Style.DateOnly({ includeWeekDay: false }));
-  const timeText = formatter.format(localDateTime.toLocalTime());
+  const localDateTime = toLocalDateTime(state.dateTime ?? nowInstant());
+  const dateText = formatDateTime(localDateTime, { weekDay: false });
+  const timeText = formatTime(localDateTime.toLocalTime());
 
   const showAddPlanned = state.dueDate == null && type !== TransactionType.TRANSFER && state.dateTime == null;
 
@@ -483,7 +482,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
             {state.dueDate != null && (
               <FieldRow
                 label={t('planned_for')}
-                value={formatter.formatLocal(state.dueDate, TimeFormatter.Style.DateOnly({ includeWeekDay: false }))}
+                value={formatInstant(state.dueDate, { weekDay: false })}
                 leading={<ItemIcon iconName={null} color={null} neutral tint="accent" fallback={Icons.Planned} />}
                 onPress={state.onChangeDueDate}
                 disabled={busy}

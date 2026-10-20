@@ -22,7 +22,7 @@ import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
 import * as tags from '@ivy/features/tags/data/tags';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
+import { TimePeriod } from '@ivy/core/time/period';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';

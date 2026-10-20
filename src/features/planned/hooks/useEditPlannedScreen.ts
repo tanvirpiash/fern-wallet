@@ -11,7 +11,6 @@ import type { Category as DomainCategory } from '@ivy/data/model/Category';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import * as settings from '@ivy/features/settings/data/settings';
-import { timeServices } from '@ivy/fern/components';
 import { mandatoryFilled, type EditPlannedScreen } from '@ivy/navigation/Screens';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
@@ -121,7 +120,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
         router.back();
         return;
       }
-      const loaded = await loadPlannedForm(screen, all, timeServices().converter);
+      const loaded = await loadPlannedForm(screen, all);
       if (active) {
         formRef.current = loaded;
         setFormState(loaded);
@@ -136,7 +135,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
   const save = async (current: PlannedForm | null, closeScreen: boolean): Promise<void> => {
     if (current == null || !validatePlannedForm(current)) return;
     try {
-      await savePlannedRule(plannedRuleToSave(current, timeServices().converter));
+      await savePlannedRule(plannedRuleToSave(current));
       if (closeScreen) router.back();
     } catch (e) {
       console.error(e); // e.printStackTrace()

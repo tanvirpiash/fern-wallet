@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { IntervalType } from '@ivy/data/model/IntervalType';
-import { timeServices, useOpenSession } from '@ivy/fern/components';
+import { useOpenSession } from '@ivy/fern/components';
 import {
   Button,
   Divider,
@@ -21,13 +21,14 @@ import {
 } from '@ivy/fern/ui';
 import type { LocalDateTime } from '@ivy/java/time';
 import { forDisplay } from '@ivy/legacy/IntervalTypeExt';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
+import { pickDate as pickDay } from '@ivy/core/time/pickers';
 import { closeDay, formatDateWeekDayLong, formatNicely } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import type { RecurringRuleDraft } from '../hooks/useEditPlannedScreen';
 import { typeLabel } from './labels';
 import { t } from '@ivy/core/i18n';
+import { nowLocal } from '@ivy/core/time/clock';
 
 // ---------------------------------------------------------------- payment type
 
@@ -115,11 +116,8 @@ const INTERVAL_CHAR_LIMIT = 5;
 
 function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRuleSheetProps): ReactNode {
   const { space } = useFern();
-  const ivyContext = ivyWalletCtx();
   // Kotlin `remember(modal) { … }` defaults: now, multiple times, every 1 month.
-  const [startDate, setStartDate] = useState<LocalDateTime>(
-    () => modal?.initialStartDate ?? timeServices().provider.localNow(),
-  );
+  const [startDate, setStartDate] = useState<LocalDateTime>(() => modal?.initialStartDate ?? nowLocal());
   const [oneTime, setOneTime] = useState(modal?.initialOneTime ?? false);
   const [intervalN, setIntervalN] = useState(modal?.initialIntervalN ?? 1);
   const [intervalText, setIntervalText] = useState(String(modal?.initialIntervalN ?? 1));
@@ -128,8 +126,10 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
   // Kotlin `validate(oneTime, intervalN, intervalType)`
   const valid = oneTime || intervalN > 0;
 
-  const pickDate = (): void => {
-    ivyContext.datePicker(null, null, startDate.toLocalDate(), (date) => setStartDate(date.atTime(12, 0)));
+  // cancelling keeps the day but moves the time to noon, like Kotlin (its cancel listener reports the initial day)
+  const pickDate = async (): Promise<void> => {
+    const date = await pickDay({ initial: startDate.toLocalDate() });
+    if (date != null) setStartDate(date.atTime(12, 0));
   };
 
   return (
@@ -164,7 +164,7 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
           <FText variant="overline" color="textMuted">
             {t(oneTime ? 'planned_for' : 'starts_on')}
           </FText>
-          <DateRow date={startDate} onPick={pickDate} />
+          <DateRow date={startDate} onPick={() => void pickDate()} />
         </View>
 
         {!oneTime && (
