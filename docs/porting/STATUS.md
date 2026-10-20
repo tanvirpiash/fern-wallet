@@ -427,6 +427,9 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   `README.md` written (no Ivy links).
 
 ## Iteration 9 — Expo-native re-architecture (start here)
+**Current work: the domain pass — plan, state and runbook in `docs/porting/DOMAIN_PASS.md` (read it next).**
+Helper scripts: `scripts/dead-files.mjs`, `scripts/dev/{resolve-merge,fix-unused-imports,legacy-graph}.py`.
+
 User decisions (2026-10-20): **drop Effect** (async/await + try/catch, plain ES modules + one composition root,
 AbortController where "latest wins"), **TanStack Query + zustand + one `useXxxScreen` hook per screen** (DB-backed data
 via Query, invalidated by the expo-sqlite change listener; app-wide state in zustand; no ViewModels/MobX/RestartOnFocus),

@@ -1,0 +1,118 @@
+# Domain pass — plan and runbook (iteration 9, phases D + C)
+
+> **Resume here after a context compaction / new session**, right after `STATUS.md`. This file is the plan; STATUS
+> is the log. Update the "State" section after every event (agent launched/finished, merge, CI result).
+
+## Goal
+Every screen already runs on Expo-native hooks + TanStack Query (`src/features/**`, phase B done). What is left of the
+Kotlin port is the **legacy domain layer** the features still reach through `runLegacy(...)` (`src/core/legacy.ts`):
+repositories + mappers + models, the `*Act` classes, the `deprecated/` logic, `IvyWalletCtx`, the time services,
+backup/CSV export. The domain pass rewrites that as plain TypeScript functions in the feature that owns it, then
+phase C deletes the emulation layers. **Behaviour stays identical** — proven by equivalence tests (old vs new on the
+same seeded in-memory DB) written *before* the old code is deleted.
+
+Done = no `runLegacy`, no `src/{wallet,legacy,domain,data,base,frp,kotlin,kotlinx,java,compose,di,android,androidx}`
+except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` dependencies.
+
+## State (update me)
+- 2026-10-20: phase B merged (`fd35105`…`46dd67a`), master `0ad2f85` pushed; CI walk for it pending (run 21 on
+  `861c6d0`: 13/21 steps — Home blank after Settings, fixed in `0ad2f85`).
+- **Running (worktrees, not merged yet):**
+  - **D1** app context + time — `IvyWalletCtx` → zustand store in `src/core/`, TimeProvider/TimeConverter/TimeFormatter
+    → `src/core/time/*`, DateTimePicker → awaitable `pickDate/pickTime`. Branch `worktree-agent-a7769107ca9302394`.
+  - **D4** backup + CSV export without kotlinx — golden tests first. Branch `worktree-agent-ab5cfe9f66b6e3909`.
+  - When an agent reports: merge (see "Merge procedure"), run gates, update this section + STATUS.
+- **Next:** D2a (repositories layer) after D1 + D4 are merged (they touch the same files), then D2b ∥ D3, then C.
+- Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
+
+## Decisions (fixed)
+- **Models:** the table-module models in `src/features/*/data/*.ts` are THE model layer (plain interfaces, ids =
+  strings, amounts = `number`, dates = js-joda `Instant`/`LocalDateTime` as in the DB). `src/legacy/datamodel/*`,
+  `src/data/model/*` (value classes `AssetCode`, `NotBlankTrimmedString`, `ColorInt`, `IconAsset`, `PositiveDouble`…),
+  `src/base/legacy/Transaction` and the mappers go away. Derived UI types (history item with date dividers, account
+  with balance, category amount) live next to the logic that builds them (`src/features/<f>/logic/`).
+  Validation that the old value classes did (blank names, positive amounts, upper-case currency) becomes plain
+  functions (`src/core/money/currency.ts` style) applied exactly where the old mapper applied it.
+- **Money:** where Kotlin computed with `BigDecimal` (sums, exchange, balances), use a small decimal helper in
+  `src/core/money/` on decimal.js with the same scale/HALF_EVEN rules as `src/java/math.ts` (port the parts used,
+  don't keep the Java class shape). Equivalence tests compare old vs new results exactly.
+- **Time:** js-joda stays; "now" and the zone come from `src/core/time` (D1) so tests can pin them.
+- **No Effect, no DI** in new code: plain modules, `async`/`await`. Shared state = zustand stores in `src/core/`.
+- **Data compat:** same tables/values, same backup bytes (D4 golden tests), same CSV formats.
+
+## Dependency graph (bottom-up; `*` = called by new code today)
+Regenerate: `python3 scripts/dev/legacy-graph.py "$PWD"` (56 services, ~7.9k lines on 2026-10-20).
+```
+repositories  CurrencyRepository*, AccountMapper ← CurrencyRepository, DataObserver*, RepositoryMemoFactory,
+              AccountRepository* ← AccountMapper+Memo, TransactionMapper* ← AccountRepository, TagMapper*,
+              TagRepository*, TransactionRepository* ← TransactionMapper+TagRepository, CategoryMapper,
+              CategoryRepository*, ExchangeRateMapper, ExchangeRatesRepository, SharedPrefs, FileSystem
+read Acts     AccTrnsAct*, ExchangeAct*, CalcAccBalanceAct*, CalcAccIncomeExpenseAct*, AccountDataAct*,
+              AccountsAct*, AllTrnsAct*, CalcIncomeExpenseAct*, CalcTrnsIncomeExpenseAct* (+Legacy*),
+              CalcWalletBalanceAct*, CategoryIncomeWithAccountFiltersAct* (+Legacy*), HistoryTrnsAct*,
+              TrnsWithDateDivsAct* (+Legacy*), HistoryWithDateDivsAct*, DueTrnsAct, AccountByIdAct, DueTrnsInfoAct,
+              OverdueAct*, UpcomingAct*, TrnsWithRangeAndAccFiltersAct*
+deprecated/   ExchangeRatesLogic*, CategoryCreator*, WalletAccountLogic* (← AccountDataAct), AccountCreator*
+              (← WalletAccountLogic), WalletCategoryLogic*, PlannedPaymentsGenerator*, PlannedPaymentsLogic*,
+              LoanTransactionsCore → LTLoanMapper/LTLoanRecordMapper → LoanTransactionsLogic*, PreloadDataLogic*
+other         LogoutLogic*, UpdateStartDayOfMonthAct*, IvyWalletCtx* (D1), IvyFeatures*, BackupDataUseCase* (D4),
+              ExportCsvUseCase* (D4)
+```
+
+## Work packages (order)
+1. **D1** app context + time (running). **D4** backup + CSV export (running).
+2. **D2a repositories layer** (one agent; everything above depends on it): plain read functions over the table
+   modules that reproduce each repository/mapper exactly — incl. `TransactionMapper` validity rules (reuse the edit
+   transaction port `repositoryForm` in `src/features/transactions/edit/logic/editTransaction.ts`), memo semantics
+   don't matter any more (Query caches). Then turn the old repositories into thin adapters over them so legacy Acts
+   keep working, and switch every **new-code** caller (`runLegacy(… Repository …)`, `TransactionMapper`) to the plain
+   functions. Owns `src/data/repository/**`, `src/data/DataObserver.ts`, `src/data/model/**` usages in features.
+3. **D2b read-side Acts** (one agent) ∥ **D3 deprecated/ + writers** (one or two agents, split by file ownership):
+   - D2b: every `*Act` above → plain functions (`src/features/transactions/logic/history.ts`, `…/balance.ts`,
+     `src/features/home/logic/dueTransactions.ts`, exchange → `src/core/money/exchange.ts` or
+     `src/features/exchange-rates/logic/exchange.ts`); replace the `runLegacy` calls; delete the Acts.
+   - D3: `src/wallet/domain/deprecated/**` + `src/legacy/domain/deprecated/**` + `LogoutLogic` +
+     `UpdateStartDayOfMonthAct` + `PreloadDataLogic` → feature logic (`accounts/logic/accountCreator.ts`,
+     `categories/logic/categoryCreator.ts`, `planned/logic/plannedPayments*.ts`, `loans/logic/loanTransactions.ts`,
+     `onboarding/logic/preloadData.ts`, `settings/logic/logout.ts`…); delete both `deprecated` folders.
+     WalletAccountLogic needs AccountDataAct (D2b) — D3 takes it after D2b's balance functions land, or ports both.
+4. **C — delete the emulation**: `src/compose/**`, `src/kotlin/**`, `src/java/**` (keep only what `core/money` /
+   `core/time` absorbed), `src/kotlinx/**` (after D4), `src/frp/**`, `src/di/**` + `IvyAndroidApp` (→ a plain
+   `src/core/startup.ts`), `src/base/**`, `src/legacy/**`, `src/wallet/**`, `src/domain/**`, old `src/data/**`
+   (entities only if D4 didn't absorb them), `src/android/**`, `src/androidx/**`, `src/ui/**`, `src/design/**`,
+   `src/R/strings` remnants, `RootActivity` → root layout hooks/providers, `core/legacy.ts`; uninstall `effect`,
+   `mobx`, `mobx-react-lite`; retire `PKGMAP.tsv`/`PORTING.md` (archive), update `AGENTS.md`, README.
+   **Keep:** `src/com/opencsv.ts` (CSV parser core), js-joda, decimal.js, `src/core/**`, `src/features/**`,
+   `src/fern/**`, `src/app/**`, `src/navigation/**` (Screens/routing; drop `RestartOnFocus` leftovers if unused).
+
+## Per-package procedure (every agent)
+1. Read `EXPO_NATIVE.md`, this file, `STATUS.md`. Work in a worktree; `bun install --frozen-lockfile` first.
+2. For each legacy unit: write an **equivalence test** that seeds an in-memory DB (`test/room/InMemoryRoom.ts`), runs
+   the old unit through the real app runtime (`IvyAndroidApp.appLayer()`) and the new function, and compares results
+   exactly (several realistic data sets: multi-currency, transfers, excluded accounts, planned payments, loans, deleted
+   rows, null dates). Then switch callers, then delete the old unit; keep the test as a characterization test of the
+   new function (with the expected values inlined or a golden file).
+3. `bun scripts/dead-files.mjs "$PWD"` → delete what your work made dead (not `src/core/**`).
+4. Gates: `bun run typecheck` (0), `bun run lint` (0 errors), `bun run format`, `bun run test`;
+   `bunx expo export --platform android` then `git checkout tsconfig.json`. Commit in the worktree; don't push; don't
+   edit STATUS.md / DOMAIN_PASS.md.
+5. Report: files created/deleted, units ported, equivalence evidence, behaviour differences, commit + branch.
+
+## Merge procedure (lead)
+```
+git merge --no-edit <branch>
+python3 scripts/dev/resolve-merge.py "$PWD" $(git diff --name-only --diff-filter=U)   # list-like files only
+python3 scripts/dev/fix-unused-imports.py "$PWD"
+bun run typecheck && bun run lint && bun run format && bun run test && bun scripts/dead-files.mjs "$PWD"
+git add -A && git commit -m "Merge …" && git worktree remove --force .claude/worktrees/<agent> && git branch -D <branch>
+```
+Other conflicts: resolve by hand (both sides usually delete/replace different lines). Check a duplicated `return` /
+list after resolution. CI: don't push while an emulator walk runs (`git fetch origin e2e-results`, commit subject
+names the tested sha); each push cancels the running one.
+
+## Risks / watch
+- Money rounding (BigDecimal scale/HALF_EVEN) — exact equivalence tests, never "close enough".
+- Time zone / "now" — pin with the D1 clock in tests; the Kotlin "local vs UTC now" quirks are kept on purpose.
+- Repository caches are gone after D2a — anything that relied on stale-but-fast memo reads now hits SQLite (fine).
+- Emulator walk (`scripts/e2e/drive.mjs`) after each merged package; the device backlog in STATUS still needs a real
+  device (the user can use the dev-client APK: CI job `dev-client`, see STATUS).
