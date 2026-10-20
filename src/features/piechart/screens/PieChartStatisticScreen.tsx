@@ -1,15 +1,13 @@
 // UI: Fresh UI (Fern). Functional reference: Kotlin `feature/piechart` PieChartStatisticScreen + PieChart (the
-// layout is new; VM, state and events are the 1:1 port in src/piechart).
-import * as Effect from 'effect/Effect';
+// layout is new; the state and actions come from `usePieChartScreen`).
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { composable, LaunchedEffect } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
+import { t } from '@ivy/core/i18n';
 import type { Category } from '@ivy/data/model/Category';
-import { openTransaction, PeriodChooser, periodChooserProps, timeServices, TransactionRow } from '@ivy/fern/components';
+import { openTransaction, PeriodChooser, timeServices, TransactionRow } from '@ivy/fern/components';
 import {
   argbToHex,
   Button,
@@ -33,17 +31,12 @@ import {
   useFern,
   type DonutSegment,
   type GroupPosition,
+  type MoneyKind,
 } from '@ivy/fern/ui';
-import { Unit } from '@ivy/kotlin/Kotlin';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
-import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { Routes, type PieChartStatisticScreen as PieChartStatisticScreenData } from '@ivy/navigation/Screens';
-import type { CategoryAmount } from '@ivy/piechart/CategoryAmount';
-import { PieChartStatisticEvent } from '@ivy/piechart/PieChartStatisticEvent';
-import type { PieChartStatisticState } from '@ivy/piechart/PieChartStatisticState';
-import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
-import { moneyKindOf, useAllAccounts } from './shared';
-import { t } from '@ivy/core/i18n';
+import { usePieChartScreen } from '../hooks/usePieChartScreen';
+import type { CategoryAmount } from '../logic/pieChart';
 
 const UNSPECIFIED_KEY = '__unspecified__';
 
@@ -52,48 +45,35 @@ function keyOf(ca: CategoryAmount): string {
   return ca.category?.id.value ?? UNSPECIFIED_KEY;
 }
 
+function moneyKindOf(type: TransactionType): MoneyKind {
+  switch (type) {
+    case TransactionType.INCOME:
+      return 'income';
+    case TransactionType.EXPENSE:
+      return 'expense';
+    case TransactionType.TRANSFER:
+      return 'transfer';
+  }
+}
+
 type Item =
   | { readonly kind: 'category'; readonly key: string; readonly ca: CategoryAmount }
   | { readonly kind: 'trn'; readonly key: string; readonly trn: Transaction; readonly pos: GroupPosition };
 
-export const PieChartStatisticScreen = composable(function PieChartStatisticScreen({
-  screen,
-}: {
-  screen: PieChartStatisticScreenData;
-}): ReactNode {
-  const viewModel = screenScopedViewModel(PieChartStatisticViewModel);
-  const state = viewModel.uiState();
-
-  LaunchedEffect([Unit], () =>
-    Effect.sync(() => {
-      viewModel.onEvent(PieChartStatisticEvent.OnStart({ screen }));
-    }),
-  );
-
-  return <PieChartUI state={state} onEvent={(e) => viewModel.onEvent(e)} />;
-});
-
-const PieChartUI = composable(function PieChartUI({
-  state,
-  onEvent,
-}: {
-  state: PieChartStatisticState;
-  onEvent: (event: PieChartStatisticEvent) => void;
-}): ReactNode {
+export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticScreenData }): ReactNode {
+  const state = usePieChartScreen(screen);
   const { colors, space, radius } = useFern();
-  const ivyContext = ivyWalletCtx();
   const { converter, provider, formatter } = timeServices();
-  const accounts = useAllAccounts();
 
   const isExpense = state.transactionType === TransactionType.EXPENSE;
   const typeLabel = isExpense ? t('expenses') : t('income');
-  const loading = state.baseCurrency === '';
+  const loading = state.loading;
   const colorOf = (ca: CategoryAmount): string =>
     ca.category != null ? argbToHex(ca.category.color.value).slice(0, 7) : colors.textSubtle;
 
   const visible = state.categoryAmounts.filter((ca) => ca.amount !== 0);
   const selected = state.selectedCategory;
-  const selectedKey = selected != null ? selected.category.id.value : null;
+  const selectedKey = selected != null ? selected.id.value : null;
   const selectedAmount = selectedKey != null ? (visible.find((ca) => keyOf(ca) === selectedKey) ?? null) : null;
 
   const segments: DonutSegment[] = visible.map((ca) => ({
@@ -106,11 +86,11 @@ const PieChartUI = composable(function PieChartUI({
   // Kotlin PieChartView: a tap on a zone sends its category (null for Unspecified); the VM toggles the selection.
   const onSegment = (key: string | null): void => {
     if (key == null) {
-      onEvent(PieChartStatisticEvent.OnCategoryClicked({ category: null }));
+      state.clickCategory(null);
       return;
     }
     const ca = visible.find((it) => keyOf(it) === key);
-    onEvent(PieChartStatisticEvent.OnCategoryClicked({ category: ca?.category ?? null }));
+    state.clickCategory(ca?.category ?? null);
   };
 
   // Kotlin CategoryAmountCard click
@@ -139,10 +119,10 @@ const PieChartUI = composable(function PieChartUI({
     <View style={{ gap: space.l, paddingTop: space.s }}>
       {!state.showCloseButtonOnly && !loading && (
         <PeriodSelector
-          label={toDisplayShort(state.period, ivyContext.startDayOfMonth, converter, provider, formatter)}
-          onPrevious={() => onEvent(PieChartStatisticEvent.OnSelectPreviousMonth)}
-          onNext={() => onEvent(PieChartStatisticEvent.OnSelectNextMonth)}
-          onPress={() => onEvent(PieChartStatisticEvent.OnShowMonthModal({ timePeriod: state.period }))}
+          label={toDisplayShort(state.period, state.startDayOfMonth, converter, provider, formatter)}
+          onPrevious={state.previousMonth}
+          onNext={state.nextMonth}
+          onPress={() => state.showPeriodModal(state.period)}
         />
       )}
 
@@ -219,11 +199,11 @@ const PieChartUI = composable(function PieChartUI({
 
   const renderItem = ({ item }: { item: Item }): ReactElement => {
     if (item.kind === 'trn') {
-      const category: Category[] = selected != null ? [selected.category] : [];
+      const category: Category[] = selected != null ? [selected] : [];
       return (
         <TransactionRow
           transaction={item.trn}
-          accounts={accounts ?? []}
+          accounts={state.accounts}
           categories={category}
           baseCurrency={state.baseCurrency}
           onPress={(t) => openTransaction(t)}
@@ -239,7 +219,7 @@ const PieChartUI = composable(function PieChartUI({
     return (
       <Tappable
         onPress={() => openCategory(ca)}
-        onLongPress={() => onEvent(PieChartStatisticEvent.OnCategoryClicked({ category: ca.category }))}
+        onLongPress={() => state.clickCategory(ca.category)}
         scale={false}
         accessibilityLabel={`${ca.category?.name.value ?? t('unspecified')}, ${percentOf(ca.amount, state.totalAmount)}`}
         accessibilityState={{ selected: isSelected }}
@@ -324,10 +304,11 @@ const PieChartUI = composable(function PieChartUI({
       />
 
       <PeriodChooser
-        {...periodChooserProps(state.choosePeriodModal)}
-        onDismiss={() => onEvent(PieChartStatisticEvent.OnShowMonthModal({ timePeriod: null }))}
-        onSelect={(timePeriod) => onEvent(PieChartStatisticEvent.OnSetPeriod({ timePeriod }))}
+        visible={state.periodModal != null}
+        period={state.periodModal}
+        onDismiss={() => state.showPeriodModal(null)}
+        onSelect={state.setPeriod}
       />
     </Screen>
   );
-});
+}

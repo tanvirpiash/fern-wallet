@@ -23,8 +23,6 @@ import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { MainViewModel } from '@ivy/main/MainViewModel';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
-import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
-import { ReportViewModel } from '@ivy/reports/ReportViewModel';
 import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
@@ -49,6 +47,10 @@ import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletC
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
+import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
+import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
+import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
+import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -125,6 +127,12 @@ export class IvyAndroidApp {
         LoanTransactionsLogic,
         TransactionRepository,
         CalcWalletBalanceAct,
+        // `runLegacy` services of the Expo-native reports + pie chart features (src/features/reports, piechart)
+        AccountsAct,
+        TrnsWithRangeAndAccFiltersAct,
+        CalcTrnsIncomeExpenseAct,
+        LegacyCategoryIncomeWithAccountFiltersAct,
+        ExportCsvUseCase,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -138,11 +146,9 @@ export class IvyAndroidApp {
       AccountsViewModel.deps,
       OnboardingViewModel.deps,
       EditTransactionViewModel.deps,
-      PieChartStatisticViewModel.deps,
       CategoriesViewModel.deps,
       ImportViewModel.deps,
       CSVViewModel.deps,
-      ReportViewModel.deps,
       BudgetViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());

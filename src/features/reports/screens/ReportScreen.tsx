@@ -1,12 +1,10 @@
-// UI: Fresh UI (Fern). Functional reference: Kotlin `feature/reports` ReportScreen (the layout is new; VM, state and
-// events are the 1:1 port in src/reports).
+// UI: Fresh UI (Fern). Functional reference: Kotlin `feature/reports` ReportScreen (the layout is new; the state and
+// actions come from `useReportScreen`).
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import type { Context } from '@ivy/android/content/Context';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { composable } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
+import { t } from '@ivy/core/i18n';
 import {
   isTransaction,
   openAccountTransactions,
@@ -33,39 +31,18 @@ import {
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { toImmutableList } from '@ivy/kotlin/collections';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
-import { ivyWalletCtx, rootScreen } from '@ivy/legacy/IvyComposeApp';
+import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { Routes } from '@ivy/navigation/Screens';
-import { ReportScreenEvent } from '@ivy/reports/ReportScreenEvent';
-import type { ReportScreenState } from '@ivy/reports/ReportScreenState';
-import { ReportViewModel } from '@ivy/reports/ReportViewModel';
+import { useReportScreen } from '../hooks/useReportScreen';
 import { ReportFilterSheet } from './ReportFilterSheet';
-import { useAllAccounts } from './shared';
-import { t } from '@ivy/core/i18n';
 
-export const ReportScreen = composable(function ReportScreen(): ReactNode {
-  const viewModel = screenScopedViewModel(ReportViewModel);
-  const state = viewModel.uiState();
-  return <ReportUI state={state} onEvent={(e) => viewModel.onEvent(e)} />;
-});
+type ReportState = ReturnType<typeof useReportScreen>;
 
-const ReportUI = composable(function ReportUI({
-  state,
-  onEvent,
-}: {
-  state: ReportScreenState;
-  onEvent: (event: ReportScreenEvent) => void;
-}): ReactNode {
+export function ReportScreen(): ReactNode {
+  const state = useReportScreen();
   const { space } = useFern();
-  // NOTE(port): the VM's export casts its `context` to `RootScreen` (`shareCSVFile`); the app root provides it here.
-  const root = rootScreen();
-  const allAccounts = useAllAccounts();
-
-  const setFilterVisible = (filterOverlayVisible: boolean): void =>
-    onEvent(ReportScreenEvent.OnFilterOverlayVisible({ filterOverlayVisible }));
-
   const filter = state.filter;
 
   return (
@@ -81,14 +58,14 @@ const ReportUI = composable(function ReportUI({
               icon={Icons.Share}
               label={t('export')}
               disabled={filter == null}
-              onPress={() => onEvent(ReportScreenEvent.OnExport({ context: root as unknown as Context }))}
+              onPress={() => void state.exportReport()}
             />
           }
         />
       }
       fab={
         filter != null ? (
-          <Fab icon={Icons.Filter} label={t('filter')} onPress={() => setFilterVisible(true)} />
+          <Fab icon={Icons.Filter} label={t('filter')} onPress={() => state.setFilterVisible(true)} />
         ) : undefined
       }
     >
@@ -98,80 +75,55 @@ const ReportUI = composable(function ReportUI({
           title={t('no_filter')}
           message={t('invalid_filter_warning')}
           action={t('set_filter')}
-          onAction={() => setFilterVisible(true)}
+          onAction={() => state.setFilterVisible(true)}
           style={{ flex: 1, justifyContent: 'center', paddingHorizontal: space.gutter }}
         />
       ) : (
         <TransactionHistoryList
           history={state.history}
-          upcoming={{
-            trns: state.upcomingTransactions,
-            expanded: state.upcomingExpanded,
-            income: state.upcomingIncome,
-            expenses: state.upcomingExpenses,
-          }}
-          overdue={{
-            trns: state.overdueTransactions,
-            expanded: state.overdueExpanded,
-            income: state.overdueIncome,
-            expenses: state.overdueExpenses,
-          }}
+          upcoming={state.upcoming}
+          overdue={state.overdue}
           baseCurrency={state.baseCurrency}
           accounts={state.accounts}
           categories={state.categories}
-          showAccountColors={state.showAccountColorsInTransactions}
+          showAccountColors={state.showAccountColors}
           onTransactionPress={(t) => openTransaction(t)}
-          // The state holds legacy transactions, so the (Kotlin-used) legacy events apply.
-          onPayOrGet={(transaction) => onEvent(ReportScreenEvent.OnPayOrGetLegacy({ transaction }))}
-          onSkip={(transaction) => onEvent(ReportScreenEvent.SkipTransactionLegacy({ transaction }))}
-          onSkipAll={(transactions) => onEvent(ReportScreenEvent.SkipTransactionsLegacy({ transactions }))}
-          onUpcomingExpandedChange={(upcomingExpanded) =>
-            onEvent(ReportScreenEvent.OnUpcomingExpanded({ upcomingExpanded }))
-          }
-          onOverdueExpandedChange={(overdueExpanded) =>
-            onEvent(ReportScreenEvent.OnOverdueExpanded({ overdueExpanded }))
-          }
+          // the report holds legacy transactions, so the (Kotlin-used) legacy pay/skip apply
+          onPayOrGet={state.payOrGet}
+          onSkip={state.skip}
+          onSkipAll={state.skipAll}
+          onUpcomingExpandedChange={state.setUpcomingExpanded}
+          onOverdueExpandedChange={state.setOverdueExpanded}
           onAccountPress={(a) => openAccountTransactions(a.id)}
           onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
-          ListHeaderComponent={
-            <ReportSummary state={state} onEditFilter={() => setFilterVisible(true)} onEvent={onEvent} />
-          }
+          ListHeaderComponent={<ReportSummary state={state} onEditFilter={() => state.setFilterVisible(true)} />}
           emptyTitle={t('no_transactions')}
           emptyMessage={t('no_transactions_for_your_filter')}
         />
       )}
 
       <ReportFilterSheet
-        visible={state.filterOverlayVisible}
-        onDismiss={() => setFilterVisible(false)}
+        visible={state.filterVisible}
+        onDismiss={() => state.setFilterVisible(false)}
         baseCurrency={state.baseCurrency}
-        // NOTE: the VM replaces `state.accounts` with the filtered accounts once a filter is applied (Kotlin too); the
-        // sheet offers every account so a filter can be widened again.
-        accounts={allAccounts ?? state.accounts}
+        // Kotlin replaces the screen's accounts with the filtered ones once a filter is applied; the sheet offers
+        // every account so a filter can be widened again.
+        accounts={state.allAccounts}
         categories={state.categories}
         allTags={state.allTags}
         filter={filter}
-        onSetFilter={(f) => onEvent(ReportScreenEvent.OnFilter({ filter: f }))}
-        onTagSearch={(data) => onEvent(ReportScreenEvent.OnTagSearch({ data }))}
+        onSetFilter={state.applyFilter}
+        onTagSearch={state.searchTags}
       />
 
       {/* Kotlin's blocking "generating report" overlay; back still leaves the screen like it did there */}
       <ProgressDialog visible={state.loading} title={t('generating_report')} onRequestClose={() => router.back()} />
     </Screen>
   );
-});
+}
 
-function ReportSummary({
-  state,
-  onEditFilter,
-  onEvent,
-}: {
-  state: ReportScreenState;
-  onEditFilter: () => void;
-  onEvent: (event: ReportScreenEvent) => void;
-}): ReactNode {
+function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilter: () => void }): ReactNode {
   const { space } = useFern();
-  const ivyContext = ivyWalletCtx();
   const { converter, provider, formatter } = timeServices();
   const filter = state.filter;
 
@@ -186,8 +138,8 @@ function ReportSummary({
       Routes.pieChart.href({
         type,
         transactions: toImmutableList(state.transactions),
-        accountList: state.accountIdFilters,
-        treatTransfersAsIncomeExpense: state.treatTransfersAsIncExp,
+        accountList: toImmutableList(state.accountIdFilters),
+        treatTransfersAsIncomeExpense: state.transfersAsIncExp,
       }),
     );
   };
@@ -204,7 +156,7 @@ function ReportSummary({
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           {filter.period != null && (
             <Chip
-              label={toDisplayShort(filter.period, ivyContext.startDayOfMonth, converter, provider, formatter)}
+              label={toDisplayShort(filter.period, state.startDayOfMonth, converter, provider, formatter)}
               icon={Icons.Calendar}
               onPress={onEditFilter}
             />
@@ -252,7 +204,7 @@ function ReportSummary({
         />
       </View>
 
-      {state.showTransfersAsIncExpCheckbox && (
+      {state.showTransfersAsIncExpSwitch && (
         <Card padding="m">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
             <Icon icon={Icons.Transfer} size={20} color="transfer" />
@@ -260,10 +212,8 @@ function ReportSummary({
               {t('transfers_as_income_expense')}
             </FText>
             <Switch
-              value={state.treatTransfersAsIncExp}
-              onChange={(transfersAsIncomeExpense) =>
-                onEvent(ReportScreenEvent.OnTreatTransfersAsIncomeExpense({ transfersAsIncomeExpense }))
-              }
+              value={state.transfersAsIncExp}
+              onChange={state.setTransfersAsIncExp}
               label={t('transfers_as_income_expense')}
             />
           </View>

@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { ReportScreen } from '@ivy/fern/screens/reports/ReportScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { ReportScreen } from '@ivy/features/reports/screens/ReportScreen';
 
 export default function ReportRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <ReportScreen />
-    </RestartOnFocus>
-  );
+  return <ReportScreen />;
 }
