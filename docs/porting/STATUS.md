@@ -8,6 +8,8 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+> Since iteration 9 the code is Expo-native (no 1:1 port, no Effect/MobX/PKGMAP); decisions below that mention the
+> 1:1 port, Effect, ViewModels, Room or PKGMAP are historical — the Expo-native decision supersedes them.
 - **Expo-native architecture (user, 2026-10-20) — SUPERSEDES the "1:1 port of the logic" decision below:** the
   whole codebase moves to Expo's / React Native's own architecture instead of emulating Kotlin/Android (Activity,
   Application, Intents, Compose runtime, ViewModel store, Room, DataStore, WorkManager, Ktor, java.*, kotlin.*, Hilt,
@@ -84,7 +86,7 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 ### How to start the next iteration (for the user)
 Start a **new Claude Code session** (or `/clear` in this one) and send:
 
-> Continue the Expo port. Read /home/tanvir/ivy-wallet/fern-wallet-expo/docs/porting/STATUS.md and run the next iteration.
+> Continue the Fern Wallet Expo app. Read /home/tanvir/ivy-wallet/fern-wallet-expo/docs/porting/STATUS.md and continue from "Next steps — after iteration 9".
 
 Rule for the lead: when the context is getting full, stop starting new work, finish the checkpoint (update this file),
 and let compaction happen; resume from "Next steps".
@@ -499,6 +501,9 @@ Progress log:
 - 2026-10-20: **C1 merged** — legacy runtime gone (Effect/Hilt DI, Room port, compose runtime, mobx; deps
   uninstalled), app shell = `src/core/startup.ts` + root layout; fixes the D3-merge start bug (DB never opened).
   83 files / 891 tests. Next: C2 (models/helpers), see DOMAIN_PASS.md.
+- 2026-10-20: **C2 merged — iteration 9 (Expo-native re-architecture) complete.** No Kotlin-shaped code left: `src/`
+  = `app`, `core`, `features`, `fern`, `navigation`; no Effect/mobx/DI/compose/Room port; 80 files / 866 tests; CI
+  run 26 (C1) 21/21. 1:1-port docs archived (`docs/porting/archive/`). Next steps: see "Next steps — after iteration 9".
 - Device checks added: reminder notifications at 8 PM (permission: Kotlin only declares POST_NOTIFICATIONS, never
   requests — kept), auto-backup task registered after enabling Drive auto-backup, lock after 60 s background.
 - 2026-10-20: **A1** `core/db` (`0318e9c`), **A2** `core/storage` (`598d95f`), **A3** `core/i18n`: `t()` over a
@@ -507,6 +512,15 @@ Progress log:
 - 2026-10-20: audits done; dead code deleted (`baab043` widgets, then 47 files / 2.1k lines with no importers;
   scanner: import graph from index.ts + src/app, tests as extra roots). Generated `Schema101..129.ts` (except 122) are
   unreferenced → drop with A1 (generator change).
+
+## Next steps — after iteration 9
+1. Check the CI emulator walk for the C2 merge (`git fetch origin e2e-results`); fix what it finds.
+2. Small follow-ups: error + retry instead of an endless splash when `startApp` fails (`src/core/startup.ts`);
+   `bun remove expo-store-review` (unused since C1); review `docs/porting/{COMPONENTS,UI_CONTRACTS}.md` for stale
+   ViewModel references.
+3. Release v1.0.1 (v1.0.0 crashed at start, R8 — fixed in `d077d3d`) once the walk is green.
+4. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
+   OAuth client for `com.fernwallet.app` (release SHA-1) if Drive should work in CI/release APKs.
 
 ## Next steps — Iteration 7 (done/superseded — kept for reference)
 **Remote:** `git@github.com:tanvirahmed-apex/fern-expo.git` (private; `origin`, master pushed 2026-10-19 → first CI run).

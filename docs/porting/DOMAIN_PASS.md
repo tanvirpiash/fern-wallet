@@ -96,7 +96,7 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   in C2-owned files: `src/data/model/exact/Result.ts`, `kEquals` plain structural equality,
   `src/compose/compositionLocal.ts`. Not kept: the unused RootActivity helpers (share app, store review, open URL) →
   `expo-store-review` now unused (still installed). Follow-up: a failed start keeps the splash forever (logged only).
-- **C2 running** (worktree agent, from `9eb975b`) — still reachable legacy (importers in features/fern/app/core/navigation): `legacy` 47, `base` 41,
+- **C2** (worktree agent, from `9eb975b`) — was still reachable legacy (importers in features/fern/app/core/navigation): `legacy` 47, `base` 41,
   `kotlin` 22, `wallet` 15, `java` 15, `data` 6 (`data/model` value classes, `tableModels.ts`), `design` 3,
   `compose` 2 (`image`, `text`, `ui`, `compositionLocal` for fern lists/editSheets), `R/drawables.ts`, `com` (keep);
   22 test files import them; `test/stubs/expo-router.ts` `setFocused` unused; `scripts/dev/*.py` mention old files.
@@ -193,3 +193,16 @@ names the tested sha); each push cancels the running one.
 - Repository caches are gone after D2a — anything that relied on stale-but-fast memo reads now hits SQLite (fine).
 - Emulator walk (`scripts/e2e/drive.mjs`) after each merged package; the device backlog in STATUS still needs a real
   device (the user can use the dev-client APK: CI job `dev-client`, see STATUS).
+- CI run 26 (`9eb975b`, C1): **21/21** — confirms the start fix on the emulator.
+- ~~C2~~ **merged** (2026-10-20): `src/` = `app`, `core`, `features`, `fern`, `navigation` only. Legacy `Transaction` /
+  `TransactionHistoryItem` / `LegacyTag` / `tableModels.ts` → `features/transactions/logic/transactionItem.ts`
+  (`TransactionItem` = table row + `Tag[]`, `toAmount ?? amount` like Kotlin `toLegacyDomain`); helpers →
+  `core/money/{format,currency}.ts`, `core/i18n/locale.ts`, `core/time/{dateTimeFormatter,format,period}.ts`,
+  `core/text.ts`, `core/colors.ts`, `core/csv/` (opencsv); enums in their table modules; drawables generated into
+  `src/fern/ui/drawables.ts`. Old helpers checked identical to the new ones (temporary test: 40 numbers × 15
+  currencies × 10 locales). **Shape-only snapshot changes** (proved by mapping new → old legacy objects against the
+  unchanged files first): `test/__snapshots__/readActs.test.ts.snap`, `test/resources/transactionsScreen/golden.json`.
+  PKGMAP/PORTING/units → `docs/porting/archive/`; gen-pkgmap + legacy-graph scripts deleted; AGENTS.md/README/
+  EXPO_NATIVE describe the Expo-native layout. 80 files / 866 tests; expo-doctor 20/20.
+- **Domain pass + phase C: DONE.** Leftovers: unused `expo-store-review` dependency; a failed `startApp` keeps the
+  splash forever (logged only) — show an error/retry; `scripts/gen-room-schema.mjs` still needed for schema JSONs.
