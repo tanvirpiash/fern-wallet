@@ -467,6 +467,19 @@ Phases (each step: typecheck/lint/tests green, commit; delete what the dead-file
   io/ktor, frp, di (Hilt/Effect), WorkManager runtime → `effect`, `mobx`, `mobx-react-lite` uninstalled.
 
 Progress log:
+- 2026-10-20: **A5 shell** (`fd45767`): `Stack.Protected` guards + zustand gate store, index `<Redirect>`, deep links in
+  `+native-intent`, TanStack Query + invalidation bridge; **exchange-rates** reference slice (`984a89f`); conventions
+  `docs/porting/EXPO_NATIVE.md`; **background work** (`c4b325e`): reminder = scheduled expo-notifications (8 PM ×14
+  days, rescheduled on transaction/setting changes), Drive auto-backup = expo-background-task (same task name),
+  WorkManager emulation deleted + one-time cleanup of its native registrations; **app lock** feature (`24c3aad`),
+  RootViewModel + MigrationsManager removed; **core/files** (`0819c98`); attributions feature (credits now list the
+  Expo stack); **table modules** for all 9 tables merged (`489b657`, 69 tests incl. equivalence with old DAOs);
+  bridges `runLegacy` / `useLegacyValue` (`b146774`). Wave 1 feature agents (worktrees): categories+budgets,
+  loans+balance, planned, settings+flags+disclaimer, reports+piechart, transactions+search. Wave 2 (after merge):
+  edit transaction, home/main/accounts (+customer journey), onboarding, import/CSV (one importer), Drive backup.
+  Then the domain pass (legacy Acts/Logic → plain functions) and phase C.
+- Device checks added: reminder notifications at 8 PM (permission: Kotlin only declares POST_NOTIFICATIONS, never
+  requests — kept), auto-backup task registered after enabling Drive auto-backup, lock after 60 s background.
 - 2026-10-20: **A1** `core/db` (`0318e9c`), **A2** `core/storage` (`598d95f`), **A3** `core/i18n`: `t()` over a
   typed `en` table; 630 `stringResource/stringRes/getString(R.string.x)` calls codemodded to `t('x')`; gen-resources
   no longer emits strings (`R.string` gone).
