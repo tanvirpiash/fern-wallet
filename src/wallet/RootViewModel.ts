@@ -1,21 +1,16 @@
 import * as Effect from 'effect/Effect';
-import { router } from 'expo-router';
 import type { LocalAuthenticationResult } from 'expo-local-authentication';
-import type { Intent } from '@ivy/android/content/Intent';
 import { Timber } from '@ivy/android/util/Log';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { Theme } from '@ivy/base/legacy/Theme';
-import { TransactionType } from '@ivy/base/model/TransactionType';
 import { mutableStateOf, type State } from '@ivy/compose/runtime';
 import { ViewModel, viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
 import { SettingsDao } from '@ivy/data/db/dao/read/SettingsDao';
 import { LegalRepository } from '@ivy/data/repository/LegalRepository';
 import { TestIdlingResource } from '@ivy/frp/test/TestIdlingResource';
 import type { Job } from '@ivy/kotlin/coroutines';
-import { IllegalArgumentException } from '@ivy/kotlin/Kotlin';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
-import { Routes } from '@ivy/navigation/Screens';
 import { TransactionReminderLogic } from '@ivy/wallet/domain/deprecated/logic/notification/TransactionReminderLogic';
 import { MigrationsManager } from './migrations/MigrationsManager';
 import { t } from '@ivy/core/i18n';
@@ -68,24 +63,19 @@ export class RootViewModel extends ViewModel {
   private appLockEnabled = false;
 
   /**
-   * NOTE(port): Expo Router (user decision). Kotlin `navigateTo` on start pushed the first screen; here the first start
-   * replaces the blank start route, later starts (a deep link while running, a theme change re-running `start`) don't
-   * stack another Main / Onboarding / Disclaimer — only a special start (add transaction) is pushed.
-   */
-  private startedOnce = false;
-
-  private showStartScreen(href: (typeof Routes)['main'] | (typeof Routes)['onboarding']): void {
-    if (!this.startedOnce) router.replace(href);
-  }
-
-  /**
    * NOTE(port): `MutableStateFlow<Boolean?>(null)` -> Compose `mutableStateOf` so the root composable observes it
    * directly (`viewModel.appLocked.value`, MobX) instead of `collectAsState()`.
    */
   private readonly _appLocked = mutableStateOf<boolean | null>(null);
   readonly appLocked: State<boolean | null> = this._appLocked;
 
-  start(systemDarkMode: boolean, intent: Intent): void {
+  /**
+   * NOTE(port): Expo-native start (iteration 9): Kotlin also navigated here (Onboarding or Main, the Disclaimer on
+   * top, or EditTransaction for an add-transaction intent). The first screen now follows `useAppGate` (root layout
+   * guards) and deep links are routes (`src/app/+native-intent.tsx`), so `start` only sets up theme, app lock and the
+   * reminder.
+   */
+  start(systemDarkMode: boolean): void {
     this.viewModelScope.launch(
       Effect.gen({ self: this }, function* () {
         TestIdlingResource.increment();
@@ -113,19 +103,9 @@ export class RootViewModel extends ViewModel {
             // initial app locked state
             this._appLocked.value = this.appLockEnabled;
 
-            // NOTE(port): the disclaimer flag is read before navigating (Kotlin reads it after), so the start screen
-            // and the Disclaimer over it are pushed in one tick: the start screen is never shown (or started) before
-            // the Disclaimer covers it, like Kotlin, where only the top screen is composed.
-            const showDisclaimer = !this.startedOnce && !(yield* this.legalRepo.isDisclaimerAccepted());
             if (this.isOnboardingCompleted()) {
-              this.navigateOnboardedUser(intent);
-            } else {
-              this.showStartScreen(Routes.onboarding);
+              this.transactionReminderLogic.scheduleReminder();
             }
-            if (showDisclaimer) {
-              router.push(Routes.disclaimer);
-            }
-            this.startedOnce = true;
           }),
         );
 
@@ -134,38 +114,6 @@ export class RootViewModel extends ViewModel {
     );
 
     this.viewModelScope.launch(this.migrationsManager.executeMigrations());
-  }
-
-  private navigateOnboardedUser(intent: Intent): void {
-    if (!this.handleSpecialStart(intent)) {
-      this.showStartScreen(Routes.main);
-      this.transactionReminderLogic.scheduleReminder();
-    }
-  }
-
-  // @Suppress("SwallowedException")
-  private handleSpecialStart(intent: Intent): boolean {
-    let addTrnType: TransactionType | null;
-    try {
-      addTrnType =
-        asTransactionType(intent.getSerializableExtra(RootViewModel.EXTRA_ADD_TRANSACTION_TYPE)) ??
-        transactionTypeValueOf(intent.getStringExtra(RootViewModel.EXTRA_ADD_TRANSACTION_TYPE) ?? '');
-    } catch (e) {
-      if (!(e instanceof IllegalArgumentException)) throw e;
-      addTrnType = null;
-    }
-
-    if (addTrnType != null) {
-      // NOTE(port): Kotlin pushed EditTransaction as the first screen (closing it falls back to Main, see
-      // EditTransactionViewModel.closeScreen); on the first start it replaces the blank start route.
-      const href = Routes.editTransaction.href({ initialTransactionId: null, type: addTrnType });
-      if (this.startedOnce) router.push(href);
-      else router.replace(href);
-
-      return true;
-    }
-
-    return false;
   }
 
   // @Suppress("EmptyFunctionBlock")
@@ -250,20 +198,4 @@ export class RootViewModel extends ViewModel {
   resetUserInactiveTimer(): void {
     this.userInactiveTime = 0;
   }
-}
-
-/** NOTE(port): `intent.getSerializableExtra(…) as? TransactionType` — extras are strings in the Expo app. */
-function asTransactionType(value: string | null): TransactionType | null {
-  return value != null && (Object.values(TransactionType) as string[]).includes(value)
-    ? (value as TransactionType)
-    : null;
-}
-
-/** `TransactionType.valueOf(s)` — throws `IllegalArgumentException` for unknown names, like Kotlin. */
-function transactionTypeValueOf(name: string): TransactionType {
-  const value = TransactionType[name as keyof typeof TransactionType] as TransactionType | undefined;
-  if (value === undefined) {
-    throw new IllegalArgumentException(`No enum constant com.ivy.base.model.TransactionType.${name}`);
-  }
-  return value;
 }

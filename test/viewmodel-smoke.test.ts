@@ -40,7 +40,7 @@ describe('DisclaimerViewModel (runTest smoke)', () => {
     });
   });
 
-  it('checking all checkboxes enables agree; agree click accepts and navigates back', async () => {
+  it('checking all checkboxes enables agree; agree click accepts (the root layout guard leaves the screen)', async () => {
     const { viewModel, legalRepo } = fakes();
     await runTest(
       viewModel,
@@ -57,6 +57,6 @@ describe('DisclaimerViewModel (runTest smoke)', () => {
       },
     );
     expect(legalRepo.setDisclaimerAccepted).toHaveBeenCalledWith(true);
-    expect(routerStub.calls).toEqual(['back']);
+    expect(routerStub.calls).toEqual([]);
   });
 });

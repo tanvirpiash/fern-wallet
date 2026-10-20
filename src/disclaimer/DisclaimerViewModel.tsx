@@ -1,5 +1,4 @@
 import * as Effect from 'effect/Effect';
-import { router } from 'expo-router';
 import { mutableStateOf } from '@ivy/compose/runtime';
 import { viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
 import { LegalRepository } from '@ivy/data/repository/LegalRepository';
@@ -85,8 +84,9 @@ export class DisclaimerViewModel extends ComposeViewModel<DisclaimerViewState, D
   private handleAgreeClick(): void {
     this.viewModelScope.launch(
       Effect.gen({ self: this }, function* () {
+        // NOTE(port): Kotlin then pops the Disclaimer (`navigation.back()`); here the root layout's guard leaves it once
+        // the flag is stored (`useAppGate`).
         yield* this.legalRepo.setDisclaimerAccepted(/* accepted = */ true);
-        router.back();
       }),
     );
   }

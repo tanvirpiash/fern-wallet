@@ -12,7 +12,6 @@ import type { CategoryRepository } from '@ivy/data/repository/CategoryRepository
 import type { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
 import type { OpResult } from '@ivy/legacy/utils/OpResult';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
-import { resetTo } from '@ivy/navigation/routing';
 import { Routes } from '@ivy/navigation/Screens';
 import { OnboardingState } from '../OnboardingState';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
@@ -270,8 +269,8 @@ export class OnboardingRouter {
     this.opGoogleSignIn.value = null;
   }
 
-  private navigateOutOfOnboarding(): void {
-    resetTo(Routes.main);
-  }
+  /** NOTE(port): Kotlin `resetBackStack(); navigateTo(MainScreen)` — the root layout's guard does it once the
+   *  `onboarding_completed` flag is stored (`useAppGate`). */
+  private navigateOutOfOnboarding(): void {}
   // -------------------------------------- Routes ------------------------------------------------
 }

@@ -1,0 +1,56 @@
+/**
+ * TanStack Query for the app's local data. Queries read SQLite and declare the tables they read in `meta.tables`;
+ * every write announces its tables (`@ivy/core/db/database` `onTablesChanged`) and the queries reading them refetch.
+ * Settings-backed queries use `meta.settings: true` and refetch on any settings change.
+ *
+ *   useQuery({ queryKey: ['accounts'], meta: { tables: ['accounts'] }, queryFn: loadAccounts })
+ */
+import { QueryClient, type Query } from '@tanstack/react-query';
+import { onTablesChanged } from '@ivy/core/db/database';
+import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { prefs } from '@ivy/core/storage/prefs';
+
+export interface QueryMeta extends Record<string, unknown> {
+  /** tables this query reads (lower-case) */
+  readonly tables?: readonly string[];
+  /** reads settings (prefs / data store) */
+  readonly settings?: boolean;
+}
+
+declare module '@tanstack/react-query' {
+  interface Register {
+    queryMeta: QueryMeta;
+  }
+}
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // local data: never "offline", never stale on its own — writes invalidate it
+      networkMode: 'always',
+      staleTime: Infinity,
+      retry: false,
+    },
+    mutations: { networkMode: 'always' },
+  },
+});
+
+function readsAny(query: Query, tables: ReadonlySet<string>): boolean {
+  return query.meta?.tables?.some((t) => tables.has(t.toLowerCase())) ?? false;
+}
+
+let bridged = false;
+
+/** Connects database and settings changes to query invalidation (once). */
+export function connectQueryInvalidation(): void {
+  if (bridged) return;
+  bridged = true;
+  onTablesChanged((tables) => {
+    void queryClient.invalidateQueries({ predicate: (q) => readsAny(q, tables) });
+  });
+  const settingsChanged = () => {
+    void queryClient.invalidateQueries({ predicate: (q) => q.meta?.settings === true });
+  };
+  prefs.subscribe(settingsChanged);
+  appDataStore.subscribe(settingsChanged);
+}

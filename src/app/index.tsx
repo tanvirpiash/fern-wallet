@@ -1,9 +1,8 @@
+import { Redirect } from 'expo-router';
 import type { ReactNode } from 'react';
+import { startHref, useAppGate } from '@ivy/core/appGate';
 
-/**
- * The route Expo Router starts on. Shows nothing until `RootViewModel.start` replaces it with the first screen (Main,
- * Onboarding or a deep link's screen).
- */
+/** `/` → the disclaimer, onboarding or Main, depending on how far the user got. */
 export default function StartRoute(): ReactNode {
-  return null;
+  return <Redirect href={startHref(useAppGate())} />;
 }

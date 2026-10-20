@@ -19,7 +19,6 @@ import { TagRepository } from '@ivy/data/repository/TagRepository';
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { injectable } from '@ivy/di/Hilt';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
-import { resetTo } from '@ivy/navigation/routing';
 import { Routes } from '@ivy/navigation/Screens';
 
 /**
@@ -116,7 +115,8 @@ export class LogoutLogic {
       );
 
       yield* this.dataObserver.post(DataWriteEvent.AllDataChange);
-      resetTo(Routes.onboarding);
+      // NOTE(port): Kotlin `resetTo(Onboarding)`: clearing the flags above sends the root layout's guards back to the
+      // start (`useAppGate`).
     });
   }
 

@@ -13,7 +13,6 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { AppState, BackHandler, Dimensions, PixelRatio, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { appContext } from '@ivy/android/content/Context';
-import { Intent } from '@ivy/android/content/Intent';
 import { Toast } from '@ivy/android/widget/Toast';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
@@ -25,7 +24,6 @@ import type { RootScreen } from '@ivy/domain/RootScreen';
 import { FernRoot } from '@ivy/fern/ui/FernRoot';
 import { fernModeOf, useFern } from '@ivy/fern/ui/theme/FernTheme';
 import { fernFontAssets } from '@ivy/fern/ui/theme/fonts';
-import { DesignShowcase } from '@ivy/fern/showcase/DesignShowcase';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
 import { LocalDate, LocalTime } from '@ivy/java/time';
 import { Constants } from '@ivy/legacy/Constants';
@@ -44,6 +42,8 @@ import { ensureAppRuntime } from './IvyAndroidApp';
 import { type AuthenticationCallback, RootViewModel } from './RootViewModel';
 import { AppLockedScreen } from './ui/applocked/AppLockedScreen';
 import { t } from '@ivy/core/i18n';
+import { followAppGate } from '@ivy/core/appGate';
+import { connectQueryInvalidation } from '@ivy/core/query';
 
 /**
  * NOTE(port): `@AndroidEntryPoint class RootActivity : AppCompatActivity(), RootScreen` is split in two:
@@ -411,29 +411,24 @@ function biometricErrorCode(error: LocalAuthentication.LocalAuthenticationError)
   }
 }
 
-/** Dev-only deep link that opens the Fern design-system showcase instead of the nav graph. */
-function isShowcaseUrl(url: string | null): boolean {
-  if (url == null) return false;
-  const parsed = Linking.parse(url);
-  return parsed.hostname === 'showcase' || parsed.path === 'showcase';
-}
-
 /**
  * The app root (`src/app/_layout.tsx`, around the screen stack): process + activity start, then `RootActivityContent`. Renders nothing while the
  * native splash screen is still shown.
  */
 export function RootActivityHost({ children }: { children?: ReactNode }): ReactNode {
   const [fontsLoaded, fontError] = useFonts(fernFontAssets);
-  const [started, setStarted] = useState<{ activity: RootActivity; initialUrl: string | null } | null>(null);
+  const [started, setStarted] = useState<{ activity: RootActivity } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([ensureAppRuntime(), Linking.getInitialURL()])
-      .then(([, initialUrl]) => {
+    connectQueryInvalidation();
+    followAppGate();
+    ensureAppRuntime()
+      .then(() => {
         if (cancelled) return;
         const activity = RootActivity.create();
         activity.onCreate();
-        setStarted({ activity, initialUrl });
+        setStarted({ activity });
       })
       .catch((e: unknown) => console.error('[RootActivity] start failed', e));
     return () => {
@@ -448,36 +443,25 @@ export function RootActivityHost({ children }: { children?: ReactNode }): ReactN
   }, [ready]);
 
   if (!ready) return null;
-  return (
-    <RootActivityContent activity={started.activity} initialUrl={started.initialUrl}>
-      {children}
-    </RootActivityContent>
-  );
+  return <RootActivityContent activity={started.activity}>{children}</RootActivityContent>;
 }
 
 /** `setContent { … }` + the activity callbacks. */
 const RootActivityContent = composable(function RootActivityContent({
   activity,
-  initialUrl,
   children,
 }: {
   activity: RootActivity;
-  initialUrl: string | null;
   /** The Expo Router screen stack (root layout). */
   children?: ReactNode;
 }): ReactNode {
   const viewModel = activity.viewModel;
   const isSystemInDarkThemeValue = isSystemInDarkTheme();
 
-  // the launch `intent`; NOTE(port): a deep link received while running (widget / shortcut / notification start with
-  // FLAG_ACTIVITY_CLEAR_TASK relaunches the Kotlin activity) replaces it, which re-runs `viewModel.start` like a
-  // relaunch would (same RootViewModel instance though, so the back stack isn't cleared).
-  const [intent, setIntent] = useState(() => Intent.fromUrl(initialUrl));
-  const [showcase, setShowcase] = useState(() => __DEV__ && isShowcaseUrl(initialUrl));
-
-  LaunchedEffect([isSystemInDarkThemeValue, intent], () =>
+  // Deep links are routes now (`src/app/+native-intent.tsx`); the first screen follows `useAppGate` (root layout).
+  LaunchedEffect([isSystemInDarkThemeValue], () =>
     Effect.sync(() => {
-      viewModel.start(isSystemInDarkThemeValue, intent);
+      viewModel.start(isSystemInDarkThemeValue);
     }),
   );
 
@@ -492,18 +476,10 @@ const RootActivityContent = composable(function RootActivityContent({
     // Android-only window focus events
     const focusSub = AppState.addEventListener('focus', () => activity.onWindowFocusChanged(true));
     const blurSub = AppState.addEventListener('blur', () => activity.onWindowFocusChanged(false));
-    const urlSub = Linking.addEventListener('url', ({ url }) => {
-      if (__DEV__ && isShowcaseUrl(url)) {
-        setShowcase(true);
-      } else {
-        setIntent(Intent.fromUrl(url));
-      }
-    });
     return () => {
       appStateSub.remove();
       focusSub.remove();
       blurSub.remove();
-      urlSub.remove();
       activity.onDestroy();
     };
   }, [activity]);
@@ -522,11 +498,6 @@ const RootActivityContent = composable(function RootActivityContent({
         <FernRoot mode={fernModeOf(activity.ivyContext.theme, isSystemInDarkThemeValue)}>
           <ScreenSizeBox onScreenSize={(w, h) => activity.setScreenSize(w, h)}>
             <AppLockedGate activity={activity}>{children}</AppLockedGate>
-            {showcase && (
-              <View style={StyleSheet.absoluteFill}>
-                <DesignShowcase />
-              </View>
-            )}
           </ScreenSizeBox>
           <DateTimePickerContent dateTimePicker={activity.dateTimePicker} />
         </FernRoot>
