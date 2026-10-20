@@ -11,7 +11,7 @@ import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js
 import { t } from '@ivy/core/i18n';
 import type { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { forDisplay as intervalForDisplay, incrementDate } from '@ivy/legacy/IntervalTypeExt';
-import { nowInstant, nowLocal, todayUtc, toUTC } from './clock';
+import { INSTANT_MIN_SAFE, nowInstant, nowLocal, todayUtc, toUTC } from './clock';
 import { formatInstant } from './format';
 
 // ---------------------------------------------------------------- Month
@@ -65,6 +65,17 @@ export interface FromToTimeRange {
 
 export function FromToTimeRange(p: FromToTimeRange): FromToTimeRange {
   return p;
+}
+
+/** A range with both ends (Kotlin `ClosedTimeRange`). */
+export interface ClosedTimeRange {
+  readonly from: Instant;
+  readonly to: Instant;
+}
+
+/** Kotlin `ClosedTimeRange.allTimeIvy()`: from the earliest safe instant to now. */
+export function allTimeRange(): ClosedTimeRange {
+  return { from: INSTANT_MIN_SAFE, to: nowInstant() };
 }
 
 export interface LastNTimeRange {

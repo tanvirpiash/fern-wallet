@@ -2,7 +2,7 @@
  * The `exchange_rates` table: one row per (base currency, currency); `manualOverride` rows were set by the user and
  * survive syncing.
  */
-import { execute, executeMany, queryAll } from '@ivy/core/db/database';
+import { execute, executeMany, queryAll, queryFirst } from '@ivy/core/db/database';
 import { currencyCode, isPositiveNumber } from '@ivy/core/money/currency';
 
 export const EXCHANGE_RATES_TABLE = 'exchange_rates';
@@ -39,6 +39,18 @@ export async function findAllRates(): Promise<ExchangeRate[]> {
 
 export async function findManualOverrides(): Promise<ExchangeRate[]> {
   return toRates(await queryAll<ExchangeRateRow>('SELECT * FROM exchange_rates WHERE manualOverride = 1'));
+}
+
+/**
+ * Kotlin `ExchangeRatesDao.findByBaseCurrencyAndCurrency`: the stored rate of the exact (unnormalized) codes, or null.
+ * The rate is returned as stored (no validation).
+ */
+export async function findRate(baseCurrency: string, currency: string): Promise<number | null> {
+  const row = await queryFirst<ExchangeRateRow>(
+    'SELECT * FROM exchange_rates WHERE baseCurrency = :baseCurrency AND currency = :currency',
+    { baseCurrency, currency },
+  );
+  return row?.rate ?? null;
 }
 
 const UPSERT =

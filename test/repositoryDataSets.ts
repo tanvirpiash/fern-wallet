@@ -297,3 +297,159 @@ export const NO_SETTINGS: DataSet = {
 };
 
 export const DATA_SETS: readonly DataSet[] = [MULTI_CURRENCY, INVALID_ROWS, TAGGED, NO_SETTINGS];
+
+/**
+ * Domain pass D2b (read Acts): base USD, rates incl. a repeating 1/3 and a lower-case code, an excluded account, a
+ * deleted account, transfers between currencies, a stale `toAccountId` on an expense, planned payments due around
+ * "now" (2024-03-20T15:00Z, zone UTC−5: day boundaries differ from UTC), loans, odd amounts (1.5E-5, 1.2345678E7,
+ * 1.0E21, 0.1 + 0.2) and a transaction from 1950 (the date-divider sort's Int truncation).
+ */
+export const DUE_AND_RANGES: DataSet = {
+  name: 'due and ranges',
+  settings: [settings('USD')],
+  accounts: [
+    account('usd', { name: 'Cash', currency: 'USD', orderNum: 0 }),
+    account('eur', { name: 'Euro', currency: 'EUR', orderNum: 1 }),
+    account('gbp', { name: 'Savings', currency: 'GBP', orderNum: 2, includeInBalance: false }),
+    account('jpy', { name: 'Yen', currency: 'jpy', orderNum: 3 }),
+    account('chf', { name: 'Franc', currency: 'CHF', orderNum: 4 }),
+    account('gone', { name: 'Gone', currency: 'EUR', orderNum: 5, isDeleted: true }),
+    account('nocur', { name: 'No currency', currency: null, orderNum: 6 }),
+  ],
+  categories: [category('food', { name: 'Food', orderNum: 0 }), category('rent', { name: 'Rent', orderNum: 1 })],
+  tags: [tag('t1', { name: 'one' }), tag('t2', { name: ' two ' })],
+  associations: [link('t1', 'm01'), link('t2', 'm01'), link('t2', 'p02')],
+  transactions: [
+    // this month (start day 15: 2024-03-15 .. 2024-04-14)
+    trn('m01', {
+      type: INCOME,
+      amount: 2500,
+      accountId: 'usd',
+      categoryId: 'food',
+      dateTime: at('2024-03-16T12:00:00Z'),
+    }),
+    trn('m02', {
+      type: EXPENSE,
+      amount: 0.1 + 0.2,
+      accountId: 'eur',
+      categoryId: 'food',
+      dateTime: at('2024-03-17T03:30:00Z'),
+    }),
+    trn('m03', {
+      type: EXPENSE,
+      amount: 1.5e-5,
+      accountId: 'chf',
+      categoryId: 'rent',
+      dateTime: at('2024-03-17T05:30:00Z'),
+    }),
+    trn('m04', { type: INCOME, amount: 12345678.9, accountId: 'jpy', dateTime: at('2024-03-18T10:00:00Z') }),
+    trn('m05', {
+      type: TRANSFER,
+      amount: 100,
+      accountId: 'usd',
+      toAccountId: 'eur',
+      toAmount: 91.37,
+      dateTime: at('2024-03-18T11:00:00Z'),
+    }),
+    trn('m06', {
+      type: TRANSFER,
+      amount: 50,
+      accountId: 'eur',
+      toAccountId: 'chf',
+      toAmount: 47.25,
+      dateTime: at('2024-03-19T04:59:59Z'),
+    }),
+    trn('m07', {
+      type: TRANSFER,
+      amount: 33.33,
+      accountId: 'gbp',
+      toAccountId: 'usd',
+      toAmount: 42.1,
+      dateTime: at('2024-03-19T05:00:00Z'),
+    }),
+    trn('m08', {
+      type: EXPENSE,
+      amount: 7,
+      accountId: 'eur',
+      toAccountId: 'usd',
+      toAmount: 8,
+      categoryId: 'rent',
+      dateTime: at('2024-03-19T09:00:00Z'),
+    }),
+    trn('m09', { type: EXPENSE, amount: 3, accountId: 'gone', dateTime: at('2024-03-19T09:00:00Z') }),
+    trn('m10', { type: EXPENSE, amount: 4, accountId: 'missing', dateTime: at('2024-03-19T09:00:00Z') }),
+    trn('m11', { type: INCOME, amount: 1e21, accountId: 'nocur', dateTime: at('2024-03-20T01:00:00Z') }),
+    trn('m12', { type: EXPENSE, amount: 200, accountId: 'usd', loanId: 'loan', dateTime: at('2024-03-20T02:00:00Z') }),
+    trn('m13', {
+      type: INCOME,
+      amount: 20,
+      accountId: 'usd',
+      loanId: 'loan',
+      loanRecordId: 'rec',
+      dateTime: at('2024-03-20T14:00:00Z'),
+    }),
+    trn('m14', { type: EXPENSE, amount: 99, accountId: 'usd', dateTime: at('2024-03-20T16:00:00Z'), isDeleted: true }),
+    // earlier
+    trn('e01', { type: INCOME, amount: 1000, accountId: 'usd', dateTime: at('2024-01-02T00:00:00Z') }),
+    trn('e02', { type: EXPENSE, amount: 10.05, accountId: 'chf', dateTime: at('2023-12-31T23:00:00Z') }),
+    trn('e03', { type: INCOME, amount: 5, accountId: 'usd', dateTime: at('1950-01-01T12:00:00Z') }),
+    trn('e04', { type: EXPENSE, amount: 6, accountId: 'eur', dateTime: at('1990-06-01T12:00:00Z') }),
+    // planned (due dates around now = 2024-03-20T15:00Z = 10:00 local)
+    trn('p01', {
+      type: EXPENSE,
+      amount: 40,
+      accountId: 'eur',
+      dateTime: null,
+      dueDate: at('2024-03-20T04:00:00Z'),
+      recurringRuleId: 'r1',
+    }),
+    trn('p02', {
+      type: EXPENSE,
+      amount: 41,
+      accountId: 'usd',
+      dateTime: null,
+      dueDate: at('2024-03-20T06:00:00Z'),
+      recurringRuleId: 'r1',
+    }),
+    trn('p03', {
+      type: INCOME,
+      amount: 42.5,
+      accountId: 'chf',
+      dateTime: null,
+      dueDate: at('2024-03-21T04:59:00Z'),
+      categoryId: 'food',
+    }),
+    trn('p04', { type: INCOME, amount: 43, accountId: 'jpy', dateTime: null, dueDate: at('2024-04-10T00:00:00Z') }),
+    trn('p05', { type: EXPENSE, amount: 44, accountId: 'gbp', dateTime: null, dueDate: at('2024-02-01T00:00:00Z') }),
+    trn('p06', {
+      type: TRANSFER,
+      amount: 45,
+      accountId: 'usd',
+      toAccountId: 'eur',
+      toAmount: 41,
+      dateTime: null,
+      dueDate: at('2024-03-25T00:00:00Z'),
+    }),
+    trn('p07', { type: EXPENSE, amount: 46, accountId: 'gone', dateTime: null, dueDate: at('2024-03-25T00:00:00Z') }),
+    trn('p08', {
+      type: EXPENSE,
+      amount: 47,
+      accountId: 'usd',
+      dateTime: null,
+      dueDate: at('2023-11-01T00:00:00Z'),
+      isDeleted: true,
+    }),
+    trn('p09', { type: INCOME, amount: 48, accountId: 'nocur', dateTime: null, dueDate: at('2024-05-01T00:00:00Z') }),
+  ],
+  rates: [
+    { baseCurrency: 'USD', currency: 'EUR', rate: 0.92, manualOverride: false },
+    { baseCurrency: 'USD', currency: 'GBP', rate: 0.79, manualOverride: false },
+    { baseCurrency: 'USD', currency: 'JPY', rate: 151.23, manualOverride: false },
+    { baseCurrency: 'USD', currency: 'jpy', rate: 150, manualOverride: true },
+    { baseCurrency: 'USD', currency: 'CHF', rate: 1 / 3, manualOverride: false },
+    { baseCurrency: 'EUR', currency: 'USD', rate: 1.087, manualOverride: false },
+  ],
+};
+
+/** The D2a sets plus the D2b one. */
+export const READ_ACT_DATA_SETS: readonly DataSet[] = [...DATA_SETS, DUE_AND_RANGES];
