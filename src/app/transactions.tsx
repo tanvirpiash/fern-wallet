@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
-import { TransactionsScreen } from '@ivy/fern/screens/transactions/TransactionsScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { TransactionsScreen } from '@ivy/features/transactions/screens/TransactionsScreen';
 import { Routes } from '@ivy/navigation/Screens';
 
 export default function TransactionsRoute(): ReactNode {
-  const screen = Routes.transactions.useScreen();
-  return (
-    <RestartOnFocus>
-      <TransactionsScreen screen={screen} />
-    </RestartOnFocus>
-  );
+  return <TransactionsScreen screen={Routes.transactions.useScreen()} />;
 }

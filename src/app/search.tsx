@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { SearchScreen } from '@ivy/fern/screens/misc/SearchScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { SearchScreen } from '@ivy/features/search/screens/SearchScreen';
 
 export default function SearchRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <SearchScreen />
-    </RestartOnFocus>
-  );
+  return <SearchScreen />;
 }

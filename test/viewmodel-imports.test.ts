@@ -9,14 +9,12 @@ import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
 import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { drawables } from '@ivy/R/drawables';
 import { fontAssets } from '@ivy/R/font';
-import { SearchViewModel } from '@ivy/search/SearchViewModel';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 
 describe('ViewModel modules import on Node', () => {
   it.each([
     ['DriveBackupViewModel', DriveBackupViewModel],
     ['HomeViewModel', HomeViewModel],
-    ['SearchViewModel', SearchViewModel],
   ] as const)('%s', (_name, viewModel) => {
     expect(viewModel.prototype).toBeInstanceOf(ComposeViewModel);
   });

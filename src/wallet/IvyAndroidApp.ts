@@ -26,14 +26,28 @@ import { MainViewModel } from '@ivy/main/MainViewModel';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
 import { ReportViewModel } from '@ivy/reports/ReportViewModel';
-import { SearchViewModel } from '@ivy/search/SearchViewModel';
 import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
-import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/UpdateStartDayOfMonthAct';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
+import { AccountRepository } from '@ivy/data/repository/AccountRepository';
+import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
+import { TagRepository } from '@ivy/data/repository/TagRepository';
+import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
+import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
+import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
+import { CalcAccIncomeExpenseAct } from '@ivy/wallet/domain/action/account/CalcAccIncomeExpenseAct';
+import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
+import { AllTrnsAct } from '@ivy/wallet/domain/action/transaction/AllTrnsAct';
+import { LegacyCalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
+import {
+  LegacyTrnsWithDateDivsAct,
+  TrnsWithDateDivsAct,
+} from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
+import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
+import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 
 /**
@@ -88,6 +102,26 @@ export class IvyAndroidApp {
         CategoryCreator,
         AccountCreator,
       ),
+      // legacy services the Expo-native transactions + search features call through `runLegacy`
+      component(
+        AccountRepository,
+        CategoryRepository,
+        TagRepository,
+        TransactionMapper,
+        AccountCreator,
+        CategoryCreator,
+        PlannedPaymentsLogic,
+        WalletAccountLogic,
+        WalletCategoryLogic,
+        AccTrnsAct,
+        CalcAccBalanceAct,
+        CalcAccIncomeExpenseAct,
+        ExchangeAct,
+        AllTrnsAct,
+        LegacyCalcTrnsIncomeExpenseAct,
+        LegacyTrnsWithDateDivsAct,
+        TrnsWithDateDivsAct,
+      ),
       ...IvyAndroidApp.viewModelLayers(),
     );
   }
@@ -100,7 +134,6 @@ export class IvyAndroidApp {
       AccountsViewModel.deps,
       OnboardingViewModel.deps,
       EditTransactionViewModel.deps,
-      TransactionsViewModel.deps,
       PieChartStatisticViewModel.deps,
       CategoriesViewModel.deps,
       BalanceViewModel.deps,
@@ -110,7 +143,6 @@ export class IvyAndroidApp {
       BudgetViewModel.deps,
       LoanViewModel.deps,
       LoanDetailsViewModel.deps,
-      SearchViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }
