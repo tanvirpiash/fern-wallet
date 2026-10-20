@@ -1,26 +1,24 @@
 /**
- * Budgets: `BudgetCard` — name, budget type, limit, spent progress, "left to spend" / "budget exceeded by" and the
- * budget's categories.
+ * `BudgetCard` — name, budget type, limit, spent progress, "left to spend" / "budget exceeded by" and the budget's
+ * categories.
  *
  * Functional reference: Kotlin `BudgetScreen.BudgetItem` + `BudgetBattery`.
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { determineBudgetType } from '@ivy/budgets/BudgetExt';
-import type { DisplayBudget } from '@ivy/budgets/model/DisplayBudget';
-import type { Category } from '@ivy/data/model/Category';
-import { Card, Chip, ColorDot, FText, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
-import { parseCategoryIds } from '@ivy/legacy/datamodel/Budget';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { t } from '@ivy/core/i18n';
+import { Card, Chip, ColorDot, FText, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
+import { format } from '@ivy/legacy/utils/AmountFormatting';
+import { determineBudgetType, parseCategoryIds } from '../logic/budgetIds';
+import type { DisplayBudget } from '../logic/budgetTotals';
+import type { BudgetCategory } from '../logic/loadBudgets';
 
 export interface BudgetCardProps {
-  /** one item of `BudgetScreenState.budgets` */
   data: DisplayBudget;
   baseCurrency: string;
   /** all categories: the budget's categories show as chips (omit to hide them) */
-  categories?: readonly Category[];
-  /** Kotlin: tap → edit budget (`OnBudgetModalData`) */
+  categories?: readonly BudgetCategory[];
+  /** Kotlin: tap → edit budget */
   onPress?: () => void;
   onLongPress?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -38,8 +36,7 @@ export function BudgetCard({
   const budget = data.budget;
   const spent = data.spentAmount;
   const categoryIds = parseCategoryIds(budget);
-  const budgetCategories =
-    categories != null ? categories.filter((c) => categoryIds.includes(c.id.value)) : ([] as Category[]);
+  const budgetCategories = categories != null ? categories.filter((c) => categoryIds.includes(c.id)) : [];
   // Kotlin BudgetBattery: nothing when the budget is 0
   const percentSpent = budget.amount !== 0 ? spent / budget.amount : null;
   const exceeded = percentSpent != null && percentSpent > 1;
@@ -89,7 +86,7 @@ export function BudgetCard({
       {budgetCategories.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           {budgetCategories.map((c) => (
-            <Chip key={c.id.value} label={c.name.value} leading={<ColorDot color={c.color.value} />} />
+            <Chip key={c.id} label={c.name} leading={<ColorDot color={c.color} />} />
           ))}
         </View>
       )}

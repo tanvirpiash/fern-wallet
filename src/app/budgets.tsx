@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { BudgetScreen } from '@ivy/fern/screens/edit/BudgetScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { BudgetsScreen } from '@ivy/features/budgets/screens/BudgetsScreen';
 
 export default function BudgetsRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <BudgetScreen />
-    </RestartOnFocus>
-  );
+  return <BudgetsScreen />;
 }

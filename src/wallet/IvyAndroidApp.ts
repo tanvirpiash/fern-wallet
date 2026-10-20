@@ -4,8 +4,7 @@ import { appContext, Context } from '@ivy/android/content/Context';
 import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
-import { BudgetViewModel } from '@ivy/budgets/BudgetViewModel';
-import { CategoriesViewModel } from '@ivy/categories/CategoriesViewModel';
+import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
@@ -30,7 +29,6 @@ import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/Planne
 import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/UpdateStartDayOfMonthAct';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { AccountRepository } from '@ivy/data/repository/AccountRepository';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { TagRepository } from '@ivy/data/repository/TagRepository';
 import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
 import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
@@ -51,6 +49,7 @@ import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
 import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
 import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
+import { HistoryTrnsAct } from '@ivy/wallet/domain/action/transaction/HistoryTrnsAct';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -133,6 +132,8 @@ export class IvyAndroidApp {
         CalcTrnsIncomeExpenseAct,
         LegacyCategoryIncomeWithAccountFiltersAct,
         ExportCsvUseCase,
+        // legacy services the migrated features call through `runLegacy` (categories, budgets)
+        HistoryTrnsAct,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -146,10 +147,8 @@ export class IvyAndroidApp {
       AccountsViewModel.deps,
       OnboardingViewModel.deps,
       EditTransactionViewModel.deps,
-      CategoriesViewModel.deps,
       ImportViewModel.deps,
       CSVViewModel.deps,
-      BudgetViewModel.deps,
       DriveBackupViewModel.deps,
     ].flatMap((deps) => deps());
   }

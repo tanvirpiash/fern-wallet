@@ -5,8 +5,6 @@ import { LegacyTag } from '@ivy/base/legacy/LegacyTag';
 import { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { DisplayBudget } from '@ivy/budgets/model/DisplayBudget';
-import { CategoryData } from '@ivy/categories/CategoryData';
 import { Account as DomainAccount, AccountId } from '@ivy/data/model/Account';
 import { Category, CategoryId } from '@ivy/data/model/Category';
 import { LoanType } from '@ivy/data/model/LoanType';
@@ -15,6 +13,10 @@ import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
 import { IconAsset } from '@ivy/data/model/primitive/IconAsset';
 import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
 import { Tag, TagId } from '@ivy/data/model/Tag';
+import type { Budget } from '@ivy/features/budgets/data/budgets';
+import { serializeIds } from '@ivy/features/budgets/logic/budgetIds';
+import type { DisplayBudget } from '@ivy/features/budgets/logic/budgetTotals';
+import type { CategoryData } from '@ivy/features/categories/logic/categoryList';
 import type { DueSectionData } from '@ivy/fern/components';
 import { toBigDecimal } from '@ivy/java/math';
 import { Instant, LocalDate } from '@ivy/java/time';
@@ -22,7 +24,6 @@ import { UUID } from '@ivy/kotlin/UUID';
 import { AccountData } from '@ivy/legacy/data/model/AccountData';
 import { TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
 import { Account } from '@ivy/legacy/datamodel/Account';
-import { Budget } from '@ivy/legacy/datamodel/Budget';
 import { Loan } from '@ivy/legacy/datamodel/Loan';
 import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
 import { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/TransactionHistoryDateDivider';
@@ -52,6 +53,10 @@ function category(name: string, icon: string, color: number, orderNum: number): 
     icon: IconAsset.unsafe(icon),
     orderNum,
   });
+}
+
+function sampleBudget(p: Pick<Budget, 'name' | 'amount' | 'categoryIdsSerialized' | 'orderId'>): Budget {
+  return { ...p, accountIdsSerialized: null, isSynced: false, isDeleted: false, id: UUID.randomUUID() };
 }
 
 function domainAccount(a: Account, currency: string): DomainAccount {
@@ -175,32 +180,25 @@ export function makeSampleData(): SampleData {
     }),
   ];
 
-  const categoriesData = [
-    CategoryData({ category: groceries, monthlyBalance: -412.4, monthlyIncome: 0, monthlyExpenses: 412.4 }),
-    CategoryData({ category: salary, monthlyBalance: 2400, monthlyIncome: 2400, monthlyExpenses: 0 }),
+  const categoriesData: CategoryData[] = [
+    { category: groceries, monthlyBalance: -412.4, monthlyIncome: 0, monthlyExpenses: 412.4 },
+    { category: salary, monthlyBalance: 2400, monthlyIncome: 2400, monthlyExpenses: 0 },
   ];
 
-  const budgets = [
-    DisplayBudget({
-      budget: Budget({
+  const budgets: DisplayBudget[] = [
+    {
+      budget: sampleBudget({
         name: 'Food',
         amount: 500,
-        categoryIdsSerialized: Budget.serialize([groceries.id.value, food.id.value]),
-        accountIdsSerialized: null,
+        categoryIdsSerialized: serializeIds([groceries.id.value, food.id.value]),
         orderId: 0,
       }),
       spentAmount: 447.3,
-    }),
-    DisplayBudget({
-      budget: Budget({
-        name: 'Everything',
-        amount: 1500,
-        categoryIdsSerialized: null,
-        accountIdsSerialized: null,
-        orderId: 1,
-      }),
+    },
+    {
+      budget: sampleBudget({ name: 'Everything', amount: 1500, categoryIdsSerialized: null, orderId: 1 }),
       spentAmount: 1726,
-    }),
+    },
   ];
 
   const loans: DisplayLoan[] = [

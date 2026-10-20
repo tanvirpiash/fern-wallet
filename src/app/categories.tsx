@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { CategoriesScreen } from '@ivy/fern/screens/edit/CategoriesScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { CategoriesScreen } from '@ivy/features/categories/screens/CategoriesScreen';
 
 export default function CategoriesRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <CategoriesScreen />
-    </RestartOnFocus>
-  );
+  return <CategoriesScreen />;
 }

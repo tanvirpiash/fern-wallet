@@ -1,18 +1,13 @@
-// UI: Fresh UI (Fern). Logic 1:1 with Kotlin `CategoriesScreen` (default/compact cards, search bar feature flag,
-// sort modal applies on tap, long press → reorder, tap → category transactions, add → category modal); the layout is
-// the new design.
+// Fresh UI (Fern). Behaviour of Kotlin `CategoriesScreen` (default/compact cards, search bar feature flag, sort modal
+// applies on tap, long press → reorder, tap → category transactions, add → category modal); the layout is the new
+// design.
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { composable } from '@ivy/compose/runtime';
-import { CategoriesScreenEvent as E } from '@ivy/categories/CategoriesScreenEvent';
-import { CategoriesViewModel } from '@ivy/categories/CategoriesViewModel';
-import { withNewOrderNum, type CategoryData } from '@ivy/categories/CategoryData';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
+import { t } from '@ivy/core/i18n';
 import {
   CategoryEditSheet,
   CategoryRow,
-  categoryEditPropsFrom,
   openCategoryTransactions,
   ReorderItemLabel,
   ReorderSheet,
@@ -33,37 +28,32 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { SortOrder } from '@ivy/wallet/domain/data/SortOrder';
-import { modalDataOf } from './parts';
-import { t } from '@ivy/core/i18n';
+import { useCategoriesScreen } from '../hooks/useCategoriesScreen';
+import type { CategoryData } from '../logic/categoryList';
+import type { SortOrder } from '../logic/sortOrder';
 
-/** Kotlin `CategoriesScreen(screen)` (no arguments). */
-export const CategoriesScreen = composable(function CategoriesScreen(): ReactNode {
-  const viewModel = screenScopedViewModel(CategoriesViewModel);
-  const state = viewModel.uiState();
-  const onEvent = (event: E): void => viewModel.onEvent(event);
-
+export function CategoriesScreen(): ReactNode {
+  const screen = useCategoriesScreen();
   const { space } = useFern();
-  const [query, setQuery] = useState('');
 
-  const compact = state.compactCategoriesModeEnabled;
-  const categories = state.categories;
-  // the VM sets the base currency right before it loads the categories
-  const loading = state.baseCurrency === '';
+  const compact = screen.compactCategoriesModeEnabled;
+  const categories = screen.categories;
+  const currency = screen.baseCurrency ?? '';
+  const query = screen.searchQuery;
 
-  const addCategory = (): void => onEvent(E.OnCategoryModalVisible({ categoryModalData: modalDataOf(null) }));
+  const addCategory = (): void => screen.setCategoryModalVisible(true);
 
   const renderItem = ({ item, index }: { item: CategoryData; index: number }): ReactNode => {
     const open = (): void => openCategoryTransactions(item.category.id.value);
     // Kotlin: long press opens the reorder modal
-    const reorder = (): void => onEvent(E.OnReorderModalVisible({ visible: true }));
+    const reorder = (): void => screen.setReorderModalVisible(true);
     if (compact) {
       return (
         <GroupedRow position={groupPosition(index, categories.length)} dividerInset={space.l + 44 + space.m}>
           <CategoryRow
             category={item.category}
             stats={item}
-            currency={state.baseCurrency}
+            currency={currency}
             variant="compact"
             onPress={open}
             onLongPress={reorder}
@@ -75,7 +65,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(): ReactNod
       <CategoryRow
         category={item.category}
         stats={item}
-        currency={state.baseCurrency}
+        currency={currency}
         variant="default"
         onPress={open}
         onLongPress={reorder}
@@ -93,15 +83,11 @@ export const CategoriesScreen = composable(function CategoriesScreen(): ReactNod
           onBack={() => router.back()}
           actions={
             <>
-              <IconButton
-                icon={Icons.SortBy}
-                label={t('sort_by')}
-                onPress={() => onEvent(E.OnSortOrderModalVisible({ visible: true }))}
-              />
+              <IconButton icon={Icons.SortBy} label={t('sort_by')} onPress={() => screen.setSortModalVisible(true)} />
               <IconButton
                 icon={Icons.Reorder}
                 label={t('reorder')}
-                onPress={() => onEvent(E.OnReorderModalVisible({ visible: true }))}
+                onPress={() => screen.setReorderModalVisible(true)}
               />
             </>
           }
@@ -110,25 +96,18 @@ export const CategoriesScreen = composable(function CategoriesScreen(): ReactNod
       fab={<Fab icon={Icons.Add} label={t('add_category')} onPress={addCategory} extended />}
     >
       <FlatList
-        data={loading ? [] : categories}
+        data={screen.loading ? [] : categories}
         keyExtractor={(item) => item.category.id.value}
         renderItem={renderItem}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: 120, flexGrow: 1 }}
         ListHeaderComponent={
-          state.showCategorySearchBar ? (
-            <SearchField
-              value={query}
-              onChangeText={(queryString) => {
-                setQuery(queryString);
-                onEvent(E.OnSearchQueryUpdate({ queryString }));
-              }}
-              style={{ marginBottom: space.l }}
-            />
+          screen.showCategorySearchBar ? (
+            <SearchField value={query} onChangeText={screen.setSearchQuery} style={{ marginBottom: space.l }} />
           ) : undefined
         }
         ListEmptyComponent={
-          loading ? (
+          screen.loading ? (
             <SkeletonList count={4} grouped={compact} variant={compact ? 'row' : 'card'} stats={!compact} />
           ) : query.trim() !== '' ? (
             <EmptyState icon={Icons.Search} title="No matching categories" message={`Nothing matches "${query}".`} />
@@ -146,8 +125,8 @@ export const CategoriesScreen = composable(function CategoriesScreen(): ReactNod
       />
 
       <ReorderSheet
-        visible={state.reorderModalVisible}
-        onDismiss={() => onEvent(E.OnReorderModalVisible({ visible: false }))}
+        visible={screen.reorderModalVisible}
+        onDismiss={() => screen.setReorderModalVisible(false)}
         title={t('reorder')}
         items={categories}
         keyOf={(item) => item.category.id.value}
@@ -158,34 +137,32 @@ export const CategoriesScreen = composable(function CategoriesScreen(): ReactNod
             title={item.category.name.value}
           />
         )}
-        // The legacy reorder modal gave moved items a new `orderNum`; the VM re-sorts by it (SortOrder.DEFAULT), so
-        // number the new order here.
-        onReordered={(items) => onEvent(E.OnReorder({ newOrder: items.map((it, i) => withNewOrderNum(it, i)) }))}
+        onReordered={(items) => void screen.saveOrder(items)}
       />
 
       <CategoryEditSheet
-        {...categoryEditPropsFrom(state.categoryModalData)}
-        onDismiss={() => onEvent(E.OnCategoryModalVisible({ categoryModalData: null }))}
-        onCreate={(createCategoryData) => onEvent(E.OnCreateCategory({ createCategoryData }))}
+        visible={screen.categoryModalVisible}
+        category={null}
+        onDismiss={() => screen.setCategoryModalVisible(false)}
+        onCreate={(data) => void screen.createCategory(data)}
         // Kotlin: `onEditCategory = { }` (the Categories screen only creates)
         onEdit={() => {}}
       />
 
       <SortSheet
-        visible={state.sortModalVisible}
-        onDismiss={() => onEvent(E.OnSortOrderModalVisible({ visible: false }))}
-        items={state.sortOrderItems}
-        selected={state.sortOrder}
-        // Kotlin: the (search-filtered) list is re-sorted and the order saved
-        onSelect={(sortOrder) => onEvent(E.OnReorder({ newOrder: state.categories, sortOrder }))}
+        visible={screen.sortModalVisible}
+        onDismiss={() => screen.setSortModalVisible(false)}
+        items={screen.sortOrderItems}
+        selected={screen.sortOrder}
+        onSelect={(sortOrder) => void screen.sortBy(sortOrder)}
       />
     </Screen>
   );
-});
+}
 
 // ---------------------------------------------------------------- SortSheet
 
-const SORT_ICONS: Record<string, FernIcon> = {
+const SORT_ICONS: Record<SortOrder['name'], FernIcon> = {
   DEFAULT: Icons.Star,
   BALANCE_AMOUNT: Icons.Coins,
   EXPENSES: Icons.Expense,
@@ -214,8 +191,8 @@ function SortSheet({
           <RadioRow
             key={it.name}
             title={it.displayName}
-            icon={SORT_ICONS[it.name] ?? Icons.Sort}
-            selected={it === selected}
+            icon={SORT_ICONS[it.name]}
+            selected={it.name === selected.name}
             onPress={() => {
               onSelect(it);
               onDismiss();

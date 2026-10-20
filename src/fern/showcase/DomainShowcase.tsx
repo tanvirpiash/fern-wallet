@@ -17,7 +17,6 @@ import {
   AccountRow,
   AmountField,
   AmountSheet,
-  BudgetCard,
   CategoryEditSheet,
   CategoryPicker,
   CategoryRow,
@@ -40,6 +39,7 @@ import {
   TransactionHistoryList,
   TransactionRow,
 } from '@ivy/fern/components';
+import { BudgetCard } from '@ivy/features/budgets/screens/BudgetCard';
 import { Banner, Button, Col, ColorDot, ItemIcon, Row, SectionHeader, Sheet, useFern } from '@ivy/fern/ui';
 import { Instant } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
@@ -232,7 +232,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
             key={b.budget.id}
             data={b}
             baseCurrency={data.baseCurrency}
-            categories={data.categories}
+            categories={data.categories.map((c) => ({ id: c.id.value, name: c.name.value, color: c.color.value }))}
             onPress={() => say(`Budget: ${b.budget.name}`)}
           />
         ))}
