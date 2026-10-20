@@ -1,50 +1,38 @@
 /**
  * What the account / category detail screen shows for a period (Kotlin `TransactionsViewModel.start` and its
  * `initFor*` branches): header numbers, the period's history with date dividers, upcoming and overdue planned
- * payments. The stats, history grouping and planned-payment queries are the shared legacy domain logic
- * (`WalletAccountLogic`, `WalletCategoryLogic`, `*Act`), called through `runLegacy` until the domain pass ports them.
+ * payments. Account numbers: `accounts/logic/balance`; history: `./history`; the category / unspecified branches and
+ * the account's planned payments are the shared legacy logic (`WalletAccountLogic`, `WalletCategoryLogic`), called
+ * through `runLegacy` until the domain pass ports them.
  */
 import type * as Effect from 'effect/Effect';
-import * as Option from 'effect/Option';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { runLegacy } from '@ivy/core/legacy';
 import { t } from '@ivy/core/i18n';
+import { Money } from '@ivy/core/money/decimal';
+import { exchange } from '@ivy/core/money/exchange';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
-import {
-  domainToLegacyTransaction,
-  fromDomainTransaction,
-  toDomainAccount,
-  toDomainCategory,
-  toLegacyTag,
-  toLegacyTransaction,
-} from '@ivy/data/repository/tableModels';
+import { domainToLegacyTransaction, toDomainCategory, toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import { RedLight } from '@ivy/design/l0_system/Colors';
-import { toBigDecimal } from '@ivy/java/math';
 import { UUID } from '@ivy/kotlin/UUID';
 import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { toRange, type TimePeriod } from '@ivy/core/time/period';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
-import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
-import { CalcAccIncomeExpenseAct } from '@ivy/wallet/domain/action/account/CalcAccIncomeExpenseAct';
-import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
-import { LegacyCalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
-import { LegacyTrnsWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
 import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
 import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
-import { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
-import { toImmutableList } from '@ivy/kotlin/collections';
 import {
   findAll as findAllAccounts,
   findById as findAccountById,
   type Account,
 } from '@ivy/features/accounts/data/accounts';
 import { findAccount } from '@ivy/features/accounts/logic/accounts';
+import { accountBalance, accountIncomeExpense, accountTransactions } from '@ivy/features/accounts/logic/balance';
 import { findAllCategories, findCategory, type Category } from '@ivy/features/categories/logic/categories';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
-import { findTagsByIds } from '@ivy/features/tags/logic/tags';
+import { legacyWithDateDividers } from './history';
+import { legacyCalcTrnsIncomeExpense } from './incomeExpense';
 
 /** The screen's arguments (`TransactionsScreen` route params). */
 export interface TransactionsTarget {
@@ -176,52 +164,26 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
 
   const validAccount = await findAccount(accountId);
   if (validAccount == null) throw new Error('account not found');
-  const account = toDomainAccount(validAccount);
 
-  const balance = (
-    await runLegacy(CalcAccBalanceAct.Tag.use((act) => act.invoke(CalcAccBalanceAct.Input({ account }))))
-  ).balance.toDouble();
+  const balance = (await accountBalance(validAccount.id)).toNumber();
   let balanceBaseCurrency: number | null = null;
   if (baseCurrency !== currency) {
-    const exchanged = await runLegacy(
-      ExchangeAct.Tag.use((act) =>
-        act.invoke(
-          ExchangeAct.Input({
-            data: ExchangeData({ baseCurrency, fromCurrency: Option.fromNullishOr(currency) }),
-            amount: toBigDecimal(balance),
-          }),
-        ),
-      ),
-    );
-    balanceBaseCurrency = Option.getOrNull(exchanged)?.toDouble() ?? null;
+    // Kotlin converts the Double balance back (`toBigDecimal()`)
+    const exchanged = await exchange({ baseCurrency, fromCurrency: currency }, Money.of(balance));
+    balanceBaseCurrency = exchanged?.toNumber() ?? null;
   }
 
-  const { incomeExpensePair } = await runLegacy(
-    CalcAccIncomeExpenseAct.Tag.use((act) =>
-      act.invoke(
-        CalcAccIncomeExpenseAct.Input({
-          account,
-          range: toCloseTimeRange(range),
-          includeTransfersInCalc: common.treatTransfersAsIncomeExpense,
-        }),
-      ),
-    ),
+  const incomeExpense = await accountIncomeExpense(
+    validAccount.id,
+    toCloseTimeRange(range),
+    common.treatTransfersAsIncomeExpense,
   );
 
-  const trns = await runLegacy(
-    AccTrnsAct.Tag.use((act) =>
-      act.invoke(AccTrnsAct.Input({ accountId: initialAccount.id, range: toCloseTimeRange(range) })),
-    ),
-  );
-  const transactions: Transaction[] = [];
-  for (const trn of trns) {
-    const tags = await findTagsByIds(trn.tags.map((it) => it.value));
-    transactions.push(toLegacyTransaction(fromDomainTransaction(trn), toImmutableList(tags.map(toLegacyTag))));
-  }
-  const history = await runLegacy(
-    LegacyTrnsWithDateDivsAct.Tag.use((act) =>
-      act.invoke(LegacyTrnsWithDateDivsAct.Input({ baseCurrency, transactions })),
-    ),
+  // Kotlin quirk: `AccTrnsAct` reads the transactions without their tags, so the history shows none
+  const trns = await accountTransactions(initialAccount.id, toCloseTimeRange(range));
+  const history = await legacyWithDateDividers(
+    trns.map((it) => toLegacyTransaction(it)),
+    baseCurrency,
   );
 
   return {
@@ -230,8 +192,8 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
     currency,
     balance,
     balanceBaseCurrency,
-    income: incomeExpensePair.income.toDouble(),
-    expenses: incomeExpensePair.expense.toDouble(),
+    income: incomeExpense.income.toNumber(),
+    expenses: incomeExpense.expense.toNumber(),
     initWithTransactions: false,
     history,
     upcoming: {
@@ -374,13 +336,9 @@ async function forAccountTransfers(
   const { baseCurrency } = common;
   const trans = accountTransfers(transactions, accountFilterList);
   const accounts = accountFilterList.flatMap((accId) => common.accounts.find((it) => it.id === accId) ?? []);
-  const historyIncomeExpense = await runLegacy(
-    LegacyCalcTrnsIncomeExpenseAct.Tag.use((act) =>
-      act.invoke(LegacyCalcTrnsIncomeExpenseAct.Input({ transactions: trans, accounts, baseCurrency })),
-    ),
-  );
-  const income = historyIncomeExpense.transferIncome.toDouble();
-  const expenses = historyIncomeExpense.transferExpense.toDouble();
+  const historyIncomeExpense = await legacyCalcTrnsIncomeExpense(trans, accounts, baseCurrency);
+  const income = historyIncomeExpense.transferIncome.toNumber();
+  const expenses = historyIncomeExpense.transferExpense.toNumber();
   return {
     account: null,
     category: accountTransfersCategory(),
@@ -389,11 +347,7 @@ async function forAccountTransfers(
     income,
     expenses,
     initWithTransactions: true,
-    history: await runLegacy(
-      LegacyTrnsWithDateDivsAct.Tag.use((act) =>
-        act.invoke(LegacyTrnsWithDateDivsAct.Input({ baseCurrency, transactions })),
-      ),
-    ),
+    history: await legacyWithDateDividers(transactions, baseCurrency),
     upcoming: NO_DUE,
     overdue: NO_DUE,
   };

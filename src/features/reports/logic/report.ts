@@ -4,15 +4,14 @@
  *
  * Ported: the filter (tags, type, period, accounts, categories, amount in the base currency, keywords) over the
  * transactions as the repository returned them (`transactionRules`), the upcoming/overdue split and the balance.
- * Shared legacy logic via `runLegacy`: `ExchangeAct`, `TrnsWithDateDivsAct`, `CalcTrnsIncomeExpenseAct`.
+ * Amounts in the base currency: `exchange`; history: `withDateDividers`; totals: `calcTrnsIncomeExpense`.
  */
 import { type Instant, LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
-import * as Option from 'effect/Option';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { runLegacy } from '@ivy/core/legacy';
-import { toDomainTransactions, toLegacyTransaction } from '@ivy/data/repository/tableModels';
+import { Money } from '@ivy/core/money/decimal';
+import { exchangeOrZero } from '@ivy/core/money/exchange';
+import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { findByAllAssociatedIdForTagId } from '@ivy/features/tags/data/tags';
 import {
@@ -26,17 +25,17 @@ import {
   transactionTagIds,
   type Transaction,
 } from '@ivy/features/transactions/logic/transactionRules';
-import { toBigDecimal } from '@ivy/java/math';
+import { withDateDividers, type HistoryItem } from '@ivy/features/transactions/logic/history';
+import {
+  calcTrnsIncomeExpense,
+  ZERO_INCOME_EXPENSE,
+  type IncomeExpenseTransferPair,
+} from '@ivy/features/transactions/logic/incomeExpense';
 import { type FromToTimeRange, includes } from '@ivy/legacy/data/model/FromToTimeRange';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
-import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
-import { TrnsWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
-import { IncomeExpenseTransferPair } from '@ivy/wallet/domain/pure/data/IncomeExpenseTransferPair';
-import { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
-import { orZero } from '@ivy/wallet/domain/pure/util/Utils';
-import { legacyService } from './legacy';
 import type { ReportFilter } from './reportFilter';
+
+export type { IncomeExpenseTransferPair };
 
 export interface ReportQuery {
   readonly filter: ReportFilter;
@@ -50,7 +49,7 @@ export interface ReportQuery {
 }
 
 export interface Report {
-  readonly history: readonly TransactionHistoryItem[];
+  readonly history: readonly HistoryItem[];
   /** totals of all matching transactions (income/expense shown with or without transfers, see `reportIncome`) */
   readonly incomeExpense: IncomeExpenseTransferPair;
   readonly balance: number;
@@ -66,7 +65,7 @@ export interface Report {
 }
 
 /** The report of nothing (Kotlin `OnFilter(null)`): zero totals, no transactions. */
-export const EMPTY_TOTALS = IncomeExpenseTransferPair.zero();
+export const EMPTY_TOTALS = ZERO_INCOME_EXPENSE;
 
 const containsLowercase = (text: string, keyword: string): boolean =>
   toLowerCaseLocal(text).includes(toLowerCaseLocal(keyword));
@@ -133,25 +132,18 @@ async function matchingTransactions(query: ReportQuery): Promise<Matching> {
   // amount, converted to the base currency (no amount limits → nothing to convert)
   let byAmount = candidates;
   if (filter.minAmount != null || filter.maxAmount != null) {
-    const exchangeAct = await legacyService(ExchangeAct.Tag);
     byAmount = [];
     for (const it of candidates) {
-      const amount = orZero(
-        await runLegacy(
-          exchangeAct.invoke(
-            ExchangeAct.Input({
-              // Kotlin `trnCurrency`: the account's currency, else the base currency
-              data: ExchangeData({
-                baseCurrency,
-                fromCurrency: Option.fromNullishOr(
-                  accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
-                ),
-              }),
-              amount: toBigDecimal(it.amount),
-            }),
-          ),
-        ),
-      ).toDouble();
+      const amount = (
+        await exchangeOrZero(
+          {
+            baseCurrency,
+            // Kotlin `trnCurrency`: the account's currency, else the base currency
+            fromCurrency: accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
+          },
+          Money.of(it.amount),
+        )
+      ).toNumber();
       if (
         (filter.minAmount == null || amount >= filter.minAmount) &&
         (filter.maxAmount == null || amount <= filter.maxAmount)
@@ -181,17 +173,6 @@ export async function filterReportTransactionRows(query: ReportQuery): Promise<T
   return matching.flatMap((it) => rows.get(it.id) ?? []);
 }
 
-async function incomeExpense(
-  transactions: readonly Transaction[],
-  tagIds: ReadonlyMap<string, readonly string[]>,
-  accounts: readonly Account[],
-  baseCurrency: string,
-): Promise<IncomeExpenseTransferPair> {
-  const act = await legacyService(CalcTrnsIncomeExpenseAct.Tag);
-  const domain = await toDomainTransactions(transactions, tagIds);
-  return runLegacy(act.invoke(CalcTrnsIncomeExpenseAct.Input({ transactions: domain, accounts, baseCurrency })));
-}
-
 const byTime = (a: Transaction, b: Transaction): number => timeOf(a).compareTo(timeOf(b));
 
 /** Builds the report for a valid filter (Kotlin `setFilter`). `now` = the current UTC date-time. */
@@ -204,13 +185,8 @@ export async function buildReport(
   const { transactions, tagIds } = await matchingTransactions({ ...query, accounts });
   const history = [...transactions].sort((a, b) => byTime(b, a));
 
-  const dateDivsAct = await legacyService(TrnsWithDateDivsAct.Tag);
-  const historyWithDividers = await runLegacy(
-    dateDivsAct.invoke(
-      TrnsWithDateDivsAct.Input({ baseCurrency, transactions: await toDomainTransactions(history, tagIds) }),
-    ),
-  );
-  const totals = await incomeExpense(history, tagIds, accounts, baseCurrency);
+  const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds);
+  const totals = await calcTrnsIncomeExpense(history, accounts, baseCurrency);
 
   // Kotlin compares the time in the device zone with "now" in UTC
   const settled = (it: Transaction) => it.dateTime != null;
@@ -222,11 +198,11 @@ export async function buildReport(
   return {
     history: historyWithDividers,
     incomeExpense: totals,
-    balance: totals.income.plus(totals.transferIncome).minus(totals.expense).minus(totals.transferExpense).toDouble(),
+    balance: totals.income.plus(totals.transferIncome).minus(totals.expense).minus(totals.transferExpense).toNumber(),
     upcoming: legacy(upcoming),
-    upcomingIncomeExpense: await incomeExpense(upcoming, tagIds, accounts, baseCurrency),
+    upcomingIncomeExpense: await calcTrnsIncomeExpense(upcoming, accounts, baseCurrency),
     overdue: legacy(overdue),
-    overdueIncomeExpense: await incomeExpense(overdue, tagIds, accounts, baseCurrency),
+    overdueIncomeExpense: await calcTrnsIncomeExpense(overdue, accounts, baseCurrency),
     transactions: legacy(transactions),
     accounts,
     accountIdFilters: accounts.map((it) => it.id),
@@ -239,7 +215,7 @@ export function reportIncomeExpenses(
   transfersAsIncomeExpense: boolean,
 ): { readonly income: number; readonly expenses: number } {
   return {
-    income: totals.income.toDouble() + (transfersAsIncomeExpense ? totals.transferIncome.toDouble() : 0),
-    expenses: totals.expense.toDouble() + (transfersAsIncomeExpense ? totals.transferExpense.toDouble() : 0),
+    income: totals.income.toNumber() + (transfersAsIncomeExpense ? totals.transferIncome.toNumber() : 0),
+    expenses: totals.expense.toNumber() + (transfersAsIncomeExpense ? totals.transferExpense.toNumber() : 0),
   };
 }

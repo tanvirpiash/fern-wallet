@@ -1,29 +1,17 @@
 /**
  * The Accounts tab (Kotlin `AccountsViewModel.startInternally` + `reorder`): every account with its balance, its
- * balance in the base currency and this month's income / expenses (`AccountDataAct`), and the wallet totals with and
- * without the accounts excluded from the balance (`CalcWalletBalanceAct`). The stats are the shared legacy domain
- * logic, called through `runLegacy` until the domain pass ports them.
+ * balance in the base currency and this month's income / expenses (`accountsData`), and the wallet totals with and
+ * without the accounts excluded from the balance (`walletBalance`).
  */
-import { runLegacy } from '@ivy/core/legacy';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { toDomainAccount } from '@ivy/data/repository/tableModels';
-import { toImmutableList } from '@ivy/kotlin/collections';
 import { toCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
-import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
-import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
-import { findAllAccounts, saveAccounts, type ValidAccount } from './accounts';
+import { findAllAccounts, saveAccounts } from './accounts';
+import { accountsData, walletBalance, type AccountData } from './balance';
 
 /** One account of the tab (Kotlin `AccountData`). */
-export interface AccountTabItem {
-  readonly account: ValidAccount;
-  readonly balance: number;
-  /** the balance in the base currency (accounts in another currency only) */
-  readonly balanceBaseCurrency: number | null;
-  readonly monthlyExpenses: number;
-  readonly monthlyIncome: number;
-}
+export type AccountTabItem = AccountData;
 
 export interface AccountsTabData {
   readonly baseCurrency: string;
@@ -46,35 +34,14 @@ export async function loadAccountsTab(startDayOfMonth: number): Promise<Accounts
   const accounts = await findAllAccounts();
   const includeTransfersInCalc = prefs.getBoolean(PrefKey.transfersAsIncomeExpense, false);
 
-  // AccountDataAct keeps the order of its input accounts
-  const stats = await runLegacy(
-    AccountDataAct.Tag.use((act) =>
-      act.invoke(
-        AccountDataAct.Input({
-          accounts: toImmutableList(accounts.map(toDomainAccount)),
-          range,
-          baseCurrency,
-          includeTransfersInCalc,
-        }),
-      ),
-    ),
-  );
-  const accountsData = accounts.map((account, index): AccountTabItem => {
-    const { balance, balanceBaseCurrency, monthlyExpenses, monthlyIncome } = stats[index]!;
-    return { account, balance, balanceBaseCurrency, monthlyExpenses, monthlyIncome };
-  });
-  const totalWithExcluded = await runLegacy(
-    CalcWalletBalanceAct.Tag.use((act) => act.invoke(CalcWalletBalanceAct.Input({ baseCurrency, withExcluded: true }))),
-  );
-  const totalWithoutExcluded = await runLegacy(
-    CalcWalletBalanceAct.Tag.use((act) => act.invoke(CalcWalletBalanceAct.Input({ baseCurrency }))),
-  );
+  const totalWithExcluded = await walletBalance({ baseCurrency, withExcluded: true });
+  const totalWithoutExcluded = await walletBalance({ baseCurrency });
 
   return {
     baseCurrency,
-    accountsData,
-    totalBalanceWithExcluded: totalWithExcluded.toDouble(),
-    totalBalanceWithoutExcluded: totalWithoutExcluded.toDouble(),
+    accountsData: await accountsData(accounts, baseCurrency, range, includeTransfersInCalc),
+    totalBalanceWithExcluded: totalWithExcluded.toNumber(),
+    totalBalanceWithoutExcluded: totalWithoutExcluded.toNumber(),
   };
 }
 

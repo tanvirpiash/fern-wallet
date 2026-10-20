@@ -3,28 +3,27 @@
  * — or of given transactions (from the report) — per category, plus "Account transfers" when an account filter is
  * set, and the total.
  *
- * Ported: the composition (usable accounts, per-category amounts, transfers category, total). Shared legacy logic
- * via `runLegacy`: `AccountsAct`, `TrnsWithRangeAndAccFiltersAct`, `LegacyCalcTrnsIncomeExpenseAct`,
- * `LegacyCategoryIncomeWithAccountFiltersAct`; the categories are the valid ones (`findAllCategories`).
- * Amounts stay `BigDecimal` until the result, like Kotlin.
+ * The composition (usable accounts, per-category amounts, transfers category, total) over the period's transactions
+ * of the accounts (`transactionsOfAccounts`), the totals (`legacyCalcTrnsIncomeExpense`) and the category amounts
+ * (`categoryIncomeWithAccountFilters`); the categories are the valid ones (`findAllCategories`). Amounts stay `Money`
+ * (Kotlin `BigDecimal`) until the result, like Kotlin.
  */
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { t } from '@ivy/core/i18n';
-import { runLegacy } from '@ivy/core/legacy';
-import { toDomainCategory } from '@ivy/data/repository/tableModels';
+import { Money } from '@ivy/core/money/decimal';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { Category } from '@ivy/features/categories/data/categories';
+import { categoryIncomeWithAccountFilters } from '@ivy/features/categories/logic/categoryIncome';
 import { RedLight } from '@ivy/design/l0_system/Colors';
-import { legacyService, loadCategories, loadLegacyAccounts } from '@ivy/features/reports/logic/legacy';
-import { BigDecimal } from '@ivy/java/math';
+import { loadCategories, loadAccounts } from '@ivy/features/reports/logic/legacy';
+import { transactionsOfAccounts } from '@ivy/features/transactions/logic/history';
+import {
+  legacyCalcTrnsIncomeExpense,
+  type IncomeExpenseTransferPair,
+} from '@ivy/features/transactions/logic/incomeExpense';
 import { UUID } from '@ivy/kotlin/UUID';
 import type { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
-import { LegacyCalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
-import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
-import { filterExcluded } from '@ivy/wallet/domain/pure/account/AccountFunctions';
-import type { IncomeExpenseTransferPair } from '@ivy/wallet/domain/pure/data/IncomeExpenseTransferPair';
 
 export interface CategoryAmount {
   /** null = Unspecified (transactions without a category) */
@@ -76,16 +75,16 @@ const byAmountDescending = (list: readonly CategoryAmount[]): CategoryAmount[] =
 /** The accounts whose transactions count: the filtered ones, else every account included in the balance. */
 function usableAccounts(all: readonly Account[], accountIdFilterList: readonly string[]): Account[] {
   return accountIdFilterList.length === 0
-    ? filterExcluded(all)
+    ? all.filter((it) => it.includeInBalance)
     : all.filter((it) => accountIdFilterList.includes(it.id));
 }
 
 function amountOf(type: TransactionType, incomeExpense: IncomeExpenseTransferPair): number {
   switch (type) {
     case TransactionType.INCOME:
-      return incomeExpense.income.toDouble();
+      return incomeExpense.income.toNumber();
     case TransactionType.EXPENSE:
-      return incomeExpense.expense.toDouble();
+      return incomeExpense.expense.toNumber();
     default:
       throw new Error(`not supported transactionType - ${type}`);
   }
@@ -96,21 +95,16 @@ async function categoryAmounts(
   transactions: readonly Transaction[],
   accountsUsed: readonly Account[],
 ): Promise<CategoryAmount[]> {
-  const act = await legacyService(LegacyCategoryIncomeWithAccountFiltersAct.Tag);
   const withAssociated = input.existingTransactions.length !== 0;
   // null = the unspecified category
   const categories: readonly (Category | null)[] = [...(await loadCategories()), null];
   const amounts: CategoryAmount[] = [];
   for (const category of categories) {
-    const incomeExpense = await runLegacy(
-      act.invoke(
-        LegacyCategoryIncomeWithAccountFiltersAct.Input({
-          transactions,
-          accountFilterList: accountsUsed,
-          category: category != null ? toDomainCategory(category) : null,
-          baseCurrency: input.baseCurrency,
-        }),
-      ),
+    const incomeExpense = await categoryIncomeWithAccountFilters(
+      transactions,
+      accountsUsed,
+      category?.id ?? null,
+      input.baseCurrency,
     );
     const amount = amountOf(input.type, incomeExpense);
     if (amount === 0.0) continue;
@@ -135,7 +129,7 @@ function withAccountTransfers(
 ): CategoryAmount[] {
   // Kotlin `BigDecimal ==` is `equals` (scale-sensitive)
   const noTransfers =
-    incomeExpense.transferIncome.equals(BigDecimal.ZERO) && incomeExpense.transferExpense.equals(BigDecimal.ZERO);
+    incomeExpense.transferIncome.equals(Money.ZERO) && incomeExpense.transferExpense.equals(Money.ZERO);
   if (!input.showAccountTransfersCategory || noTransfers) return byAmountDescending(amounts);
 
   const accountIds = new Set(input.accountIdFilterList);
@@ -152,52 +146,39 @@ function withAccountTransfers(
       category: getAccountTransfersCategory(),
       amount:
         input.type === TransactionType.INCOME
-          ? incomeExpense.transferIncome.toDouble()
-          : incomeExpense.transferExpense.toDouble(),
+          ? incomeExpense.transferIncome.toNumber()
+          : incomeExpense.transferExpense.toNumber(),
       associatedTransactions: transfers,
       isCategoryUnspecified: true,
     },
   ]);
 }
 
-function totalAmount(input: PieChartInput, incomeExpense: IncomeExpenseTransferPair): BigDecimal {
+function totalAmount(input: PieChartInput, incomeExpense: IncomeExpenseTransferPair): Money {
   switch (input.type) {
     case TransactionType.INCOME:
-      return incomeExpense.income.plus(input.treatTransferAsIncExp ? incomeExpense.transferIncome : BigDecimal.ZERO);
+      return incomeExpense.income.plus(input.treatTransferAsIncExp ? incomeExpense.transferIncome : Money.ZERO);
     case TransactionType.EXPENSE:
-      return incomeExpense.expense.plus(input.treatTransferAsIncExp ? incomeExpense.transferExpense : BigDecimal.ZERO);
+      return incomeExpense.expense.plus(input.treatTransferAsIncExp ? incomeExpense.transferExpense : Money.ZERO);
     default:
-      return BigDecimal.ZERO;
+      return Money.ZERO;
   }
 }
 
 export async function loadPieChart(input: PieChartInput): Promise<PieChart> {
-  const accountsUsed = usableAccounts(await loadLegacyAccounts(), input.accountIdFilterList);
+  const accountsUsed = usableAccounts(await loadAccounts(), input.accountIdFilterList);
 
   let transactions = input.existingTransactions;
   if (transactions.length === 0) {
-    const act = await legacyService(TrnsWithRangeAndAccFiltersAct.Tag);
-    transactions = await runLegacy(
-      act.invoke(
-        TrnsWithRangeAndAccFiltersAct.Input({
-          range: input.range,
-          accountIdFilterSet: new Set(accountsUsed.map((it) => it.id)),
-        }),
-      ),
-    );
+    transactions = await transactionsOfAccounts(input.range, new Set(accountsUsed.map((it) => it.id)));
   }
 
-  const calcAct = await legacyService(LegacyCalcTrnsIncomeExpenseAct.Tag);
-  const incomeExpense = await runLegacy(
-    calcAct.invoke(
-      LegacyCalcTrnsIncomeExpenseAct.Input({ transactions, accounts: accountsUsed, baseCurrency: input.baseCurrency }),
-    ),
-  );
+  const incomeExpense = await legacyCalcTrnsIncomeExpense(transactions, accountsUsed, input.baseCurrency);
   const amounts = withAccountTransfers(
     input,
     await categoryAmounts(input, transactions, accountsUsed),
     incomeExpense,
     transactions,
   );
-  return { totalAmount: totalAmount(input, incomeExpense).toDouble(), categoryAmounts: amounts };
+  return { totalAmount: totalAmount(input, incomeExpense).toNumber(), categoryAmounts: amounts };
 }

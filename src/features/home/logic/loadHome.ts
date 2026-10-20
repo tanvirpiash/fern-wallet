@@ -2,32 +2,26 @@
  * What the Home tab shows for a period (Kotlin `HomeViewModel.reload`): settings (theme, name, base currency, buffer),
  * hide balance / hide income, accounts and categories, the period's income / expenses, the wallet balance and the
  * buffer, the period's history with date dividers, upcoming and overdue planned payments, and the customer journey
- * cards. Stats, history and planned payments are the shared legacy domain logic (`*Act`), called through `runLegacy`
- * until the domain pass ports them.
+ * cards. Stats, history and planned payments: `../../accounts/logic/balance`, `transactions/logic/history`,
+ * `./dueTransactions`.
  *
  * NOTE(port): Kotlin's `UpdateAccCacheAct` / `UpdateCategoriesCacheAct` filled `IvyWalletCtx.accountMap/categoryMap`;
  * nothing read those maps any more, so they're gone.
  */
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import type { Theme } from '@ivy/base/legacy/Theme';
-import { runLegacy } from '@ivy/core/legacy';
+import { Money } from '@ivy/core/money/decimal';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { domainToLegacyTransaction } from '@ivy/data/repository/tableModels';
-import { toBigDecimal } from '@ivy/java/math';
+import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import { toUTCCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { toRange, type TimePeriod } from '@ivy/core/time/period';
-import { HistoryWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/HistoryWithDateDivsAct';
-import { OverdueAct } from '@ivy/wallet/domain/action/viewmodel/home/OverdueAct';
-import { UpcomingAct } from '@ivy/wallet/domain/action/viewmodel/home/UpcomingAct';
-import { CalcIncomeExpenseAct } from '@ivy/wallet/domain/action/wallet/CalcIncomeExpenseAct';
-import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
-import type { ClosedTimeRange } from '@ivy/wallet/domain/pure/data/ClosedTimeRange';
-import type { IncomeExpensePair } from '@ivy/wallet/domain/pure/data/IncomeExpensePair';
+import { toRange, type ClosedTimeRange, type TimePeriod } from '@ivy/core/time/period';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
+import { walletBalance, walletIncomeExpense } from '@ivy/features/accounts/logic/balance';
+import { historyWithDateDividers, type HistoryItem } from '@ivy/features/transactions/logic/history';
 import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
 import { type CustomerJourneyCard, loadCustomerJourneyCards } from './customerJourney';
+import { overdueTransactions, upcomingTransactions, type DueTransactions } from './dueTransactions';
 
 /** An upcoming / overdue section: its planned payments and totals (positive numbers). */
 export interface HomeDueSection {
@@ -50,7 +44,7 @@ export interface HomeData {
   /** the savings goal ("buffer") and balance − buffer */
   readonly buffer: number;
   readonly bufferDiff: number;
-  readonly history: readonly TransactionHistoryItem[];
+  readonly history: readonly HistoryItem[];
   readonly upcoming: HomeDueSection;
   readonly overdue: HomeDueSection;
   readonly hideBalance: boolean;
@@ -63,8 +57,12 @@ export function homeRange(period: TimePeriod, startDayOfMonth: number): ClosedTi
   return toUTCCloseTimeRange(toRange(period, startDayOfMonth));
 }
 
-function dueSection(stats: IncomeExpensePair, trns: readonly Transaction[]): HomeDueSection {
-  return { trns, income: stats.income.toDouble(), expenses: stats.expense.abs().toDouble() };
+function dueSection(due: DueTransactions): HomeDueSection {
+  return {
+    trns: due.trns.map((it) => toLegacyTransaction(it)),
+    income: due.income.toNumber(),
+    expenses: due.expense.abs().toNumber(),
+  };
 }
 
 export async function loadHome(period: TimePeriod, startDayOfMonth: number): Promise<HomeData> {
@@ -79,25 +77,15 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
   const categories = await findAllCategories();
 
   // loadIncomeExpenseBalance
-  const incomeExpense = await runLegacy(
-    CalcIncomeExpenseAct.Tag.use((act) => act.invoke(CalcIncomeExpenseAct.Input({ baseCurrency, accounts, range }))),
-  );
-  const balance = await runLegacy(
-    CalcWalletBalanceAct.Tag.use((act) => act.invoke(CalcWalletBalanceAct.Input({ baseCurrency }))),
-  );
+  const incomeExpense = await walletIncomeExpense(accounts, baseCurrency, range);
+  const balance = await walletBalance({ baseCurrency });
 
   // loadTrnHistory
-  const history = await runLegacy(
-    HistoryWithDateDivsAct.Tag.use((act) => act.invoke(HistoryWithDateDivsAct.Input({ range, baseCurrency }))),
-  );
+  const history = await historyWithDateDividers(range, baseCurrency);
 
   // loadDueTrns
-  const upcoming = await runLegacy(
-    UpcomingAct.Tag.use((act) => act.invoke(UpcomingAct.Input({ baseCurrency, range }))),
-  );
-  const overdue = await runLegacy(
-    OverdueAct.Tag.use((act) => act.invoke(OverdueAct.Input({ baseCurrency, toRange: range.to }))),
-  );
+  const upcoming = await upcomingTransactions(range, baseCurrency);
+  const overdue = await overdueTransactions(range.to, baseCurrency);
 
   return {
     theme: settings.theme,
@@ -105,15 +93,15 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
     baseCurrency,
     accounts,
     categories,
-    balance: balance.toDouble(),
-    income: incomeExpense.income.toDouble(),
-    expenses: Math.abs(incomeExpense.expense.toDouble()),
+    balance: balance.toNumber(),
+    income: incomeExpense.income.toNumber(),
+    expenses: Math.abs(incomeExpense.expense.toNumber()),
     buffer: settings.bufferAmount,
     // CalcBufferDiffAct
-    bufferDiff: balance.minus(toBigDecimal(settings.bufferAmount)).toDouble(),
+    bufferDiff: balance.minus(Money.of(settings.bufferAmount)).toNumber(),
     history,
-    upcoming: dueSection(upcoming.upcoming, upcoming.upcomingTrns.map(domainToLegacyTransaction)),
-    overdue: dueSection(overdue.overdue, overdue.overdueTrns.map(domainToLegacyTransaction)),
+    upcoming: dueSection(upcoming),
+    overdue: dueSection(overdue),
     hideBalance,
     hideIncome,
     customerJourneyCards: await loadCustomerJourneyCards(),

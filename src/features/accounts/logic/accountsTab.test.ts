@@ -1,12 +1,10 @@
 /**
  * Characterization of the Accounts tab (ported from `AccountsViewModel.startInternally` / `reorder`) on an in-memory
- * database with the real app runtime (`AccountDataAct` / `CalcWalletBalanceAct` run through `runLegacy`).
+ * database (`accountsData` / `walletBalance`).
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import { account, transaction } from '../../../../test/featureFixtures';
 import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -21,7 +19,6 @@ const LONG_AGO = Instant.parse('2020-06-15T10:00:00Z');
 describe('Accounts tab', () => {
   beforeAll(async () => {
     await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
     await settings.save({
       theme: settings.Theme.AUTO,
       currency: 'USD',

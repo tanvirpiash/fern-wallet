@@ -1,28 +1,25 @@
 /**
- * Domain pass D2b — the read-side Kotlin Acts as plain functions (`@ivy/core/money/{decimal,exchange}`,
- * `features/accounts/logic/balance`, `features/transactions/logic/{history,incomeExpense}`,
- * `features/home/logic/dueTransactions`, `features/categories/logic/categoryIncome`).
+ * Characterization of the read-side Kotlin Acts ported to plain functions (domain pass D2b):
+ * `@ivy/core/money/{decimal,exchange}`, `features/accounts/logic/balance`,
+ * `features/transactions/logic/{history,incomeExpense}`, `features/home/logic/dueTransactions`,
+ * `features/categories/logic/categoryIncome` — on 5 data sets (`test/repositoryDataSets.ts`), clock pinned.
  *
- * EQUIVALENCE PHASE: every new function is compared with the old Act (real app runtime, same seeded in-memory
- * database, clock pinned) — money as exact value + scale — and the results are recorded as snapshots.
+ * Equivalence evidence: in commit "D2b (1/3)" this file ran every old Act (real app runtime, same seeded in-memory
+ * database) next to its new function and required identical results (money as exact value + scale, thrown errors by
+ * message); the snapshots were recorded then and are unchanged since. Money is snapshotted as "value@scale".
+ * The labels keep the Kotlin Act names.
  */
 import { Instant, ZoneOffset } from '@js-joda/core';
 import * as Effect from 'effect/Effect';
-import * as Option from 'effect/Option';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runLegacy } from '@ivy/core/legacy';
 import { Money } from '@ivy/core/money/decimal';
 import { exchange } from '@ivy/core/money/exchange';
 import { resetClock, setClock } from '@ivy/core/time/clock';
 import { allTimeRange, type ClosedTimeRange, type FromToTimeRange } from '@ivy/core/time/period';
-import {
-  fromDomainTransaction,
-  toDomainAccount,
-  toDomainCategory,
-  toDomainTransactions,
-  toLegacyTransaction,
-} from '@ivy/data/repository/tableModels';
+import { toDomainAccount, toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
+import { component } from '@ivy/di/Hilt';
 import * as accountsTable from '@ivy/features/accounts/data/accounts';
 import { findAllAccounts } from '@ivy/features/accounts/logic/accounts';
 import {
@@ -30,6 +27,7 @@ import {
   accountIncomeExpense,
   accountsData,
   accountTransactions,
+  type AccountData,
   walletBalance,
   walletIncomeExpense,
   type WalletBalanceInput,
@@ -53,34 +51,9 @@ import {
   findTransactionsBetween,
   transactionTagIds,
 } from '@ivy/features/transactions/logic/transactionRules';
-import { BigDecimal, toBigDecimal } from '@ivy/java/math';
+import { BigDecimal } from '@ivy/java/math';
 import { toImmutableList } from '@ivy/kotlin/collections';
-import { AccountByIdAct } from '@ivy/wallet/domain/action/account/AccountByIdAct';
-import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
-import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
-import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
-import { CalcAccIncomeExpenseAct } from '@ivy/wallet/domain/action/account/CalcAccIncomeExpenseAct';
-import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
-import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
-import {
-  CalcTrnsIncomeExpenseAct,
-  LegacyCalcTrnsIncomeExpenseAct,
-} from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
-import { DueTrnsAct } from '@ivy/wallet/domain/action/transaction/DueTrnsAct';
-import { HistoryTrnsAct } from '@ivy/wallet/domain/action/transaction/HistoryTrnsAct';
-import { HistoryWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/HistoryWithDateDivsAct';
-import {
-  LegacyTrnsWithDateDivsAct,
-  TrnsWithDateDivsAct,
-} from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
-import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
 import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
-import { OverdueAct } from '@ivy/wallet/domain/action/viewmodel/home/OverdueAct';
-import { UpcomingAct } from '@ivy/wallet/domain/action/viewmodel/home/UpcomingAct';
-import { CalcIncomeExpenseAct } from '@ivy/wallet/domain/action/wallet/CalcIncomeExpenseAct';
-import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
-import { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
-import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from './room/InMemoryRoom';
 import { READ_ACT_DATA_SETS, seed, type DataSet } from './repositoryDataSets';
 
@@ -97,7 +70,7 @@ const MAY_2022: ClosedTimeRange = {
   to: Instant.parse('2022-05-31T23:59:59Z'),
 };
 
-// ---------------------------------------------------------------- normalization / comparison
+// ---------------------------------------------------------------- normalization
 
 /** Money / BigDecimal → "value@scale", js-joda values → ISO text, functions dropped, keys sorted. */
 function norm(value: unknown): unknown {
@@ -108,7 +81,6 @@ function norm(value: unknown): unknown {
   if (value instanceof Set) return Array.from(value).map(norm);
   if (value instanceof Map) return Array.from(value.entries()).map(norm);
   if (typeof value === 'object') {
-    if (Option.isOption(value)) return Option.isSome(value) ? norm(value.value) : null;
     if (value.constructor !== Object) return String(value);
     return Object.fromEntries(
       Object.keys(value)
@@ -128,16 +100,9 @@ async function outcome(f: () => Promise<unknown>): Promise<unknown> {
   }
 }
 
-/** Runs old and new, expects the same outcome, records the new one under `label`. */
-async function same(
-  record: Record<string, unknown>,
-  label: string,
-  oldFn: () => Promise<unknown>,
-  newFn: () => Promise<unknown>,
-): Promise<void> {
-  const [o, n] = [await outcome(oldFn), await outcome(newFn)];
-  expect(n, label).toEqual(o);
-  record[label] = n;
+/** Records the outcome (value or thrown message) of `f` under `label`. */
+async function rec(record: Record<string, unknown>, label: string, f: () => Promise<unknown>): Promise<void> {
+  record[label] = await outcome(f);
 }
 
 async function baseCurrencyOf(set: DataSet): Promise<string> {
@@ -151,11 +116,11 @@ const finiteAmounts = (it: { amount: number; toAmount: number | null }) =>
 const rangeName = (r: ClosedTimeRange | null) =>
   r == null ? 'default' : r === MONTH ? 'month' : r === MAY_2022 ? 'may2022' : 'allTime';
 
-describe('read Acts → plain functions (old vs new)', () => {
+describe('read Acts → plain functions', () => {
   beforeAll(async () => {
     setClock({ now: NOW, zone: ZONE });
     await inMemoryIvyRoomDatabase();
-    await initAppRuntime(IvyAndroidApp.appLayer());
+    await initAppRuntime(component(AccountDataAct));
   });
   afterAll(() => {
     resetClock();
@@ -174,25 +139,10 @@ describe('read Acts → plain functions (old vs new)', () => {
           for (const toCurrency of [undefined, 'USD', 'EUR', 'jpy', '']) {
             const results: string[] = [];
             for (const amount of amounts) {
-              const o = await runLegacy(
-                ExchangeAct.Tag.use((a) =>
-                  a.invoke(
-                    ExchangeAct.Input({
-                      data: ExchangeData({
-                        baseCurrency,
-                        fromCurrency: Option.fromNullishOr(fromCurrency),
-                        toCurrency,
-                      }),
-                      amount: amount == null ? BigDecimal.ZERO : toBigDecimal(amount),
-                    }),
-                  ),
-                ),
-              );
               const n = await exchange(
                 { baseCurrency, fromCurrency, toCurrency },
                 amount == null ? Money.ZERO : Money.of(amount),
               );
-              expect(norm(n), `${baseCurrency}/${fromCurrency}/${toCurrency}/${amount}`).toEqual(norm(o));
               results.push(String(norm(n)));
             }
             lines.push(`${JSON.stringify([baseCurrency, fromCurrency, toCurrency ?? '(base)'])}: ${results.join(' ')}`);
@@ -204,36 +154,11 @@ describe('read Acts → plain functions (old vs new)', () => {
 
     it('accounts: AccountsAct, AccountByIdAct, AccTrnsAct', async () => {
       const r: Record<string, unknown> = {};
-      await same(
-        r,
-        'AccountsAct',
-        () => runLegacy(AccountsAct.Tag.use((a) => a.invoke(undefined))),
-        () => accountsTable.findAll(),
-      );
-      const ids = [...set.accounts.map((it) => it.id), 'missing'];
-      for (const id of ids) {
-        await same(
-          r,
-          `AccountByIdAct ${id}`,
-          () =>
-            runLegacy(
-              Effect.provide(
-                AccountByIdAct.Tag.use((a) => a.invoke(id)),
-                AccountByIdAct.layer,
-              ),
-            ),
-          () => accountsTable.findById(id),
-        );
+      await rec(r, 'AccountsAct', () => accountsTable.findAll());
+      for (const id of [...set.accounts.map((it) => it.id), 'missing']) {
+        await rec(r, `AccountByIdAct ${id}`, () => accountsTable.findById(id));
         for (const range of [allTimeRange(), MONTH, MAY_2022]) {
-          await same(
-            r,
-            `AccTrnsAct ${id} ${rangeName(range)}`,
-            async () =>
-              (await runLegacy(AccTrnsAct.Tag.use((a) => a.invoke(AccTrnsAct.Input({ accountId: id, range }))))).map(
-                fromDomainTransaction,
-              ),
-            () => accountTransactions(id, range),
-          );
+          await rec(r, `AccTrnsAct ${id} ${rangeName(range)}`, () => accountTransactions(id, range));
         }
       }
       expect(r).toMatchSnapshot();
@@ -244,37 +169,11 @@ describe('read Acts → plain functions (old vs new)', () => {
       const valid = await findAllAccounts();
       for (const account of valid) {
         for (const range of [null, MONTH, MAY_2022]) {
-          await same(
-            r,
-            `CalcAccBalanceAct ${account.id} ${rangeName(range)}`,
-            async () =>
-              (
-                await runLegacy(
-                  CalcAccBalanceAct.Tag.use((a) =>
-                    a.invoke(CalcAccBalanceAct.Input({ account: toDomainAccount(account), range })),
-                  ),
-                )
-              ).balance,
-            () => accountBalance(account.id, range),
-          );
+          await rec(r, `CalcAccBalanceAct ${account.id} ${rangeName(range)}`, () => accountBalance(account.id, range));
           for (const includeTransfersInCalc of [false, true]) {
-            await same(
+            await rec(
               r,
               `CalcAccIncomeExpenseAct ${account.id} ${rangeName(range)} transfers=${includeTransfersInCalc}`,
-              async () =>
-                (
-                  await runLegacy(
-                    CalcAccIncomeExpenseAct.Tag.use((a) =>
-                      a.invoke(
-                        CalcAccIncomeExpenseAct.Input({
-                          account: toDomainAccount(account),
-                          range,
-                          includeTransfersInCalc,
-                        }),
-                      ),
-                    ),
-                  )
-                ).incomeExpensePair,
               () => accountIncomeExpense(account.id, range, includeTransfersInCalc),
             );
           }
@@ -283,36 +182,35 @@ describe('read Acts → plain functions (old vs new)', () => {
       for (const baseCurrency of [await baseCurrencyOf(set), 'EUR']) {
         for (const range of [MONTH, MAY_2022]) {
           for (const includeTransfersInCalc of [false, true]) {
-            const line = (it: {
-              balance: number;
-              balanceBaseCurrency: number | null;
-              monthlyIncome: number;
-              monthlyExpenses: number;
-            }) => [it.balance, it.balanceBaseCurrency, it.monthlyIncome, it.monthlyExpenses];
-            await same(
-              r,
-              `AccountDataAct ${baseCurrency} ${rangeName(range)} transfers=${includeTransfersInCalc}`,
-              async () =>
-                (
-                  await runLegacy(
-                    AccountDataAct.Tag.use((a) =>
-                      a.invoke(
-                        AccountDataAct.Input({
-                          accounts: toImmutableList(valid.map(toDomainAccount)),
-                          baseCurrency,
-                          range,
-                          includeTransfersInCalc,
-                        }),
-                      ),
-                    ),
-                  )
-                ).map((it) => [it.account.id.value, ...line(it)]),
-              async () =>
-                (await accountsData(valid, baseCurrency, range, includeTransfersInCalc)).map((it) => [
-                  it.account.id,
-                  ...line(it),
-                ]),
+            const label = `AccountDataAct ${baseCurrency} ${rangeName(range)} transfers=${includeTransfersInCalc}`;
+            const data = await accountsData(valid, baseCurrency, range, includeTransfersInCalc);
+            await rec(r, label, async () =>
+              data.map((it) => [
+                it.account.id,
+                it.balance,
+                it.balanceBaseCurrency,
+                it.monthlyIncome,
+                it.monthlyExpenses,
+              ]),
             );
+            // the adapter WalletAccountLogic still uses: the same numbers, the input's domain accounts
+            const accounts = toImmutableList(valid.map(toDomainAccount));
+            const adapted = await runLegacy(
+              Effect.provide(
+                AccountDataAct.Tag.use((a) =>
+                  a.invoke(AccountDataAct.Input({ accounts, baseCurrency, range, includeTransfersInCalc })),
+                ),
+                AccountDataAct.layer,
+              ),
+            );
+            expect(adapted.map((it) => it.account)).toEqual(accounts);
+            const numbers = (it: Omit<AccountData, 'account'>) => [
+              it.balance,
+              it.balanceBaseCurrency,
+              it.monthlyIncome,
+              it.monthlyExpenses,
+            ];
+            expect(adapted.map(numbers)).toEqual(data.map(numbers));
           }
         }
       }
@@ -330,26 +228,17 @@ describe('read Acts → plain functions (old vs new)', () => {
         { baseCurrency: 'EUR', withExcluded: true, range: MAY_2022 },
       ];
       for (const input of inputs) {
-        await same(
+        await rec(
           r,
           `CalcWalletBalanceAct ${JSON.stringify({ ...input, range: rangeName(input.range ?? null) })}`,
-          () => runLegacy(CalcWalletBalanceAct.Tag.use((a) => a.invoke(CalcWalletBalanceAct.Input(input)))),
           () => walletBalance(input),
         );
       }
       const accounts = await accountsTable.findAll();
       for (const baseCurrency of [base, 'EUR']) {
         for (const range of [MONTH, MAY_2022, allTimeRange()]) {
-          await same(
-            r,
-            `CalcIncomeExpenseAct ${baseCurrency} ${rangeName(range)}`,
-            () =>
-              runLegacy(
-                CalcIncomeExpenseAct.Tag.use((a) =>
-                  a.invoke(CalcIncomeExpenseAct.Input({ baseCurrency, accounts, range })),
-                ),
-              ),
-            () => walletIncomeExpense(accounts, baseCurrency, range),
+          await rec(r, `CalcIncomeExpenseAct ${baseCurrency} ${rangeName(range)}`, () =>
+            walletIncomeExpense(accounts, baseCurrency, range),
           );
         }
       }
@@ -360,52 +249,21 @@ describe('read Acts → plain functions (old vs new)', () => {
       const r: Record<string, unknown> = {};
       const base = await baseCurrencyOf(set);
       const rows = await findAllTransactions();
-      const domain = await toDomainTransactions(rows, await allTransactionTagIds());
-      const rawRows = (await transactionsTable.findAll()).filter(finiteAmounts);
-      const legacy = rawRows.map((it) => toLegacyTransaction(it));
+      const legacy = (await transactionsTable.findAll()).filter(finiteAmounts).map((it) => toLegacyTransaction(it));
       const all = await accountsTable.findAll();
       const accountLists = { all, firstTwo: all.slice(0, 2), none: [] as typeof all };
       for (const baseCurrency of [base, 'EUR']) {
         for (const [name, accounts] of Object.entries(accountLists)) {
-          await same(
-            r,
-            `CalcTrnsIncomeExpenseAct ${baseCurrency} ${name}`,
-            () =>
-              runLegacy(
-                CalcTrnsIncomeExpenseAct.Tag.use((a) =>
-                  a.invoke(CalcTrnsIncomeExpenseAct.Input({ transactions: domain, accounts, baseCurrency })),
-                ),
-              ),
-            () => calcTrnsIncomeExpense(rows, accounts, baseCurrency),
+          await rec(r, `CalcTrnsIncomeExpenseAct ${baseCurrency} ${name}`, () =>
+            calcTrnsIncomeExpense(rows, accounts, baseCurrency),
           );
-          await same(
-            r,
-            `LegacyCalcTrnsIncomeExpenseAct ${baseCurrency} ${name}`,
-            () =>
-              runLegacy(
-                LegacyCalcTrnsIncomeExpenseAct.Tag.use((a) =>
-                  a.invoke(LegacyCalcTrnsIncomeExpenseAct.Input({ transactions: legacy, accounts, baseCurrency })),
-                ),
-              ),
-            () => legacyCalcTrnsIncomeExpense(legacy, accounts, baseCurrency),
+          await rec(r, `LegacyCalcTrnsIncomeExpenseAct ${baseCurrency} ${name}`, () =>
+            legacyCalcTrnsIncomeExpense(legacy, accounts, baseCurrency),
           );
           for (const category of [...(await findAllCategories()), null]) {
-            await same(
+            await rec(
               r,
               `LegacyCategoryIncomeWithAccountFiltersAct ${baseCurrency} ${name} ${category?.id ?? 'unspecified'}`,
-              () =>
-                runLegacy(
-                  LegacyCategoryIncomeWithAccountFiltersAct.Tag.use((a) =>
-                    a.invoke(
-                      LegacyCategoryIncomeWithAccountFiltersAct.Input({
-                        transactions: legacy,
-                        accountFilterList: accounts,
-                        category: category != null ? toDomainCategory(category) : null,
-                        baseCurrency,
-                      }),
-                    ),
-                  ),
-                ),
               () => categoryIncomeWithAccountFilters(legacy, accounts, category?.id ?? null, baseCurrency),
             );
           }
@@ -417,34 +275,12 @@ describe('read Acts → plain functions (old vs new)', () => {
     it('DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct', async () => {
       const r: Record<string, unknown> = {};
       for (const range of [allTimeRange(), MONTH, MAY_2022]) {
-        await same(
-          r,
-          `DueTrnsAct ${rangeName(range)}`,
-          async () =>
-            (
-              await runLegacy(
-                Effect.provide(
-                  DueTrnsAct.Tag.use((a) => a.invoke(range)),
-                  DueTrnsAct.layer,
-                ),
-              )
-            ).map(fromDomainTransaction),
-          () => findDueBetween(range.from, range.to),
-        );
-        await same(
-          r,
-          `HistoryTrnsAct ${rangeName(range)}`,
-          async () =>
-            (await runLegacy(HistoryTrnsAct.Tag.use((a) => a.invoke(range)))).map((it) => ({
-              row: fromDomainTransaction(it),
-              tags: it.tags.map((tag) => tag.value),
-            })),
-          async () => {
-            const rows = await findTransactionsBetween(range.from, range.to);
-            const tags = await transactionTagIds(rows.map((it) => it.id));
-            return rows.map((row) => ({ row, tags: tags.get(row.id) ?? [] }));
-          },
-        );
+        await rec(r, `DueTrnsAct ${rangeName(range)}`, () => findDueBetween(range.from, range.to));
+        await rec(r, `HistoryTrnsAct ${rangeName(range)}`, async () => {
+          const rows = await findTransactionsBetween(range.from, range.to);
+          const tags = await transactionTagIds(rows.map((it) => it.id));
+          return rows.map((row) => ({ row, tags: tags.get(row.id) ?? [] }));
+        });
       }
       const ranges: FromToTimeRange[] = [
         { from: null, to: null },
@@ -454,17 +290,7 @@ describe('read Acts → plain functions (old vs new)', () => {
       const allIds = new Set(set.accounts.map((it) => it.id));
       for (const [i, range] of ranges.entries()) {
         for (const [name, ids] of Object.entries({ all: allIds, usd: new Set(['usd']), none: new Set<string>() })) {
-          await same(
-            r,
-            `TrnsWithRangeAndAccFiltersAct ${i} ${name}`,
-            () =>
-              runLegacy(
-                TrnsWithRangeAndAccFiltersAct.Tag.use((a) =>
-                  a.invoke(TrnsWithRangeAndAccFiltersAct.Input({ range, accountIdFilterSet: ids })),
-                ),
-              ),
-            () => transactionsOfAccounts(range, ids),
-          );
+          await rec(r, `TrnsWithRangeAndAccFiltersAct ${i} ${name}`, () => transactionsOfAccounts(range, ids));
         }
       }
       expect(r).toMatchSnapshot();
@@ -474,41 +300,15 @@ describe('read Acts → plain functions (old vs new)', () => {
       const r: Record<string, unknown> = {};
       for (const baseCurrency of [await baseCurrencyOf(set), 'EUR']) {
         for (const range of [allTimeRange(), MONTH, MAY_2022]) {
-          await same(
-            r,
-            `HistoryWithDateDivsAct ${baseCurrency} ${rangeName(range)}`,
-            () =>
-              runLegacy(
-                HistoryWithDateDivsAct.Tag.use((a) => a.invoke(HistoryWithDateDivsAct.Input({ range, baseCurrency }))),
-              ),
-            () => historyWithDateDividers(range, baseCurrency),
+          await rec(r, `HistoryWithDateDivsAct ${baseCurrency} ${rangeName(range)}`, () =>
+            historyWithDateDividers(range, baseCurrency),
           );
         }
         const rows = await findAllTransactions();
         const tagIds = await allTransactionTagIds();
-        await same(
-          r,
-          `TrnsWithDateDivsAct ${baseCurrency}`,
-          async () => {
-            const transactions = await toDomainTransactions(rows, tagIds);
-            return runLegacy(
-              TrnsWithDateDivsAct.Tag.use((a) => a.invoke(TrnsWithDateDivsAct.Input({ baseCurrency, transactions }))),
-            );
-          },
-          () => withDateDividers(rows, baseCurrency, tagIds),
-        );
+        await rec(r, `TrnsWithDateDivsAct ${baseCurrency}`, () => withDateDividers(rows, baseCurrency, tagIds));
         const legacy = (await transactionsTable.findAll()).filter(finiteAmounts).map((it) => toLegacyTransaction(it));
-        await same(
-          r,
-          `LegacyTrnsWithDateDivsAct ${baseCurrency}`,
-          () =>
-            runLegacy(
-              LegacyTrnsWithDateDivsAct.Tag.use((a) =>
-                a.invoke(LegacyTrnsWithDateDivsAct.Input({ baseCurrency, transactions: legacy })),
-              ),
-            ),
-          () => legacyWithDateDividers(legacy, baseCurrency),
-        );
+        await rec(r, `LegacyTrnsWithDateDivsAct ${baseCurrency}`, () => legacyWithDateDividers(legacy, baseCurrency));
       }
       expect(r).toMatchSnapshot();
     });
@@ -522,36 +322,10 @@ describe('read Acts → plain functions (old vs new)', () => {
           MAY_2022,
           { from: MONTH.from, to: Instant.parse('2030-12-31T00:00:00Z') },
         ]) {
-          await same(
-            r,
-            `UpcomingAct ${baseCurrency} ${range.from}..${range.to}`,
-            async () => {
-              const o = await runLegacy(
-                UpcomingAct.Tag.use((a) => a.invoke(UpcomingAct.Input({ range, baseCurrency }))),
-              );
-              return {
-                income: o.upcoming.income,
-                expense: o.upcoming.expense,
-                trns: o.upcomingTrns.map(fromDomainTransaction),
-              };
-            },
-            () => upcomingTransactions(range, baseCurrency),
+          await rec(r, `UpcomingAct ${baseCurrency} ${range.from}..${range.to}`, () =>
+            upcomingTransactions(range, baseCurrency),
           );
-          await same(
-            r,
-            `OverdueAct ${baseCurrency} ..${range.to}`,
-            async () => {
-              const o = await runLegacy(
-                OverdueAct.Tag.use((a) => a.invoke(OverdueAct.Input({ toRange: range.to, baseCurrency }))),
-              );
-              return {
-                income: o.overdue.income,
-                expense: o.overdue.expense,
-                trns: o.overdueTrns.map(fromDomainTransaction),
-              };
-            },
-            () => overdueTransactions(range.to, baseCurrency),
-          );
+          await rec(r, `OverdueAct ${baseCurrency} ..${range.to}`, () => overdueTransactions(range.to, baseCurrency));
         }
       }
       expect(r).toMatchSnapshot();

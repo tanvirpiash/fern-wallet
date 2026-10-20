@@ -11,29 +11,9 @@ import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/Pl
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
 import { ExchangeRatesLogic } from '@ivy/wallet/domain/deprecated/logic/currency/ExchangeRatesLogic';
-import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
-import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
-import { CalcAccIncomeExpenseAct } from '@ivy/wallet/domain/action/account/CalcAccIncomeExpenseAct';
-import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
-import { LegacyCalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
-import {
-  LegacyTrnsWithDateDivsAct,
-  TrnsWithDateDivsAct,
-} from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
 import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
 import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
-import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
-import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
-import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
-import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
-import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
-import { HistoryTrnsAct } from '@ivy/wallet/domain/action/transaction/HistoryTrnsAct';
-import { HistoryWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/HistoryWithDateDivsAct';
-import { UpcomingAct } from '@ivy/wallet/domain/action/viewmodel/home/UpcomingAct';
-import { OverdueAct } from '@ivy/wallet/domain/action/viewmodel/home/OverdueAct';
-import { CalcIncomeExpenseAct } from '@ivy/wallet/domain/action/wallet/CalcIncomeExpenseAct';
-import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -86,29 +66,8 @@ export class IvyAndroidApp {
         PlannedPaymentsLogic,
         WalletAccountLogic,
         WalletCategoryLogic,
-        AccTrnsAct,
-        CalcAccBalanceAct,
-        CalcAccIncomeExpenseAct,
-        ExchangeAct,
-        LegacyCalcTrnsIncomeExpenseAct,
-        LegacyTrnsWithDateDivsAct,
-        TrnsWithDateDivsAct,
-        // Expo-native features call these through `runLegacy` (features/loans, features/balance)
+        // Expo-native features call these through `runLegacy` (features/loans)
         LoanTransactionsLogic,
-        CalcWalletBalanceAct,
-        // `runLegacy` services of the Expo-native reports + pie chart features (src/features/reports, piechart)
-        AccountsAct,
-        TrnsWithRangeAndAccFiltersAct,
-        CalcTrnsIncomeExpenseAct,
-        LegacyCategoryIncomeWithAccountFiltersAct,
-        // legacy services the migrated features call through `runLegacy` (categories, budgets)
-        HistoryTrnsAct,
-        // `runLegacy` services of the Expo-native main / home / accounts tabs (src/features/home, accounts, main)
-        HistoryWithDateDivsAct,
-        UpcomingAct,
-        OverdueAct,
-        CalcIncomeExpenseAct,
-        AccountDataAct,
       ),
       // legacy services the Expo-native edit transaction screen calls through `runLegacy`
       // (src/features/transactions/edit/logic/legacy.ts)

@@ -1,14 +1,14 @@
 /**
  * The Balance screen's numbers (Kotlin `BalanceViewModel.start`): the wallet balance now, the planned payments of a
  * period (× the months ahead) and the balance after them. The wallet balance and the planned payments amount are
- * shared legacy logic (`CalcWalletBalanceAct`, `PlannedPaymentsLogic`) called through `runLegacy`.
+ * `walletBalance` and the shared legacy `PlannedPaymentsLogic` (called through `runLegacy`).
  */
 import * as Effect from 'effect/Effect';
 import { runLegacy } from '@ivy/core/legacy';
 import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
+import { walletBalance } from '@ivy/features/accounts/logic/balance';
 import { findFirst } from '@ivy/features/settings/data/settings';
 import { toRange, type TimePeriod } from '@ivy/core/time/period';
-import { CalcWalletBalanceAct } from '@ivy/wallet/domain/action/wallet/CalcWalletBalanceAct';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 
 export interface BalanceData {
@@ -38,14 +38,7 @@ export function stepMonth(period: TimePeriod, increment: number): TimePeriod | n
 
 export async function loadBalance(period: TimePeriod, numberOfMonthsAhead: number): Promise<BalanceData> {
   const baseCurrencyCode = (await findFirst()).currency;
-  const currentBalance = (
-    await runLegacy(
-      Effect.gen(function* () {
-        const calcWalletBalanceAct = yield* CalcWalletBalanceAct.Tag;
-        return yield* calcWalletBalanceAct.invoke(CalcWalletBalanceAct.Input({ baseCurrency: baseCurrencyCode }));
-      }),
-    )
-  ).toDouble();
+  const currentBalance = (await walletBalance({ baseCurrency: baseCurrencyCode })).toNumber();
 
   // + positive if Income > Expenses else - negative
   const range = toRange(period, useAppContext.getState().startDayOfMonth);

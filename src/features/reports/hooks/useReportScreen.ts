@@ -26,7 +26,7 @@ import { UUID } from '@ivy/kotlin/UUID';
 import { getISOFormattedDateTime, timeNowUTC } from '@ivy/legacy/utils/DateExt';
 import { Gray } from '@ivy/wallet/ui/theme/IvyColors';
 import { exportCsvToFile } from '@ivy/features/backup/logic/csvExport';
-import { loadCategories, loadLegacyAccounts, payOrSkipPlanned, searchTags, skipAllPlanned } from '../logic/legacy';
+import { loadCategories, loadAccounts, payOrSkipPlanned, searchTags, skipAllPlanned } from '../logic/legacy';
 import { buildReport, EMPTY_TOTALS, filterReportTransactionRows, reportIncomeExpenses } from '../logic/report';
 import { type ReportFilter, validate } from '../logic/reportFilter';
 
@@ -48,12 +48,12 @@ function unspecifiedCategory(): Category {
   };
 }
 
-/** All accounts (`AccountsAct`), shared with the pie chart screen. */
+/** All accounts (Kotlin `AccountsAct`), shared with the pie chart screen. */
 export function useLegacyAccounts() {
   return useQuery({
     queryKey: ['legacyAccounts'],
     meta: { tables: [ACCOUNTS_TABLE] },
-    queryFn: loadLegacyAccounts,
+    queryFn: loadAccounts,
     // legacy models hold interned value objects: keep the fetched instances
     structuralSharing: false,
   }).data;
@@ -156,14 +156,14 @@ export function useReportScreen() {
     upcoming: {
       trns: report?.upcoming ?? [],
       expanded: upcomingExpanded,
-      income: report?.upcomingIncomeExpense.income.toDouble() ?? 0,
-      expenses: report?.upcomingIncomeExpense.expense.toDouble() ?? 0,
+      income: report?.upcomingIncomeExpense.income.toNumber() ?? 0,
+      expenses: report?.upcomingIncomeExpense.expense.toNumber() ?? 0,
     },
     overdue: {
       trns: report?.overdue ?? [],
       expanded: overdueExpanded,
-      income: report?.overdueIncomeExpense.income.toDouble() ?? 0,
-      expenses: report?.overdueIncomeExpense.expense.toDouble() ?? 0,
+      income: report?.overdueIncomeExpense.income.toNumber() ?? 0,
+      expenses: report?.overdueIncomeExpense.expense.toNumber() ?? 0,
     },
     /** the filter's accounts once a report is built, otherwise all */
     accounts,

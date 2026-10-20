@@ -1,25 +1,16 @@
 /**
- * Characterization of the pie chart (Kotlin `PieChartAct`) on an in-memory DB, with the shared legacy Acts running in
- * a real app runtime.
+ * Characterization of the pie chart (Kotlin `PieChartAct`) on an in-memory DB.
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { runLegacy } from '@ivy/core/legacy';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
-import { initAppRuntime } from '@ivy/di/AppRuntime';
-import { component } from '@ivy/di/Hilt';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
 import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { legacyService } from '@ivy/features/reports/logic/legacy';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
-import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
-import { LegacyCalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
-import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
+import { transactionsOfAccounts } from '@ivy/features/transactions/logic/history';
 import { getAccountTransfersCategory, loadPieChart, type PieChart, type PieChartInput } from './pieChart';
 
 const { INCOME, EXPENSE, TRANSFER } = TransactionType;
@@ -74,15 +65,6 @@ const trn = (n: number, p: Partial<transactions.Transaction>): transactions.Tran
 
 beforeAll(async () => {
   await inMemoryIvyRoomDatabase();
-  await initAppRuntime(
-    component(
-      AccountsAct,
-      CategoryRepository,
-      TrnsWithRangeAndAccFiltersAct,
-      LegacyCalcTrnsIncomeExpenseAct,
-      LegacyCategoryIncomeWithAccountFiltersAct,
-    ),
-  );
   await accounts.saveMany([
     account(USD_ACC, 'USD', true),
     account(EUR_ACC, 'EUR', true),
@@ -160,12 +142,7 @@ describe('loadPieChart', () => {
   });
 
   it('charts given transactions and lists them per category', async () => {
-    const act = await legacyService(TrnsWithRangeAndAccFiltersAct.Tag);
-    const all = await runLegacy(
-      act.invoke(
-        TrnsWithRangeAndAccFiltersAct.Input({ range: RANGE, accountIdFilterSet: new Set([USD_ACC, EUR_ACC]) }),
-      ),
-    );
+    const all = await transactionsOfAccounts(RANGE, new Set([USD_ACC, EUR_ACC]));
     const given = all.filter((it) => it.id === T(1) || it.id === T(4));
     const chart = await loadPieChart(input({ existingTransactions: given }));
     expect(chart.totalAmount).toBe(40);

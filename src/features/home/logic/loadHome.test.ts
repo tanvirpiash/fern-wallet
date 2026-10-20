@@ -1,7 +1,6 @@
 /**
  * Characterization of the Home tab data (ported from `HomeViewModel.reload`) and its actions, on an in-memory
- * database with the real app runtime (the legacy Acts run through `runLegacy`). One database for the whole file: the
- * legacy repositories keep in-memory caches across tests (app singletons).
+ * database (the actions' planned-payment logic runs in the real app runtime). One database for the whole file.
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

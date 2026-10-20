@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`read Acts → plain functions (old vs new) > due and ranges > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
+exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
 {
   "AccountDataAct EUR may2022 transfers=false": {
     "ok": [
@@ -643,7 +643,7 @@ exports[`read Acts → plain functions (old vs new) > due and ranges > CalcAccBa
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > due and ranges > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
+exports[`read Acts → plain functions > due and ranges > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
 {
   "CalcTrnsIncomeExpenseAct EUR all": {
     "ok": {
@@ -888,7 +888,7 @@ exports[`read Acts → plain functions (old vs new) > due and ranges > CalcTrnsI
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > due and ranges > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
+exports[`read Acts → plain functions > due and ranges > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
 {
   "CalcIncomeExpenseAct EUR allTime": {
     "ok": {
@@ -944,7 +944,7 @@ exports[`read Acts → plain functions (old vs new) > due and ranges > CalcWalle
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > due and ranges > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
+exports[`read Acts → plain functions > due and ranges > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
 {
   "DueTrnsAct allTime": {
     "ok": [
@@ -2774,7 +2774,7 @@ exports[`read Acts → plain functions (old vs new) > due and ranges > DueTrnsAc
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > due and ranges > ExchangeAct → exchange 1`] = `
+exports[`read Acts → plain functions > due and ranges > ExchangeAct → exchange 1`] = `
 [
   "["USD","USD","(base)"]: 0@0 0.0@1 10.0@1 0.30000000000000004@17 0.000015@6 12345678.9@1 1000000000000000000000@-20 -3.7@1 0.3333333333333333@16",
   "["USD","USD","USD"]: 0@0 0.0@1 10.0@1 0.30000000000000004@17 0.000015@6 12345678.9@1 1000000000000000000000@-20 -3.7@1 0.3333333333333333@16",
@@ -3079,7 +3079,7 @@ exports[`read Acts → plain functions (old vs new) > due and ranges > ExchangeA
 ]
 `;
 
-exports[`read Acts → plain functions (old vs new) > due and ranges > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
+exports[`read Acts → plain functions > due and ranges > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
 {
   "HistoryWithDateDivsAct EUR allTime": {
     "ok": [
@@ -6738,7 +6738,7 @@ exports[`read Acts → plain functions (old vs new) > due and ranges > HistoryWi
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > due and ranges > UpcomingAct, OverdueAct 1`] = `
+exports[`read Acts → plain functions > due and ranges > UpcomingAct, OverdueAct 1`] = `
 {
   "OverdueAct EUR ..2022-05-31T23:59:59Z": {
     "ok": {
@@ -7507,7 +7507,7 @@ exports[`read Acts → plain functions (old vs new) > due and ranges > UpcomingA
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > due and ranges > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
+exports[`read Acts → plain functions > due and ranges > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
 {
   "AccTrnsAct chf allTime": {
     "ok": [
@@ -8440,7 +8440,7 @@ exports[`read Acts → plain functions (old vs new) > due and ranges > accounts:
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > invalid rows > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
+exports[`read Acts → plain functions > invalid rows > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
 {
   "AccountDataAct  bgn  may2022 transfers=false": {
     "ok": [
@@ -8780,7 +8780,7 @@ exports[`read Acts → plain functions (old vs new) > invalid rows > CalcAccBala
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > invalid rows > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
+exports[`read Acts → plain functions > invalid rows > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
 {
   "CalcTrnsIncomeExpenseAct  bgn  all": {
     "ok": {
@@ -9073,7 +9073,7 @@ exports[`read Acts → plain functions (old vs new) > invalid rows > CalcTrnsInc
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > invalid rows > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
+exports[`read Acts → plain functions > invalid rows > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
 {
   "CalcIncomeExpenseAct  bgn  allTime": {
     "ok": {
@@ -9129,7 +9129,7 @@ exports[`read Acts → plain functions (old vs new) > invalid rows > CalcWalletB
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > invalid rows > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
+exports[`read Acts → plain functions > invalid rows > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
 {
   "DueTrnsAct allTime": {
     "ok": [],
@@ -9319,7 +9319,7 @@ exports[`read Acts → plain functions (old vs new) > invalid rows > DueTrnsAct,
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > invalid rows > ExchangeAct → exchange 1`] = `
+exports[`read Acts → plain functions > invalid rows > ExchangeAct → exchange 1`] = `
 [
   "[" bgn ","USD","(base)"]: 0@0 null null null null null null null null",
   "[" bgn ","USD","USD"]: 0@0 0.0@1 10.0@1 0.30000000000000004@17 0.000015@6 12345678.9@1 1000000000000000000000@-20 -3.7@1 0.3333333333333333@16",
@@ -9624,7 +9624,7 @@ exports[`read Acts → plain functions (old vs new) > invalid rows > ExchangeAct
 ]
 `;
 
-exports[`read Acts → plain functions (old vs new) > invalid rows > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
+exports[`read Acts → plain functions > invalid rows > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
 {
   "HistoryWithDateDivsAct  bgn  allTime": {
     "ok": [
@@ -10783,7 +10783,7 @@ exports[`read Acts → plain functions (old vs new) > invalid rows > HistoryWith
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > invalid rows > UpcomingAct, OverdueAct 1`] = `
+exports[`read Acts → plain functions > invalid rows > UpcomingAct, OverdueAct 1`] = `
 {
   "OverdueAct  bgn  ..2022-05-31T23:59:59Z": {
     "ok": {
@@ -10942,7 +10942,7 @@ exports[`read Acts → plain functions (old vs new) > invalid rows > UpcomingAct
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > invalid rows > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
+exports[`read Acts → plain functions > invalid rows > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
 {
   "AccTrnsAct blankName allTime": {
     "ok": [],
@@ -11283,7 +11283,7 @@ exports[`read Acts → plain functions (old vs new) > invalid rows > accounts: A
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > multi-currency > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
+exports[`read Acts → plain functions > multi-currency > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
 {
   "AccountDataAct EUR may2022 transfers=false": {
     "ok": [
@@ -11669,7 +11669,7 @@ exports[`read Acts → plain functions (old vs new) > multi-currency > CalcAccBa
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > multi-currency > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
+exports[`read Acts → plain functions > multi-currency > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
 {
   "CalcTrnsIncomeExpenseAct EUR all": {
     "ok": {
@@ -11794,7 +11794,7 @@ exports[`read Acts → plain functions (old vs new) > multi-currency > CalcTrnsI
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > multi-currency > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
+exports[`read Acts → plain functions > multi-currency > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
 {
   "CalcIncomeExpenseAct EUR allTime": {
     "ok": {
@@ -11832,7 +11832,7 @@ exports[`read Acts → plain functions (old vs new) > multi-currency > CalcWalle
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > multi-currency > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
+exports[`read Acts → plain functions > multi-currency > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
 {
   "DueTrnsAct allTime": {
     "ok": [
@@ -13055,7 +13055,7 @@ exports[`read Acts → plain functions (old vs new) > multi-currency > DueTrnsAc
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > multi-currency > ExchangeAct → exchange 1`] = `
+exports[`read Acts → plain functions > multi-currency > ExchangeAct → exchange 1`] = `
 [
   "["EUR","USD","(base)"]: 0@0 0.0@1 9.3@1 0.27777777777777781@17 0.000014@6 11431184.2@1 900000000000000000000@-20 -3.4@1 0.3086419753086419@16",
   "["EUR","USD","USD"]: 0@0 0.0@1 10.0@1 0.30000000000000004@17 0.000015@6 12345678.9@1 1000000000000000000000@-20 -3.7@1 0.3333333333333333@16",
@@ -13360,7 +13360,7 @@ exports[`read Acts → plain functions (old vs new) > multi-currency > ExchangeA
 ]
 `;
 
-exports[`read Acts → plain functions (old vs new) > multi-currency > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
+exports[`read Acts → plain functions > multi-currency > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
 {
   "HistoryWithDateDivsAct EUR allTime": {
     "ok": [
@@ -14446,7 +14446,7 @@ exports[`read Acts → plain functions (old vs new) > multi-currency > HistoryWi
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > multi-currency > UpcomingAct, OverdueAct 1`] = `
+exports[`read Acts → plain functions > multi-currency > UpcomingAct, OverdueAct 1`] = `
 {
   "OverdueAct EUR ..2022-05-31T23:59:59Z": {
     "ok": {
@@ -14731,7 +14731,7 @@ exports[`read Acts → plain functions (old vs new) > multi-currency > UpcomingA
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > multi-currency > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
+exports[`read Acts → plain functions > multi-currency > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
 {
   "AccTrnsAct blank allTime": {
     "ok": [
@@ -15467,7 +15467,7 @@ exports[`read Acts → plain functions (old vs new) > multi-currency > accounts:
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > no settings > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
+exports[`read Acts → plain functions > no settings > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
 {
   "AccountDataAct EUR may2022 transfers=false": {
     "ok": [
@@ -15605,7 +15605,7 @@ exports[`read Acts → plain functions (old vs new) > no settings > CalcAccBalan
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > no settings > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
+exports[`read Acts → plain functions > no settings > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
 {
   "CalcTrnsIncomeExpenseAct EUR all": {
     "ok": {
@@ -15754,7 +15754,7 @@ exports[`read Acts → plain functions (old vs new) > no settings > CalcTrnsInco
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > no settings > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
+exports[`read Acts → plain functions > no settings > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
 {
   "CalcIncomeExpenseAct EUR allTime": {
     "ok": {
@@ -15810,7 +15810,7 @@ exports[`read Acts → plain functions (old vs new) > no settings > CalcWalletBa
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > no settings > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
+exports[`read Acts → plain functions > no settings > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
 {
   "DueTrnsAct allTime": {
     "ok": [],
@@ -15958,7 +15958,7 @@ exports[`read Acts → plain functions (old vs new) > no settings > DueTrnsAct, 
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > no settings > ExchangeAct → exchange 1`] = `
+exports[`read Acts → plain functions > no settings > ExchangeAct → exchange 1`] = `
 [
   "["USD","USD","(base)"]: 0@0 0.0@1 10.0@1 0.30000000000000004@17 0.000015@6 12345678.9@1 1000000000000000000000@-20 -3.7@1 0.3333333333333333@16",
   "["USD","USD","USD"]: 0@0 0.0@1 10.0@1 0.30000000000000004@17 0.000015@6 12345678.9@1 1000000000000000000000@-20 -3.7@1 0.3333333333333333@16",
@@ -16263,7 +16263,7 @@ exports[`read Acts → plain functions (old vs new) > no settings > ExchangeAct 
 ]
 `;
 
-exports[`read Acts → plain functions (old vs new) > no settings > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
+exports[`read Acts → plain functions > no settings > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
 {
   "HistoryWithDateDivsAct EUR allTime": {
     "ok": [
@@ -16546,7 +16546,7 @@ exports[`read Acts → plain functions (old vs new) > no settings > HistoryWithD
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > no settings > UpcomingAct, OverdueAct 1`] = `
+exports[`read Acts → plain functions > no settings > UpcomingAct, OverdueAct 1`] = `
 {
   "OverdueAct EUR ..2022-05-31T23:59:59Z": {
     "ok": {
@@ -16663,7 +16663,7 @@ exports[`read Acts → plain functions (old vs new) > no settings > UpcomingAct,
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > no settings > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
+exports[`read Acts → plain functions > no settings > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
 {
   "AccTrnsAct missing allTime": {
     "ok": [],
@@ -16759,7 +16759,7 @@ exports[`read Acts → plain functions (old vs new) > no settings > accounts: Ac
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > tagged > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
+exports[`read Acts → plain functions > tagged > CalcAccBalanceAct, CalcAccIncomeExpenseAct, AccountDataAct 1`] = `
 {
   "AccountDataAct EUR may2022 transfers=false": {
     "ok": [
@@ -16998,7 +16998,7 @@ exports[`read Acts → plain functions (old vs new) > tagged > CalcAccBalanceAct
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > tagged > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
+exports[`read Acts → plain functions > tagged > CalcTrnsIncomeExpenseAct (+ Legacy), LegacyCategoryIncomeWithAccountFiltersAct 1`] = `
 {
   "CalcTrnsIncomeExpenseAct EUR all": {
     "ok": {
@@ -17195,7 +17195,7 @@ exports[`read Acts → plain functions (old vs new) > tagged > CalcTrnsIncomeExp
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > tagged > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
+exports[`read Acts → plain functions > tagged > CalcWalletBalanceAct, CalcIncomeExpenseAct 1`] = `
 {
   "CalcIncomeExpenseAct EUR allTime": {
     "ok": {
@@ -17251,7 +17251,7 @@ exports[`read Acts → plain functions (old vs new) > tagged > CalcWalletBalance
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > tagged > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
+exports[`read Acts → plain functions > tagged > DueTrnsAct, HistoryTrnsAct, TrnsWithRangeAndAccFiltersAct 1`] = `
 {
   "DueTrnsAct allTime": {
     "ok": [
@@ -17716,7 +17716,7 @@ exports[`read Acts → plain functions (old vs new) > tagged > DueTrnsAct, Histo
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > tagged > ExchangeAct → exchange 1`] = `
+exports[`read Acts → plain functions > tagged > ExchangeAct → exchange 1`] = `
 [
   "["USD","USD","(base)"]: 0@0 0.0@1 10.0@1 0.30000000000000004@17 0.000015@6 12345678.9@1 1000000000000000000000@-20 -3.7@1 0.3333333333333333@16",
   "["USD","USD","USD"]: 0@0 0.0@1 10.0@1 0.30000000000000004@17 0.000015@6 12345678.9@1 1000000000000000000000@-20 -3.7@1 0.3333333333333333@16",
@@ -18021,7 +18021,7 @@ exports[`read Acts → plain functions (old vs new) > tagged > ExchangeAct → e
 ]
 `;
 
-exports[`read Acts → plain functions (old vs new) > tagged > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
+exports[`read Acts → plain functions > tagged > HistoryWithDateDivsAct, TrnsWithDateDivsAct, LegacyTrnsWithDateDivsAct 1`] = `
 {
   "HistoryWithDateDivsAct EUR allTime": {
     "ok": [
@@ -18898,7 +18898,7 @@ exports[`read Acts → plain functions (old vs new) > tagged > HistoryWithDateDi
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > tagged > UpcomingAct, OverdueAct 1`] = `
+exports[`read Acts → plain functions > tagged > UpcomingAct, OverdueAct 1`] = `
 {
   "OverdueAct EUR ..2022-05-31T23:59:59Z": {
     "ok": {
@@ -19141,7 +19141,7 @@ exports[`read Acts → plain functions (old vs new) > tagged > UpcomingAct, Over
 }
 `;
 
-exports[`read Acts → plain functions (old vs new) > tagged > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
+exports[`read Acts → plain functions > tagged > accounts: AccountsAct, AccountByIdAct, AccTrnsAct 1`] = `
 {
   "AccTrnsAct eur allTime": {
     "ok": [
