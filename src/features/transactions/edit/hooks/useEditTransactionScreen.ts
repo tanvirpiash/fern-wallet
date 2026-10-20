@@ -1,0 +1,589 @@
+/**
+ * Create / edit transaction state (Kotlin `EditTransactionViewModel`): the transaction being edited, what the screen
+ * shows, and the actions. In edit mode every change saves right away (without closing, Kotlin `saveIfEditMode()`);
+ * Add / Save validate, save and close.
+ *
+ * The VM's mutable fields that async actions read (the loaded transaction, the trimmed-later title, the paid-for date,
+ * "accounts changed", the base currency) live in a ref; what the screen renders lives in state mirrored by a ref, so
+ * an action always sees the latest values (like the VM's `mutableStateOf` reads).
+ */
+import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import type { Instant, LocalDateTime } from '@js-joda/core';
+import { t } from '@ivy/core/i18n';
+import { prefs, PrefKey } from '@ivy/core/storage/prefs';
+import { showToast } from '@ivy/core/toast';
+import type { Category } from '@ivy/data/model/Category';
+import type { Tag, TagId } from '@ivy/data/model/Tag';
+import * as accounts from '@ivy/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
+import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
+import { useFeature } from '@ivy/features/feature-flags/hooks/useFeature';
+import * as settings from '@ivy/features/settings/data/settings';
+import { timeServices } from '@ivy/fern/components';
+import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { resetTo } from '@ivy/navigation/routing';
+import { Routes, type EditTransactionScreen } from '@ivy/navigation/Screens';
+import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
+import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
+import {
+  associateTag,
+  associatedTagIds,
+  defaultAccountId,
+  deleteTransaction,
+  duplicateTransaction,
+  findCategory,
+  loadedExchangeRate,
+  loadLoanDisplay,
+  loadSortedCategories,
+  loadTransaction,
+  newTransaction,
+  nextExchangeRate,
+  NO_EXCHANGE_RATE,
+  NO_LOAN,
+  removeTagAssociation,
+  transactionToSave,
+  TransactionType,
+  validateTransaction,
+  writeTransaction,
+  type Account,
+  type ExchangeRateState,
+  type LoanDisplay,
+  type Transaction,
+} from '../logic/editTransaction';
+import * as legacy from '../logic/legacy';
+import { suggestTitles } from '../logic/titleSuggestions';
+
+/** Kotlin `tagSearchDebounceTimeInMills` */
+const TAG_SEARCH_DEBOUNCE_MS = 500;
+
+/** What the screen shows (Kotlin `EditTransactionViewState`, minus the lists that are queries here). */
+export interface EditTransactionState {
+  readonly transactionType: TransactionType;
+  readonly initialTitle: string | null;
+  readonly titleSuggestions: readonly string[];
+  readonly currency: string;
+  readonly description: string | null;
+  readonly dateTime: Instant | null;
+  readonly dueDate: Instant | null;
+  readonly account: Account | null;
+  readonly toAccount: Account | null;
+  readonly category: Category | null;
+  readonly amount: number;
+  readonly hasChanges: boolean;
+  readonly displayLoanHelper: LoanDisplay;
+  /** loan data is recalculated in the background (the screen is blocked) */
+  readonly backgroundProcessingStarted: boolean;
+  readonly customExchangeRateState: ExchangeRateState;
+  readonly tags: readonly Tag[];
+  readonly transactionAssociatedTags: readonly TagId[];
+}
+
+const INITIAL: EditTransactionState = {
+  transactionType: TransactionType.EXPENSE,
+  initialTitle: null,
+  titleSuggestions: [],
+  currency: '',
+  description: null,
+  dateTime: null,
+  dueDate: null,
+  account: null,
+  toAccount: null,
+  category: null,
+  amount: 0.0,
+  hasChanges: false,
+  displayLoanHelper: NO_LOAN,
+  backgroundProcessingStarted: false,
+  customExchangeRateState: NO_EXCHANGE_RATE,
+  tags: [],
+  transactionAssociatedTags: [],
+};
+
+interface Fields {
+  loaded: Transaction | null;
+  title: string | null;
+  paidHistory: Instant | null;
+  /** used to optimise updating all loans / loan records */
+  accountsChanged: boolean;
+  baseUserCurrency: string | null;
+  tagSearch: number;
+}
+
+/** Kotlin `closeScreen()`: back, or Main when there's nothing to go back to (opened from a launcher shortcut). */
+function closeScreen(): void {
+  if (!router.canGoBack()) {
+    resetTo(Routes.main);
+  } else {
+    router.back();
+  }
+}
+
+function launch(work: Promise<unknown>): void {
+  work.catch((e: unknown) => console.error(e));
+}
+
+async function baseCurrency(): Promise<string> {
+  return (await settings.findFirst()).currency;
+}
+
+export function useEditTransactionScreen(screen: EditTransactionScreen) {
+  const editMode = screen.initialTransactionId != null;
+  const showTitleSuggestions = useFeature(FeatureFlags.showTitleSuggestions);
+  const sortCategoriesAscending = useFeature(FeatureFlags.sortCategoriesAscending);
+
+  const accountList =
+    useQuery({
+      queryKey: ['editTransaction', 'accounts'],
+      meta: { tables: [accounts.ACCOUNTS_TABLE] },
+      queryFn: () => accounts.findAll(),
+    }).data ?? [];
+  const categories =
+    useQuery({
+      queryKey: ['editTransaction', 'categories', sortCategoriesAscending],
+      meta: { tables: [CATEGORIES_TABLE] },
+      queryFn: () => loadSortedCategories(sortCategoriesAscending),
+    }).data ?? [];
+
+  const [state, setState] = useState(INITIAL);
+  const stateRef = useRef(state);
+  const set = (patch: Partial<EditTransactionState>): void => {
+    stateRef.current = { ...stateRef.current, ...patch };
+    setState(stateRef.current);
+  };
+  const fields = useRef<Fields>({
+    loaded: null,
+    title: null,
+    paidHistory: null,
+    accountsChanged: false,
+    baseUserCurrency: null,
+    tagSearch: 0,
+  });
+  const tagSearchTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+  // ---------------------------------------------------------------- start
+
+  useEffect(() => {
+    let active = true;
+    const timers = tagSearchTimers.current;
+    const update = (patch: Partial<EditTransactionState>): void => {
+      if (!active) return;
+      stateRef.current = { ...stateRef.current, ...patch };
+      setState(stateRef.current);
+    };
+    const f = fields.current;
+    const start = async (): Promise<void> => {
+      f.baseUserCurrency = await baseCurrency();
+      const tagList = legacy.findAllTags();
+      tagList.catch(() => undefined);
+
+      const all = await accounts.findAll();
+      if (!active) return;
+      if (all.length === 0) {
+        closeScreen();
+        return;
+      }
+
+      // reset()
+      f.loaded = null;
+      update({ initialTitle: null, description: null, dueDate: null, category: null, hasChanges: false });
+
+      const id = screen.initialTransactionId;
+      const loaded =
+        (id != null ? await loadTransaction(id) : null) ??
+        newTransaction(
+          defaultAccountId(screen, all, prefs.getString(PrefKey.lastSelectedAccountId, null)),
+          screen.categoryId,
+          screen.type,
+        );
+      if (!active) return;
+      f.loaded = loaded;
+      update({ tags: await tagList, transactionAssociatedTags: await associatedTagIds(loaded.id) });
+
+      // display(transaction)
+      const account = await accounts.findById(loaded.accountId);
+      if (account == null) throw new Error('NullPointerException: account not found');
+      const toAccount = loaded.toAccountId != null ? await accounts.findById(loaded.toAccountId) : null;
+      const category = loaded.categoryId != null ? await findCategory(loaded.categoryId) : null;
+      const currency = account.currency ?? (await baseCurrency());
+      const displayLoanHelper = await loadLoanDisplay(loaded);
+      if (!active) return;
+      f.title = loaded.title;
+      f.paidHistory = loaded.paidForDateTime;
+      update({
+        transactionType: loaded.type,
+        initialTitle: loaded.title,
+        dateTime: loaded.dateTime,
+        description: loaded.description,
+        dueDate: loaded.dueDate,
+        account,
+        toAccount,
+        category,
+        amount: loaded.amount,
+        currency,
+        customExchangeRateState: loadedExchangeRate(loaded, all, account, currency),
+        displayLoanHelper,
+      });
+    };
+    launch(start());
+    return () => {
+      active = false;
+      timers.forEach(clearTimeout);
+      timers.clear();
+    };
+  }, [screen]);
+
+  // ---------------------------------------------------------------- helpers
+
+  const loadedTransaction = (): Transaction => {
+    const loaded = fields.current.loaded;
+    if (loaded == null) throw new Error('Loaded transaction is null');
+    return loaded;
+  };
+  const updateLoaded = (patch: Partial<Transaction>): void => {
+    fields.current.loaded = { ...loadedTransaction(), ...patch };
+  };
+
+  const saveInternal = async (close: boolean): Promise<void> => {
+    try {
+      const s = stateRef.current;
+      const f = fields.current;
+      const { provider } = timeServices();
+      f.loaded = transactionToSave(
+        loadedTransaction(),
+        {
+          account: s.account,
+          toAccount: s.toAccount,
+          convertedAmount: s.customExchangeRateState.convertedAmount,
+          title: f.title,
+          description: s.description,
+          amount: s.amount,
+          type: s.transactionType,
+          dueDate: s.dueDate,
+          paidFor: f.paidHistory,
+          categoryId: s.category?.id.value ?? null,
+        },
+        provider.utcNow(),
+      );
+
+      if (f.loaded.loanId != null) {
+        await legacy.updateAssociatedLoanData(
+          { ...f.loaded },
+          () => set({ backgroundProcessingStarted: true }),
+          () => set({ backgroundProcessingStarted: false }),
+          f.accountsChanged,
+        );
+        // Reset Counter
+        f.accountsChanged = false;
+      }
+
+      await writeTransaction(loadedTransaction());
+
+      if (close) closeScreen();
+    } catch (e) {
+      console.error(e); // e.printStackTrace()
+    }
+  };
+
+  /** Kotlin `save(closeScreen)`: transfer problems → toast; a zero amount is silently not saved. */
+  const save = (close: boolean = true): void => {
+    const s = stateRef.current;
+    const validation = validateTransaction(s.transactionType, s.account, s.toAccount, s.amount);
+    if (validation !== 'ok') {
+      if (validation !== 'zeroAmount') showToast(t(validation));
+      return;
+    }
+    void saveInternal(close);
+  };
+
+  const saveIfEditMode = (close: boolean = false): void => {
+    if (editMode) {
+      set({ hasChanges: true });
+      save(close);
+    }
+  };
+
+  const updateCustomExchangeRateState = async (
+    options: {
+      toAccount?: Account | null;
+      fromAccount?: Account | null;
+      amount?: number | null;
+      exchangeRate?: number | null;
+      resetRate?: boolean;
+    } = {},
+  ): Promise<void> => {
+    const s = stateRef.current;
+    const baseUserCurrency = fields.current.baseUserCurrency;
+    if (baseUserCurrency == null) {
+      throw new Error('UninitializedPropertyAccessException: lateinit property baseUserCurrency');
+    }
+    const next = await nextExchangeRate(
+      {
+        current: s.customExchangeRateState,
+        toAccount: options.toAccount ?? s.toAccount,
+        fromAccount: options.fromAccount ?? s.account,
+        amount: options.amount ?? s.amount,
+        baseCurrency: baseUserCurrency,
+        exchangeRate: options.exchangeRate ?? null,
+        resetRate: options.resetRate ?? false,
+      },
+      legacy.convertAmount,
+    );
+    set({ customExchangeRateState: next.state });
+    if (next.save) saveIfEditMode();
+  };
+
+  const updateTitleSuggestions = (title: string | null = loadedTransaction().title): void => {
+    const s = stateRef.current;
+    launch(
+      (async () => {
+        set({ titleSuggestions: await suggestTitles(title, s.category?.id.value ?? null, s.account?.id ?? null) });
+      })(),
+    );
+  };
+
+  const updateDateTime = (newDateTime: LocalDateTime): void => {
+    const newDateTimeUtc = timeServices().converter.toUTC(newDateTime);
+    updateLoaded({ dateTime: newDateTimeUtc });
+    set({ dateTime: newDateTimeUtc });
+    saveIfEditMode();
+  };
+
+  const refreshAssociatedTags = async (transactionId: string): Promise<void> => {
+    set({ transactionAssociatedTags: await associatedTagIds(transactionId) });
+  };
+
+  const onCategoryChanged = (newCategory: Category | null): void => {
+    updateLoaded({ categoryId: newCategory?.id.value ?? null });
+    set({ category: newCategory });
+    saveIfEditMode();
+    updateTitleSuggestions();
+  };
+
+  const onDueDateChanged = (newDueDate: LocalDateTime | null): void => {
+    const newDueDateUtc = newDueDate != null ? timeServices().converter.toUTC(newDueDate) : null;
+    updateLoaded({ dueDate: newDueDateUtc });
+    set({ dueDate: newDueDateUtc });
+    saveIfEditMode();
+  };
+
+  // ---------------------------------------------------------------- actions
+
+  return {
+    editMode,
+    ...state,
+    titleSuggestions: showTitleSuggestions ? state.titleSuggestions : [],
+    accounts: accountList,
+    categories,
+
+    onAmountChanged: (newAmount: number): void =>
+      launch(
+        (async () => {
+          updateLoaded({ amount: newAmount });
+          set({ amount: newAmount });
+          await updateCustomExchangeRateState({ amount: newAmount });
+          saveIfEditMode();
+        })(),
+      ),
+
+    onTitleChanged: (newTitle: string | null): void => {
+      updateLoaded({ title: newTitle });
+      fields.current.title = newTitle;
+      saveIfEditMode();
+      updateTitleSuggestions(newTitle);
+    },
+
+    onDescriptionChanged: (newDescription: string | null): void => {
+      updateLoaded({ description: newDescription });
+      set({ description: newDescription });
+      saveIfEditMode();
+    },
+
+    onAccountChanged: (newAccount: Account): void =>
+      launch(
+        (async () => {
+          updateLoaded({ accountId: newAccount.id });
+          set({ account: newAccount });
+          await updateCustomExchangeRateState({ fromAccount: newAccount });
+          launch(
+            (async () => {
+              set({ currency: newAccount.currency ?? (await baseCurrency()) });
+            })(),
+          );
+          fields.current.accountsChanged = true;
+          // update last selected account
+          prefs.setString(PrefKey.lastSelectedAccountId, newAccount.id);
+          saveIfEditMode();
+          updateTitleSuggestions();
+        })(),
+      ),
+
+    onToAccountChanged: (newAccount: Account): void =>
+      launch(
+        (async () => {
+          updateLoaded({ toAccountId: newAccount.id });
+          set({ toAccount: newAccount });
+          await updateCustomExchangeRateState({ toAccount: newAccount });
+          saveIfEditMode();
+        })(),
+      ),
+
+    onCategoryChanged,
+    onDueDateChanged,
+
+    /** Kotlin `handleChangeDate`: the date picker; keeps the time (or now). */
+    onChangeDate: (): void => {
+      legacy.pickDate(fields.current.loaded?.dateTime ?? null, (localDate) => {
+        const { converter, provider } = timeServices();
+        const dateTime = loadedTransaction().dateTime;
+        const localTime = dateTime != null ? converter.toLocalTime(dateTime) : provider.localTimeNow();
+        updateDateTime(localDate.atTime(localTime));
+      });
+    },
+
+    /** Kotlin `handleChangeTime`: the time picker; keeps the date (or today). */
+    onChangeTime: (): void => {
+      const { converter } = timeServices();
+      const initialDateTime = fields.current.loaded?.dateTime ?? null;
+      legacy.pickTime(
+        initialDateTime != null ? converter.toLocalDateTime(initialDateTime).toLocalTime() : null,
+        (localTime) => {
+          const { provider } = timeServices();
+          const dateTime = loadedTransaction().dateTime;
+          const localDate = dateTime != null ? converter.toLocalDate(dateTime) : provider.localDateNow();
+          updateDateTime(localDate.atTime(localTime));
+        },
+      );
+    },
+
+    /** The planned-for date picker; the new due date is at noon. */
+    onChangeDueDate: (): void => {
+      const dueDate = stateRef.current.dueDate;
+      if (dueDate == null) return;
+      legacy.pickDueDate(timeServices().converter.toLocalDate(dueDate), (date) => onDueDateChanged(date.atTime(12, 0)));
+    },
+
+    onSetTransactionType: (newTransactionType: TransactionType): void => {
+      updateLoaded({ type: newTransactionType });
+      set({ transactionType: newTransactionType });
+      saveIfEditMode();
+    },
+
+    onPayPlannedPayment: (): void =>
+      launch(
+        (async () => {
+          const paid = await legacy.payPlannedPayment(loadedTransaction());
+          if (paid == null) return;
+          fields.current.loaded = paid;
+          fields.current.paidHistory = paid.paidForDateTime;
+          set({ dueDate: paid.dueDate, dateTime: paid.dateTime });
+          saveIfEditMode(true);
+        })(),
+      ),
+
+    delete: (): void =>
+      launch(
+        (async () => {
+          const loaded = fields.current.loaded;
+          if (loaded != null) await deleteTransaction(loaded.id);
+          closeScreen();
+        })(),
+      ),
+
+    duplicate: (): void =>
+      launch(
+        (async () => {
+          await duplicateTransaction(
+            loadedTransaction(),
+            stateRef.current.transactionAssociatedTags,
+            timeServices().provider.utcNow(),
+          );
+          closeScreen();
+        })(),
+      ),
+
+    /** Creates the category and selects it. */
+    createCategory: (data: CreateCategoryData): void =>
+      launch(
+        (async () => {
+          const created = await legacy.createCategory(data);
+          if (created != null) onCategoryChanged(created);
+        })(),
+      ),
+
+    editCategory: (updatedCategory: Category): void => launch(legacy.editCategory(updatedCategory)),
+
+    createAccount: (data: CreateAccountData): void => launch(legacy.createAccount(data)),
+
+    save,
+
+    setHasChanges: (hasChanges: boolean): void => set({ hasChanges }),
+
+    /** null = reset to the current rate */
+    updateExchangeRate: (exRate: number | null): void =>
+      launch(updateCustomExchangeRateState({ exchangeRate: exRate, resetRate: exRate == null })),
+
+    // ---------------------------------------------------------------- tags
+
+    createTag: (name: string): void =>
+      launch(
+        (async () => {
+          if (await legacy.createTag(name, toLowerCaseLocal)) set({ tags: await legacy.findAllTags() });
+          saveIfEditMode();
+        })(),
+      ),
+
+    selectTag: (selectedTag: Tag): void =>
+      launch(
+        (async () => {
+          const id = loadedTransaction().id;
+          await associateTag(id, selectedTag.id);
+          await refreshAssociatedTags(id);
+        })(),
+      ),
+
+    deselectTag: (selectedTag: Tag): void =>
+      launch(
+        (async () => {
+          const id = loadedTransaction().id;
+          await removeTagAssociation(id, selectedTag.id);
+          await refreshAssociatedTags(id);
+        })(),
+      ),
+
+    /**
+     * Kotlin `searchTag`: each query searches after 500 ms; a newer search cancels the one still running (the
+     * delays themselves aren't cancelled, like Kotlin).
+     */
+    searchTags: (query: string): void => {
+      const timers = tagSearchTimers.current;
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        const search = ++fields.current.tagSearch;
+        launch(
+          (async () => {
+            const found = await legacy.searchTags(query, toLowerCaseLocal);
+            if (search === fields.current.tagSearch) set({ tags: found });
+          })(),
+        );
+      }, TAG_SEARCH_DEBOUNCE_MS);
+      timers.add(timer);
+    },
+
+    deleteTag: (selectedTag: Tag): void =>
+      launch(
+        (async () => {
+          await legacy.deleteTag(selectedTag);
+          set({ tags: await legacy.findAllTags() });
+        })(),
+      ),
+
+    editTag: (newTag: Tag): void =>
+      launch(
+        (async () => {
+          await legacy.saveTag(newTag);
+          set({ tags: await legacy.findAllTags() });
+        })(),
+      ),
+  };
+}

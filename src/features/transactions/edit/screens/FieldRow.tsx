@@ -1,23 +1,10 @@
 /**
- * Area-local building blocks for the "edit" Fresh UI screens (Edit transaction).
- *
- * - `FieldRow`: a tappable "label / value" form row (opens a picker or sheet); group them in a `ListGroup inset={72}`
- *   with `ItemIcon` (or a `neutral` one) as `leading`.
- * - `modalDataOf`: a `CategoryModalData` value (category edit sheet).
+ * `FieldRow`: a tappable "label / value" form row of the edit transaction screen (opens a picker or sheet); group them
+ * in a `ListGroup inset={72}` with `ItemIcon` (or a `neutral` one) as `leading`.
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import type { Category } from '@ivy/data/model/Category';
 import { FText, Icon, Icons, Tappable, useFern } from '@ivy/fern/ui';
-import { UUID } from '@ivy/kotlin/UUID';
-import type { CategoryModalData } from '@ivy/wallet/ui/theme/modal/edit/CategoryModal';
-
-/** Kotlin `CategoryModalData(category)` (random id, `autoFocusKeyboard` true by default). */
-export function modalDataOf(category: Category | null, autoFocusKeyboard: boolean = true): CategoryModalData {
-  return { category, id: UUID.randomUUID(), autoFocusKeyboard };
-}
-
-// ---------------------------------------------------------------- FieldRow
 
 export interface FieldRowProps {
   /** small label above the value ("Pay with", "Category"…) */

@@ -22,7 +22,6 @@ import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { MainViewModel } from '@ivy/main/MainViewModel';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
-import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
@@ -30,6 +29,8 @@ import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/Updat
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { AccountRepository } from '@ivy/data/repository/AccountRepository';
 import { TagRepository } from '@ivy/data/repository/TagRepository';
+import { TagMapper } from '@ivy/data/repository/mapper/TagMapper';
+import { ExchangeRatesLogic } from '@ivy/wallet/domain/deprecated/logic/currency/ExchangeRatesLogic';
 import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
 import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
 import { CalcAccIncomeExpenseAct } from '@ivy/wallet/domain/action/account/CalcAccIncomeExpenseAct';
@@ -135,6 +136,22 @@ export class IvyAndroidApp {
         // legacy services the migrated features call through `runLegacy` (categories, budgets)
         HistoryTrnsAct,
       ),
+      // legacy services the Expo-native edit transaction screen calls through `runLegacy`
+      // (src/features/transactions/edit/logic/legacy.ts)
+      component(
+        LoanTransactionsLogic,
+        PlannedPaymentsLogic,
+        CategoryCreator,
+        AccountCreator,
+        ExchangeRatesLogic,
+        TagRepository,
+        TagMapper,
+        DateTimePicker,
+        IvyWalletCtx,
+        TimeConverter,
+        TimeProvider,
+        TimeFormatter,
+      ),
       ...IvyAndroidApp.viewModelLayers(),
     );
   }
@@ -146,7 +163,6 @@ export class IvyAndroidApp {
       HomeViewModel.deps,
       AccountsViewModel.deps,
       OnboardingViewModel.deps,
-      EditTransactionViewModel.deps,
       ImportViewModel.deps,
       CSVViewModel.deps,
       DriveBackupViewModel.deps,
