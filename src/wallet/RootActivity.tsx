@@ -43,6 +43,9 @@ import { type AuthenticationCallback, RootViewModel } from './RootViewModel';
 import { AppLockedScreen } from './ui/applocked/AppLockedScreen';
 import { t } from '@ivy/core/i18n';
 import { followAppGate } from '@ivy/core/appGate';
+import { cleanUpLegacyWork } from '@ivy/core/background/legacyWorkCleanup';
+import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { followTransactionReminders } from '@ivy/features/reminder/transactionReminder';
 import { connectQueryInvalidation } from '@ivy/core/query';
 
 /**
@@ -423,6 +426,8 @@ export function RootActivityHost({ children }: { children?: ReactNode }): ReactN
     let cancelled = false;
     connectQueryInvalidation();
     followAppGate();
+    followTransactionReminders(() => prefs.getBoolean(PrefKey.onboardingCompleted, false));
+    cleanUpLegacyWork().catch((e: unknown) => console.warn('[startup] legacy work cleanup failed', e));
     ensureAppRuntime()
       .then(() => {
         if (cancelled) return;

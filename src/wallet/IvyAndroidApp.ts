@@ -12,7 +12,6 @@ import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { DisclaimerViewModel } from '@ivy/disclaimer/DisclaimerViewModel';
 import { DriveBackupViewModel } from '@ivy/drivebackup/ui/DriveBackupViewModel';
-import { DriveAutoBackupWorker_AssistedFactory } from '@ivy/drivebackup/work/DriveAutoBackupWorker';
 import { AppStarter } from '@ivy/domain/AppStarter';
 import { FeaturesViewModel } from '@ivy/features/FeaturesViewModel';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
@@ -34,7 +33,6 @@ import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewMo
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
-import { TransactionReminderWorker_AssistedFactory } from '@ivy/wallet/domain/deprecated/logic/notification/TransactionReminderWorker';
 import { RootViewModel } from './RootViewModel';
 
 /**
@@ -46,9 +44,8 @@ import { RootViewModel } from './RootViewModel';
  * (RootActivity) and headless starts (expo-background-task workers) through
  * `ensureAppRuntime()`.
  *
- * `Configuration.Provider` / `HiltWorkerFactory`: WorkManager doesn't exist; workers are expo-background-task tasks
- * (the Drive worker through the `@ivy/androidx/work` WorkManager runtime) built through their `*_AssistedFactory`
- * from the runtime (the factories are part of `appLayer`).
+ * `Configuration.Provider` / `HiltWorkerFactory`: no WorkManager — Drive auto-backup is an expo-background-task task
+ * (`src/features/drive-backup/background`), the reminder is scheduled notifications (`src/features/reminder`).
  */
 export class IvyAndroidApp {
   // @Inject lateinit var workerFactory: HiltWorkerFactory — NOTE(port): see class note.
@@ -79,9 +76,6 @@ export class IvyAndroidApp {
         TimeFormatter,
         DateTimePicker,
         // NOTE(port): the `@AndroidEntryPoint` widget receivers are gone: widgets removed (user, 2026-10-20).
-        // @HiltWorker workers
-        TransactionReminderWorker_AssistedFactory,
-        DriveAutoBackupWorker_AssistedFactory,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );

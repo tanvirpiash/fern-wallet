@@ -17,12 +17,40 @@ export enum AndroidNotificationPriority {
   MAX = 'max',
 }
 
+export enum SchedulableTriggerInputTypes {
+  DAILY = 'daily',
+  WEEKLY = 'weekly',
+  MONTHLY = 'monthly',
+  YEARLY = 'yearly',
+  DATE = 'date',
+  TIME_INTERVAL = 'timeInterval',
+}
+
+interface ScheduledRequest {
+  identifier: string;
+  content: unknown;
+  trigger: unknown;
+}
+/** What the code under test scheduled (tests read and reset it). */
+export const scheduledStub = new Map<string, ScheduledRequest>();
+
 let nextId = 0;
-export async function scheduleNotificationAsync(request: { identifier?: string }): Promise<string> {
-  return request.identifier ?? `test-notification-${++nextId}`;
+export async function scheduleNotificationAsync(request: {
+  identifier?: string;
+  content?: unknown;
+  trigger?: unknown;
+}): Promise<string> {
+  const identifier = request.identifier ?? `test-notification-${++nextId}`;
+  scheduledStub.set(identifier, { identifier, content: request.content, trigger: request.trigger });
+  return identifier;
+}
+export async function getAllScheduledNotificationsAsync(): Promise<ScheduledRequest[]> {
+  return [...scheduledStub.values()];
 }
 export async function dismissNotificationAsync(_identifier: string): Promise<void> {}
-export async function cancelScheduledNotificationAsync(_identifier: string): Promise<void> {}
+export async function cancelScheduledNotificationAsync(identifier: string): Promise<void> {
+  scheduledStub.delete(identifier);
+}
 export async function setNotificationChannelAsync(_channelId: string, _channel: unknown): Promise<null> {
   return null;
 }
