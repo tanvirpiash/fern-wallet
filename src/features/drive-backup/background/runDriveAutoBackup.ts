@@ -3,15 +3,15 @@
  * auto-backup is on; a missing consent stops until the user reconnects in the app (no retry); other failures are
  * retried by the system. Returns `false` to ask for a retry.
  */
-import { ensureAppRuntime } from '@ivy/wallet/IvyAndroidApp';
+import { openAppDatabase } from '@ivy/core/db/database';
 import { readDriveBackupSettings } from '../data/driveBackupPrefs';
 import { backup } from '../logic/driveBackup';
 
 export async function runDriveAutoBackup(): Promise<boolean> {
   const settings = readDriveBackupSettings();
   if (!settings.connected || !settings.autoBackupEnabled) return true;
-  // the backup zip is written by the legacy BackupDataUseCase (app runtime)
-  await ensureAppRuntime();
+  // the backup reads every table (the app may not be running)
+  await openAppDatabase();
   const result = await backup();
   return result.ok || result.error.kind === 'consentRequired';
 }

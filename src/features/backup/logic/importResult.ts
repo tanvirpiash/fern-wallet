@@ -1,0 +1,24 @@
+/** The outcome of an import (Ivy backup or CSV file): counts plus the CSV rows that couldn't be imported. */
+
+/** A CSV row that couldn't be imported: its index and values. */
+export interface FailedRow {
+  readonly index: number;
+  readonly content: readonly string[];
+}
+
+export interface ImportResult {
+  readonly rowsFound: number;
+  readonly transactionsImported: number;
+  readonly accountsImported: number;
+  readonly categoriesImported: number;
+  readonly failedRows: readonly FailedRow[];
+}
+
+/** Nothing imported (unreadable or invalid file). */
+export const EMPTY_IMPORT_RESULT: ImportResult = {
+  rowsFound: 0,
+  transactionsImported: 0,
+  accountsImported: 0,
+  categoriesImported: 0,
+  failedRows: [],
+};

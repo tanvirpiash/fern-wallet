@@ -14,6 +14,10 @@ const files = vi.hoisted(() => ({
 vi.mock('@ivy/di/AppRuntime', () => ({ appRuntime: () => ({ runSync: () => legacyCtx }) }));
 vi.mock('@ivy/core/legacy', () => legacy);
 vi.mock('@ivy/core/files', () => files);
+const backupModule = vi.hoisted(() => ({ exportBackup: vi.fn(async (_uri: string) => undefined) }));
+const csvModule = vi.hoisted(() => ({ exportCsvToFile: vi.fn(async (_uri: string) => true) }));
+vi.mock('@ivy/features/backup/logic/backup', () => backupModule);
+vi.mock('@ivy/features/backup/logic/csvExport', () => csvModule);
 
 const {
   backupData,
@@ -133,7 +137,7 @@ describe('settings actions', () => {
       expect.stringMatching(/^IvyWalletBackup_\d{8}-\d{4}\.zip$/),
       'application/csv',
     );
-    expect(legacy.runLegacy).toHaveBeenCalledTimes(1);
+    expect(backupModule.exportBackup).toHaveBeenCalledWith('content://new-file');
     expect(progress).toEqual([true, false]);
     expect(prefs.getBoolean(PrefKey.dataBackupCompleted, false)).toBe(true);
     expect(legacyCtx.dataBackupCompleted).toBe(true);
@@ -146,7 +150,8 @@ describe('settings actions', () => {
     await backupData((p) => progress.push(p));
     await exportToCsv();
     expect(progress).toEqual([]);
-    expect(legacy.runLegacy).not.toHaveBeenCalled();
+    expect(backupModule.exportBackup).not.toHaveBeenCalled();
+    expect(csvModule.exportCsvToFile).not.toHaveBeenCalled();
     expect(files.shareFile).not.toHaveBeenCalled();
     expect(prefs.has(PrefKey.dataBackupCompleted)).toBe(false);
   });
@@ -158,7 +163,7 @@ describe('settings actions', () => {
       expect.stringMatching(/^IvyWalletExport_\d{8}-\d{4}\.csv$/),
       'application/csv',
     );
-    expect(legacy.runLegacy).toHaveBeenCalledTimes(1);
+    expect(csvModule.exportCsvToFile).toHaveBeenCalledWith('content://export');
     expect(files.shareFile).toHaveBeenCalledWith('content://export', 'text/csv');
   });
 

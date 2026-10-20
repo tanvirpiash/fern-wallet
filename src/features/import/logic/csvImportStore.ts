@@ -5,7 +5,7 @@
  */
 import { create } from 'zustand';
 import { parseCsv } from '@ivy/com/opencsv';
-import type { ImportResult } from '@ivy/data/backup/ImportResult';
+import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { type Charset, Charsets } from '@ivy/java/nio/charset';
 import { INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
 import { importMappedCsv } from './csvImporter';

@@ -3,10 +3,10 @@ import { appDataStore } from '@ivy/core/storage/jsonStore';
 import { setAutoBackupEnabledPref, setConnected } from '../data/driveBackupPrefs';
 
 const mocks = vi.hoisted(() => ({
-  ensureAppRuntime: vi.fn(async () => undefined),
+  openAppDatabase: vi.fn(async () => undefined),
   backup: vi.fn(),
 }));
-vi.mock('@ivy/wallet/IvyAndroidApp', () => ({ ensureAppRuntime: mocks.ensureAppRuntime }));
+vi.mock('@ivy/core/db/database', () => ({ openAppDatabase: mocks.openAppDatabase }));
 vi.mock('../logic/driveBackup', () => ({ backup: mocks.backup }));
 
 const { runDriveAutoBackup } = await import('./runDriveAutoBackup');
@@ -32,6 +32,6 @@ describe('runDriveAutoBackup', () => {
     expect(await runDriveAutoBackup()).toBe(true);
     mocks.backup.mockResolvedValueOnce({ ok: false, error: { kind: 'failure', message: 'x' } });
     expect(await runDriveAutoBackup()).toBe(false);
-    expect(mocks.ensureAppRuntime).toHaveBeenCalledTimes(3);
+    expect(mocks.openAppDatabase).toHaveBeenCalledTimes(3);
   });
 });

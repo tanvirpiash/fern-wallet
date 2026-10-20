@@ -1,0 +1,373 @@
+{
+  "tables": {
+    "accounts": [
+      {
+        "name": "Defaults",
+        "currency": null,
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000001"
+      },
+      {
+        "name": "Every \"field\" \\ \n\t\u0001 €😀",
+        "currency": "EUR",
+        "color": -16711936,
+        "icon": "cash",
+        "orderNum": 2.5,
+        "includeInBalance": 0,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000002"
+      },
+      {
+        "name": "Deleted",
+        "currency": "USD",
+        "color": -16711936,
+        "icon": null,
+        "orderNum": 3,
+        "includeInBalance": 1,
+        "isSynced": 0,
+        "isDeleted": 1,
+        "id": "a0000000-0000-0000-0000-000000000003"
+      },
+      {
+        "name": "Big numbers",
+        "currency": "USD",
+        "color": 2147483647,
+        "icon": null,
+        "orderNum": 1e+21,
+        "includeInBalance": 1,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000004"
+      },
+      {
+        "name": "Small numbers",
+        "currency": "USD",
+        "color": -2147483648,
+        "icon": null,
+        "orderNum": 0.00001,
+        "includeInBalance": 1,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000005"
+      },
+      {
+        "name": "Negative zero",
+        "currency": "USD",
+        "color": -16711936,
+        "icon": null,
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000006"
+      },
+      {
+        "name": "Seven digits",
+        "currency": "USD",
+        "color": -16711936,
+        "icon": null,
+        "orderNum": 12345678.9,
+        "includeInBalance": 1,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "a0000000-0000-0000-0000-000000000007"
+      }
+    ],
+    "budgets": [
+      {
+        "name": "Food budget",
+        "amount": 100,
+        "categoryIdsSerialized": null,
+        "accountIdsSerialized": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "orderId": 0,
+        "id": "b0000000-0000-0000-0000-000000000001"
+      },
+      {
+        "name": "All",
+        "amount": 0.1,
+        "categoryIdsSerialized": "c0000000-0000-0000-0000-000000000001,c0000000-0000-0000-0000-000000000002",
+        "accountIdsSerialized": "a0000000-0000-0000-0000-000000000002",
+        "isSynced": 1,
+        "isDeleted": 0,
+        "orderId": 1.5,
+        "id": "b0000000-0000-0000-0000-000000000002"
+      },
+      {
+        "name": "Deleted budget",
+        "amount": 1,
+        "categoryIdsSerialized": null,
+        "accountIdsSerialized": null,
+        "isSynced": 0,
+        "isDeleted": 1,
+        "orderId": 2,
+        "id": "b0000000-0000-0000-0000-000000000003"
+      }
+    ],
+    "categories": [
+      {
+        "name": "Food",
+        "color": 255,
+        "icon": null,
+        "orderNum": 1,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "c0000000-0000-0000-0000-000000000001"
+      },
+      {
+        "name": "Car",
+        "color": 255,
+        "icon": "car",
+        "orderNum": 0,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "c0000000-0000-0000-0000-000000000002"
+      },
+      {
+        "name": "Deleted category",
+        "color": 255,
+        "icon": null,
+        "orderNum": 3,
+        "isSynced": 0,
+        "isDeleted": 1,
+        "id": "c0000000-0000-0000-0000-000000000003"
+      }
+    ],
+    "loans": [
+      {
+        "name": "Defaults loan",
+        "amount": 50,
+        "type": "BORROW",
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "accountId": null,
+        "note": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "dateTime": null,
+        "id": "10000000-0000-0000-0000-000000000001"
+      },
+      {
+        "name": "Full loan",
+        "amount": 1234.5678,
+        "type": "LEND",
+        "color": 16711680,
+        "icon": "bank",
+        "orderNum": 3,
+        "accountId": "a0000000-0000-0000-0000-000000000002",
+        "note": "note \"quoted\"",
+        "isSynced": 1,
+        "isDeleted": 0,
+        "dateTime": 1704067199999,
+        "id": "10000000-0000-0000-0000-000000000002"
+      }
+    ],
+    "loan_records": [
+      {
+        "loanId": "10000000-0000-0000-0000-000000000001",
+        "amount": 10,
+        "note": null,
+        "dateTime": 1704067200000,
+        "interest": 0,
+        "accountId": null,
+        "convertedAmount": null,
+        "loanRecordType": "DECREASE",
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "20000000-0000-0000-0000-000000000001"
+      },
+      {
+        "loanId": "10000000-0000-0000-0000-000000000002",
+        "amount": 0.5,
+        "note": "interest",
+        "dateTime": -999,
+        "interest": 1,
+        "accountId": "a0000000-0000-0000-0000-000000000002",
+        "convertedAmount": 1.5,
+        "loanRecordType": "INCREASE",
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "20000000-0000-0000-0000-000000000002"
+      }
+    ],
+    "planned_payment_rules": [
+      {
+        "startDate": null,
+        "intervalN": null,
+        "intervalType": null,
+        "oneTime": 1,
+        "type": "INCOME",
+        "accountId": "a0000000-0000-0000-0000-000000000001",
+        "amount": 0,
+        "categoryId": null,
+        "title": null,
+        "description": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "30000000-0000-0000-0000-000000000001"
+      },
+      {
+        "startDate": 1709208000000,
+        "intervalN": 3,
+        "intervalType": "MONTH",
+        "oneTime": 0,
+        "type": "EXPENSE",
+        "accountId": "a0000000-0000-0000-0000-000000000002",
+        "amount": 99.99,
+        "categoryId": "c0000000-0000-0000-0000-000000000001",
+        "title": "Rent",
+        "description": "monthly",
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "30000000-0000-0000-0000-000000000002"
+      }
+    ],
+    "settings": [
+      {
+        "theme": "DARK",
+        "currency": "BGN",
+        "bufferAmount": 12.5,
+        "name": "Me",
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "50000000-0000-0000-0000-000000000001"
+      }
+    ],
+    "transactions": [
+      {
+        "accountId": "a0000000-0000-0000-0000-000000000001",
+        "type": "EXPENSE",
+        "amount": 1,
+        "toAccountId": null,
+        "toAmount": null,
+        "title": null,
+        "description": null,
+        "dateTime": 1709287200000,
+        "categoryId": null,
+        "dueDate": null,
+        "recurringRuleId": null,
+        "paidForDateTime": null,
+        "attachmentUrl": null,
+        "loanId": null,
+        "loanRecordId": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "e0000000-0000-0000-0000-000000000001"
+      },
+      {
+        "accountId": "a0000000-0000-0000-0000-000000000001",
+        "type": "TRANSFER",
+        "amount": 100,
+        "toAccountId": "a0000000-0000-0000-0000-000000000002",
+        "toAmount": 50.25,
+        "title": "Transfer   line",
+        "description": "d",
+        "dateTime": 1709373600123,
+        "categoryId": "c0000000-0000-0000-0000-000000000001",
+        "dueDate": null,
+        "recurringRuleId": "30000000-0000-0000-0000-000000000002",
+        "paidForDateTime": 1709337600000,
+        "attachmentUrl": "file://x",
+        "loanId": "10000000-0000-0000-0000-000000000002",
+        "loanRecordId": "20000000-0000-0000-0000-000000000002",
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "e0000000-0000-0000-0000-000000000002"
+      },
+      {
+        "accountId": "a0000000-0000-0000-0000-000000000001",
+        "type": "INCOME",
+        "amount": 10000000,
+        "toAccountId": null,
+        "toAmount": null,
+        "title": null,
+        "description": null,
+        "dateTime": null,
+        "categoryId": null,
+        "dueDate": 1893456000000,
+        "recurringRuleId": null,
+        "paidForDateTime": null,
+        "attachmentUrl": null,
+        "loanId": null,
+        "loanRecordId": null,
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "e0000000-0000-0000-0000-000000000003"
+      },
+      {
+        "accountId": "a0000000-0000-0000-0000-000000000001",
+        "type": "EXPENSE",
+        "amount": 1,
+        "toAccountId": null,
+        "toAmount": null,
+        "title": null,
+        "description": null,
+        "dateTime": 1709287200000,
+        "categoryId": null,
+        "dueDate": null,
+        "recurringRuleId": null,
+        "paidForDateTime": null,
+        "attachmentUrl": null,
+        "loanId": null,
+        "loanRecordId": null,
+        "isSynced": 0,
+        "isDeleted": 1,
+        "id": "e0000000-0000-0000-0000-000000000004"
+      }
+    ],
+    "tags": [
+      {
+        "id": "70000000-0000-0000-0000-000000000001",
+        "name": "tag",
+        "description": null,
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "dateTime": 1704067200000,
+        "isDeleted": 0,
+        "lastSyncedTime": 0
+      },
+      {
+        "id": "70000000-0000-0000-0000-000000000002",
+        "name": "tag 2",
+        "description": "desc",
+        "color": 7,
+        "icon": "star",
+        "orderNum": 1.25,
+        "dateTime": 1704153600000,
+        "isDeleted": 1,
+        "lastSyncedTime": 1704240000000
+      }
+    ],
+    "tags_association": [
+      {
+        "tagId": "70000000-0000-0000-0000-000000000001",
+        "associatedId": "e0000000-0000-0000-0000-000000000001",
+        "lastSyncedTime": 1704067200000,
+        "isDeleted": 0
+      },
+      {
+        "tagId": "70000000-0000-0000-0000-000000000002",
+        "associatedId": "e0000000-0000-0000-0000-000000000002",
+        "lastSyncedTime": 0,
+        "isDeleted": 1
+      }
+    ]
+  },
+  "prefs": {
+    "hide_current_balance": true,
+    "last_selected_account_id": "a0000000-0000-0000-0000-000000000001",
+    "lock_app": true,
+    "onboarding_completed": true,
+    "show_notifications": false,
+    "transfers_as_inc_exp": true
+  }
+}

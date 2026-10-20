@@ -1,0 +1,1 @@
+{"sharedPrefs":{"transfers_as_inc_exp":"true","show_notifications":"false","hide_current_balance":"true","lock_app":"true"}}

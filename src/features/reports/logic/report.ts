@@ -16,6 +16,10 @@ import { TransactionRepository } from '@ivy/data/repository/TransactionRepositor
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { getTransactionType, getValue } from '@ivy/data/temp/migration/TempMigrationUtils';
 import { findByAllAssociatedIdForTagId } from '@ivy/features/tags/data/tags';
+import {
+  findAll as findAllTransactionRows,
+  type Transaction as TransactionRow,
+} from '@ivy/features/transactions/data/transactions';
 import { type FromToTimeRange, includes } from '@ivy/legacy/data/model/FromToTimeRange';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { toLegacy } from '@ivy/legacy/datamodel/temp/TransactionExt';
@@ -140,6 +144,13 @@ export async function filterReportTransactions(query: ReportQuery): Promise<Tran
   return byAmount
     .filter((it) => filter.includeKeywords.length === 0 || matchesKeyword(it, filter.includeKeywords))
     .filter((it) => filter.excludeKeywords.length === 0 || !matchesKeyword(it, filter.excludeKeywords));
+}
+
+/** The matching transactions as table rows, in the same order (the CSV export's input). */
+export async function filterReportTransactionRows(query: ReportQuery): Promise<TransactionRow[]> {
+  const matching = await filterReportTransactions(query);
+  const rows = new Map((await findAllTransactionRows()).map((it) => [it.id, it]));
+  return matching.flatMap((it) => rows.get(it.id.value) ?? []);
 }
 
 async function incomeExpense(

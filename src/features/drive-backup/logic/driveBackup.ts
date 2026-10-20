@@ -1,15 +1,12 @@
 /**
  * Google Drive backup (Kotlin `DriveBackupUseCase`): connect, back up, list, restore, auto-backup on/off, disconnect.
- * The backup itself is the Ivy backup zip of the legacy `BackupDataUseCase` (`runLegacy`), so the format stays the same
- * as a manual backup. Failures come back as a [DriveResult]: `consentRequired` (access revoked or expired — the screen
+ * The backup itself is the Ivy backup zip (`features/backup`), so the format stays the same as a manual backup. Failures come back as a [DriveResult]: `consentRequired` (access revoked or expired — the screen
  * switches to "Reconnect") or `failure` with the message shown to the user.
  */
 import { DateTimeFormatter, Instant, LocalDateTime } from '@js-joda/core';
-import * as Effect from 'effect/Effect';
 import { Directory, File, Paths } from 'expo-file-system';
-import { runLegacy } from '@ivy/core/legacy';
-import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
-import type { ImportResult } from '@ivy/data/backup/ImportResult';
+import { exportBackup, importBackup } from '@ivy/features/backup/logic/backup';
+import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { cancelDriveAutoBackup, scheduleDriveAutoBackup } from '../background/autoBackupTask';
 import {
   clearDriveBackupPrefs,
@@ -96,7 +93,7 @@ function withLock<T>(block: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** `context.noBackupFilesDir/drive_backup` — not the cache dir: `BackupDataUseCase` wipes it after export/import. */
+/** `context.noBackupFilesDir/drive_backup` — not the cache dir: the backup export/import wipes it. */
 function workDir(): Directory {
   const noBackupFilesDir = `${Paths.document.uri.replace(/\/$/, '').replace(/\/files$/, '')}/no_backup`;
   const dir = new Directory(noBackupFilesDir, 'drive_backup');
@@ -188,12 +185,7 @@ export function backup(): Promise<DriveResult<DriveBackup>> {
       const name = `IvyWalletBackup_${LocalDateTime.now().format(BACKUP_NAME_FORMAT)}${BACKUP_EXTENSION}`;
       const file = new File(workDir(), name);
       try {
-        await runLegacy(
-          Effect.gen(function* () {
-            const useCase = yield* BackupDataUseCase.Tag;
-            yield* useCase.exportToFile(file.uri);
-          }),
-        );
+        await exportBackup(file.uri);
         const uploaded = await withAccessToken((token) => driveApi.upload(token, name, file));
         await deleteOldBackups();
         setBackupSucceeded(now.toEpochMilli());
@@ -217,12 +209,7 @@ export function restore(backupId: string): Promise<DriveResult<ImportResult>> {
       const file = new File(workDir(), `restore_${backupId}${BACKUP_EXTENSION}`);
       try {
         await withAccessToken((token) => driveApi.download(token, backupId, file));
-        return await runLegacy(
-          Effect.gen(function* () {
-            const useCase = yield* BackupDataUseCase.Tag;
-            return yield* useCase.importBackupFile(file.uri, () => Effect.void);
-          }),
-        );
+        return await importBackup(file.uri);
       } finally {
         deleteQuietly(file);
       }

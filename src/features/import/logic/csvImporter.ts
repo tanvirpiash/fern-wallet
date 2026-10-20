@@ -13,8 +13,7 @@
 import { DateTimeFormatter, LocalDate, LocalDateTime, ZoneId, ZoneOffset, type Instant } from '@ivy/java/time';
 import * as Crypto from 'expo-crypto';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import type { CSVRow as FailedRow } from '@ivy/data/backup/CSVRow';
-import type { ImportResult } from '@ivy/data/backup/ImportResult';
+import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import { IVY_COLOR_PICKER_COLORS_FREE } from '@ivy/design/IvyColorPicker';
 import { Green, IvyDark } from '@ivy/design/l0_system/Colors';
 import { toBigDecimal } from '@ivy/java/math';
@@ -93,13 +92,7 @@ export interface ImportContext {
 
 export type ProgressListener = (progressPercent: number) => void;
 
-export const EMPTY_IMPORT_RESULT: ImportResult = {
-  rowsFound: 0,
-  transactionsImported: 0,
-  accountsImported: 0,
-  categoriesImported: 0,
-  failedRows: [],
-};
+export { EMPTY_IMPORT_RESULT };
 
 // ---------------------------------------------------------------- shared core
 

@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import type { ImportResult } from '@ivy/data/backup/ImportResult';
+import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { Button, Card, Divider, FText, Icon, Icons, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
 import { Routes } from '@ivy/navigation/Screens';
 import { t } from '@ivy/core/i18n';

@@ -150,20 +150,8 @@ export function messageOf(e: unknown): string | null {
   return e == null ? null : String(e);
 }
 
-/** Kotlin `Double.toString()` (e.g. `1.0`, `1.5E-4`, `NaN`) — matters where doubles are persisted as strings. */
-export function doubleToString(value: number): string {
-  if (Number.isNaN(value)) return 'NaN';
-  if (value === Infinity) return 'Infinity';
-  if (value === -Infinity) return '-Infinity';
-  if (Number.isInteger(value) && Math.abs(value) < 1e7) return value.toFixed(1);
-  const abs = Math.abs(value);
-  if (abs !== 0 && (abs < 1e-3 || abs >= 1e7)) {
-    const [m, e] = value.toExponential().split('e');
-    const mant = m.includes('.') ? m : m + '.0';
-    return `${mant}E${parseInt(e, 10)}`;
-  }
-  return String(value);
-}
+/** Kotlin `Double.toString()` — moved to `@ivy/core/doubleToString` (backup format). */
+export { doubleToString } from '@ivy/core/doubleToString';
 
 /** Kotlin `String.toDoubleOrNull()` (Kotlin rejects "", " ", "1,5"; accepts "1.", ".5", "1e3"). */
 export function toDoubleOrNull(s: string | null | undefined): number | null {
