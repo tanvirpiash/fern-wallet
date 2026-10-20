@@ -1,0 +1,63 @@
+/**
+ * App lock (Settings → "Lock app"): the app starts locked and locks again after 60 s in the background; unlocking
+ * asks for biometrics or the device credential. While the lock is on, the window is marked secure when it loses
+ * focus (hides it from the Recents preview and screenshots).
+ */
+import * as LocalAuthentication from 'expo-local-authentication';
+import * as ScreenCapture from 'expo-screen-capture';
+import { AppState } from 'react-native';
+import { create } from 'zustand';
+import { t } from '@ivy/core/i18n';
+import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+
+const INACTIVITY_LIMIT_MS = 60_000;
+const SECURE_KEY = 'app-lock';
+
+export function isAppLockEnabled(): boolean {
+  return prefs.getBoolean(PrefKey.lockApp, false);
+}
+
+export const useAppLock = create<{ readonly locked: boolean }>(() => ({ locked: isAppLockEnabled() }));
+
+export function unlockApp(): void {
+  useAppLock.setState({ locked: false });
+}
+
+/** Shows the system biometric / device-credential prompt; unlocks on success. */
+export async function authenticateToUnlock(): Promise<void> {
+  const result = await LocalAuthentication.authenticateAsync({
+    promptMessage: t('authentication_required'),
+    promptSubtitle: t('authentication_required_description'),
+    biometricsSecurityLevel: 'weak',
+    disableDeviceFallback: false,
+    requireConfirmation: false,
+  });
+  if (result.success) unlockApp();
+}
+
+let following = false;
+
+/** Locks after inactivity and guards the window while the app is in the background (once). */
+export function followAppLock(): void {
+  if (following) return;
+  following = true;
+  let backgroundSince: number | null = null;
+  let last = AppState.currentState as string | null | undefined;
+  AppState.addEventListener('change', (next) => {
+    if (next === 'background' && last !== 'background') backgroundSince = Date.now();
+    if (next === 'active' && last !== 'active') {
+      if (isAppLockEnabled() && backgroundSince != null && Date.now() - backgroundSince >= INACTIVITY_LIMIT_MS) {
+        useAppLock.setState({ locked: true });
+      }
+      backgroundSince = null;
+    }
+    last = next;
+  });
+  // Android-only window focus events
+  AppState.addEventListener('blur', () => {
+    if (isAppLockEnabled()) ScreenCapture.preventScreenCaptureAsync(SECURE_KEY).catch(() => undefined);
+  });
+  AppState.addEventListener('focus', () => {
+    ScreenCapture.allowScreenCaptureAsync(SECURE_KEY).catch(() => undefined);
+  });
+}

@@ -3,26 +3,24 @@ import * as Effect from 'effect/Effect';
 import * as Application from 'expo-application';
 import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
-import * as LocalAuthentication from 'expo-local-authentication';
 import { getCalendars } from 'expo-localization';
-import * as ScreenCapture from 'expo-screen-capture';
 import * as Sharing from 'expo-sharing';
 import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
 import { type ReactNode, useEffect, useState } from 'react';
-import { AppState, BackHandler, Dimensions, PixelRatio, Share, StyleSheet, View } from 'react-native';
+import { Dimensions, PixelRatio, Share, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { appContext } from '@ivy/android/content/Context';
 import { Toast } from '@ivy/android/widget/Toast';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { isSystemInDarkTheme } from '@ivy/compose/platform';
-import { composable, CompositionLocalProvider, LaunchedEffect } from '@ivy/compose/runtime';
+import { composable, CompositionLocalProvider } from '@ivy/compose/runtime';
 import { LocalIvyContext, LocalTimeConverter, LocalTimeFormatter, LocalTimeProvider } from '@ivy/design/api/IvyUI';
 import { appRuntime } from '@ivy/di/AppRuntime';
 import type { RootScreen } from '@ivy/domain/RootScreen';
 import { FernRoot } from '@ivy/fern/ui/FernRoot';
-import { fernModeOf, useFern } from '@ivy/fern/ui/theme/FernTheme';
+import { fernModeOf } from '@ivy/fern/ui/theme/FernTheme';
 import { fernFontAssets } from '@ivy/fern/ui/theme/fonts';
 import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
 import { LocalDate, LocalTime } from '@ivy/java/time';
@@ -39,13 +37,15 @@ import { sendToCrashlytics } from '@ivy/legacy/utils/FirebaseExt';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { ensureAppRuntime } from './IvyAndroidApp';
-import { type AuthenticationCallback, RootViewModel } from './RootViewModel';
-import { AppLockedScreen } from './ui/applocked/AppLockedScreen';
-import { t } from '@ivy/core/i18n';
+import { AppLockGate } from '@ivy/features/app-lock/AppLockGate';
 import { followAppGate } from '@ivy/core/appGate';
+import { followAppLock } from '@ivy/features/app-lock/appLock';
 import { cleanUpLegacyWork } from '@ivy/core/background/legacyWorkCleanup';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { followTransactionReminders } from '@ivy/features/reminder/transactionReminder';
+import { followTransactionReminders, scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
+import { queryScalar } from '@ivy/core/db/database';
+import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
+import { Theme } from '@ivy/base/legacy/Theme';
 import { connectQueryInvalidation } from '@ivy/core/query';
 
 /**
@@ -73,11 +73,6 @@ export class RootActivity implements RootScreen {
     readonly timeProvider: TimeProvider,
     readonly timeFormatter: TimeFormatter,
     readonly dateTimePicker: DateTimePicker,
-    /**
-     * `private val viewModel: RootViewModel by viewModels()`. NOTE(port): held by the activity, not by the shared
-     * screen-scoped `viewModelStore`.
-     */
-    readonly viewModel: RootViewModel,
   ) {}
 
   static create(): RootActivity {
@@ -90,7 +85,6 @@ export class RootActivity implements RootScreen {
           yield* TimeProvider.Tag,
           yield* TimeFormatter.Tag,
           yield* DateTimePicker.Tag,
-          yield* RootViewModel.make,
         );
       }),
     );
@@ -255,54 +249,7 @@ export class RootActivity implements RootScreen {
     };
   }
 
-  /** NOTE(port): `window.setFlags/clearFlags(FLAG_SECURE)` -> expo-screen-capture. Fed by AppState 'blur'/'focus'. */
-  onWindowFocusChanged(hasFocus: boolean): void {
-    if (this.viewModel.isAppLockEnabled() && !hasFocus) {
-      ScreenCapture.preventScreenCaptureAsync(RootActivity.SECURE_KEY).catch(() => undefined);
-    } else {
-      ScreenCapture.allowScreenCaptureAsync(RootActivity.SECURE_KEY).catch(() => undefined);
-    }
-  }
-
-  private static readonly SECURE_KEY = 'RootActivity.FLAG_SECURE';
-
-  onResume(): void {
-    if (this.viewModel.isAppLockEnabled()) {
-      this.viewModel.checkUserInactiveTimeStatus();
-    }
-  }
-
-  onPause(): void {
-    if (this.viewModel.isAppLockEnabled()) {
-      this.viewModel.startUserInactiveTimeCounter();
-    }
-  }
-
-  /**
-   * NOTE(port): `BiometricPrompt` (BIOMETRIC_WEAK | DEVICE_CREDENTIAL, no confirmation) -> expo-local-authentication
-   * `authenticateAsync`; its single result is mapped onto the callback (see `AuthenticationCallback`).
-   */
-  authenticateWithOSBiometricsModal(biometricPromptCallback: AuthenticationCallback): void {
-    LocalAuthentication.authenticateAsync({
-      promptMessage: t('authentication_required'),
-      promptSubtitle: t('authentication_required_description'),
-      biometricsSecurityLevel: 'weak',
-      disableDeviceFallback: false,
-      requireConfirmation: false,
-    })
-      .then((result) => {
-        if (result.success) {
-          biometricPromptCallback.onAuthenticationSucceeded(result);
-        } else if (result.error === 'authentication_failed') {
-          biometricPromptCallback.onAuthenticationFailed();
-        } else {
-          biometricPromptCallback.onAuthenticationError(biometricErrorCode(result.error), result.error);
-        }
-      })
-      .catch((e: unknown) => {
-        biometricPromptCallback.onAuthenticationError(BIOMETRIC_ERROR_VENDOR, String(e));
-      });
-  }
+  // NOTE(port): the app lock (inactivity, FLAG_SECURE on blur, biometric prompt) is `src/features/app-lock`.
 
   // NOTE(port): Kotlin `onBackPressed()` asked the app's `Navigation` first. Expo Router handles the back button now
   // (user decision); only the locked app is left — `super.onBackPressed()` finishes the activity (`ExitOnBack` in
@@ -376,42 +323,6 @@ export class RootActivity implements RootScreen {
       })
       .catch(() => this.openGooglePlayAppPage(packageName));
   }
-
-  /** NOTE(port): activity destroyed -> clear the activity-held ViewModel (`viewModels()` store). */
-  onDestroy(): void {
-    this.viewModel.clear();
-  }
-}
-
-/** `BiometricPrompt.ERROR_*` codes for expo-local-authentication errors. */
-const BIOMETRIC_ERROR_VENDOR = 8;
-
-function biometricErrorCode(error: LocalAuthentication.LocalAuthenticationError): number {
-  switch (error) {
-    case 'not_available':
-      return 1; // ERROR_HW_UNAVAILABLE
-    case 'unable_to_process':
-      return 2; // ERROR_UNABLE_TO_PROCESS
-    case 'timeout':
-      return 3; // ERROR_TIMEOUT
-    case 'no_space':
-      return 4; // ERROR_NO_SPACE
-    case 'system_cancel':
-    case 'app_cancel':
-      return 5; // ERROR_CANCELED
-    case 'lockout':
-      return 7; // ERROR_LOCKOUT
-    case 'user_cancel':
-      return 10; // ERROR_USER_CANCELED
-    case 'not_enrolled':
-      return 11; // ERROR_NO_BIOMETRICS
-    case 'user_fallback':
-      return 13; // ERROR_NEGATIVE_BUTTON
-    case 'passcode_not_set':
-      return 14; // ERROR_NO_DEVICE_CREDENTIAL
-    default:
-      return BIOMETRIC_ERROR_VENDOR;
-  }
 }
 
 /**
@@ -426,10 +337,15 @@ export function RootActivityHost({ children }: { children?: ReactNode }): ReactN
     let cancelled = false;
     connectQueryInvalidation();
     followAppGate();
+    followAppLock();
     followTransactionReminders(() => prefs.getBoolean(PrefKey.onboardingCompleted, false));
     cleanUpLegacyWork().catch((e: unknown) => console.warn('[startup] legacy work cleanup failed', e));
     ensureAppRuntime()
       .then(() => {
+        // the database is open from here on
+        if (prefs.getBoolean(PrefKey.onboardingCompleted, false)) {
+          scheduleTransactionReminders().catch((e: unknown) => console.warn('[startup] reminder scheduling failed', e));
+        }
         if (cancelled) return;
         const activity = RootActivity.create();
         activity.onCreate();
@@ -460,34 +376,13 @@ const RootActivityContent = composable(function RootActivityContent({
   /** The Expo Router screen stack (root layout). */
   children?: ReactNode;
 }): ReactNode {
-  const viewModel = activity.viewModel;
   const isSystemInDarkThemeValue = isSystemInDarkTheme();
 
-  // Deep links are routes now (`src/app/+native-intent.tsx`); the first screen follows `useAppGate` (root layout).
-  LaunchedEffect([isSystemInDarkThemeValue], () =>
-    Effect.sync(() => {
-      viewModel.start(isSystemInDarkThemeValue);
-    }),
-  );
-
-  // Activity callbacks — registered once for the window's lifetime.
+  // Kotlin `RootViewModel.start`: the saved theme (else the system's) and the period's start day. The first screen
+  // follows `useAppGate` (root layout guards); deep links are routes (`src/app/+native-intent.tsx`).
   useEffect(() => {
-    let lastState = AppState.currentState;
-    const appStateSub = AppState.addEventListener('change', (next) => {
-      if (next === 'active' && lastState !== 'active') activity.onResume();
-      if (next === 'background' && lastState !== 'background') activity.onPause();
-      lastState = next;
-    });
-    // Android-only window focus events
-    const focusSub = AppState.addEventListener('focus', () => activity.onWindowFocusChanged(true));
-    const blurSub = AppState.addEventListener('blur', () => activity.onWindowFocusChanged(false));
-    return () => {
-      appStateSub.remove();
-      focusSub.remove();
-      blurSub.remove();
-      activity.onDestroy();
-    };
-  }, [activity]);
+    void loadTheme(activity, isSystemInDarkThemeValue);
+  }, [activity, isSystemInDarkThemeValue]);
 
   return (
     <SafeAreaProvider>
@@ -502,7 +397,7 @@ const RootActivityContent = composable(function RootActivityContent({
       >
         <FernRoot mode={fernModeOf(activity.ivyContext.theme, isSystemInDarkThemeValue)}>
           <ScreenSizeBox onScreenSize={(w, h) => activity.setScreenSize(w, h)}>
-            <AppLockedGate activity={activity}>{children}</AppLockedGate>
+            <AppLockGate>{children}</AppLockGate>
           </ScreenSizeBox>
           <DateTimePickerContent dateTimePicker={activity.dateTimePicker} />
         </FernRoot>
@@ -510,61 +405,6 @@ const RootActivityContent = composable(function RootActivityContent({
     </SafeAreaProvider>
   );
 });
-
-/**
- * `when (appLocked) { null -> …; true -> AppLockedScreen; false -> NavigationRoot { IvyNavGraph(screen) } }` (the
- * screens are the Expo Router stack, `children`)
- *
- * NOTE(port): Expo Router needs its navigator mounted all the time, so the screen stack always renders and the
- * `null` / `true` branches cover it (hidden from accessibility) instead of replacing it.
- */
-const AppLockedGate = composable(function AppLockedGate({
-  activity,
-  children,
-}: {
-  activity: RootActivity;
-  children?: ReactNode;
-}): ReactNode {
-  const viewModel = activity.viewModel;
-  const appLocked = viewModel.appLocked.value; // collectAsState()
-  const { colors } = useFern();
-  return (
-    <>
-      <View style={{ flex: 1 }} importantForAccessibility={appLocked === false ? 'auto' : 'no-hide-descendants'}>
-        {children}
-      </View>
-      {appLocked === null && (
-        // display nothing
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} />
-      )}
-      {appLocked === true && (
-        <View style={StyleSheet.absoluteFill}>
-          <ExitOnBack />
-          <AppLockedScreen
-            onShowOSBiometricsModal={() => {
-              activity.authenticateWithOSBiometricsModal(viewModel.handleBiometricAuthResult());
-            }}
-            onContinueWithoutAuthentication={() => {
-              viewModel.unlockApp();
-            }}
-          />
-        </View>
-      )}
-    </>
-  );
-});
-
-/** Kotlin `RootActivity.onBackPressed()` while locked: `super.onBackPressed()` → leave the app. */
-function ExitOnBack(): null {
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      BackHandler.exitApp();
-      return true;
-    });
-    return () => sub.remove();
-  }, []);
-  return null;
-}
 
 /**
  * NOTE(port): `IvyUI`'s `BoxWithConstraints { ivyContext.screenWidth/screenHeight = maxWidth/maxHeight.roundToPx() }`
@@ -595,3 +435,10 @@ const DateTimePickerContent = composable(function DateTimePickerContent({
 }): ReactNode {
   return dateTimePicker.Content();
 });
+
+async function loadTheme(activity: RootActivity, systemDarkMode: boolean): Promise<void> {
+  const saved = await queryScalar<string>('SELECT theme FROM settings LIMIT 1');
+  const theme = (saved != null && (Object.values(Theme) as string[]).includes(saved) ? saved : null) as Theme | null;
+  activity.ivyContext.switchTheme(theme ?? (systemDarkMode ? Theme.DARK : Theme.LIGHT));
+  activity.ivyContext.initStartDayOfMonthInMemory(new SharedPrefs(appContext));
+}

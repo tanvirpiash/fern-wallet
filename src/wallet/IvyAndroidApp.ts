@@ -33,7 +33,6 @@ import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewMo
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
-import { RootViewModel } from './RootViewModel';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -84,7 +83,6 @@ export class IvyAndroidApp {
   /** Every `@HiltViewModel`'s dependencies (`viewModelDeps`). */
   private static viewModelLayers(): Layer.Layer<unknown>[] {
     return [
-      RootViewModel.deps,
       MainViewModel.deps,
       HomeViewModel.deps,
       AccountsViewModel.deps,
