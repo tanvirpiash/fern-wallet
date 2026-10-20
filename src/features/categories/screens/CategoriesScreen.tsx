@@ -44,7 +44,7 @@ export function CategoriesScreen(): ReactNode {
   const addCategory = (): void => screen.setCategoryModalVisible(true);
 
   const renderItem = ({ item, index }: { item: CategoryData; index: number }): ReactNode => {
-    const open = (): void => openCategoryTransactions(item.category.id.value);
+    const open = (): void => openCategoryTransactions(item.category.id);
     // Kotlin: long press opens the reorder modal
     const reorder = (): void => screen.setReorderModalVisible(true);
     if (compact) {
@@ -97,7 +97,7 @@ export function CategoriesScreen(): ReactNode {
     >
       <FlatList
         data={screen.loading ? [] : categories}
-        keyExtractor={(item) => item.category.id.value}
+        keyExtractor={(item) => item.category.id}
         renderItem={renderItem}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: 120, flexGrow: 1 }}
@@ -129,12 +129,12 @@ export function CategoriesScreen(): ReactNode {
         onDismiss={() => screen.setReorderModalVisible(false)}
         title={t('reorder')}
         items={categories}
-        keyOf={(item) => item.category.id.value}
+        keyOf={(item) => item.category.id}
         renderItem={(item) => (
           <ReorderItemLabel
-            iconName={item.category.icon?.id ?? 'category'}
-            color={item.category.color.value}
-            title={item.category.name.value}
+            iconName={item.category.icon ?? 'category'}
+            color={item.category.color}
+            title={item.category.name}
           />
         )}
         onReordered={(items) => void screen.saveOrder(items)}

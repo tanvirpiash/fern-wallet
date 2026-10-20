@@ -2,34 +2,38 @@
  * The report (Kotlin `ReportViewModel.setFilter` / `filterTransactions`): the transactions matching a filter, their
  * history with date dividers, income/expense totals, balance and the upcoming/overdue planned payments among them.
  *
- * Ported: the filter (tags, type, period, accounts, categories, amount in the base currency, keywords), the
- * upcoming/overdue split and the balance. Shared legacy logic via `runLegacy`: `TransactionRepository` (domain
- * transactions), `ExchangeAct`, `TrnsWithDateDivsAct`, `CalcTrnsIncomeExpenseAct`, `TransactionMapper` (→ legacy).
+ * Ported: the filter (tags, type, period, accounts, categories, amount in the base currency, keywords) over the
+ * transactions as the repository returned them (`transactionRules`), the upcoming/overdue split and the balance.
+ * Shared legacy logic via `runLegacy`: `ExchangeAct`, `TrnsWithDateDivsAct`, `CalcTrnsIncomeExpenseAct`.
  */
-import { LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
+import { type Instant, LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
+import * as Option from 'effect/Option';
 import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { runLegacy } from '@ivy/core/legacy';
-import { type Transaction, TransactionId } from '@ivy/data/model/Transaction';
-import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
-import { getTransactionType, getValue } from '@ivy/data/temp/migration/TempMigrationUtils';
+import { toDomainTransactions, toLegacyTransaction } from '@ivy/data/repository/tableModels';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { findByAllAssociatedIdForTagId } from '@ivy/features/tags/data/tags';
 import {
   findAll as findAllTransactionRows,
   type Transaction as TransactionRow,
 } from '@ivy/features/transactions/data/transactions';
+import {
+  allTransactionTagIds,
+  findAllTransactions,
+  findTransactionsByIds,
+  transactionTagIds,
+  type Transaction,
+} from '@ivy/features/transactions/logic/transactionRules';
+import { toBigDecimal } from '@ivy/java/math';
 import { type FromToTimeRange, includes } from '@ivy/legacy/data/model/FromToTimeRange';
-import type { Account } from '@ivy/legacy/datamodel/Account';
-import { toLegacy } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
 import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
 import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
 import { TrnsWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/TrnsWithDateDivsAct';
 import { IncomeExpenseTransferPair } from '@ivy/wallet/domain/pure/data/IncomeExpenseTransferPair';
 import { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
-import { trnCurrency } from '@ivy/wallet/domain/pure/transaction/TrnFunctions';
 import { orZero } from '@ivy/wallet/domain/pure/util/Utils';
 import { legacyService } from './legacy';
 import type { ReportFilter } from './reportFilter';
@@ -68,52 +72,62 @@ const containsLowercase = (text: string, keyword: string): boolean =>
   toLowerCaseLocal(text).includes(toLowerCaseLocal(keyword));
 
 /** Ids of the transactions tagged with any of `tagIds`, de-duplicated in association order. */
-async function taggedTransactionIds(tagIds: readonly { readonly value: string }[]): Promise<string[]> {
-  const associations = await findByAllAssociatedIdForTagId(tagIds.map((it) => it.value));
+async function taggedTransactionIds(tagIds: readonly string[]): Promise<string[]> {
+  const associations = await findByAllAssociatedIdForTagId(tagIds);
   return Array.from(new Set(Array.from(associations.values()).flatMap((list) => list.map((it) => it.associatedId))));
 }
 
+/** The domain `time` of a transaction in repository form: its date, else its due date. */
+const timeOf = (trn: Transaction): Instant => (trn.dateTime ?? trn.dueDate)!;
+
 function trnAccountMatches(trn: Transaction, accountIds: ReadonlySet<string>): boolean {
-  switch (trn._tag) {
-    case 'Transfer':
-      // transfers out or in
-      return accountIds.has(trn.fromAccount.value) || accountIds.has(trn.toAccount.value);
-    case 'Expense':
-    case 'Income':
-      return accountIds.has(trn.account.value);
+  if (trn.type === TransactionType.TRANSFER) {
+    // transfers out or in
+    return accountIds.has(trn.accountId) || (trn.toAccountId != null && accountIds.has(trn.toAccountId));
   }
+  return accountIds.has(trn.accountId);
 }
 
 function matchesKeyword(trn: Transaction, keywords: readonly string[]): boolean {
-  const texts = [trn.title?.value, trn.description?.value];
+  const texts = [trn.title, trn.description];
   return texts.some((text) => text != null && keywords.some((keyword) => containsLowercase(text, keyword)));
 }
 
-/** The domain transactions matching the filter (Kotlin `filterTransactions`), in repository order. */
-export async function filterReportTransactions(query: ReportQuery): Promise<Transaction[]> {
+/** The matching transactions and the tag ids the repository read attached to them. */
+interface Matching {
+  readonly transactions: Transaction[];
+  readonly tagIds: ReadonlyMap<string, readonly string[]>;
+}
+
+async function matchingTransactions(query: ReportQuery): Promise<Matching> {
   const { filter, baseCurrency, accounts, unspecifiedCategoryId, range } = query;
-  const repository = await legacyService(TransactionRepository.Tag);
 
   const accountIds = new Set(filter.accounts.map((it) => it.id));
-  const categoryIds = new Set(
-    filter.categories.map((it) => (it.id.value === unspecifiedCategoryId ? null : it.id.value)),
-  );
+  const categoryIds = new Set(filter.categories.map((it) => (it.id === unspecifiedCategoryId ? null : it.id)));
 
-  const transactions =
-    filter.includedTags.length !== 0
-      ? await runLegacy(repository.findByIds((await taggedTransactionIds(filter.includedTags)).map(TransactionId)))
-      : await runLegacy(repository.findAll());
+  let transactions: Transaction[];
+  let tagIds: ReadonlyMap<string, readonly string[]>;
+  if (filter.includedTags.length !== 0) {
+    // Kotlin `findByIds` (with the tags of the valid tags)
+    const ids = await taggedTransactionIds(filter.includedTags);
+    transactions = await findTransactionsByIds(ids);
+    tagIds = await transactionTagIds(ids);
+  } else {
+    // Kotlin `findAll` (with the tag ids of every association)
+    transactions = await findAllTransactions();
+    tagIds = await allTransactionTagIds();
+  }
   // Kotlin loads the excluded-tag transactions to get their ids; only ids of loaded transactions can match anyway
   const excludedIds = new Set(filter.excludedTags.length !== 0 ? await taggedTransactionIds(filter.excludedTags) : []);
 
   const candidates = transactions.filter(
     (it) =>
-      !excludedIds.has(it.id.value) &&
-      filter.trnTypes.includes(getTransactionType(it)) &&
+      !excludedIds.has(it.id) &&
+      filter.trnTypes.includes(it.type) &&
       range != null &&
-      includes(range, it.time) &&
+      includes(range, timeOf(it)) &&
       trnAccountMatches(it, accountIds) &&
-      (categoryIds.has(it.category?.value ?? null) || getTransactionType(it) === TransactionType.TRANSFER),
+      (categoryIds.has(it.categoryId) || it.type === TransactionType.TRANSFER),
   );
 
   // amount, converted to the base currency (no amount limits → nothing to convert)
@@ -126,8 +140,14 @@ export async function filterReportTransactions(query: ReportQuery): Promise<Tran
         await runLegacy(
           exchangeAct.invoke(
             ExchangeAct.Input({
-              data: ExchangeData({ baseCurrency, fromCurrency: trnCurrency(it, accounts, baseCurrency) }),
-              amount: getValue(it),
+              // Kotlin `trnCurrency`: the account's currency, else the base currency
+              data: ExchangeData({
+                baseCurrency,
+                fromCurrency: Option.fromNullishOr(
+                  accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
+                ),
+              }),
+              amount: toBigDecimal(it.amount),
             }),
           ),
         ),
@@ -141,28 +161,38 @@ export async function filterReportTransactions(query: ReportQuery): Promise<Tran
     }
   }
 
-  return byAmount
-    .filter((it) => filter.includeKeywords.length === 0 || matchesKeyword(it, filter.includeKeywords))
-    .filter((it) => filter.excludeKeywords.length === 0 || !matchesKeyword(it, filter.excludeKeywords));
+  return {
+    transactions: byAmount
+      .filter((it) => filter.includeKeywords.length === 0 || matchesKeyword(it, filter.includeKeywords))
+      .filter((it) => filter.excludeKeywords.length === 0 || !matchesKeyword(it, filter.excludeKeywords)),
+    tagIds,
+  };
+}
+
+/** The transactions (repository form) matching the filter (Kotlin `filterTransactions`), in repository order. */
+export async function filterReportTransactions(query: ReportQuery): Promise<Transaction[]> {
+  return (await matchingTransactions(query)).transactions;
 }
 
 /** The matching transactions as table rows, in the same order (the CSV export's input). */
 export async function filterReportTransactionRows(query: ReportQuery): Promise<TransactionRow[]> {
   const matching = await filterReportTransactions(query);
   const rows = new Map((await findAllTransactionRows()).map((it) => [it.id, it]));
-  return matching.flatMap((it) => rows.get(it.id.value) ?? []);
+  return matching.flatMap((it) => rows.get(it.id) ?? []);
 }
 
 async function incomeExpense(
   transactions: readonly Transaction[],
+  tagIds: ReadonlyMap<string, readonly string[]>,
   accounts: readonly Account[],
   baseCurrency: string,
 ): Promise<IncomeExpenseTransferPair> {
   const act = await legacyService(CalcTrnsIncomeExpenseAct.Tag);
-  return runLegacy(act.invoke(CalcTrnsIncomeExpenseAct.Input({ transactions, accounts, baseCurrency })));
+  const domain = await toDomainTransactions(transactions, tagIds);
+  return runLegacy(act.invoke(CalcTrnsIncomeExpenseAct.Input({ transactions: domain, accounts, baseCurrency })));
 }
 
-const byTime = (a: Transaction, b: Transaction): number => a.time.compareTo(b.time);
+const byTime = (a: Transaction, b: Transaction): number => timeOf(a).compareTo(timeOf(b));
 
 /** Builds the report for a valid filter (Kotlin `setFilter`). `now` = the current UTC date-time. */
 export async function buildReport(
@@ -171,30 +201,32 @@ export async function buildReport(
 ): Promise<Report> {
   const { filter, baseCurrency } = query;
   const accounts = filter.accounts;
-  const transactions = await filterReportTransactions({ ...query, accounts });
+  const { transactions, tagIds } = await matchingTransactions({ ...query, accounts });
   const history = [...transactions].sort((a, b) => byTime(b, a));
 
   const dateDivsAct = await legacyService(TrnsWithDateDivsAct.Tag);
-  const mapper = await legacyService(TransactionMapper.Tag);
   const historyWithDividers = await runLegacy(
-    dateDivsAct.invoke(TrnsWithDateDivsAct.Input({ baseCurrency, transactions: history })),
+    dateDivsAct.invoke(
+      TrnsWithDateDivsAct.Input({ baseCurrency, transactions: await toDomainTransactions(history, tagIds) }),
+    ),
   );
-  const totals = await incomeExpense(history, accounts, baseCurrency);
+  const totals = await incomeExpense(history, tagIds, accounts, baseCurrency);
 
   // Kotlin compares the time in the device zone with "now" in UTC
-  const localTime = (it: Transaction) => it.time.atZone(ZoneId.systemDefault()).toLocalDateTime();
-  const upcoming = transactions.filter((it) => !it.settled && localTime(it).isAfter(now)).sort(byTime);
-  const overdue = transactions.filter((it) => !it.settled && localTime(it).isBefore(now)).sort((a, b) => byTime(b, a));
+  const settled = (it: Transaction) => it.dateTime != null;
+  const localTime = (it: Transaction) => timeOf(it).atZone(ZoneId.systemDefault()).toLocalDateTime();
+  const upcoming = transactions.filter((it) => !settled(it) && localTime(it).isAfter(now)).sort(byTime);
+  const overdue = transactions.filter((it) => !settled(it) && localTime(it).isBefore(now)).sort((a, b) => byTime(b, a));
 
-  const legacy = (list: readonly Transaction[]) => list.map((it) => toLegacy(it, mapper));
+  const legacy = (list: readonly Transaction[]) => list.map((it) => toLegacyTransaction(it));
   return {
     history: historyWithDividers,
     incomeExpense: totals,
     balance: totals.income.plus(totals.transferIncome).minus(totals.expense).minus(totals.transferExpense).toDouble(),
     upcoming: legacy(upcoming),
-    upcomingIncomeExpense: await incomeExpense(upcoming, accounts, baseCurrency),
+    upcomingIncomeExpense: await incomeExpense(upcoming, tagIds, accounts, baseCurrency),
     overdue: legacy(overdue),
-    overdueIncomeExpense: await incomeExpense(overdue, accounts, baseCurrency),
+    overdueIncomeExpense: await incomeExpense(overdue, tagIds, accounts, baseCurrency),
     transactions: legacy(transactions),
     accounts,
     accountIdFilters: accounts.map((it) => it.id),

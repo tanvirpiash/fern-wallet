@@ -4,7 +4,7 @@
  * payments. The stats, history grouping and planned-payment queries are the shared legacy domain logic
  * (`WalletAccountLogic`, `WalletCategoryLogic`, `*Act`), called through `runLegacy` until the domain pass ports them.
  */
-import * as Effect from 'effect/Effect';
+import type * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
@@ -12,23 +12,19 @@ import { TransactionType } from '@ivy/base/model/TransactionType';
 import { runLegacy } from '@ivy/core/legacy';
 import { t } from '@ivy/core/i18n';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
-import { AccountId } from '@ivy/data/model/Account';
-import { Category, CategoryId } from '@ivy/data/model/Category';
-import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
-import { IconAsset } from '@ivy/data/model/primitive/IconAsset';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import type { Transaction as DomainTransaction } from '@ivy/data/model/Transaction';
-import { AccountRepository } from '@ivy/data/repository/AccountRepository';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
-import { TagRepository } from '@ivy/data/repository/TagRepository';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
+import {
+  domainToLegacyTransaction,
+  fromDomainTransaction,
+  toDomainAccount,
+  toDomainCategory,
+  toLegacyTag,
+  toLegacyTransaction,
+} from '@ivy/data/repository/tableModels';
 import { RedLight } from '@ivy/design/l0_system/Colors';
 import { toBigDecimal } from '@ivy/java/math';
 import { UUID } from '@ivy/kotlin/UUID';
 import { toCloseTimeRange, type FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { toRange, type TimePeriod } from '@ivy/core/time/period';
-import type { Account as LegacyAccount } from '@ivy/legacy/datamodel/Account';
-import { toImmutableLegacyTags, toLegacyDomain } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
 import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
@@ -39,8 +35,16 @@ import { LegacyTrnsWithDateDivsAct } from '@ivy/wallet/domain/action/transaction
 import { WalletAccountLogic } from '@ivy/wallet/domain/deprecated/logic/WalletAccountLogic';
 import { WalletCategoryLogic } from '@ivy/wallet/domain/deprecated/logic/WalletCategoryLogic';
 import { ExchangeData } from '@ivy/wallet/domain/pure/exchange/Exchange';
-import { findAll as findAllAccounts, findById as findAccountById } from '@ivy/features/accounts/data/accounts';
+import { toImmutableList } from '@ivy/kotlin/collections';
+import {
+  findAll as findAllAccounts,
+  findById as findAccountById,
+  type Account,
+} from '@ivy/features/accounts/data/accounts';
+import { findAccount } from '@ivy/features/accounts/logic/accounts';
+import { findAllCategories, findCategory, type Category } from '@ivy/features/categories/logic/categories';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
+import { findTagsByIds } from '@ivy/features/tags/logic/tags';
 
 /** The screen's arguments (`TransactionsScreen` route params). */
 export interface TransactionsTarget {
@@ -64,8 +68,8 @@ export interface TransactionsData {
   /** the account's currency (base currency for everything else) */
   readonly currency: string;
   readonly categories: readonly Category[];
-  readonly accounts: readonly LegacyAccount[];
-  readonly account: LegacyAccount | null;
+  readonly accounts: readonly Account[];
+  readonly account: Account | null;
   readonly category: Category | null;
   readonly balance: number;
   /** the account balance in the base currency (accounts in another currency only) */
@@ -83,7 +87,7 @@ export interface TransactionsData {
 interface Common {
   readonly baseCurrency: string;
   readonly categories: readonly Category[];
-  readonly accounts: readonly LegacyAccount[];
+  readonly accounts: readonly Account[];
   readonly treatTransfersAsIncomeExpense: boolean;
   readonly range: FromToTimeRange;
 }
@@ -123,7 +127,7 @@ export async function loadTransactionsScreen(
   const baseCurrency = (await findSettings()).currency;
   const common: Common = {
     baseCurrency,
-    categories: await runLegacy(CategoryRepository.Tag.use((it) => it.findAll())),
+    categories: await findAllCategories(),
     accounts: await findAllAccounts(),
     treatTransfersAsIncomeExpense: prefs.getBoolean(PrefKey.transfersAsIncomeExpense, false),
     range: toRange(period, startDayOfMonth),
@@ -170,8 +174,9 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
   if (initialAccount == null) throw new Error('account not found');
   const currency = isNotNullOrBlank(initialAccount.currency) ? initialAccount.currency : baseCurrency;
 
-  const account = await runLegacy(AccountRepository.Tag.use((it) => it.findById(AccountId(accountId))));
-  if (account == null) throw new Error('account not found');
+  const validAccount = await findAccount(accountId);
+  if (validAccount == null) throw new Error('account not found');
+  const account = toDomainAccount(validAccount);
 
   const balance = (
     await runLegacy(CalcAccBalanceAct.Tag.use((act) => act.invoke(CalcAccBalanceAct.Input({ account }))))
@@ -203,26 +208,21 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
     ),
   );
 
-  const history = await runLegacy(
-    Effect.gen(function* () {
-      const accTrnsAct = yield* AccTrnsAct.Tag;
-      const tagRepository = yield* TagRepository.Tag;
-      const mapper = yield* TransactionMapper.Tag;
-      const trnsWithDateDivsAct = yield* LegacyTrnsWithDateDivsAct.Tag;
-      const trns = yield* accTrnsAct.invoke(
-        AccTrnsAct.Input({ accountId: initialAccount.id, range: toCloseTimeRange(range) }),
-      );
-      const transactions: Transaction[] = [];
-      for (const trn of trns) {
-        const tags = toImmutableLegacyTags(yield* tagRepository.findByIds(trn.tags));
-        transactions.push(toLegacyDomain(mapper.toEntity(trn), tags));
-      }
-      return yield* trnsWithDateDivsAct.invoke(LegacyTrnsWithDateDivsAct.Input({ baseCurrency, transactions }));
-    }),
+  const trns = await runLegacy(
+    AccTrnsAct.Tag.use((act) =>
+      act.invoke(AccTrnsAct.Input({ accountId: initialAccount.id, range: toCloseTimeRange(range) })),
+    ),
   );
-
-  const toLegacy = (list: readonly DomainTransaction[]) =>
-    runLegacy(TransactionMapper.Tag.useSync((mapper) => list.map((it) => toLegacyDomain(mapper.toEntity(it)))));
+  const transactions: Transaction[] = [];
+  for (const trn of trns) {
+    const tags = await findTagsByIds(trn.tags.map((it) => it.value));
+    transactions.push(toLegacyTransaction(fromDomainTransaction(trn), toImmutableList(tags.map(toLegacyTag))));
+  }
+  const history = await runLegacy(
+    LegacyTrnsWithDateDivsAct.Tag.use((act) =>
+      act.invoke(LegacyTrnsWithDateDivsAct.Input({ baseCurrency, transactions })),
+    ),
+  );
 
   return {
     account: initialAccount,
@@ -237,12 +237,12 @@ async function forAccount(common: Common, accountId: UUID): Promise<Detail> {
     upcoming: {
       income: await accountLogic((it) => it.calculateUpcomingIncome(initialAccount, range)),
       expenses: await accountLogic((it) => it.calculateUpcomingExpenses(initialAccount, range)),
-      trns: await toLegacy(await accountLogic((it) => it.upcoming(initialAccount, range))),
+      trns: (await accountLogic((it) => it.upcoming(initialAccount, range))).map(domainToLegacyTransaction),
     },
     overdue: {
       income: await accountLogic((it) => it.calculateOverdueIncome(initialAccount, range)),
       expenses: await accountLogic((it) => it.calculateOverdueExpenses(initialAccount, range)),
-      trns: await toLegacy(await accountLogic((it) => it.overdue(initialAccount, range))),
+      trns: (await accountLogic((it) => it.overdue(initialAccount, range))).map(domainToLegacyTransaction),
     },
   };
 }
@@ -259,8 +259,9 @@ async function forCategory(
 ): Promise<Detail> {
   const { range } = common;
   const accountFilterSet: ReadonlySet<UUID> = new Set(accountFilterList);
-  const category = await runLegacy(CategoryRepository.Tag.use((it) => it.findById(CategoryId(categoryId))));
-  if (category == null) throw new Error('category not found');
+  const validCategory = await findCategory(categoryId);
+  if (validCategory == null) throw new Error('category not found');
+  const category = toDomainCategory(validCategory);
 
   let balance: number;
   let income: number;
@@ -289,7 +290,7 @@ async function forCategory(
 
   return {
     account: null,
-    category,
+    category: validCategory,
     balance,
     balanceBaseCurrency: null,
     income,
@@ -336,13 +337,15 @@ async function forUnspecified(common: Common): Promise<Detail> {
 
 /** The temporary "Account Transfers" category Reports opens (a new random id every time, like Kotlin). */
 export function accountTransfersCategory(): Category {
-  return Category({
-    name: NotBlankTrimmedString.unsafe(t('account_transfers')),
-    color: ColorInt(RedLight.toArgb()),
-    icon: IconAsset.unsafe('transfer'),
-    id: CategoryId(UUID.randomUUID()),
+  return {
+    name: t('account_transfers'),
+    color: RedLight.toArgb(),
+    icon: 'transfer',
     orderNum: 0.0,
-  });
+    isSynced: false,
+    isDeleted: false,
+    id: UUID.randomUUID(),
+  };
 }
 
 /** The transfers without a category from or to one of the filtered accounts. */

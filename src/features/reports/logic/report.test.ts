@@ -6,24 +6,18 @@ import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { Category, CategoryId } from '@ivy/data/model/Category';
-import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import { TagId } from '@ivy/data/model/Tag';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
 import { TagRepository } from '@ivy/data/repository/TagRepository';
-import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as categories from '@ivy/features/categories/data/categories';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
 import * as tags from '@ivy/features/tags/data/tags';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { TimePeriod } from '@ivy/core/time/period';
-import type { Account } from '@ivy/legacy/datamodel/Account';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
 import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
@@ -49,13 +43,15 @@ const FOOD = id(11);
 const SALARY = id(12);
 const TAG_A = id(21);
 const TAG_B = id(22);
-const UNSPECIFIED = Category({
-  name: NotBlankTrimmedString.unsafe('Unspecified'),
-  color: ColorInt(0),
+const UNSPECIFIED: Category = {
+  name: 'Unspecified',
+  color: 0,
   icon: null,
-  id: CategoryId(id(99)),
   orderNum: 0,
-});
+  isSynced: false,
+  isDeleted: false,
+  id: id(99),
+};
 
 const account = (accId: string, name: string, currency: string, orderNum: number): accounts.Account => ({
   name,
@@ -100,16 +96,7 @@ let salary: Category;
 beforeAll(async () => {
   await inMemoryIvyRoomDatabase();
   await initAppRuntime(
-    component(
-      AccountsAct,
-      CategoryRepository,
-      TagRepository,
-      TransactionRepository,
-      TransactionMapper,
-      ExchangeAct,
-      TrnsWithDateDivsAct,
-      CalcTrnsIncomeExpenseAct,
-    ),
+    component(AccountsAct, TagRepository, ExchangeAct, TrnsWithDateDivsAct, CalcTrnsIncomeExpenseAct),
   );
   await accounts.saveMany([
     account(USD_ACC, 'Cash', 'USD', 0),
@@ -165,8 +152,8 @@ beforeAll(async () => {
 
   allAccounts = await loadLegacyAccounts();
   const cats = await loadCategories();
-  food = cats.find((it) => it.id.value === FOOD)!;
-  salary = cats.find((it) => it.id.value === SALARY)!;
+  food = cats.find((it) => it.id === FOOD)!;
+  salary = cats.find((it) => it.id === SALARY)!;
 });
 
 afterAll(() => closeInMemoryDatabase());
@@ -190,13 +177,13 @@ function query(patch: Partial<ReportFilter> = {}): ReportQuery {
     filter,
     baseCurrency: 'USD',
     accounts: filter.accounts,
-    unspecifiedCategoryId: UNSPECIFIED.id.value,
+    unspecifiedCategoryId: UNSPECIFIED.id,
     range: FromToTimeRange({ from: Instant.parse('2024-01-01T00:00:00Z'), to: Instant.parse('2024-02-01T00:00:00Z') }),
   };
 }
 
 async function matching(patch: Partial<ReportFilter> = {}): Promise<string[]> {
-  return (await filterReportTransactions(query(patch))).map((it) => it.id.value).sort();
+  return (await filterReportTransactions(query(patch))).map((it) => it.id).sort();
 }
 
 describe('validate', () => {
@@ -218,7 +205,7 @@ describe('filterReportTransactions', () => {
   });
 
   it('gives the same transactions as table rows, in the same order (CSV export)', async () => {
-    const ids = (await filterReportTransactions(query())).map((it) => it.id.value);
+    const ids = (await filterReportTransactions(query())).map((it) => it.id);
     expect(ids.length).toBeGreaterThan(0);
     expect((await filterReportTransactionRows(query())).map((it) => it.id)).toEqual(ids);
   });
@@ -254,9 +241,9 @@ describe('filterReportTransactions', () => {
   });
 
   it('filters by included and excluded tags', async () => {
-    expect(await matching({ includedTags: [TagId(TAG_A)] })).toEqual([T(1), T(3)].sort());
-    expect(await matching({ excludedTags: [TagId(TAG_B)] })).toEqual([T(1), T(2), T(4), T(7), T(8)].sort());
-    expect(await matching({ includedTags: [TagId(TAG_A)], excludedTags: [TagId(TAG_B)] })).toEqual([T(1)]);
+    expect(await matching({ includedTags: [TAG_A] })).toEqual([T(1), T(3)].sort());
+    expect(await matching({ excludedTags: [TAG_B] })).toEqual([T(1), T(2), T(4), T(7), T(8)].sort());
+    expect(await matching({ includedTags: [TAG_A], excludedTags: [TAG_B] })).toEqual([T(1)]);
   });
 });
 
@@ -291,7 +278,7 @@ describe('buildReport', () => {
 
 describe('searchTags', () => {
   it('finds tags by name; blank = all', async () => {
-    expect((await searchTags('  WOR ')).map((it) => it.name.value)).toEqual(['work']);
-    expect((await searchTags(' ')).map((it) => it.name.value).sort()).toEqual(['trip', 'work']);
+    expect((await searchTags('  WOR ')).map((it) => it.name)).toEqual(['work']);
+    expect((await searchTags(' ')).map((it) => it.name).sort()).toEqual(['trip', 'work']);
   });
 });

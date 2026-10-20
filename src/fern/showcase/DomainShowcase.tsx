@@ -2,13 +2,12 @@
  * Showcase sections for the domain components (`@ivy/fern/components`), rendered inside `DesignShowcase`. Every
  * component appears here with sample data; keep it in sync when adding components.
  */
-import * as Result from 'effect/Result';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import { TagId as TagIdOf, type Tag, type TagId } from '@ivy/data/model/Tag';
+import { notBlankTrimmed } from '@ivy/core/values';
+import { newTag } from '@ivy/features/tags/logic/tags';
+import type { Tag } from '@ivy/features/tags/data/tags';
 import {
   AccountCard,
   AccountEditSheet,
@@ -40,7 +39,6 @@ import {
 } from '@ivy/fern/components';
 import { BudgetCard } from '@ivy/features/budgets/screens/BudgetCard';
 import { Banner, Button, Col, ColorDot, ItemIcon, Row, SectionHeader, Sheet, useFern } from '@ivy/fern/ui';
-import { Instant } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
 import { toDisplayShort, type TimePeriod } from '@ivy/core/time/period';
 import { makeSampleData, type SampleData } from './sampleData';
@@ -78,20 +76,20 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
   const [icon, setIcon] = useState<string | null>('groceries');
   const [color, setColor] = useState<number>(0xff2e9e6b | 0);
   const [accountId, setAccountId] = useState<UUID | null>(data.accounts[0].id);
-  const [categoryId, setCategoryId] = useState<UUID | null>(data.categories[0].id.value);
+  const [categoryId, setCategoryId] = useState<UUID | null>(data.categories[0].id);
   const [period, setPeriod] = useState<TimePeriod>(data.period);
   const [amount, setAmount] = useState(24.5);
   const [tags, setTags] = useState<readonly Tag[]>(data.tags);
   const [tagQuery, setTagQuery] = useState('');
   const [fieldName, setFieldName] = useState('Groceries');
-  const [selectedTags, setSelectedTags] = useState<readonly TagId[]>([data.tags[0].id]);
+  const [selectedTags, setSelectedTags] = useState<readonly string[]>([data.tags[0].id]);
   const [order, setOrder] = useState(data.accountsData);
   const close = (): void => setOpen(null);
   const say = (s: string): void => setLog(s);
   const trnSay = (what: string) => (t: Transaction) => say(`${what}: ${t.title ?? t.type}`);
   const periodLabel = toDisplayShort(period, 1);
 
-  const shownTags = tagQuery === '' ? tags : tags.filter((t) => t.name.value.includes(tagQuery));
+  const shownTags = tagQuery === '' ? tags : tags.filter((t) => t.name.includes(tagQuery));
   const opener = (label: string, o: Exclude<Open, null>): ReactNode => (
     <Button label={label} variant="secondary" size="s" onPress={() => setOpen(o)} />
   );
@@ -164,7 +162,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
           onPress={trnSay('Open')}
           onPayOrGet={trnSay('Pay')}
           onAccountPress={(a) => say(`Account: ${a.name}`)}
-          onCategoryPress={(c) => say(`Category: ${c.name.value}`)}
+          onCategoryPress={(c) => say(`Category: ${c.name}`)}
         />
       ))}
       {dividers[1] && <DateDividerRow {...dividers[1]} baseCurrency={data.baseCurrency} />}
@@ -186,21 +184,21 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
       <Col gap="s">
         {data.accountsData.slice(1).map((d) => (
           <AccountCard
-            key={d.account.id.value}
+            key={d.account.id}
             data={d}
             baseCurrency={data.baseCurrency}
-            onPress={() => say(`Account card: ${d.account.name.value}`)}
+            onPress={() => say(`Account card: ${d.account.name}`)}
           />
         ))}
         {data.accountsData.map((d, i) => (
           <AccountRow
-            key={d.account.id.value}
+            key={d.account.id}
             account={d.account}
             balance={d.balance}
             balanceBaseCurrency={d.balanceBaseCurrency}
             baseCurrency={data.baseCurrency}
             selected={i === 0}
-            onPress={() => say(`Account row: ${d.account.name.value}`)}
+            onPress={() => say(`Account row: ${d.account.name}`)}
           />
         ))}
       </Col>
@@ -230,7 +228,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
             key={b.budget.id}
             data={b}
             baseCurrency={data.baseCurrency}
-            categories={data.categories.map((c) => ({ id: c.id.value, name: c.name.value, color: c.color.value }))}
+            categories={data.categories.map((c) => ({ id: c.id, name: c.name, color: c.color }))}
             onPress={() => say(`Budget: ${b.budget.name}`)}
           />
         ))}
@@ -358,15 +356,15 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
         categories={data.categories}
         selectedId={categoryId}
         onSelect={(c) => {
-          setCategoryId(c.id.value);
-          say(`Category: ${c.name.value}`);
+          setCategoryId(c.id);
+          say(`Category: ${c.name}`);
         }}
         onClear={() => {
           setCategoryId(null);
           say('Category cleared');
         }}
         onAddNew={() => setOpen('newCategory')}
-        onEdit={(c) => say(`Edit category: ${c.name.value}`)}
+        onEdit={(c) => say(`Edit category: ${c.name}`)}
       />
       <PeriodChooser
         visible={open === 'period'}
@@ -396,32 +394,19 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
         selectedTagIds={selectedTags}
         onSearch={setTagQuery}
         onSelect={(t) => setSelectedTags([...selectedTags, t.id])}
-        onDeselect={(t) => setSelectedTags(selectedTags.filter((id) => id.value !== t.id.value))}
+        onDeselect={(t) => setSelectedTags(selectedTags.filter((id) => id !== t.id))}
         onCreate={(name) => {
-          const n = Result.getOrNull(NotBlankTrimmedString.from(name));
-          if (n != null) {
-            setTags([
-              ...tags,
-              {
-                id: TagIdOf(UUID.randomUUID()),
-                name: n,
-                description: null,
-                color: ColorInt(0xff6b4dff | 0),
-                icon: null,
-                orderNum: tags.length,
-                creationTimestamp: Instant.now(),
-              },
-            ]);
-          }
+          const n = notBlankTrimmed(name);
+          if (n != null) setTags([...tags, { ...newTag(n), color: 0xff6b4dff | 0, orderNum: tags.length }]);
           say(`Tag created: ${name}`);
         }}
         onEdit={(oldTag, newTag) => {
-          setTags(tags.map((t) => (t.id.value === oldTag.id.value ? newTag : t)));
-          say(`Tag renamed: ${newTag.name.value}`);
+          setTags(tags.map((t) => (t.id === oldTag.id ? newTag : t)));
+          say(`Tag renamed: ${newTag.name}`);
         }}
         onDelete={(t) => {
-          setTags(tags.filter((x) => x.id.value !== t.id.value));
-          say(`Tag deleted: ${t.name.value}`);
+          setTags(tags.filter((x) => x.id !== t.id));
+          say(`Tag deleted: ${t.name}`);
         }}
       />
       <AccountEditSheet
@@ -439,24 +424,24 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
         category={open === 'editCategory' ? data.categories[2] : null}
         initial={{ name: fieldName, color, icon }}
         onCreate={(d) => say(`CreateCategoryData: ${d.name} icon=${d.icon ?? '-'}`)}
-        onEdit={(c) => say(`EditCategory: ${c.name.value} icon=${c.icon?.id ?? '-'}`)}
+        onEdit={(c) => say(`EditCategory: ${c.name} icon=${c.icon ?? '-'}`)}
       />
       <ReorderSheet
         visible={open === 'reorder'}
         onDismiss={close}
         items={order}
-        keyOf={(d) => d.account.id.value}
+        keyOf={(d) => d.account.id}
         renderItem={(d) => (
           <ReorderItemLabel
-            iconName={d.account.icon?.id ?? 'account'}
-            color={d.account.color.value}
-            title={d.account.name.value}
-            subtitle={d.account.asset.code}
+            iconName={d.account.icon ?? 'account'}
+            color={d.account.color}
+            title={d.account.name}
+            subtitle={d.account.currency}
           />
         )}
         onReordered={(list) => {
           setOrder(list);
-          say(`Reordered: ${list.map((d) => d.account.name.value).join(', ')}`);
+          say(`Reordered: ${list.map((d) => d.account.name).join(', ')}`);
         }}
       />
     </View>

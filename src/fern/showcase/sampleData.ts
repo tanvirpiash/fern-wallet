@@ -5,14 +5,11 @@ import { LegacyTag } from '@ivy/base/legacy/LegacyTag';
 import { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { Account as DomainAccount, AccountId } from '@ivy/data/model/Account';
-import { Category, CategoryId } from '@ivy/data/model/Category';
 import { LoanType } from '@ivy/data/model/LoanType';
-import { AssetCode } from '@ivy/data/model/primitive/AssetCode';
-import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
-import { IconAsset } from '@ivy/data/model/primitive/IconAsset';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import { Tag, TagId } from '@ivy/data/model/Tag';
+import type { Account } from '@ivy/features/accounts/data/accounts';
+import type { AccountTabItem } from '@ivy/features/accounts/logic/accountsTab';
+import type { Category } from '@ivy/features/categories/data/categories';
+import type { Tag } from '@ivy/features/tags/data/tags';
 import type { Budget } from '@ivy/features/budgets/data/budgets';
 import { serializeIds } from '@ivy/features/budgets/logic/budgetIds';
 import type { DisplayBudget } from '@ivy/features/budgets/logic/budgetTotals';
@@ -21,9 +18,7 @@ import type { DueSectionData } from '@ivy/fern/components';
 import { toBigDecimal } from '@ivy/java/math';
 import { Instant, LocalDate } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
-import { AccountData } from '@ivy/legacy/data/model/AccountData';
 import { TimePeriod, currentMonthPeriod } from '@ivy/core/time/period';
-import { Account } from '@ivy/legacy/datamodel/Account';
 import { Loan } from '@ivy/legacy/datamodel/Loan';
 import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
 import { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/TransactionHistoryDateDivider';
@@ -31,7 +26,7 @@ import { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/Transacti
 export interface SampleData {
   readonly baseCurrency: string;
   readonly accounts: readonly Account[];
-  readonly accountsData: readonly AccountData[];
+  readonly accountsData: readonly AccountTabItem[];
   readonly categories: readonly Category[];
   readonly categoriesData: readonly CategoryData[];
   readonly history: readonly TransactionHistoryItem[];
@@ -46,29 +41,20 @@ export interface SampleData {
 const DAY = 24 * 60 * 60;
 
 function category(name: string, icon: string, color: number, orderNum: number): Category {
-  return Category({
-    id: CategoryId(UUID.randomUUID()),
-    name: NotBlankTrimmedString.unsafe(name),
-    color: ColorInt(color | 0),
-    icon: IconAsset.unsafe(icon),
-    orderNum,
-  });
+  return { name, color: color | 0, icon, orderNum, isSynced: false, isDeleted: false, id: UUID.randomUUID() };
 }
 
 function sampleBudget(p: Pick<Budget, 'name' | 'amount' | 'categoryIdsSerialized' | 'orderId'>): Budget {
   return { ...p, accountIdsSerialized: null, isSynced: false, isDeleted: false, id: UUID.randomUUID() };
 }
 
-function domainAccount(a: Account, currency: string): DomainAccount {
-  return DomainAccount({
-    id: AccountId(a.id),
-    name: NotBlankTrimmedString.unsafe(a.name),
-    asset: AssetCode.unsafe(currency),
-    color: ColorInt(a.color),
-    icon: a.icon != null ? IconAsset.unsafe(a.icon) : null,
-    includeInBalance: a.includeInBalance,
-    orderNum: a.orderNum,
-  });
+function Account(p: Pick<Account, 'name' | 'color' | 'icon' | 'currency' | 'orderNum'> & Partial<Account>): Account {
+  return { includeInBalance: true, isSynced: false, isDeleted: false, id: UUID.randomUUID(), ...p };
+}
+
+/** The account as the Accounts tab shows it (its currency resolved). */
+function tabAccount(a: Account, currency: string): AccountTabItem['account'] {
+  return { ...a, currency };
 }
 
 export function makeSampleData(): SampleData {
@@ -102,7 +88,7 @@ export function makeSampleData(): SampleData {
       type: TransactionType.INCOME,
       amount: toBigDecimal(2400),
       title: 'October salary',
-      categoryId: salary.id.value,
+      categoryId: salary.id,
       dateTime: now,
     }),
     trn({
@@ -110,7 +96,7 @@ export function makeSampleData(): SampleData {
       type: TransactionType.EXPENSE,
       amount: toBigDecimal(58.4),
       title: null,
-      categoryId: groceries.id.value,
+      categoryId: groceries.id,
       dateTime: now,
       tags: [LegacyTag({ id: UUID.randomUUID(), name: 'weekly' })],
     }),
@@ -130,7 +116,7 @@ export function makeSampleData(): SampleData {
       amount: toBigDecimal(34.9),
       title: 'Dinner with Ana',
       description: 'Pizza and drinks',
-      categoryId: food.id.value,
+      categoryId: food.id,
       dateTime: now.minusSeconds(DAY),
     }),
   ];
@@ -141,7 +127,7 @@ export function makeSampleData(): SampleData {
       type: TransactionType.EXPENSE,
       amount: toBigDecimal(950),
       title: 'Rent',
-      categoryId: rent.id.value,
+      categoryId: rent.id,
       dueDate: now.plusSeconds(6 * DAY),
       recurringRuleId: UUID.randomUUID(),
     }),
@@ -157,27 +143,27 @@ export function makeSampleData(): SampleData {
   ];
 
   const accountsData = [
-    AccountData({
-      account: domainAccount(cash, 'EUR'),
+    {
+      account: tabAccount(cash, 'EUR'),
       balance: 412.5,
       balanceBaseCurrency: null,
       monthlyIncome: 0,
       monthlyExpenses: 58.4,
-    }),
-    AccountData({
-      account: domainAccount(bank, 'EUR'),
+    },
+    {
+      account: tabAccount(bank, 'EUR'),
       balance: 8120.36,
       balanceBaseCurrency: null,
       monthlyIncome: 2400,
       monthlyExpenses: 1184.9,
-    }),
-    AccountData({
-      account: domainAccount(usd, 'USD'),
+    },
+    {
+      account: tabAccount(usd, 'USD'),
       balance: 1316.3,
       balanceBaseCurrency: 1216.7,
       monthlyIncome: 216.3,
       monthlyExpenses: 0,
-    }),
+    },
   ];
 
   const categoriesData: CategoryData[] = [
@@ -190,7 +176,7 @@ export function makeSampleData(): SampleData {
       budget: sampleBudget({
         name: 'Food',
         amount: 500,
-        categoryIdsSerialized: serializeIds([groceries.id.value, food.id.value]),
+        categoryIdsSerialized: serializeIds([groceries.id, food.id]),
         orderId: 0,
       }),
       spentAmount: 447.3,
@@ -227,16 +213,17 @@ export function makeSampleData(): SampleData {
     },
   ];
 
-  const tag = (name: string, i: number): Tag =>
-    Tag({
-      id: TagId(UUID.randomUUID()),
-      name: NotBlankTrimmedString.unsafe(name),
-      description: null,
-      color: ColorInt(0xff6b4dff | 0),
-      icon: null,
-      orderNum: i,
-      creationTimestamp: now,
-    });
+  const tag = (name: string, i: number): Tag => ({
+    id: UUID.randomUUID(),
+    name,
+    description: null,
+    color: 0xff6b4dff | 0,
+    icon: null,
+    orderNum: i,
+    dateTime: now,
+    isDeleted: false,
+    lastSyncedTime: now,
+  });
 
   return {
     baseCurrency,

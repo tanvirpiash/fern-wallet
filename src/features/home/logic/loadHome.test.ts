@@ -118,7 +118,7 @@ describe('Home tab', () => {
     expect(data.name).toBe('Ann');
     expect(data.baseCurrency).toBe('USD');
     expect(data.accounts.map((it) => it.id)).toEqual(['acc1', 'acc2', 'acc3']);
-    expect(data.categories.map((it) => it.id.value)).toEqual(['cat1']);
+    expect(data.categories.map((it) => it.id)).toEqual(['cat1']);
     // balance: Cash 70 + Euro −10 EUR (−20 USD); the excluded account doesn't count
     expect(data.balance).toBe(50);
     expect(data.buffer).toBe(50);

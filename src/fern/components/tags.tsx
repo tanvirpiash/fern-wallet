@@ -14,11 +14,10 @@
  * Reports use it with `selectOnly` (no create/edit/delete). Functional reference: Kotlin `ShowTagModal` +
  * `AddOrEditTagModal`.
  */
-import * as Result from 'effect/Result';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import type { Tag, TagId } from '@ivy/data/model/Tag';
+import { notBlankTrimmed } from '@ivy/core/values';
+import type { Tag } from '@ivy/features/tags/data/tags';
 import {
   Button,
   Chip,
@@ -41,7 +40,7 @@ export interface TagPickerProps {
   /** all tags (already filtered by the VM's search query) */
   tags: readonly Tag[];
   /** selected tag ids (`transactionAssociatedTags`) */
-  selectedTagIds: readonly TagId[];
+  selectedTagIds: readonly string[];
   /** `TagEvent.OnTagSearch({ query })` */
   onSearch: (query: string) => void;
   onSelect: (tag: Tag) => void;
@@ -74,7 +73,7 @@ export function TagPicker({
   // editor: null = closed, { tag: null } = new tag, { tag } = edit
   const [editor, setEditor] = useState<{ tag: Tag | null } | null>(null);
   const [toDelete, setToDelete] = useState<Tag | null>(null);
-  const isSelected = (tag: Tag): boolean => selectedTagIds.some((id) => id.value === tag.id.value);
+  const isSelected = (tag: Tag): boolean => selectedTagIds.includes(tag.id);
 
   const close = (): void => {
     if (query !== '') {
@@ -108,8 +107,8 @@ export function TagPicker({
             const on = isSelected(tag);
             return (
               <Chip
-                key={tag.id.value}
-                label={`#${tag.name.value}`}
+                key={tag.id}
+                label={`#${tag.name}`}
                 icon={Icons.Tag}
                 selected={on}
                 onPress={() => (on ? onDeselect(tag) : onSelect(tag))}
@@ -139,7 +138,7 @@ export function TagPicker({
         visible={toDelete != null}
         onDismiss={() => setToDelete(null)}
         title={t('confirm_deletion')}
-        message={`Are you sure you want to delete the following tag: '${toDelete?.name.value ?? ''}'?`}
+        message={`Are you sure you want to delete the following tag: '${toDelete?.name ?? ''}'?`}
         confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
@@ -184,11 +183,11 @@ function TagEditSheetBody({
   // keep the tag the sheet opened with while it animates out (the title must not flip to "Tag Name")
   const [openedTag] = useState(tagProp);
   const tag = visible ? tagProp : openedTag;
-  const [name, setName] = useState(tag?.name.value ?? '');
+  const [name, setName] = useState(tag?.name ?? '');
   // Kotlin AddOrEditTagModal: edit keeps the tag and replaces its name; create sends the raw name
   const save = (): void => {
     if (tag != null) {
-      const newName = Result.getOrNull(NotBlankTrimmedString.from(name));
+      const newName = notBlankTrimmed(name);
       if (newName != null) onEdit(tag, { ...tag, name: newName });
     } else {
       onCreate(name);

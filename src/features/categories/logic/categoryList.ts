@@ -2,38 +2,16 @@
  * The Categories screen list (Kotlin `CategoriesViewModel`): each category with this month's income/expenses, sorted
  * by the chosen `SortOrder` and filtered by the search.
  */
-import * as Result from 'effect/Result';
-import type { Category as DomainCategory } from '@ivy/data/model/Category';
-import { CategoryMapper } from '@ivy/data/repository/mapper/CategoryMapper';
 import type { Category } from '../data/categories';
 import { SortOrder } from './sortOrder';
 
-export type { DomainCategory };
-
 /** A category with its numbers for the current month (base currency). */
 export interface CategoryData {
-  readonly category: DomainCategory;
+  /** a valid category (`toValidCategory`) */
+  readonly category: Category;
   readonly monthlyBalance: number;
   readonly monthlyExpenses: number;
   readonly monthlyIncome: number;
-}
-
-const mapper = new CategoryMapper();
-
-/**
- * The domain category the Fern components show, or null for a row the app doesn't list (deleted or blank name —
- * like the Kotlin `CategoryRepository`).
- */
-export function toDomainCategory(row: Category): DomainCategory | null {
-  return Result.getOrNull(mapper.toDomain(row));
-}
-
-/** The categories the app lists, in `orderNum` order (Kotlin `CategoryRepository.findAll()`). */
-export function domainCategories(rows: readonly Category[]): DomainCategory[] {
-  return rows
-    .map(toDomainCategory)
-    .filter((it) => it != null)
-    .sort((a, b) => a.orderNum - b.orderNum);
 }
 
 /** `sortList`: the list in `sortOrder`. Every sort is stable. */
@@ -51,7 +29,7 @@ export function sortCategories(categoryData: readonly CategoryData[], sortOrder:
     }
     case 'ALPHABETICAL':
       // case-sensitive, by UTF-16 code units (Kotlin `String.compareTo`)
-      return list.sort((a, b) => compare(a.category.name.value, b.category.name.value));
+      return list.sort((a, b) => compare(a.category.name, b.category.name));
     case 'EXPENSES':
       return list.sort((a, b) => compare(b.monthlyExpenses, a.monthlyExpenses));
   }
@@ -67,9 +45,7 @@ function compare<T extends number | string>(a: T, b: T): number {
  */
 export function searchCategories(categoryData: readonly CategoryData[], query: string): CategoryData[] {
   const search = query.toLowerCase().trim();
-  return categoryData.filter((it) =>
-    `NotBlankTrimmedString(value=${it.category.name.value})`.toLowerCase().includes(search),
-  );
+  return categoryData.filter((it) => `NotBlankTrimmedString(value=${it.category.name})`.toLowerCase().includes(search));
 }
 
 export function withNewOrderNum(self: CategoryData, newOrderNum: number): CategoryData {
@@ -81,9 +57,9 @@ export function withNewOrderNum(self: CategoryData, newOrderNum: number): Catego
  * after a `DEFAULT` reorder. Categories outside the subset keep theirs.
  */
 export function applyNewOrder(all: readonly CategoryData[], reordered: readonly CategoryData[]): CategoryData[] {
-  const orderNums = new Map(reordered.map((it, index) => [it.category.id.value, index]));
+  const orderNums = new Map(reordered.map((it, index) => [it.category.id, index]));
   return all.map((it) => {
-    const orderNum = orderNums.get(it.category.id.value);
+    const orderNum = orderNums.get(it.category.id);
     return orderNum != null ? withNewOrderNum(it, orderNum) : it;
   });
 }

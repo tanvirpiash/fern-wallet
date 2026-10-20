@@ -5,23 +5,21 @@
  *
  * Ported: the composition (usable accounts, per-category amounts, transfers category, total). Shared legacy logic
  * via `runLegacy`: `AccountsAct`, `TrnsWithRangeAndAccFiltersAct`, `LegacyCalcTrnsIncomeExpenseAct`,
- * `LegacyCategoryIncomeWithAccountFiltersAct`, `CategoryRepository` (through `loadCategories`).
+ * `LegacyCategoryIncomeWithAccountFiltersAct`; the categories are the valid ones (`findAllCategories`).
  * Amounts stay `BigDecimal` until the result, like Kotlin.
  */
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { t } from '@ivy/core/i18n';
 import { runLegacy } from '@ivy/core/legacy';
-import { Category, CategoryId } from '@ivy/data/model/Category';
-import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
-import { IconAsset } from '@ivy/data/model/primitive/IconAsset';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
+import { toDomainCategory } from '@ivy/data/repository/tableModels';
+import type { Account } from '@ivy/features/accounts/data/accounts';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { RedLight } from '@ivy/design/l0_system/Colors';
 import { legacyService, loadCategories, loadLegacyAccounts } from '@ivy/features/reports/logic/legacy';
 import { BigDecimal } from '@ivy/java/math';
 import { UUID } from '@ivy/kotlin/UUID';
 import type { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import type { Account } from '@ivy/legacy/datamodel/Account';
 import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
 import { LegacyCalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
 import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
@@ -60,13 +58,15 @@ let accountTransfersCategory: Category | null = null;
 
 /** The "Account transfers" pseudo category (one id per app run — Kotlin's Act was a singleton). */
 export function getAccountTransfersCategory(): Category {
-  accountTransfersCategory ??= Category({
-    name: NotBlankTrimmedString.unsafe(t('account_transfers')),
-    color: ColorInt(RedLight.toArgb()),
-    icon: IconAsset.unsafe('transfer'),
-    id: CategoryId(UUID.randomUUID()),
+  accountTransfersCategory ??= {
+    name: t('account_transfers'),
+    color: RedLight.toArgb(),
+    icon: 'transfer',
     orderNum: 0.0,
-  });
+    isSynced: false,
+    isDeleted: false,
+    id: UUID.randomUUID(),
+  };
   return accountTransfersCategory;
 }
 
@@ -107,7 +107,7 @@ async function categoryAmounts(
         LegacyCategoryIncomeWithAccountFiltersAct.Input({
           transactions,
           accountFilterList: accountsUsed,
-          category,
+          category: category != null ? toDomainCategory(category) : null,
           baseCurrency: input.baseCurrency,
         }),
       ),
@@ -118,7 +118,7 @@ async function categoryAmounts(
       category,
       amount,
       associatedTransactions: withAssociated
-        ? transactions.filter((it) => it.type === input.type && it.categoryId === (category?.id.value ?? null))
+        ? transactions.filter((it) => it.type === input.type && it.categoryId === (category?.id ?? null))
         : [],
       isCategoryUnspecified: category == null,
     });

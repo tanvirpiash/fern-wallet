@@ -14,9 +14,7 @@ describe('loadCategoriesWithStats', () => {
   it("returns every category with this month's income/expenses in the base currency", async () => {
     const { baseCurrency, categories } = await loadCategoriesWithStats();
     expect(baseCurrency).toBe('USD');
-    expect(
-      categories.map((it) => [it.category.id.value, it.monthlyIncome, it.monthlyExpenses, it.monthlyBalance]),
-    ).toEqual([
+    expect(categories.map((it) => [it.category.id, it.monthlyIncome, it.monthlyExpenses, it.monthlyBalance])).toEqual([
       [FOOD, 100, 50, 50],
       [CAR, 0, 5, -5],
     ]);

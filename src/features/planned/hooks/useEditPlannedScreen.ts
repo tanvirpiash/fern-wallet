@@ -7,14 +7,13 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { LocalDateTime } from '@js-joda/core';
-import type { Category as DomainCategory } from '@ivy/data/model/Category';
+import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import * as settings from '@ivy/features/settings/data/settings';
 import { mandatoryFilled, type EditPlannedScreen } from '@ivy/navigation/Screens';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
-import { loadCategories } from '../logic/categories';
 import {
   createAccount,
   createCategory,
@@ -39,7 +38,7 @@ export interface RecurringRuleDraft {
 
 /** Kotlin `CategoryModalData` (null = closed; `category` null = create). */
 export interface CategoryEditDraft {
-  readonly category: DomainCategory | null;
+  readonly category: Category | null;
 }
 
 type FormFields = Omit<PlannedForm, 'rule'>;
@@ -81,7 +80,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     useQuery({
       queryKey: ['planned', 'categories'],
       meta: { tables: [CATEGORIES_TABLE] },
-      queryFn: loadCategories,
+      queryFn: findAllCategories,
     }).data ?? [];
   const baseCurrency = useQuery({
     queryKey: ['planned', 'baseCurrency'],
@@ -172,7 +171,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     updateAmount: (amount: number) => update({ amount }),
     updateTitle: (title: string | null) => update({ title }),
     updateDescription: (description: string | null) => update({ description }),
-    updateCategory: (category: DomainCategory | null) => update({ category }),
+    updateCategory: (category: Category | null) => update({ category }),
     updateAccount: (account: accounts.Account) => update({ account }),
     updateType: (type: TransactionType) => update({ type }),
     save: () => save(formRef.current, true),
@@ -186,7 +185,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
       const created = await createCategory(data);
       if (created != null) update({ category: created });
     },
-    editCategory: (updatedCategory: DomainCategory) => editCategory(updatedCategory),
+    editCategory: (updatedCategory: Category) => editCategory(updatedCategory),
     createAccount: (data: CreateAccountData) => createAccount(data),
 
     typeSheetVisible,

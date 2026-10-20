@@ -8,15 +8,14 @@ import * as Crypto from 'expo-crypto';
 import { runLegacy } from '@ivy/core/legacy';
 import { currencyCode } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import type { Category } from '@ivy/data/model/Category';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
-import { findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
+import { toDomainCategory } from '@ivy/data/repository/tableModels';
+import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
+import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
 import { scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
 import { findAll as findAllSettings, findFirst, save, Theme } from '@ivy/features/settings/data/settings';
 import type { ImmutableList } from '@ivy/kotlin/collections';
 import { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
-import type { Account } from '@ivy/legacy/datamodel/Account';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
@@ -74,7 +73,7 @@ export async function loadAccountsWithBalance(): Promise<ImmutableList<AccountBa
 }
 
 export async function loadCategories(): Promise<readonly Category[]> {
-  return runLegacy(CategoryRepository.Tag.use((it) => it.findAll()));
+  return findAllCategories();
 }
 
 /** Creates the account (with its initial balance; ignored when the name is blank). */
@@ -92,7 +91,9 @@ export async function createCategory(data: CreateCategoryData): Promise<void> {
 }
 
 export async function editCategory(updatedCategory: Category): Promise<void> {
-  await runLegacy(CategoryCreator.Tag.use((it) => it.editCategory(updatedCategory, () => Effect.void)));
+  await runLegacy(
+    CategoryCreator.Tag.use((it) => it.editCategory(toDomainCategory(updatedCategory), () => Effect.void)),
+  );
 }
 
 /** Cash, bank and Revolut in `baseCurrency`. */

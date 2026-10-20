@@ -109,7 +109,7 @@ export function HomeTab(): ReactNode {
         onUpcomingExpandedChange={s.setUpcomingExpanded}
         onOverdueExpandedChange={s.setOverdueExpanded}
         onAccountPress={(account) => openAccountTransactions(account.id)}
-        onCategoryPress={(category) => openCategoryTransactions(category.id.value)}
+        onCategoryPress={(category) => openCategoryTransactions(category.id)}
         ListHeaderComponent={header}
         emptyMessage={t('no_transactions_description', periodLong)}
         bottomInset={space.xxl}

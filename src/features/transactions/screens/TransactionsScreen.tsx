@@ -66,7 +66,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         initialTransactionId: null,
         type,
         accountId: account?.id ?? null,
-        categoryId: tempTransfersCategory ? null : (category?.id?.value ?? null),
+        categoryId: tempTransfersCategory ? null : (category?.id ?? null),
       }),
     );
   };
@@ -152,7 +152,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         onUpcomingExpandedChange={s.setUpcomingExpanded}
         onOverdueExpandedChange={s.setOverdueExpanded}
         onAccountPress={(a) => openAccountTransactions(a.id)}
-        onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
+        onCategoryPress={(c) => openCategoryTransactions(c.id)}
         ListHeaderComponent={header}
         emptyTitle={t('no_transactions')}
         emptyMessage={t('no_transactions_for_period', periodLong)}
@@ -180,7 +180,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         message={
           account != null
             ? t('account_confirm_deletion_type_account_name', account.name)
-            : t('please_type_category_name', category?.name?.value ?? '')
+            : t('please_type_category_name', category?.name ?? '')
         }
         confirmLabel={t('delete')}
         destructive

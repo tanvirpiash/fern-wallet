@@ -11,8 +11,10 @@ import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
 import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
 import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
-import { findAll as findAllCategories } from '../data/categories';
-import { domainCategories, type CategoryData, type DomainCategory } from './categoryList';
+import { toDomainCategory } from '@ivy/data/repository/tableModels';
+import { findAll as findAllCategories, type Category } from '../data/categories';
+import { validCategories } from './categories';
+import type { CategoryData } from './categoryList';
 
 export interface CategoriesWithStats {
   readonly baseCurrency: string;
@@ -22,11 +24,11 @@ export interface CategoriesWithStats {
 
 export async function loadCategoriesWithStats(): Promise<CategoriesWithStats> {
   const [rows, accounts, baseCurrency] = await Promise.all([findAllCategories(), findAllAccounts(), getBaseCurrency()]);
-  const categories = await runLegacy(monthlyStats(domainCategories(rows), accounts, baseCurrency));
+  const categories = await runLegacy(monthlyStats(validCategories(rows), accounts, baseCurrency));
   return { baseCurrency, categories };
 }
 
-function monthlyStats(categories: readonly DomainCategory[], accounts: readonly Account[], baseCurrency: string) {
+function monthlyStats(categories: readonly Category[], accounts: readonly Account[], baseCurrency: string) {
   return Effect.gen(function* () {
     const trnsWithRangeAndAccFiltersAct = yield* TrnsWithRangeAndAccFiltersAct.Tag;
     const categoryIncomeWithAccountFiltersAct = yield* LegacyCategoryIncomeWithAccountFiltersAct.Tag;
@@ -46,7 +48,7 @@ function monthlyStats(categories: readonly DomainCategory[], accounts: readonly 
             LegacyCategoryIncomeWithAccountFiltersAct.Input({
               transactions,
               accountFilterList: accounts,
-              category,
+              category: toDomainCategory(category),
               baseCurrency,
             }),
           ),

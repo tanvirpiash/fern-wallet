@@ -175,7 +175,7 @@ describe('loadTransactionsScreen', () => {
     expect(ids(data.overdue.trns)).toEqual(['t5']);
     expect(data.overdue).toMatchObject({ income: 0, expenses: 7 });
     expect(ids(data.accounts)).toEqual(['acc1', 'acc2', 'acc3']);
-    expect(data.categories.map((it) => it.name.value)).toEqual(['Food', 'Fun']);
+    expect(data.categories.map((it) => it.name)).toEqual(['Food', 'Fun']);
   });
 
   it('account: the receiving side of a transfer', async () => {
@@ -209,7 +209,7 @@ describe('loadTransactionsScreen', () => {
 
   it('category: stats and history from the database', async () => {
     const data = await loadTransactionsScreen(target({ categoryId: 'cat1' }), PERIOD, 1);
-    expect(data.category?.name.value).toBe('Food');
+    expect(data.category?.name).toBe('Food');
     expect(data.account).toBeNull();
     expect(data.currency).toBe('USD');
     expect(data.balance).toBe(70);
@@ -261,7 +261,7 @@ describe('loadTransactionsScreen', () => {
       PERIOD,
       1,
     );
-    expect(data.category?.name.value).toBe('Account Transfers');
+    expect(data.category?.name).toBe('Account Transfers');
     expect(data.initWithTransactions).toBe(true);
     expect(data.income).toBe(0);
     expect(data.expenses).toBe(20);
@@ -349,6 +349,6 @@ describe('loadTransactionsScreen', () => {
     await deleteCategory('cat2');
     expect(await categories.findById('cat2')).toBeNull();
     const data = await loadTransactionsScreen(target({ accountId: 'acc1' }), PERIOD, 1);
-    expect(data.categories.map((it) => it.name.value)).toEqual(['Food']);
+    expect(data.categories.map((it) => it.name)).toEqual(['Food']);
   });
 });

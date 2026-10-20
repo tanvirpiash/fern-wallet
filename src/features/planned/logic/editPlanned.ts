@@ -11,8 +11,9 @@ import * as Effect from 'effect/Effect';
 import type { LocalDateTime } from '@js-joda/core';
 import { runLegacy } from '@ivy/core/legacy';
 import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
-import type { Category as DomainCategory } from '@ivy/data/model/Category';
+import { fromDomainCategory, toDomainCategory } from '@ivy/data/repository/tableModels';
 import * as accounts from '@ivy/features/accounts/data/accounts';
+import { findCategory, type Category } from '@ivy/features/categories/logic/categories';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import type { EditPlannedScreen } from '@ivy/navigation/Screens';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
@@ -22,7 +23,6 @@ import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/mod
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
 import * as rules from '../data/plannedPaymentRules';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from '../data/plannedPaymentRules';
-import { findCategory } from './categories';
 
 /** What the edit screen shows and edits; `rule` is the loaded / new rule (`id`, `isDeleted`). */
 export interface PlannedForm {
@@ -37,7 +37,7 @@ export interface PlannedForm {
   readonly title: string | null;
   readonly description: string | null;
   readonly account: accounts.Account | null;
-  readonly category: DomainCategory | null;
+  readonly category: Category | null;
   readonly amount: number;
 }
 
@@ -117,7 +117,7 @@ export function plannedRuleToSave(form: PlannedForm): PlannedPaymentRule {
     intervalN: required(form.intervalN, 'no intervalN'),
     intervalType: required(form.intervalType, 'no intervalType'),
     oneTime: form.oneTime,
-    categoryId: form.category?.id.value ?? null,
+    categoryId: form.category?.id ?? null,
     accountId: required(form.account?.id, 'no accountId'),
     title: form.title?.trim() ?? null,
     description: form.description?.trim() ?? null,
@@ -144,14 +144,14 @@ export async function deletePlannedRule(ruleId: string): Promise<void> {
 }
 
 /** Kotlin `CategoryCreator.createCategory`: the created category, or null (blank name / failure, logged). */
-export async function createCategory(data: CreateCategoryData): Promise<DomainCategory | null> {
-  let created: DomainCategory | null = null;
+export async function createCategory(data: CreateCategoryData): Promise<Category | null> {
+  let created: Category | null = null;
   await runLegacy(
     Effect.gen(function* () {
       const creator = yield* CategoryCreator.Tag;
       yield* creator.createCategory(data, (it) =>
         Effect.sync(() => {
-          created = it;
+          created = fromDomainCategory(it);
         }),
       );
     }),
@@ -160,11 +160,11 @@ export async function createCategory(data: CreateCategoryData): Promise<DomainCa
 }
 
 /** Kotlin `CategoryCreator.editCategory` */
-export async function editCategory(updatedCategory: DomainCategory): Promise<void> {
+export async function editCategory(updatedCategory: Category): Promise<void> {
   await runLegacy(
     Effect.gen(function* () {
       const creator = yield* CategoryCreator.Tag;
-      yield* creator.editCategory(updatedCategory, () => Effect.void);
+      yield* creator.editCategory(toDomainCategory(updatedCategory), () => Effect.void);
     }),
   );
 }
@@ -190,7 +190,7 @@ export function hasRecurringRule(
   return startDate != null && ((intervalN != null && intervalType != null) || oneTime);
 }
 
-export function shouldFocusCategory(category: DomainCategory | null, type: TransactionType): boolean {
+export function shouldFocusCategory(category: Category | null, type: TransactionType): boolean {
   return category == null && type !== TransactionType.TRANSFER;
 }
 

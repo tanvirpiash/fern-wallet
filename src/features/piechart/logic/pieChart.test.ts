@@ -119,7 +119,7 @@ const input = (p: Partial<PieChartInput>): PieChartInput => ({
 });
 
 const summary = (chart: PieChart) =>
-  chart.categoryAmounts.map((it) => [it.category?.name.value ?? null, it.amount, it.isCategoryUnspecified] as const);
+  chart.categoryAmounts.map((it) => [it.category?.name ?? null, it.amount, it.isCategoryUnspecified] as const);
 
 describe('loadPieChart', () => {
   it('charts the period over the accounts included in the balance, by amount', async () => {

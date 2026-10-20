@@ -1,14 +1,13 @@
 /**
  * The loan screens' calls into not-yet-migrated shared code (`runLegacy`): the loan ↔ transaction sync
- * (`LoanTransactionsLogic`, also used by EditTransaction), account creation (`AccountCreator`), the loan's associated
- * transaction as the legacy model. Goes away with the domain pass.
+ * (`LoanTransactionsLogic`, also used by EditTransaction), account creation (`AccountCreator`). Goes away with the
+ * domain pass.
  */
 import * as Effect from 'effect/Effect';
 import { runLegacy } from '@ivy/core/legacy';
 import { Color } from '@ivy/compose/ui/graphics';
-import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
-import { toLegacy } from '@ivy/legacy/datamodel/temp/TransactionExt';
+import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
+import { findLoanTransaction } from '@ivy/features/transactions/logic/transactionRules';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { LoanTransactionsLogic } from '@ivy/wallet/domain/deprecated/logic/loantrasactions/LoanTransactionsLogic';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
@@ -33,17 +32,10 @@ export function createAssociatedLoanTransaction(data: NewLoanData, loanId: strin
 }
 
 /** Creates, updates or deletes the loan's main transaction (`createLoanTransaction`) after an edit. */
-export function editAssociatedLoanTransaction(loan: Loan, createLoanTransaction: boolean): Promise<void> {
-  return runLegacy(
-    Effect.gen(function* () {
-      const repository = yield* TransactionRepository.Tag;
-      const mapper = yield* TransactionMapper.Tag;
-      const logic = yield* LoanTransactionsLogic.Tag;
-      const associated = yield* repository.findLoanTransaction(loan.id);
-      const transaction = associated != null ? toLegacy(associated, mapper) : null;
-      yield* logic.Loan.editAssociatedLoanTransaction(loan, createLoanTransaction, transaction);
-    }),
-  );
+export async function editAssociatedLoanTransaction(loan: Loan, createLoanTransaction: boolean): Promise<void> {
+  const associated = await findLoanTransaction(loan.id);
+  const transaction = associated != null ? toLegacyTransaction(associated) : null;
+  await loanTransactions((it) => it.Loan.editAssociatedLoanTransaction(loan, createLoanTransaction, transaction));
 }
 
 export function deleteAssociatedLoanTransactions(loanId: string): Promise<void> {

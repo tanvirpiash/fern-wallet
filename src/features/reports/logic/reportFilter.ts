@@ -3,10 +3,9 @@
  * applied by the report screen. Not persisted.
  */
 import type { TransactionType } from '@ivy/base/model/TransactionType';
-import type { Category } from '@ivy/data/model/Category';
-import type { TagId } from '@ivy/data/model/Tag';
 import type { TimePeriod } from '@ivy/core/time/period';
-import type { Account } from '@ivy/legacy/datamodel/Account';
+import type { Account } from '@ivy/features/accounts/data/accounts';
+import type { Category } from '@ivy/features/categories/data/categories';
 
 export interface ReportFilter {
   readonly trnTypes: readonly TransactionType[];
@@ -19,8 +18,9 @@ export interface ReportFilter {
   readonly maxAmount: number | null;
   readonly includeKeywords: readonly string[];
   readonly excludeKeywords: readonly string[];
-  readonly includedTags: readonly TagId[];
-  readonly excludedTags: readonly TagId[];
+  /** tag ids */
+  readonly includedTags: readonly string[];
+  readonly excludedTags: readonly string[];
 }
 
 /** Kotlin `ReportFilter.emptyFilter(baseCurrency)` */

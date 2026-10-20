@@ -69,7 +69,7 @@ describe('edit planned payment logic', () => {
         description: null,
       });
       expect(f.account?.id).toBe('acc');
-      expect(f.category?.name.value).toBe('Food');
+      expect(f.category?.name).toBe('Food');
     });
 
     it('an existing rule: its fields, start date in local time, account and category', async () => {
@@ -78,7 +78,7 @@ describe('edit planned payment logic', () => {
       expect(f.startDate).toEqual(toLocalDateTime(Instant.parse('2026-01-15T10:00:00Z')));
       expect(f).toMatchObject({ amount: 700, title: 'Rent', initialTitle: 'Rent', description: 'flat' });
       expect(f.account?.currency).toBe('EUR');
-      expect(f.category?.id.value).toBe('cat');
+      expect(f.category?.id).toBe('cat');
     });
 
     it('throws when the rule is gone (Kotlin `!!`)', async () => {
@@ -165,7 +165,7 @@ describe('edit planned payment logic', () => {
   it('createCategory returns the created category (null for a blank name)', async () => {
     const data = { name: 'Travel', color: { toArgb: () => 5 }, icon: null } as never;
     const created = await createCategory(data);
-    expect(created?.name.value).toBe('Travel');
+    expect(created?.name).toBe('Travel');
     expect((await categories.findAll()).map((c) => c.name)).toContain('Travel');
     expect(await createCategory({ name: ' ', color: { toArgb: () => 5 }, icon: null } as never)).toBeNull();
   });

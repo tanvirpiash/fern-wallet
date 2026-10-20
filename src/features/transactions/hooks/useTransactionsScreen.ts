@@ -8,9 +8,9 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
-import type { Category } from '@ivy/data/model/Category';
+import type { Category } from '@ivy/features/categories/data/categories';
 import type { TimePeriod } from '@ivy/core/time/period';
-import type { Account as LegacyAccount } from '@ivy/legacy/datamodel/Account';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -102,7 +102,7 @@ export function useTransactionsScreen(target: TransactionsTarget) {
     placeholderData: keepPreviousData,
   });
   const data = query.data;
-  const account: LegacyAccount | null = data?.account ?? null;
+  const account: Account | null = data?.account ?? null;
   const category: Category | null = data?.category ?? null;
 
   const [upcomingExpanded, setUpcomingExpanded] = useState(false);
@@ -157,7 +157,7 @@ export function useTransactionsScreen(target: TransactionsTarget) {
       await skipTransactions(data?.overdue.trns ?? []);
     },
 
-    editAccount: (acc: LegacyAccount, newBalance: number) => editAccount(acc, newBalance),
+    editAccount: (acc: Account, newBalance: number) => editAccount(acc, newBalance),
     editCategory: (updatedCategory: Category) => editCategory(updatedCategory),
 
     deleteVisible,

@@ -54,7 +54,7 @@ describe('Accounts tab', () => {
     expect(data.baseCurrency).toBe('USD');
     expect(
       data.accountsData.map((it) => [
-        it.account.id.value,
+        it.account.id,
         it.balance,
         it.balanceBaseCurrency,
         it.monthlyIncome,
@@ -88,6 +88,6 @@ describe('Accounts tab', () => {
       ['acc1', 1, true, 'USD'],
       ['acc2', 2, true, 'EUR'],
     ]);
-    expect((await loadAccountsTab(1)).accountsData.map((it) => it.account.id.value)).toEqual(['acc3', 'acc1', 'acc2']);
+    expect((await loadAccountsTab(1)).accountsData.map((it) => it.account.id)).toEqual(['acc3', 'acc1', 'acc2']);
   });
 });

@@ -14,8 +14,6 @@ import type { Instant, LocalDateTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
 import { showToast } from '@ivy/core/toast';
-import type { Category } from '@ivy/data/model/Category';
-import type { Tag, TagId } from '@ivy/data/model/Tag';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
@@ -29,9 +27,12 @@ import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/mod
 import {
   associateTag,
   associatedTagIds,
+  createTag,
   defaultAccountId,
+  deleteTag,
   deleteTransaction,
   duplicateTransaction,
+  findAllTags,
   findCategory,
   loadedExchangeRate,
   loadLoanDisplay,
@@ -42,13 +43,17 @@ import {
   NO_EXCHANGE_RATE,
   NO_LOAN,
   removeTagAssociation,
+  saveTag,
+  searchTags,
   transactionToSave,
   TransactionType,
   validateTransaction,
   writeTransaction,
   type Account,
+  type Category,
   type ExchangeRateState,
   type LoanDisplay,
+  type Tag,
   type Transaction,
 } from '../logic/editTransaction';
 import * as legacy from '../logic/legacy';
@@ -86,7 +91,7 @@ export interface EditTransactionState {
   readonly backgroundProcessingStarted: boolean;
   readonly customExchangeRateState: ExchangeRateState;
   readonly tags: readonly Tag[];
-  readonly transactionAssociatedTags: readonly TagId[];
+  readonly transactionAssociatedTags: readonly string[];
 }
 
 const INITIAL: EditTransactionState = {
@@ -183,7 +188,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     const f = fields.current;
     const start = async (): Promise<void> => {
       f.baseUserCurrency = await baseCurrency();
-      const tagList = legacy.findAllTags();
+      const tagList = findAllTags();
       tagList.catch(() => undefined);
 
       const all = await accounts.findAll();
@@ -269,7 +274,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
           type: s.transactionType,
           dueDate: s.dueDate,
           paidFor: f.paidHistory,
-          categoryId: s.category?.id.value ?? null,
+          categoryId: s.category?.id ?? null,
         },
         nowInstant(),
       );
@@ -345,7 +350,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     const s = stateRef.current;
     launch(
       (async () => {
-        set({ titleSuggestions: await suggestTitles(title, s.category?.id.value ?? null, s.account?.id ?? null) });
+        set({ titleSuggestions: await suggestTitles(title, s.category?.id ?? null, s.account?.id ?? null) });
       })(),
     );
   };
@@ -362,7 +367,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
   };
 
   const onCategoryChanged = (newCategory: Category | null): void => {
-    updateLoaded({ categoryId: newCategory?.id.value ?? null });
+    updateLoaded({ categoryId: newCategory?.id ?? null });
     set({ category: newCategory });
     saveIfEditMode();
     updateTitleSuggestions();
@@ -542,7 +547,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     createTag: (name: string): void =>
       launch(
         (async () => {
-          if (await legacy.createTag(name, toLowerCaseLocal)) set({ tags: await legacy.findAllTags() });
+          if (await createTag(name, toLowerCaseLocal)) set({ tags: await findAllTags() });
           saveIfEditMode();
         })(),
       ),
@@ -576,7 +581,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         const search = ++fields.current.tagSearch;
         launch(
           (async () => {
-            const found = await legacy.searchTags(query, toLowerCaseLocal);
+            const found = await searchTags(query, toLowerCaseLocal);
             if (search === fields.current.tagSearch) set({ tags: found });
           })(),
         );
@@ -587,16 +592,16 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     deleteTag: (selectedTag: Tag): void =>
       launch(
         (async () => {
-          await legacy.deleteTag(selectedTag);
-          set({ tags: await legacy.findAllTags() });
+          await deleteTag(selectedTag.id);
+          set({ tags: await findAllTags() });
         })(),
       ),
 
     editTag: (newTag: Tag): void =>
       launch(
         (async () => {
-          await legacy.saveTag(newTag);
-          set({ tags: await legacy.findAllTags() });
+          await saveTag(newTag);
+          set({ tags: await findAllTags() });
         })(),
       ),
   };

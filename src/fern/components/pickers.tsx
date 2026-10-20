@@ -9,7 +9,8 @@
  */
 import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { FlatList, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import type { Category } from '@ivy/data/model/Category';
+import type { Account } from '@ivy/features/accounts/data/accounts';
+import type { Category } from '@ivy/features/categories/data/categories';
 import {
   argbToHex,
   Button,
@@ -34,7 +35,6 @@ import { AccountRow } from './accounts';
 import { CategoryRow } from './categories';
 import { COLOR_SECTIONS, sameArgb } from './data/colors';
 import { ICON_SECTIONS } from './data/icons';
-import { accountInfo, type AnyAccount } from './internal';
 import { t } from '@ivy/core/i18n';
 
 /** Picker sheets with long lists get a fixed body height so they don't jump while filtering. */
@@ -182,7 +182,7 @@ const ICON_ITEMS: readonly IconItem[] = ICON_SECTIONS.flatMap((s) => {
 export interface IconPickerProps {
   visible: boolean;
   onDismiss: () => void;
-  /** selected icon name (`Account.icon`, `Category.icon?.id`) */
+  /** selected icon name (`Account.icon`, `Category.icon`) */
   selected: string | null;
   /** the item's color (ARGB) — the selected tile is drawn in it */
   color: number | null;
@@ -350,10 +350,9 @@ export function ColorPicker({ visible, onDismiss, selected, onSelect }: ColorPic
 
 // ---------------------------------------------------------------- accounts
 
-export interface AccountPickerProps<A extends AnyAccount> {
+export interface AccountPickerProps<A extends Account> {
   visible: boolean;
   onDismiss: () => void;
-  /** legacy `Account[]` (EditTransaction, EditPlanned, Loans) or domain accounts */
   accounts: readonly A[];
   /** currency for accounts without their own */
   baseCurrency: string;
@@ -368,7 +367,7 @@ export interface AccountPickerProps<A extends AnyAccount> {
   title?: string;
 }
 
-export function AccountPicker<A extends AnyAccount>({
+export function AccountPicker<A extends Account>({
   visible,
   onDismiss,
   accounts,
@@ -384,7 +383,7 @@ export function AccountPicker<A extends AnyAccount>({
     <Sheet visible={visible} onDismiss={onDismiss} title={title ?? t('account')}>
       <View style={{ gap: space.xxs }}>
         {accounts.map((a) => {
-          const id = accountInfo(a).id;
+          const id = a.id;
           return (
             <AccountRow
               key={id}
@@ -423,7 +422,7 @@ export interface CategoryPickerProps {
   visible: boolean;
   onDismiss: () => void;
   categories: readonly Category[];
-  /** selected `category.id.value` */
+  /** selected `category.id` */
   selectedId?: UUID | null;
   /** picked; the sheet closes itself */
   onSelect: (category: Category) => void;
@@ -452,7 +451,7 @@ export function CategoryPicker({
   const { space } = useFern();
   const [query, setQuery] = useState('');
   const q = toLowerCaseLocal(query.trim());
-  const shown = q === '' ? categories : categories.filter((c) => toLowerCaseLocal(c.name.value).includes(q));
+  const shown = q === '' ? categories : categories.filter((c) => toLowerCaseLocal(c.name).includes(q));
   return (
     <Sheet
       visible={visible}
@@ -481,9 +480,9 @@ export function CategoryPicker({
         )}
         {shown.map((c) => (
           <CategoryRow
-            key={c.id.value}
+            key={c.id}
             category={c}
-            selected={c.id.value === selectedId}
+            selected={c.id === selectedId}
             onPress={() => {
               setQuery('');
               onSelect(c);

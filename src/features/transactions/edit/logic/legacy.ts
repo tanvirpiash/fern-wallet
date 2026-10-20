@@ -1,18 +1,13 @@
 /**
  * The edit-transaction screen's calls into not-yet-migrated shared code (`runLegacy`): the loan ↔ transaction sync
  * (`LoanTransactionsLogic`), paying a planned payment (`PlannedPaymentsLogic`), creating accounts / categories
- * (`AccountCreator` / `CategoryCreator`), exchange rates (`ExchangeRatesLogic`), the tag list (`TagRepository`, whose
- * in-memory cache decides the list order). Goes away with the domain pass.
+ * (`AccountCreator` / `CategoryCreator`), exchange rates (`ExchangeRatesLogic`). Goes away with the domain pass.
  */
 import * as Effect from 'effect/Effect';
-import * as Result from 'effect/Result';
 import { LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import { runLegacy } from '@ivy/core/legacy';
-import type { Category as DomainCategory } from '@ivy/data/model/Category';
-import type { Tag } from '@ivy/data/model/Tag';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import { TagRepository } from '@ivy/data/repository/TagRepository';
-import { TagMapper } from '@ivy/data/repository/mapper/TagMapper';
+import { fromDomainCategory, toDomainCategory } from '@ivy/data/repository/tableModels';
+import type { Category } from '@ivy/features/categories/data/categories';
 import type { Transaction } from '@ivy/features/transactions/data/transactions';
 import { toBigDecimal } from '@ivy/java/math';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
@@ -131,13 +126,13 @@ export function convertAmount(
 // ---------------------------------------------------------------- accounts / categories
 
 /** Kotlin `CategoryCreator.createCategory`: the created category, or null (blank name / failure, logged). */
-export async function createCategory(data: CreateCategoryData): Promise<DomainCategory | null> {
-  let created: DomainCategory | null = null;
+export async function createCategory(data: CreateCategoryData): Promise<Category | null> {
+  let created: Category | null = null;
   await runLegacy(
     CategoryCreator.Tag.use((creator) =>
       creator.createCategory(data, (it) =>
         Effect.sync(() => {
-          created = it;
+          created = fromDomainCategory(it);
         }),
       ),
     ),
@@ -146,52 +141,13 @@ export async function createCategory(data: CreateCategoryData): Promise<DomainCa
 }
 
 /** Kotlin `CategoryCreator.editCategory` */
-export async function editCategory(updatedCategory: DomainCategory): Promise<void> {
-  await runLegacy(CategoryCreator.Tag.use((creator) => creator.editCategory(updatedCategory, () => Effect.void)));
+export async function editCategory(updatedCategory: Category): Promise<void> {
+  await runLegacy(
+    CategoryCreator.Tag.use((creator) => creator.editCategory(toDomainCategory(updatedCategory), () => Effect.void)),
+  );
 }
 
 /** Kotlin `AccountCreator.createAccount` */
 export async function createAccount(data: CreateAccountData): Promise<void> {
   await runLegacy(AccountCreator.Tag.use((creator) => creator.createAccount(data, () => Effect.void)));
-}
-
-// ---------------------------------------------------------------- tags (TagRepository)
-
-/** Kotlin `tagRepository.findAll()` (the repository cache orders the list once it holds every tag). */
-export async function findAllTags(): Promise<readonly Tag[]> {
-  return runLegacy(TagRepository.Tag.use((repository) => repository.findAll()));
-}
-
-/** Kotlin `onTagSearch` body: tags whose name contains the lower-cased, trimmed query; every tag when blank. */
-export async function searchTags(query: string, lowerCase: (s: string) => string): Promise<readonly Tag[]> {
-  const result = NotBlankTrimmedString.from(lowerCase(query));
-  return runLegacy(
-    TagRepository.Tag.use((repository) =>
-      Result.isSuccess(result) ? repository.findByText(result.success.value) : repository.findAll(),
-    ),
-  );
-}
-
-/** Kotlin `onTagSaved`: creates the tag (lower-cased name); a blank name creates nothing (false). */
-export async function createTag(name: string, lowerCase: (s: string) => string): Promise<boolean> {
-  const result = NotBlankTrimmedString.from(lowerCase(name));
-  if (!Result.isSuccess(result)) return false;
-  await runLegacy(
-    Effect.gen(function* () {
-      const mapper = yield* TagMapper.Tag;
-      const repository = yield* TagRepository.Tag;
-      yield* repository.save(mapper.createNewTag(undefined, result.success));
-    }),
-  );
-  return true;
-}
-
-/** Kotlin `tagRepository.save(tag)` (rename) */
-export async function saveTag(tag: Tag): Promise<void> {
-  await runLegacy(TagRepository.Tag.use((repository) => repository.save(tag)));
-}
-
-/** Kotlin `tagRepository.deleteById(id)`: the tag and all its associations. */
-export async function deleteTag(tag: Tag): Promise<void> {
-  await runLegacy(TagRepository.Tag.use((repository) => repository.deleteById(tag.id)));
 }

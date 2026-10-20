@@ -20,7 +20,7 @@ import {
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
-import type { AccountData } from '@ivy/legacy/data/model/AccountData';
+import type { AccountTabItem } from '../logic/accountsTab';
 import { useAccountsTab } from '../hooks/useAccountsTab';
 
 function TotalBalanceCard({
@@ -66,8 +66,8 @@ export function AccountsTab({
   const hasAccounts = state.accountsData.length > 0;
   const openReorder = (): void => state.setReorderVisible(true);
 
-  const renderItem = ({ item }: { item: AccountData }): ReactNode => {
-    const open = (): void => openAccountTransactions(item.account.id.value);
+  const renderItem = ({ item }: { item: AccountTabItem }): ReactNode => {
+    const open = (): void => openAccountTransactions(item.account.id);
     return state.compactAccountsModeEnabled ? (
       <Card padding={0} style={{ overflow: 'hidden' }}>
         <AccountRow
@@ -98,7 +98,7 @@ export function AccountsTab({
     >
       <FlatList
         data={state.accountsData}
-        keyExtractor={(d) => d.account.id.value}
+        keyExtractor={(d) => d.account.id}
         renderItem={renderItem}
         ItemSeparatorComponent={() => <View style={{ height: state.compactAccountsModeEnabled ? space.s : space.m }} />}
         ListHeaderComponent={
@@ -137,13 +137,13 @@ export function AccountsTab({
         visible={state.reorderVisible}
         onDismiss={() => state.setReorderVisible(false)}
         items={state.accountsData}
-        keyOf={(d) => d.account.id.value}
+        keyOf={(d) => d.account.id}
         renderItem={(d) => (
           <ReorderItemLabel
-            iconName={d.account.icon?.id ?? 'account'}
-            color={d.account.color.value}
-            title={d.account.name.value}
-            subtitle={d.account.asset.code}
+            iconName={d.account.icon ?? 'account'}
+            color={d.account.color}
+            title={d.account.name}
+            subtitle={d.account.currency}
           />
         )}
         onReordered={state.reorder}

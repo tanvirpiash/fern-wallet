@@ -1,21 +1,21 @@
 /**
  * Accounts: `AccountCard` (Accounts tab: balance, base-currency balance, this month's income/expenses) and
- * `AccountRow` (compact row for lists and pickers; takes the legacy or the domain `Account`).
+ * `AccountRow` (compact row for lists and pickers).
  *
  * Functional reference: Kotlin `AccountsTab.AccountCard`.
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Card, FText, Icon, Icons, ItemIcon, ListRow, MoneyText, useFern } from '@ivy/fern/ui';
-import type { AccountData } from '@ivy/legacy/data/model/AccountData';
-import { accountInfo, type AnyAccount } from './internal';
+import type { Account } from '@ivy/features/accounts/data/accounts';
+import type { AccountTabItem } from '@ivy/features/accounts/logic/accountsTab';
 import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- AccountCard
 
 export interface AccountCardProps {
-  /** one item of `AccountsState.accountsData` */
-  data: AccountData;
+  /** one account of the Accounts tab */
+  data: AccountTabItem;
   baseCurrency: string;
   /** hide amounts (`hideTotalBalance` / hide-balance setting) */
   hideBalance?: boolean;
@@ -39,12 +39,12 @@ export function AccountCard({
 }: AccountCardProps): ReactNode {
   const { space } = useFern();
   const account = data.account;
-  const currency = account.asset.code;
-  const name = account.name.value;
+  const currency = account.currency;
+  const name = account.name;
   return (
     <Card onPress={onPress} onLongPress={onLongPress} accessibilityLabel={name} style={[{ gap: space.m }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <ItemIcon iconName={account.icon?.id ?? 'account'} color={account.color.value} />
+        <ItemIcon iconName={account.icon ?? 'account'} color={account.color} />
         <View style={{ flex: 1 }}>
           <FText variant="h3" numberOfLines={1}>
             {name}
@@ -90,13 +90,12 @@ export function AccountCard({
 // ---------------------------------------------------------------- AccountRow
 
 export interface AccountRowProps {
-  /** legacy `Account` (pickers, transactions, loans) or domain `Account` (`AccountData.account`) */
-  account: AnyAccount;
+  account: Account;
   /** balance in the account's currency; omit for no amount */
   balance?: number | null;
   /** the balance in the base currency (shown under it when the currencies differ) */
   balanceBaseCurrency?: number | null;
-  /** fallback currency for legacy accounts without one, and the base for `balanceBaseCurrency` */
+  /** fallback currency for accounts without one, and the base for `balanceBaseCurrency` */
   baseCurrency: string;
   hideBalance?: boolean;
   /** picker state: tinted background + check */
@@ -126,9 +125,8 @@ export function AccountRow({
   disabled,
   style,
 }: AccountRowProps): ReactNode {
-  const info = accountInfo(account);
-  const currency = info.currency ?? baseCurrency;
-  const sub = subtitle !== undefined ? subtitle : info.includeInBalance ? currency : `${currency} ${t('excluded')}`;
+  const currency = account.currency ?? baseCurrency;
+  const sub = subtitle !== undefined ? subtitle : account.includeInBalance ? currency : `${currency} ${t('excluded')}`;
   const right =
     trailing ??
     (balance != null ? (
@@ -148,9 +146,9 @@ export function AccountRow({
     ) : null);
   return (
     <ListRow
-      title={info.name}
+      title={account.name}
       subtitle={sub}
-      leading={<ItemIcon iconName={info.icon ?? 'account'} color={info.color} />}
+      leading={<ItemIcon iconName={account.icon ?? 'account'} color={account.color} />}
       trailing={right}
       selected={selected}
       onPress={onPress}

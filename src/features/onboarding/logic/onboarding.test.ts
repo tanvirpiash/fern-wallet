@@ -111,7 +111,7 @@ describe('onboarding logic', () => {
 
     const [food] = await categorySuggestions();
     await createCategory(food);
-    expect((await loadCategories()).map((it) => it.name.value)).toEqual([food.name]);
+    expect((await loadCategories()).map((it) => it.name)).toEqual([food.name]);
   });
 
   it('skip creates the preloaded accounts / categories', async () => {

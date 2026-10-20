@@ -1,6 +1,6 @@
 /**
  * Characterization of the transaction search (ported from `SearchViewModel.search`) on an in-memory database with the
- * real app runtime (`AllTrnsAct` + `TrnsWithDateDivsAct` through `runLegacy`).
+ * real app runtime (`TrnsWithDateDivsAct` through `runLegacy`).
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

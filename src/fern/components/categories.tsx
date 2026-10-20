@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import type { Category } from '@ivy/data/model/Category';
+import type { Category } from '@ivy/features/categories/data/categories';
 import { Card, FText, ItemIcon, ListRow, MoneyText, useFern, type MoneyKind } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 
@@ -54,8 +54,8 @@ export function CategoryRow({
   style,
 }: CategoryRowProps): ReactNode {
   const { space } = useFern();
-  const name = category.name.value;
-  const icon = <ItemIcon iconName={category.icon?.id ?? 'category'} color={category.color.value} />;
+  const name = category.name;
+  const icon = <ItemIcon iconName={category.icon ?? 'category'} color={category.color} />;
 
   if (stats != null && variant === 'default') {
     const kind = balanceKind(stats.monthlyBalance);

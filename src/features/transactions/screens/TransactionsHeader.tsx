@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import type { Category } from '@ivy/data/model/Category';
+import type { Category } from '@ivy/features/categories/data/categories';
 import {
   Badge,
   Button,
@@ -18,7 +18,7 @@ import {
   useFern,
 } from '@ivy/fern/ui';
 import { Constants } from '@ivy/legacy/Constants';
-import type { Account } from '@ivy/legacy/datamodel/Account';
+import type { Account } from '@ivy/features/accounts/data/accounts';
 import { balancePrefix } from '@ivy/legacy/utils/WalletUtil';
 import { t } from '@ivy/core/i18n';
 
@@ -52,9 +52,9 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
   const { space, radius } = useFern();
   const { account, category } = p;
 
-  const name = account?.name ?? category?.name?.value ?? (p.unspecified ? Constants.CATEGORY_UNSPECIFIED_NAME : '');
-  const iconName = account?.icon ?? category?.icon?.id ?? null;
-  const color = account?.color ?? category?.color?.value ?? null;
+  const name = account?.name ?? category?.name ?? (p.unspecified ? Constants.CATEGORY_UNSPECIFIED_NAME : '');
+  const iconName = account?.icon ?? category?.icon ?? null;
+  const color = account?.color ?? category?.color ?? null;
 
   // Kotlin `balancePrefix` is only used for categories.
   const prefix = category != null ? balancePrefix(p.income, p.expenses) : null;

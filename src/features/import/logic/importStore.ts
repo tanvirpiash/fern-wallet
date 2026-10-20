@@ -1,28 +1,17 @@
 /**
- * What the CSV importer reads and writes. Accounts, categories and transactions are saved through the legacy
- * repositories (`runLegacy`): their domain validation (trimmed non-blank names, currency codes, icons, positive
- * amounts, transfer accounts) decides what gets stored, exactly like the Kotlin importers. Plain table reads use the
- * data modules.
+ * What the CSV importer reads and writes. Accounts, categories and transactions are stored the way the Kotlin
+ * importers stored them through the repositories: their domain rules (trimmed non-blank names, currency codes, icons,
+ * positive amounts, transfer accounts) decide what gets stored (`accounts` / `categories` logic,
+ * `transactionRules.writeTransaction`). Plain table reads use the data modules.
  */
-import * as Effect from 'effect/Effect';
-import * as Result from 'effect/Result';
 import * as Crypto from 'expo-crypto';
-import { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import { runLegacy } from '@ivy/core/legacy';
-import { Category as DomainCategory, CategoryId } from '@ivy/data/model/Category';
-import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
-import { IconAsset } from '@ivy/data/model/primitive/IconAsset';
-import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
-import { AccountRepository } from '@ivy/data/repository/AccountRepository';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
-import { CurrencyRepository } from '@ivy/data/repository/CurrencyRepository';
-import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
+import { currencyCode } from '@ivy/core/money/currency';
+import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
 import { findAll as findAllAccounts, findMaxOrderNum } from '@ivy/features/accounts/data/accounts';
+import { saveAccount } from '@ivy/features/accounts/logic/accounts';
+import { findAllCategories, findMaxCategoryOrderNum, saveCategory } from '@ivy/features/categories/logic/categories';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
-import { toBigDecimal } from '@ivy/java/math';
-import { Account as LegacyAccount, toDomainAccount } from '@ivy/legacy/datamodel/Account';
-import { toEntity } from '@ivy/legacy/datamodel/TransactionExt';
+import { writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
 import { nextOrderNum } from '@ivy/wallet/domain/pure/util/IvyDomainUtils';
 import type { ImportedTransaction } from './csvImporter';
 
@@ -39,8 +28,7 @@ export async function loadAccounts(): Promise<NamedItem[]> {
 
 /** The valid categories (`CategoryRepository.findAll`), by order number. */
 export async function loadCategories(): Promise<NamedItem[]> {
-  const categories = await runLegacy(CategoryRepository.Tag.use((it) => it.findAll()));
-  return categories.map((it) => ({ id: it.id.value, name: it.name.value }));
+  return (await findAllCategories()).map((it) => ({ id: it.id, name: it.name }));
 }
 
 export async function loadBaseCurrency(): Promise<string> {
@@ -56,26 +44,28 @@ export interface NewAccount {
   readonly orderNum: number | null;
 }
 
-/** Saves a new account; resolves its id, or null when it isn't a valid account (e.g. a bad currency code). */
+/**
+ * Saves a new account (Kotlin legacy `Account.toDomainAccount` → `AccountRepository.save`); resolves its id, or null
+ * when it isn't a valid account (blank name, blank currency code).
+ */
 export async function createAccount(data: NewAccount): Promise<string | null> {
   const orderNum = data.orderNum ?? nextOrderNum(await findMaxOrderNum());
-  return runLegacy(
-    Effect.gen(function* () {
-      const currencyRepository = yield* CurrencyRepository.Tag;
-      const accountRepository = yield* AccountRepository.Tag;
-      const account = LegacyAccount({
-        name: data.name,
-        currency: data.currency,
-        color: data.color,
-        icon: data.icon,
-        orderNum,
-      });
-      const domainAccount = Result.getOrNull(yield* toDomainAccount(account, currencyRepository));
-      if (domainAccount == null) return null;
-      yield* accountRepository.save(domainAccount);
-      return account.id;
-    }),
-  );
+  const name = notBlankTrimmed(data.name);
+  const currency = currencyCode(data.currency);
+  if (name == null || currency == null) return null;
+  const id = Crypto.randomUUID();
+  await saveAccount({
+    name,
+    currency,
+    color: data.color,
+    icon: iconAsset(data.icon),
+    orderNum,
+    includeInBalance: true,
+    isSynced: true,
+    isDeleted: false,
+    id,
+  });
+  return id;
 }
 
 export interface NewCategory {
@@ -86,24 +76,24 @@ export interface NewCategory {
   readonly orderNum: number | null;
 }
 
-/** Saves a new category; resolves it (trimmed name), or null when the name is blank. */
+/**
+ * Saves a new category; resolves it (trimmed name), or null when the name is blank. Without an `orderNum` it goes
+ * after the highest one (Kotlin quirk kept: `findMaxOrderNum()` is 0 without categories, so the first gets 1).
+ */
 export async function createCategory(data: NewCategory): Promise<NamedItem | null> {
-  return runLegacy(
-    Effect.gen(function* () {
-      const categoryRepository = yield* CategoryRepository.Tag;
-      const name = Result.getOrNull(NotBlankTrimmedString.from(data.name));
-      if (name == null) return null;
-      const category = DomainCategory({
-        id: CategoryId(Crypto.randomUUID()),
-        name,
-        color: ColorInt(data.color),
-        icon: data.icon != null ? Result.getOrNull(IconAsset.from(data.icon)) : null,
-        orderNum: data.orderNum ?? nextOrderNum(yield* categoryRepository.findMaxOrderNum()),
-      });
-      yield* categoryRepository.save(category);
-      return { id: category.id.value, name: category.name.value };
-    }),
-  );
+  const name = notBlankTrimmed(data.name);
+  if (name == null) return null;
+  const id = Crypto.randomUUID();
+  await saveCategory({
+    name,
+    color: data.color,
+    icon: iconAsset(data.icon),
+    orderNum: data.orderNum ?? nextOrderNum(await findMaxCategoryOrderNum()),
+    isSynced: true,
+    isDeleted: false,
+    id,
+  });
+  return { id, name };
 }
 
 /**
@@ -111,25 +101,24 @@ export async function createCategory(data: NewCategory): Promise<NamedItem | nul
  * one the domain rejects (e.g. a transfer to the same account) is skipped silently.
  */
 export async function saveTransaction(transaction: ImportedTransaction): Promise<void> {
-  await runLegacy(
-    Effect.gen(function* () {
-      const transactionMapper = yield* TransactionMapper.Tag;
-      const transactionRepository = yield* TransactionRepository.Tag;
-      const legacy = LegacyTransaction({
-        id: transaction.id,
-        type: transaction.type,
-        amount: toBigDecimal(transaction.amount),
-        accountId: transaction.accountId,
-        toAccountId: transaction.toAccountId,
-        toAmount: toBigDecimal(transaction.toAmount),
-        dateTime: transaction.dateTime,
-        dueDate: transaction.dueDate,
-        categoryId: transaction.categoryId,
-        title: transaction.title,
-        description: transaction.description,
-      });
-      const domain = Result.getOrNull(yield* transactionMapper.toDomain(toEntity(legacy)));
-      if (domain != null) yield* transactionRepository.save(domain);
-    }),
-  );
+  await writeTransaction({
+    accountId: transaction.accountId,
+    type: transaction.type,
+    amount: transaction.amount,
+    toAccountId: transaction.toAccountId,
+    toAmount: transaction.toAmount,
+    title: transaction.title,
+    description: transaction.description,
+    dateTime: transaction.dateTime,
+    categoryId: transaction.categoryId,
+    dueDate: transaction.dueDate,
+    recurringRuleId: null,
+    paidForDateTime: null,
+    attachmentUrl: null,
+    loanId: null,
+    loanRecordId: null,
+    isSynced: false,
+    isDeleted: false,
+    id: transaction.id,
+  });
 }

@@ -57,7 +57,7 @@ export function PlannedPaymentsScreen(): ReactNode {
         accounts={state.accounts}
         baseCurrency={state.currency}
         onPress={state.openRule}
-        onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
+        onCategoryPress={(c) => openCategoryTransactions(c.id)}
         onAccountPress={(a) => openAccountTransactions(a.id)}
       />
     );

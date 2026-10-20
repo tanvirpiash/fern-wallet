@@ -4,26 +4,45 @@
  * writes (save, duplicate, delete, tag associations).
  *
  * The transaction is written the way the old repository path wrote it (legacy `Transaction` → domain `Transaction` →
- * entity, see `TransactionMapper`): `repositoryForm` reproduces that round trip — invalid transactions (zero amount,
- * no time, missing / deleted account, transfer without a distinct destination) aren't written, titles are trimmed
- * (blank → null), non-transfers lose `toAccountId`/`toAmount`, a settled transaction loses its due date, `isSynced`
- * becomes true and `attachmentUrl` null. Reading a transaction for editing goes through the same round trip (Kotlin
- * `TrnByIdAct`), so an invalid one opens as a new transaction.
+ * entity): `repositoryForm` / `writeTransaction` (`../../logic/transactionRules`) reproduce that round trip — invalid
+ * transactions (zero amount, no time, missing / deleted account, transfer without a distinct destination) aren't
+ * written, titles are trimmed (blank → null), non-transfers lose `toAccountId`/`toAmount`, a settled transaction loses
+ * its due date, `isSynced` becomes true and `attachmentUrl` null. Reading a transaction for editing goes through the
+ * same round trip (Kotlin `TrnByIdAct`), so an invalid one opens as a new transaction.
  */
 import * as Crypto from 'expo-crypto';
-import { Instant } from '@js-joda/core';
+import type { Instant } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
-import type { Category as DomainCategory } from '@ivy/data/model/Category';
-import { TagId } from '@ivy/data/model/Tag';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import { findCategory, loadCategories } from '@ivy/features/planned/logic/categories';
+import { notBlankTrimmed } from '@ivy/core/values';
+import type * as accounts from '@ivy/features/accounts/data/accounts';
+import { findAllCategories, findCategory, type Category } from '@ivy/features/categories/logic/categories';
 import * as loans from '@ivy/features/loans/data/loans';
-import * as tags from '@ivy/features/tags/data/tags';
+import {
+  associateTag,
+  findAllTags,
+  findTagsByIds,
+  findTagsByText,
+  findTagsOf,
+  newTag,
+  saveTag,
+  type Tag,
+} from '@ivy/features/tags/logic/tags';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
+import { repositoryForm, writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
 import { toBigDecimal } from '@ivy/java/math';
 
 export { TransactionType, type Transaction };
+export { repositoryForm, writeTransaction };
+export {
+  associateTag,
+  deleteTag,
+  findAllTags,
+  removeTagAssociation,
+  saveTag,
+  type Tag,
+} from '@ivy/features/tags/logic/tags';
+export type { Category };
 export type Account = accounts.Account;
 
 /** What the screen's arguments ask for (Kotlin `EditTransactionScreen`). */
@@ -35,68 +54,6 @@ export interface EditTransactionArgs {
 }
 
 // ---------------------------------------------------------------- the repository round trip
-
-/** An account the domain mapper accepts (Kotlin `AccountRepository.findById` → non-null). */
-async function isValidAccount(id: string): Promise<boolean> {
-  const account = await accounts.findById(id);
-  return account != null && !account.isDeleted && account.name.trim().length > 0;
-}
-
-const isPositive = (value: number): boolean => value > 0.0 && Number.isFinite(value);
-const notBlankTrimmed = (value: string | null): string | null => {
-  const trimmed = value?.trim() ?? '';
-  return trimmed.length > 0 ? trimmed : null;
-};
-
-/**
- * Kotlin `TransactionMapper.toDomain(entity)` then `toEntity()`: the row the old repository wrote / read for `t`, or
- * null when the domain mapping fails (the transaction isn't written / isn't found).
- */
-export async function repositoryForm(t: Transaction): Promise<Transaction | null> {
-  if (t.isDeleted) return null;
-  const time = t.dateTime ?? t.dueDate;
-  if (time == null) return null;
-  if (!(await isValidAccount(t.accountId))) return null;
-  if (!isPositive(t.amount)) return null;
-
-  let toAccountId: string | null = null;
-  let toAmount: number | null = null;
-  if (t.type === TransactionType.TRANSFER) {
-    if (t.toAccountId == null) return null;
-    if (t.accountId === t.toAccountId) return null; // self transfers aren't allowed
-    if (!(await isValidAccount(t.toAccountId))) return null;
-    toAccountId = t.toAccountId;
-    toAmount = t.toAmount != null && isPositive(t.toAmount) ? t.toAmount : t.amount;
-  }
-
-  const settled = t.dateTime != null;
-  return {
-    accountId: t.accountId,
-    type: t.type,
-    amount: t.amount,
-    toAccountId,
-    toAmount,
-    title: notBlankTrimmed(t.title),
-    description: notBlankTrimmed(t.description),
-    dateTime: settled ? time : null,
-    categoryId: t.categoryId,
-    dueDate: settled ? null : time,
-    recurringRuleId: t.recurringRuleId,
-    paidForDateTime: t.paidForDateTime,
-    attachmentUrl: null,
-    loanId: t.loanId,
-    loanRecordId: t.loanRecordId,
-    isSynced: true,
-    isDeleted: false,
-    id: t.id,
-  };
-}
-
-/** Kotlin `transactionRepo.save(toDomain(transaction))`: nothing is written when the mapping fails. */
-export async function writeTransaction(t: Transaction): Promise<void> {
-  const row = await repositoryForm(t);
-  if (row != null) await transactions.save(row);
-}
 
 /**
  * Kotlin `TrnByIdAct` (repository read → domain → legacy model): the transaction to edit, or null when it doesn't
@@ -150,10 +107,10 @@ export function defaultAccountId(
 }
 
 /** Kotlin `sortCategories()`: by `orderNum`, or by name when "sort categories ascending" is on. */
-export async function loadSortedCategories(ascending: boolean): Promise<DomainCategory[]> {
-  const list = await loadCategories();
+export async function loadSortedCategories(ascending: boolean): Promise<Category[]> {
+  const list = await findAllCategories();
   if (!ascending) return list;
-  return [...list].sort((a, b) => (a.name.value < b.name.value ? -1 : a.name.value > b.name.value ? 1 : 0));
+  return [...list].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
 export { findCategory };
@@ -361,43 +318,32 @@ export async function deleteTransaction(id: string): Promise<void> {
  */
 export async function duplicateTransaction(
   loaded: Transaction,
-  tagIds: readonly TagId[],
+  tagIds: readonly string[],
   now: Instant,
 ): Promise<string> {
   const id = Crypto.randomUUID();
   await writeTransaction({ ...loaded, id, dateTime: now });
-  for (const tagId of await existingTagIds(tagIds)) await associateTag(id, tagId);
+  for (const tag of await findTagsByIds(tagIds)) await associateTag(id, tag.id);
   return id;
 }
 
 // ---------------------------------------------------------------- tag associations
 
-/** A tag the domain mapper accepts (Kotlin `TagMapper.toDomain`: the name must not be blank). */
-const validTag = (tag: tags.Tag): boolean => tag.name.trim().length > 0;
-
-/** Kotlin `tagRepository.findByIds(ids)`: the ids of the tags that still exist. */
-async function existingTagIds(ids: readonly TagId[]): Promise<TagId[]> {
-  if (ids.length === 0) return [];
-  const found = await tags.findByIds(ids.map((it) => it.value));
-  return ids.filter((id) => found.some((tag) => tag.id === id.value && validTag(tag)));
-}
-
 /** Kotlin `tagRepository.findByAssociatedId(id).map { it.id }` */
-export async function associatedTagIds(transactionId: string): Promise<TagId[]> {
-  return (await tags.findTagsByAssociatedId(transactionId)).filter(validTag).map((tag) => TagId(tag.id));
+export async function associatedTagIds(transactionId: string): Promise<string[]> {
+  return (await findTagsOf(transactionId)).map((tag) => tag.id);
 }
 
-/** Kotlin `tagRepository.associateTagToEntity(associationId, tagId)` */
-export async function associateTag(transactionId: string, tagId: TagId): Promise<void> {
-  await tags.saveAssociation({
-    tagId: tagId.value,
-    associatedId: transactionId,
-    lastSyncedTime: Instant.EPOCH,
-    isDeleted: false,
-  });
+/** Kotlin `onTagSearch` body: tags whose name contains the lower-cased, trimmed query; every tag when blank. */
+export async function searchTags(query: string, lowerCase: (s: string) => string): Promise<Tag[]> {
+  const text = notBlankTrimmed(lowerCase(query));
+  return text != null ? findTagsByText(text) : findAllTags();
 }
 
-/** Kotlin `tagRepository.removeTagAssociation(associationId, tagId)` */
-export async function removeTagAssociation(transactionId: string, tagId: TagId): Promise<void> {
-  await tags.deleteAssociation(tagId.value, transactionId);
+/** Kotlin `onTagSaved`: creates the tag (lower-cased, trimmed name); a blank name creates nothing (false). */
+export async function createTag(name: string, lowerCase: (s: string) => string): Promise<boolean> {
+  const tagName = notBlankTrimmed(lowerCase(name));
+  if (tagName == null) return false;
+  await saveTag(newTag(tagName));
+  return true;
 }

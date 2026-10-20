@@ -1,55 +1,12 @@
 /**
- * Shared helpers for the Fern domain components: account normalisation, form sessions and the
+ * Shared helpers for the Fern domain components: form sessions and the
  * navigation targets the Kotlin list items used.
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { Account as DomainAccount } from '@ivy/data/model/Account';
 import type { UUID } from '@ivy/kotlin/UUID';
-import type { Account } from '@ivy/legacy/datamodel/Account';
 import { Routes } from '@ivy/navigation/Screens';
-
-// ---------------------------------------------------------------- accounts
-
-/** Either account model: legacy `Account` (transactions, pickers, loans) or domain `Account` (`AccountData`). */
-export type AnyAccount = Account | DomainAccount;
-
-/** The display fields of an account, whichever model it comes from. */
-export interface AccountInfo {
-  readonly id: UUID;
-  readonly name: string;
-  readonly color: number;
-  readonly icon: string | null;
-  /** null for a legacy account without its own currency (= base currency) */
-  readonly currency: string | null;
-  readonly includeInBalance: boolean;
-}
-
-function isDomainAccount(a: AnyAccount): a is DomainAccount {
-  return 'asset' in a;
-}
-
-export function accountInfo(a: AnyAccount): AccountInfo {
-  if (isDomainAccount(a)) {
-    return {
-      id: a.id.value,
-      name: a.name.value,
-      color: a.color.value,
-      icon: a.icon?.id ?? null,
-      currency: a.asset.code,
-      includeInBalance: a.includeInBalance,
-    };
-  }
-  return {
-    id: a.id,
-    name: a.name,
-    color: a.color,
-    icon: a.icon,
-    currency: a.currency,
-    includeInBalance: a.includeInBalance,
-  };
-}
 
 // ---------------------------------------------------------------- sheets
 
