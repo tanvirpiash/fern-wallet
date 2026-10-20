@@ -1,5 +1,4 @@
 import * as Layer from 'effect/Layer';
-import { AccountsViewModel } from '@ivy/accounts/AccountsViewModel';
 import { appContext, Context } from '@ivy/android/content/Context';
 import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
@@ -13,14 +12,11 @@ import { AppStarter } from '@ivy/domain/AppStarter';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
-import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
 import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
-import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { CSVViewModel } from '@ivy/importdata/csv/CSVViewModel';
 import { ImportViewModel } from '@ivy/importdata/csvimport/ImportViewModel';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
-import { MainViewModel } from '@ivy/main/MainViewModel';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
@@ -50,6 +46,11 @@ import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/ac
 import { CalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
 import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transaction/TrnsWithRangeAndAccFiltersAct';
 import { HistoryTrnsAct } from '@ivy/wallet/domain/action/transaction/HistoryTrnsAct';
+import { HistoryWithDateDivsAct } from '@ivy/wallet/domain/action/transaction/HistoryWithDateDivsAct';
+import { UpcomingAct } from '@ivy/wallet/domain/action/viewmodel/home/UpcomingAct';
+import { OverdueAct } from '@ivy/wallet/domain/action/viewmodel/home/OverdueAct';
+import { CalcIncomeExpenseAct } from '@ivy/wallet/domain/action/wallet/CalcIncomeExpenseAct';
+import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
 
 /**
  * Created by iliyan on 24.02.18.
@@ -86,7 +87,6 @@ export class IvyAndroidApp {
         AppStarter,
         // RootActivity @Inject fields
         IvyWalletCtx,
-        CustomerJourneyCardsProvider,
         TimeConverter,
         TimeProvider,
         TimeFormatter,
@@ -134,6 +134,12 @@ export class IvyAndroidApp {
         ExportCsvUseCase,
         // legacy services the migrated features call through `runLegacy` (categories, budgets)
         HistoryTrnsAct,
+        // `runLegacy` services of the Expo-native main / home / accounts tabs (src/features/home, accounts, main)
+        HistoryWithDateDivsAct,
+        UpcomingAct,
+        OverdueAct,
+        CalcIncomeExpenseAct,
+        AccountDataAct,
       ),
       ...IvyAndroidApp.viewModelLayers(),
     );
@@ -142,9 +148,6 @@ export class IvyAndroidApp {
   /** Every `@HiltViewModel`'s dependencies (`viewModelDeps`). */
   private static viewModelLayers(): Layer.Layer<unknown>[] {
     return [
-      MainViewModel.deps,
-      HomeViewModel.deps,
-      AccountsViewModel.deps,
       OnboardingViewModel.deps,
       EditTransactionViewModel.deps,
       ImportViewModel.deps,

@@ -21,7 +21,7 @@ import type { RootScreen } from '@ivy/domain/RootScreen';
 import { FernRoot } from '@ivy/fern/ui/FernRoot';
 import { fernModeOf } from '@ivy/fern/ui/theme/FernTheme';
 import { fernFontAssets } from '@ivy/fern/ui/theme/fonts';
-import { CustomerJourneyCardsProvider } from '@ivy/home/customerjourney/CustomerJourneyCardsProvider';
+import { dismissCustomerJourneyCard } from '@ivy/features/home/logic/customerJourney';
 import { LocalDate, LocalTime } from '@ivy/java/time';
 import { Constants } from '@ivy/legacy/Constants';
 import { LocalRootScreen } from '@ivy/legacy/IvyComposeApp';
@@ -62,7 +62,6 @@ export class RootActivity implements RootScreen {
   /** NOTE(port): `@Inject lateinit var` fields -> resolved from the app runtime once, in `create()`. */
   private constructor(
     readonly ivyContext: IvyWalletCtx,
-    readonly customerJourneyLogic: CustomerJourneyCardsProvider,
     readonly timeConverter: TimeConverter,
     readonly timeProvider: TimeProvider,
     readonly timeFormatter: TimeFormatter,
@@ -74,7 +73,6 @@ export class RootActivity implements RootScreen {
       Effect.gen(function* () {
         return new RootActivity(
           yield* IvyWalletCtx.Tag,
-          yield* CustomerJourneyCardsProvider.Tag,
           yield* TimeConverter.Tag,
           yield* TimeProvider.Tag,
           yield* TimeFormatter.Tag,
@@ -256,7 +254,8 @@ export class RootActivity implements RootScreen {
             // reviewed or not, or even whether the review dialog was shown. Thus, no
             // matter the result, we continue our app flow.
             if (dismissReviewCard) {
-              this.customerJourneyLogic.dismissCard(CustomerJourneyCardsProvider.rateUsCard());
+              // Kotlin `customerJourneyLogic.dismissCard(CustomerJourneyCardsProvider.rateUsCard())`
+              dismissCustomerJourneyCard('rate_us');
             }
 
             this.openGooglePlayAppPage(packageName);
