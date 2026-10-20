@@ -10,10 +10,10 @@
  */
 import { unzipSync, zipSync } from 'fflate';
 import { Directory, File, Paths } from 'expo-file-system';
-import { currencyCode } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import * as accountsTable from '@ivy/features/accounts/data/accounts';
 import type { Account } from '@ivy/features/accounts/data/accounts';
+import { saveAccounts, toValidAccount } from '@ivy/features/accounts/logic/accounts';
 import * as budgetsTable from '@ivy/features/budgets/data/budgets';
 import * as categoriesTable from '@ivy/features/categories/data/categories';
 import type { Category } from '@ivy/features/categories/data/categories';
@@ -221,50 +221,14 @@ async function mergeExistingAccountsAndCategories(json: string): Promise<string>
   return out;
 }
 
-/** Kotlin `NotBlankTrimmedString.from`: trimmed, null when blank. */
-function notBlankTrimmed(text: string): string | null {
-  const trimmed = text.trim();
-  return trimmed.length === 0 ? null : trimmed;
-}
-
-/** Kotlin `IconAsset.from`: trimmed, lower case; null when blank or containing a space. */
-function iconAsset(icon: string): string | null {
-  const trimmed = notBlankTrimmed(icon);
-  return trimmed == null || trimmed.includes(' ') ? null : trimmed.toLowerCase();
-}
-
 /**
- * A backup account as Kotlin saved it (`AccountMapper.toDomain` → `AccountRepository.saveMany` → `toEntity`): deleted
- * accounts and blank names are dropped; currency trimmed + upper case (else the base currency); icon normalized;
- * `isSynced = true`, `isDeleted = false`.
+ * Backup accounts as Kotlin saved them (`AccountMapper.toDomain` → `AccountRepository.saveMany` → `toEntity`):
+ * deleted accounts and blank names are dropped; currency trimmed + upper case (else the base currency); icon
+ * normalized; `isSynced = true`, `isDeleted = false`.
  */
-async function importedAccount(account: Account, baseCurrency: () => Promise<string>): Promise<Account | null> {
-  if (account.isDeleted) return null;
-  const name = notBlankTrimmed(account.name);
-  if (name == null) return null;
-  const currency = account.currency != null ? currencyCode(account.currency) : null;
-  return {
-    name,
-    currency: currency ?? (await baseCurrency()),
-    color: account.color,
-    icon: account.icon != null ? iconAsset(account.icon) : null,
-    orderNum: account.orderNum,
-    includeInBalance: account.includeInBalance,
-    isSynced: true,
-    isDeleted: false,
-    id: account.id,
-  };
-}
-
 async function saveImportedAccounts(backupAccounts: readonly Account[]): Promise<void> {
-  let base: Promise<string> | null = null;
-  const baseCurrency = () => (base ??= getBaseCurrency());
-  const accounts: Account[] = [];
-  for (const it of backupAccounts) {
-    const account = await importedAccount(it, baseCurrency);
-    if (account != null) accounts.push(account);
-  }
-  await accountsTable.saveMany(accounts);
+  const baseCurrency = await getBaseCurrency();
+  await saveAccounts(backupAccounts.flatMap((it) => toValidAccount(it, baseCurrency) ?? []));
 }
 
 const toBoolean = (text: string): boolean => text.toLowerCase() === 'true';

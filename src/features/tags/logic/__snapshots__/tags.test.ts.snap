@@ -1,0 +1,165 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tags (TagRepository / TagMapper) > invalid rows > reads (golden): findAll, findById, findByIds, findByText, by associated id 1`] = `
+{
+  "findAll": [],
+  "findByAllTagsForAssociations": {},
+  "findByAssociatedId missing": [],
+  "findByAssociatedId notATransaction": [],
+  "findByAssociatedId tx1": [],
+  "findByAssociatedId tx2": [],
+  "findByAssociatedId tx3": [],
+  "findByAssociatedId tx4": [],
+  "findByAssociatedId tx5": [],
+  "findByAssociatedId(ids)": {},
+  "findById missing": null,
+  "findById work": null,
+  "findByIds": [],
+  "findByText ": [],
+  "findByText o": [],
+  "findByText work": [],
+  "findByText zzz": [],
+}
+`;
+
+exports[`tags (TagRepository / TagMapper) > multi-currency > reads (golden): findAll, findById, findByIds, findByText, by associated id 1`] = `
+{
+  "findAll": [],
+  "findByAllTagsForAssociations": {},
+  "findByAssociatedId missing": [],
+  "findByAssociatedId notATransaction": [],
+  "findByAssociatedId tx1": [],
+  "findByAssociatedId tx2": [],
+  "findByAssociatedId tx3": [],
+  "findByAssociatedId tx4": [],
+  "findByAssociatedId tx5": [],
+  "findByAssociatedId(ids)": {},
+  "findById missing": null,
+  "findById work": null,
+  "findByIds": [],
+  "findByText ": [],
+  "findByText o": [],
+  "findByText work": [],
+  "findByText zzz": [],
+}
+`;
+
+exports[`tags (TagRepository / TagMapper) > no settings > reads (golden): findAll, findById, findByIds, findByText, by associated id 1`] = `
+{
+  "findAll": [],
+  "findByAllTagsForAssociations": {},
+  "findByAssociatedId missing": [],
+  "findByAssociatedId notATransaction": [],
+  "findByAssociatedId tx1": [],
+  "findByAssociatedId tx2": [],
+  "findByAssociatedId tx3": [],
+  "findByAssociatedId tx4": [],
+  "findByAssociatedId tx5": [],
+  "findByAssociatedId(ids)": {},
+  "findById missing": null,
+  "findById work": null,
+  "findByIds": [],
+  "findByText ": [],
+  "findByText o": [],
+  "findByText work": [],
+  "findByText zzz": [],
+}
+`;
+
+exports[`tags (TagRepository / TagMapper) > tagged > reads (golden): findAll, findById, findByIds, findByText, by associated id 1`] = `
+{
+  "findAll": [
+    "newest "newest" icon=- created=2023-01-01T00:00:00Z",
+    "home "home" icon=house created=2021-06-01T00:00:00Z",
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+    "sameSecond "trip" icon=- created=2020-01-01T10:00:00.900Z",
+    "deleted "old" icon=- created=2019-01-01T00:00:00Z",
+  ],
+  "findByAllTagsForAssociations": {
+    "notATransaction": [
+      "work",
+    ],
+    "tx1": [
+      "work",
+      "home",
+      "blank",
+    ],
+    "tx2": [
+      "deleted",
+      "missingTag",
+    ],
+    "tx3": [
+      "blank",
+    ],
+    "tx4": [
+      "sameSecond",
+      "work",
+    ],
+  },
+  "findByAssociatedId missing": [],
+  "findByAssociatedId notATransaction": [
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+  ],
+  "findByAssociatedId tx1": [
+    "home "home" icon=house created=2021-06-01T00:00:00Z",
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+  ],
+  "findByAssociatedId tx2": [
+    "deleted "old" icon=- created=2019-01-01T00:00:00Z",
+  ],
+  "findByAssociatedId tx3": [],
+  "findByAssociatedId tx4": [
+    "sameSecond "trip" icon=- created=2020-01-01T10:00:00.900Z",
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+  ],
+  "findByAssociatedId tx5": [],
+  "findByAssociatedId(ids)": {
+    "notATransaction": [
+      "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+    ],
+    "tx1": [
+      "home "home" icon=house created=2021-06-01T00:00:00Z",
+      "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+    ],
+    "tx2": [
+      "deleted "old" icon=- created=2019-01-01T00:00:00Z",
+    ],
+    "tx3": [],
+    "tx4": [
+      "sameSecond "trip" icon=- created=2020-01-01T10:00:00.900Z",
+      "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+    ],
+  },
+  "findById blank": null,
+  "findById deleted": "deleted "old" icon=- created=2019-01-01T00:00:00Z",
+  "findById home": "home "home" icon=house created=2021-06-01T00:00:00Z",
+  "findById missing": null,
+  "findById newest": "newest "newest" icon=- created=2023-01-01T00:00:00Z",
+  "findById sameSecond": "sameSecond "trip" icon=- created=2020-01-01T10:00:00.900Z",
+  "findById work": "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+  "findByIds": [
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+    "home "home" icon=house created=2021-06-01T00:00:00Z",
+    "deleted "old" icon=- created=2019-01-01T00:00:00Z",
+    "sameSecond "trip" icon=- created=2020-01-01T10:00:00.900Z",
+    "newest "newest" icon=- created=2023-01-01T00:00:00Z",
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+  ],
+  "findByText ": [
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+    "home "home" icon=house created=2021-06-01T00:00:00Z",
+    "deleted "old" icon=- created=2019-01-01T00:00:00Z",
+    "sameSecond "trip" icon=- created=2020-01-01T10:00:00.900Z",
+    "newest "newest" icon=- created=2023-01-01T00:00:00Z",
+  ],
+  "findByText o": [
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+    "home "home" icon=house created=2021-06-01T00:00:00Z",
+    "deleted "old" icon=- created=2019-01-01T00:00:00Z",
+  ],
+  "findByText work": [
+    "work "work" icon=- created=2020-01-01T10:00:00.100Z",
+  ],
+  "findByText zzz": [],
+}
+`;

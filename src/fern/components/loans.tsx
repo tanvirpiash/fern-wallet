@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { LoanType } from '@ivy/data/model/LoanType';
+import { LoanType } from '@ivy/features/loans/data/loans';
 import { Badge, Card, ColorDot, FText, ItemIcon, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { humanReadableType } from '@ivy/legacy/LoanExt';

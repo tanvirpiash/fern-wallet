@@ -9,9 +9,7 @@ import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test
 import { queryFirst } from '@ivy/core/db/database';
 import { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { runLegacy } from '@ivy/core/legacy';
-import { AccountId } from '@ivy/data/model/Account';
-import { AccountRepository } from '@ivy/data/repository/AccountRepository';
+import { findAccount } from '@ivy/features/accounts/logic/accounts';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { toBigDecimal } from '@ivy/java/math';
 import { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
@@ -340,7 +338,7 @@ describe('loadTransactionsScreen', () => {
       await queryFirst('SELECT isDeleted, isSynced FROM planned_payment_rules WHERE id = :id', { id: 'rule1' }),
     ).toEqual({ isDeleted: 1, isSynced: 0 });
     // the legacy repository cache (it served acc3 above) forgot it too
-    expect(await runLegacy(AccountRepository.Tag.use((it) => it.findById(AccountId('acc3'))))).toBeNull();
+    expect(await findAccount('acc3')).toBeNull();
     const data = await loadTransactionsScreen(target({ accountId: 'acc1' }), PERIOD, 1);
     expect(ids(data.accounts)).toEqual(['acc1', 'acc2']);
   });

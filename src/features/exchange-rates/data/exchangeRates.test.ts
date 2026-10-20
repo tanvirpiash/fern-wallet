@@ -1,46 +1,25 @@
 /**
- * Equivalence (domain pass D2a) of the `exchange_rates` table module with the old `ExchangeRatesRepository` /
- * `ExchangeRateMapper` (real app runtime, realistic data sets): the same rows are skipped (blank code, non-positive
- * rate), codes are normalized the same way and the writes store the same rows. Plus a characterization.
+ * Characterization of the `exchange_rates` table module as the replacement of the old `ExchangeRatesRepository` /
+ * `ExchangeRateMapper` (domain pass D2a): rows with a blank code or a non-positive rate are skipped, codes are
+ * trimmed + upper case, writes upsert by (base currency, currency).
+ *
+ * Equivalence evidence: in commit 801f754 ("D2a (1/2)") this file compared every read / write with the old repository
+ * (real app runtime) — all equal; the snapshots were recorded from the unchanged module right after.
  */
 import * as Effect from 'effect/Effect';
-import * as Stream from 'effect/Stream';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import { DATA_SETS, INVALID_ROWS, seed } from '../../../../test/repositoryDataSets';
 import { queryAll } from '@ivy/core/db/database';
 import { runLegacy } from '@ivy/core/legacy';
-import { ExchangeRate as DomainRate } from '@ivy/data/model/ExchangeRate';
-import { AssetCode } from '@ivy/data/model/primitive/AssetCode';
-import { PositiveDouble } from '@ivy/data/model/primitive/PositiveDouble';
 import { ExchangeRatesRepository } from '@ivy/data/repository/ExchangeRatesRepository';
 import { initAppRuntime } from '@ivy/di/AppRuntime';
 import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
-import {
-  deleteAllRates,
-  deleteRate,
-  findAllRates,
-  findManualOverrides,
-  saveRate,
-  saveRates,
-  type ExchangeRate,
-} from './exchangeRates';
-
-const old = <A>(f: (repository: ExchangeRatesRepository) => Effect.Effect<A>): Promise<A> =>
-  // not in the app layer (only LogoutLogic depends on it): built from its own layer
-  runLegacy(Effect.provide(ExchangeRatesRepository.Tag.use(f), ExchangeRatesRepository.layer));
-
-const toDomain = (it: ExchangeRate): DomainRate =>
-  DomainRate({
-    baseCurrency: AssetCode.unsafe(it.baseCurrency),
-    currency: AssetCode.unsafe(it.currency),
-    rate: PositiveDouble.unsafe(it.rate),
-    manualOverride: it.manualOverride,
-  });
+import { deleteAllRates, deleteRate, findAllRates, findManualOverrides, saveRate, saveRates } from './exchangeRates';
 
 const rows = () => queryAll('SELECT * FROM exchange_rates ORDER BY baseCurrency, currency');
 
-describe('exchange rates ≡ ExchangeRatesRepository / ExchangeRateMapper', () => {
+describe('exchange rates (ExchangeRatesRepository / ExchangeRateMapper)', () => {
   beforeAll(async () => {
     await inMemoryIvyRoomDatabase();
     await initAppRuntime(IvyAndroidApp.appLayer());
@@ -50,41 +29,37 @@ describe('exchange rates ≡ ExchangeRatesRepository / ExchangeRateMapper', () =
   describe.each(DATA_SETS)('$name', (set) => {
     beforeAll(() => seed(set));
 
-    it('findAll / findAllManuallyOverridden', async () => {
-      const first = await old((r) =>
-        Effect.map(Stream.runHead(r.findAll()), (it) => (it._tag === 'Some' ? it.value : [])),
-      );
-      expect((await findAllRates()).map(toDomain)).toEqual(first);
-      expect((await findManualOverrides()).map(toDomain)).toEqual(await old((r) => r.findAllManuallyOverridden()));
+    it('reads (golden): findAll / findAllManuallyOverridden', async () => {
+      expect({ findAll: await findAllRates(), manual: await findManualOverrides() }).toMatchSnapshot();
     });
 
-    it('save / saveMany / delete write the same rows', async () => {
-      const valid = await findAllRates();
-      const copies = valid.map((it) => ({ ...it, currency: `${it.currency}X` }));
-      await old((r) => r.saveManyRates(copies.map(toDomain)));
-      const oldRows = await rows();
-      for (const it of copies) {
-        await old((r) =>
-          r.deleteByBaseCurrencyAndCurrency(AssetCode.unsafe(it.baseCurrency), AssetCode.unsafe(it.currency)),
-        );
-      }
+    it('writes: saveMany / save upsert, delete by (base, currency)', async () => {
+      const copies = (await findAllRates()).map((it) => ({ ...it, currency: `${it.currency}X` }));
+      const before = await rows();
       await saveRates(copies);
-      expect(await rows()).toEqual(oldRows);
+      expect((await rows()).length).toBe(before.length + copies.length);
       for (const it of copies) await deleteRate(it.baseCurrency, it.currency);
+      expect(await rows()).toEqual(before);
       for (const it of copies) {
-        await old((r) => r.save(toDomain(it)));
-        const oldRow = await rows();
-        await deleteRate(it.baseCurrency, it.currency);
         await saveRate(it);
-        expect(await rows()).toEqual(oldRow);
+        await saveRate({ ...it, rate: it.rate * 2 });
+        expect((await findAllRates()).filter((r) => r.currency === it.currency)).toEqual([
+          { ...it, rate: it.rate * 2 },
+        ]);
         await deleteRate(it.baseCurrency, it.currency);
       }
     });
   });
 
-  it('deleteAll', async () => {
+  it('deleteAll (and the LogoutLogic adapter)', async () => {
     await seed(INVALID_ROWS);
-    await old((r) => r.deleteAll());
+    // not in the app layer (only LogoutLogic depends on it): built from its own layer
+    await runLegacy(
+      Effect.provide(
+        ExchangeRatesRepository.Tag.use((it) => it.deleteAll()),
+        ExchangeRatesRepository.layer,
+      ),
+    );
     expect(await rows()).toEqual([]);
     await seed(INVALID_ROWS);
     await deleteAllRates();

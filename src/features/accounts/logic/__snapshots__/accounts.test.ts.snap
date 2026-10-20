@@ -1,0 +1,61 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`accounts (AccountRepository / AccountMapper / CurrencyRepository) > invalid rows > reads (golden): base currency, findAll, findById of every row 1`] = `
+{
+  "baseCurrency": "BGN",
+  "findAll": [
+    "usd "Cash" USD icon=- order=0 inBalance=true synced=false",
+    "other "Other" EUR icon=- order=1 inBalance=true synced=false",
+    "none "Default" BGN icon=- order=4 inBalance=true synced=false",
+  ],
+  "findById blankName": null,
+  "findById deleted": null,
+  "findById missing": null,
+  "findById none": "none "Default" BGN icon=- order=4 inBalance=true synced=false",
+  "findById other": "other "Other" EUR icon=- order=1 inBalance=true synced=false",
+  "findById usd": "usd "Cash" USD icon=- order=0 inBalance=true synced=false",
+}
+`;
+
+exports[`accounts (AccountRepository / AccountMapper / CurrencyRepository) > multi-currency > reads (golden): base currency, findAll, findById of every row 1`] = `
+{
+  "baseCurrency": "EUR",
+  "findAll": [
+    "usd "Cash" USD icon=cash order=0 inBalance=true synced=false",
+    "eur "Bank" EUR icon=bank order=1 inBalance=true synced=false",
+    "gbp "London" GBP icon=- order=2 inBalance=false synced=false",
+    "none "No currency" EUR icon=- order=3 inBalance=true synced=false",
+    "blank "Blank currency" EUR icon=- order=4 inBalance=true synced=false",
+  ],
+  "findById blank": "blank "Blank currency" EUR icon=- order=4 inBalance=true synced=false",
+  "findById eur": "eur "Bank" EUR icon=bank order=1 inBalance=true synced=false",
+  "findById gbp": "gbp "London" GBP icon=- order=2 inBalance=false synced=false",
+  "findById missing": null,
+  "findById none": "none "No currency" EUR icon=- order=3 inBalance=true synced=false",
+  "findById usd": "usd "Cash" USD icon=cash order=0 inBalance=true synced=false",
+}
+`;
+
+exports[`accounts (AccountRepository / AccountMapper / CurrencyRepository) > no settings > reads (golden): base currency, findAll, findById of every row 1`] = `
+{
+  "baseCurrency": "USD",
+  "findAll": [
+    "none "Wallet" USD icon=- order=0 inBalance=true synced=false",
+  ],
+  "findById missing": null,
+  "findById none": "none "Wallet" USD icon=- order=0 inBalance=true synced=false",
+}
+`;
+
+exports[`accounts (AccountRepository / AccountMapper / CurrencyRepository) > tagged > reads (golden): base currency, findAll, findById of every row 1`] = `
+{
+  "baseCurrency": "USD",
+  "findAll": [
+    "usd "Cash" USD icon=- order=0 inBalance=true synced=false",
+    "eur "Euro" EUR icon=- order=1 inBalance=true synced=false",
+  ],
+  "findById eur": "eur "Euro" EUR icon=- order=1 inBalance=true synced=false",
+  "findById missing": null,
+  "findById usd": "usd "Cash" USD icon=- order=0 inBalance=true synced=false",
+}
+`;

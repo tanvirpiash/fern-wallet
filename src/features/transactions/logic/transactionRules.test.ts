@@ -1,8 +1,13 @@
 /**
- * Equivalence (domain pass D2a) of the transaction rules / reads with the old `TransactionRepository` +
- * `TransactionMapper` (through the real app runtime) on realistic data sets, and a characterization of the new
- * functions (inline snapshots, recorded after the old and new results matched).
+ * Characterization of the transaction rules / repository reads (domain pass D2a) on realistic data sets.
+ *
+ * Equivalence evidence: in commit 801f754 ("D2a (1/2)") this file compared every read / write with the old
+ * `TransactionRepository` + `TransactionMapper` (real app runtime) — all equal. The snapshots
+ * (`__snapshots__/transactionRules.test.ts.snap`, inline ones below) were recorded from the unchanged new functions
+ * right after; they are the golden output of the old repository. The remaining "adapter" tests check the thin
+ * `TransactionRepository` / `TransactionMapper` adapters the legacy Acts still use against the new functions.
  */
+import * as Effect from 'effect/Effect';
 import * as Result from 'effect/Result';
 import type { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -12,7 +17,7 @@ import { runLegacy } from '@ivy/core/legacy';
 import type { TransactionEntity } from '@ivy/data/db/entity/TransactionEntity';
 import { AccountId } from '@ivy/data/model/Account';
 import { CategoryId } from '@ivy/data/model/Category';
-import { TransactionId, type Transaction as DomainTransaction } from '@ivy/data/model/Transaction';
+import type { Transaction as DomainTransaction } from '@ivy/data/model/Transaction';
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { toDomainTransactions } from '@ivy/data/repository/tableModels';
@@ -21,6 +26,7 @@ import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as table from '../data/transactions';
 import {
   allTransactionTagIds,
+  findAllByLoanId,
   findAllTransactions,
   findByAccountAndBetween,
   findByCategoryAndBetween,
@@ -34,7 +40,6 @@ import {
   findIncomeByAccount,
   findLoanRecordTransaction,
   findLoanTransaction,
-  findAllByLoanId,
   findToAccountAndBetween,
   findTransaction,
   findTransactionsBetween,
@@ -56,11 +61,11 @@ const TO = at('2100-01-01T00:00:00Z');
 const NARROW_FROM = at('2022-05-10T12:00:00Z');
 const NARROW_TO = at('2022-06-15T00:00:00Z');
 
-const old = <A>(f: (repository: TransactionRepository) => import('effect/Effect').Effect<A>): Promise<A> =>
-  runLegacy(TransactionRepository.Tag.use(f));
-
-const domain = (rows: readonly Transaction[], tags?: ReadonlyMap<string, readonly string[]>) =>
-  toDomainTransactions(rows, tags);
+// the adapters aren't in the app layer any more (no new code calls them): built from their own layer
+const old = <A>(f: (repository: TransactionRepository) => Effect.Effect<A>): Promise<A> =>
+  runLegacy(Effect.provide(TransactionRepository.Tag.use(f), TransactionRepository.layer));
+const mapper = <A>(f: (mapper: TransactionMapper) => Effect.Effect<A>): Promise<A> =>
+  runLegacy(Effect.provide(TransactionMapper.Tag.use(f), TransactionMapper.layer));
 
 const iso = (i: Instant | null) => (i == null ? '-' : i.toString());
 
@@ -81,7 +86,7 @@ const lines = (rows: readonly Transaction[]): string[] =>
       ` synced=${t.isSynced}`,
   );
 
-describe('transaction rules ≡ TransactionRepository / TransactionMapper', () => {
+describe('transaction rules (TransactionRepository / TransactionMapper)', () => {
   beforeAll(async () => {
     await inMemoryIvyRoomDatabase();
     await initAppRuntime(IvyAndroidApp.appLayer());
@@ -91,121 +96,125 @@ describe('transaction rules ≡ TransactionRepository / TransactionMapper', () =
   describe.each(DATA_SETS)('$name', (set) => {
     beforeAll(() => seed(set));
 
-    it('findAll (tags of every association)', async () => {
-      const expected = await old((r) => r.findAll());
-      expect(await domain(await findAllTransactions(), await allTransactionTagIds())).toEqual(expected);
-    });
-
-    it('findById / findByIds (tags of valid tags only for findByIds)', async () => {
+    it('every repository read (golden)', async () => {
+      const reads: Record<string, string[] | Record<string, string[]>> = {};
+      const one = (t: Transaction | null) => (t != null ? lines([t]) : []);
       const ids = [...set.transactions.map((it) => it.id), 'missing'];
-      for (const id of ids) {
-        const expected = await old((r) => r.findById(TransactionId(id)));
-        const actual = await findTransaction(id);
-        expect(actual != null ? (await domain([actual]))[0] : null).toEqual(expected);
-      }
-      const expected = await old((r) => r.findByIds(ids.map(TransactionId)));
-      expect(await domain(await findTransactionsByIds(ids), await transactionTagIds(ids))).toEqual(expected);
-    });
-
-    it('findAllBetween (tags) and the range / due reads', async () => {
-      for (const [from, to] of [
-        [FROM, TO],
-        [NARROW_FROM, NARROW_TO],
+      reads['findAll'] = lines(await findAllTransactions());
+      reads['findAll tags'] = Object.fromEntries(await allTransactionTagIds());
+      for (const id of ids) reads[`findById ${id}`] = one(await findTransaction(id));
+      reads['findByIds'] = lines(await findTransactionsByIds(ids));
+      reads['findByIds tags'] = Object.fromEntries(await transactionTagIds(ids));
+      for (const [name, from, to] of [
+        ['all', FROM, TO],
+        ['narrow', NARROW_FROM, NARROW_TO],
       ] as const) {
         const rows = await findTransactionsBetween(from, to);
-        expect(await domain(rows, await transactionTagIds(rows.map((it) => it.id)))).toEqual(
-          await old((r) => r.findAllBetween(from, to)),
-        );
-        expect(await domain(await findDueBetween(from, to))).toEqual(await old((r) => r.findAllDueToBetween(from, to)));
-        expect(await domain(await findUnspecifiedAndBetween(from, to))).toEqual(
-          await old((r) => r.findAllUnspecifiedAndBetween(from, to)),
-        );
-        expect(await domain(await findDueBetweenByCategoryUnspecified(from, to))).toEqual(
-          await old((r) => r.findAllDueToBetweenByCategoryUnspecified(from, to)),
+        reads[`${name} findAllBetween`] = lines(rows);
+        reads[`${name} findAllBetween tags`] = Object.fromEntries(await transactionTagIds(rows.map((it) => it.id)));
+        reads[`${name} findAllDueToBetween`] = lines(await findDueBetween(from, to));
+        reads[`${name} findAllUnspecifiedAndBetween`] = lines(await findUnspecifiedAndBetween(from, to));
+        reads[`${name} findAllDueToBetweenByCategoryUnspecified`] = lines(
+          await findDueBetweenByCategoryUnspecified(from, to),
         );
         for (const type of [INCOME, EXPENSE, TRANSFER]) {
-          expect(await domain(await findUnspecifiedAndTypeAndBetween(type, from, to))).toEqual(
-            await old((r) => r.findAllUnspecifiedAndTypeAndBetween(type, from, to)),
+          reads[`${name} findAllUnspecifiedAndTypeAndBetween ${type}`] = lines(
+            await findUnspecifiedAndTypeAndBetween(type, from, to),
           );
         }
         for (const { id } of set.accounts) {
-          expect(await domain(await findByAccountAndBetween(id, from, to))).toEqual(
-            await old((r) => r.findAllByAccountAndBetween(AccountId(id), from, to)),
-          );
-          expect(await domain(await findToAccountAndBetween(id, from, to))).toEqual(
-            await old((r) => r.findAllToAccountAndBetween(AccountId(id), from, to)),
-          );
-          expect(await domain(await findDueBetweenByAccount(from, to, id))).toEqual(
-            await old((r) => r.findAllDueToBetweenByAccount(from, to, AccountId(id))),
-          );
+          reads[`${name} findAllByAccountAndBetween ${id}`] = lines(await findByAccountAndBetween(id, from, to));
+          reads[`${name} findAllToAccountAndBetween ${id}`] = lines(await findToAccountAndBetween(id, from, to));
+          reads[`${name} findAllDueToBetweenByAccount ${id}`] = lines(await findDueBetweenByAccount(from, to, id));
         }
         for (const { id } of [...set.categories, { id: 'missing' }]) {
-          expect(await domain(await findByCategoryAndBetween(id, from, to))).toEqual(
-            await old((r) => r.findAllByCategoryAndBetween(id, from, to)),
-          );
-          expect(await domain(await findDueBetweenByCategory(from, to, id))).toEqual(
-            await old((r) => r.findAllDueToBetweenByCategory(from, to, CategoryId(id))),
-          );
+          reads[`${name} findAllByCategoryAndBetween ${id}`] = lines(await findByCategoryAndBetween(id, from, to));
+          reads[`${name} findAllDueToBetweenByCategory ${id}`] = lines(await findDueBetweenByCategory(from, to, id));
           for (const type of [INCOME, EXPENSE, TRANSFER]) {
-            expect(await domain(await findByCategoryAndTypeAndBetween(id, type, from, to))).toEqual(
-              await old((r) => r.findAllByCategoryAndTypeAndBetween(id, type, from, to)),
+            reads[`${name} findAllByCategoryAndTypeAndBetween ${id} ${type}`] = lines(
+              await findByCategoryAndTypeAndBetween(id, type, from, to),
             );
           }
         }
       }
-    });
-
-    it('by account / type, recurring rule, loans', async () => {
       for (const { id } of set.accounts) {
-        expect(await domain(await findIncomeByAccount(id))).toEqual(
-          await old((r) => r.findAllIncomeByAccount(AccountId(id))),
-        );
-        expect(await domain(await findExpensesByAccount(id))).toEqual(
-          await old((r) => r.findAllExpenseByAccount(AccountId(id))),
-        );
-        expect(await domain(await findTransfersByAccount(id))).toEqual(
-          await old((r) => r.findAllTransferByAccount(AccountId(id))),
-        );
-        expect(await domain(await findTransfersToAccount(id))).toEqual(
-          await old((r) => r.findAllTransfersToAccount(AccountId(id))),
-        );
+        reads[`findAllIncomeByAccount ${id}`] = lines(await findIncomeByAccount(id));
+        reads[`findAllExpenseByAccount ${id}`] = lines(await findExpensesByAccount(id));
+        reads[`findAllTransferByAccount ${id}`] = lines(await findTransfersByAccount(id));
+        reads[`findAllTransfersToAccount ${id}`] = lines(await findTransfersToAccount(id));
       }
       for (const rule of ['rule1', 'rule2', 'missing']) {
-        expect(await domain(await findByRecurringRuleId(rule))).toEqual(
-          await old((r) => r.findAllByRecurringRuleId(rule)),
-        );
+        reads[`findAllByRecurringRuleId ${rule}`] = lines(await findByRecurringRuleId(rule));
       }
       for (const loan of ['loan1', 'missing']) {
-        expect(await domain(await findAllByLoanId(loan))).toEqual(await old((r) => r.findAllByLoanId(loan)));
-        const loanTrn = await findLoanTransaction(loan);
-        expect(loanTrn != null ? (await domain([loanTrn]))[0] : null).toEqual(
-          await old((r) => r.findLoanTransaction(loan)),
-        );
+        reads[`findAllByLoanId ${loan}`] = lines(await findAllByLoanId(loan));
+        reads[`findLoanTransaction ${loan}`] = one(await findLoanTransaction(loan));
       }
       for (const record of ['record1', 'missing']) {
-        const recordTrn = await findLoanRecordTransaction(record);
-        expect(recordTrn != null ? (await domain([recordTrn]))[0] : null).toEqual(
-          await old((r) => r.findLoanRecordTransaction(record)),
-        );
+        reads[`findLoanRecordTransaction ${record}`] = one(await findLoanRecordTransaction(record));
       }
+      expect(reads).toMatchSnapshot();
     });
 
-    it('mapper: toDomain of every row (deleted ones too) ≡ repositoryForm', async () => {
+    it('adapter: the TransactionRepository reads the legacy code uses', async () => {
+      const domain = (rows: readonly Transaction[], tags?: ReadonlyMap<string, readonly string[]>) =>
+        toDomainTransactions(rows, tags);
+      expect(await old((r) => r.findAll())).toEqual(
+        await domain(await findAllTransactions(), await allTransactionTagIds()),
+      );
+      const rows = await findTransactionsBetween(FROM, TO);
+      expect(await old((r) => r.findAllBetween(FROM, TO))).toEqual(
+        await domain(rows, await transactionTagIds(rows.map((it) => it.id))),
+      );
+      expect(await old((r) => r.findAllDueToBetween(FROM, TO))).toEqual(await domain(await findDueBetween(FROM, TO)));
+      expect(await old((r) => r.findAllUnspecifiedAndBetween(FROM, TO))).toEqual(
+        await domain(await findUnspecifiedAndBetween(FROM, TO)),
+      );
+      expect(await old((r) => r.findAllDueToBetweenByCategoryUnspecified(FROM, TO))).toEqual(
+        await domain(await findDueBetweenByCategoryUnspecified(FROM, TO)),
+      );
+      expect(await old((r) => r.findAllUnspecifiedAndTypeAndBetween(EXPENSE, FROM, TO))).toEqual(
+        await domain(await findUnspecifiedAndTypeAndBetween(EXPENSE, FROM, TO)),
+      );
+      for (const { id } of set.accounts) {
+        expect(await old((r) => r.findAllByAccountAndBetween(AccountId(id), FROM, TO))).toEqual(
+          await domain(await findByAccountAndBetween(id, FROM, TO)),
+        );
+        expect(await old((r) => r.findAllToAccountAndBetween(AccountId(id), FROM, TO))).toEqual(
+          await domain(await findToAccountAndBetween(id, FROM, TO)),
+        );
+        expect(await old((r) => r.findAllDueToBetweenByAccount(FROM, TO, AccountId(id)))).toEqual(
+          await domain(await findDueBetweenByAccount(FROM, TO, id)),
+        );
+      }
+      for (const { id } of set.categories) {
+        expect(await old((r) => r.findAllByCategoryAndBetween(id, FROM, TO))).toEqual(
+          await domain(await findByCategoryAndBetween(id, FROM, TO)),
+        );
+        expect(await old((r) => r.findAllDueToBetweenByCategory(FROM, TO, CategoryId(id)))).toEqual(
+          await domain(await findDueBetweenByCategory(FROM, TO, id)),
+        );
+        expect(await old((r) => r.findAllByCategoryAndTypeAndBetween(id, INCOME, FROM, TO))).toEqual(
+          await domain(await findByCategoryAndTypeAndBetween(id, INCOME, FROM, TO)),
+        );
+      }
+      expect(await old((r) => r.findAllByRecurringRuleId('rule1'))).toEqual(
+        await domain(await findByRecurringRuleId('rule1')),
+      );
+    });
+
+    it('adapter: TransactionMapper.toDomain of every row (deleted ones too) ≡ repositoryForm', async () => {
       for (const row of set.transactions) {
-        const expected = Result.getOrNull(
-          await runLegacy(TransactionMapper.Tag.use((m) => m.toDomain(row as TransactionEntity))),
-        );
+        const expected = Result.getOrNull(await mapper((m) => m.toDomain(row as TransactionEntity)));
         const form = await repositoryForm(row);
-        expect(form != null ? (await domain([form]))[0] : null).toEqual(expected);
+        expect(form != null ? (await toDomainTransactions([form]))[0] : null).toEqual(expected);
       }
     });
 
-    it('save(toDomain(row)) writes the same row as writeTransaction(row)', async () => {
+    it('adapter: save(toDomain(row)) writes the same row as writeTransaction(row)', async () => {
       for (const row of set.transactions) {
         const copy = { ...row, id: `${row.id}-copy` };
-        const viaOld = Result.getOrNull(
-          await runLegacy(TransactionMapper.Tag.use((m) => m.toDomain(copy as TransactionEntity))),
-        );
+        const viaOld = Result.getOrNull(await mapper((m) => m.toDomain(copy as TransactionEntity)));
         if (viaOld != null) await old((r) => r.save(viaOld as DomainTransaction));
         const oldRow = await table.findById(copy.id);
         await table.deleteById(copy.id);

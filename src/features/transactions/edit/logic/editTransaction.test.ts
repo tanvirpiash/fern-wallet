@@ -83,11 +83,14 @@ function plain(t: object | null): Record<string, unknown> | null {
 /** The old save path: legacy model → domain (null = not saved) → entity. */
 function legacyRepositoryForm(t: Transaction): Promise<object | null> {
   return runLegacy(
-    Effect.gen(function* () {
-      const mapper = yield* TransactionMapper.Tag;
-      const domain = yield* toDomain(legacy.toLegacyTransaction(t), mapper);
-      return domain != null ? mapper.toEntity(domain) : null;
-    }),
+    Effect.provide(
+      Effect.gen(function* () {
+        const mapper = yield* TransactionMapper.Tag;
+        const domain = yield* toDomain(legacy.toLegacyTransaction(t), mapper);
+        return domain != null ? mapper.toEntity(domain) : null;
+      }),
+      TransactionMapper.layer,
+    ),
   );
 }
 

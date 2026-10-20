@@ -1,0 +1,796 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`transaction rules (TransactionRepository / TransactionMapper) > invalid rows > every repository read (golden) 1`] = `
+{
+  "all findAllBetween": [
+    "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+    "fromDefault INCOME 1 none at=2022-05-10T10:00:00Z due=- cat=ok synced=true",
+  ],
+  "all findAllBetween tags": {},
+  "all findAllByAccountAndBetween blankName": [],
+  "all findAllByAccountAndBetween deleted": [],
+  "all findAllByAccountAndBetween none": [
+    "fromDefault INCOME 1 none at=2022-05-10T10:00:00Z due=- cat=ok synced=true",
+  ],
+  "all findAllByAccountAndBetween other": [],
+  "all findAllByAccountAndBetween usd": [
+    "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllByCategoryAndBetween blank": [],
+  "all findAllByCategoryAndBetween deleted": [],
+  "all findAllByCategoryAndBetween emptyIcon": [],
+  "all findAllByCategoryAndBetween icon": [],
+  "all findAllByCategoryAndBetween missing": [],
+  "all findAllByCategoryAndBetween ok": [
+    "fromDefault INCOME 1 none at=2022-05-10T10:00:00Z due=- cat=ok synced=true",
+  ],
+  "all findAllByCategoryAndTypeAndBetween blank EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween blank INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween blank TRANSFER": [],
+  "all findAllByCategoryAndTypeAndBetween deleted EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween deleted INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween deleted TRANSFER": [],
+  "all findAllByCategoryAndTypeAndBetween emptyIcon EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween emptyIcon INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween emptyIcon TRANSFER": [],
+  "all findAllByCategoryAndTypeAndBetween icon EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween icon INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween icon TRANSFER": [],
+  "all findAllByCategoryAndTypeAndBetween missing EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween missing INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween missing TRANSFER": [],
+  "all findAllByCategoryAndTypeAndBetween ok EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween ok INCOME": [
+    "fromDefault INCOME 1 none at=2022-05-10T10:00:00Z due=- cat=ok synced=true",
+  ],
+  "all findAllByCategoryAndTypeAndBetween ok TRANSFER": [],
+  "all findAllDueToBetween": [
+    "dueOnly EXPENSE 10 other at=- due=2030-01-01T00:00:00Z cat=blank synced=true",
+  ],
+  "all findAllDueToBetweenByAccount blankName": [],
+  "all findAllDueToBetweenByAccount deleted": [],
+  "all findAllDueToBetweenByAccount none": [],
+  "all findAllDueToBetweenByAccount other": [
+    "dueOnly EXPENSE 10 other at=- due=2030-01-01T00:00:00Z cat=blank synced=true",
+  ],
+  "all findAllDueToBetweenByAccount usd": [],
+  "all findAllDueToBetweenByCategory blank": [
+    "dueOnly EXPENSE 10 other at=- due=2030-01-01T00:00:00Z cat=blank synced=true",
+  ],
+  "all findAllDueToBetweenByCategory deleted": [],
+  "all findAllDueToBetweenByCategory emptyIcon": [],
+  "all findAllDueToBetweenByCategory icon": [],
+  "all findAllDueToBetweenByCategory missing": [],
+  "all findAllDueToBetweenByCategory ok": [],
+  "all findAllDueToBetweenByCategoryUnspecified": [],
+  "all findAllToAccountAndBetween blankName": [],
+  "all findAllToAccountAndBetween deleted": [],
+  "all findAllToAccountAndBetween none": [],
+  "all findAllToAccountAndBetween other": [
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllToAccountAndBetween usd": [],
+  "all findAllUnspecifiedAndBetween": [
+    "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween EXPENSE": [
+    "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween INCOME": [],
+  "all findAllUnspecifiedAndTypeAndBetween TRANSFER": [
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAll": [
+    "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+    "fromDefault INCOME 1 none at=2022-05-10T10:00:00Z due=- cat=ok synced=true",
+    "dueOnly EXPENSE 10 other at=- due=2030-01-01T00:00:00Z cat=blank synced=true",
+  ],
+  "findAll tags": {},
+  "findAllByLoanId loan1": [],
+  "findAllByLoanId missing": [],
+  "findAllByRecurringRuleId missing": [],
+  "findAllByRecurringRuleId rule1": [],
+  "findAllByRecurringRuleId rule2": [],
+  "findAllExpenseByAccount blankName": [],
+  "findAllExpenseByAccount deleted": [],
+  "findAllExpenseByAccount none": [],
+  "findAllExpenseByAccount other": [
+    "dueOnly EXPENSE 10 other at=- due=2030-01-01T00:00:00Z cat=blank synced=true",
+  ],
+  "findAllExpenseByAccount usd": [
+    "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllIncomeByAccount blankName": [],
+  "findAllIncomeByAccount deleted": [],
+  "findAllIncomeByAccount none": [
+    "fromDefault INCOME 1 none at=2022-05-10T10:00:00Z due=- cat=ok synced=true",
+  ],
+  "findAllIncomeByAccount other": [],
+  "findAllIncomeByAccount usd": [],
+  "findAllTransferByAccount blankName": [],
+  "findAllTransferByAccount deleted": [],
+  "findAllTransferByAccount none": [],
+  "findAllTransferByAccount other": [],
+  "findAllTransferByAccount usd": [
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount blankName": [],
+  "findAllTransfersToAccount deleted": [],
+  "findAllTransfersToAccount none": [],
+  "findAllTransfersToAccount other": [
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount usd": [],
+  "findById blankAccount": [],
+  "findById deleted": [],
+  "findById deletedAccount": [],
+  "findById dueOnly": [
+    "dueOnly EXPENSE 10 other at=- due=2030-01-01T00:00:00Z cat=blank synced=true",
+  ],
+  "findById fromDefault": [
+    "fromDefault INCOME 1 none at=2022-05-10T10:00:00Z due=- cat=ok synced=true",
+  ],
+  "findById infinite": [],
+  "findById missing": [],
+  "findById missingAccount": [],
+  "findById negative": [],
+  "findById noDestination": [],
+  "findById noTime": [],
+  "findById ok": [
+    "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findById self": [],
+  "findById toBlank": [],
+  "findById toDeleted": [],
+  "findById toMissing": [],
+  "findById validTransfer": [
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findById zero": [],
+  "findByIds": [
+    "dueOnly EXPENSE 10 other at=- due=2030-01-01T00:00:00Z cat=blank synced=true",
+    "fromDefault INCOME 1 none at=2022-05-10T10:00:00Z due=- cat=ok synced=true",
+    "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findByIds tags": {},
+  "findLoanRecordTransaction missing": [],
+  "findLoanRecordTransaction record1": [],
+  "findLoanTransaction loan1": [],
+  "findLoanTransaction missing": [],
+  "narrow findAllBetween": [],
+  "narrow findAllBetween tags": {},
+  "narrow findAllByAccountAndBetween blankName": [],
+  "narrow findAllByAccountAndBetween deleted": [],
+  "narrow findAllByAccountAndBetween none": [],
+  "narrow findAllByAccountAndBetween other": [],
+  "narrow findAllByAccountAndBetween usd": [],
+  "narrow findAllByCategoryAndBetween blank": [],
+  "narrow findAllByCategoryAndBetween deleted": [],
+  "narrow findAllByCategoryAndBetween emptyIcon": [],
+  "narrow findAllByCategoryAndBetween icon": [],
+  "narrow findAllByCategoryAndBetween missing": [],
+  "narrow findAllByCategoryAndBetween ok": [],
+  "narrow findAllByCategoryAndTypeAndBetween blank EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween blank INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween blank TRANSFER": [],
+  "narrow findAllByCategoryAndTypeAndBetween deleted EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween deleted INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween deleted TRANSFER": [],
+  "narrow findAllByCategoryAndTypeAndBetween emptyIcon EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween emptyIcon INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween emptyIcon TRANSFER": [],
+  "narrow findAllByCategoryAndTypeAndBetween icon EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween icon INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween icon TRANSFER": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing TRANSFER": [],
+  "narrow findAllByCategoryAndTypeAndBetween ok EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween ok INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween ok TRANSFER": [],
+  "narrow findAllDueToBetween": [],
+  "narrow findAllDueToBetweenByAccount blankName": [],
+  "narrow findAllDueToBetweenByAccount deleted": [],
+  "narrow findAllDueToBetweenByAccount none": [],
+  "narrow findAllDueToBetweenByAccount other": [],
+  "narrow findAllDueToBetweenByAccount usd": [],
+  "narrow findAllDueToBetweenByCategory blank": [],
+  "narrow findAllDueToBetweenByCategory deleted": [],
+  "narrow findAllDueToBetweenByCategory emptyIcon": [],
+  "narrow findAllDueToBetweenByCategory icon": [],
+  "narrow findAllDueToBetweenByCategory missing": [],
+  "narrow findAllDueToBetweenByCategory ok": [],
+  "narrow findAllDueToBetweenByCategoryUnspecified": [],
+  "narrow findAllToAccountAndBetween blankName": [],
+  "narrow findAllToAccountAndBetween deleted": [],
+  "narrow findAllToAccountAndBetween none": [],
+  "narrow findAllToAccountAndBetween other": [],
+  "narrow findAllToAccountAndBetween usd": [],
+  "narrow findAllUnspecifiedAndBetween": [],
+  "narrow findAllUnspecifiedAndTypeAndBetween EXPENSE": [],
+  "narrow findAllUnspecifiedAndTypeAndBetween INCOME": [],
+  "narrow findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+}
+`;
+
+exports[`transaction rules (TransactionRepository / TransactionMapper) > multi-currency > every repository read (golden) 1`] = `
+{
+  "all findAllBetween": [
+    "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+    "t01 INCOME 1500 usd at=2022-05-10T10:00:00Z due=- title="Salary" cat=food synced=true",
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+  ],
+  "all findAllBetween tags": {},
+  "all findAllByAccountAndBetween blank": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+  ],
+  "all findAllByAccountAndBetween eur": [
+    "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllByAccountAndBetween gbp": [
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllByAccountAndBetween none": [
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllByAccountAndBetween usd": [
+    "t01 INCOME 1500 usd at=2022-05-10T10:00:00Z due=- title="Salary" cat=food synced=true",
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+  ],
+  "all findAllByCategoryAndBetween car": [],
+  "all findAllByCategoryAndBetween food": [
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+    "t01 INCOME 1500 usd at=2022-05-10T10:00:00Z due=- title="Salary" cat=food synced=true",
+  ],
+  "all findAllByCategoryAndBetween missing": [],
+  "all findAllByCategoryAndTypeAndBetween car EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween car INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween car TRANSFER": [],
+  "all findAllByCategoryAndTypeAndBetween food EXPENSE": [
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+  ],
+  "all findAllByCategoryAndTypeAndBetween food INCOME": [
+    "t01 INCOME 1500 usd at=2022-05-10T10:00:00Z due=- title="Salary" cat=food synced=true",
+  ],
+  "all findAllByCategoryAndTypeAndBetween food TRANSFER": [],
+  "all findAllByCategoryAndTypeAndBetween missing EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween missing INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween missing TRANSFER": [],
+  "all findAllDueToBetween": [
+    "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "all findAllDueToBetweenByAccount blank": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+  ],
+  "all findAllDueToBetweenByAccount eur": [],
+  "all findAllDueToBetweenByAccount gbp": [
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "all findAllDueToBetweenByAccount none": [
+    "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
+  ],
+  "all findAllDueToBetweenByAccount usd": [],
+  "all findAllDueToBetweenByCategory car": [
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "all findAllDueToBetweenByCategory food": [],
+  "all findAllDueToBetweenByCategory missing": [],
+  "all findAllDueToBetweenByCategoryUnspecified": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+    "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
+  ],
+  "all findAllToAccountAndBetween blank": [
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllToAccountAndBetween eur": [
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllToAccountAndBetween gbp": [
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllToAccountAndBetween none": [
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllToAccountAndBetween usd": [],
+  "all findAllUnspecifiedAndBetween": [
+    "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween EXPENSE": [
+    "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween INCOME": [
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween TRANSFER": [
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAll": [
+    "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+    "t01 INCOME 1500 usd at=2022-05-10T10:00:00Z due=- title="Salary" cat=food synced=true",
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+    "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "findAll tags": {},
+  "findAllByLoanId loan1": [
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+  ],
+  "findAllByLoanId missing": [],
+  "findAllByRecurringRuleId missing": [],
+  "findAllByRecurringRuleId rule1": [
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+    "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
+  ],
+  "findAllByRecurringRuleId rule2": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+  ],
+  "findAllExpenseByAccount blank": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+  ],
+  "findAllExpenseByAccount eur": [
+    "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+  ],
+  "findAllExpenseByAccount gbp": [
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "findAllExpenseByAccount none": [],
+  "findAllExpenseByAccount usd": [
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+  ],
+  "findAllIncomeByAccount blank": [],
+  "findAllIncomeByAccount eur": [],
+  "findAllIncomeByAccount gbp": [],
+  "findAllIncomeByAccount none": [
+    "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
+  ],
+  "findAllIncomeByAccount usd": [
+    "t01 INCOME 1500 usd at=2022-05-10T10:00:00Z due=- title="Salary" cat=food synced=true",
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+  ],
+  "findAllTransferByAccount blank": [],
+  "findAllTransferByAccount eur": [
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransferByAccount gbp": [
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransferByAccount none": [
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransferByAccount usd": [
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount blank": [
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount eur": [
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount gbp": [
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount none": [
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount usd": [],
+  "findById missing": [],
+  "findById t01": [
+    "t01 INCOME 1500 usd at=2022-05-10T10:00:00Z due=- title="Salary" cat=food synced=true",
+  ],
+  "findById t02": [
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+  ],
+  "findById t03": [
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findById t04": [
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findById t05": [
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findById t06": [
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findById t07": [
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "findById t08": [
+    "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
+  ],
+  "findById t09": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+  ],
+  "findById t10": [
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+  ],
+  "findById t11": [
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+  ],
+  "findById t12": [
+    "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
+  ],
+  "findByIds": [
+    "t01 INCOME 1500 usd at=2022-05-10T10:00:00Z due=- title="Salary" cat=food synced=true",
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+    "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+    "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
+  ],
+  "findByIds tags": {},
+  "findLoanRecordTransaction missing": [],
+  "findLoanRecordTransaction record1": [
+    "t11 INCOME 20 usd at=2022-05-10T10:00:00Z due=- loan=loan1/record1 synced=true",
+  ],
+  "findLoanTransaction loan1": [
+    "t10 EXPENSE 200 usd at=2022-05-10T10:00:00Z due=- title="Loan" loan=loan1/- synced=true",
+  ],
+  "findLoanTransaction missing": [],
+  "narrow findAllBetween": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+  ],
+  "narrow findAllBetween tags": {},
+  "narrow findAllByAccountAndBetween blank": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+  ],
+  "narrow findAllByAccountAndBetween eur": [
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+  ],
+  "narrow findAllByAccountAndBetween gbp": [],
+  "narrow findAllByAccountAndBetween none": [],
+  "narrow findAllByAccountAndBetween usd": [],
+  "narrow findAllByCategoryAndBetween car": [],
+  "narrow findAllByCategoryAndBetween food": [
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+  ],
+  "narrow findAllByCategoryAndBetween missing": [],
+  "narrow findAllByCategoryAndTypeAndBetween car EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween car INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween car TRANSFER": [],
+  "narrow findAllByCategoryAndTypeAndBetween food EXPENSE": [
+    "t02 EXPENSE 12.5 eur at=2022-05-11T08:00:00Z due=- cat=food synced=true",
+  ],
+  "narrow findAllByCategoryAndTypeAndBetween food INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween food TRANSFER": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing TRANSFER": [],
+  "narrow findAllDueToBetween": [
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "narrow findAllDueToBetweenByAccount blank": [],
+  "narrow findAllDueToBetweenByAccount eur": [],
+  "narrow findAllDueToBetweenByAccount gbp": [
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "narrow findAllDueToBetweenByAccount none": [],
+  "narrow findAllDueToBetweenByAccount usd": [],
+  "narrow findAllDueToBetweenByCategory car": [
+    "t07 EXPENSE 40 gbp at=- due=2022-06-01T00:00:00Z cat=car rule=rule1 synced=true",
+  ],
+  "narrow findAllDueToBetweenByCategory food": [],
+  "narrow findAllDueToBetweenByCategory missing": [],
+  "narrow findAllDueToBetweenByCategoryUnspecified": [],
+  "narrow findAllToAccountAndBetween blank": [],
+  "narrow findAllToAccountAndBetween eur": [],
+  "narrow findAllToAccountAndBetween gbp": [],
+  "narrow findAllToAccountAndBetween none": [],
+  "narrow findAllToAccountAndBetween usd": [],
+  "narrow findAllUnspecifiedAndBetween": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+  ],
+  "narrow findAllUnspecifiedAndTypeAndBetween EXPENSE": [
+    "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
+  ],
+  "narrow findAllUnspecifiedAndTypeAndBetween INCOME": [],
+  "narrow findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+}
+`;
+
+exports[`transaction rules (TransactionRepository / TransactionMapper) > no settings > every repository read (golden) 1`] = `
+{
+  "all findAllBetween": [
+    "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllBetween tags": {},
+  "all findAllByAccountAndBetween none": [
+    "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllByCategoryAndBetween missing": [],
+  "all findAllByCategoryAndTypeAndBetween missing EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween missing INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween missing TRANSFER": [],
+  "all findAllDueToBetween": [],
+  "all findAllDueToBetweenByAccount none": [],
+  "all findAllDueToBetweenByCategory missing": [],
+  "all findAllDueToBetweenByCategoryUnspecified": [],
+  "all findAllToAccountAndBetween none": [],
+  "all findAllUnspecifiedAndBetween": [
+    "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween EXPENSE": [
+    "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween INCOME": [],
+  "all findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+  "findAll": [
+    "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAll tags": {},
+  "findAllByLoanId loan1": [],
+  "findAllByLoanId missing": [],
+  "findAllByRecurringRuleId missing": [],
+  "findAllByRecurringRuleId rule1": [],
+  "findAllByRecurringRuleId rule2": [],
+  "findAllExpenseByAccount none": [
+    "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllIncomeByAccount none": [],
+  "findAllTransferByAccount none": [],
+  "findAllTransfersToAccount none": [],
+  "findById missing": [],
+  "findById n1": [
+    "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findByIds": [
+    "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findByIds tags": {},
+  "findLoanRecordTransaction missing": [],
+  "findLoanRecordTransaction record1": [],
+  "findLoanTransaction loan1": [],
+  "findLoanTransaction missing": [],
+  "narrow findAllBetween": [],
+  "narrow findAllBetween tags": {},
+  "narrow findAllByAccountAndBetween none": [],
+  "narrow findAllByCategoryAndBetween missing": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing TRANSFER": [],
+  "narrow findAllDueToBetween": [],
+  "narrow findAllDueToBetweenByAccount none": [],
+  "narrow findAllDueToBetweenByCategory missing": [],
+  "narrow findAllDueToBetweenByCategoryUnspecified": [],
+  "narrow findAllToAccountAndBetween none": [],
+  "narrow findAllUnspecifiedAndBetween": [],
+  "narrow findAllUnspecifiedAndTypeAndBetween EXPENSE": [],
+  "narrow findAllUnspecifiedAndTypeAndBetween INCOME": [],
+  "narrow findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+}
+`;
+
+exports[`transaction rules (TransactionRepository / TransactionMapper) > tagged > every repository read (golden) 1`] = `
+{
+  "all findAllBetween": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+    "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllBetween tags": {
+    "tx1": [
+      "home",
+      "work",
+    ],
+    "tx2": [
+      "deleted",
+    ],
+    "tx3": [],
+  },
+  "all findAllByAccountAndBetween eur": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+  ],
+  "all findAllByAccountAndBetween usd": [
+    "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllByCategoryAndBetween food": [
+    "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
+  ],
+  "all findAllByCategoryAndBetween missing": [],
+  "all findAllByCategoryAndTypeAndBetween food EXPENSE": [
+    "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
+  ],
+  "all findAllByCategoryAndTypeAndBetween food INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween food TRANSFER": [],
+  "all findAllByCategoryAndTypeAndBetween missing EXPENSE": [],
+  "all findAllByCategoryAndTypeAndBetween missing INCOME": [],
+  "all findAllByCategoryAndTypeAndBetween missing TRANSFER": [],
+  "all findAllDueToBetween": [
+    "tx4 EXPENSE 6 usd at=- due=2022-07-01T00:00:00Z synced=true",
+  ],
+  "all findAllDueToBetweenByAccount eur": [],
+  "all findAllDueToBetweenByAccount usd": [
+    "tx4 EXPENSE 6 usd at=- due=2022-07-01T00:00:00Z synced=true",
+  ],
+  "all findAllDueToBetweenByCategory food": [],
+  "all findAllDueToBetweenByCategory missing": [],
+  "all findAllDueToBetweenByCategoryUnspecified": [
+    "tx4 EXPENSE 6 usd at=- due=2022-07-01T00:00:00Z synced=true",
+  ],
+  "all findAllToAccountAndBetween eur": [
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllToAccountAndBetween usd": [],
+  "all findAllUnspecifiedAndBetween": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween EXPENSE": [],
+  "all findAllUnspecifiedAndTypeAndBetween INCOME": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+  ],
+  "all findAllUnspecifiedAndTypeAndBetween TRANSFER": [
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAll": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+    "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+    "tx4 EXPENSE 6 usd at=- due=2022-07-01T00:00:00Z synced=true",
+  ],
+  "findAll tags": {
+    "notATransaction": [
+      "work",
+    ],
+    "tx1": [
+      "work",
+      "home",
+      "blank",
+    ],
+    "tx2": [
+      "deleted",
+      "missingTag",
+    ],
+    "tx3": [
+      "blank",
+    ],
+    "tx4": [
+      "sameSecond",
+      "work",
+    ],
+  },
+  "findAllByLoanId loan1": [],
+  "findAllByLoanId missing": [],
+  "findAllByRecurringRuleId missing": [],
+  "findAllByRecurringRuleId rule1": [],
+  "findAllByRecurringRuleId rule2": [],
+  "findAllExpenseByAccount eur": [],
+  "findAllExpenseByAccount usd": [
+    "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
+    "tx4 EXPENSE 6 usd at=- due=2022-07-01T00:00:00Z synced=true",
+  ],
+  "findAllIncomeByAccount eur": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+  ],
+  "findAllIncomeByAccount usd": [],
+  "findAllTransferByAccount eur": [],
+  "findAllTransferByAccount usd": [
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount eur": [
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findAllTransfersToAccount usd": [],
+  "findById missing": [],
+  "findById tx1": [
+    "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
+  ],
+  "findById tx2": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+  ],
+  "findById tx3": [
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "findById tx4": [
+    "tx4 EXPENSE 6 usd at=- due=2022-07-01T00:00:00Z synced=true",
+  ],
+  "findById tx5": [],
+  "findByIds": [
+    "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+    "tx4 EXPENSE 6 usd at=- due=2022-07-01T00:00:00Z synced=true",
+  ],
+  "findByIds tags": {
+    "tx1": [
+      "home",
+      "work",
+    ],
+    "tx2": [
+      "deleted",
+    ],
+    "tx3": [],
+    "tx4": [
+      "sameSecond",
+      "work",
+    ],
+  },
+  "findLoanRecordTransaction missing": [],
+  "findLoanRecordTransaction record1": [],
+  "findLoanTransaction loan1": [],
+  "findLoanTransaction missing": [],
+  "narrow findAllBetween": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+  ],
+  "narrow findAllBetween tags": {
+    "tx2": [
+      "deleted",
+    ],
+  },
+  "narrow findAllByAccountAndBetween eur": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+  ],
+  "narrow findAllByAccountAndBetween usd": [],
+  "narrow findAllByCategoryAndBetween food": [],
+  "narrow findAllByCategoryAndBetween missing": [],
+  "narrow findAllByCategoryAndTypeAndBetween food EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween food INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween food TRANSFER": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing EXPENSE": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing INCOME": [],
+  "narrow findAllByCategoryAndTypeAndBetween missing TRANSFER": [],
+  "narrow findAllDueToBetween": [],
+  "narrow findAllDueToBetweenByAccount eur": [],
+  "narrow findAllDueToBetweenByAccount usd": [],
+  "narrow findAllDueToBetweenByCategory food": [],
+  "narrow findAllDueToBetweenByCategory missing": [],
+  "narrow findAllDueToBetweenByCategoryUnspecified": [],
+  "narrow findAllToAccountAndBetween eur": [],
+  "narrow findAllToAccountAndBetween usd": [],
+  "narrow findAllUnspecifiedAndBetween": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+  ],
+  "narrow findAllUnspecifiedAndTypeAndBetween EXPENSE": [],
+  "narrow findAllUnspecifiedAndTypeAndBetween INCOME": [
+    "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
+  ],
+  "narrow findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+}
+`;

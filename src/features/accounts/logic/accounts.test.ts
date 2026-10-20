@@ -1,8 +1,12 @@
 /**
- * Equivalence (domain pass D2a) of the account functions with the old `AccountRepository` / `AccountMapper` and of
- * `getBaseCurrency` with `CurrencyRepository` (real app runtime, realistic data sets), plus a characterization of
- * the new functions (inline snapshots recorded after old and new matched).
+ * Characterization of the account functions (domain pass D2a: Kotlin `AccountRepository` / `AccountMapper`) and of
+ * `getBaseCurrency` (`CurrencyRepository`) on realistic data sets.
+ *
+ * Equivalence evidence: in commit 801f754 ("D2a (1/2)") this file compared them with the old repository / mapper
+ * (real app runtime) — all equal; the snapshots were recorded from the unchanged new functions right after. The
+ * "adapter" tests check the thin `AccountRepository` / `CurrencyRepository` adapters the legacy Acts still use.
  */
+import * as Effect from 'effect/Effect';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../../test/room/InMemoryRoom';
 import {
@@ -23,6 +27,7 @@ import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import { IvyAndroidApp } from '@ivy/wallet/IvyAndroidApp';
 import * as table from '../data/accounts';
 import {
+  accountRow,
   deleteAccount,
   deleteAllAccounts,
   findAccount,
@@ -30,16 +35,18 @@ import {
   saveAccount,
   saveAccounts,
   toValidAccount,
+  validAccountsById,
   type ValidAccount,
 } from './accounts';
 
-const old = <A>(f: (repository: AccountRepository) => import('effect/Effect').Effect<A>): Promise<A> =>
-  runLegacy(AccountRepository.Tag.use(f));
+// the adapters aren't in the app layer any more (no new code calls them): built from their own layer
+const old = <A>(f: (repository: AccountRepository) => Effect.Effect<A>): Promise<A> =>
+  runLegacy(Effect.provide(AccountRepository.Tag.use(f), AccountRepository.layer));
 
 const line = (a: ValidAccount) =>
   `${a.id} ${JSON.stringify(a.name)} ${a.currency} icon=${a.icon ?? '-'} order=${a.orderNum} inBalance=${a.includeInBalance} synced=${a.isSynced}`;
 
-describe('accounts ≡ AccountRepository / AccountMapper / CurrencyRepository', () => {
+describe('accounts (AccountRepository / AccountMapper / CurrencyRepository)', () => {
   beforeAll(async () => {
     await inMemoryIvyRoomDatabase();
     await initAppRuntime(IvyAndroidApp.appLayer());
@@ -49,54 +56,53 @@ describe('accounts ≡ AccountRepository / AccountMapper / CurrencyRepository', 
   describe.each(DATA_SETS)('$name', (set) => {
     beforeAll(() => seed(set));
 
-    it('getBaseCurrency', async () => {
-      const expected = await runLegacy(CurrencyRepository.Tag.use((it) => it.getBaseCurrency()));
-      expect(await getBaseCurrency()).toBe(expected.code);
-    });
-
-    it('findAll (first read and the memoized one)', async () => {
-      const actual = (await findAllAccounts()).map(toDomainAccount);
-      expect(actual).toEqual(await old((r) => r.findAll()));
-      expect(actual).toEqual(await old((r) => r.findAll()));
-    });
-
-    it('findById of every row (deleted, blank and missing ones too)', async () => {
+    it('reads (golden): base currency, findAll, findById of every row', async () => {
+      const reads: Record<string, unknown> = {
+        baseCurrency: await getBaseCurrency(),
+        findAll: (await findAllAccounts()).map(line),
+      };
       for (const id of [...set.accounts.map((it) => it.id), 'missing']) {
-        const actual = await findAccount(id);
-        expect(actual != null ? toDomainAccount(actual) : null).toEqual(await old((r) => r.findById(AccountId(id))));
+        const found = await findAccount(id);
+        reads[`findById ${id}`] = found != null ? line(found) : null;
       }
+      expect(reads).toMatchSnapshot();
+      expect(Array.from((await validAccountsById()).values())).toEqual(await findAllAccounts());
     });
 
-    it('save / saveMany / delete write the same rows', async () => {
-      const valid = await findAllAccounts();
-      const copies = valid.map((it) => ({ ...it, id: `${it.id}-copy`, isSynced: false }));
-      await old((r) => r.saveMany(copies.map(toDomainAccount)));
-      const oldRows = await Promise.all(copies.map((it) => table.findById(it.id)));
-      for (const it of copies) await old((r) => r.deleteById(AccountId(it.id)));
-      expect(await Promise.all(copies.map((it) => table.findById(it.id)))).toEqual(copies.map(() => null));
-
+    it('writes: save / saveMany store the toEntity row, deleteById removes it', async () => {
+      const copies = (await findAllAccounts()).map((it) => ({ ...it, id: `${it.id}-copy`, isSynced: false }));
       await saveAccounts(copies);
-      expect(await Promise.all(copies.map((it) => table.findById(it.id)))).toEqual(oldRows);
+      expect(await Promise.all(copies.map((it) => table.findById(it.id)))).toEqual(copies.map(accountRow));
       for (const it of copies) await deleteAccount(it.id);
-
       for (const it of copies) {
-        await old((r) => r.save(toDomainAccount(it)));
-        const oldRow = await table.findById(it.id);
-        await table.deleteById(it.id);
         await saveAccount(it);
-        expect(await table.findById(it.id)).toEqual(oldRow);
-        await table.deleteById(it.id);
+        expect(await table.findById(it.id)).toEqual({ ...it, isSynced: true, isDeleted: false });
+        await deleteAccount(it.id);
+        expect(await table.findById(it.id)).toBeNull();
       }
     });
 
-    it('fromDomainAccount ≡ AccountMapper.toEntity', async () => {
-      for (const it of await old((r) => r.findAll())) {
-        expect(fromDomainAccount(it)).toEqual({ ...(await findAccount(it.id.value)), isSynced: true });
+    it('adapter: CurrencyRepository.getBaseCurrency, AccountRepository.findById / save', async () => {
+      const currency = Effect.provide(
+        CurrencyRepository.Tag.use((it) => it.getBaseCurrency()),
+        CurrencyRepository.layer,
+      );
+      expect((await runLegacy(currency)).code).toBe(await getBaseCurrency());
+      for (const id of [...set.accounts.map((it) => it.id), 'missing']) {
+        const found = await findAccount(id);
+        expect(await old((r) => r.findById(AccountId(id)))).toEqual(found != null ? toDomainAccount(found) : null);
+      }
+      for (const it of await findAllAccounts()) {
+        const copy = { ...it, id: `${it.id}-copy`, isSynced: false };
+        await old((r) => r.save(toDomainAccount(copy)));
+        expect(await table.findById(copy.id)).toEqual(accountRow(copy));
+        expect(fromDomainAccount(toDomainAccount(copy))).toEqual(accountRow(copy));
+        await deleteAccount(copy.id);
       }
     });
   });
 
-  it('deleteAll ≡ AccountRepository.deleteAll', async () => {
+  it('deleteAll (and its adapter)', async () => {
     await seed(MULTI_CURRENCY);
     await old((r) => r.deleteAll());
     expect(await table.findAll()).toEqual([]);
@@ -149,6 +155,8 @@ describe('accounts ≡ AccountRepository / AccountMapper / CurrencyRepository', 
         icon: 'wallet',
       });
       expect(toValidAccount(account('x', { currency: null }), 'EUR')?.currency).toBe('EUR');
+      expect(toValidAccount(account('x', { isDeleted: true }), 'EUR')).toBeNull();
+      expect(toValidAccount(account('x', { name: ' \n ' }), 'EUR')).toBeNull();
     });
   });
 });

@@ -1,0 +1,69 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`exchange rates (ExchangeRatesRepository / ExchangeRateMapper) > invalid rows > reads (golden): findAll / findAllManuallyOverridden 1`] = `
+{
+  "findAll": [
+    {
+      "baseCurrency": "BGN",
+      "currency": "USD",
+      "manualOverride": false,
+      "rate": 0.55,
+    },
+    {
+      "baseCurrency": "BGN",
+      "currency": "GBP",
+      "manualOverride": true,
+      "rate": 0.4,
+    },
+  ],
+  "manual": [
+    {
+      "baseCurrency": "BGN",
+      "currency": "GBP",
+      "manualOverride": true,
+      "rate": 0.4,
+    },
+  ],
+}
+`;
+
+exports[`exchange rates (ExchangeRatesRepository / ExchangeRateMapper) > multi-currency > reads (golden): findAll / findAllManuallyOverridden 1`] = `
+{
+  "findAll": [
+    {
+      "baseCurrency": "EUR",
+      "currency": "USD",
+      "manualOverride": false,
+      "rate": 1.08,
+    },
+    {
+      "baseCurrency": "EUR",
+      "currency": "GBP",
+      "manualOverride": true,
+      "rate": 0.86,
+    },
+  ],
+  "manual": [
+    {
+      "baseCurrency": "EUR",
+      "currency": "GBP",
+      "manualOverride": true,
+      "rate": 0.86,
+    },
+  ],
+}
+`;
+
+exports[`exchange rates (ExchangeRatesRepository / ExchangeRateMapper) > no settings > reads (golden): findAll / findAllManuallyOverridden 1`] = `
+{
+  "findAll": [],
+  "manual": [],
+}
+`;
+
+exports[`exchange rates (ExchangeRatesRepository / ExchangeRateMapper) > tagged > reads (golden): findAll / findAllManuallyOverridden 1`] = `
+{
+  "findAll": [],
+  "manual": [],
+}
+`;

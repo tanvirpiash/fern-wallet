@@ -5,7 +5,7 @@ import { LegacyTag } from '@ivy/base/legacy/LegacyTag';
 import { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { LoanType } from '@ivy/data/model/LoanType';
+import { LoanType } from '@ivy/features/loans/data/loans';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { AccountTabItem } from '@ivy/features/accounts/logic/accountsTab';
 import type { Category } from '@ivy/features/categories/data/categories';

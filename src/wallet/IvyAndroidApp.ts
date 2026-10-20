@@ -1,28 +1,20 @@
 import * as Layer from 'effect/Layer';
 import { appContext, Context } from '@ivy/android/content/Context';
 import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
-import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
-import { CurrencyRepository } from '@ivy/data/repository/CurrencyRepository';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { AppStarter } from '@ivy/domain/AppStarter';
 import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreator';
-import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
-import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
-import { AccountRepository } from '@ivy/data/repository/AccountRepository';
-import { TagRepository } from '@ivy/data/repository/TagRepository';
-import { TagMapper } from '@ivy/data/repository/mapper/TagMapper';
 import { ExchangeRatesLogic } from '@ivy/wallet/domain/deprecated/logic/currency/ExchangeRatesLogic';
 import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
 import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
 import { CalcAccIncomeExpenseAct } from '@ivy/wallet/domain/action/account/CalcAccIncomeExpenseAct';
 import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
-import { AllTrnsAct } from '@ivy/wallet/domain/action/transaction/AllTrnsAct';
 import { LegacyCalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
 import {
   LegacyTrnsWithDateDivsAct,
@@ -89,10 +81,6 @@ export class IvyAndroidApp {
       ),
       // legacy services the Expo-native transactions + search features call through `runLegacy`
       component(
-        AccountRepository,
-        CategoryRepository,
-        TagRepository,
-        TransactionMapper,
         AccountCreator,
         CategoryCreator,
         PlannedPaymentsLogic,
@@ -102,13 +90,11 @@ export class IvyAndroidApp {
         CalcAccBalanceAct,
         CalcAccIncomeExpenseAct,
         ExchangeAct,
-        AllTrnsAct,
         LegacyCalcTrnsIncomeExpenseAct,
         LegacyTrnsWithDateDivsAct,
         TrnsWithDateDivsAct,
         // Expo-native features call these through `runLegacy` (features/loans, features/balance)
         LoanTransactionsLogic,
-        TransactionRepository,
         CalcWalletBalanceAct,
         // `runLegacy` services of the Expo-native reports + pie chart features (src/features/reports, piechart)
         AccountsAct,
@@ -132,11 +118,8 @@ export class IvyAndroidApp {
         CategoryCreator,
         AccountCreator,
         ExchangeRatesLogic,
-        TagRepository,
-        TagMapper,
-        // `runLegacy` services of the Expo-native onboarding + import / CSV import features
+        // `runLegacy` services of the Expo-native onboarding feature
         PreloadDataLogic,
-        CurrencyRepository,
       ),
     );
   }

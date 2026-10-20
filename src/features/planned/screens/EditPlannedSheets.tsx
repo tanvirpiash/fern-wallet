@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { IntervalType } from '@ivy/data/model/IntervalType';
+import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { useOpenSession } from '@ivy/fern/components';
 import {
   Button,

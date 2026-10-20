@@ -10,12 +10,10 @@
 import { LegacyTag } from '@ivy/base/legacy/LegacyTag';
 import { LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import type { Account } from '@ivy/features/accounts/data/accounts';
 import { accountRow, validAccountsById, type ValidAccount } from '@ivy/features/accounts/logic/accounts';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { categoryRow } from '@ivy/features/categories/logic/categories';
 import type { Tag } from '@ivy/features/tags/data/tags';
-import { tagRow } from '@ivy/features/tags/logic/tags';
 import type { Transaction } from '@ivy/features/transactions/data/transactions';
 import { toBigDecimal } from '@ivy/java/math';
 import { persistentListOf, type ImmutableList } from '@ivy/kotlin/collections';
@@ -109,21 +107,6 @@ export function toDomainTag(tag: Tag): DomainTag {
     icon: icon(tag.icon),
     orderNum: tag.orderNum,
     creationTimestamp: tag.dateTime,
-  });
-}
-
-/** Kotlin `TagMapper.toEntity` */
-export function fromDomainTag(tag: DomainTag): Tag {
-  return tagRow({
-    id: tag.id.value,
-    name: tag.name.value,
-    description: tag.description,
-    color: tag.color.value,
-    icon: tag.icon?.id ?? null,
-    orderNum: tag.orderNum,
-    dateTime: tag.creationTimestamp,
-    isDeleted: false,
-    lastSyncedTime: tag.creationTimestamp,
   });
 }
 
@@ -257,5 +240,3 @@ export function domainToLegacyTransaction(t: DomainTransaction): LegacyTransacti
 export function toLegacyTag(tag: Tag): LegacyTag {
   return LegacyTag({ id: tag.id, name: tag.name });
 }
-
-export type { Account };

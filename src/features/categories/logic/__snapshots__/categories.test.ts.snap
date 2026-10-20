@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`categories (CategoryRepository / CategoryMapper) > invalid rows > reads (golden): findMaxOrderNum, findAll, findById of every row 1`] = `
+{
+  "findAll": [
+    "ok "Ok" icon=upper order=0 synced=false",
+    "icon "Icon" icon=- order=2 synced=false",
+    "emptyIcon "Empty icon" icon=- order=3 synced=false",
+  ],
+  "findById blank": null,
+  "findById deleted": null,
+  "findById emptyIcon": "emptyIcon "Empty icon" icon=- order=3 synced=false",
+  "findById icon": "icon "Icon" icon=- order=2 synced=false",
+  "findById missing": null,
+  "findById ok": "ok "Ok" icon=upper order=0 synced=false",
+  "findMaxOrderNum": 3,
+}
+`;
+
+exports[`categories (CategoryRepository / CategoryMapper) > multi-currency > reads (golden): findMaxOrderNum, findAll, findById of every row 1`] = `
+{
+  "findAll": [
+    "car "Car" icon=- order=0 synced=false",
+    "food "Food" icon=groceries order=1 synced=false",
+  ],
+  "findById car": "car "Car" icon=- order=0 synced=false",
+  "findById food": "food "Food" icon=groceries order=1 synced=false",
+  "findById missing": null,
+  "findMaxOrderNum": 1,
+}
+`;
+
+exports[`categories (CategoryRepository / CategoryMapper) > no settings > reads (golden): findMaxOrderNum, findAll, findById of every row 1`] = `
+{
+  "findAll": [],
+  "findById missing": null,
+  "findMaxOrderNum": 0,
+}
+`;
+
+exports[`categories (CategoryRepository / CategoryMapper) > tagged > reads (golden): findMaxOrderNum, findAll, findById of every row 1`] = `
+{
+  "findAll": [
+    "food "Food" icon=- order=0 synced=false",
+  ],
+  "findById food": "food "Food" icon=- order=0 synced=false",
+  "findById missing": null,
+  "findMaxOrderNum": 0,
+}
+`;
