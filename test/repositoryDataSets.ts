@@ -1,12 +1,21 @@
 /**
- * Realistic database contents for the repository-layer equivalence / characterization tests (domain pass D2a):
+ * Realistic database contents for the repository-layer equivalence / characterization tests (domain pass D2a, D3):
  * multi-currency accounts and transfers, planned payments, loans, deleted / blank / invalid rows, rows without
  * dates, tags with associations (valid, blank-named, "deleted", dangling). `seed(set)` replaces the whole content.
+ * `plannedAndLoans(now)`: planned payment rules (one-time, recurring, old rules without an interval) with due
+ * transactions around `now`, loans with records in other currencies and their transactions.
  */
-import { Instant } from '@js-joda/core';
+import { Instant, LocalDateTime } from '@js-joda/core';
 import { clearTables } from '@ivy/core/db/database';
 import { saveMany as saveAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { saveMany as saveCategories, type Category } from '@ivy/features/categories/data/categories';
+import { saveMany as saveLoanRecords, LoanRecordType, type LoanRecord } from '@ivy/features/loans/data/loanRecords';
+import { saveMany as saveLoans, LoanType, type Loan } from '@ivy/features/loans/data/loans';
+import {
+  IntervalType,
+  saveMany as savePlannedRules,
+  type PlannedPaymentRule,
+} from '@ivy/features/planned/data/plannedPaymentRules';
 import { saveRates, type ExchangeRate } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { saveMany as saveSettings, Theme, type Settings } from '@ivy/features/settings/data/settings';
 import { saveAssociations, saveMany as saveTags, type Tag, type TagAssociation } from '@ivy/features/tags/data/tags';
@@ -25,9 +34,23 @@ export interface DataSet {
   readonly associations: readonly TagAssociation[];
   readonly transactions: readonly Transaction[];
   readonly rates: readonly ExchangeRate[];
+  readonly loans?: readonly Loan[];
+  readonly loanRecords?: readonly LoanRecord[];
+  readonly plannedRules?: readonly PlannedPaymentRule[];
 }
 
-const TABLES = ['settings', 'accounts', 'categories', 'tags', 'tags_association', 'transactions', 'exchange_rates'];
+const TABLES = [
+  'settings',
+  'accounts',
+  'categories',
+  'tags',
+  'tags_association',
+  'transactions',
+  'exchange_rates',
+  'loans',
+  'loan_records',
+  'planned_payment_rules',
+];
 
 export async function seed(set: DataSet): Promise<void> {
   await clearTables(TABLES);
@@ -38,6 +61,9 @@ export async function seed(set: DataSet): Promise<void> {
   await saveAssociations(set.associations);
   await saveTransactions(set.transactions);
   await saveRates(set.rates);
+  await saveLoans(set.loans ?? []);
+  await saveLoanRecords(set.loanRecords ?? []);
+  await savePlannedRules(set.plannedRules ?? []);
 }
 
 export const at = (iso: string): Instant => Instant.parse(iso);
@@ -297,3 +323,188 @@ export const NO_SETTINGS: DataSet = {
 };
 
 export const DATA_SETS: readonly DataSet[] = [MULTI_CURRENCY, INVALID_ROWS, TAGGED, NO_SETTINGS];
+
+export const loan = (id: string, p: Partial<Loan> = {}): Loan => ({
+  name: `Loan ${id}`,
+  amount: 100,
+  type: LoanType.BORROW,
+  color: 0xff123456 | 0,
+  icon: null,
+  orderNum: 0,
+  accountId: null,
+  note: null,
+  isSynced: false,
+  isDeleted: false,
+  dateTime: LocalDateTime.of(2022, 1, 1, 10, 0),
+  id,
+  ...p,
+});
+
+export const loanRecord = (id: string, loanId: string, p: Partial<LoanRecord> = {}): LoanRecord => ({
+  loanId,
+  amount: 10,
+  note: null,
+  dateTime: at('2022-02-01T10:00:00Z'),
+  interest: false,
+  accountId: null,
+  convertedAmount: null,
+  loanRecordType: LoanRecordType.DECREASE,
+  isSynced: false,
+  isDeleted: false,
+  id,
+  ...p,
+});
+
+export const plannedRule = (id: string, p: Partial<PlannedPaymentRule> = {}): PlannedPaymentRule => ({
+  startDate: at('2022-01-15T10:00:00Z'),
+  intervalN: 1,
+  intervalType: IntervalType.MONTH,
+  oneTime: false,
+  type: EXPENSE,
+  accountId: 'eur',
+  amount: 10,
+  categoryId: null,
+  title: null,
+  description: null,
+  isSynced: true,
+  isDeleted: false,
+  id,
+  ...p,
+});
+
+/**
+ * Base EUR. Planned payments (rules of every kind, due transactions before / around / after `now`, in several
+ * currencies, with and without a category, deleted / invalid ones), loans with records in other currencies and
+ * their transactions, a category whose name contains "loan", soft-deleted rows and an account that only the strict
+ * legacy mapping rejects (blank currency).
+ */
+export function plannedAndLoans(now: Instant): DataSet {
+  const days = (n: number) => now.plusSeconds(n * 86_400);
+  const due = (n: number) => ({ dateTime: null, dueDate: days(n) });
+  return {
+    name: 'planned and loans',
+    settings: [settings('EUR')],
+    accounts: [
+      account('eur', { name: 'Bank', currency: 'EUR', orderNum: 0 }),
+      account('usd', { name: ' Cash ', currency: 'USD', orderNum: 1, icon: ' Cash ' }),
+      account('gbp', { name: 'London', currency: ' gbp ', orderNum: 2, includeInBalance: false }),
+      account('none', { name: 'No currency', currency: null, orderNum: 3 }),
+      account('blankCur', { name: 'Blank currency', currency: '  ', orderNum: 4 }),
+      account('jpy', { name: 'Yen', currency: 'JPY', orderNum: 5 }),
+      account('blankName', { name: '  ', currency: 'EUR', orderNum: 6 }),
+      account('gone', { name: 'Gone', currency: 'USD', isDeleted: true, orderNum: 7 }),
+    ],
+    categories: [
+      category('food', { name: 'Food', orderNum: 0 }),
+      category('loans', { name: ' Home LOANS ', icon: 'loan', orderNum: 1 }),
+      category('car', { name: 'Car', orderNum: 2, isDeleted: true }),
+    ],
+    tags: [],
+    associations: [],
+    transactions: [
+      trn('s1', { type: INCOME, amount: 1000, accountId: 'eur', categoryId: 'food', dateTime: days(-3) }),
+      trn('s2', { type: EXPENSE, amount: 12.35, accountId: 'usd', categoryId: 'food', dateTime: days(-2) }),
+      trn('s3', { type: EXPENSE, amount: 7.1, accountId: 'gbp', categoryId: 'food', dateTime: days(-2) }),
+      trn('s4', { type: INCOME, amount: 3.3, accountId: 'none', categoryId: 'food', dateTime: days(-1) }),
+      trn('s5', { type: EXPENSE, amount: 0.1 + 0.2, accountId: 'jpy', dateTime: days(-1) }),
+      trn('s6', { type: TRANSFER, amount: 50, accountId: 'eur', toAccountId: 'usd', toAmount: 55, categoryId: 'food' }),
+      trn('s7', { type: INCOME, amount: 20, accountId: 'usd', dateTime: days(-40) }),
+      trn('s8', { type: EXPENSE, amount: 5, accountId: 'blankCur', categoryId: 'food', dateTime: days(-1) }),
+      trn('s9', { type: EXPENSE, amount: 9, accountId: 'gone', categoryId: 'food', dateTime: days(-1) }),
+      trn('s10', { type: EXPENSE, amount: 99, accountId: 'eur', categoryId: 'food', isDeleted: true }),
+      trn('s11', { type: TRANSFER, amount: 4, accountId: 'usd', toAccountId: 'gbp', toAmount: 3, dateTime: days(-2) }),
+      // planned (due) transactions
+      trn('d1', { type: EXPENSE, amount: 30, accountId: 'usd', recurringRuleId: 'r1', ...due(-10) }),
+      trn('d2', { type: EXPENSE, amount: 30, accountId: 'usd', recurringRuleId: 'r1', categoryId: 'food', ...due(-1) }),
+      trn('d3', { type: EXPENSE, amount: 30, accountId: 'usd', recurringRuleId: 'r1', categoryId: 'food', ...due(1) }),
+      trn('d4', { type: INCOME, amount: 45.5, accountId: 'gbp', recurringRuleId: 'r2', ...due(2) }),
+      trn('d5', { type: INCOME, amount: 200, accountId: 'usd', recurringRuleId: 'o1', categoryId: 'food', ...due(5) }),
+      trn('d6', { type: EXPENSE, amount: 15, accountId: 'none', recurringRuleId: 'o2', ...due(-5) }),
+      trn('d7', { type: INCOME, amount: 8, accountId: 'eur', categoryId: 'food', ...due(20) }),
+      trn('d8', { type: TRANSFER, amount: 8, accountId: 'eur', toAccountId: 'usd', ...due(3) }),
+      trn('d9', {
+        type: EXPENSE,
+        amount: 11,
+        accountId: 'eur',
+        dateTime: days(-2),
+        dueDate: days(-2),
+        recurringRuleId: 'r1',
+      }),
+      trn('d10', { type: EXPENSE, amount: 77, accountId: 'eur', isDeleted: true, ...due(4) }),
+      trn('d11', { type: EXPENSE, amount: 6, accountId: 'jpy', categoryId: 'food', ...due(-20) }),
+      trn('d12', { type: INCOME, amount: 1.5, accountId: 'blankName', ...due(1) }),
+      trn('d13', { type: EXPENSE, amount: 2.25, accountId: 'usd', ...due(0) }),
+      // loan transactions
+      trn('lt1', { type: INCOME, amount: 500, accountId: 'eur', loanId: 'l1', title: 'Borrowed', dateTime: days(-30) }),
+      trn('lt2', {
+        type: EXPENSE,
+        amount: 50,
+        accountId: 'usd',
+        loanId: 'l1',
+        loanRecordId: 'rec1',
+        dateTime: days(-20),
+      }),
+      trn('lt3', { type: EXPENSE, amount: 5, accountId: 'eur', loanId: 'l1', loanRecordId: 'rec2', isDeleted: true }),
+      trn('lt4', { type: EXPENSE, amount: 70, accountId: 'usd', loanId: 'l2', title: '  ', dateTime: days(-25) }),
+    ],
+    rates: [
+      { baseCurrency: 'EUR', currency: 'USD', rate: 1.1, manualOverride: false },
+      { baseCurrency: 'EUR', currency: 'GBP', rate: 0.85, manualOverride: false },
+      { baseCurrency: 'EUR', currency: 'JPY', rate: 0, manualOverride: true },
+      { baseCurrency: 'USD', currency: 'EUR', rate: 0.9, manualOverride: false },
+    ],
+    loans: [
+      loan('l1', { name: 'Car loan', amount: 500, type: LoanType.BORROW, accountId: 'eur' }),
+      loan('l2', { name: 'Lent', amount: 70, type: LoanType.LEND, accountId: 'usd', orderNum: 1 }),
+      loan('l3', { name: 'No account', amount: 30, type: LoanType.LEND, accountId: null, orderNum: 2 }),
+      loan('l4', { name: 'Deleted', isDeleted: true, orderNum: 3 }),
+    ],
+    loanRecords: [
+      loanRecord('rec1', 'l1', { amount: 50, accountId: 'usd', convertedAmount: 45.45 }),
+      loanRecord('rec2', 'l1', { amount: 5, accountId: 'eur', note: 'same currency' }),
+      loanRecord('rec3', 'l1', { amount: 12, accountId: 'gbp', dateTime: at('2022-03-01T10:00:00Z') }),
+      loanRecord('rec4', 'l1', { amount: 3, accountId: null, loanRecordType: LoanRecordType.INCREASE }),
+      loanRecord('rec5', 'l1', { amount: 1, accountId: 'usd', isDeleted: true }),
+      loanRecord('rec6', 'l2', { amount: 7, accountId: 'eur', convertedAmount: 7.7 }),
+    ],
+    plannedRules: [
+      plannedRule('o1', { oneTime: true, type: INCOME, amount: 200, accountId: 'usd', startDate: days(5) }),
+      plannedRule('o2', { oneTime: true, type: EXPENSE, amount: 15, accountId: 'none', startDate: days(-5) }),
+      plannedRule('o3', { oneTime: true, amount: 4, accountId: 'gbp', intervalN: null, intervalType: null }),
+      plannedRule('r1', { amount: 30, accountId: 'usd', intervalN: 1, intervalType: IntervalType.MONTH }),
+      plannedRule('r2', {
+        type: INCOME,
+        amount: 45.5,
+        accountId: 'gbp',
+        intervalN: 2,
+        intervalType: IntervalType.WEEK,
+      }),
+      plannedRule('r3', { amount: 3, accountId: 'none', intervalN: 3, intervalType: IntervalType.DAY }),
+      plannedRule('r4', {
+        type: INCOME,
+        amount: 1200,
+        accountId: 'eur',
+        intervalN: 1,
+        intervalType: IntervalType.YEAR,
+      }),
+      plannedRule('r5', { amount: 9, accountId: 'jpy', intervalN: null, intervalType: IntervalType.MONTH }),
+      plannedRule('r6', { amount: 2, accountId: 'eur', intervalN: 0, intervalType: IntervalType.MONTH }),
+      plannedRule('r7', {
+        type: TRANSFER,
+        amount: 2,
+        accountId: 'eur',
+        intervalN: 1,
+        intervalType: IntervalType.MONTH,
+      }),
+      plannedRule('r8', { type: INCOME, amount: 6, accountId: 'usd', intervalN: 1, intervalType: null }),
+      plannedRule('r9', {
+        type: INCOME,
+        amount: 1,
+        accountId: 'blankCur',
+        intervalN: 7,
+        intervalType: IntervalType.DAY,
+      }),
+      plannedRule('gone', { type: INCOME, amount: 1000, isDeleted: true }),
+    ],
+  };
+}

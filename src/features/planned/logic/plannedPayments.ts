@@ -1,19 +1,30 @@
 /**
- * The planned payments list (Kotlin `PlannedPaymentsViewModel.start()`): base currency, categories, accounts, the
- * one-time and recurring rules and their income / expense totals in the base currency.
+ * Planned payments (Kotlin `PlannedPaymentsLogic` + `PlannedPaymentsViewModel.start()`): the list screen's data, the
+ * totals in the base currency (one-time rules as is, recurring rules per month), the planned amount of a period, and
+ * paying / skipping a planned transaction.
  *
- * The totals stay in the shared legacy `PlannedPaymentsLogic` (exchange rates, per-month amounts of recurring rules)
- * until the domain pass ports it.
+ * Kotlin quirks kept: the totals read the raw tables (`*Dao`, not the repository rules) and convert with the
+ * deprecated exchange helper (`sumInBaseCurrency`: codes compared as stored, missing rate = 1:1).
  */
-import * as Effect from 'effect/Effect';
-import { runLegacy } from '@ivy/core/legacy';
+import { transaction } from '@ivy/core/db/database';
+import { nowInstant } from '@ivy/core/time/clock';
+import type { FromToTimeRange } from '@ivy/core/time/period';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import * as settings from '@ivy/features/settings/data/settings';
-import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
-import * as rules from '../data/plannedPaymentRules';
 import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
+import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
+import {
+  accountAmountInBaseCurrency,
+  accountCurrencies,
+  sumInBaseCurrency,
+  type AccountCurrencies,
+} from '@ivy/features/exchange-rates/logic/exchangeRates';
+import * as settings from '@ivy/features/settings/data/settings';
+import * as transactions from '@ivy/features/transactions/data/transactions';
+import { writeTransaction, type Transaction } from '@ivy/features/transactions/logic/transactionRules';
+import { from, to } from '@ivy/legacy/data/model/FromToTimeRange';
+import * as rules from '../data/plannedPaymentRules';
+import { IntervalType, TransactionType, type PlannedPaymentRule } from '../data/plannedPaymentRules';
 
 /** Every table `loadPlannedPayments` reads. */
 export const PLANNED_PAYMENTS_TABLES = [
@@ -42,16 +53,177 @@ export async function loadPlannedPayments(): Promise<PlannedPayments> {
   const accountList = await accounts.findAll();
   const oneTime = await rules.findAllByOneTime(true);
   const recurring = await rules.findAllByOneTime(false);
-  const totals = await runLegacy(
-    Effect.gen(function* () {
-      const logic = yield* PlannedPaymentsLogic.Tag;
-      return {
-        oneTimeIncome: yield* logic.oneTimeIncome(),
-        oneTimeExpenses: yield* logic.oneTimeExpenses(),
-        recurringIncome: yield* logic.recurringIncome(),
-        recurringExpenses: yield* logic.recurringExpenses(),
-      };
-    }),
+  return {
+    currency,
+    categories,
+    accounts: accountList,
+    oneTime,
+    recurring,
+    oneTimeIncome: await oneTimeIncome(),
+    oneTimeExpenses: await oneTimeExpenses(),
+    recurringIncome: await recurringIncome(),
+    recurringExpenses: await recurringExpenses(),
+  };
+}
+
+// ---------------------------------------------------------------- totals (Kotlin PlannedPaymentsLogic)
+
+const AVG_DAYS_IN_MONTH = 30.436875;
+
+/**
+ * Kotlin `plannedPaymentsAmountFor(range)`: the planned (due) transactions of the range in the base currency, income
+ * positive, expenses negative, transfers 0 (raw rows: every not-deleted row with a due date in the range).
+ */
+export async function plannedPaymentsAmountFor(range: FromToTimeRange): Promise<number> {
+  const baseCurrency = (await settings.findFirst()).currency;
+  const currencies = await accountCurrencies();
+
+  const dueTrns = await transactions.findAllDueToBetween(from(range), to(range));
+  let sum = 0;
+  for (const it of dueTrns) {
+    const amount = await accountAmountInBaseCurrency(it.amount, it.accountId, baseCurrency, currencies);
+    switch (it.type) {
+      case TransactionType.INCOME:
+        sum += amount;
+        break;
+      case TransactionType.EXPENSE:
+        sum += -amount;
+        break;
+      case TransactionType.TRANSFER:
+        sum += 0.0;
+        break;
+    }
+  }
+  return sum;
+}
+
+const ofType = (list: readonly PlannedPaymentRule[], type: TransactionType) => list.filter((it) => it.type === type);
+
+/** Kotlin `oneTimeIncome()` */
+export async function oneTimeIncome(): Promise<number> {
+  return sumInBaseCurrency(ofType(await rules.findAllByOneTime(true), TransactionType.INCOME));
+}
+
+/** Kotlin `oneTimeExpenses()` */
+export async function oneTimeExpenses(): Promise<number> {
+  return sumInBaseCurrency(ofType(await rules.findAllByOneTime(true), TransactionType.EXPENSE));
+}
+
+/** Kotlin `recurringIncome()` (per month) */
+export async function recurringIncome(): Promise<number> {
+  return sumRecurringForMonthInBaseCurrency(ofType(await rules.findAllByOneTime(false), TransactionType.INCOME));
+}
+
+/** Kotlin `recurringExpenses()` (per month) */
+export async function recurringExpenses(): Promise<number> {
+  return sumRecurringForMonthInBaseCurrency(ofType(await rules.findAllByOneTime(false), TransactionType.EXPENSE));
+}
+
+async function sumRecurringForMonthInBaseCurrency(list: readonly PlannedPaymentRule[]): Promise<number> {
+  const currencies = await accountCurrencies();
+  const baseCurrency = (await settings.findFirst()).currency;
+
+  let sum = 0;
+  for (const it of list) {
+    sum += await amountForMonthInBaseCurrency(it, baseCurrency, currencies);
+  }
+  return sum;
+}
+
+/** Kotlin `amountForMonthInBaseCurrency`: a recurring rule's amount per month (rules without a valid interval as is). */
+async function amountForMonthInBaseCurrency(
+  plannedPayment: PlannedPaymentRule,
+  baseCurrency: string,
+  currencies: AccountCurrencies,
+): Promise<number> {
+  const amountBaseCurrency = await accountAmountInBaseCurrency(
+    plannedPayment.amount,
+    plannedPayment.accountId,
+    baseCurrency,
+    currencies,
   );
-  return { currency, categories, accounts: accountList, oneTime, recurring, ...totals };
+
+  if (plannedPayment.oneTime) return amountBaseCurrency;
+
+  const intervalN = plannedPayment.intervalN;
+  if (intervalN == null) return amountBaseCurrency;
+  if (intervalN <= 0) return amountBaseCurrency;
+
+  switch (plannedPayment.intervalType) {
+    case IntervalType.DAY: {
+      const monthDiff = 1 / AVG_DAYS_IN_MONTH; // 0.03%
+      return amountBaseCurrency / monthDiff / intervalN;
+    }
+    case IntervalType.WEEK: {
+      const monthDiff = 7 / AVG_DAYS_IN_MONTH; // 0.22%
+      return amountBaseCurrency / monthDiff / intervalN;
+    }
+    case IntervalType.MONTH:
+      return amountBaseCurrency / intervalN;
+    case IntervalType.YEAR:
+      return amountBaseCurrency / Math.imul(12, intervalN); // Kotlin Int multiplication
+    case null:
+      return amountBaseCurrency;
+  }
+}
+
+// ---------------------------------------------------------------- pay / skip (Kotlin payOrGetLegacy)
+
+/**
+ * Kotlin `payOrGetLegacy(transaction, skipTransaction)`: pays (expense) / gets (income) a planned transaction now —
+ * `paidFor` = its due date, no due date, `dateTime` = now — or, with `skip`, deletes it. A paid one-time rule is
+ * deleted. Returns the paid transaction, or null when `transaction` isn't a planned one (nothing happens).
+ */
+export async function payOrGet(t: Transaction, skip: boolean = false): Promise<Transaction | null> {
+  if (t.dueDate == null || t.dateTime != null) return null;
+
+  const paidTransaction: Transaction = {
+    ...t,
+    paidForDateTime: t.dueDate,
+    dueDate: null,
+    dateTime: nowInstant(),
+    isSynced: false,
+  };
+
+  const plannedPaymentRule =
+    paidTransaction.recurringRuleId != null ? await rules.findById(paidTransaction.recurringRuleId) : null;
+
+  await transaction(async () => {
+    if (skip) {
+      await transactions.deleteById(paidTransaction.id);
+    } else {
+      await writeTransaction(paidTransaction);
+    }
+
+    if (plannedPaymentRule != null && plannedPaymentRule.oneTime) {
+      // delete paid oneTime planned payment rules
+      await rules.deleteById(plannedPaymentRule.id);
+    }
+  });
+  return paidTransaction;
+}
+
+/**
+ * Kotlin `payOrGetLegacy(transactions, skipTransaction = true)` ("Skip all"): deletes every planned one of
+ * `transactions` and the one-time rules they belong to.
+ */
+export async function skipPlannedPayments(list: readonly Transaction[]): Promise<void> {
+  const planned = list.filter((it) => !(it.dueDate == null || it.dateTime != null));
+  if (planned.length === 0) return;
+
+  const plannedPaymentRules: (PlannedPaymentRule | null)[] = [];
+  for (const it of planned) {
+    plannedPaymentRules.push(it.recurringRuleId != null ? await rules.findById(it.recurringRuleId) : null);
+  }
+
+  await transaction(async () => {
+    for (const it of planned) await transactions.deleteById(it.id);
+
+    for (const plannedPaymentRule of plannedPaymentRules) {
+      if (plannedPaymentRule != null && plannedPaymentRule.oneTime) {
+        // delete paid oneTime planned payment rules
+        await rules.deleteById(plannedPaymentRule.id);
+      }
+    }
+  });
 }

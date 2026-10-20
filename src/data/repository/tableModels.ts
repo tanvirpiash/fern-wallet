@@ -231,6 +231,30 @@ export function toLegacyTransaction(
   });
 }
 
+/** The table model of a legacy `Transaction` (Kotlin `Transaction.toEntity()`; the tags are left out). */
+export function fromLegacyTransaction(t: LegacyTransaction): Transaction {
+  return {
+    accountId: t.accountId,
+    type: t.type,
+    amount: t.amount.toDouble(),
+    toAccountId: t.toAccountId,
+    toAmount: t.toAmount.toDouble(),
+    title: t.title,
+    description: t.description,
+    dateTime: t.dateTime,
+    categoryId: t.categoryId,
+    dueDate: t.dueDate,
+    recurringRuleId: t.recurringRuleId,
+    paidForDateTime: t.paidFor,
+    attachmentUrl: t.attachmentUrl,
+    loanId: t.loanId,
+    loanRecordId: t.loanRecordId,
+    isSynced: t.isSynced,
+    isDeleted: t.isDeleted,
+    id: t.id,
+  };
+}
+
 /** Kotlin `toLegacy(domain, mapper)`: a domain transaction (as returned by a legacy Act) as the legacy model. */
 export function domainToLegacyTransaction(t: DomainTransaction): LegacyTransaction {
   return toLegacyTransaction(fromDomainTransaction(t));
