@@ -347,6 +347,23 @@ date parsing, E3b data DAO/repos, E5 android DB tests on `node:sqlite` (expo-sql
   foreground, 15 s for the login section, deep-link step asserts the edit screen.
 - Gates: typecheck 0, lint 0 errors / 6 warnings, oxfmt clean, vitest 53 files / 534 tests, `expo export` OK.
 - **Device check:** first start → disclaimer → accept → splash ~1 s → login section slides in.
+- Run 15 (`cb17b8b`): blank screen after the disclaimer — `navigation.isFocused()` (stale during render, warns) +
+  `addListener('state')` never saw the route regain focus → `6bc0c82`: `RestartOnFocus` on expo-router's
+  `useIsFocused()` (focused-route context). Run 16 (`6bc0c82`): onboarding renders after the disclaimer again, but
+  still **no login section** (hero at its login position) → the in-place SPLASH → LOGIN transition is broken, not the
+  hidden start: a reanimated `entering` (springify + delay) mounted while the hero ran a `LinearTransition` never
+  shows; a fresh mount straight into LOGIN shows it. `de2e2a0`: `SplashLoginStep` uses explicit shared values only
+  (login section always mounted, hidden + out of the a11y tree during the splash; hero centered by a measured offset).
+  **Watch other `entering`/`layout` animations** (OnboardingScreen step FadeIn, Main tab FadeIn) if screens come up blank.
+- Open (runs 15/16): after a back-exit + relaunch in the same process (new React root, `RootActivity.create()` →
+  new `RootViewModel`, activity-wide VM store kept) the screen is often **empty** (UI dump = 2 nodes = nothing rendered),
+  sometimes fine. Suspects: start navigation before the new navigator is ready, or `RestartOnFocus`. Needs a device.
+- **Lesson:** `bunx expo export` rewrites `tsconfig.json` (drops `expo-env.d.ts`, unformats) → `git checkout
+  tsconfig.json` after exporting; it slipped into `de2e2a0` (CI format check failed; fixed in `204e13e`).
+- CI: on-demand **dev-client APK** job (`7a1892e`): "Run workflow" with `dev_client`, or `[dev-apk]` in a pushed commit
+  message → artifact `fern-wallet-dev-client-<sha>` (com.fernwallet.app.expo, debug key = Drive OAuth client). User
+  wants to debug on their phone via the Expo QR: Expo Go can't run this app (custom native modules) — install the
+  dev-client APK, then `bunx expo start` + scan the QR (same Wi-Fi).
 
 ## Iteration 6 log (done 2026-10-19)
 - Environment: **no device, no Android SDK, no `gh`, no git remote, ~2.4 GB free disk** → device run and local APK build
