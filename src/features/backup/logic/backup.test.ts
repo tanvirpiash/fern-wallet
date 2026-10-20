@@ -1,7 +1,7 @@
 import { Instant } from '@js-joda/core';
 import * as fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { parseCsv } from '@ivy/com/opencsv';
+import { parseCsv } from '@ivy/core/csv/opencsv';
 import { saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
 import { saveMany as saveCategories } from '@ivy/features/categories/data/categories';
 import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';

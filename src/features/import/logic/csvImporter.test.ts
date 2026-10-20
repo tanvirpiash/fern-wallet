@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseCsv } from '@ivy/com/opencsv';
+import { parseCsv } from '@ivy/core/csv/opencsv';
 import { queryAll } from '@ivy/core/db/database';
 import { encodeUtf16 } from '@ivy/features/backup/logic/textEncoding';
 import {

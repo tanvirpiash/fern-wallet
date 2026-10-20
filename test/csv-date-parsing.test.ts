@@ -12,7 +12,7 @@
  * `ofPattern` formatters parse strictly and case-sensitively with `ResolverStyle.SMART`.
  */
 import { describe, expect, it } from 'vitest';
-import { parseCsv } from '@ivy/com/opencsv';
+import { parseCsv } from '@ivy/core/csv/opencsv';
 import { DateMetadata, type ColumnMapping, type CsvRow } from '@ivy/features/import/logic/columnMapping';
 import { extractValue, parseDate } from '@ivy/features/import/logic/parseFields';
 import { parseStatus } from '@ivy/features/import/logic/parseStatus';

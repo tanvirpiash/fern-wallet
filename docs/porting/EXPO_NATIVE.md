@@ -1,8 +1,8 @@
 # Expo-native conventions (iteration 9+)
 
-The app moves from a 1:1 Kotlin emulation (Compose-on-MobX ViewModels, Room, Hilt on Effect, `java.*`/`kotlin.*`
-shims) to Expo's / React's own architecture. Behaviour stays identical; the Kotlin code (`..`) and the current TS
-remain the functional reference. Reference slice: `src/features/exchange-rates/` (data → logic → hook → screen).
+The app moved from a 1:1 Kotlin emulation (Compose-on-MobX ViewModels, Room, Hilt on Effect, `java.*`/`kotlin.*`
+shims; removed in phase C) to Expo's / React's own architecture. Behaviour stays identical; the Kotlin code (`..`)
+is the functional reference. Reference slice: `src/features/exchange-rates/` (data → logic → hook → screen).
 
 ## Stack
 - **No Effect, no DI:** `async`/`await`, `try`/`catch`, plain functions and ES modules (the Effect/Hilt runtime is gone
@@ -30,7 +30,8 @@ remain the functional reference. Reference slice: `src/features/exchange-rates/`
   (`nowInstant()`, `today()`, `toLocalDateTime(instant)`, `toUTC(localDateTime)`; tests pin it with `setClock`),
   `…/format` (`formatDateTime(dt, { weekDay, time })`), `…/period` (`TimePeriod`, `toRange`, `toDisplayShort`);
   native dialogs are awaitable: `await pickDate({ initial })` / `pickTime()` (`…/pickers`, null = cancelled). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
-  with `BigDecimal` keep using the existing decimal helpers until `core/money` replaces them.
+  with `BigDecimal` use `Money` (`@ivy/core/money/decimal`: value + scale, HALF_EVEN division); amount texts:
+  `@ivy/core/money/format` (`formatAmount(x, code)`), currencies: `@ivy/core/money/currency`.
 - **IDs:** UUID strings (`Crypto.randomUUID()` from expo-crypto for new ids).
 
 ## Layout
@@ -40,8 +41,12 @@ src/features/<feature>/
   logic/     plain functions (ported from the live Kotlin Acts / *Logic / use cases)
   hooks/     useXxxScreen() — Query + local state + actions
   screens/   the Fern screens (moved from src/fern/screens/**), components local to the feature
-src/core/    db, storage, i18n, query, appGate, appContext, startup, toast, money, time, files, background
+src/core/    db, storage, i18n, query, appGate, appContext, startup, toast, money, time, csv, files, background,
+             text / values (Kotlin string + value rules), colors (stored ARGB colors)
+src/fern/    the Fresh UI (ui/ design system incl. generated drawables, components/, showcase/)
 ```
+History / planned-payment / report list items are `TransactionItem` (`features/transactions/logic/transactionItem`:
+the row + its tags, `toAmount` defaulted to `amount` like Kotlin's legacy model).
 Shared tables live in the feature that owns them (`accounts`, `categories`, `transactions`, `planned`, `budgets`,
 `loans`, `tags`, `settings`, `exchange-rates`); other features import them.
 

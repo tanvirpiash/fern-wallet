@@ -18,7 +18,7 @@ import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@ivy/core/colors';
 import { Money } from '@ivy/core/money/decimal';
-import { parseCsv } from '@ivy/com/opencsv';
+import { parseCsv } from '@ivy/core/csv/opencsv';
 import type { ColumnMappings, CsvRow } from './columnMapping';
 import {
   createAccount,

@@ -4,7 +4,7 @@
  * and the mappings (finishing an import clears the file; the mappings stay).
  */
 import { create } from 'zustand';
-import { parseCsv } from '@ivy/com/opencsv';
+import { parseCsv } from '@ivy/core/csv/opencsv';
 import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import type { Charset } from '@ivy/features/backup/logic/textEncoding';
 import { INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';

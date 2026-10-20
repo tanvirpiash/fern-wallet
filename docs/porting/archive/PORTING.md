@@ -1,5 +1,9 @@
 # Porting guide: Kotlin (Ivy/Fern Wallet) → Expo / TypeScript
 
+> **Archived (phase C2, 2026-10-20).** This guide, `PKGMAP.tsv` and `units/` describe the 1:1 port (iterations 1–8:
+> one TS file per Kotlin file, `java.*`/`kotlin.*`/Compose emulation). That code is gone; the app is Expo-native —
+> see `docs/porting/EXPO_NATIVE.md` and `AGENTS.md`. Kept for history only; paths below no longer exist.
+
 > **Fresh UI (user decision, 2026-10-19):** the 1:1 rules below apply to **logic** (ViewModels, state, events, data,
 > domain, DI). UI (`@Composable` screens/components/modals) is **not** ported 1:1 — it is designed fresh on the new
 > design system (`docs/porting/DESIGN.md`, `src/fern/ui/**`, from iteration 3). Never migrate the legacy design; the

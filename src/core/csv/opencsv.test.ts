@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CSVReaderBuilder, CsvMalformedLineException, CsvValidationException, StringReader } from '@ivy/com/opencsv';
+import {
+  CSVReaderBuilder,
+  CsvMalformedLineException,
+  CsvValidationException,
+  StringReader,
+} from '@ivy/core/csv/opencsv';
 
 function readAll(csv: string, skipLines = 0): string[][] {
   return new CSVReaderBuilder(new StringReader(csv)).withSkipLines(skipLines).build().readAll();
