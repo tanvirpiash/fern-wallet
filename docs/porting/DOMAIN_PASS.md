@@ -74,6 +74,15 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
   0 (test-only → delete with their tests or move the tests). Dead-file scan: 0 dead, 79 test-only files (4.9k lines).
   Biggest model shift left: history items / screens still use the legacy `Transaction` (BigDecimal) — move to table
   models + `Money` (UI components, `Screens.ts` payload, reports→transactions hand-off).
+- 2026-10-20: **phase C split in two sequential packages** (they'd collide on the same test files):
+  **C1 running** (worktree agent, launched after the D3 merge): remove the Effect/Hilt runtime (`di`,
+  `IvyAndroidApp`, `core/legacy.ts`), app shell `RootActivity` → root layout + `src/core/startup.ts`, free the tests
+  from the old runtime (equivalence → characterization, snapshots unchanged), delete test-only legacy code
+  (domain, ui, android, androidx, kotlinx, frp, R, Room port, repositories), uninstall effect/mobx if unused.
+  **C2 next** (after C1 merges): production models/helpers — legacy `Transaction`/`TransactionHistoryItem`/BigDecimal →
+  table models + `Money`; `base`, `legacy/{utils,data,datamodel}`, `wallet/{domain,ui}`, `data/model`,
+  `tableModels.ts`, `kotlin`, `java` (except what core absorbs), `design`, compose leftovers → core/features; then
+  retire PKGMAP/PORTING (archive), README.
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 
 ## Decisions (fixed)
