@@ -253,14 +253,6 @@ for (const n of dNames) {
 }
 dts += '};\n';
 fs.writeFileSync(path.join(OUT_R, 'drawables.ts'), dts);
-fs.writeFileSync(
-  path.join(OUT_R, 'drawable.ts'),
-  header +
-    'export const drawable = {\n' +
-    dNames.map((n) => `  ${n}: ${JSON.stringify(n)},`).join('\n') +
-    '\n} as const;\n\nexport type DrawableRes = (typeof drawable)[keyof typeof drawable];\n',
-);
-
 // ---------------------------------------------------------------- fonts
 const fontDir = path.join(OUT_ASSETS, 'fonts');
 fs.mkdirSync(fontDir, { recursive: true });
@@ -285,31 +277,7 @@ fs.writeFileSync(
     '\n};\n',
 );
 
-// ---------------------------------------------------------------- colors (R.color.x -> ARGB Int, like ContextCompat.getColor)
-const colorNames = Object.keys(COLOR_REFS).sort();
-fs.writeFileSync(
-  path.join(OUT_R, 'color.ts'),
-  header +
-    '/** `R.color.x` resolved to its ARGB Int (what `ContextCompat.getColor(context, R.color.x)` returns). */\n' +
-    'export const color = {\n' +
-    colorNames
-      .map((n) => {
-        let v = resolveColorRef(COLOR_REFS[n]) ?? '#FF000000';
-        let h = v.replace('#', '');
-        if (h.length === 6) h = 'FF' + h;
-        return `  ${n}: ${parseInt(h, 16) | 0},`;
-      })
-      .join('\n') +
-    '\n} as const;\n',
-);
-
-// ---------------------------------------------------------------- R
-fs.writeFileSync(
-  path.join(OUT_R, 'index.ts'),
-  header +
-    "import { color } from './color';\nimport { drawable } from './drawable';\nimport { font } from './font';\n\n" +
-    'export const R = { drawable, font, color } as const;\nexport default R;\n',
-);
+// Drawables are looked up by name in `drawables` (no `R.drawable` ids / `R.color` / `R` index any more, iteration 9).
 
 console.log(
   `drawables: ${dNames.length} ` +
