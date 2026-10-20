@@ -16,7 +16,12 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
   extend it, new screens must not use it; delete what's unused in the polish iteration.
 - 1:1 ("line to line") port **of the logic** (ViewModels, state, events, data, domain, DI, backup, widgets logic); Expo project lives in `ivy-wallet/fern-wallet-expo`; Kotlin code kept as reference.
 - Same SQLite schema + backup format; package `com.fernwallet.app`; DB opened in Room's `databases/` dir.
-- Android only. Widgets + Google Drive backup + biometric lock included; no Crashlytics.
+- Android only. Google Drive backup + biometric lock included; no Crashlytics.
+- **Widgets removed (user, 2026-10-20):** no home-screen widgets. `src/widget/**`, `src/widgets/**`,
+  `react-native-android-widget` (dep + app.json plugin), the widget task handler, `refreshWidget` / `pinWidget` /
+  `updateBroadcast` calls and the "pin widget" journey card are gone (`NOTE(port)` at each spot); `gen-pkgmap.mjs`
+  `DROPPED_MODULES` and `gen-resources.mjs` skip `widget/*`. Expo Go still can't run the app (Google Sign-In, tile,
+  config plugins) → dev-client APK for on-device debugging.
 - Latest everything: Expo SDK 58, RN 0.88, React 19.3, Hermes V1. **TypeScript 7** (user, 2026-10-19; native `tsc`,
   7.0.2 = npm latest). Expo-compatible because Metro/Babel strips types and Expo CLI only checks `typescript/package.json`
   (only `2g`'s optional typegen CLI loads the old TS JS API, and Expo never runs it). Exclude `typescript` from
@@ -112,7 +117,7 @@ and let compaction happen; resume from "Next steps".
   sheet→sheet hand-offs (EditTransaction/EditPlanned create flow: amount → category → title focus, 380 ms delays);
   native date/time pickers from inside sheets; gestures (Main tab swipe vs list scroll, Home header swipe-down);
   light/dark/AMOLED contrast; narrow (360 dp) layouts; `Intl.DisplayNames` on Hermes (Settings language row).
-- Widgets (render, light/dark, click deep links, balance refresh), reminder + Drive auto-backup headless starts,
+- Reminder + Drive auto-backup headless starts,
   `expo-sharing` with SAF `content://` URIs from `createNewFile`.
 
 ## Lessons for every new agent prompt (wave C+)
