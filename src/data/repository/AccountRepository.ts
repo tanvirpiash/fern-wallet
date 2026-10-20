@@ -32,6 +32,7 @@ export class AccountRepository {
     memoFactory: RepositoryMemoFactory,
   ) {
     this.memo = memoFactory.createMemo<Account, AccountId>(
+      /* table = */ 'accounts',
       /* getDataWriteSaveEvent = */ (accounts) => DataWriteEvent.SaveAccounts({ accounts }),
       /* getDateWriteDeleteEvent = */ (operation) => DataWriteEvent.DeleteAccounts({ operation }),
     );

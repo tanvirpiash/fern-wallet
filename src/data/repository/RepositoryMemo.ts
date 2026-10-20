@@ -1,4 +1,5 @@
 import * as Context from 'effect/Context';
+import { onTablesChanged } from '@ivy/core/db/database';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
 import { injectable } from '@ivy/di/Hilt';
@@ -21,10 +22,12 @@ export class RepositoryMemoFactory {
   ) {}
 
   createMemo<T extends Identifiable<TID>, TID extends UniqueId>(
+    table: string,
     getDataWriteSaveEvent: (items: readonly T[]) => DataWriteEvent,
     getDateWriteDeleteEvent: (operation: DeleteOperation<TID>) => DataWriteEvent,
   ): RepositoryMemo<T, TID> {
     return new RepositoryMemo<T, TID>(
+      table,
       this.dataObserver,
       this.dispatchers,
       getDataWriteSaveEvent,
@@ -34,13 +37,26 @@ export class RepositoryMemoFactory {
 }
 
 export class RepositoryMemo<T extends Identifiable<TID>, TID extends UniqueId> {
-  /** internal constructor */
+  /**
+   * internal constructor
+   * NOTE(port): iteration 9 — Expo-native code writes the tables directly (`src/features/<feature>/data`), so the memo also
+   * forgets everything when its `table` changes (`onTablesChanged`); the next read goes to the database.
+   */
   constructor(
+    table: string,
     private readonly dataObserver: DataObserver,
     private readonly dispatchers: DispatchersProvider,
     private readonly getDataWriteSaveEvent: (items: readonly T[]) => DataWriteEvent,
     private readonly getDataWriteDeleteEvent: (operation: DeleteOperation<TID>) => DataWriteEvent,
-  ) {}
+  ) {
+    const name = table.toLowerCase();
+    onTablesChanged((tables) => {
+      if (tables.has(name)) {
+        this._memo.clear();
+        this._findAllMemoized = false;
+      }
+    });
+  }
 
   private readonly _memo = new Map<TID, T>();
 

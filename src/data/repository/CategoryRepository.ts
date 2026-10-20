@@ -32,6 +32,7 @@ export class CategoryRepository {
     memoFactory: RepositoryMemoFactory,
   ) {
     this.memo = memoFactory.createMemo<Category, CategoryId>(
+      /* table = */ 'categories',
       /* getDataWriteSaveEvent = */ (categories) => DataWriteEvent.SaveCategories({ categories }),
       /* getDateWriteDeleteEvent = */ (operation) => DataWriteEvent.DeleteCategories({ operation }),
     );

@@ -55,6 +55,7 @@ export class TagRepository {
     memoFactory: RepositoryMemoFactory,
   ) {
     this.memo = memoFactory.createMemo<Tag, TagId>(
+      /* table = */ 'tags',
       /* getDataWriteSaveEvent = */ (tags) => DataWriteEvent.SaveTags({ tags }),
       /* getDateWriteDeleteEvent = */ (operation) => DataWriteEvent.DeleteTags({ operation }),
     );
