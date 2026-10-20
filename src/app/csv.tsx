@@ -1,13 +1,8 @@
 import type { ReactNode } from 'react';
-import { CSVScreen } from '@ivy/fern/screens/onboarding/csv/CSVScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { CsvScreen } from '@ivy/features/import/screens/CsvScreen';
 import { Routes } from '@ivy/navigation/Screens';
 
 export default function CsvRoute(): ReactNode {
   const screen = Routes.csv.useScreen();
-  return (
-    <RestartOnFocus>
-      <CSVScreen screen={screen} />
-    </RestartOnFocus>
-  );
+  return <CsvScreen launchedFromOnboarding={screen.launchedFromOnboarding} />;
 }

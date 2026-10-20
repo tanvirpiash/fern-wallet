@@ -1,0 +1,7 @@
+Date,Title,Category,Account,Amount,Currency,Type,Transfer Amount,Transfer Currency,To Account,Receive Amount,Receive Currency,Description,Due Date,ID,Account Color,Account orderNum,Category Color,Category orderNum,To Account Color,To Account orderNum,Account Icon,Category Icon,To Account Icon
+2023-01-15 14:30:00,Groceries,Food,Cash,25.10,USD,EXPENSE,,,,,,Weekly,,1b2c3d4e-0000-0000-0000-000000000001,-14955362,0,-1002236,0,,,cash,groceries,
+2023-01-16 09:00:00,Salary,Salary,EUR Bank,2000,EUR,INCOME,,,,,,,,1b2c3d4e-0000-0000-0000-000000000002,-13421773,5.0,-16711936,3.5,,,bank,work,
+2023-01-17 10:00:00,To savings,,EUR Bank,300,EUR,TRANSFER,300,EUR,Savings,280.5,GBP,,,,,,,,-65536,7,,,safe
+2023-01-18 10:00:00,Book,Education,Cash,15,XYZ,EXPENSE,,,,,,,,,,,,,,,,books,
+,Planned,Food,Cash,99,USD,EXPENSE,,,,,,,2023-03-01 12:00:00,,,,,,,,,,
+2023-01-19 10:00:00,Bad color,Fun,Fun account,5,usd,EXPENSE,,,,,,,,,not-a-color,x,,,,,,,

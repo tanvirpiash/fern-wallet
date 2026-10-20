@@ -1,0 +1,5 @@
+Date,Wallet,Type,Category name,Amount,Currency,Note,Labels,Author
+2023-01-15T14:30:00+01:00,My Wallet,Expense,Food & Drink,-8.4,EUR,Pizza,,me
+2023-01-16T09:00:00+01:00,My Wallet,Income,Salary,1800,EUR,,,me
+2023-01-17T10:00:00Z,Second,Transfer,,-50,USD,,,me
+2023-01-18T10:00:00,My Wallet,Expense,Food & Drink,-3,EUR,Coffee,,me

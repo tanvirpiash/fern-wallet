@@ -1,0 +1,9 @@
+When,Wallet,Wallet currency,Kind,Value,Target,Target currency,Target value,Group,Memo,Details
+"Jan 15, 2023",Cash,USD,Spent,-3.50,,,,food,Coffee,  morning
+15/01/2023 10:00,Cash,USD,Got,"1,234.56",,,,Salary,Pay,
+2023-01-16 09:30:00,Bank,EUR,Moved,100,Savings,GBP,85.5,,Transfer,
+2023 Mar 7,Bank,eur,Spent,0,,,,Food,Zero,
+not a date,Cash,USD,Spent,1,,,,Food,Broken,
+05/02/2023,,USD,Spent,1,,,,Food,No wallet,
+06/02/2023,Cash,USD,Unknown,7,,,,Food,No type,
+06/02/2023,Cash,XXX,+12,12,,,,Fun,Positive,

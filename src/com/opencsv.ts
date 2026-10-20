@@ -11,6 +11,17 @@
  * several lines is joined with `\n`.
  */
 
+// ---------------------------------------------------------------- parseCsv
+
+/**
+ * Every row of `csv` (the app's only use: default parser, no-op validators), after skipping `skipLines` raw lines
+ * (skipped lines aren't parsed, so a multi-line header field isn't joined). Throws `CsvMalformedLineException` on an
+ * unterminated quoted field at the end.
+ */
+export function parseCsv(csv: string, skipLines = 0): string[][] {
+  return new CSVReaderBuilder(new StringReader(csv)).withSkipLines(skipLines).build().readAll();
+}
+
 // ---------------------------------------------------------------- java.io.StringReader
 
 /** `java.io.StringReader` — only carries the text to read. */

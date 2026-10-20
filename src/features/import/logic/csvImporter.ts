@@ -1,0 +1,589 @@
+/**
+ * The CSV importer — one implementation for both import flows (the Kotlin app had two: `CSVImporter` for exports
+ * of known apps, `CSVImporterV2` for the manual column mapping):
+ *
+ * - `importRows` is the shared core: maps every row to a transaction (finding or creating its accounts and category
+ *   by name, ignoring case), lets the source join rows, saves the transactions and counts what was imported.
+ * - `importSourceCsv` maps rows with an app's `RowMapping` (`sourceMappings.ts`; Kotlin `CSVImporter`).
+ * - `importMappedCsv` maps rows with the user's column mapping (`parseFields.ts`; Kotlin `CSVImporterV2`).
+ *
+ * The two row mappers keep their own parsing rules (types, amounts, dates differ), so a file imports exactly as before.
+ * Progress: the first half maps rows, the second half saves the transactions.
+ */
+import { DateTimeFormatter, LocalDate, LocalDateTime, ZoneId, ZoneOffset, type Instant } from '@ivy/java/time';
+import * as Crypto from 'expo-crypto';
+import { TransactionType } from '@ivy/base/model/TransactionType';
+import type { CSVRow as FailedRow } from '@ivy/data/backup/CSVRow';
+import type { ImportResult } from '@ivy/data/backup/ImportResult';
+import { IVY_COLOR_PICKER_COLORS_FREE } from '@ivy/design/IvyColorPicker';
+import { Green, IvyDark } from '@ivy/design/l0_system/Colors';
+import { toBigDecimal } from '@ivy/java/math';
+import { isBlank, isNotBlank, toDoubleOrNull, toIntOrNull } from '@ivy/kotlin/Kotlin';
+import { parseCsv } from '@ivy/com/opencsv';
+import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
+import type { ColumnMappings, CsvRow } from './columnMapping';
+import {
+  createAccount,
+  createCategory,
+  loadAccounts,
+  loadBaseCurrency,
+  loadCategories,
+  saveTransaction,
+  type NamedItem,
+} from './importStore';
+import {
+  extractValue,
+  parseAccount,
+  parseAccountCurrency,
+  parseAmount,
+  parseCategory,
+  parseDate,
+  parseTitle,
+  parseToAccount,
+  parseToAccountCurrency,
+  parseTransactionType,
+} from './parseFields';
+import type { RowMapping } from './sourceMappings';
+
+export type { NamedItem };
+
+/** A transaction mapped from a CSV row, before it's saved. */
+export interface ImportedTransaction {
+  readonly id: string;
+  readonly type: TransactionType;
+  /** > 0 */
+  readonly amount: number;
+  readonly accountId: string;
+  readonly toAccountId: string | null;
+  readonly toAmount: number;
+  readonly dateTime: Instant | null;
+  readonly dueDate: Instant | null;
+  readonly categoryId: string | null;
+  readonly title: string | null;
+  readonly description: string | null;
+}
+
+export interface JoinResult {
+  readonly transactions: readonly ImportedTransaction[];
+  /** rows merged into another row's transaction (they don't count as rows found) */
+  readonly mergedCount: number;
+}
+
+/** Finds or creates (by name, ignoring case) the accounts and categories of one import. */
+export interface ImportContext {
+  /** the base currency: new accounts without a (known) currency get it */
+  readonly baseCurrency: string;
+  /** the account's id; null for a blank name or an account that can't be created */
+  account(
+    name: string | null,
+    color: number | null,
+    icon: string | null,
+    orderNum: number | null,
+    currency: string | null,
+  ): Promise<string | null>;
+  /** null for a blank name */
+  category(
+    name: string | null,
+    color: number | null,
+    icon: string | null,
+    orderNum: number | null,
+  ): Promise<NamedItem | null>;
+}
+
+export type ProgressListener = (progressPercent: number) => void;
+
+export const EMPTY_IMPORT_RESULT: ImportResult = {
+  rowsFound: 0,
+  transactionsImported: 0,
+  accountsImported: 0,
+  categoriesImported: 0,
+  failedRows: [],
+};
+
+// ---------------------------------------------------------------- shared core
+
+interface ImportRowsOptions<Row> {
+  readonly mapRow: (row: Row, context: ImportContext) => Promise<ImportedTransaction | null>;
+  /** the row's values for the failed-rows list */
+  readonly content: (row: Row) => readonly string[];
+  readonly join?: (transactions: readonly ImportedTransaction[]) => JoinResult;
+  readonly onProgress: ProgressListener;
+}
+
+/** Maps, joins and saves `rows` (header already removed). */
+export async function importRows<Row>(rows: readonly Row[], options: ImportRowsOptions<Row>): Promise<ImportResult> {
+  const rowsCount = rows.length;
+  const context = await createImportContext();
+  const initialAccountsCount = context.accountsCount();
+  const initialCategoriesCount = context.categoriesCount();
+
+  const failedRows: FailedRow[] = [];
+  const mapped: ImportedTransaction[] = [];
+  for (const [index, row] of rows.entries()) {
+    const progressPercent = rowsCount > 0 ? index / rowsCount : 0.0;
+    options.onProgress(progressPercent / 2);
+
+    const transaction = await options.mapRow(row, context);
+    if (transaction == null) {
+      // + 1 because we skip the header and + 1 because rows don't start from zero
+      failedRows.push({ index: index + 2, content: options.content(row) });
+    } else {
+      mapped.push(transaction);
+    }
+  }
+  const { transactions, mergedCount } = options.join?.(mapped) ?? { transactions: mapped, mergedCount: 0 };
+
+  for (const [index, transaction] of transactions.entries()) {
+    const progressPercent = rowsCount > 0 ? index / transactions.length : 0.0;
+    options.onProgress(0.5 + progressPercent / 2);
+    await saveTransaction(transaction);
+  }
+
+  return {
+    rowsFound: rowsCount - mergedCount,
+    transactionsImported: transactions.length,
+    accountsImported: context.accountsCount() - initialAccountsCount,
+    categoriesImported: context.categoriesCount() - initialCategoriesCount,
+    failedRows,
+  };
+}
+
+async function createImportContext(): Promise<ImportContext & { accountsCount(): number; categoriesCount(): number }> {
+  let accounts = await loadAccounts();
+  let categories = await loadCategories();
+  const baseCurrency = await loadBaseCurrency();
+  let newAccountColorIndex = 0;
+  let newCategoryColorIndex = 0;
+
+  /** `IVY_COLOR_PICKER_COLORS_FREE.getOrElse(index++) { index = 0; first }` (the next one is the first again) */
+  const nextAccountColor = (): number => {
+    const index = newAccountColorIndex++;
+    if (index >= 0 && index < IVY_COLOR_PICKER_COLORS_FREE.length) return IVY_COLOR_PICKER_COLORS_FREE[index].toArgb();
+    newAccountColorIndex = 0;
+    return IVY_COLOR_PICKER_COLORS_FREE[0].toArgb();
+  };
+  const nextCategoryColor = (): number => {
+    const index = newCategoryColorIndex++;
+    if (index >= 0 && index < IVY_COLOR_PICKER_COLORS_FREE.length) return IVY_COLOR_PICKER_COLORS_FREE[index].toArgb();
+    newCategoryColorIndex = 0;
+    return IVY_COLOR_PICKER_COLORS_FREE[0].toArgb();
+  };
+
+  return {
+    baseCurrency,
+    accountsCount: () => accounts.length,
+    categoriesCount: () => categories.length,
+
+    async account(name, color, icon, orderNum, currency) {
+      if (name == null || isBlank(name)) return null;
+      const existing = accounts.find((it) => toLowerCaseLocal(name) === toLowerCaseLocal(it.name));
+      if (existing != null) return existing.id;
+
+      let colorArgb: number;
+      if (color != null) colorArgb = color;
+      else if (toLowerCaseLocal(name).includes('cash')) colorArgb = Green.toArgb();
+      else if (toLowerCaseLocal(name).includes('revolut')) colorArgb = IvyDark.toArgb();
+      else colorArgb = nextAccountColor();
+
+      const id = await createAccount({
+        name,
+        currency: accountCurrency(baseCurrency, currency),
+        color: colorArgb,
+        icon,
+        orderNum,
+      });
+      if (id == null) return null;
+      accounts = await loadAccounts();
+      return id;
+    },
+
+    async category(name, color, icon, orderNum) {
+      if (name == null || isBlank(name)) return null;
+      const existing = categories.find((it) => toLowerCaseLocal(name) === toLowerCaseLocal(it.name));
+      if (existing != null) return existing;
+
+      const category = await createCategory({ name, color: color ?? nextCategoryColor(), icon, orderNum });
+      if (category != null) categories = await loadCategories();
+      return category;
+    },
+  };
+}
+
+/** A known currency code, else the base currency. */
+function accountCurrency(baseCurrency: string, currencyCode: string | null): string {
+  try {
+    if (currencyCode != null && isNotBlank(currencyCode))
+      return IvyCurrency.fromCode(currencyCode)?.code ?? baseCurrency;
+    return baseCurrency;
+  } catch {
+    return baseCurrency;
+  }
+}
+
+function newTransactionId(): string {
+  return Crypto.randomUUID();
+}
+
+/**
+ * The Kotlin importers built the amounts as `BigDecimal` while mapping a row; an amount that can't be one (NaN) threw
+ * there, before any transaction was saved — so does this.
+ */
+function checkDecimal(amount: number): void {
+  toBigDecimal(amount);
+}
+
+/** `TimeConverter.toUTC`: the local date-time in the device zone. */
+function toInstant(dateTime: LocalDateTime): Instant {
+  return dateTime.atZone(ZoneId.systemDefault()).toInstant();
+}
+
+// ---------------------------------------------------------------- import from another app (Kotlin `CSVImporter`)
+
+/**
+ * Imports `csv` (an app's export, normalized) with that app's mapping. NOTE: like Kotlin (`failedRows.add` on a
+ * persistent list), the result never lists failed rows here.
+ */
+export async function importSourceCsv(
+  csv: string,
+  rowMapping: RowMapping,
+  onProgress: ProgressListener,
+): Promise<ImportResult> {
+  const rows = parseCsv(csv, 1);
+  const result = await importRows(rows, {
+    mapRow: (row, context) => mapSourceRow(row, rowMapping, context),
+    content: (row) => row,
+    join: rowMapping.joinTransactions,
+    onProgress,
+  });
+  return { ...result, failedRows: [] };
+}
+
+async function mapSourceRow(
+  row: readonly string[],
+  m: RowMapping,
+  context: ImportContext,
+): Promise<ImportedTransaction | null> {
+  const type = mapType(row, m);
+  if (type == null) return null;
+
+  const toAccountId =
+    type === TransactionType.TRANSFER
+      ? await context.account(
+          extract(row, m.toAccount),
+          toIntOrNullOrNull(extract(row, m.toAccountColor)),
+          extract(row, m.toAccountIcon),
+          toDoubleOrNullOrNull(extract(row, m.toAccountOrderNum)),
+          extract(row, m.toAccountCurrency),
+        )
+      : null;
+
+  const csvAmount =
+    type !== TransactionType.TRANSFER ? mapAmount(extract(row, m.amount)) : mapAmount(extract(row, m.transferAmount));
+  if (csvAmount == null) return null;
+  const amount = Math.abs(csvAmount);
+  // Cannot save transactions with zero amount
+  if (amount <= 0) return null;
+
+  const toAmount = type === TransactionType.TRANSFER ? mapAmount(extract(row, m.toAmount)) : null;
+
+  const dateTime = mapDate(
+    m,
+    m.timeOnly != null
+      ? // date and time are separate columns: join them with a space
+        `${extract(row, m.date)} ${extract(row, m.timeOnly)}`
+      : extract(row, m.date),
+  );
+  const dueDate = mapDate(m, extract(row, m.dueDate));
+  // Cannot save transactions without any date
+  if (dateTime == null && dueDate == null) return null;
+
+  const accountId = await context.account(
+    extract(row, m.account),
+    toIntOrNullOrNull(extract(row, m.accountColor)),
+    extract(row, m.accountIcon),
+    toDoubleOrNullOrNull(extract(row, m.accountOrderNum)),
+    extract(row, m.accountCurrency),
+  );
+  if (accountId == null) return null;
+
+  const category = await context.category(
+    extract(row, m.category),
+    toIntOrNullOrNull(extract(row, m.categoryColor)),
+    extract(row, m.categoryIcon),
+    toDoubleOrNullOrNull(extract(row, m.categoryOrderNum)),
+  );
+
+  checkDecimal(amount);
+  checkDecimal(toAmount ?? amount);
+  return m.transformTransaction(
+    {
+      id: newTransactionId(),
+      type,
+      amount,
+      accountId,
+      toAccountId,
+      toAmount: toAmount ?? amount,
+      dateTime: dateTime != null ? toInstant(dateTime) : null,
+      dueDate: dueDate != null ? toInstant(dueDate) : null,
+      categoryId: category?.id ?? null,
+      title: extract(row, m.title),
+      description: extract(row, m.description),
+    },
+    category,
+    csvAmount,
+  );
+}
+
+function mapType(row: readonly string[], m: RowMapping): TransactionType | null {
+  // No type column: every row is an expense (Fortune City)
+  if (m.type == null) return TransactionType.EXPENSE;
+
+  const type = extract(row, m.type);
+  if (type == null) return null;
+  // default is expense as some apps only declare transfers
+  if (isBlank(type)) return TransactionType.EXPENSE;
+
+  const normalizedType = toLowerCaseLocal(type);
+  if (normalizedType.includes('income')) return TransactionType.INCOME;
+  if (normalizedType.includes('expense')) return TransactionType.EXPENSE;
+  if (normalizedType.includes('transfer')) return TransactionType.TRANSFER;
+  // Financisto mixes the type with another (ignored) column
+  return m.defaultTypeToExpense ? TransactionType.EXPENSE : null;
+}
+
+function mapAmount(amount: string | null): number | null {
+  if (amount == null || isBlank(amount)) return null;
+  return toDoubleOrNull(amount.replaceAll(',', ''));
+}
+
+const SUPPORTED_DATE_TIME_PATTERNS = [
+  'dd/MM/yyyy HH:mm',
+  'dd/MM/yyyy HH:mm:ss',
+  'yyyy-MM-dd HH:mm:ss',
+  'yyyy-dd-MM HH:mm:ss',
+  'yyyy/MM/dd HH:mm:ss',
+  'MM/dd/yyyy HH:mm:ss',
+  'dd/MM/yyyy h:mm a',
+
+  // Fortune City Date variations with 24-h
+  'd/M/yyyy HH:mm',
+  'd/MM/yyyy HH:mm',
+  'dd/M/yyyy HH:mm',
+  'dd/MM/yyyy HH:mm',
+  'M/d/yyyy HH:mm',
+  'M/dd/yyyy HH:mm',
+  'MM/d/yyyy HH:mm',
+  'MM/dd/yyyy HH:mm',
+
+  // Fortune City Date variations with 12-h (am/pm)
+  'd/M/yyyy h:mm a',
+  'd/MM/yyyy h:mm a',
+  'dd/M/yyyy h:mm a',
+  'dd/MM/yyyy h:mm a',
+  'M/d/yyyy h:mm a',
+  'M/dd/yyyy h:mm a',
+  'MM/d/yyyy h:mm a',
+  'MM/dd/yyyy h:mm a',
+
+  // Fortune City Date with "-" variations with 24-h
+  'd-M-yyyy HH:mm',
+  'd-MM-yyyy HH:mm',
+  'dd-M-yyyy HH:mm',
+  'dd-MM-yyyy HH:mm',
+  'M-d-yyyy HH:mm',
+  'M-dd-yyyy HH:mm',
+  'MM-d-yyyy HH:mm',
+  'MM-dd-yyyy HH:mm',
+
+  // Fortune City Date with "-" variations with 12-h (am/pm)
+  'd-M-yyyy h:mm a',
+  'd-MM-yyyy h:mm a',
+  'dd-M-yyyy h:mm a',
+  'dd-MM-yyyy h:mm a',
+  'M-d-yyyy h:mm a',
+  'M-dd-yyyy h:mm a',
+  'MM-d-yyyy h:mm a',
+  'MM-dd-yyyy h:mm a',
+
+  // More Fortune City Date formats
+  'dd-MM-yy H:mm',
+  'dd-MM-yy HH:mm',
+  'MM-dd-yy H:mm',
+  'MM-dd-yy HH:mm',
+];
+
+const SUPPORTED_DATE_ONLY_PATTERNS = ['MM/dd/yyyy', 'yyyy-MM-dd', 'yyyy/MM/dd', 'dd/MM/yyyy'];
+
+const ISO_FORMATS = [
+  DateTimeFormatter.ISO_DATE_TIME,
+  DateTimeFormatter.ISO_INSTANT,
+  DateTimeFormatter.ISO_LOCAL_DATE_TIME,
+  DateTimeFormatter.ISO_OFFSET_DATE_TIME,
+  DateTimeFormatter.ISO_ZONED_DATE_TIME,
+  DateTimeFormatter.RFC_1123_DATE_TIME,
+];
+
+/** The row's date: the mapping's formats first, then the supported patterns, then ISO; else one year ago. */
+function mapDate(m: RowMapping, dateString: string | null): LocalDateTime | null {
+  if (dateString == null || isBlank(dateString)) return null;
+
+  if (m.dateOnlyFormat != null) {
+    try {
+      return parseDateOnly(dateString, m.dateOnlyFormat);
+    } catch (e) {
+      console.error(e); // e.printStackTrace()
+    }
+  }
+
+  if (m.dateTimeFormat != null) {
+    try {
+      return parseDateTime(dateString, m.dateTimeFormat);
+    } catch (e) {
+      console.error(e); // e.printStackTrace()
+    }
+  }
+
+  for (const pattern of SUPPORTED_DATE_TIME_PATTERNS) {
+    try {
+      return parseDateTime(dateString, pattern);
+    } catch {
+      // try the next one
+    }
+  }
+
+  for (const pattern of SUPPORTED_DATE_ONLY_PATTERNS) {
+    try {
+      return parseDateOnly(dateString, pattern);
+    } catch {
+      // try the next one
+    }
+  }
+
+  for (const format of ISO_FORMATS) {
+    try {
+      return LocalDateTime.parse(dateString, format);
+    } catch {
+      // try the next one
+    }
+  }
+
+  console.error(`Import: Cannot parse ${dateString}`);
+  // As a fallback set all transactions 1 year before now
+  return LocalDateTime.now(ZoneOffset.UTC).minusYears(1);
+}
+
+function parseDateOnly(text: string, dateFormat: string): LocalDateTime {
+  return localToUtc(LocalDate.parse(text, DateTimeFormatter.ofPattern(dateFormat).toJoda()).atTime(12, 0));
+}
+
+function parseDateTime(text: string, dateTimeFormat: string): LocalDateTime {
+  return localToUtc(LocalDateTime.parse(text, DateTimeFormatter.ofPattern(dateTimeFormat).toJoda()));
+}
+
+/**
+ * Kotlin `convertLocalToUTC`: shifts by the device zone's offset *now* (not at that date). The result is then
+ * converted with the device zone again (`toInstant`) — a Kotlin quirk kept so imports store the same instants.
+ */
+function localToUtc(dateTime: LocalDateTime): LocalDateTime {
+  const offset = LocalDateTime.now().atZone(ZoneId.systemDefault()).offset().totalSeconds();
+  return dateTime.minusSeconds(offset);
+}
+
+/** `List<String>.extract(index)`: null for an unmapped or missing column. */
+function extract(row: readonly string[], index: number | null): string | null {
+  return index != null ? (index >= 0 && index < row.length ? row[index] : null) : null;
+}
+
+function toIntOrNullOrNull(s: string | null): number | null {
+  return s != null ? toIntOrNull(s) : null;
+}
+
+function toDoubleOrNullOrNull(s: string | null): number | null {
+  return s != null ? toDoubleOrNull(s) : null;
+}
+
+// ---------------------------------------------------------------- manual column mapping (Kotlin `CSVImporterV2`)
+
+/** Imports `csv` (row 0 = header) with the user's column mappings. */
+export async function importMappedCsv(
+  csv: readonly CsvRow[],
+  mappings: ColumnMappings,
+  onProgress: ProgressListener,
+): Promise<ImportResult> {
+  return importRows(csv.slice(1), {
+    mapRow: (row, context) => mapMappedRow(row, mappings, context),
+    content: (row) => row.values,
+    onProgress,
+  });
+}
+
+async function mapMappedRow(
+  row: CsvRow,
+  f: ColumnMappings,
+  context: ImportContext,
+): Promise<ImportedTransaction | null> {
+  const type = parseTransactionType(extractValue(row, f.type), f.type.metadata);
+  if (type == null) return null;
+
+  const toAccountId =
+    type === TransactionType.TRANSFER
+      ? await context.account(
+          parseToAccount(extractValue(row, f.toAccount), f.toAccount.metadata),
+          null,
+          null,
+          null,
+          parseToAccountCurrency(extractValue(row, f.toAccountCurrency), f.toAccountCurrency.metadata) ??
+            parseAccountCurrency(extractValue(row, f.accountCurrency), f.accountCurrency.metadata),
+        )
+      : null;
+
+  // NOTE: Kotlin quirk kept: a transfer's amount is read from the "To Amount" column
+  const csvAmount =
+    type !== TransactionType.TRANSFER
+      ? parseAmount(extractValue(row, f.amount), f.amount.metadata)
+      : parseAmount(extractValue(row, f.toAmount), f.toAmount.metadata);
+  if (csvAmount == null) return null;
+  const amount = Math.abs(csvAmount);
+  // Cannot save transactions with zero amount
+  if (amount <= 0) return null;
+
+  const toAmount =
+    type === TransactionType.TRANSFER ? parseAmount(extractValue(row, f.toAmount), f.toAmount.metadata) : null;
+
+  const dateTime = parseDate(extractValue(row, f.date), f.date.metadata);
+  if (dateTime == null) return null;
+
+  const accountId = await context.account(
+    parseAccount(extractValue(row, f.account), f.account.metadata),
+    null,
+    null,
+    null,
+    parseAccountCurrency(extractValue(row, f.accountCurrency), f.accountCurrency.metadata),
+  );
+  if (accountId == null) return null;
+
+  const category = await context.category(
+    parseCategory(extractValue(row, f.category), f.category.metadata),
+    null,
+    null,
+    null,
+  );
+
+  checkDecimal(amount);
+  checkDecimal(toAmount ?? amount);
+  return {
+    id: newTransactionId(),
+    type,
+    amount,
+    accountId,
+    toAccountId,
+    toAmount: toAmount ?? amount,
+    dateTime: toInstant(dateTime),
+    dueDate: null,
+    categoryId: category?.id ?? null,
+    title: parseTitle(extractValue(row, f.title), f.title.metadata),
+    // NOTE: Kotlin parses the description with `parseTitle` (same rule as `parseDescription`)
+    description: parseTitle(extractValue(row, f.description), f.description.metadata),
+  };
+}

@@ -4,6 +4,7 @@ import { setAppContext } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { CategoryRepository } from '@ivy/data/repository/CategoryRepository';
+import { CurrencyRepository } from '@ivy/data/repository/CurrencyRepository';
 import { initAppRuntime, isAppRuntimeReady } from '@ivy/di/AppRuntime';
 import { component } from '@ivy/di/Hilt';
 import { BackupDataUseCase } from '@ivy/data/backup/BackupDataUseCase';
@@ -12,14 +13,12 @@ import { AccountCreator } from '@ivy/legacy/domain/deprecated/logic/AccountCreat
 import { TransactionRepository } from '@ivy/data/repository/TransactionRepository';
 import { TransactionMapper } from '@ivy/data/repository/mapper/TransactionMapper';
 import { ExportCsvUseCase } from '@ivy/domain/usecase/csv/ExportCsvUseCase';
-import { CSVViewModel } from '@ivy/importdata/csv/CSVViewModel';
-import { ImportViewModel } from '@ivy/importdata/csvimport/ImportViewModel';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { LogoutLogic } from '@ivy/legacy/LogoutLogic';
-import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
 import { CategoryCreator } from '@ivy/wallet/domain/deprecated/logic/CategoryCreator';
 import { PlannedPaymentsGenerator } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsGenerator';
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
+import { PreloadDataLogic } from '@ivy/wallet/domain/deprecated/logic/PreloadDataLogic';
 import { UpdateStartDayOfMonthAct } from '@ivy/wallet/domain/action/global/UpdateStartDayOfMonthAct';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { AccountRepository } from '@ivy/data/repository/AccountRepository';
@@ -156,14 +155,12 @@ export class IvyAndroidApp {
         TimeConverter,
         TimeProvider,
         TimeFormatter,
+        // `runLegacy` services of the Expo-native onboarding + import / CSV import features
+        PreloadDataLogic,
+        CurrencyRepository,
+        BackupDataUseCase,
       ),
-      ...IvyAndroidApp.viewModelLayers(),
     );
-  }
-
-  /** Every `@HiltViewModel`'s dependencies (`viewModelDeps`). */
-  private static viewModelLayers(): Layer.Layer<unknown>[] {
-    return [OnboardingViewModel.deps, ImportViewModel.deps, CSVViewModel.deps].flatMap((deps) => deps());
   }
 }
 

@@ -1,0 +1,182 @@
+/**
+ * Onboarding screen state: the step (shared with the import screen, `onboardingFlow`), the base currency, the
+ * accounts with balances and the categories created so far (Query, refetched on every write), the suggestions; the
+ * step actions and the back handling (Kotlin `OnboardingViewModel` + `OnboardingRouter`).
+ */
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useColorScheme } from 'react-native';
+import type { Category } from '@ivy/data/model/Category';
+import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
+import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import type { ImmutableList } from '@ivy/kotlin/collections';
+import type { Account } from '@ivy/legacy/datamodel/Account';
+import { useBackHandler } from '@ivy/navigation/routing';
+import { Routes } from '@ivy/navigation/Screens';
+import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
+import {
+  accountSuggestions,
+  categorySuggestions,
+  completeOnboarding,
+  createAccount,
+  createCategory,
+  editAccount,
+  editCategory,
+  hasAccounts,
+  initSettings,
+  loadAccountsWithBalance,
+  loadCategories,
+  logout,
+  preloadAccounts,
+  preloadCategories,
+  updateBaseCurrency,
+  type CreateAccountData,
+  type CreateCategoryData,
+} from '../logic/onboarding';
+import {
+  onboardingBack,
+  OnboardingStep,
+  resetOnboardingFlow,
+  setOnboardingStep,
+  useOnboardingFlow,
+} from '../logic/onboardingFlow';
+
+const SPLASH_MS = 1000;
+
+const ACCOUNTS_QUERY = {
+  queryKey: ['onboarding', 'accountsWithBalance'],
+  meta: { tables: [ACCOUNTS_TABLE, TRANSACTIONS_TABLE] },
+  queryFn: loadAccountsWithBalance,
+} as const;
+
+const CATEGORIES_QUERY = {
+  queryKey: ['onboarding', 'categories'],
+  meta: { tables: [CATEGORIES_TABLE] },
+  queryFn: loadCategories,
+} as const;
+
+const logFailure =
+  (what: string) =>
+  (e: unknown): void =>
+    console.error(`[onboarding] ${what} failed`, e);
+
+const baseCurrencyCode = (): string => useOnboardingFlow.getState().currency.code;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export function useOnboardingScreen() {
+  const queryClient = useQueryClient();
+  // a new onboarding starts at the splash, before its first render (the step survives only while the screen is
+  // mounted, e.g. under Import); idempotent
+  useState(resetOnboardingFlow);
+  const { step, currency } = useOnboardingFlow();
+  const isSystemDarkMode = useColorScheme() === 'dark';
+  const darkMode = useRef(isSystemDarkMode);
+  useEffect(() => {
+    darkMode.current = isSystemDarkMode;
+  }, [isSystemDarkMode]);
+  /** Kotlin registers the back handler once the settings row exists */
+  const backHandling = useRef(false);
+  const [accountSuggestionList, setAccountSuggestions] = useState<ImmutableList<CreateAccountData>>([]);
+  const [categorySuggestionList, setCategorySuggestions] = useState<ImmutableList<CreateCategoryData>>([]);
+
+  const accounts = useQuery({ ...ACCOUNTS_QUERY, enabled: step === OnboardingStep.ACCOUNTS }).data ?? [];
+  const categories = useQuery({ ...CATEGORIES_QUERY, enabled: step === OnboardingStep.CATEGORIES }).data ?? [];
+
+  /** Kotlin `start`: the settings row (first start), then the splash for a second. */
+  const start = useCallback(async (): Promise<void> => {
+    const defaultCurrency = IvyCurrency.getDefault();
+    useOnboardingFlow.setState({ currency: defaultCurrency });
+    await initSettings(darkMode.current, defaultCurrency.code);
+    backHandling.current = true;
+    if (useOnboardingFlow.getState().step === OnboardingStep.SPLASH) {
+      await sleep(SPLASH_MS);
+      setOnboardingStep(OnboardingStep.LOGIN);
+    }
+  }, []);
+
+  // Kotlin "on screen start": each time the screen is shown (also when coming back from Import)
+  useFocusEffect(
+    useCallback(() => {
+      start().catch(logFailure('start'));
+    }, [start]),
+  );
+
+  /** Back on the currency step of a user who already had accounts: wipe the data and start over at login. */
+  const logoutAndRestart = (): void => {
+    void (async () => {
+      await logout();
+      useOnboardingFlow.setState({ isLogin: false });
+      void start().catch(logFailure('start'));
+      setOnboardingStep(OnboardingStep.LOGIN);
+    })().catch(logFailure('logout'));
+  };
+
+  /** `true` = handled (Kotlin `nav.onBackPressed[screen]`). */
+  const onBackPressed = (): boolean => (backHandling.current ? onboardingBack(logoutAndRestart) : false);
+  useBackHandler(onBackPressed);
+
+  const finish = async (baseCurrency: string | null): Promise<void> => {
+    await completeOnboarding(baseCurrency);
+    setOnboardingStep(OnboardingStep.SPLASH);
+  };
+
+  const routeToCategories = async (): Promise<void> => {
+    await queryClient.fetchQuery(CATEGORIES_QUERY);
+    setCategorySuggestions(await categorySuggestions());
+    setOnboardingStep(OnboardingStep.CATEGORIES);
+  };
+
+  const setBaseCurrency = async (baseCurrency: IvyCurrency): Promise<void> => {
+    await updateBaseCurrency(baseCurrency.code);
+    useOnboardingFlow.setState({ currency: baseCurrency });
+    // route to the accounts (loaded first, like Kotlin)
+    await queryClient.fetchQuery(ACCOUNTS_QUERY);
+    setAccountSuggestions(await accountSuggestions(baseCurrency.code));
+    setOnboardingStep(OnboardingStep.ACCOUNTS);
+
+    const isLogin = await hasAccounts();
+    useOnboardingFlow.setState({ isLogin });
+    if (isLogin) await finish(baseCurrency.code);
+  };
+
+  return {
+    step,
+    currency,
+    accounts,
+    accountSuggestions: accountSuggestionList,
+    categories,
+    categorySuggestions: categorySuggestionList,
+
+    /** the in-screen back / close buttons: the step's back handling, else go back */
+    back: (): void => {
+      if (!onBackPressed() && router.canGoBack()) router.back();
+    },
+    loginOfflineAccount: () => setOnboardingStep(OnboardingStep.CHOOSE_PATH),
+    startImport: () => router.push(Routes.import.href({ launchedFromOnboarding: true })),
+    startFresh: () => setOnboardingStep(OnboardingStep.CURRENCY),
+    setBaseCurrency: (baseCurrency: IvyCurrency) =>
+      void setBaseCurrency(baseCurrency).catch(logFailure('set currency')),
+
+    createAccount: (data: CreateAccountData) => void createAccount(data).catch(logFailure('create account')),
+    editAccount: (account: Account, newBalance: number) =>
+      void editAccount(account, newBalance).catch(logFailure('edit account')),
+    onAddAccountsDone: () => void routeToCategories().catch(logFailure('accounts done')),
+    onAddAccountsSkip: () =>
+      void (async () => {
+        await routeToCategories();
+        await preloadAccounts();
+      })().catch(logFailure('accounts skip')),
+
+    createCategory: (data: CreateCategoryData) => void createCategory(data).catch(logFailure('create category')),
+    editCategory: (updatedCategory: Category) => void editCategory(updatedCategory).catch(logFailure('edit category')),
+    onAddCategoriesDone: () => void finish(baseCurrencyCode()).catch(logFailure('categories done')),
+    onAddCategoriesSkip: () =>
+      void (async () => {
+        await finish(baseCurrencyCode());
+        await preloadCategories();
+      })().catch(logFailure('categories skip')),
+  };
+}

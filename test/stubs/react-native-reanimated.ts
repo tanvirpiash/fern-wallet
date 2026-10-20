@@ -1,7 +1,8 @@
 /**
  * `react-native-reanimated` for unit tests (aliased in vitest.config.mts). No UI thread: animations jump to their
  * target value (`withTiming(v)` → `v`, completion callbacks fire immediately), `useAnimatedStyle(fn)` evaluates `fn`
- * on render, shared values are plain `{ value }` refs and layout animations are chainable no-ops.
+ * on render, shared values are plain `{ value }` refs (with `get()` / `set()`) and layout animations are chainable
+ * no-ops.
  */
 import { useState, type ComponentType } from 'react';
 import { host } from './host';
@@ -20,10 +21,21 @@ const Animated = {
 };
 export default Animated;
 
-export type SharedValue<T> = { value: T };
+export type SharedValue<T> = { value: T; get(): T; set(value: T): void };
+
+function sharedValue<T>(initial: T): SharedValue<T> {
+  const shared: SharedValue<T> = {
+    value: initial,
+    get: () => shared.value,
+    set: (value: T) => {
+      shared.value = value;
+    },
+  };
+  return shared;
+}
 
 export function useSharedValue<T>(initial: T): SharedValue<T> {
-  return useState(() => ({ value: initial }))[0];
+  return useState(() => sharedValue(initial))[0];
 }
 
 export function useAnimatedStyle<T>(updater: () => T, _deps?: readonly unknown[]): T {
