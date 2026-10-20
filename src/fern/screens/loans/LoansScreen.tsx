@@ -6,7 +6,6 @@
 import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { LoanCard, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
@@ -18,8 +17,8 @@ import { LoanScreenEvent } from '@ivy/loans/loan/LoanScreenEvent';
 import { LoanTab } from '@ivy/loans/loan/LoanTab';
 import { LoanViewModel } from '@ivy/loans/loan/LoanViewModel';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { LoanEditSheet } from './LoanEditSheet';
+import { t } from '@ivy/core/i18n';
 
 const TAB_OPTIONS = [
   { value: LoanTab.PENDING, label: 'Pending', icon: Icons.Clock },
@@ -59,7 +58,7 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
       padded={false}
       topBar={
         <TopBar
-          title={stringResource(R.string.loans)}
+          title={t('loans')}
           onBack={() => router.back()}
           actions={
             <>
@@ -72,7 +71,7 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
               )}
               <IconButton
                 icon={Icons.Sort}
-                label={stringResource(R.string.reorder)}
+                label={t('reorder')}
                 disabled={tabLoans.length < 2}
                 onPress={() => onEvent(LoanScreenEvent.OnReOrderModalShow({ show: true }))}
               />
@@ -80,14 +79,7 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
           }
         />
       }
-      fab={
-        <Fab
-          icon={Icons.Add}
-          label={stringResource(R.string.add_loan)}
-          extended
-          onPress={() => onEvent(LoanScreenEvent.OnAddLoan)}
-        />
-      }
+      fab={<Fab icon={Icons.Add} label={t('add_loan')} extended onPress={() => onEvent(LoanScreenEvent.OnAddLoan)} />}
     >
       <FlatList
         data={loans}
@@ -112,11 +104,7 @@ export const LoansScreen = composable(function LoansScreen(): ReactNode {
               onAction={() => onEvent(LoanScreenEvent.OnTogglePaidOffLoanVisibility)}
             />
           ) : (
-            <EmptyState
-              icon={Icons.Loans}
-              title={stringResource(R.string.no_loans)}
-              message={stringResource(R.string.no_loans_description)}
-            />
+            <EmptyState icon={Icons.Loans} title={t('no_loans')} message={t('no_loans_description')} />
           )
         }
       />
@@ -157,12 +145,8 @@ function OweSummary({ owe, owed }: { owe: string; owed: string }): ReactNode {
   if (owe === '' && owed === '') return null;
   return (
     <View style={{ flexDirection: 'row', gap: space.s }}>
-      {owe !== '' && (
-        <OweTile label="You owe" value={owe} tone="expense" a11y={stringResource(R.string.you_owe, owe)} />
-      )}
-      {owed !== '' && (
-        <OweTile label="You're owed" value={owed} tone="income" a11y={stringResource(R.string.you_are_owed, owed)} />
-      )}
+      {owe !== '' && <OweTile label="You owe" value={owe} tone="expense" a11y={t('you_owe', owe)} />}
+      {owed !== '' && <OweTile label="You're owed" value={owed} tone="income" a11y={t('you_are_owed', owed)} />}
     </View>
   );
 }

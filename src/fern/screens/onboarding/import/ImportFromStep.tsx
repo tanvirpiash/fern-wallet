@@ -3,13 +3,12 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { Card, Divider, FText, Icon, Icons, ListRow, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import { ImportType } from '@ivy/legacy/domain/deprecated/logic/csv/model/ImportType';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { FlowTopBar, StepHeading } from '../shared/components';
 import { AppLogo } from './AppLogo';
+import { t } from '@ivy/core/i18n';
 
 export function ImportFromStep({
   hasSkip,
@@ -30,14 +29,14 @@ export function ImportFromStep({
   return (
     <Screen scroll topBar={<FlowTopBar onBack={onBack} hasSkip={hasSkip} onSkip={onSkip} />}>
       <StepHeading
-        title={stringResource(R.string.import_from)}
+        title={t('import_from')}
         lead="Choose the app your data comes from, and we'll show you how to export it."
       />
 
       <Card
         tone="outline"
         onPress={() => router.push(Routes.csv.href({ launchedFromOnboarding }))}
-        accessibilityLabel={stringResource(R.string.manual_csv_import)}
+        accessibilityLabel={t('manual_csv_import')}
         style={{ marginTop: space.xxl }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
@@ -54,7 +53,7 @@ export function ImportFromStep({
             <Icon icon={Icons.Spreadsheet} size={22} color="onPrimarySoft" />
           </View>
           <View style={{ flex: 1, gap: space.xxs }}>
-            <FText variant="bodyStrong">{stringResource(R.string.manual_csv_import)}</FText>
+            <FText variant="bodyStrong">{t('manual_csv_import')}</FText>
             <FText variant="caption" color="textMuted">
               Any CSV file: match its columns yourself.
             </FText>

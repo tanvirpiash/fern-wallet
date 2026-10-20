@@ -1,12 +1,11 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingSetCurrency`: back (→ back handling), a currency list preselected with the
 // default currency, "Set" → `SetBaseCurrency`. The layout is new.
 import { useState, type ReactNode } from 'react';
-import { stringResource } from '@ivy/compose/resources';
 import { CurrencyList } from '@ivy/fern/components';
 import { Button, Icons, Screen, useFern } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
 import type { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { FlowTopBar, StepHeading } from '../shared/components';
+import { t } from '@ivy/core/i18n';
 
 export function CurrencyStep({
   preselected,
@@ -26,7 +25,7 @@ export function CurrencyStep({
       topBar={<FlowTopBar onBack={onBack} step={2} />}
       footer={
         <Button
-          label={`${stringResource(R.string.set)} ${currency.code}`}
+          label={`${t('set')} ${currency.code}`}
           iconRight={Icons.ArrowRight}
           onPress={() => onSetCurrency(currency)}
           size="l"
@@ -35,7 +34,7 @@ export function CurrencyStep({
       }
     >
       <StepHeading
-        title={stringResource(R.string.set_currency)}
+        title={t('set_currency')}
         lead="Your main currency for balances and reports. You can change it later in Settings."
         style={{ marginBottom: space.l }}
       />

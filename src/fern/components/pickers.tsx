@@ -9,7 +9,6 @@
  */
 import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { FlatList, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
 import {
   argbToHex,
@@ -30,13 +29,13 @@ import {
 import { isBlank } from '@ivy/kotlin/Kotlin';
 import type { UUID } from '@ivy/kotlin/UUID';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import { R } from '@ivy/R';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { AccountRow } from './accounts';
 import { CategoryRow } from './categories';
 import { COLOR_SECTIONS, sameArgb } from './data/colors';
 import { ICON_SECTIONS } from './data/icons';
 import { accountInfo, type AnyAccount } from './internal';
+import { t } from '@ivy/core/i18n';
 
 /** Picker sheets with long lists get a fixed body height so they don't jump while filtering. */
 function useListHeight(fraction = 0.62): number {
@@ -60,7 +59,7 @@ function currencyItems(all: readonly IvyCurrency[], query: string): CurrencyItem
   const out: CurrencyItem[] = [];
   let last: string | null = null;
   for (const c of filtered) {
-    const letter = c.isCrypto ? stringResource(R.string.crypto) : (Array.from(c.code)[0] ?? '');
+    const letter = c.isCrypto ? t('crypto') : (Array.from(c.code)[0] ?? '');
     if (letter !== last) {
       out.push({ kind: 'letter', key: `l:${letter}`, letter });
       last = letter;
@@ -96,9 +95,7 @@ export function CurrencyList({
   const items = useMemo(() => currencyItems(all, query), [all, query]);
   return (
     <View style={[{ flex: 1, gap: space.s }, style]}>
-      {searchable && (
-        <SearchField value={query} onChangeText={setQuery} placeholder={stringResource(R.string.search_currency)} />
-      )}
+      {searchable && <SearchField value={query} onChangeText={setQuery} placeholder={t('search_currency')} />}
       <FlatList
         data={items}
         keyExtractor={(it) => it.key}
@@ -149,8 +146,8 @@ export function CurrencyPicker({ visible, onDismiss, selected, onSelect, title }
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title={title ?? stringResource(R.string.choose_currency)}
-      subtitle={stringResource(R.string.supports_crypto)}
+      title={title ?? t('choose_currency')}
+      subtitle={t('supports_crypto')}
       scroll={false}
     >
       <View style={{ height }}>
@@ -198,7 +195,7 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
   const { colors, radius, space } = useFern();
   const height = useListHeight(0.7);
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title={stringResource(R.string.choose_icon)} scroll={false}>
+    <Sheet visible={visible} onDismiss={onDismiss} title={t('choose_icon')} scroll={false}>
       <FlatList
         style={{ height }}
         data={ICON_ITEMS}
@@ -338,7 +335,7 @@ export interface ColorPickerProps {
 /** The Kotlin color palette (primary, light, dark) in a sheet. */
 export function ColorPicker({ visible, onDismiss, selected, onSelect }: ColorPickerProps): ReactNode {
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title={stringResource(R.string.choose_color)}>
+    <Sheet visible={visible} onDismiss={onDismiss} title={t('choose_color')}>
       <ColorSwatches
         layout="grid"
         selected={selected}
@@ -384,7 +381,7 @@ export function AccountPicker<A extends AnyAccount>({
 }: AccountPickerProps<A>): ReactNode {
   const { space } = useFern();
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title={title ?? stringResource(R.string.account)}>
+    <Sheet visible={visible} onDismiss={onDismiss} title={title ?? t('account')}>
       <View style={{ gap: space.xxs }}>
         {accounts.map((a) => {
           const id = accountInfo(a).id;
@@ -406,7 +403,7 @@ export function AccountPicker<A extends AnyAccount>({
           <>
             {accounts.length > 0 && <Divider style={{ marginVertical: space.xs }} />}
             <ListRow
-              title={stringResource(R.string.add_account)}
+              title={t('add_account')}
               icon={Icons.Add}
               onPress={() => {
                 onDismiss();
@@ -463,7 +460,7 @@ export function CategoryPicker({
         setQuery('');
         onDismiss();
       }}
-      title={title ?? stringResource(R.string.choose_category)}
+      title={title ?? t('choose_category')}
       headerAction={
         onClear && selectedId != null ? (
           <Button
@@ -499,7 +496,7 @@ export function CategoryPicker({
           <>
             {shown.length > 0 && <Divider style={{ marginVertical: space.xs }} />}
             <ListRow
-              title={stringResource(R.string.add_category)}
+              title={t('add_category')}
               icon={Icons.Add}
               onPress={() => {
                 onDismiss();

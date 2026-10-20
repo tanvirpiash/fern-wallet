@@ -11,7 +11,6 @@
  */
 import * as Result from 'effect/Result';
 import { useState, type ReactNode } from 'react';
-import { stringResource } from '@ivy/compose/resources';
 import { Color } from '@ivy/compose/ui/graphics';
 import type { Category } from '@ivy/data/model/Category';
 import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
@@ -20,7 +19,6 @@ import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmed
 import { Button, Card, Icons, ListRow, Sheet, Switch, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { R } from '@ivy/R';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/model/CreateCategoryData';
@@ -31,6 +29,7 @@ import { DEFAULT_ITEM_COLOR } from './data/colors';
 import { AmountField, FormLabel, IconNameField } from './fields';
 import { useOpenSession } from './internal';
 import { ColorSwatches, CurrencyPicker, IconPicker } from './pickers';
+import { t } from '@ivy/core/i18n';
 
 /** `Color(argb).toArgb()` — the signed int the Kotlin app stored. */
 function normalizeArgb(argb: number): number {
@@ -149,10 +148,10 @@ function AccountEditSheetBody({
       <Sheet
         visible={visible}
         onDismiss={onDismiss}
-        title={account != null ? stringResource(R.string.edit_account) : stringResource(R.string.new_account)}
+        title={account != null ? t('edit_account') : t('new_account')}
         footer={
           <Button
-            label={account != null ? stringResource(R.string.save) : stringResource(R.string.add)}
+            label={account != null ? t('save') : t('add')}
             onPress={() => save(balance)}
             disabled={!enabled}
             fullWidth
@@ -165,40 +164,34 @@ function AccountEditSheetBody({
           color={color}
           name={name}
           onName={setName}
-          placeholder={stringResource(R.string.account_name)}
+          placeholder={t('account_name')}
           autoFocus={autoFocus && !adjustBalanceMode}
           onPickIcon={() => setIconOpen(true)}
         />
 
-        <FormLabel>{stringResource(R.string.choose_color)}</FormLabel>
+        <FormLabel>{t('choose_color')}</FormLabel>
         <ColorSwatches selected={color} onSelect={setColor} />
 
-        <FormLabel>{stringResource(R.string.enter_account_balance)}</FormLabel>
+        <FormLabel>{t('enter_account_balance')}</FormLabel>
         <AmountField
           amount={balance}
           currency={currency}
-          label={stringResource(R.string.enter_account_balance)}
+          label={t('enter_account_balance')}
           onPress={() => setAmountOpen(true)}
         />
 
         <Card padding={0} style={{ marginTop: space.m }}>
           <ListRow
-            title={stringResource(R.string.choose_currency)}
+            title={t('choose_currency')}
             icon={Icons.Coins}
             value={currencyName !== '' ? `${currency} · ${currencyName}` : currency}
             chevron
             onPress={() => setCurrencyOpen(true)}
           />
           <ListRow
-            title={stringResource(R.string.include_account)}
+            title={t('include_account')}
             icon={Icons.Wallet}
-            trailing={
-              <Switch
-                value={includeInBalance}
-                onChange={setIncludeInBalance}
-                label={stringResource(R.string.include_account)}
-              />
-            }
+            trailing={<Switch value={includeInBalance} onChange={setIncludeInBalance} label={t('include_account')} />}
             onPress={() => setIncludeInBalance(!includeInBalance)}
           />
         </Card>
@@ -220,7 +213,7 @@ function AccountEditSheetBody({
       <AmountSheet
         visible={amountOpen}
         onDismiss={() => setAmountOpen(false)}
-        title={stringResource(R.string.enter_account_balance)}
+        title={t('enter_account_balance')}
         currency={currency}
         initialAmount={balance}
         allowNegative
@@ -307,10 +300,10 @@ function CategoryEditSheetBody({
       <Sheet
         visible={visible}
         onDismiss={onDismiss}
-        title={category != null ? stringResource(R.string.edit_category) : stringResource(R.string.create_category)}
+        title={category != null ? t('edit_category') : t('create_category')}
         footer={
           <Button
-            label={category != null ? stringResource(R.string.save) : stringResource(R.string.add)}
+            label={category != null ? t('save') : t('add')}
             onPress={save}
             disabled={!isNotNullOrBlank(name)}
             fullWidth
@@ -323,11 +316,11 @@ function CategoryEditSheetBody({
           color={color}
           name={name}
           onName={setName}
-          placeholder={stringResource(R.string.category_name)}
+          placeholder={t('category_name')}
           autoFocus={autoFocus}
           onPickIcon={() => setIconOpen(true)}
         />
-        <FormLabel>{stringResource(R.string.choose_color)}</FormLabel>
+        <FormLabel>{t('choose_color')}</FormLabel>
         <ColorSwatches selected={color} onSelect={setColor} />
       </Sheet>
 

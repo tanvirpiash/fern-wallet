@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
@@ -43,7 +42,6 @@ import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import { selectEndTextFieldValue } from '@ivy/legacy/utils/ComposeExt';
 import type { TransactionsScreen } from '@ivy/navigation/Screens';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
-import { R } from '@ivy/R';
 import { AccTrnsAct } from '@ivy/wallet/domain/action/account/AccTrnsAct';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { CalcAccBalanceAct } from '@ivy/wallet/domain/action/account/CalcAccBalanceAct';
@@ -61,6 +59,7 @@ import type { ChoosePeriodModalData } from '@ivy/wallet/ui/theme/modal/ChoosePer
 import type { Account as LegacyAccount } from '@ivy/legacy/datamodel/Account';
 import type { TransactionsEvent } from './TransactionsEvent';
 import { TransactionsState } from './TransactionsState';
+import { t } from '@ivy/core/i18n';
 
 /** @Stable @HiltViewModel */
 export class TransactionsViewModel extends ComposeViewModel<TransactionsState, TransactionsEvent> {
@@ -726,7 +725,7 @@ export class TransactionsViewModel extends ComposeViewModel<TransactionsState, T
     return Effect.gen({ self: this }, function* () {
       this.initWithTransactions.value = true;
       const accountTransferCategory = Category({
-        name: NotBlankTrimmedString.unsafe(stringRes(R.string.account_transfers)),
+        name: NotBlankTrimmedString.unsafe(t('account_transfers')),
         color: ColorInt(RedLight.toArgb()),
         icon: IconAsset.unsafe('transfer'),
         id: CategoryId(UUID.randomUUID()),

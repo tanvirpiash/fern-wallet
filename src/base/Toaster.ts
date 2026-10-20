@@ -4,7 +4,7 @@ import type * as Layer from 'effect/Layer';
 import { Context, type StringResId } from '@ivy/android/content/Context';
 import { Toast } from '@ivy/android/widget/Toast';
 import { injectable } from '@ivy/di/Hilt';
-import { R } from '@ivy/R';
+import { isStringKey } from '@ivy/core/i18n';
 import { ResourceProvider } from './resource/ResourceProvider';
 import { DispatchersProvider } from './threading/DispatchersProvider';
 
@@ -27,10 +27,10 @@ export class Toaster {
    * `suspend fun show(message: String, duration: Int = Toast.LENGTH_LONG)`.
    *
    * NOTE(port): string resource ids are strings too, so the overload is chosen by checking whether the argument
-   * is a key of `R.string`.
+   * is a text key (`isStringKey`).
    */
   show(messageIdOrMessage: StringResId | string, duration: number = Toast.LENGTH_LONG): Effect.Effect<void> {
-    if (Object.prototype.hasOwnProperty.call(R.string, messageIdOrMessage)) {
+    if (isStringKey(messageIdOrMessage)) {
       const messageId: StringResId = messageIdOrMessage;
       return Effect.suspend(() => this.showMessage(this.resourceProvider.getString(messageId), duration));
     }

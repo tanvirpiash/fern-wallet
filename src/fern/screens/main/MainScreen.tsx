@@ -11,7 +11,6 @@ import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { AccountEditSheet } from '@ivy/fern/components';
@@ -22,11 +21,11 @@ import { MainTab } from '@ivy/legacy/data/model/MainTab';
 import { MainViewModel } from '@ivy/main/MainViewModel';
 import { useBackHandler } from '@ivy/navigation/routing';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { AccountsTab } from './accounts/AccountsTab';
 import { AddTransactionSheet } from './AddTransactionSheet';
 import { useHorizontalSwipe } from './gestures';
 import { HomeTab } from './home/HomeTab';
+import { t } from '@ivy/core/i18n';
 
 export const MainScreenView = composable(function MainScreenView(): ReactNode {
   const viewModel = screenScopedViewModel(MainViewModel);
@@ -62,14 +61,14 @@ export const MainScreenView = composable(function MainScreenView(): ReactNode {
 
       <BottomNav<MainTab>
         items={[
-          { key: MainTab.HOME, label: stringResource(R.string.home), icon: Icons.Home },
-          { key: MainTab.ACCOUNTS, label: stringResource(R.string.accounts), icon: Icons.Accounts },
+          { key: MainTab.HOME, label: t('home'), icon: Icons.Home },
+          { key: MainTab.ACCOUNTS, label: t('accounts'), icon: Icons.Accounts },
         ]}
         selected={tab}
         onSelect={(t) => viewModel.selectTab(t)}
         centerAction={{
           icon: Icons.Add,
-          label: tab === MainTab.HOME ? 'Add transaction' : stringResource(R.string.add_account),
+          label: tab === MainTab.HOME ? 'Add transaction' : t('add_account'),
           onPress: () => (tab === MainTab.HOME ? setAddMenuVisible(true) : setAccountSheetVisible(true)),
           // Kotlin: dragging the Home FAB up adds an expense, up-left an income, up-right a transfer
           onSwipeUp: tab === MainTab.HOME ? () => addTransaction(TransactionType.EXPENSE) : undefined,

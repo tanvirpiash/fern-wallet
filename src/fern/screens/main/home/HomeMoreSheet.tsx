@@ -7,7 +7,6 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Theme } from '@ivy/base/legacy/Theme';
-import { stringResource } from '@ivy/compose/resources';
 import {
   Card,
   FText,
@@ -22,18 +21,18 @@ import {
   type FernIcon,
 } from '@ivy/fern/ui';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 function themeLabel(theme: Theme): string {
   switch (theme) {
     case Theme.LIGHT:
-      return stringResource(R.string.light_mode);
+      return t('light_mode');
     case Theme.DARK:
-      return stringResource(R.string.dark_mode);
+      return t('dark_mode');
     case Theme.AMOLED_DARK:
-      return stringResource(R.string.amoled_mode);
+      return t('amoled_mode');
     case Theme.AUTO:
-      return stringResource(R.string.auto_mode);
+      return t('auto_mode');
   }
 }
 
@@ -110,11 +109,11 @@ function SavingsGoalCard({
   const usedPercent = balance !== 0 ? (balance - leftToSpend) / balance : 1;
   const tone = usedPercent <= 0.5 ? 'primary' : usedPercent <= 0.75 ? 'accent' : 'expense';
   return (
-    <Card onPress={onPress} accessibilityLabel={stringResource(R.string.edit_savings_goal)} style={{ gap: space.m }}>
+    <Card onPress={onPress} accessibilityLabel={t('edit_savings_goal')} style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <Icon icon={Icons.Savings} size={20} color="textMuted" />
         <FText variant="bodyStrong" style={{ flex: 1 }}>
-          {stringResource(R.string.savings_goal)}
+          {t('savings_goal')}
         </FText>
         <MoneyText amount={buffer} currency={currency} size="M" align="right" />
         <Icon icon={Icons.Edit} size={16} color="textSubtle" />
@@ -123,7 +122,7 @@ function SavingsGoalCard({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <Icon icon={exceeded ? Icons.Warning : Icons.Success} size={16} color={exceeded ? 'expense' : 'income'} />
         <FText variant="label" color="textMuted" style={{ flex: 1 }}>
-          {exceeded ? stringResource(R.string.buffer_exceeded_by) : stringResource(R.string.left_to_spend)}
+          {exceeded ? t('buffer_exceeded_by') : t('left_to_spend')}
         </FText>
         <MoneyText
           amount={Math.abs(leftToSpend)}
@@ -168,7 +167,7 @@ export function HomeMoreSheet({
         <Tappable
           onPress={() => router.push(Routes.search)}
           scale={false}
-          accessibilityLabel={stringResource(R.string.search_transactions)}
+          accessibilityLabel={t('search_transactions')}
           style={{
             height: 48,
             borderRadius: radius.pill,
@@ -181,47 +180,27 @@ export function HomeMoreSheet({
         >
           <Icon icon={Icons.Search} size={20} color="textMuted" />
           <FText variant="body" color="textMuted">
-            {stringResource(R.string.search_transactions)}
+            {t('search_transactions')}
           </FText>
         </Tappable>
 
         <View>
-          <SectionHeader title={stringResource(R.string.quick_access)} />
+          <SectionHeader title={t('quick_access')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.s }}>
-            <QuickTile
-              icon={Icons.Settings}
-              label={stringResource(R.string.settings)}
-              onPress={() => router.push(Routes.settings)}
-            />
-            <QuickTile
-              icon={Icons.Categories}
-              label={stringResource(R.string.categories)}
-              onPress={() => router.push(Routes.categories)}
-            />
+            <QuickTile icon={Icons.Settings} label={t('settings')} onPress={() => router.push(Routes.settings)} />
+            <QuickTile icon={Icons.Categories} label={t('categories')} onPress={() => router.push(Routes.categories)} />
             <QuickTile icon={themeIcon(theme)} label={themeLabel(theme)} onPress={onSwitchTheme} highlighted />
             <QuickTile
               icon={Icons.Planned}
-              label={stringResource(R.string.planned_payments)}
+              label={t('planned_payments')}
               onPress={() => router.push(Routes.plannedPayments)}
             />
-            <QuickTile
-              icon={Icons.Budget}
-              label={stringResource(R.string.budgets)}
-              onPress={() => router.push(Routes.budgets)}
-            />
-            <QuickTile
-              icon={Icons.Loans}
-              label={stringResource(R.string.loans)}
-              onPress={() => router.push(Routes.loans)}
-            />
-            <QuickTile
-              icon={Icons.BarChart}
-              label={stringResource(R.string.reports)}
-              onPress={() => router.push(Routes.report)}
-            />
+            <QuickTile icon={Icons.Budget} label={t('budgets')} onPress={() => router.push(Routes.budgets)} />
+            <QuickTile icon={Icons.Loans} label={t('loans')} onPress={() => router.push(Routes.loans)} />
+            <QuickTile icon={Icons.BarChart} label={t('reports')} onPress={() => router.push(Routes.report)} />
             <QuickTile
               icon={Icons.Coins}
-              label={stringResource(R.string.exchange_rates)}
+              label={t('exchange_rates')}
               onPress={() => router.push(Routes.exchangeRates)}
             />
           </View>

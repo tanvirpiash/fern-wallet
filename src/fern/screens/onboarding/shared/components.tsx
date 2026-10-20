@@ -4,9 +4,8 @@
 import { useEffect, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { stringResource } from '@ivy/compose/resources';
 import { Button, Chip, ColorDot, FText, Icon, Icons, TopBar, useFern, type FernIcon } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- text helpers
 
@@ -113,11 +112,7 @@ export function FlowTopBar({
       title={title}
       onBack={onBack}
       backIcon={backIcon}
-      actions={
-        hasSkip && onSkip ? (
-          <Button label={stringResource(R.string.skip)} onPress={onSkip} variant="ghost" size="s" />
-        ) : undefined
-      }
+      actions={hasSkip && onSkip ? <Button label={t('skip')} onPress={onSkip} variant="ghost" size="s" /> : undefined}
       bottom={
         step != null ? (
           <StepProgress
@@ -184,7 +179,7 @@ export function SuggestionChips({
           onPress={() => onAdd(s.key)}
         />
       ))}
-      <Button label={stringResource(R.string.add_new)} icon={Icons.Add} onPress={onAddNew} variant="tonal" size="s" />
+      <Button label={t('add_new')} icon={Icons.Add} onPress={onAddNew} variant="tonal" size="s" />
     </View>
   );
 }

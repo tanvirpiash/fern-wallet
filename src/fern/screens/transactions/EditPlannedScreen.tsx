@@ -5,7 +5,6 @@ import { router } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
 import { View, type TextInputInstance } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { TextFieldValue } from '@ivy/compose/textinput';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
@@ -49,7 +48,6 @@ import {
 import { EditPlannedScreenEvent as E, type EditPlannedScreenEvent } from '@ivy/planned/edit/EditPlannedScreenEvent';
 import { EditPlannedViewModel } from '@ivy/planned/edit/EditPlannedViewModel';
 import { hasRecurringRule } from '@ivy/planned/edit/RecurringRule';
-import { R } from '@ivy/R';
 import { DescriptionSheet, PaymentTypeSheet, RecurringRuleSheet } from './EditPlannedSheets';
 import {
   accountModalData,
@@ -59,6 +57,7 @@ import {
   repeatsText,
   typeLabel,
 } from './shared';
+import { t } from '@ivy/core/i18n';
 
 /** Delay before focusing the title, so the closing sheet's window is gone (Kotlin `titleFocus.requestFocus()`). */
 const TITLE_FOCUS_DELAY_MS = 380;
@@ -144,14 +143,14 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
       scroll
       topBar={
         <TopBar
-          title={editMode ? 'Planned payment' : stringResource(R.string.add_planned_payment)}
+          title={editMode ? 'Planned payment' : t('add_planned_payment')}
           onBack={() => router.back()}
           backIcon={Icons.Close}
           actions={
             editMode ? (
               <IconButton
                 icon={Icons.Delete}
-                label={stringResource(R.string.delete)}
+                label={t('delete')}
                 onPress={() => onEvent(E.OnDeleteTransactionModalVisible({ visible: true }))}
               />
             ) : undefined
@@ -165,13 +164,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
               Set an amount and a planned date to save.
             </FText>
           )}
-          <Button
-            label={stringResource(R.string.save)}
-            size="l"
-            fullWidth
-            disabled={!canSave}
-            onPress={() => onEvent(E.OnSave())}
-          />
+          <Button label={t('save')} size="l" fullWidth disabled={!canSave} onPress={() => onEvent(E.OnSave())} />
         </View>
       }
     >
@@ -215,10 +208,10 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
           }}
           label={
             type === TransactionType.INCOME
-              ? stringResource(R.string.income_title)
+              ? t('income_title')
               : type === TransactionType.EXPENSE
-                ? stringResource(R.string.expense_title)
-                : stringResource(R.string.transfer_title)
+                ? t('expense_title')
+                : t('transfer_title')
           }
           autoCapitalize="sentences"
           returnKeyType="next"
@@ -242,8 +235,8 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
                 fallback={Icons.Wallet}
               />
             }
-            title={state.account?.name ?? stringResource(R.string.account)}
-            subtitle={stringResource(R.string.account)}
+            title={state.account?.name ?? t('account')}
+            subtitle={t('account')}
             chevron
             onPress={() => setAccountPickerVisible(true)}
           />
@@ -255,8 +248,8 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
                 ) : undefined
               }
               icon={state.category == null ? Icons.Categories : undefined}
-              title={state.category?.name.value ?? stringResource(R.string.add_category)}
-              subtitle={state.category != null ? stringResource(R.string.choose_category) : null}
+              title={state.category?.name.value ?? t('add_category')}
+              subtitle={state.category != null ? t('choose_category') : null}
               chevron
               onPress={() => onEvent(E.OnCategoryModalVisible({ visible: true }))}
             />
@@ -264,7 +257,7 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
           {ruleSet && state.startDate != null ? (
             <ListRow
               icon={state.oneTime ? Icons.Planned : Icons.Recurring}
-              title={stringResource(state.oneTime ? R.string.planned_for : R.string.planned_start_at)}
+              title={t(state.oneTime ? 'planned_for' : 'planned_start_at')}
               subtitle={
                 !state.oneTime && state.intervalN != null && state.intervalType != null
                   ? repeatsText(state.intervalN, state.intervalType)
@@ -277,18 +270,14 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
           ) : (
             <ListRow
               icon={Icons.Planned}
-              title={stringResource(R.string.add_planned_date_payment)}
+              title={t('add_planned_date_payment')}
               chevron
               onPress={showRecurringRuleModal}
             />
           )}
           <ListRow
             icon={Icons.File}
-            title={
-              isNotNullOrBlank(state.description)
-                ? stringResource(R.string.description)
-                : stringResource(R.string.add_description)
-            }
+            title={isNotNullOrBlank(state.description) ? t('description') : t('add_description')}
             subtitle={isNotNullOrBlank(state.description) ? state.description : null}
             chevron
             onPress={() => onEvent(E.OnDescriptionModalVisible({ visible: true }))}
@@ -406,9 +395,9 @@ export const EditPlannedScreen = composable(function EditPlannedScreen({
       <Dialog
         visible={state.deleteTransactionModalVisible}
         onDismiss={() => onEvent(E.OnDeleteTransactionModalVisible({ visible: false }))}
-        title={stringResource(R.string.confirm_deletion)}
-        message={stringResource(R.string.planned_payment_confirm_deletion_description)}
-        confirmLabel={stringResource(R.string.delete)}
+        title={t('confirm_deletion')}
+        message={t('planned_payment_confirm_deletion_description')}
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => onEvent(E.OnDelete)}
       />

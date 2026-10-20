@@ -8,7 +8,6 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { LoanType } from '@ivy/data/model/LoanType';
@@ -46,12 +45,12 @@ import { LoanModalEvent } from '@ivy/loans/loandetails/events/LoanModalEvent';
 import { LoanRecordModalEvent } from '@ivy/loans/loandetails/events/LoanRecordModalEvent';
 import { LoanDetailsViewModel } from '@ivy/loans/loandetails/LoanDetailsViewModel';
 import type { LoanDetailsScreen as LoanDetailsScreenType } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { LoanEditSheet } from './LoanEditSheet';
 import { LoanRecordSheet } from './LoanRecordSheet';
 import { initialRecordKind, recordKind } from './shared';
+import { t } from '@ivy/core/i18n';
 
 type DetailsEvent = Parameters<LoanDetailsViewModel['onEvent']>[0];
 
@@ -102,8 +101,8 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
         {state.displayLoanRecords.length === 0 && (
           <EmptyState
             icon={Icons.Receipt}
-            title={stringResource(R.string.no_records)}
-            message={stringResource(R.string.no_records_for_the_loan)}
+            title={t('no_records')}
+            message={t('no_records_for_the_loan')}
             style={{ paddingVertical: space.xxl }}
           />
         )}
@@ -123,12 +122,12 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
               <>
                 <IconButton
                   icon={Icons.Edit}
-                  label={stringResource(R.string.edit_loan)}
+                  label={t('edit_loan')}
                   onPress={() => onEvent(LoanDetailsScreenEvent.OnEditLoanClick)}
                 />
                 <IconButton
                   icon={Icons.Delete}
-                  label={stringResource(R.string.delete)}
+                  label={t('delete')}
                   onPress={() => onEvent(DeleteLoanModalEvent.OnDismissDeleteLoan({ isDeleteModalVisible: true }))}
                 />
               </>
@@ -140,7 +139,7 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
         loan != null ? (
           <Fab
             icon={Icons.Add}
-            label={stringResource(R.string.add_record)}
+            label={t('add_record')}
             extended
             onPress={() => onEvent(LoanDetailsScreenEvent.OnAddRecord)}
           />
@@ -196,17 +195,17 @@ export const LoanDetailsScreen = composable(function LoanDetailsScreen({
       <Dialog
         visible={state.isDeleteModalVisible}
         onDismiss={() => onEvent(DeleteLoanModalEvent.OnDismissDeleteLoan({ isDeleteModalVisible: false }))}
-        title={stringResource(R.string.confirm_deletion)}
-        message={stringResource(R.string.loan_confirm_deletion_description)}
-        confirmLabel={stringResource(R.string.delete)}
+        title={t('confirm_deletion')}
+        message={t('loan_confirm_deletion_description')}
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => onEvent(DeleteLoanModalEvent.OnDeleteLoan)}
       />
 
       <ProgressDialog
         visible={showWait}
-        title={stringResource(R.string.confirm_account_change)}
-        message={stringResource(R.string.confirm_account_loan_change)}
+        title={t('confirm_account_change')}
+        message={t('confirm_account_loan_change')}
       />
     </Screen>
   );
@@ -288,7 +287,7 @@ function LoanHeaderCard({
       <View style={{ gap: space.s }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <FText variant="label" color="textMuted">
-            {stringResource(R.string.paid)}
+            {t('paid')}
           </FText>
           <FText variant="amountS" color="textMuted">
             {`${format(amountPaid, currency)} / ${format(loanTotalAmount, currency)}`}
@@ -298,7 +297,7 @@ function LoanHeaderCard({
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}>
           <FText variant="amountM">{`${format(percentPaid * 100, 2)}%`}</FText>
           <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
-            {stringResource(R.string.left_to_pay, format(leftToPay, currency), currency)}
+            {t('left_to_pay', format(leftToPay, currency), currency)}
           </FText>
         </View>
       </View>
@@ -306,13 +305,13 @@ function LoanHeaderCard({
       {interestPaid !== 0 && (
         <View style={{ gap: space.s, paddingTop: space.l, borderTopWidth: 1, borderTopColor: colors.border }}>
           <FText variant="label" color="textMuted">
-            {stringResource(R.string.loan_interest)}
+            {t('loan_interest')}
           </FText>
           <ProgressBar progress={Math.min(1, interestPercent)} tone="accent" height={10} />
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}>
             <FText variant="amountM">{`${format(interestPercent * 100, 2)}%`}</FText>
             <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
-              {stringResource(R.string.interest_paid, format(interestPaid, currency), currency)}
+              {t('interest_paid', format(interestPaid, currency), currency)}
             </FText>
           </View>
         </View>
@@ -321,7 +320,7 @@ function LoanHeaderCard({
       {account != null && (
         <Tappable
           onPress={() => onAccountClick(account)}
-          accessibilityLabel={`${stringResource(R.string.account)} ${account.name}`}
+          accessibilityLabel={`${t('account')} ${account.name}`}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -335,7 +334,7 @@ function LoanHeaderCard({
           <ItemIcon iconName={account.icon ?? 'account'} color={account.color} size="s" />
           <View style={{ flex: 1 }}>
             <FText variant="caption" color="textMuted">
-              {stringResource(R.string.associated_account)}
+              {t('associated_account')}
             </FText>
             <FText variant="bodyStrong" numberOfLines={1}>
               {account.name}
@@ -416,7 +415,7 @@ function LoanRecordRow({
               onPress={() => onAccountClick(account)}
             />
           )}
-          {r.interest && <Badge label={stringResource(R.string.interest)} tone="accent" icon={Icons.Percent} />}
+          {r.interest && <Badge label={t('interest')} tone="accent" icon={Icons.Percent} />}
         </View>
       )}
     </Card>
@@ -435,7 +434,7 @@ function InitialRecordRow({ loan, currency }: { loan: Loan; currency: string }):
         <ItemIcon iconName={loan.icon ?? 'loan'} color={loan.color} size="s" style={{ margin: 4 }} />
         <View style={{ flex: 1, gap: 2 }}>
           <FText variant="overline" color="textMuted">
-            {stringResource(R.string.initial_loan_record)}
+            {t('initial_loan_record')}
           </FText>
           {note != null && (
             <FText variant="bodyStrong" numberOfLines={3}>

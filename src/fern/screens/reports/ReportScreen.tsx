@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Context } from '@ivy/android/content/Context';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
@@ -39,12 +38,12 @@ import { toImmutableList } from '@ivy/kotlin/collections';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
 import { ivyWalletCtx, rootScreen } from '@ivy/legacy/IvyComposeApp';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { ReportScreenEvent } from '@ivy/reports/ReportScreenEvent';
 import type { ReportScreenState } from '@ivy/reports/ReportScreenState';
 import { ReportViewModel } from '@ivy/reports/ReportViewModel';
 import { ReportFilterSheet } from './ReportFilterSheet';
 import { useAllAccounts } from './shared';
+import { t } from '@ivy/core/i18n';
 
 export const ReportScreen = composable(function ReportScreen(): ReactNode {
   const viewModel = screenScopedViewModel(ReportViewModel);
@@ -74,13 +73,13 @@ const ReportUI = composable(function ReportUI({
       padded={false}
       topBar={
         <TopBar
-          title={stringResource(R.string.reports)}
+          title={t('reports')}
           onBack={() => router.back()}
           backIcon={Icons.Close}
           actions={
             <IconButton
               icon={Icons.Share}
-              label={stringResource(R.string.export)}
+              label={t('export')}
               disabled={filter == null}
               onPress={() => onEvent(ReportScreenEvent.OnExport({ context: root as unknown as Context }))}
             />
@@ -89,16 +88,16 @@ const ReportUI = composable(function ReportUI({
       }
       fab={
         filter != null ? (
-          <Fab icon={Icons.Filter} label={stringResource(R.string.filter)} onPress={() => setFilterVisible(true)} />
+          <Fab icon={Icons.Filter} label={t('filter')} onPress={() => setFilterVisible(true)} />
         ) : undefined
       }
     >
       {filter == null ? (
         <EmptyState
           icon={Icons.Filter}
-          title={stringResource(R.string.no_filter)}
-          message={stringResource(R.string.invalid_filter_warning)}
-          action={stringResource(R.string.set_filter)}
+          title={t('no_filter')}
+          message={t('invalid_filter_warning')}
+          action={t('set_filter')}
           onAction={() => setFilterVisible(true)}
           style={{ flex: 1, justifyContent: 'center', paddingHorizontal: space.gutter }}
         />
@@ -137,8 +136,8 @@ const ReportUI = composable(function ReportUI({
           ListHeaderComponent={
             <ReportSummary state={state} onEditFilter={() => setFilterVisible(true)} onEvent={onEvent} />
           }
-          emptyTitle={stringResource(R.string.no_transactions)}
-          emptyMessage={stringResource(R.string.no_transactions_for_your_filter)}
+          emptyTitle={t('no_transactions')}
+          emptyMessage={t('no_transactions_for_your_filter')}
         />
       )}
 
@@ -157,11 +156,7 @@ const ReportUI = composable(function ReportUI({
       />
 
       {/* Kotlin's blocking "generating report" overlay; back still leaves the screen like it did there */}
-      <ProgressDialog
-        visible={state.loading}
-        title={stringResource(R.string.generating_report)}
-        onRequestClose={() => router.back()}
-      />
+      <ProgressDialog visible={state.loading} title={t('generating_report')} onRequestClose={() => router.back()} />
     </Screen>
   );
 });
@@ -198,9 +193,9 @@ function ReportSummary({
   };
 
   const typeNames: string[] = [];
-  if (filter?.trnTypes.includes(TransactionType.INCOME)) typeNames.push(stringResource(R.string.incomes));
-  if (filter?.trnTypes.includes(TransactionType.EXPENSE)) typeNames.push(stringResource(R.string.expenses));
-  if (filter?.trnTypes.includes(TransactionType.TRANSFER)) typeNames.push(stringResource(R.string.account_transfers));
+  if (filter?.trnTypes.includes(TransactionType.INCOME)) typeNames.push(t('incomes'));
+  if (filter?.trnTypes.includes(TransactionType.EXPENSE)) typeNames.push(t('expenses'));
+  if (filter?.trnTypes.includes(TransactionType.TRANSFER)) typeNames.push(t('account_transfers'));
 
   return (
     <View style={{ gap: space.l, paddingTop: space.s, paddingBottom: space.s }}>
@@ -215,13 +210,9 @@ function ReportSummary({
             />
           )}
           <Chip label={typeNames.join(' · ')} icon={Icons.Layers} onPress={onEditFilter} />
+          <Chip label={t('accounts_number', filter.accounts.length)} icon={Icons.Accounts} onPress={onEditFilter} />
           <Chip
-            label={stringResource(R.string.accounts_number, filter.accounts.length)}
-            icon={Icons.Accounts}
-            onPress={onEditFilter}
-          />
-          <Chip
-            label={stringResource(R.string.categories_number, filter.categories.length)}
+            label={t('categories_number', filter.categories.length)}
             icon={Icons.Categories}
             onPress={onEditFilter}
           />
@@ -244,7 +235,7 @@ function ReportSummary({
 
       <View style={{ flexDirection: 'row', gap: space.s }}>
         <StatCard
-          label={stringResource(R.string.income)}
+          label={t('income')}
           amount={state.income}
           count={incomeCount}
           currency={state.baseCurrency}
@@ -252,7 +243,7 @@ function ReportSummary({
           onPress={state.transactions.length > 0 ? () => openPieChart(TransactionType.INCOME) : undefined}
         />
         <StatCard
-          label={stringResource(R.string.expenses)}
+          label={t('expenses')}
           amount={state.expenses}
           count={expenseCount}
           currency={state.baseCurrency}
@@ -266,20 +257,20 @@ function ReportSummary({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
             <Icon icon={Icons.Transfer} size={20} color="transfer" />
             <FText variant="body" style={{ flex: 1 }}>
-              {stringResource(R.string.transfers_as_income_expense)}
+              {t('transfers_as_income_expense')}
             </FText>
             <Switch
               value={state.treatTransfersAsIncExp}
               onChange={(transfersAsIncomeExpense) =>
                 onEvent(ReportScreenEvent.OnTreatTransfersAsIncomeExpense({ transfersAsIncomeExpense }))
               }
-              label={stringResource(R.string.transfers_as_income_expense)}
+              label={t('transfers_as_income_expense')}
             />
           </View>
         </Card>
       )}
 
-      <SectionHeader title={stringResource(R.string.transactions)} style={{ paddingBottom: 0 }} />
+      <SectionHeader title={t('transactions')} style={{ paddingBottom: 0 }} />
     </View>
   );
 }

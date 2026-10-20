@@ -3,14 +3,13 @@
 // (→ `uploadFile`). The step content is `importInstructions(type)`. New layout: a vertical timeline.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { Button, Card, FText, Icon, Icons, Screen, SectionHeader, Tappable, useFern } from '@ivy/fern/ui';
 import type { ImportType } from '@ivy/legacy/domain/deprecated/logic/csv/model/ImportType';
 import { rootScreen } from '@ivy/legacy/IvyComposeApp';
-import { R } from '@ivy/R';
 import { FlowTopBar, StepHeading } from '../shared/components';
 import { AppLogo } from './AppLogo';
 import { importInstructions, type InstructionLink, type InstructionStep } from './instructions';
+import { t } from '@ivy/core/i18n';
 
 export function InstructionsStep({
   importType,
@@ -31,7 +30,7 @@ export function InstructionsStep({
 
   return (
     <Screen scroll topBar={<FlowTopBar onBack={onBack} hasSkip={hasSkip} onSkip={onSkip} />}>
-      <StepHeading title={stringResource(R.string.how_to_import)} />
+      <StepHeading title={t('how_to_import')} />
 
       <Card
         onPress={() => root.openGooglePlayAppPage(importType.appId())}
@@ -50,7 +49,7 @@ export function InstructionsStep({
         </View>
       </Card>
 
-      <SectionHeader title={stringResource(R.string.steps)} style={{ marginTop: space.s }} />
+      <SectionHeader title={t('steps')} style={{ marginTop: space.s }} />
       <View>
         {steps.map((step, i) => (
           <StepItem

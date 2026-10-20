@@ -4,12 +4,11 @@ import * as Effect from 'effect/Effect';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import type { Context } from '@ivy/android/content/Context';
-import { stringResource } from '@ivy/compose/resources';
 import { LocalContext } from '@ivy/compose/platform';
 import { composable, LaunchedEffect, rememberUpdatedState } from '@ivy/compose/runtime';
 import { Button, FText, Icon, Icons, Screen, useFern } from '@ivy/fern/ui';
 import { hasLockScreen } from '@ivy/legacy/utils/UtilExt';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 /**
  * NOTE(port): Kotlin `BoxWithConstraintsScope.AppLockedScreen(…)` — the scope receiver is dropped.
@@ -40,17 +39,7 @@ export const AppLockedScreen = composable(function AppLockedScreen({
   LaunchedEffect([true], () => Effect.sync(authenticate));
 
   return (
-    <Screen
-      footer={
-        <Button
-          label={stringResource(R.string.unlock)}
-          icon={Icons.Fingerprint}
-          onPress={authenticate}
-          size="l"
-          fullWidth
-        />
-      }
-    >
+    <Screen footer={<Button label={t('unlock')} icon={Icons.Fingerprint} onPress={authenticate} size="l" fullWidth />}>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.l }}>
         <View
           style={{
@@ -78,10 +67,10 @@ export const AppLockedScreen = composable(function AppLockedScreen({
           </View>
         </View>
         <FText variant="h1" align="center">
-          {stringResource(R.string.app_locked)}
+          {t('app_locked')}
         </FText>
         <FText variant="body" color="textMuted" align="center" style={{ maxWidth: 280 }}>
-          {stringResource(R.string.authenticate_text)}
+          {t('authenticate_text')}
         </FText>
       </View>
     </Screen>

@@ -4,7 +4,6 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { CategoriesScreenEvent as E } from '@ivy/categories/CategoriesScreenEvent';
 import { CategoriesViewModel } from '@ivy/categories/CategoriesViewModel';
@@ -34,9 +33,9 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
 import { SortOrder } from '@ivy/wallet/domain/data/SortOrder';
 import { modalDataOf } from './parts';
+import { t } from '@ivy/core/i18n';
 
 /** Kotlin `CategoriesScreen(screen)` (no arguments). */
 export const CategoriesScreen = composable(function CategoriesScreen(): ReactNode {
@@ -90,25 +89,25 @@ export const CategoriesScreen = composable(function CategoriesScreen(): ReactNod
       padded={false}
       topBar={
         <TopBar
-          title={stringResource(R.string.categories)}
+          title={t('categories')}
           onBack={() => router.back()}
           actions={
             <>
               <IconButton
                 icon={Icons.SortBy}
-                label={stringResource(R.string.sort_by)}
+                label={t('sort_by')}
                 onPress={() => onEvent(E.OnSortOrderModalVisible({ visible: true }))}
               />
               <IconButton
                 icon={Icons.Reorder}
-                label={stringResource(R.string.reorder)}
+                label={t('reorder')}
                 onPress={() => onEvent(E.OnReorderModalVisible({ visible: true }))}
               />
             </>
           }
         />
       }
-      fab={<Fab icon={Icons.Add} label={stringResource(R.string.add_category)} onPress={addCategory} extended />}
+      fab={<Fab icon={Icons.Add} label={t('add_category')} onPress={addCategory} extended />}
     >
       <FlatList
         data={loading ? [] : categories}
@@ -138,7 +137,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(): ReactNod
               icon={Icons.Categories}
               title="No categories"
               message="Categories group your transactions. Add one to get started."
-              action={stringResource(R.string.add_category)}
+              action={t('add_category')}
               onAction={addCategory}
               style={{ flex: 1, justifyContent: 'center' }}
             />
@@ -149,7 +148,7 @@ export const CategoriesScreen = composable(function CategoriesScreen(): ReactNod
       <ReorderSheet
         visible={state.reorderModalVisible}
         onDismiss={() => onEvent(E.OnReorderModalVisible({ visible: false }))}
-        title={stringResource(R.string.reorder)}
+        title={t('reorder')}
         items={categories}
         keyOf={(item) => item.category.id.value}
         renderItem={(item) => (
@@ -209,7 +208,7 @@ function SortSheet({
 }): ReactNode {
   const { space } = useFern();
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title={stringResource(R.string.sort_by)}>
+    <Sheet visible={visible} onDismiss={onDismiss} title={t('sort_by')}>
       <View style={{ gap: space.xxs }}>
         {items.map((it) => (
           <RadioRow

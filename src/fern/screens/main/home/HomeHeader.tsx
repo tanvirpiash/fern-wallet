@@ -9,7 +9,6 @@ import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { stringResource } from '@ivy/compose/resources';
 import {
   Card,
   FText,
@@ -24,8 +23,8 @@ import {
 } from '@ivy/fern/ui';
 import { Constants } from '@ivy/home/Constants';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
-import { R } from '@ivy/R';
 import { useSwipeDown } from '../gestures';
+import { t } from '@ivy/core/i18n';
 
 export function HomeTopBar({
   expanded,
@@ -47,7 +46,7 @@ export function HomeTopBar({
   const { colors, space, motion } = useFern();
   const insets = useSafeAreaInsets();
   const swipeDown = useSwipeDown(Constants.SWIPE_DOWN_THRESHOLD_OPEN_MORE_MENU, onOpenMoreMenu);
-  const greeting = name.trim() !== '' ? stringResource(R.string.hi_name, name) : stringResource(R.string.hi);
+  const greeting = name.trim() !== '' ? t('hi_name', name) : t('hi');
   return (
     <GestureDetector gesture={swipeDown}>
       <View
@@ -197,7 +196,7 @@ export function HomeSummary({
         <FlowCard
           kind="income"
           icon={Icons.Income}
-          label={stringResource(R.string.income)}
+          label={t('income')}
           amount={income}
           currency={currency}
           hidden={hideIncome}
@@ -206,7 +205,7 @@ export function HomeSummary({
         <FlowCard
           kind="expense"
           icon={Icons.Expense}
-          label={stringResource(R.string.expenses)}
+          label={t('expenses')}
           amount={expenses}
           currency={currency}
           hidden={false}
@@ -216,7 +215,7 @@ export function HomeSummary({
 
       {cashflow !== 0 && !hideBalance && !hideIncome && (
         <FText variant="label" color={cashflow < 0 ? 'textMuted' : 'income'} tabular align="center">
-          {stringResource(R.string.cashflow, cashflow > 0 ? '+' : '', format(cashflow, currency), currency)}
+          {t('cashflow', cashflow > 0 ? '+' : '', format(cashflow, currency), currency)}
         </FText>
       )}
     </View>

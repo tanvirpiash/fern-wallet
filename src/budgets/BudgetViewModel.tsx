@@ -1,9 +1,9 @@
 import * as Effect from 'effect/Effect';
+import { t } from '@ivy/core/i18n';
 import * as Option from 'effect/Option';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
-import { stringResource } from '@ivy/compose/resources';
 import { LaunchedEffect, mutableDoubleStateOf, mutableStateOf } from '@ivy/compose/runtime';
 import { viewModelDeps, viewModelFactory } from '@ivy/compose/viewmodel';
 import { WriteBudgetDao } from '@ivy/data/db/dao/write/WriteBudgetDao';
@@ -24,7 +24,6 @@ import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { R } from '@ivy/R';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { BudgetsAct } from '@ivy/wallet/domain/action/budget/BudgetsAct';
@@ -195,8 +194,8 @@ export class BudgetViewModel extends ComposeViewModel<BudgetScreenState, BudgetS
   private getTotalRemainingBudgetText(): string | null {
     const budgetExceeded = this.totalRemainingBudget.value < 0;
     if (this.categoryBudgetsTotal.value > 0) {
-      return stringResource(
-        budgetExceeded ? R.string.budget_exceeded_info : R.string.total_budget_info,
+      return t(
+        budgetExceeded ? 'budget_exceeded_info' : 'total_budget_info',
         format(abs(this.totalRemainingBudget.value), this.baseCurrency.value),
         this.baseCurrency.value,
       );

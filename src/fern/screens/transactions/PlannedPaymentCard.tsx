@@ -3,15 +3,14 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
 import { timeServices } from '@ivy/fern/components';
 import { Card, Chip, ColorDot, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import type { PlannedPaymentRule } from '@ivy/legacy/datamodel/PlannedPaymentRule';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { R } from '@ivy/R';
 import { moneyKind, ruleText, typeLabel } from './shared';
+import { t } from '@ivy/core/i18n';
 
 export function PlannedPaymentCard({
   rule,
@@ -76,7 +75,7 @@ export function PlannedPaymentCard({
             />
           )}
           <Chip
-            label={account?.name ?? stringResource(R.string.deleted)}
+            label={account?.name ?? t('deleted')}
             icon={Icons.Wallet}
             onPress={account != null ? () => onAccountPress(account) : undefined}
           />

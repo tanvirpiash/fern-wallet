@@ -13,7 +13,6 @@
  */
 import * as Result from 'effect/Result';
 import { useState, type ReactNode } from 'react';
-import { stringResource } from '@ivy/compose/resources';
 import { LoanRecordType } from '@ivy/base/model/LoanRecordType';
 import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
 import {
@@ -32,12 +31,12 @@ import type { Instant } from '@ivy/java/time';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import type { LoanRecord } from '@ivy/legacy/datamodel/LoanRecord';
 import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
-import { R } from '@ivy/R';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { CreateLoanRecordData } from '@ivy/wallet/domain/deprecated/logic/model/CreateLoanRecordData';
 import { EditLoanRecordData } from '@ivy/wallet/domain/deprecated/logic/model/EditLoanRecordData';
 import type { LoanRecordModalData } from '@ivy/wallet/ui/theme/modal/LoanRecordModal';
 import { ToggleRow } from './shared';
+import { t } from '@ivy/core/i18n';
 
 export interface LoanRecordSheetProps {
   /** `state.loanRecordModalData`: null = closed, `loanRecord == null` = create */
@@ -170,20 +169,15 @@ function LoanRecordSheetBody({
       <Sheet
         visible={visible}
         onDismiss={onDismiss}
-        title={initialRecord != null ? stringResource(R.string.edit_record) : stringResource(R.string.new_record)}
+        title={initialRecord != null ? t('edit_record') : t('new_record')}
         headerAction={
           initialRecord != null ? (
-            <IconButton
-              icon={Icons.Delete}
-              label={stringResource(R.string.delete)}
-              variant="tonal"
-              onPress={() => setDeleteOpen(true)}
-            />
+            <IconButton icon={Icons.Delete} label={t('delete')} variant="tonal" onPress={() => setDeleteOpen(true)} />
           ) : undefined
         }
         footer={
           <Button
-            label={initialRecord != null ? stringResource(R.string.save) : stringResource(R.string.add)}
+            label={initialRecord != null ? t('save') : t('add')}
             onPress={onSavePress}
             disabled={!enabled}
             fullWidth
@@ -191,13 +185,10 @@ function LoanRecordSheetBody({
         }
       >
         <Segmented
-          options={RECORD_TYPES.map((t) => ({
-            value: t,
-            label:
-              t === LoanRecordType.DECREASE
-                ? stringResource(R.string.decrease_loan)
-                : stringResource(R.string.increase_loan),
-            icon: t === LoanRecordType.DECREASE ? Icons.Minus : Icons.Add,
+          options={RECORD_TYPES.map((type) => ({
+            value: type,
+            label: type === LoanRecordType.DECREASE ? t('decrease_loan') : t('increase_loan'),
+            icon: type === LoanRecordType.DECREASE ? Icons.Minus : Icons.Add,
           }))}
           value={recordType}
           onChange={(t) => {
@@ -206,21 +197,21 @@ function LoanRecordSheetBody({
           }}
         />
 
-        <FormLabel>{stringResource(R.string.enter_record_amount_uppercase)}</FormLabel>
+        <FormLabel>{t('enter_record_amount_uppercase')}</FormLabel>
         <AmountField
           amount={amount}
           currency={currencyCode}
-          label={stringResource(R.string.enter_record_amount_uppercase)}
+          label={t('enter_record_amount_uppercase')}
           onPress={() => setAmountOpen(true)}
         />
 
-        <FormLabel>{stringResource(R.string.associated_account)}</FormLabel>
+        <FormLabel>{t('associated_account')}</FormLabel>
         <AccountField account={selectedAcc} onPress={() => setAccountPickerOpen(true)} />
 
         <Card padding={0} style={{ marginTop: space.m }}>
           <ToggleRow
             icon={Icons.Receipt}
-            title={stringResource(R.string.create_main_transaction)}
+            title={t('create_main_transaction')}
             value={createTrans}
             onChange={setCreateTrans}
           />
@@ -229,7 +220,7 @@ function LoanRecordSheetBody({
               <Divider inset={space.l} />
               <ToggleRow
                 icon={Icons.Percent}
-                title={stringResource(R.string.mark_as_interest)}
+                title={t('mark_as_interest')}
                 value={loanInterest}
                 onChange={setLoanInterest}
               />
@@ -240,7 +231,7 @@ function LoanRecordSheetBody({
               <Divider inset={space.l} />
               <ToggleRow
                 icon={Icons.Refresh}
-                title={stringResource(R.string.recalculate_amount_with_today_exchange_rates)}
+                title={t('recalculate_amount_with_today_exchange_rates')}
                 value={reCalculate}
                 onChange={setReCalculate}
               />
@@ -251,20 +242,14 @@ function LoanRecordSheetBody({
         <FormLabel>Date</FormLabel>
         <DateTimeField dateTime={converter.toLocalDateTime(dateTime)} onSetDate={onSetDate} onSetTime={onSetTime} />
 
-        <FormLabel>{stringResource(R.string.note)}</FormLabel>
-        <TextField
-          value={note}
-          onChangeText={setNote}
-          placeholder={stringResource(R.string.note)}
-          multiline
-          autoCapitalize="sentences"
-        />
+        <FormLabel>{t('note')}</FormLabel>
+        <TextField value={note} onChangeText={setNote} placeholder={t('note')} multiline autoCapitalize="sentences" />
       </Sheet>
 
       <AmountSheet
         visible={visible && amountOpen}
         onDismiss={() => setAmountOpen(false)}
-        title={stringResource(R.string.enter_record_amount_uppercase)}
+        title={t('enter_record_amount_uppercase')}
         currency={currencyCode}
         initialAmount={amount}
         onConfirm={setAmount}
@@ -292,9 +277,9 @@ function LoanRecordSheetBody({
       <Dialog
         visible={visible && deleteOpen}
         onDismiss={() => setDeleteOpen(false)}
-        title={stringResource(R.string.confirm_deletion)}
-        message={stringResource(R.string.record_deletion_warning, note)}
-        confirmLabel={stringResource(R.string.delete)}
+        title={t('confirm_deletion')}
+        message={t('record_deletion_warning', note)}
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
           if (initialRecord != null) onDelete(initialRecord);
@@ -314,9 +299,9 @@ function LoanRecordSheetBody({
           }
           setAccountChangeOpen(false);
         }}
-        title={stringResource(R.string.confirm_account_change)}
-        message={stringResource(R.string.account_change_warning)}
-        confirmLabel={stringResource(R.string.confirm)}
+        title={t('confirm_account_change')}
+        message={t('account_change_warning')}
+        confirmLabel={t('confirm')}
         onConfirm={() => {
           save();
           setAccountChangeOpen(false);

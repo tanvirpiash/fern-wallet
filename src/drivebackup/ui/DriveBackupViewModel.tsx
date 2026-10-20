@@ -14,7 +14,6 @@ import { jFormatLocale } from '@ivy/java/text';
 import { Locale } from '@ivy/java/util';
 import { persistentListOf, toImmutableList, type ImmutableList } from '@ivy/kotlin/collections';
 import { tryCatch, tryFinally } from '@ivy/kotlin/coroutines';
-import { R } from '@ivy/R';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { DriveAuthorizer, type DriveAuthorization, type PendingIntent } from '../data/DriveAuthorizer';
 import { DriveBackupPrefs, type DriveBackupSettings } from '../data/DriveBackupPrefs';
@@ -158,7 +157,7 @@ export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, D
 
   private handleConsentResult(event: DriveBackupUiEvent.ConsentResult): void {
     if (!event.granted) {
-      this.viewModelScope.launch(this.toaster.show(R.string.drive_backup_connect_cancelled));
+      this.viewModelScope.launch(this.toaster.show('drive_backup_connect_cancelled'));
       return;
     }
     this.launchBusy(() =>
@@ -169,7 +168,7 @@ export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, D
         (e) =>
           Effect.gen({ self: this }, function* () {
             Timber.e(e, 'Google Drive consent failed');
-            yield* this.toaster.show(R.string.drive_backup_connect_cancelled);
+            yield* this.toaster.show('drive_backup_connect_cancelled');
           }),
       ),
     );
@@ -208,7 +207,7 @@ export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, D
         const result = yield* this.driveBackupUseCase.backup();
         if (Result.isFailure(result)) yield* this.handleError(result.failure);
         if (Result.isSuccess(result)) {
-          yield* this.toaster.show(R.string.drive_backup_success);
+          yield* this.toaster.show('drive_backup_success');
           yield* this.loadBackups();
         }
       }),
@@ -227,7 +226,7 @@ export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, D
           const importResult = result.success;
           yield* this.toaster.show(
             this.resourceProvider.getString(
-              R.string.drive_backup_restored,
+              'drive_backup_restored',
               importResult.transactionsImported,
               importResult.accountsImported,
               importResult.categoriesImported,
@@ -261,7 +260,7 @@ export class DriveBackupViewModel extends ComposeViewModel<DriveBackupUiState, D
   }
 
   private showError(message: string): Effect.Effect<void> {
-    return this.toaster.show(this.resourceProvider.getString(R.string.drive_backup_error, message));
+    return this.toaster.show(this.resourceProvider.getString('drive_backup_error', message));
   }
 
   private launchBusy(block: () => Effect.Effect<void>): void {

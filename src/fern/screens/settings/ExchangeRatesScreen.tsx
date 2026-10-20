@@ -5,7 +5,6 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import type { RateUi } from '@ivy/exchangerates/data/RateUi';
@@ -29,8 +28,8 @@ import {
   useFern,
   type GroupPosition,
 } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
 import { AddRateSheet, formatRate, RATE_DECIMALS } from './ExchangeRatesSheets';
+import { t } from '@ivy/core/i18n';
 
 type Item =
   | { readonly kind: 'header'; readonly key: string; readonly title: string }
@@ -125,7 +124,7 @@ export const ExchangeRatesScreen = composable(function ExchangeRatesScreen(): Re
       padded={false}
       topBar={
         <TopBar
-          title={stringResource(R.string.exchange_rates)}
+          title={t('exchange_rates')}
           subtitle={state.baseCurrency !== '' ? `Base currency ${state.baseCurrency}` : undefined}
           onBack={() => router.back()}
           border

@@ -6,7 +6,6 @@ import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import type { Category } from '@ivy/data/model/Category';
@@ -43,8 +42,8 @@ import type { CategoryAmount } from '@ivy/piechart/CategoryAmount';
 import { PieChartStatisticEvent } from '@ivy/piechart/PieChartStatisticEvent';
 import type { PieChartStatisticState } from '@ivy/piechart/PieChartStatisticState';
 import { PieChartStatisticViewModel } from '@ivy/piechart/PieChartStatisticViewModel';
-import { R } from '@ivy/R';
 import { moneyKindOf, useAllAccounts } from './shared';
+import { t } from '@ivy/core/i18n';
 
 const UNSPECIFIED_KEY = '__unspecified__';
 
@@ -87,7 +86,7 @@ const PieChartUI = composable(function PieChartUI({
   const accounts = useAllAccounts();
 
   const isExpense = state.transactionType === TransactionType.EXPENSE;
-  const typeLabel = isExpense ? stringResource(R.string.expenses) : stringResource(R.string.income);
+  const typeLabel = isExpense ? t('expenses') : t('income');
   const loading = state.baseCurrency === '';
   const colorOf = (ca: CategoryAmount): string =>
     ca.category != null ? argbToHex(ca.category.color.value).slice(0, 7) : colors.textSubtle;
@@ -101,7 +100,7 @@ const PieChartUI = composable(function PieChartUI({
     key: keyOf(ca),
     value: ca.amount,
     color: colorOf(ca),
-    label: ca.category?.name.value ?? stringResource(R.string.unspecified),
+    label: ca.category?.name.value ?? t('unspecified'),
   }));
 
   // Kotlin PieChartView: a tap on a zone sends its category (null for Unspecified); the VM toggles the selection.
@@ -170,7 +169,7 @@ const PieChartUI = composable(function PieChartUI({
           {selectedAmount != null ? (
             <View style={{ alignItems: 'center', gap: 2 }}>
               <FText variant="label" color="textMuted" numberOfLines={1} align="center">
-                {selectedAmount.category?.name.value ?? stringResource(R.string.unspecified)}
+                {selectedAmount.category?.name.value ?? t('unspecified')}
               </FText>
               <MoneyText amount={selectedAmount.amount} currency={state.baseCurrency} size="M" align="center" />
               <FText variant="caption" color="textMuted">
@@ -214,7 +213,7 @@ const PieChartUI = composable(function PieChartUI({
         />
       )}
 
-      {visible.length > 0 && <SectionHeader title={stringResource(R.string.categories)} />}
+      {visible.length > 0 && <SectionHeader title={t('categories')} />}
     </View>
   );
 
@@ -242,7 +241,7 @@ const PieChartUI = composable(function PieChartUI({
         onPress={() => openCategory(ca)}
         onLongPress={() => onEvent(PieChartStatisticEvent.OnCategoryClicked({ category: ca.category }))}
         scale={false}
-        accessibilityLabel={`${ca.category?.name.value ?? stringResource(R.string.unspecified)}, ${percentOf(ca.amount, state.totalAmount)}`}
+        accessibilityLabel={`${ca.category?.name.value ?? t('unspecified')}, ${percentOf(ca.amount, state.totalAmount)}`}
         accessibilityState={{ selected: isSelected }}
         style={{
           flexDirection: 'row',
@@ -264,7 +263,7 @@ const PieChartUI = composable(function PieChartUI({
         <View style={{ flex: 1, gap: space.xs }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
             <FText variant="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>
-              {ca.category?.name.value ?? stringResource(R.string.unspecified)}
+              {ca.category?.name.value ?? t('unspecified')}
             </FText>
             <MoneyText amount={ca.amount} currency={state.baseCurrency} size="M" align="right" />
           </View>
@@ -307,7 +306,7 @@ const PieChartUI = composable(function PieChartUI({
           <Fab
             icon={Icons.Add}
             extended
-            label={isExpense ? stringResource(R.string.add_expense) : stringResource(R.string.add_income)}
+            label={isExpense ? t('add_expense') : t('add_income')}
             onPress={() =>
               router.push(Routes.editTransaction.href({ initialTransactionId: null, type: state.transactionType }))
             }

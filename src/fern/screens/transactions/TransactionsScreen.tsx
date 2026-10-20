@@ -5,7 +5,6 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
@@ -25,11 +24,11 @@ import { toDisplayLong, toDisplayShort } from '@ivy/legacy/data/model/TimePeriod
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@ivy/navigation/Screens';
 import { persistentListOf } from '@ivy/kotlin/collections';
-import { R } from '@ivy/R';
 import { TransactionsEvent } from '@ivy/transactions/TransactionsEvent';
 import { TransactionsViewModel } from '@ivy/transactions/TransactionsViewModel';
 import { UUID } from '@ivy/kotlin/UUID';
 import { ItemHeader } from './TransactionsHeader';
+import { t } from '@ivy/core/i18n';
 
 type AccountSheet = { readonly adjustBalance: boolean } | null;
 
@@ -166,10 +165,10 @@ export const TransactionsScreen = composable(function TransactionsScreen({
           actions={
             canEditOrDelete ? (
               <>
-                <IconButton icon={Icons.Edit} label={stringResource(R.string.edit)} onPress={showEdit} />
+                <IconButton icon={Icons.Edit} label={t('edit')} onPress={showEdit} />
                 <IconButton
                   icon={Icons.Delete}
-                  label={stringResource(R.string.delete)}
+                  label={t('delete')}
                   onPress={() => onEvent(TransactionsEvent.OnDeleteModal1Visible({ delete: true }))}
                 />
               </>
@@ -205,8 +204,8 @@ export const TransactionsScreen = composable(function TransactionsScreen({
         onAccountPress={(a) => openAccountTransactions(a.id)}
         onCategoryPress={(c) => openCategoryTransactions(c.id.value)}
         ListHeaderComponent={header}
-        emptyTitle={stringResource(R.string.no_transactions)}
-        emptyMessage={stringResource(R.string.no_transactions_for_period, periodLong)}
+        emptyTitle={t('no_transactions')}
+        emptyMessage={t('no_transactions_for_period', periodLong)}
         loading={loading}
       />
 
@@ -214,13 +213,11 @@ export const TransactionsScreen = composable(function TransactionsScreen({
       <Dialog
         visible={state.deleteModal1Visible && !confirmNameVisible}
         onDismiss={() => onEvent(TransactionsEvent.OnDeleteModal1Visible({ delete: false }))}
-        title={stringResource(R.string.confirm_deletion)}
+        title={t('confirm_deletion')}
         message={
-          account != null
-            ? stringResource(R.string.account_confirm_deletion_description)
-            : stringResource(R.string.category_confirm_deletion_description)
+          account != null ? t('account_confirm_deletion_description') : t('category_confirm_deletion_description')
         }
-        confirmLabel={stringResource(R.string.delete)}
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => setConfirmNameVisible(true)}
       />
@@ -229,13 +226,13 @@ export const TransactionsScreen = composable(function TransactionsScreen({
       <Dialog
         visible={confirmNameVisible}
         onDismiss={closeNameConfirmation}
-        title={stringResource(R.string.confirm_deletion)}
+        title={t('confirm_deletion')}
         message={
           account != null
-            ? stringResource(R.string.account_confirm_deletion_type_account_name, account.name)
-            : stringResource(R.string.please_type_category_name, category?.name?.value ?? '')
+            ? t('account_confirm_deletion_type_account_name', account.name)
+            : t('please_type_category_name', category?.name?.value ?? '')
         }
-        confirmLabel={stringResource(R.string.delete)}
+        confirmLabel={t('delete')}
         destructive
         // Kotlin: the button stays disabled until the typed name matches
         confirmDisabled={!state.enableDeletionButton}
@@ -251,7 +248,7 @@ export const TransactionsScreen = composable(function TransactionsScreen({
             setConfirmText(text);
             onEvent(TransactionsEvent.UpdateAccountDeletionState({ confirmationText: text }));
           }}
-          label={account != null ? stringResource(R.string.account_name) : stringResource(R.string.category_name)}
+          label={account != null ? t('account_name') : t('category_name')}
           autoCapitalize="none"
           autoFocus
         />
@@ -261,9 +258,9 @@ export const TransactionsScreen = composable(function TransactionsScreen({
       <Dialog
         visible={state.skipAllModalVisible}
         onDismiss={() => onEvent(TransactionsEvent.SetSkipAllModalVisible({ visible: false }))}
-        title={stringResource(R.string.confirm_skip_all)}
-        message={stringResource(R.string.confirm_skip_all_description)}
-        confirmLabel={stringResource(R.string.skip_all)}
+        title={t('confirm_skip_all')}
+        message={t('confirm_skip_all_description')}
+        confirmLabel={t('skip_all')}
         destructive
         onConfirm={() => {
           onEvent(TransactionsEvent.SkipTransactions({ screen, transactions: state.overdue }));

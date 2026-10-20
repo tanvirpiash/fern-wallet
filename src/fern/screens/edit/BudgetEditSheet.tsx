@@ -9,7 +9,6 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { determineBudgetType } from '@ivy/budgets/BudgetExt';
 import type { BudgetModalData } from '@ivy/budgets/BudgetModal';
-import { stringResource } from '@ivy/compose/resources';
 import { AmountSheet, useOpenSession } from '@ivy/fern/components';
 import {
   Button,
@@ -28,8 +27,8 @@ import {
 import type { UUID } from '@ivy/kotlin/UUID';
 import { Budget, parseAccountIds, parseCategoryIds } from '@ivy/legacy/datamodel/Budget';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { R } from '@ivy/R';
 import { CreateBudgetData } from '@ivy/wallet/domain/deprecated/logic/model/CreateBudgetData';
+import { t } from '@ivy/core/i18n';
 
 export interface BudgetEditSheetProps {
   /** `BudgetScreenState.budgetModalData` (null = closed) */
@@ -103,43 +102,38 @@ function BudgetEditSheetBody({
       <Sheet
         visible={visible}
         onDismiss={onDismiss}
-        title={initialBudget != null ? stringResource(R.string.edit_budget) : stringResource(R.string.create_budget)}
+        title={initialBudget != null ? t('edit_budget') : t('create_budget')}
         headerAction={
           initialBudget != null ? (
             <IconButton
               icon={Icons.Delete}
-              label={stringResource(R.string.delete)}
+              label={t('delete')}
               color={colors.danger}
               onPress={() => setDeleteVisible(true)}
             />
           ) : undefined
         }
         footer={
-          <Button
-            label={initialBudget != null ? stringResource(R.string.save) : stringResource(R.string.add)}
-            onPress={save}
-            disabled={!canSave}
-            fullWidth
-          />
+          <Button label={initialBudget != null ? t('save') : t('add')} onPress={save} disabled={!canSave} fullWidth />
         }
       >
         <View style={{ gap: space.xl }}>
           <TextField
             value={name}
             onChangeText={setName}
-            placeholder={stringResource(R.string.budget_name)}
+            placeholder={t('budget_name')}
             autoFocus={modal?.autoFocusKeyboard ?? true}
             autoCapitalize="sentences"
           />
 
           <View style={{ gap: space.s }}>
             <FText variant="overline" color="textMuted">
-              {stringResource(R.string.budget_amount_uppercase)}
+              {t('budget_amount_uppercase')}
             </FText>
             <Tappable
               onPress={() => setAmountVisible(true)}
               accessibilityRole="button"
-              accessibilityLabel={stringResource(R.string.budget_amount_uppercase)}
+              accessibilityLabel={t('budget_amount_uppercase')}
               style={{
                 minHeight: 64,
                 paddingHorizontal: space.l,
@@ -155,15 +149,11 @@ function BudgetEditSheetBody({
                   <MoneyText amount={amount} currency={currency} size="L" />
                 ) : (
                   <FText variant="body" color="primary">
-                    {`${stringResource(R.string.set)} · ${currency}`}
+                    {`${t('set')} · ${currency}`}
                   </FText>
                 )}
               </View>
-              <IconButton
-                icon={Icons.Edit}
-                label={stringResource(R.string.set)}
-                onPress={() => setAmountVisible(true)}
-              />
+              <IconButton icon={Icons.Edit} label={t('set')} onPress={() => setAmountVisible(true)} />
             </Tappable>
           </View>
 
@@ -195,16 +185,16 @@ function BudgetEditSheetBody({
         onDismiss={() => setAmountVisible(false)}
         currency={currency}
         initialAmount={amount}
-        title={stringResource(R.string.budget_amount_uppercase)}
+        title={t('budget_amount_uppercase')}
         onConfirm={setAmount}
       />
 
       <Dialog
         visible={deleteVisible}
         onDismiss={() => setDeleteVisible(false)}
-        title={stringResource(R.string.confirm_deletion)}
-        message={stringResource(R.string.confirm_budget_deletion_warning, name)}
-        confirmLabel={stringResource(R.string.delete)}
+        title={t('confirm_deletion')}
+        message={t('confirm_budget_deletion_warning', name)}
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
           if (initialBudget != null) onDelete(initialBudget);

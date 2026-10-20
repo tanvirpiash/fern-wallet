@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
 import type { Tag, TagId } from '@ivy/data/model/Tag';
 import { AmountSheet, PeriodChooser, TagPicker, timeServices, useOpenSession } from '@ivy/fern/components';
@@ -25,8 +24,8 @@ import { toDisplayLong } from '@ivy/legacy/data/model/TimePeriod';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
-import { R } from '@ivy/R';
 import { ReportFilter, validate } from '@ivy/reports/ReportFilter';
+import { t } from '@ivy/core/i18n';
 
 export interface ReportFilterSheetProps {
   visible: boolean;
@@ -134,14 +133,14 @@ function FilterSheetBody({
   const periodLabel =
     local?.period != null
       ? capitalizeLocal(toDisplayLong(local.period, ivyContext.startDayOfMonth, provider, converter, formatter))
-      : stringResource(R.string.select_time_range);
+      : t('select_time_range');
 
   return (
     <>
       <Sheet
         visible={visible}
         onDismiss={onDismiss}
-        title={stringResource(R.string.filter)}
+        title={t('filter')}
         headerAction={
           <Tappable
             onPress={() => {
@@ -152,10 +151,10 @@ function FilterSheetBody({
             borderless
             hitSlop={10}
             scale={false}
-            accessibilityLabel={stringResource(R.string.clean_filter)}
+            accessibilityLabel={t('clean_filter')}
           >
             <FText variant="label" color="textMuted">
-              {stringResource(R.string.clean_filter)}
+              {t('clean_filter')}
             </FText>
           </Tappable>
         }
@@ -169,7 +168,7 @@ function FilterSheetBody({
               </FText>
             )}
             <Button
-              label={stringResource(R.string.apply_filter)}
+              label={t('apply_filter')}
               icon={Icons.Filter}
               size="l"
               fullWidth
@@ -184,17 +183,17 @@ function FilterSheetBody({
       >
         <View style={{ gap: space.m }}>
           {/* Type */}
-          <Title text={stringResource(R.string.by_type)} required active={(local?.trnTypes.length ?? 0) > 0} />
+          <Title text={t('by_type')} required active={(local?.trnTypes.length ?? 0) > 0} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-            {typeChip(TransactionType.INCOME, stringResource(R.string.incomes), Icons.Income)}
-            {typeChip(TransactionType.EXPENSE, stringResource(R.string.expenses), Icons.Expense)}
-            {typeChip(TransactionType.TRANSFER, stringResource(R.string.account_transfers), Icons.Transfer)}
+            {typeChip(TransactionType.INCOME, t('incomes'), Icons.Income)}
+            {typeChip(TransactionType.EXPENSE, t('expenses'), Icons.Expense)}
+            {typeChip(TransactionType.TRANSFER, t('account_transfers'), Icons.Transfer)}
           </View>
 
           <SectionDivider />
 
           {/* Period */}
-          <Title text={stringResource(R.string.time_period)} required active={local?.period != null} />
+          <Title text={t('time_period')} required active={local?.period != null} />
           <Button
             label={periodLabel}
             icon={Icons.Calendar}
@@ -207,12 +206,10 @@ function FilterSheetBody({
 
           {/* Accounts */}
           <Title
-            text={stringResource(R.string.accounts_number, selectedAccounts.length)}
+            text={t('accounts_number', selectedAccounts.length)}
             required
             active={selectedAccounts.length > 0}
-            action={
-              selectedAccounts.length > 0 ? stringResource(R.string.clear_all) : stringResource(R.string.select_all)
-            }
+            action={selectedAccounts.length > 0 ? t('clear_all') : t('select_all')}
             onAction={() =>
               update({
                 accounts: selectedAccounts.length > 0 ? [] : [...accounts].sort((x, y) => x.orderNum - y.orderNum),
@@ -235,12 +232,10 @@ function FilterSheetBody({
 
           {/* Categories */}
           <Title
-            text={stringResource(R.string.categories_number, selectedCategories.length)}
+            text={t('categories_number', selectedCategories.length)}
             required
             active={selectedCategories.length > 0}
-            action={
-              selectedCategories.length > 0 ? stringResource(R.string.clear_all) : stringResource(R.string.select_all)
-            }
+            action={selectedCategories.length > 0 ? t('clear_all') : t('select_all')}
             onAction={() => update({ categories: selectedCategories.length > 0 ? [] : [...categories] })}
           />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
@@ -258,13 +253,10 @@ function FilterSheetBody({
           <SectionDivider />
 
           {/* Amount */}
-          <Title
-            text={stringResource(R.string.amount_optional)}
-            active={local?.minAmount != null || local?.maxAmount != null}
-          />
+          <Title text={t('amount_optional')} active={local?.minAmount != null || local?.maxAmount != null} />
           <View style={{ flexDirection: 'row', gap: space.s }}>
             <AmountBox
-              label={stringResource(R.string.from)}
+              label={t('from')}
               amount={local?.minAmount ?? null}
               currency={baseCurrency}
               error={badRange}
@@ -272,7 +264,7 @@ function FilterSheetBody({
               onClear={() => update({ minAmount: null })}
             />
             <AmountBox
-              label={stringResource(R.string.to)}
+              label={t('to')}
               amount={local?.maxAmount ?? null}
               currency={baseCurrency}
               error={badRange}
@@ -285,10 +277,10 @@ function FilterSheetBody({
 
           {/* Keywords */}
           <Title
-            text={stringResource(R.string.keywords_optional)}
+            text={t('keywords_optional')}
             active={(local?.includeKeywords.length ?? 0) > 0 || (local?.excludeKeywords.length ?? 0) > 0}
           />
-          <SubTitle text={stringResource(R.string.includes_uppercase)} />
+          <SubTitle text={t('includes_uppercase')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {(local?.includeKeywords ?? []).map((k) => (
               <Chip
@@ -297,13 +289,9 @@ function FilterSheetBody({
                 onRemove={() => update({ includeKeywords: nonNull().includeKeywords.filter((it) => it !== k) })}
               />
             ))}
-            <Chip
-              label={stringResource(R.string.add_keyword)}
-              icon={Icons.Add}
-              onPress={() => setOpen('includeKeyword')}
-            />
+            <Chip label={t('add_keyword')} icon={Icons.Add} onPress={() => setOpen('includeKeyword')} />
           </View>
-          <SubTitle text={stringResource(R.string.excludes_uppercase)} />
+          <SubTitle text={t('excludes_uppercase')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {(local?.excludeKeywords ?? []).map((k) => (
               <Chip
@@ -312,21 +300,14 @@ function FilterSheetBody({
                 onRemove={() => update({ excludeKeywords: nonNull().excludeKeywords.filter((it) => it !== k) })}
               />
             ))}
-            <Chip
-              label={stringResource(R.string.add_keyword)}
-              icon={Icons.Add}
-              onPress={() => setOpen('excludeKeyword')}
-            />
+            <Chip label={t('add_keyword')} icon={Icons.Add} onPress={() => setOpen('excludeKeyword')} />
           </View>
 
           <SectionDivider />
 
           {/* Tags */}
-          <Title
-            text={stringResource(R.string.tags_optional)}
-            active={includedTags.length > 0 || excludedTags.length > 0}
-          />
-          <SubTitle text={stringResource(R.string.includes_uppercase)} />
+          <Title text={t('tags_optional')} active={includedTags.length > 0 || excludedTags.length > 0} />
+          <SubTitle text={t('includes_uppercase')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {includedTags.map((id) => (
               <Chip
@@ -336,13 +317,9 @@ function FilterSheetBody({
                 onRemove={() => update({ includedTags: nonNull().includedTags.filter((it) => !sameTag(it, id)) })}
               />
             ))}
-            <Chip
-              label={stringResource(R.string.select_tags)}
-              icon={Icons.Tags}
-              onPress={() => setOpen('includeTags')}
-            />
+            <Chip label={t('select_tags')} icon={Icons.Tags} onPress={() => setOpen('includeTags')} />
           </View>
-          <SubTitle text={stringResource(R.string.excludes_uppercase)} />
+          <SubTitle text={t('excludes_uppercase')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {excludedTags.map((id) => (
               <Chip
@@ -352,11 +329,7 @@ function FilterSheetBody({
                 onRemove={() => update({ excludedTags: nonNull().excludedTags.filter((it) => !sameTag(it, id)) })}
               />
             ))}
-            <Chip
-              label={stringResource(R.string.select_tags)}
-              icon={Icons.Tags}
-              onPress={() => setOpen('excludeTags')}
-            />
+            <Chip label={t('select_tags')} icon={Icons.Tags} onPress={() => setOpen('excludeTags')} />
           </View>
         </View>
       </Sheet>
@@ -371,7 +344,7 @@ function FilterSheetBody({
       <AmountSheet
         visible={visible && open === 'min'}
         onDismiss={() => setOpen(null)}
-        title={stringResource(R.string.from)}
+        title={t('from')}
         currency={baseCurrency}
         initialAmount={local?.minAmount ?? null}
         onConfirm={(amount) => update({ minAmount: amount > 0 ? amount : null })}
@@ -379,7 +352,7 @@ function FilterSheetBody({
       <AmountSheet
         visible={visible && open === 'max'}
         onDismiss={() => setOpen(null)}
-        title={stringResource(R.string.to)}
+        title={t('to')}
         currency={baseCurrency}
         initialAmount={local?.maxAmount ?? null}
         onConfirm={(amount) => update({ maxAmount: amount > 0 ? amount : null })}
@@ -560,22 +533,15 @@ function KeywordSheetBody({
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title={stringResource(R.string.add_keyword)}
+      title={t('add_keyword')}
       footer={
-        <Button
-          label={stringResource(R.string.add)}
-          icon={Icons.Add}
-          size="l"
-          fullWidth
-          disabled={keyword.length === 0}
-          onPress={submit}
-        />
+        <Button label={t('add')} icon={Icons.Add} size="l" fullWidth disabled={keyword.length === 0} onPress={submit} />
       }
     >
       <TextField
         value={text}
         onChangeText={setText}
-        placeholder={stringResource(R.string.keyword)}
+        placeholder={t('keyword')}
         autoFocus
         autoCapitalize="none"
         returnKeyType="done"

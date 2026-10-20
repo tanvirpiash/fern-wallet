@@ -4,7 +4,6 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import { IntervalType } from '@ivy/data/model/IntervalType';
 import { timeServices, useOpenSession } from '@ivy/fern/components';
 import {
@@ -26,9 +25,9 @@ import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { closeDay, formatDateWeekDayLong, formatNicely } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { R } from '@ivy/R';
 import type { RecurringRuleModalData } from '@ivy/wallet/ui/theme/modal/RecurringRuleModal';
 import { typeLabel } from './shared';
+import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- payment type
 
@@ -47,7 +46,7 @@ export function PaymentTypeSheet({
 }): ReactNode {
   const { colors, radius, space } = useFern();
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title={stringResource(R.string.set_payment_type)}>
+    <Sheet visible={visible} onDismiss={onDismiss} title={t('set_payment_type')}>
       <View style={{ gap: space.s }}>
         {TYPES.map((type) => {
           const income = type === TransactionType.INCOME;
@@ -137,10 +136,10 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
     <Sheet
       visible={modal != null}
       onDismiss={onDismiss}
-      title={stringResource(R.string.plan_for)}
+      title={t('plan_for')}
       footer={
         <Button
-          label={stringResource(R.string.set)}
+          label={t('set')}
           disabled={!valid}
           fullWidth
           size="l"
@@ -154,8 +153,8 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
       <View style={{ gap: space.l }}>
         <Segmented
           options={[
-            { value: 'one', label: stringResource(R.string.one_time) },
-            { value: 'many', label: stringResource(R.string.multiple_times) },
+            { value: 'one', label: t('one_time') },
+            { value: 'many', label: t('multiple_times') },
           ]}
           value={oneTime ? 'one' : 'many'}
           onChange={(v) => setOneTime(v === 'one')}
@@ -163,7 +162,7 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
 
         <View style={{ gap: space.s }}>
           <FText variant="overline" color="textMuted">
-            {stringResource(oneTime ? R.string.planned_for : R.string.starts_on)}
+            {t(oneTime ? 'planned_for' : 'starts_on')}
           </FText>
           <DateRow date={startDate} onPick={pickDate} />
         </View>
@@ -173,7 +172,7 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
             <Divider />
             <View style={{ gap: space.s }}>
               <FText variant="overline" color="textMuted">
-                {stringResource(R.string.repeats_every_text)}
+                {t('repeats_every_text')}
               </FText>
               <TextField
                 value={intervalText}
@@ -264,12 +263,12 @@ function DescriptionSheetBody({
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title={stringResource(R.string.description)}
+      title={t('description')}
       footer={
         <View style={{ flexDirection: 'row', gap: space.s }}>
           {hadDescription && (
             <Button
-              label={stringResource(R.string.delete)}
+              label={t('delete')}
               variant="ghost"
               icon={Icons.Delete}
               onPress={() => {
@@ -279,7 +278,7 @@ function DescriptionSheetBody({
             />
           )}
           <Button
-            label={stringResource(R.string.save)}
+            label={t('save')}
             fullWidth
             style={{ flex: 1 }}
             onPress={() => {
@@ -293,7 +292,7 @@ function DescriptionSheetBody({
       <TextField
         value={text}
         onChangeText={setText}
-        placeholder={stringResource(R.string.description_text_field_hint)}
+        placeholder={t('description_text_field_hint')}
         multiline
         autoFocus
         autoCapitalize="sentences"

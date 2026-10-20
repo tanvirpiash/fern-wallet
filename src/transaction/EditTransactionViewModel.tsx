@@ -49,7 +49,6 @@ import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
 import { resetTo } from '@ivy/navigation/routing';
 import type { EditTransactionScreen } from '@ivy/navigation/Screens';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { AccountByIdAct } from '@ivy/wallet/domain/action/account/AccountByIdAct';
@@ -64,6 +63,7 @@ import type { CreateCategoryData } from '@ivy/wallet/domain/deprecated/logic/mod
 import { PlannedPaymentsLogic } from '@ivy/wallet/domain/deprecated/logic/PlannedPaymentsLogic';
 import { SmartTitleSuggestionsLogic } from '@ivy/wallet/domain/deprecated/logic/SmartTitleSuggestionsLogic';
 import { EditTransactionViewEvent, EditTransactionViewState } from './EditTransactionViewEvent';
+import { t } from '@ivy/core/i18n';
 
 /**
  * @Stable @HiltViewModel
@@ -415,15 +415,12 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
       const isLoanRecord = trans.loanRecordId != null;
 
       const loanWarningDescription = isLoanRecord
-        ? this.context.getString(R.string.note_transaction_associated_with_loan_record_of_loan, loan.name)
-        : this.context.getString(
-            R.string.note_you_are_trying_to_change_the_account_associated_with_the_loan,
-            loan.name,
-          );
+        ? t('note_transaction_associated_with_loan_record_of_loan', loan.name)
+        : this.context.getString('note_you_are_trying_to_change_the_account_associated_with_the_loan', loan.name);
 
       const loanCaption = isLoanRecord
-        ? this.context.getString(R.string.this_transaction_is_associated_with_loan_record, loan.name)
-        : this.context.getString(R.string.this_transaction_is_associated_with_loan, loan.name);
+        ? t('this_transaction_is_associated_with_loan_record', loan.name)
+        : t('this_transaction_is_associated_with_loan', loan.name);
 
       return EditTransactionDisplayLoan({
         isLoan: true,
@@ -985,11 +982,11 @@ export class EditTransactionViewModel extends ComposeViewModel<EditTransactionVi
   // Comment for push
   private validTransaction(): boolean {
     if (this.hasChosenSameSourceAndDestinationAccountToTransfer()) {
-      this.viewModelScope.launch(this.toaster.show(R.string.msg_source_account_destination_account_same_for_transfer));
+      this.viewModelScope.launch(this.toaster.show('msg_source_account_destination_account_same_for_transfer'));
       return false;
     }
     if (this.hasNotChosenAccountToTransfer()) {
-      this.viewModelScope.launch(this.toaster.show(R.string.msg_select_account_to_transfer));
+      this.viewModelScope.launch(this.toaster.show('msg_select_account_to_transfer'));
       return false;
     }
 

@@ -8,7 +8,6 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
@@ -26,10 +25,10 @@ import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { rootScreen, ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { toDisplayLong, toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { CustomerJourneyCards } from './CustomerJourneyCards';
 import { HomeSummary, HomeTopBar } from './HomeHeader';
 import { HomeMoreSheet } from './HomeMoreSheet';
+import { t } from '@ivy/core/i18n';
 
 /** how far the list scrolls before the bar swaps the greeting for the compact balance (Kotlin `expanded`) */
 const COLLAPSE_AFTER_DP = 64;
@@ -157,7 +156,7 @@ export const HomeTab = composable(function HomeTab(): ReactNode {
         onAccountPress={(account) => openAccountTransactions(account.id)}
         onCategoryPress={(category) => openCategoryTransactions(category.id.value)}
         ListHeaderComponent={header}
-        emptyMessage={stringResource(R.string.no_transactions_description, periodLong)}
+        emptyMessage={t('no_transactions_description', periodLong)}
         bottomInset={space.xxl}
         loading={!loaded}
         flatListProps={{ onScroll, scrollEventThrottle: 32 }}
@@ -180,7 +179,7 @@ export const HomeTab = composable(function HomeTab(): ReactNode {
         onDismiss={() => setBufferSheetVisible(false)}
         currency={baseCurrency}
         initialAmount={state.buffer.amount.toDouble()}
-        title={stringResource(R.string.edit_savings_goal)}
+        title={t('edit_savings_goal')}
         requireValue={false}
         onConfirm={(buffer) => onEvent(HomeEvent.SetBuffer({ buffer }))}
       />
@@ -195,9 +194,9 @@ export const HomeTab = composable(function HomeTab(): ReactNode {
       <Dialog
         visible={skipAllDialogVisible}
         onDismiss={() => setSkipAllDialogVisible(false)}
-        title={stringResource(R.string.confirm_skip_all)}
-        message={stringResource(R.string.confirm_skip_all_description)}
-        confirmLabel={stringResource(R.string.skip_all)}
+        title={t('confirm_skip_all')}
+        message={t('confirm_skip_all_description')}
+        confirmLabel={t('skip_all')}
         destructive
         onConfirm={() => {
           onEvent(HomeEvent.SkipAllPlanned({ transactions: state.overdue.trns }));

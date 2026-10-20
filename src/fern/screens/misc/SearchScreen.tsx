@@ -5,14 +5,13 @@ import { router } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
 import { View, type FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { openTransaction, TransactionHistoryList, type HistoryListItem } from '@ivy/fern/components';
 import { Icons, SearchField, TopBar, useFern } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
 import { SearchEvent } from '@ivy/search/SearchEvent';
 import { SearchViewModel } from '@ivy/search/SearchViewModel';
+import { t } from '@ivy/core/i18n';
 
 /** Kotlin `SearchScreen(screen: SearchScreen)` (no arguments). */
 export const SearchScreen = composable(function SearchScreen(): ReactNode {
@@ -41,12 +40,7 @@ export const SearchScreen = composable(function SearchScreen(): ReactNode {
       <TopBar
         onBack={() => router.back()}
         content={
-          <SearchField
-            value={query}
-            onChangeText={onQueryChange}
-            placeholder={stringResource(R.string.search_transactions)}
-            autoFocus
-          />
+          <SearchField value={query} onChangeText={onQueryChange} placeholder={t('search_transactions')} autoFocus />
         }
       />
       <TransactionHistoryList
@@ -66,9 +60,7 @@ export const SearchScreen = composable(function SearchScreen(): ReactNode {
         emptyIcon={blankQuery ? Icons.Search : undefined}
         emptyTitle={blankQuery ? 'Search your transactions' : undefined}
         emptyMessage={
-          blankQuery
-            ? 'Type a title or a note to find matching transactions.'
-            : stringResource(R.string.no_transactions_for_query, query)
+          blankQuery ? 'Type a title or a note to find matching transactions.' : t('no_transactions_for_query', query)
         }
       />
     </View>

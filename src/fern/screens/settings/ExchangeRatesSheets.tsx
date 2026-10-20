@@ -4,7 +4,6 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { CurrencyPicker, useOpenSession } from '@ivy/fern/components';
 import {
   AmountDisplay,
@@ -22,7 +21,7 @@ import {
 } from '@ivy/fern/ui';
 import type { RateUi } from '@ivy/exchangerates/data/RateUi';
 import { localDecimalSeparator, localGroupingSeparator } from '@ivy/legacy/utils/AmountFormatting';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 /** Kotlin `decimalCountMax = 12` */
 export const RATE_DECIMALS = 12;
@@ -63,7 +62,7 @@ function AddRateSheetBody({ visible, onDismiss, baseCurrency, onAdd }: AddRateSh
         title="Add rate"
         footer={
           <Button
-            label={stringResource(R.string.add)}
+            label={t('add')}
             icon={Icons.Add}
             onPress={() => {
               if (to != null && value != null) onAdd({ from: baseCurrency, to, rate: value });
@@ -78,7 +77,7 @@ function AddRateSheetBody({ visible, onDismiss, baseCurrency, onAdd }: AddRateSh
           <ListRow icon={Icons.Banknote} title={baseCurrency} subtitle="From · base currency" />
           <ListRow
             icon={Icons.ArrowRight}
-            title={to ?? stringResource(R.string.choose_currency)}
+            title={to ?? t('choose_currency')}
             subtitle="To"
             onPress={() => setPickerOpen(true)}
             chevron

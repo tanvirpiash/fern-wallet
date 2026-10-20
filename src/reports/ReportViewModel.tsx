@@ -4,7 +4,6 @@ import * as Result from 'effect/Result';
 import type { Context } from '@ivy/android/content/Context';
 import type { LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
@@ -45,7 +44,6 @@ import { toLegacy } from '@ivy/legacy/datamodel/temp/TransactionExt';
 import { getISOFormattedDateTime, timeNowUTC } from '@ivy/legacy/utils/DateExt';
 import { scopedIOThread, uiThread } from '@ivy/legacy/utils/MVVMExt';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import { R } from '@ivy/R';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { ExchangeAct } from '@ivy/wallet/domain/action/exchange/ExchangeAct';
@@ -61,6 +59,7 @@ import { Gray } from '@ivy/wallet/ui/theme/IvyColors';
 import { type ReportFilter, validate } from './ReportFilter';
 import type { ReportScreenEvent } from './ReportScreenEvent';
 import { ReportScreenState } from './ReportScreenState';
+import { t } from '@ivy/core/i18n';
 
 // @Stable
 // @HiltViewModel
@@ -158,7 +157,7 @@ export class ReportViewModel extends ComposeViewModel<ReportScreenState, ReportS
   }
 
   private readonly unSpecifiedCategory: Category = Category({
-    name: NotBlankTrimmedString.unsafe(stringRes(R.string.unspecified)),
+    name: NotBlankTrimmedString.unsafe(t('unspecified')),
     color: ColorInt(Gray.toArgb()),
     icon: null,
     id: CategoryId(UUID.randomUUID()),

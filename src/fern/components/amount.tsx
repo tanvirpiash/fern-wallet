@@ -8,11 +8,10 @@
  * Functional reference: Kotlin `AmountModal` (calculator, `showPlusMinus`, decimals by currency).
  */
 import type { ReactNode } from 'react';
-import { stringResource } from '@ivy/compose/resources';
 import { AmountDisplay, Button, Keypad, Sheet, useAmountInput } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
 import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { useOpenSession } from './internal';
+import { t } from '@ivy/core/i18n';
 
 export interface AmountSheetProps {
   visible: boolean;
@@ -73,14 +72,7 @@ function AmountSheetBody({
       onDismiss={onDismiss}
       title={title}
       subtitle={subtitle}
-      footer={
-        <Button
-          label={confirmLabel ?? stringResource(R.string.set)}
-          onPress={confirm}
-          disabled={!canConfirm}
-          fullWidth
-        />
-      }
+      footer={<Button label={confirmLabel ?? t('set')} onPress={confirm} disabled={!canConfirm} fullWidth />}
     >
       <AmountDisplay input={input} currency={currency} tone={tone} />
       <Keypad onKey={input.press} signKey={allowNegative} signDisabled={input.expression === ''} />

@@ -6,18 +6,17 @@
  * - `AccountField`: the selected account (or a "choose" prompt) that opens an `AccountPicker`.
  * - `DateTimeField`: date + time tiles; the screen opens the native pickers (often through its VM).
  *
- *   <FormLabel>{stringResource(R.string.associated_account)}</FormLabel>
+ *   <FormLabel>{t('associated_account')}</FormLabel>
  *   <AccountField account={selected} onPress={() => setPickerOpen(true)} />
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { FText, Icon, Icons, ItemIcon, MoneyText, Tappable, TextField, useFern, type FernIcon } from '@ivy/fern/ui';
 import type { LocalDateTime } from '@ivy/java/time';
 import type { Account } from '@ivy/legacy/datamodel/Account';
-import { R } from '@ivy/R';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { timeServices } from './internal';
+import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- FormLabel
 
@@ -60,11 +59,7 @@ export function IconNameField({
   const { colors, radius, space } = useFern();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-      <Tappable
-        onPress={onPickIcon}
-        accessibilityLabel={stringResource(R.string.choose_icon)}
-        style={{ borderRadius: radius.m }}
-      >
+      <Tappable onPress={onPickIcon} accessibilityLabel={t('choose_icon')} style={{ borderRadius: radius.m }}>
         <ItemIcon iconName={icon ?? defaultIcon} color={color} />
         <View
           style={{
@@ -137,7 +132,7 @@ export function AccountField({ account, onPress }: { account: Account | null; on
   return (
     <Tappable
       onPress={onPress}
-      accessibilityLabel={account != null ? `${stringResource(R.string.account)} ${account.name}` : 'Choose account'}
+      accessibilityLabel={account != null ? `${t('account')} ${account.name}` : 'Choose account'}
       style={{
         minHeight: 60,
         borderRadius: radius.m,

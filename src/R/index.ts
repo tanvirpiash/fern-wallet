@@ -2,7 +2,6 @@
 import { color } from './color';
 import { drawable } from './drawable';
 import { font } from './font';
-import { string } from './string';
 
-export const R = { string, drawable, font, color } as const;
+export const R = { drawable, font, color } as const;
 export default R;

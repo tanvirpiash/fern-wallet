@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
 import {
   Badge,
@@ -21,7 +20,7 @@ import {
 import { Constants } from '@ivy/legacy/Constants';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { balancePrefix } from '@ivy/legacy/utils/WalletUtil';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 export interface ItemHeaderProps {
   account: Account | null;
@@ -83,7 +82,7 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
             </FText>
             {account != null && !account.includeInBalance && (
               <FText variant="caption" color="textMuted">
-                {stringResource(R.string.excluded)}
+                {t('excluded')}
               </FText>
             )}
           </View>
@@ -93,7 +92,7 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
           onPress={p.onBalancePress}
           disabled={p.onBalancePress == null}
           scale={false}
-          accessibilityLabel={account != null ? stringResource(R.string.adjust_balance) : undefined}
+          accessibilityLabel={account != null ? t('adjust_balance') : undefined}
           style={{ gap: space.xs, borderRadius: radius.m }}
         >
           <MoneyText amount={p.balance} currency={p.currency} size="XL" kind={balanceKind} colored={false} />
@@ -113,21 +112,21 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
       <View style={{ flexDirection: 'row', gap: space.m }}>
         <StatCard
           type={TransactionType.INCOME}
-          title={stringResource(R.string.income_uppercase)}
+          title={t('income_uppercase')}
           amount={p.income}
           count={p.incomeCount}
           currency={p.currency}
-          addLabel={stringResource(R.string.add_income)}
+          addLabel={t('add_income')}
           onPress={p.onIncomePress}
           onAdd={() => p.onAddTransaction(TransactionType.INCOME)}
         />
         <StatCard
           type={TransactionType.EXPENSE}
-          title={stringResource(R.string.expenses_uppercase)}
+          title={t('expenses_uppercase')}
           amount={p.expenses}
           count={p.expenseCount}
           currency={p.currency}
-          addLabel={stringResource(R.string.add_expense)}
+          addLabel={t('add_expense')}
           onPress={p.onExpensePress}
           onAdd={() => p.onAddTransaction(TransactionType.EXPENSE)}
         />
@@ -190,7 +189,7 @@ function StatCard({
       <View style={{ gap: space.xxs }}>
         <MoneyText amount={amount} currency={currency} size="L" kind={income ? 'income' : 'expense'} showSign={false} />
         <FText variant="caption" color="textMuted">
-          {`${count} ${stringResource(R.string.transactions)}`}
+          {`${count} ${t('transactions')}`}
         </FText>
       </View>
       <Button label={addLabel} icon={Icons.Add} variant="tonal" size="s" onPress={onAdd} fullWidth />

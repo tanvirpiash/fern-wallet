@@ -5,7 +5,6 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, ScrollView, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { TextFieldValue } from '@ivy/compose/textinput';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
@@ -48,7 +47,6 @@ import type { Account } from '@ivy/legacy/datamodel/Account';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { Routes, type EditTransactionScreen as EditTransactionScreenData } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { shouldFocusAmount, shouldFocusCategory, shouldFocusTitle } from '@ivy/transaction/EditTransactionScreen';
 import { EditTransactionViewEvent as E } from '@ivy/transaction/EditTransactionViewEvent';
 import { EditTransactionViewModel } from '@ivy/transaction/EditTransactionViewModel';
@@ -57,6 +55,7 @@ import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { SUGGESTIONS_LIMIT } from '@ivy/wallet/domain/deprecated/logic/SmartTitleSuggestionsLogic';
 import type { CategoryModalData } from '@ivy/wallet/ui/theme/modal/edit/CategoryModal';
 import { FieldRow, modalDataOf } from './parts';
+import { t } from '@ivy/core/i18n';
 
 type Picker = 'amount' | 'account' | 'toAccount' | 'category' | 'tags' | 'description' | 'exchangeRate' | null;
 
@@ -194,11 +193,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
   const typeLocked = loan.isLoanRecord || (type === TransactionType.TRANSFER && state.toAccount != null);
 
   const accountLabel =
-    type === TransactionType.INCOME
-      ? stringResource(R.string.add_money_to)
-      : type === TransactionType.EXPENSE
-        ? stringResource(R.string.pay_with)
-        : stringResource(R.string.from);
+    type === TransactionType.INCOME ? t('add_money_to') : type === TransactionType.EXPENSE ? t('pay_with') : t('from');
 
   const exchange = state.customExchangeRateState;
   const showConverted =
@@ -222,10 +217,10 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
 
   const titleHint =
     type === TransactionType.INCOME
-      ? stringResource(R.string.income_title)
+      ? t('income_title')
       : type === TransactionType.EXPENSE
-        ? stringResource(R.string.expense_title)
-        : stringResource(R.string.transfer_title);
+        ? t('expense_title')
+        : t('transfer_title');
 
   // Kotlin `EditBottomSheet.ActionButton`
   let primary: { label: string; icon: FernIcon; onPress: () => void };
@@ -233,7 +228,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
     if (state.dueDate != null) {
       primary = state.hasChanges
         ? {
-            label: stringResource(R.string.save),
+            label: t('save'),
             icon: Icons.Check,
             onPress: () => {
               save(false);
@@ -241,15 +236,15 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
             },
           }
         : {
-            label: type === TransactionType.EXPENSE ? stringResource(R.string.pay) : stringResource(R.string.get),
+            label: type === TransactionType.EXPENSE ? t('pay') : t('get'),
             icon: Icons.Success,
             onPress: () => onEvent(E.OnPayPlannedPayment),
           };
     } else {
-      primary = { label: stringResource(R.string.save), icon: Icons.Check, onPress: () => save(true) };
+      primary = { label: t('save'), icon: Icons.Check, onPress: () => save(true) };
     }
   } else {
-    primary = { label: stringResource(R.string.add), icon: Icons.Add, onPress: () => save(true) };
+    primary = { label: t('add'), icon: Icons.Add, onPress: () => save(true) };
   }
 
   const busy = state.backgroundProcessingStarted;
@@ -268,7 +263,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
                 <IconButton icon={Icons.Copy} label="Duplicate" onPress={() => onEvent(E.Duplicate)} disabled={busy} />
                 <IconButton
                   icon={Icons.Delete}
-                  label={stringResource(R.string.delete)}
+                  label={t('delete')}
                   onPress={() => setDeleteVisible(true)}
                   color={colors.danger}
                   disabled={busy}
@@ -302,10 +297,10 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
             <Chip
               label={
                 type === TransactionType.INCOME
-                  ? stringResource(R.string.income)
+                  ? t('income')
                   : type === TransactionType.EXPENSE
-                    ? stringResource(R.string.expense)
-                    : stringResource(R.string.transfer)
+                    ? t('expense')
+                    : t('transfer')
               }
               icon={
                 type === TransactionType.INCOME
@@ -323,9 +318,9 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
             onChange={(newTransactionType) => onEvent(E.OnSetTransactionType({ newTransactionType }))}
             disabled={busy}
             options={[
-              { value: TransactionType.EXPENSE, label: stringResource(R.string.expense), icon: Icons.Expense },
-              { value: TransactionType.INCOME, label: stringResource(R.string.income), icon: Icons.Income },
-              { value: TransactionType.TRANSFER, label: stringResource(R.string.transfer), icon: Icons.Transfer },
+              { value: TransactionType.EXPENSE, label: t('expense'), icon: Icons.Expense },
+              { value: TransactionType.INCOME, label: t('income'), icon: Icons.Income },
+              { value: TransactionType.TRANSFER, label: t('transfer'), icon: Icons.Transfer },
             ]}
           />
         )}
@@ -364,7 +359,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         <ListGroup inset={72}>
           <FieldRow
             label={accountLabel}
-            value={state.account?.name ?? stringResource(R.string.account)}
+            value={state.account?.name ?? t('account')}
             placeholder={state.account == null}
             leading={
               state.account != null ? (
@@ -378,8 +373,8 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
           />
           {type === TransactionType.TRANSFER && (
             <FieldRow
-              label={stringResource(R.string.to)}
-              value={state.toAccount?.name ?? stringResource(R.string.account)}
+              label={t('to')}
+              value={state.toAccount?.name ?? t('account')}
               placeholder={state.toAccount == null}
               leading={
                 state.toAccount != null ? (
@@ -398,7 +393,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         {showExchangeCard && (
           <ListGroup inset={72}>
             <FieldRow
-              label={stringResource(R.string.exchange_rate)}
+              label={t('exchange_rate')}
               value={`1 ${state.currency} = ${format(
                 exchange.exchangeRate,
                 IvyCurrency.getDecimalPlaces(exchangeToCurrency),
@@ -460,8 +455,8 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
         {/* ---------------------------------------------------------------- details */}
         <ListGroup inset={72}>
           <FieldRow
-            label={stringResource(R.string.choose_category)}
-            value={state.category?.name.value ?? stringResource(R.string.add_category)}
+            label={t('choose_category')}
+            value={state.category?.name.value ?? t('add_category')}
             placeholder={state.category == null}
             leading={
               state.category != null ? (
@@ -474,10 +469,10 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
             disabled={busy}
           />
           <FieldRow
-            label={stringResource(R.string.tags)}
+            label={t('tags')}
             value={
               selectedTagIds.length === 0
-                ? stringResource(R.string.add_tags)
+                ? t('add_tags')
                 : selectedTagIds.length === 1
                   ? '1 tag'
                   : `${selectedTagIds.length} tags`
@@ -497,8 +492,8 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
             disabled={busy}
           />
           <FieldRow
-            label={stringResource(R.string.description)}
-            value={state.description ?? stringResource(R.string.add_description)}
+            label={t('description')}
+            value={state.description ?? t('add_description')}
             placeholder={state.description == null}
             valueLines={4}
             leading={<ItemIcon iconName={null} color={null} neutral fallback={Icons.Note} />}
@@ -512,7 +507,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
           <ListGroup inset={72}>
             {state.dueDate != null && (
               <FieldRow
-                label={stringResource(R.string.planned_for)}
+                label={t('planned_for')}
                 value={formatter.formatLocal(state.dueDate, TimeFormatter.Style.DateOnly({ includeWeekDay: false }))}
                 leading={<ItemIcon iconName={null} color={null} neutral tint="accent" fallback={Icons.Planned} />}
                 onPress={pickDueDate}
@@ -532,7 +527,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
               >
                 <ItemIcon iconName={null} color={null} neutral fallback={Icons.Calendar} />
                 <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
-                  {stringResource(R.string.created_on)}
+                  {t('created_on')}
                 </FText>
                 <Chip
                   label={dateText}
@@ -547,7 +542,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
 
         {showAddPlanned && (
           <Button
-            label={stringResource(R.string.add_planned_date_payment)}
+            label={t('add_planned_date_payment')}
             icon={Icons.Planned}
             variant="secondary"
             onPress={addPlannedDate}
@@ -569,7 +564,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
       <AmountSheet
         visible={open === 'exchangeRate'}
         onDismiss={closeIf('exchangeRate')}
-        title={stringResource(R.string.exchange_rate)}
+        title={t('exchange_rate')}
         subtitle={`1 ${state.currency} = ? ${exchangeToCurrency}`}
         currency={exchangeToCurrency}
         initialAmount={exchange.exchangeRate}
@@ -590,7 +585,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
       <AccountPicker
         visible={open === 'toAccount'}
         onDismiss={closeIf('toAccount')}
-        title={stringResource(R.string.to)}
+        title={t('to')}
         accounts={state.accounts}
         baseCurrency={state.currency}
         selectedId={state.toAccount?.id ?? null}
@@ -657,9 +652,9 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
       <Dialog
         visible={deleteVisible}
         onDismiss={() => setDeleteVisible(false)}
-        title={stringResource(R.string.confirm_deletion)}
-        message={stringResource(R.string.transaction_confirm_deletion_description)}
-        confirmLabel={stringResource(R.string.delete)}
+        title={t('confirm_deletion')}
+        message={t('transaction_confirm_deletion_description')}
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
           setDeleteVisible(false);
@@ -670,9 +665,9 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
       <Dialog
         visible={pendingAccount != null}
         onDismiss={() => setPendingAccount(null)}
-        title={stringResource(R.string.confirm_account_change)}
-        message={stringResource(R.string.confirm_account_change_description)}
-        confirmLabel={stringResource(R.string.confirm)}
+        title={t('confirm_account_change')}
+        message={t('confirm_account_change_description')}
+        confirmLabel={t('confirm')}
         onConfirm={() => {
           if (pendingAccount != null) onEvent(E.OnAccountChanged({ newAccount: pendingAccount }));
           setPendingAccount(null);
@@ -680,11 +675,7 @@ export const EditTransactionScreen = composable(function EditTransactionScreen({
       />
 
       {/* Kotlin `ProgressModal`: loan data is recalculated in the background */}
-      <ProgressDialog
-        visible={busy}
-        title={stringResource(R.string.confirm_account_change)}
-        message={stringResource(R.string.confirm_account_loan_change)}
-      />
+      <ProgressDialog visible={busy} title={t('confirm_account_change')} message={t('confirm_account_loan_change')} />
     </Screen>
   );
 });
@@ -732,12 +723,12 @@ function DescriptionSheetBody({
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title={stringResource(R.string.description)}
+      title={t('description')}
       headerAction={
         description != null ? (
           <IconButton
             icon={Icons.Delete}
-            label={stringResource(R.string.delete)}
+            label={t('delete')}
             color={colors.danger}
             onPress={() => {
               onChange(null);
@@ -748,7 +739,7 @@ function DescriptionSheetBody({
       }
       footer={
         <Button
-          label={stringResource(R.string.save)}
+          label={t('save')}
           onPress={() => {
             onChange(text);
             onDismiss();
@@ -760,7 +751,7 @@ function DescriptionSheetBody({
       <TextField
         value={text}
         onChangeText={setText}
-        placeholder={stringResource(R.string.description_text_field_hint)}
+        placeholder={t('description_text_field_hint')}
         multiline
         autoFocus
       />

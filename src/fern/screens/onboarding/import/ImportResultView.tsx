@@ -5,11 +5,10 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import type { ImportResult } from '@ivy/data/backup/ImportResult';
 import { Button, Card, Divider, FText, Icon, Icons, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 const FAILED_ROWS_PREVIEW = 20;
 
@@ -45,10 +44,10 @@ export function ImportResultView({
       topBar={<TopBar onBack={onBack} />}
       footer={
         <View style={{ gap: space.s }}>
-          <Button label={stringResource(R.string.finish)} icon={Icons.Check} onPress={onFinish} size="l" fullWidth />
+          <Button label={t('finish')} icon={Icons.Check} onPress={onFinish} size="l" fullWidth />
           {onTryAgain != null && (
             <Button
-              label={tryAgainLabel ?? stringResource(R.string.try_again)}
+              label={tryAgainLabel ?? t('try_again')}
               icon={Icons.Refresh}
               onPress={onTryAgain}
               variant="ghost"
@@ -76,38 +75,32 @@ export function ImportResultView({
           />
         </View>
         <FText variant="h1" align="center" color={importSuccess ? 'text' : 'danger'}>
-          {importSuccess ? stringResource(R.string.success) : stringResource(R.string.failure)}
+          {importSuccess ? t('success') : t('failure')}
         </FText>
       </View>
 
       <Card style={{ gap: space.m }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <FText variant="overline" color="income">
-            {stringResource(R.string.imported)}
+            {t('imported')}
           </FText>
           <FText variant="amountL" color="income">{`${successPercent.toFixed(2)}%`}</FText>
         </View>
         <Divider />
-        <CountRow
-          icon={Icons.Receipt}
-          label={stringResource(R.string.transactions_imported, result.transactionsImported)}
-        />
-        <CountRow icon={Icons.Accounts} label={stringResource(R.string.accounts_imported, result.accountsImported)} />
-        <CountRow
-          icon={Icons.Categories}
-          label={stringResource(R.string.categories_imported, result.categoriesImported)}
-        />
+        <CountRow icon={Icons.Receipt} label={t('transactions_imported', result.transactionsImported)} />
+        <CountRow icon={Icons.Accounts} label={t('accounts_imported', result.accountsImported)} />
+        <CountRow icon={Icons.Categories} label={t('categories_imported', result.categoriesImported)} />
       </Card>
 
       <Card style={{ gap: space.m, marginTop: space.m }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <FText variant="overline" color="expense">
-            {stringResource(R.string.failed)}
+            {t('failed')}
           </FText>
           <FText variant="amountL" color="expense">{`${(100 - successPercent).toFixed(2)}%`}</FText>
         </View>
         <FText variant="body" color="textMuted">
-          {stringResource(R.string.rows_from_csv_not_recognized, notRecognized)}
+          {t('rows_from_csv_not_recognized', notRecognized)}
         </FText>
       </Card>
 
@@ -142,9 +135,9 @@ export function ImportResultView({
 
       {!isManualCsvImport && (
         <Card tone="alt" style={{ gap: space.m, marginTop: space.xxl }}>
-          <FText variant="body">{stringResource(R.string.csv_import_failed)}</FText>
+          <FText variant="body">{t('csv_import_failed')}</FText>
           <Button
-            label={stringResource(R.string.manual_csv_import)}
+            label={t('manual_csv_import')}
             icon={Icons.List}
             onPress={() => router.push(Routes.csv.href({ launchedFromOnboarding }))}
             variant="secondary"

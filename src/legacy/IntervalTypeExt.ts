@@ -1,19 +1,18 @@
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { IntervalType } from '@ivy/data/model/IntervalType';
 import { ChronoUnit, ZoneOffset, type Instant } from '@ivy/java/time';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 export function forDisplay(self: IntervalType, intervalN: number): string {
   const plural = intervalN > 1 || intervalN === 0;
   switch (self) {
     case IntervalType.DAY:
-      return plural ? stringRes(R.string.days) : stringRes(R.string.day);
+      return plural ? t('days') : t('day');
     case IntervalType.WEEK:
-      return plural ? stringRes(R.string.weeks) : stringRes(R.string.week);
+      return plural ? t('weeks') : t('week');
     case IntervalType.MONTH:
-      return plural ? stringRes(R.string.months) : stringRes(R.string.month);
+      return plural ? t('months') : t('month');
     case IntervalType.YEAR:
-      return plural ? stringRes(R.string.years) : stringRes(R.string.year);
+      return plural ? t('years') : t('year');
   }
 }
 

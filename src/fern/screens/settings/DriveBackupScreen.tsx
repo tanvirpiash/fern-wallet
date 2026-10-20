@@ -7,7 +7,6 @@ import * as Effect from 'effect/Effect';
 import * as Stream from 'effect/Stream';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { composable, LaunchedEffect } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { RESULT_OK } from '@ivy/drivebackup/data/DriveAuthorizer';
@@ -39,7 +38,7 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 type OnEvent = (event: DriveBackupUiEvent) => void;
 
@@ -67,13 +66,7 @@ export const DriveBackupScreen = composable(function DriveBackupScreen(): ReactN
   return (
     <Screen
       scroll
-      topBar={
-        <TopBar
-          title={stringResource(R.string.drive_backup_title)}
-          onBack={() => onEvent(DriveBackupUiEvent.BackClick)}
-          border
-        />
-      }
+      topBar={<TopBar title={t('drive_backup_title')} onBack={() => onEvent(DriveBackupUiEvent.BackClick)} border />}
     >
       <ConnectionCard connection={uiState.connection} busy={uiState.busy} onEvent={onEvent} />
 
@@ -81,7 +74,7 @@ export const DriveBackupScreen = composable(function DriveBackupScreen(): ReactN
         <>
           <BackupCard uiState={uiState} onEvent={onEvent} />
           <SectionHeader
-            title={stringResource(R.string.drive_backup_list_title)}
+            title={t('drive_backup_list_title')}
             trailing={
               uiState.backupsLoading ? (
                 <View style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
@@ -90,7 +83,7 @@ export const DriveBackupScreen = composable(function DriveBackupScreen(): ReactN
               ) : (
                 <IconButton
                   icon={Icons.Refresh}
-                  label={stringResource(R.string.drive_backup_refresh)}
+                  label={t('drive_backup_refresh')}
                   onPress={() => onEvent(DriveBackupUiEvent.RefreshClick)}
                 />
               )
@@ -103,14 +96,14 @@ export const DriveBackupScreen = composable(function DriveBackupScreen(): ReactN
       <Dialog
         visible={uiState.restoreCandidate != null}
         onDismiss={() => onEvent(DriveBackupUiEvent.RestoreDismiss)}
-        title={stringResource(R.string.drive_backup_restore_confirm_title)}
+        title={t('drive_backup_restore_confirm_title')}
         message={
           uiState.restoreCandidate != null
-            ? stringResource(R.string.drive_backup_restore_confirm, uiState.restoreCandidate.createdAt)
+            ? t('drive_backup_restore_confirm', uiState.restoreCandidate.createdAt)
             : undefined
         }
-        confirmLabel={stringResource(R.string.drive_backup_restore)}
-        cancelLabel={stringResource(R.string.drive_backup_cancel)}
+        confirmLabel={t('drive_backup_restore')}
+        cancelLabel={t('drive_backup_cancel')}
         onConfirm={() => onEvent(DriveBackupUiEvent.RestoreConfirm)}
       />
     </Screen>
@@ -136,12 +129,12 @@ function ConnectionCard({
     case 'Disconnected':
       return (
         <Card style={{ marginTop: space.l, gap: space.l }}>
-          <CardHeader icon={Icons.CloudOff} tone="neutral" title={stringResource(R.string.drive_backup_intro_title)} />
+          <CardHeader icon={Icons.CloudOff} tone="neutral" title={t('drive_backup_intro_title')} />
           <FText variant="body" color="textMuted">
-            {stringResource(R.string.drive_backup_intro)}
+            {t('drive_backup_intro')}
           </FText>
           <Button
-            label={stringResource(R.string.drive_backup_connect)}
+            label={t('drive_backup_connect')}
             icon={Icons.Cloud}
             onPress={connect}
             loading={busy}
@@ -153,28 +146,19 @@ function ConnectionCard({
     case 'NeedsReconnect':
       return (
         <Card style={{ marginTop: space.l, gap: space.l }}>
-          <CardHeader
-            icon={Icons.Warning}
-            tone="danger"
-            title={connection.email ?? stringResource(R.string.drive_backup_title)}
-          />
+          <CardHeader icon={Icons.Warning} tone="danger" title={connection.email ?? t('drive_backup_title')} />
           <FText variant="body" color="textMuted">
-            {stringResource(R.string.drive_backup_needs_reconnect)}
+            {t('drive_backup_needs_reconnect')}
           </FText>
           <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}>
             <Button
-              label={stringResource(R.string.drive_backup_reconnect)}
+              label={t('drive_backup_reconnect')}
               icon={Icons.Refresh}
               onPress={connect}
               loading={busy}
               disabled={busy}
             />
-            <Button
-              label={stringResource(R.string.drive_backup_disconnect)}
-              variant="ghost"
-              onPress={disconnect}
-              disabled={busy}
-            />
+            <Button label={t('drive_backup_disconnect')} variant="ghost" onPress={disconnect} disabled={busy} />
           </View>
         </Card>
       );
@@ -185,19 +169,11 @@ function ConnectionCard({
             icon={Icons.CloudDone}
             tone="primary"
             title={
-              connection.email != null
-                ? stringResource(R.string.drive_backup_connected_as, connection.email)
-                : stringResource(R.string.drive_backup_connected)
+              connection.email != null ? t('drive_backup_connected_as', connection.email) : t('drive_backup_connected')
             }
             style={{ flex: 1 }}
           />
-          <Button
-            label={stringResource(R.string.drive_backup_disconnect)}
-            variant="ghost"
-            size="s"
-            onPress={disconnect}
-            disabled={busy}
-          />
+          <Button label={t('drive_backup_disconnect')} variant="ghost" size="s" onPress={disconnect} disabled={busy} />
         </Card>
       );
   }
@@ -242,13 +218,13 @@ function CardHeader({
 
 function BackupCard({ uiState, onEvent }: { uiState: DriveBackupUiState; onEvent: OnEvent }): ReactNode {
   const { space } = useFern();
-  const title = stringResource(R.string.drive_backup_auto_title);
+  const title = t('drive_backup_auto_title');
   return (
     <Card padding={0} style={{ marginTop: space.m, overflow: 'hidden' }}>
       <ListRow
         icon={Icons.Recurring}
         title={title}
-        subtitle={stringResource(R.string.drive_backup_auto_description, uiState.maxBackups)}
+        subtitle={t('drive_backup_auto_description', uiState.maxBackups)}
         onPress={() => onEvent(DriveBackupUiEvent.AutoBackupToggle({ enabled: !uiState.autoBackupEnabled }))}
         trailing={
           <Switch
@@ -263,21 +239,19 @@ function BackupCard({ uiState, onEvent }: { uiState: DriveBackupUiState; onEvent
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
           <Icon icon={Icons.Clock} size={16} color="textMuted" />
           <FText variant="body" color="textMuted" style={{ flex: 1 }}>
-            {uiState.lastBackup != null
-              ? stringResource(R.string.drive_backup_last_backup, uiState.lastBackup)
-              : stringResource(R.string.drive_backup_never)}
+            {uiState.lastBackup != null ? t('drive_backup_last_backup', uiState.lastBackup) : t('drive_backup_never')}
           </FText>
         </View>
         {uiState.lastError != null && (
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.s }}>
             <Icon icon={Icons.Error} size={16} color="danger" />
             <FText variant="caption" color="danger" style={{ flex: 1 }}>
-              {stringResource(R.string.drive_backup_last_error, uiState.lastError)}
+              {t('drive_backup_last_error', uiState.lastError)}
             </FText>
           </View>
         )}
         <Button
-          label={stringResource(R.string.drive_backup_now)}
+          label={t('drive_backup_now')}
           icon={Icons.CloudUpload}
           onPress={() => onEvent(DriveBackupUiEvent.BackupNowClick)}
           loading={uiState.busy}
@@ -296,7 +270,7 @@ function BackupsList({ uiState, onEvent }: { uiState: DriveBackupUiState; onEven
     if (uiState.backupsLoading) {
       return <SkeletonList count={3} grouped trailing="none" />;
     }
-    return <EmptyState icon={Icons.Cloud} title={stringResource(R.string.drive_backup_empty)} />;
+    return <EmptyState icon={Icons.Cloud} title={t('drive_backup_empty')} />;
   }
   return (
     <ListGroup>
@@ -328,7 +302,7 @@ function BackupRow({
       subtitle={backup.size}
       trailing={
         <Button
-          label={stringResource(R.string.drive_backup_restore)}
+          label={t('drive_backup_restore')}
           icon={Icons.Restore}
           variant="tonal"
           size="s"

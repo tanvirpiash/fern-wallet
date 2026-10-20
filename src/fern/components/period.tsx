@@ -12,7 +12,6 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { IntervalType } from '@ivy/data/model/IntervalType';
 import { Button, FText, IconButton, Icons, Segmented, Sheet, Tappable, TextField, useFern, Icon } from '@ivy/fern/ui';
 import type { LocalDate, LocalDateTime } from '@ivy/java/time';
@@ -23,9 +22,9 @@ import { isValid, TimePeriod } from '@ivy/legacy/data/model/TimePeriod';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import { dateNowUTC, formatDateOnlyWithYear } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
-import { R } from '@ivy/R';
 import type { ChoosePeriodModalData } from '@ivy/wallet/ui/theme/modal/ChoosePeriodModal';
 import { timeServices, useOpenSession } from './internal';
+import { t } from '@ivy/core/i18n';
 
 export interface PeriodChooserProps {
   visible: boolean;
@@ -51,16 +50,16 @@ export function PeriodChooser(props: PeriodChooserProps): ReactNode {
 
 const INTERVALS: readonly IntervalType[] = [IntervalType.DAY, IntervalType.WEEK, IntervalType.MONTH, IntervalType.YEAR];
 
-function intervalLabel(t: IntervalType): string {
-  switch (t) {
+function intervalLabel(interval: IntervalType): string {
+  switch (interval) {
     case IntervalType.DAY:
-      return capitalizeLocal(stringResource(R.string.days));
+      return capitalizeLocal(t('days'));
     case IntervalType.WEEK:
-      return capitalizeLocal(stringResource(R.string.weeks));
+      return capitalizeLocal(t('weeks'));
     case IntervalType.MONTH:
-      return capitalizeLocal(stringResource(R.string.months));
+      return capitalizeLocal(t('months'));
     case IntervalType.YEAR:
-      return capitalizeLocal(stringResource(R.string.years));
+      return capitalizeLocal(t('years'));
   }
 }
 
@@ -161,7 +160,7 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   };
 
   const dateRow = (border: 'from' | 'to', value: LocalDateTime | null): ReactNode => {
-    const label = border === 'from' ? stringResource(R.string.from) : stringResource(R.string.to);
+    const label = border === 'from' ? t('from') : t('to');
     return (
       <View
         style={{
@@ -186,7 +185,7 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
             {label}
           </FText>
           <FText variant="bodyStrong" color={value != null ? 'text' : 'textSubtle'} style={{ flex: 1 }}>
-            {value != null ? formatDateOnlyWithYear(value.toLocalDate()) : stringResource(R.string.add_date)}
+            {value != null ? formatDateOnlyWithYear(value.toLocalDate()) : t('add_date')}
           </FText>
         </Tappable>
         {value != null && (
@@ -206,10 +205,10 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
       visible={visible}
       onDismiss={onDismiss}
       title="Choose period"
-      footer={<Button label={stringResource(R.string.set)} onPress={confirm} disabled={!valid} fullWidth />}
+      footer={<Button label={t('set')} onPress={confirm} disabled={!valid} fullWidth />}
     >
       {/* month */}
-      <SectionTitle title={stringResource(R.string.choose_month)} active={selectedMonth != null} first />
+      <SectionTitle title={t('choose_month')} active={selectedMonth != null} first />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <IconButton icon={Icons.ChevronLeft} label="Previous year" onPress={() => setYear(year - 1)} />
         <FText variant="h3" tabular>
@@ -245,14 +244,14 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
       </View>
 
       {/* custom range */}
-      <SectionTitle title={stringResource(R.string.or_custom_range)} active={range != null && !allTimeActive} />
+      <SectionTitle title={t('or_custom_range')} active={range != null && !allTimeActive} />
       <View style={{ gap: space.s }}>
         {dateRow('from', fromLocal)}
         {dateRow('to', allTimeActive ? null : toLocal)}
       </View>
 
       {/* last N */}
-      <SectionTitle title={stringResource(R.string.or_in_the_last)} active={lastN != null} />
+      <SectionTitle title={t('or_in_the_last')} active={lastN != null} />
       <View style={{ gap: space.s }}>
         <TextField
           value={nText}
@@ -270,9 +269,9 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
       </View>
 
       {/* all time */}
-      <SectionTitle title={stringResource(R.string.or_all_time)} active={allTimeActive} />
+      <SectionTitle title={t('or_all_time')} active={allTimeActive} />
       <Button
-        label={allTimeActive ? stringResource(R.string.unselect_all_time) : stringResource(R.string.select_all_time)}
+        label={allTimeActive ? t('unselect_all_time') : t('select_all_time')}
         icon={Icons.AllTime}
         variant={allTimeActive ? 'primary' : 'secondary'}
         size="m"

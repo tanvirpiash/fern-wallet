@@ -1,7 +1,8 @@
 /**
- * androidx.compose.ui.res: `stringResource(R.string.x, args)` / `painterResource` (re-exported).
+ * androidx.compose.ui.res: `stringResource(R.string.x, args)` → `t()` (`@ivy/core/i18n`); `painterResource`.
  */
-import { getString, type StringResId } from '@ivy/android/content/Context';
+import type { StringResId } from '@ivy/android/content/Context';
+import { getString } from '@ivy/android/content/Context';
 
 export { painterResource } from './image';
 

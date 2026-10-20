@@ -38,12 +38,12 @@ import {
   simpleActivityForResultLauncher,
 } from '@ivy/legacy/utils/ActivityResultExt';
 import { sendToCrashlytics } from '@ivy/legacy/utils/FirebaseExt';
-import { R } from '@ivy/R';
 import { DateTimePicker } from '@ivy/ui/time/impl/DateTimePicker';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { ensureAppRuntime } from './IvyAndroidApp';
 import { type AuthenticationCallback, RootViewModel } from './RootViewModel';
 import { AppLockedScreen } from './ui/applocked/AppLockedScreen';
+import { t } from '@ivy/core/i18n';
 
 /**
  * NOTE(port): `@AndroidEntryPoint class RootActivity : AppCompatActivity(), RootScreen` is split in two:
@@ -281,8 +281,8 @@ export class RootActivity implements RootScreen {
    */
   authenticateWithOSBiometricsModal(biometricPromptCallback: AuthenticationCallback): void {
     LocalAuthentication.authenticateAsync({
-      promptMessage: appContext.getString(R.string.authentication_required),
-      promptSubtitle: appContext.getString(R.string.authentication_required_description),
+      promptMessage: t('authentication_required'),
+      promptSubtitle: t('authentication_required_description'),
       biometricsSecurityLevel: 'weak',
       disableDeviceFallback: false,
       requireConfirmation: false,

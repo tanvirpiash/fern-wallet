@@ -5,10 +5,9 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { stringResource } from '@ivy/compose/resources';
 import { Button, Card, FText, Icon, Icons, useFern } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
 import { BrandMark } from '../shared/components';
+import { t } from '@ivy/core/i18n';
 
 const HERO_LOGO = 80;
 const SPLASH_SCALE = 1.3;
@@ -79,7 +78,7 @@ export function SplashLoginStep({
             Fern Wallet
           </FText>
           <FText variant="body" color="textMuted" align="center">
-            {stringResource(R.string.your_personal_money_manager)}
+            {t('your_personal_money_manager')}
           </FText>
         </View>
       </Animated.View>
@@ -95,21 +94,15 @@ export function SplashLoginStep({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
             <Icon icon={Icons.ShieldCheck} size={18} color="primary" />
             <FText variant="overline" color="textMuted">
-              {stringResource(R.string.enter_with_offline_account)}
+              {t('enter_with_offline_account')}
             </FText>
           </View>
           <FText variant="caption" color="textMuted">
-            {stringResource(R.string.your_data_will_be_saved_only_locally)}
+            {t('your_data_will_be_saved_only_locally')}
           </FText>
         </Card>
 
-        <Button
-          label={stringResource(R.string.offline_account)}
-          icon={Icons.ShieldCheck}
-          onPress={onOfflineLogin}
-          size="l"
-          fullWidth
-        />
+        <Button label={t('offline_account')} icon={Icons.ShieldCheck} onPress={onOfflineLogin} size="l" fullWidth />
       </Animated.View>
     </View>
   );

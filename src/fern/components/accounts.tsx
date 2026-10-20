@@ -6,11 +6,10 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { Card, FText, Icon, Icons, ItemIcon, ListRow, MoneyText, useFern } from '@ivy/fern/ui';
 import type { AccountData } from '@ivy/legacy/data/model/AccountData';
-import { R } from '@ivy/R';
 import { accountInfo, type AnyAccount } from './internal';
+import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- AccountCard
 
@@ -52,7 +51,7 @@ export function AccountCard({
           </FText>
           {!account.includeInBalance && (
             <FText variant="caption" color="textMuted">
-              {stringResource(R.string.excluded)}
+              {t('excluded')}
             </FText>
           )}
         </View>
@@ -73,13 +72,13 @@ export function AccountCard({
       <View style={{ flexDirection: 'row', gap: space.l }}>
         <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="overline" color="textMuted" numberOfLines={1}>
-            {stringResource(R.string.month_income)}
+            {t('month_income')}
           </FText>
           <MoneyText amount={data.monthlyIncome} currency={currency} kind="income" size="S" hidden={hideBalance} />
         </View>
         <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="overline" color="textMuted" numberOfLines={1}>
-            {stringResource(R.string.month_expenses)}
+            {t('month_expenses')}
           </FText>
           <MoneyText amount={data.monthlyExpenses} currency={currency} kind="expense" size="S" hidden={hideBalance} />
         </View>
@@ -129,12 +128,7 @@ export function AccountRow({
 }: AccountRowProps): ReactNode {
   const info = accountInfo(account);
   const currency = info.currency ?? baseCurrency;
-  const sub =
-    subtitle !== undefined
-      ? subtitle
-      : info.includeInBalance
-        ? currency
-        : `${currency} ${stringResource(R.string.excluded)}`;
+  const sub = subtitle !== undefined ? subtitle : info.includeInBalance ? currency : `${currency} ${t('excluded')}`;
   const right =
     trailing ??
     (balance != null ? (

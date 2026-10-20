@@ -47,8 +47,8 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
   menu (Share sent Ivy's Play link; Fern isn't on Play). `RootScreen.shareIvyWallet/reviewIvyWallet` and the URL
   `Constants` stay in the ported logic, unused by the UI. Settings version label is plain text now.
 - **Logo (user, 2026-10-19):** keep as is — leaf-icon `BrandMark` in onboarding, `assets/*` unchanged.
-- **English only (user, 2026-10-19):** the app's only language is English. `scripts/gen-resources.mjs` emits only
-  `src/R/strings/en.ts` (18 translations dropped); `src/wallet/EnglishOnly.ts` (first import in `index.ts`) sets the
+- **English only (user, 2026-10-19):** the app's only language is English. Texts live in `src/core/i18n/en.ts`
+  (source-owned since iteration 9; `t('key', …args)`; 18 translations dropped); `src/wallet/EnglishOnly.ts` (first import in `index.ts`) sets the
   default locale to `en-<device region>` → English texts/month names, while the region still picks the default
   currency; **every currency stays selectable** (user). Settings Language row removed (VM `SwitchLanguage` kept).
 - **Fern branding in texts (user, 2026-10-19):** shown English strings that named "Ivy Wallet" say "Fern Wallet"
@@ -467,6 +467,9 @@ Phases (each step: typecheck/lint/tests green, commit; delete what the dead-file
   io/ktor, frp, di (Hilt/Effect), WorkManager runtime → `effect`, `mobx`, `mobx-react-lite` uninstalled.
 
 Progress log:
+- 2026-10-20: **A1** `core/db` (`0318e9c`), **A2** `core/storage` (`598d95f`), **A3** `core/i18n`: `t()` over a
+  typed `en` table; 630 `stringResource/stringRes/getString(R.string.x)` calls codemodded to `t('x')`; gen-resources
+  no longer emits strings (`R.string` gone).
 - 2026-10-20: audits done; dead code deleted (`baab043` widgets, then 47 files / 2.1k lines with no importers;
   scanner: import graph from index.ts + src/app, tests as extra roots). Generated `Schema101..129.ts` (except 122) are
   unreferenced → drop with A1 (generator change).

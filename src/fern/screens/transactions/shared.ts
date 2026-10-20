@@ -1,7 +1,6 @@
 /**
  * Area-local helpers for the transactions / planned-payments screens.
  */
-import { stringResource } from '@ivy/compose/resources';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import type { Category } from '@ivy/data/model/Category';
 import type { IntervalType } from '@ivy/data/model/IntervalType';
@@ -11,22 +10,22 @@ import { UUID } from '@ivy/kotlin/UUID';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { forDisplay } from '@ivy/legacy/IntervalTypeExt';
 import { formatDateOnly, formatDateOnlyWithYear } from '@ivy/legacy/utils/DateExt';
-import { R } from '@ivy/R';
 // Legacy modal *data* types only (they are the VM's state/event payloads); built here without the legacy UI module.
 import type { RecurringRuleModalData } from '@ivy/wallet/ui/theme/modal/RecurringRuleModal';
 import type { AccountModalData } from '@ivy/wallet/ui/theme/modal/edit/AccountModal';
 import type { CategoryModalData } from '@ivy/wallet/ui/theme/modal/edit/CategoryModal';
+import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- types
 
 export function typeLabel(type: TransactionType): string {
   switch (type) {
     case TransactionType.INCOME:
-      return stringResource(R.string.income);
+      return t('income');
     case TransactionType.EXPENSE:
-      return stringResource(R.string.expense);
+      return t('expense');
     case TransactionType.TRANSFER:
-      return stringResource(R.string.transfer);
+      return t('transfer');
   }
 }
 
@@ -51,18 +50,17 @@ export function ruleText(
   intervalType: IntervalType | null,
 ): string {
   if (oneTime) {
-    const date =
-      startDate != null ? formatDateOnlyWithYear(startDate.toLocalDate()) : stringResource(R.string.null_text);
-    return `${stringResource(R.string.planned_for_uppercase).trim()} ${date}`;
+    const date = startDate != null ? formatDateOnlyWithYear(startDate.toLocalDate()) : t('null_text');
+    return `${t('planned_for_uppercase').trim()} ${date}`;
   }
   const start = startDate != null ? formatDateOnly(startDate.toLocalDate()) : '';
   const interval = intervalType != null ? forDisplay(intervalType, intervalN ?? 0) : '';
-  return `${stringResource(R.string.starts_date, start).trim()} · ${stringResource(R.string.repeats_every, intervalN ?? 0, interval)}`;
+  return `${t('starts_date', start).trim()} · ${t('repeats_every', intervalN ?? 0, interval)}`;
 }
 
 /** "Repeats every 2 weeks" (lower-case interval, sentence style) for the rule card on Edit Planned. */
 export function repeatsText(intervalN: number, intervalType: IntervalType): string {
-  return `${stringResource(R.string.repeats_every_text)} ${intervalN} ${forDisplay(intervalType, intervalN)}`;
+  return `${t('repeats_every_text')} ${intervalN} ${forDisplay(intervalType, intervalN)}`;
 }
 
 // ---------------------------------------------------------------- legacy modal data (VM payloads)

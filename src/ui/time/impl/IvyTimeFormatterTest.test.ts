@@ -4,7 +4,6 @@ import type { TimeConverter } from '@ivy/base/time/TimeConverter';
 import type { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { Instant, LocalDate, LocalDateTime, LocalTime, ZoneOffset } from '@ivy/java/time';
 import { Locale } from '@ivy/java/util';
-import { R } from '@ivy/R';
 import type { DevicePreferences } from '@ivy/ui/time/DevicePreferences';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import { IvyTimeFormatter } from './IvyTimeFormatter';
@@ -23,9 +22,9 @@ describe('IvyTimeFormatterTest', () => {
 
   beforeEach(() => {
     const resourceProvider = new TestResourceProvider();
-    resourceProvider.putString(R.string.yesterday, 'Yesterday');
-    resourceProvider.putString(R.string.today, 'Today');
-    resourceProvider.putString(R.string.tomorrow, 'Tomorrow');
+    resourceProvider.putString('yesterday', 'Yesterday');
+    resourceProvider.putString('today', 'Today');
+    resourceProvider.putString('tomorrow', 'Tomorrow');
     formatter = new IvyTimeFormatter(
       resourceProvider,
       timeProvider as unknown as TimeProvider,

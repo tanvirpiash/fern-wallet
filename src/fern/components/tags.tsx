@@ -17,7 +17,6 @@
 import * as Result from 'effect/Result';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
 import type { Tag, TagId } from '@ivy/data/model/Tag';
 import {
@@ -33,8 +32,8 @@ import {
   TextField,
   useFern,
 } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
 import { useOpenSession } from './internal';
+import { t } from '@ivy/core/i18n';
 
 export interface TagPickerProps {
   visible: boolean;
@@ -90,8 +89,8 @@ export function TagPicker({
       <Sheet
         visible={visible}
         onDismiss={close}
-        title={stringResource(R.string.tags)}
-        footer={<Button label={stringResource(R.string.done)} onPress={close} fullWidth />}
+        title={t('tags')}
+        footer={<Button label={t('done')} onPress={close} fullWidth />}
       >
         <SearchField
           value={query}
@@ -99,7 +98,7 @@ export function TagPicker({
             setQuery(q);
             onSearch(q);
           }}
-          placeholder={stringResource(R.string.search_tags)}
+          placeholder={t('search_tags')}
         />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s, marginTop: space.l }}>
           {!selectOnly && onCreate && (
@@ -139,9 +138,9 @@ export function TagPicker({
       <Dialog
         visible={toDelete != null}
         onDismiss={() => setToDelete(null)}
-        title={stringResource(R.string.confirm_deletion)}
+        title={t('confirm_deletion')}
         message={`Are you sure you want to delete the following tag: '${toDelete?.name.value ?? ''}'?`}
-        confirmLabel={stringResource(R.string.delete)}
+        confirmLabel={t('delete')}
         destructive
         onConfirm={() => {
           if (toDelete != null) onDelete?.(toDelete);
@@ -203,15 +202,10 @@ function TagEditSheetBody({
       title={tag == null ? 'Tag Name' : 'Edit Tag Name'}
       headerAction={
         tag != null && onDelete ? (
-          <IconButton
-            icon={Icons.Delete}
-            label={stringResource(R.string.delete)}
-            color="danger"
-            onPress={() => onDelete(tag)}
-          />
+          <IconButton icon={Icons.Delete} label={t('delete')} color="danger" onPress={() => onDelete(tag)} />
         ) : undefined
       }
-      footer={<Button label={stringResource(R.string.done)} onPress={save} disabled={name.length === 0} fullWidth />}
+      footer={<Button label={t('done')} onPress={save} disabled={name.length === 0} fullWidth />}
     >
       <TextField
         value={name}

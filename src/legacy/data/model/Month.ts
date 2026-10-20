@@ -1,10 +1,9 @@
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import type { LocalDate } from '@ivy/java/time';
 import { first } from '@ivy/kotlin/collections';
 import type { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { dateNowUTC } from '@ivy/legacy/utils/DateExt';
-import { R } from '@ivy/R';
 import { TimePeriod } from './TimePeriod';
+import { t } from '@ivy/core/i18n';
 
 /** @Immutable */
 export interface Month {
@@ -21,18 +20,18 @@ export function Month(p: Month): Month {
 export namespace Month {
   export function monthsList(): Month[] {
     return [
-      Month({ monthValue: 1, name: stringRes(R.string.january) }),
-      Month({ monthValue: 2, name: stringRes(R.string.february) }),
-      Month({ monthValue: 3, name: stringRes(R.string.march) }),
-      Month({ monthValue: 4, name: stringRes(R.string.april) }),
-      Month({ monthValue: 5, name: stringRes(R.string.may) }),
-      Month({ monthValue: 6, name: stringRes(R.string.june) }),
-      Month({ monthValue: 7, name: stringRes(R.string.july) }),
-      Month({ monthValue: 8, name: stringRes(R.string.august) }),
-      Month({ monthValue: 9, name: stringRes(R.string.september) }),
-      Month({ monthValue: 10, name: stringRes(R.string.october) }),
-      Month({ monthValue: 11, name: stringRes(R.string.november) }),
-      Month({ monthValue: 12, name: stringRes(R.string.december) }),
+      Month({ monthValue: 1, name: t('january') }),
+      Month({ monthValue: 2, name: t('february') }),
+      Month({ monthValue: 3, name: t('march') }),
+      Month({ monthValue: 4, name: t('april') }),
+      Month({ monthValue: 5, name: t('may') }),
+      Month({ monthValue: 6, name: t('june') }),
+      Month({ monthValue: 7, name: t('july') }),
+      Month({ monthValue: 8, name: t('august') }),
+      Month({ monthValue: 9, name: t('september') }),
+      Month({ monthValue: 10, name: t('october') }),
+      Month({ monthValue: 11, name: t('november') }),
+      Month({ monthValue: 12, name: t('december') }),
     ];
   }
 

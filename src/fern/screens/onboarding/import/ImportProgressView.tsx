@@ -3,9 +3,8 @@
 // import VM consumes back while loading.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { FText, Icon, Icons, ProgressBar, Screen, useFern } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 export function ImportProgressView({ progressPercent }: { progressPercent: number }): ReactNode {
   const { colors, space } = useFern();
@@ -27,10 +26,10 @@ export function ImportProgressView({ progressPercent }: { progressPercent: numbe
             <Icon icon={Icons.Download} size={36} color="onPrimarySoft" />
           </View>
           <FText variant="h1" align="center">
-            {stringResource(R.string.please_wait)}
+            {t('please_wait')}
           </FText>
           <FText variant="body" color="textMuted" align="center">
-            {stringResource(R.string.importing_the_csv_file)}
+            {t('importing_the_csv_file')}
           </FText>
         </View>
         <View style={{ gap: space.m }}>

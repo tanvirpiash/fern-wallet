@@ -21,7 +21,6 @@ import { FlatList, View, type FlatListProps, type StyleProp, type ViewStyle } fr
 import type { Transaction } from '@ivy/base/legacy/Transaction';
 import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
 import { TransactionType } from '@ivy/base/model/TransactionType';
-import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
 import {
   Button,
@@ -47,10 +46,10 @@ import type { Account } from '@ivy/legacy/datamodel/Account';
 import { dateNowLocal, dateNowUTC, formatLocal, timeNowUTC } from '@ivy/legacy/utils/DateExt';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { R } from '@ivy/R';
 import { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 import type { TransactionHistoryDateDivider } from '@ivy/wallet/domain/data/TransactionHistoryDateDivider';
 import { timeServices } from './internal';
+import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- history item guards
 
@@ -94,11 +93,7 @@ function transactionDescription(trn: Transaction): string | null {
   if (isNotNullOrBlank(trn.description)) return trn.description;
   if (trn.recurringRuleId != null && trn.dueDate == null && trn.paidFor != null) {
     const paidFor = timeServices().converter.toLocalDateTime(trn.paidFor);
-    return stringResource(
-      R.string.bill_paid,
-      capitalizeLocal(paidFor.month().name().toLowerCase()),
-      paidFor.year().toString(),
-    );
+    return t('bill_paid', capitalizeLocal(paidFor.month().name().toLowerCase()), paidFor.year().toString());
   }
   return null;
 }
@@ -106,11 +101,11 @@ function transactionDescription(trn: Transaction): string | null {
 function typeLabel(type: TransactionType): string {
   switch (type) {
     case TransactionType.INCOME:
-      return stringResource(R.string.income);
+      return t('income');
     case TransactionType.EXPENSE:
-      return stringResource(R.string.expense);
+      return t('expense');
     case TransactionType.TRANSFER:
-      return stringResource(R.string.transfer);
+      return t('transfer');
   }
 }
 
@@ -229,7 +224,7 @@ export function TransactionRow({
   const description = transactionDescription(trn);
   const amount = trn.amount.toDouble();
 
-  const deleted = stringResource(R.string.deleted);
+  const deleted = t('deleted');
   const accountName = account?.name ?? deleted;
   const pressable = onPress != null && account != null;
 
@@ -297,8 +292,8 @@ export function TransactionRow({
             </View>
             {trn.dueDate != null && (
               <FText variant="label" color={dueInFuture ? 'accent' : 'danger'} numberOfLines={1}>
-                {stringResource(
-                  R.string.due_on,
+                {t(
+                  'due_on',
                   formatter.formatLocal(trn.dueDate, TimeFormatter.Style.DateOnly({ includeWeekDay: true })),
                 )}
               </FText>
@@ -318,17 +313,11 @@ export function TransactionRow({
         {planned && (onPayOrGet || onSkip) && (
           <View style={{ flexDirection: 'row', gap: space.s, paddingLeft: 44 + space.m }}>
             {onSkip && (
-              <Button
-                label={stringResource(R.string.skip)}
-                variant="secondary"
-                size="s"
-                onPress={() => onSkip(trn)}
-                style={{ flex: 1 }}
-              />
+              <Button label={t('skip')} variant="secondary" size="s" onPress={() => onSkip(trn)} style={{ flex: 1 }} />
             )}
             {onPayOrGet && (
               <Button
-                label={isExpense ? stringResource(R.string.pay) : stringResource(R.string.get)}
+                label={isExpense ? t('pay') : t('get')}
                 variant="primary"
                 size="s"
                 onPress={() => onPayOrGet(trn)}
@@ -359,11 +348,11 @@ export function DateDividerRow({ date, income, expenses, baseCurrency, first, st
   const { space } = useFern();
   const today = dateNowLocal();
   const dayLabel = date.equals(today)
-    ? stringResource(R.string.today)
+    ? t('today')
     : date.equals(today.minusDays(1))
-      ? stringResource(R.string.yesterday)
+      ? t('yesterday')
       : date.equals(today.plusDays(1))
-        ? stringResource(R.string.tomorrow)
+        ? t('tomorrow')
         : formatLocal(date, 'EEEE');
   const dateLabel = formatLocal(date, today.year() === date.year() ? 'MMMM dd.' : 'MMM dd. yyy');
   return (
@@ -448,7 +437,7 @@ export function DueSectionHeader({
 }: DueSectionHeaderProps): ReactNode {
   const { colors, radius, space } = useFern();
   const upcoming = kind === 'upcoming';
-  const title = upcoming ? stringResource(R.string.upcoming) : stringResource(R.string.overdue);
+  const title = upcoming ? t('upcoming') : t('overdue');
   return (
     <View style={[{ gap: space.s, paddingTop: space.s }, style]}>
       <Tappable
@@ -485,7 +474,7 @@ export function DueSectionHeader({
       </Tappable>
       {expanded && onSkipAll && (
         <Button
-          label={stringResource(R.string.skip_all)}
+          label={t('skip_all')}
           variant="secondary"
           size="s"
           onPress={onSkipAll}
@@ -692,11 +681,7 @@ export function TransactionHistoryList({
         loading ? (
           <SkeletonList count={4} grouped style={{ marginTop: space.l }} />
         ) : (
-          <EmptyState
-            icon={emptyIcon}
-            title={emptyTitle ?? stringResource(R.string.no_transactions)}
-            message={emptyMessage}
-          />
+          <EmptyState icon={emptyIcon} title={emptyTitle ?? t('no_transactions')} message={emptyMessage} />
         )
       }
       keyboardShouldPersistTaps="handled"

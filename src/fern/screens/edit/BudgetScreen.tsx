@@ -9,7 +9,6 @@ import { BudgetScreenEvent as E } from '@ivy/budgets/BudgetScreenEvent';
 import { BudgetViewModel } from '@ivy/budgets/BudgetViewModel';
 import type { BudgetScreenState } from '@ivy/budgets/BudgetScreenState';
 import type { DisplayBudget } from '@ivy/budgets/model/DisplayBudget';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { BudgetCard, ReorderItemLabel, ReorderSheet, timeServices } from '@ivy/fern/components';
@@ -29,8 +28,8 @@ import {
 import { toDisplay } from '@ivy/legacy/data/model/FromToTimeRange';
 import { parseCategoryIds, type Budget } from '@ivy/legacy/datamodel/Budget';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
-import { R } from '@ivy/R';
 import { BudgetEditSheet } from './BudgetEditSheet';
+import { t } from '@ivy/core/i18n';
 
 /** Kotlin `BudgetScreen(screen)` (no arguments). */
 export const BudgetScreen = composable(function BudgetScreen(): ReactNode {
@@ -71,21 +70,19 @@ export const BudgetScreen = composable(function BudgetScreen(): ReactNode {
       padded={false}
       topBar={
         <TopBar
-          title={stringResource(R.string.budgets)}
+          title={t('budgets')}
           onBack={() => router.back()}
           actions={
             <IconButton
               icon={Icons.Reorder}
-              label={stringResource(R.string.reorder)}
+              label={t('reorder')}
               onPress={() => onEvent(E.OnReorderModalVisible({ visible: true }))}
               disabled={state.budgets.length === 0}
             />
           }
         />
       }
-      fab={
-        <Fab icon={Icons.Add} label={stringResource(R.string.add_budget)} onPress={() => openModal(null)} extended />
-      }
+      fab={<Fab icon={Icons.Add} label={t('add_budget')} onPress={() => openModal(null)} extended />}
     >
       <FlatList
         data={loading ? [] : state.budgets}
@@ -99,9 +96,9 @@ export const BudgetScreen = composable(function BudgetScreen(): ReactNode {
           ) : (
             <EmptyState
               icon={Icons.Budget}
-              title={stringResource(R.string.no_budgets)}
-              message={stringResource(R.string.no_budgets_text)}
-              action={stringResource(R.string.add_budget)}
+              title={t('no_budgets')}
+              message={t('no_budgets_text')}
+              action={t('add_budget')}
               onAction={() => openModal(null)}
               style={{ flex: 1, justifyContent: 'center' }}
             />
@@ -112,7 +109,7 @@ export const BudgetScreen = composable(function BudgetScreen(): ReactNode {
       <ReorderSheet
         visible={state.reorderModalVisible}
         onDismiss={() => onEvent(E.OnReorderModalVisible({ visible: false }))}
-        title={stringResource(R.string.reorder)}
+        title={t('reorder')}
         items={state.budgets}
         keyOf={(item) => item.budget.id}
         renderItem={(item) => (
@@ -149,15 +146,13 @@ function BudgetHeader({ state }: { state: BudgetScreenState }): ReactNode {
 
   // Kotlin's "Budget info: …" line, kept as the tiles' accessibility text
   const categoryBudgetText = hasCategoryBudgets
-    ? stringResource(R.string.for_categories, format(state.categoryBudgetsTotal, currency), currency)
+    ? t('for_categories', format(state.categoryBudgetsTotal, currency), currency)
     : '';
-  const appBudgetText = hasAppBudget
-    ? stringResource(R.string.app_budget, format(state.appBudgetMax, currency), currency)
-    : '';
+  const appBudgetText = hasAppBudget ? t('app_budget', format(state.appBudgetMax, currency), currency) : '';
   const info =
     categoryBudgetText !== '' && appBudgetText !== ''
-      ? stringResource(R.string.budget_info_both, categoryBudgetText, appBudgetText)
-      : stringResource(R.string.budget_info, categoryBudgetText, appBudgetText);
+      ? t('budget_info_both', categoryBudgetText, appBudgetText)
+      : t('budget_info', categoryBudgetText, appBudgetText);
 
   return (
     <View style={{ gap: space.m, marginBottom: space.xxl }}>
@@ -174,7 +169,7 @@ function BudgetHeader({ state }: { state: BudgetScreenState }): ReactNode {
             {hasCategoryBudgets && (
               <View style={{ flex: 1, gap: space.xxs }}>
                 <FText variant="overline" color="onPrimarySoft">
-                  {stringResource(R.string.categories)}
+                  {t('categories')}
                 </FText>
                 <MoneyText amount={state.categoryBudgetsTotal} currency={currency} size="L" color="onPrimarySoft" />
               </View>
@@ -182,7 +177,7 @@ function BudgetHeader({ state }: { state: BudgetScreenState }): ReactNode {
             {hasAppBudget && (
               <View style={{ flex: 1, gap: space.xxs }}>
                 <FText variant="overline" color="onPrimarySoft">
-                  {stringResource(R.string.total_budget)}
+                  {t('total_budget')}
                 </FText>
                 <MoneyText amount={state.appBudgetMax} currency={currency} size="L" color="onPrimarySoft" />
               </View>

@@ -1,10 +1,9 @@
 import { getCalendars } from 'expo-localization';
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE } from '@ivy/base/time/TimeRange';
 import type { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { DateTimeFormatter, Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@ivy/java/time';
 import { Locale } from '@ivy/java/util';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 /** @deprecated Use the TimeProvider interface via DI */
 export function timeNowLocal(): LocalDateTime {
@@ -100,11 +99,11 @@ function formatNicelyDateTime(self: LocalDateTime, noWeekDay: boolean, zone: Zon
 
   const date = self.toLocalDate();
   if (date.equals(today)) {
-    return stringRes(R.string.today_date, formatLocal(self, patternNoWeekDay, zone));
+    return t('today_date', formatLocal(self, patternNoWeekDay, zone));
   } else if (date.equals(today.minusDays(1))) {
-    return stringRes(R.string.yesterday_date, formatLocal(self, patternNoWeekDay, zone));
+    return t('yesterday_date', formatLocal(self, patternNoWeekDay, zone));
   } else if (date.equals(today.plusDays(1))) {
-    return stringRes(R.string.tomorrow_date, formatLocal(self, patternNoWeekDay, zone));
+    return t('tomorrow_date', formatLocal(self, patternNoWeekDay, zone));
   } else {
     if (isThisYear) {
       return formatLocal(self, 'EEE, dd MMM', zone);
@@ -139,12 +138,12 @@ export function formatNicelyWithTime(
 
   const date = self.toLocalDate();
   if (date.equals(today)) {
-    return stringRes(R.string.today_date, formatLocal(self, patternNoWeekDay, zone));
+    return t('today_date', formatLocal(self, patternNoWeekDay, zone));
   } else if (date.equals(today.minusDays(1))) {
-    return stringRes(R.string.yesterday_date, formatLocal(self, patternNoWeekDay, zone));
+    return t('yesterday_date', formatLocal(self, patternNoWeekDay, zone));
   } else if (date.equals(today.plusDays(1))) {
     // NOTE(port): Kotlin passes a format arg to `R.string.tomorrow` (no placeholder); kept as is.
-    return stringRes(R.string.tomorrow, formatLocal(self, patternNoWeekDay, zone));
+    return t('tomorrow', formatLocal(self, patternNoWeekDay, zone));
   } else {
     if (isThisYear) {
       return formatLocal(self, 'EEE, dd MMM HH:mm', zone);
@@ -197,11 +196,11 @@ function formatNicelyDate(self: LocalDate, pattern: string, patternNoWeekDay: st
 export function closeDay(self: LocalDate): string | null {
   const today = dateNowUTC();
   if (self.equals(today)) {
-    return stringRes(R.string.today);
+    return t('today');
   } else if (self.equals(today.minusDays(1))) {
-    return stringRes(R.string.yesterday);
+    return t('yesterday');
   } else if (self.equals(today.plusDays(1))) {
-    return stringRes(R.string.tomorrow);
+    return t('tomorrow');
   } else {
     return null;
   }

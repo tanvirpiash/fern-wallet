@@ -16,7 +16,6 @@ import type { AccountData } from '@ivy/legacy/data/model/AccountData';
 import { toCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import { TimePeriod, toRange } from '@ivy/legacy/data/model/TimePeriod';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
-import { R } from '@ivy/R';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 import { BaseCurrencyAct } from '@ivy/wallet/domain/action/settings/BaseCurrencyAct';
 import { AccountDataAct } from '@ivy/wallet/domain/action/viewmodel/account/AccountDataAct';
@@ -263,13 +262,13 @@ export class AccountsViewModel extends ComposeViewModel<AccountsState, AccountsE
       this.accountsData.value = accountsDataList;
       this.totalBalanceWithExcluded.value = doubleToString(totalBalanceWithExcludedAccounts);
       this.totalBalanceWithExcludedText.value = this.context.getString(
-        R.string.total,
+        'total',
         baseCurrencyCode,
         format(totalBalanceWithExcludedAccounts, baseCurrencyCode),
       );
       this.totalBalanceWithoutExcluded.value = doubleToString(totalBalanceWithoutExcludedAccounts);
       this.totalBalanceWithoutExcludedText.value = this.context.getString(
-        R.string.total_exclusive,
+        'total_exclusive',
         baseCurrencyCode,
         format(totalBalanceWithoutExcludedAccounts, baseCurrencyCode),
       );

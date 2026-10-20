@@ -5,7 +5,6 @@
  */
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { AccountCard, AccountRow, openAccountTransactions, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
@@ -25,7 +24,7 @@ import {
 import { AccountsEvent } from '@ivy/accounts/AccountsEvent';
 import { AccountsViewModel } from '@ivy/accounts/AccountsViewModel';
 import type { AccountData } from '@ivy/legacy/data/model/AccountData';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 /** Kotlin `toDoubleOrNull() ?: 0.00` */
 function toDoubleOrZero(s: string): number {
@@ -47,14 +46,14 @@ function TotalBalanceCard({
     <Card tone="soft" style={{ gap: space.m }}>
       <View style={{ gap: space.xs }}>
         <FText variant="overline" color="onPrimarySoft">
-          {stringResource(R.string.total_balance)}
+          {t('total_balance')}
         </FText>
         <MoneyText amount={total} currency={currency} size="L" color="onPrimarySoft" />
       </View>
       <Divider />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <FText variant="label" color="onPrimarySoft" style={{ flex: 1 }} numberOfLines={1}>
-          {stringResource(R.string.total_balance_excluded)}
+          {t('total_balance_excluded')}
         </FText>
         <MoneyText amount={totalWithExcluded} currency={currency} size="S" color="onPrimarySoft" align="right" />
       </View>
@@ -103,12 +102,8 @@ export const AccountsTab = composable(function AccountsTab({
       topBar={
         <TopBar
           large
-          title={stringResource(R.string.accounts)}
-          actions={
-            hasAccounts ? (
-              <IconButton icon={Icons.Sort} label={stringResource(R.string.reorder)} onPress={openReorder} />
-            ) : null
-          }
+          title={t('accounts')}
+          actions={hasAccounts ? <IconButton icon={Icons.Sort} label={t('reorder')} onPress={openReorder} /> : null}
         />
       }
     >
@@ -134,7 +129,7 @@ export const AccountsTab = composable(function AccountsTab({
               icon={Icons.Accounts}
               title="No accounts yet"
               message="Add your bank accounts, cards and cash to track where your money is."
-              action={stringResource(R.string.add_account)}
+              action={t('add_account')}
               onAction={onAddAccount}
             />
           ) : (

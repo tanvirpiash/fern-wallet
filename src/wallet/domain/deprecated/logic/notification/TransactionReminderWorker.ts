@@ -7,16 +7,15 @@ import type { Context as AndroidContext } from '@ivy/android/content/Context';
 import { CoroutineWorker, ListenableWorker, type WorkerParameters } from '@ivy/androidx/work';
 import { Intent } from '@ivy/android/content/Intent';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { TimeConverter } from '@ivy/base/time/TimeConverter';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
 import { TransactionDao } from '@ivy/data/db/dao/read/TransactionDao';
 import { AppStarter } from '@ivy/domain/AppStarter';
 import { atEndOfDay } from '@ivy/legacy/utils/DateExt';
-import { R } from '@ivy/R';
 import { IvyNotificationChannel } from '@ivy/wallet/android/notification/IvyNotificationChannel';
 import { NotificationCompat } from '@ivy/wallet/android/notification/IvyNotification';
 import { NotificationService } from '@ivy/wallet/android/notification/NotificationService';
+import { t } from '@ivy/core/i18n';
 
 /**
  * `@HiltWorker class TransactionReminderWorker @AssistedInject constructor(...) : CoroutineWorker(appContext, params)`
@@ -82,11 +81,7 @@ export class TransactionReminderWorker extends CoroutineWorker {
 
   private randomText(): string {
     // listOf(...).shuffled().first()
-    const texts = [
-      stringRes(R.string.notification_1),
-      stringRes(R.string.notification_2),
-      stringRes(R.string.notification_3),
-    ];
+    const texts = [t('notification_1'), t('notification_2'), t('notification_3')];
     for (let i = texts.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [texts[i], texts[j]] = [texts[j], texts[i]];

@@ -4,7 +4,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { Banner, Button, Card, FText, Icon, Icons, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
@@ -14,12 +13,12 @@ import { CSVViewModel } from '@ivy/importdata/csv/CSVViewModel';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
 import type { CSVScreen as CSVScreenArgs } from '@ivy/navigation/Screens';
 import { OnboardingViewModel } from '@ivy/onboarding/viewmodel/OnboardingViewModel';
-import { R } from '@ivy/R';
 import { ImportProgressView } from '../import/ImportProgressView';
 import { ImportResultView } from '../import/ImportResultView';
 import { trimIndent } from '../shared/components';
 import { CsvPreview } from './CsvPreview';
 import { AmountMultiplierEditor, DateMetadataEditor, MappingCard, TypeMetadataEditor } from './MappingCard';
+import { t } from '@ivy/core/i18n';
 
 /** Kotlin `CSVScreen(screen)`; both VMs from the activity-wide store (Kotlin `viewModel()`). */
 export const CSVScreen = composable(function CSVScreen({ screen }: { screen: CSVScreenArgs }): ReactNode {
@@ -74,10 +73,10 @@ const ImportUI = composable(function ImportUI({
   return (
     <Screen
       scroll
-      topBar={<TopBar title={stringResource(R.string.manual_csv_import)} onBack={() => router.back()} border />}
+      topBar={<TopBar title={t('manual_csv_import')} onBack={() => router.back()} border />}
       footer={
         <Button
-          label={stringResource(R.string.import_csv_continue)}
+          label={t('import_csv_continue')}
           iconRight={Icons.ArrowRight}
           onPress={() => onEvent(CSVEvent.Continue)}
           disabled={!state.continueEnabled}
@@ -102,20 +101,18 @@ const ImportUI = composable(function ImportUI({
             <Icon icon={Icons.Spreadsheet} size={22} color="onPrimarySoft" />
           </View>
           <View style={{ flex: 1, gap: space.xxs }}>
-            <FText variant="bodyStrong">
-              {csv != null ? 'CSV file loaded' : stringResource(R.string.import_csv_file)}
-            </FText>
+            <FText variant="bodyStrong">{csv != null ? 'CSV file loaded' : t('import_csv_file')}</FText>
             <FText variant="caption" color="textMuted">
               {csv != null
                 ? `${Math.max(0, csv.length - 1)} rows · ${columns?.values.length ?? 0} columns`
                 : launchedFromOnboarding
-                  ? stringResource(R.string.import_a_csv_file_to_continue)
+                  ? t('import_a_csv_file_to_continue')
                   : 'Pick a .csv file, then match its columns.'}
             </FText>
           </View>
         </View>
         <Button
-          label={csv != null ? 'Choose another file' : stringResource(R.string.import_csv_file)}
+          label={csv != null ? 'Choose another file' : t('import_csv_file')}
           icon={Icons.Import}
           onPress={pickFile}
           variant={csv != null ? 'secondary' : 'primary'}
@@ -148,7 +145,7 @@ const ImportUI = composable(function ImportUI({
 /** `R.string.warning_import_csv_file` as a warning banner (first line = title). */
 function DuplicatesWarning(): ReactNode {
   const { space } = useFern();
-  const [first, ...rest] = trimIndent(stringResource(R.string.warning_import_csv_file)).split('\n');
+  const [first, ...rest] = trimIndent(t('warning_import_csv_file')).split('\n');
   const title = first.replace(/^(?:[!\s]|\u26A0\uFE0F?)+/u, '').replace(/[!\s]+$/, '');
   return <Banner tone="warning" title={title} message={rest.join('\n')} style={{ marginTop: space.m }} />;
 }

@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import type { LocalAuthenticationResult } from 'expo-local-authentication';
 import type { Intent } from '@ivy/android/content/Intent';
 import { Timber } from '@ivy/android/util/Log';
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { Theme } from '@ivy/base/legacy/Theme';
 import { TransactionType } from '@ivy/base/model/TransactionType';
@@ -17,9 +16,9 @@ import { IllegalArgumentException } from '@ivy/kotlin/Kotlin';
 import { IvyWalletCtx } from '@ivy/legacy/IvyWalletCtx';
 import { ioThread } from '@ivy/legacy/utils/MVVMExt';
 import { Routes } from '@ivy/navigation/Screens';
-import { R } from '@ivy/R';
 import { TransactionReminderLogic } from '@ivy/wallet/domain/deprecated/logic/notification/TransactionReminderLogic';
 import { MigrationsManager } from './migrations/MigrationsManager';
+import { t } from '@ivy/core/i18n';
 
 /**
  * NOTE(port): `androidx.biometric.BiometricPrompt.AuthenticationCallback` stand-in. RootActivity runs
@@ -173,13 +172,13 @@ export class RootViewModel extends ViewModel {
   handleBiometricAuthResult(onAuthSuccess: () => void = () => {}): AuthenticationCallback {
     return {
       onAuthenticationSucceeded: (_result: LocalAuthenticationResult) => {
-        Timber.d(stringRes(R.string.authentication_succeeded));
+        Timber.d(t('authentication_succeeded'));
         this.unlockApp();
         onAuthSuccess();
       },
 
       onAuthenticationFailed: () => {
-        Timber.d(stringRes(R.string.authentication_failed));
+        Timber.d(t('authentication_failed'));
       },
 
       onAuthenticationError: (_errorCode: number, _errString: string) => {},

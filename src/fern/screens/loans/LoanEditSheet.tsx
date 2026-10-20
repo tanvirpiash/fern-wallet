@@ -13,7 +13,6 @@
 import * as Result from 'effect/Result';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { Color } from '@ivy/compose/ui/graphics';
 import { LoanType } from '@ivy/data/model/LoanType';
 import { NotBlankTrimmedString } from '@ivy/data/model/primitive/NotBlankTrimmedString';
@@ -38,11 +37,11 @@ import type { Account } from '@ivy/legacy/datamodel/Account';
 import type { Loan } from '@ivy/legacy/datamodel/Loan';
 import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
 import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
-import { R } from '@ivy/R';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { CreateLoanData } from '@ivy/wallet/domain/deprecated/logic/model/CreateLoanData';
 import type { LoanModalData } from '@ivy/wallet/ui/theme/modal/LoanModal';
 import { ToggleRow } from './shared';
+import { t } from '@ivy/core/i18n';
 
 export interface LoanEditSheetProps {
   /** `state.loanModalData`: null = closed, `loan == null` = create */
@@ -156,14 +155,9 @@ function LoanEditSheetBody({
       <Sheet
         visible={visible}
         onDismiss={onDismiss}
-        title={loan != null ? stringResource(R.string.edit_loan) : stringResource(R.string.new_loan)}
+        title={loan != null ? t('edit_loan') : t('new_loan')}
         footer={
-          <Button
-            label={loan != null ? stringResource(R.string.save) : stringResource(R.string.add)}
-            onPress={onSavePress}
-            disabled={!enabled}
-            fullWidth
-          />
+          <Button label={loan != null ? t('save') : t('add')} onPress={onSavePress} disabled={!enabled} fullWidth />
         }
       >
         <IconNameField
@@ -172,37 +166,37 @@ function LoanEditSheetBody({
           color={color}
           name={name}
           onName={setName}
-          placeholder={stringResource(R.string.loan_name)}
+          placeholder={t('loan_name')}
           autoFocus={data.autoFocusKeyboard && !data.autoOpenAmountModal}
           onPickIcon={() => setIconOpen(true)}
         />
 
-        <FormLabel>{stringResource(R.string.loan_type)}</FormLabel>
+        <FormLabel>{t('loan_type')}</FormLabel>
         <Segmented
-          options={LOAN_TYPES.map((t) => ({
-            value: t,
-            label: t === LoanType.BORROW ? stringResource(R.string.borrow_money) : stringResource(R.string.lend_money),
-            icon: t === LoanType.BORROW ? Icons.Income : Icons.Expense,
+          options={LOAN_TYPES.map((type) => ({
+            value: type,
+            label: type === LoanType.BORROW ? t('borrow_money') : t('lend_money'),
+            icon: type === LoanType.BORROW ? Icons.Income : Icons.Expense,
           }))}
           value={type}
           onChange={setType}
         />
 
-        <FormLabel>{stringResource(R.string.enter_loan_amount_uppercase)}</FormLabel>
+        <FormLabel>{t('enter_loan_amount_uppercase')}</FormLabel>
         <AmountField
           amount={amount}
           currency={currencyCode}
-          label={stringResource(R.string.enter_loan_amount_uppercase)}
+          label={t('enter_loan_amount_uppercase')}
           onPress={() => setAmountOpen(true)}
         />
 
-        <FormLabel>{stringResource(R.string.associated_account)}</FormLabel>
+        <FormLabel>{t('associated_account')}</FormLabel>
         <AccountField account={selectedAcc} onPress={() => setAccountPickerOpen(true)} />
 
         <Card padding={0} style={{ marginTop: space.m }}>
           <ToggleRow
             icon={Icons.Receipt}
-            title={stringResource(R.string.create_main_transaction)}
+            title={t('create_main_transaction')}
             value={createLoanTrans}
             onChange={setCreateLoanTrans}
           />
@@ -211,15 +205,15 @@ function LoanEditSheetBody({
         <FormLabel>Date</FormLabel>
         <DateTimeField dateTime={dateTime} onSetDate={onSetDate} onSetTime={onSetTime} />
 
-        <FormLabel>{stringResource(R.string.choose_color)}</FormLabel>
+        <FormLabel>{t('choose_color')}</FormLabel>
         <ColorSwatches selected={color} onSelect={setColor} />
 
-        <FormLabel>{stringResource(R.string.note)}</FormLabel>
+        <FormLabel>{t('note')}</FormLabel>
         <View>
           <TextField
             value={note}
             onChangeText={setNote}
-            placeholder={stringResource(R.string.description_text_field_hint)}
+            placeholder={t('description_text_field_hint')}
             multiline
             autoCapitalize="sentences"
           />
@@ -229,7 +223,7 @@ function LoanEditSheetBody({
       <AmountSheet
         visible={visible && amountOpen}
         onDismiss={() => setAmountOpen(false)}
-        title={stringResource(R.string.enter_loan_amount_uppercase)}
+        title={t('enter_loan_amount_uppercase')}
         currency={currencyCode}
         initialAmount={amount}
         onConfirm={setAmount}
@@ -275,9 +269,9 @@ function LoanEditSheetBody({
           }
           setAccountChangeOpen(false);
         }}
-        title={stringResource(R.string.confirm_account_change)}
-        message={stringResource(R.string.confirm_account_change_warning)}
-        confirmLabel={stringResource(R.string.confirm)}
+        title={t('confirm_account_change')}
+        message={t('confirm_account_change_warning')}
+        confirmLabel={t('confirm')}
         onConfirm={() => {
           onPerformCalculations?.();
           save();

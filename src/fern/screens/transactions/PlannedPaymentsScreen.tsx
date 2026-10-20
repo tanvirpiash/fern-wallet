@@ -5,7 +5,6 @@ import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { rememberLazyListState } from '@ivy/compose/foundation/lazy';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { openAccountTransactions, openCategoryTransactions } from '@ivy/fern/components';
@@ -15,8 +14,8 @@ import { Routes } from '@ivy/navigation/Screens';
 import { onPlannedPaymentClick } from '@ivy/planned/list/PlannedPaymentsLazyColumn';
 import { PlannedPaymentsScreenEvent } from '@ivy/planned/list/PlannedPaymentsScreenEvent';
 import { PlannedPaymentsViewModel } from '@ivy/planned/list/PlannedPaymentsViewModel';
-import { R } from '@ivy/R';
 import { PlannedPaymentCard } from './PlannedPaymentCard';
+import { t } from '@ivy/core/i18n';
 
 type Item =
   | { readonly kind: 'section'; readonly key: string; readonly which: 'oneTime' | 'recurring' }
@@ -48,7 +47,7 @@ export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen()
       const oneTime = item.which === 'oneTime';
       return (
         <SectionToggle
-          title={stringResource(oneTime ? R.string.one_time_payments : R.string.recurring_payments)}
+          title={t(oneTime ? 'one_time_payments' : 'recurring_payments')}
           count={oneTime ? state.oneTimePlannedPayment.length : state.recurringPlannedPayment.length}
           currency={state.currency}
           income={oneTime ? state.oneTimeIncome : state.recurringIncome}
@@ -80,11 +79,11 @@ export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen()
   return (
     <Screen
       padded={false}
-      topBar={<TopBar title={stringResource(R.string.planned_payments_inline)} onBack={() => router.back()} />}
+      topBar={<TopBar title={t('planned_payments_inline')} onBack={() => router.back()} />}
       fab={
         <Fab
           icon={Icons.Add}
-          label={stringResource(R.string.add_payment)}
+          label={t('add_payment')}
           extended
           onPress={() =>
             router.push(Routes.editPlanned.href({ type: TransactionType.EXPENSE, plannedPaymentRuleId: null }))
@@ -100,9 +99,9 @@ export const PlannedPaymentsScreen = composable(function PlannedPaymentsScreen()
         ListEmptyComponent={
           <EmptyState
             icon={Icons.Planned}
-            title={stringResource(R.string.no_planned_payments)}
+            title={t('no_planned_payments')}
             // NOTE: Kotlin's `no_planned_payments_description` points at the old '⚡' bottom-bar button.
-            message={stringResource(R.string.create_first_planned_payment_description)}
+            message={t('create_first_planned_payment_description')}
           />
         }
         contentContainerStyle={{ paddingHorizontal: space.gutter, paddingTop: space.s, paddingBottom: 120 }}

@@ -8,7 +8,6 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { BalanceEvent } from '@ivy/balance/BalanceEvent';
 import { BalanceViewModel } from '@ivy/balance/BalanceViewModel';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import { PeriodChooser, timeServices } from '@ivy/fern/components';
@@ -27,7 +26,7 @@ import {
 } from '@ivy/fern/ui';
 import { toDisplayShort } from '@ivy/legacy/data/model/TimePeriod';
 import { ivyWalletCtx } from '@ivy/legacy/IvyComposeApp';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 export const BalanceScreen = composable(function BalanceScreen(): ReactNode {
   const viewModel = screenScopedViewModel(BalanceViewModel);
@@ -56,7 +55,7 @@ export const BalanceScreen = composable(function BalanceScreen(): ReactNode {
       {/* now */}
       <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.xxxl, paddingBottom: space.xxl }}>
         <FText variant="overline" color="textMuted">
-          {stringResource(R.string.current_balance)}
+          {t('current_balance')}
         </FText>
         <MoneyText amount={state.currentBalance} currency={currency} size="XL" align="center" />
       </View>
@@ -85,7 +84,7 @@ export const BalanceScreen = composable(function BalanceScreen(): ReactNode {
           icon={Icons.ArrowRight}
           tint={colors.accent}
           ink={onColor(colors.accent)}
-          label={stringResource(R.string.balance_after_payments)}
+          label={t('balance_after_payments')}
           emphasis
         >
           <MoneyText amount={state.balanceAfterPlannedPayments} currency={currency} size="L" />

@@ -1,12 +1,11 @@
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { LoanType } from '@ivy/data/model/LoanType';
 import type { Loan } from '@ivy/legacy/datamodel/Loan';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 export function humanReadableType(self: Loan): string {
   if (self.type === LoanType.BORROW) {
-    return stringRes(R.string.borrowed_uppercase);
+    return t('borrowed_uppercase');
   } else {
-    return stringRes(R.string.lent_uppercase);
+    return t('lent_uppercase');
   }
 }

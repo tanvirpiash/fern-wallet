@@ -4,9 +4,8 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { Card, FText, Icon, Icons, ListRow, onColor, Sheet, Tappable, useFern, type FernIcon } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 type Kind = 'income' | 'expense' | 'transfer';
 
@@ -81,24 +80,9 @@ export function AddTransactionSheet({
     <Sheet visible={visible} onDismiss={onDismiss} title="New transaction" scroll={false}>
       <View style={{ gap: space.l }}>
         <View style={{ flexDirection: 'row', gap: space.s }}>
-          <TypeTile
-            kind="income"
-            icon={Icons.Income}
-            label={stringResource(R.string.add_income)}
-            onPress={pick(onAddIncome)}
-          />
-          <TypeTile
-            kind="expense"
-            icon={Icons.Expense}
-            label={stringResource(R.string.add_expense)}
-            onPress={pick(onAddExpense)}
-          />
-          <TypeTile
-            kind="transfer"
-            icon={Icons.Transfer}
-            label={stringResource(R.string.transfer)}
-            onPress={pick(onAddTransfer)}
-          />
+          <TypeTile kind="income" icon={Icons.Income} label={t('add_income')} onPress={pick(onAddIncome)} />
+          <TypeTile kind="expense" icon={Icons.Expense} label={t('add_expense')} onPress={pick(onAddExpense)} />
+          <TypeTile kind="transfer" icon={Icons.Transfer} label={t('transfer')} onPress={pick(onAddTransfer)} />
         </View>
         <Card padding={0} style={{ overflow: 'hidden' }}>
           <ListRow
@@ -116,7 +100,7 @@ export function AddTransactionSheet({
                 <Icon icon={Icons.Planned} size={20} color="onAccentSoft" />
               </View>
             }
-            title={stringResource(R.string.add_planned_payment)}
+            title={t('add_planned_payment')}
             subtitle="Recurring or one-time, paid later"
             chevron
             onPress={pick(onAddPlannedPayment)}

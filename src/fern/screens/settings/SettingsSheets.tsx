@@ -5,10 +5,9 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { useOpenSession } from '@ivy/fern/components';
 import { Button, FText, Sheet, Tappable, TextField, useFern } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- name
 
@@ -35,13 +34,13 @@ function NameSheetBody({ visible, onDismiss, name, onSave }: NameSheetProps): Re
     <Sheet
       visible={visible}
       onDismiss={onDismiss}
-      title={stringResource(R.string.edit_name)}
-      footer={<Button label={stringResource(R.string.save)} onPress={save} fullWidth />}
+      title={t('edit_name')}
+      footer={<Button label={t('save')} onPress={save} fullWidth />}
     >
       <TextField
         value={value}
         onChangeText={setValue}
-        placeholder={stringResource(R.string.what_is_your_name)}
+        placeholder={t('what_is_your_name')}
         autoFocus
         autoCapitalize="words"
         returnKeyType="done"
@@ -71,7 +70,7 @@ export function StartDayOfMonthSheet({
   const rows: number[][] = [];
   for (let i = 0; i < DAYS.length; i += PER_ROW) rows.push(DAYS.slice(i, i + PER_ROW));
   return (
-    <Sheet visible={visible} onDismiss={onDismiss} title={stringResource(R.string.choose_start_date_of_month)}>
+    <Sheet visible={visible} onDismiss={onDismiss} title={t('choose_start_date_of_month')}>
       <View style={{ gap: space.s }}>
         {rows.map((row) => (
           <View key={row[0]} style={{ flexDirection: 'row', gap: space.s }}>

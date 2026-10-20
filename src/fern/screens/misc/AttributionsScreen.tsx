@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { FlatList } from 'react-native';
 import type { AttributionItem } from '@ivy/attributions/AttributionItem';
 import { AttributionsViewModel } from '@ivy/attributions/AttributionsViewModel';
-import { stringResource } from '@ivy/compose/resources';
 import { composable } from '@ivy/compose/runtime';
 import { screenScopedViewModel } from '@ivy/compose/viewmodel';
 import {
@@ -22,8 +21,8 @@ import {
   type GroupPosition,
 } from '@ivy/fern/ui';
 import { rootScreen } from '@ivy/legacy/IvyComposeApp';
-import { R } from '@ivy/R';
 import { displayUrl } from './shared';
+import { t } from '@ivy/core/i18n';
 
 type AttributionListItem =
   | { readonly kind: 'header'; readonly key: string; readonly name: string; readonly first: boolean }
@@ -75,15 +74,12 @@ export const AttributionsScreenImpl = composable(function AttributionsScreenImpl
   const data = toListItems(uiState.attributionItems);
 
   return (
-    <Screen
-      padded={false}
-      topBar={<TopBar title={stringResource(R.string.attributions)} onBack={() => router.back()} />}
-    >
+    <Screen padded={false} topBar={<TopBar title={t('attributions')} onBack={() => router.back()} />}>
       <FlatList
         data={data}
         keyExtractor={(it) => it.key}
         contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.xxl }}
-        ListEmptyComponent={<EmptyState icon={Icons.Heart} title={stringResource(R.string.attributions)} />}
+        ListEmptyComponent={<EmptyState icon={Icons.Heart} title={t('attributions')} />}
         renderItem={({ item }) =>
           item.kind === 'header' ? (
             <SectionHeader title={item.name} style={item.first ? { paddingTop: space.s } : undefined} />

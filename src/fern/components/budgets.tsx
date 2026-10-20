@@ -8,12 +8,11 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { determineBudgetType } from '@ivy/budgets/BudgetExt';
 import type { DisplayBudget } from '@ivy/budgets/model/DisplayBudget';
-import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
 import { Card, Chip, ColorDot, FText, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
 import { parseCategoryIds } from '@ivy/legacy/datamodel/Budget';
 import { format } from '@ivy/legacy/utils/AmountFormatting';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 export interface BudgetCardProps {
   /** one item of `BudgetScreenState.budgets` */
@@ -71,7 +70,7 @@ export function BudgetCard({
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.m }}>
             <View style={{ flexShrink: 1, gap: 2 }}>
               <FText variant="caption" color={exceeded ? 'danger' : 'textMuted'}>
-                {exceeded ? stringResource(R.string.budget_exceeded_by) : stringResource(R.string.left_to_spend)}
+                {exceeded ? t('budget_exceeded_by') : t('left_to_spend')}
               </FText>
               <MoneyText
                 amount={Math.abs(budget.amount - spent)}

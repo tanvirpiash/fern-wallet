@@ -2,7 +2,6 @@ import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
 import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { Category, CategoryId } from '@ivy/data/model/Category';
 import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
@@ -21,7 +20,6 @@ import { type ImmutableList, sortedByDescending, toImmutableList } from '@ivy/ko
 import { UUID } from '@ivy/kotlin/UUID';
 import type { FromToTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
 import type { Account } from '@ivy/legacy/datamodel/Account';
-import { R } from '@ivy/R';
 import { AccountsAct } from '@ivy/wallet/domain/action/account/AccountsAct';
 import { LegacyCategoryIncomeWithAccountFiltersAct } from '@ivy/wallet/domain/action/category/CategoryIncomeWithAccountFiltersAct';
 import { LegacyCalcTrnsIncomeExpenseAct } from '@ivy/wallet/domain/action/transaction/CalcTrnsIncomeExpenseAct';
@@ -29,6 +27,7 @@ import { TrnsWithRangeAndAccFiltersAct } from '@ivy/wallet/domain/action/transac
 import { filterExcluded } from '@ivy/wallet/domain/pure/account/AccountFunctions';
 import type { IncomeExpenseTransferPair } from '@ivy/wallet/domain/pure/data/IncomeExpenseTransferPair';
 import { CategoryAmount } from '../CategoryAmount';
+import { t } from '@ivy/core/i18n';
 
 export class PieChartAct extends FPAction<PieChartAct.Input, PieChartAct.Output> {
   static readonly Tag = Context.Service<PieChartAct>('com.ivy.piechart.action.PieChartAct');
@@ -69,7 +68,7 @@ export class PieChartAct extends FPAction<PieChartAct.Input, PieChartAct.Output>
   }
 
   private readonly accountTransfersCategory: Category = Category({
-    name: NotBlankTrimmedString.unsafe(stringRes(R.string.account_transfers)),
+    name: NotBlankTrimmedString.unsafe(t('account_transfers')),
     color: ColorInt(RedLight.toArgb()),
     icon: IconAsset.unsafe('transfer'),
     id: CategoryId(UUID.randomUUID()),

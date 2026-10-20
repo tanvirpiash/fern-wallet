@@ -2,16 +2,15 @@
 // filtered by name), "Add new" (→ create sheet), Next when there are accounts, Skip when there are none.
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { AccountEditSheet, AccountRow } from '@ivy/fern/components';
 import { Button, Card, Divider, FText, Icons, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import type { ImmutableList } from '@ivy/kotlin/collections';
 import type { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
 import type { Account } from '@ivy/legacy/datamodel/Account';
 import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import { R } from '@ivy/R';
 import type { CreateAccountData } from '@ivy/wallet/domain/deprecated/logic/model/CreateAccountData';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../shared/components';
+import { t } from '@ivy/core/i18n';
 
 interface AccountSheetData {
   readonly account: Account | null;
@@ -65,18 +64,12 @@ export function AccountsStep({
         topBar={<FlowTopBar onBack={onBack} hasSkip={empty} onSkip={onSkip} step={3} />}
         footer={
           empty ? undefined : (
-            <Button
-              label={stringResource(R.string.next)}
-              iconRight={Icons.ArrowRight}
-              onPress={onDone}
-              size="l"
-              fullWidth
-            />
+            <Button label={t('next')} iconRight={Icons.ArrowRight} onPress={onDone} size="l" fullWidth />
           )
         }
       >
         <StepHeading
-          title={stringResource(R.string.add_accounts)}
+          title={t('add_accounts')}
           lead={
             empty
               ? 'Where do you keep your money? Add your cash, bank cards and savings.'
@@ -100,7 +93,7 @@ export function AccountsStep({
           </Card>
         )}
 
-        <SectionHeader title={stringResource(R.string.suggestions)} style={{ marginTop: space.l }} />
+        <SectionHeader title={t('suggestions')} style={{ marginTop: space.l }} />
         <FText variant="caption" color="textMuted" style={{ marginBottom: space.m }}>
           Tap a suggestion to add it.
         </FText>

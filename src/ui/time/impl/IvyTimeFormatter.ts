@@ -12,7 +12,6 @@ import {
   type LocalTime,
   ZoneOffset,
 } from '@ivy/java/time';
-import { R } from '@ivy/R';
 import { DevicePreferences } from '@ivy/ui/time/DevicePreferences';
 import type { TimeFormatter } from '@ivy/ui/time/TimeFormatter';
 
@@ -66,13 +65,13 @@ export class IvyTimeFormatter implements TimeFormatter {
     let prefix: string | null;
     switch (relativeDay) {
       case IvyTimeFormatter.RelativeDay.Yesterday:
-        prefix = this.resourceProvider.getString(R.string.yesterday);
+        prefix = this.resourceProvider.getString('yesterday');
         break;
       case IvyTimeFormatter.RelativeDay.Today:
-        prefix = this.resourceProvider.getString(R.string.today);
+        prefix = this.resourceProvider.getString('today');
         break;
       case IvyTimeFormatter.RelativeDay.Tomorrow:
-        prefix = this.resourceProvider.getString(R.string.tomorrow);
+        prefix = this.resourceProvider.getString('tomorrow');
         break;
       default:
         prefix = null;

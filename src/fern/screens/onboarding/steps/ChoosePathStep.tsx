@@ -2,11 +2,10 @@
 // plus the "importing may take a while" note. The layout is new.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import { Banner, Card, FText, Icon, Icons, Screen, useFern, type FernIcon } from '@ivy/fern/ui';
 import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
-import { R } from '@ivy/R';
 import { FlowTopBar, StepHeading } from '../shared/components';
+import { t } from '@ivy/core/i18n';
 
 export function ChoosePathStep({
   onClose,
@@ -28,22 +27,22 @@ export function ChoosePathStep({
         <PathCard
           tone="soft"
           icon={Icons.Sprout}
-          title={stringResource(R.string.start_fresh)}
+          title={t('start_fresh')}
           subtitle="Pick your currency, accounts and categories."
           onPress={onStartFresh}
         />
         <PathCard
           tone="surface"
           icon={Icons.Import}
-          title={stringResource(R.string.import_backup_file)}
-          subtitle={capitalizeLocal(stringResource(R.string.from_ivy_or_another_app))}
+          title={t('import_backup_file')}
+          subtitle={capitalizeLocal(t('from_ivy_or_another_app'))}
           onPress={onStartImport}
         />
       </View>
       <Banner
         tone="info"
         title="You can always import later"
-        message={stringResource(R.string.importing_another_time_warning)}
+        message={t('importing_another_time_warning')}
         style={{ marginTop: space.xxl }}
       />
     </Screen>

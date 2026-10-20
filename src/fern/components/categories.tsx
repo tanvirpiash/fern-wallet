@@ -6,10 +6,9 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { stringResource } from '@ivy/compose/resources';
 import type { Category } from '@ivy/data/model/Category';
 import { Card, FText, ItemIcon, ListRow, MoneyText, useFern, type MoneyKind } from '@ivy/fern/ui';
-import { R } from '@ivy/R';
+import { t } from '@ivy/core/i18n';
 
 /** The monthly numbers of a `CategoryData` (pass the `CategoryData` itself). */
 export interface CategoryStats {
@@ -72,13 +71,13 @@ export function CategoryRow({
         <View style={{ flexDirection: 'row', gap: space.l }}>
           <View style={{ flex: 1, gap: space.xxs }}>
             <FText variant="overline" color="textMuted" numberOfLines={1}>
-              {stringResource(R.string.month_expenses)}
+              {t('month_expenses')}
             </FText>
             <MoneyText amount={stats.monthlyExpenses} currency={currency} kind="expense" size="S" />
           </View>
           <View style={{ flex: 1, gap: space.xxs }}>
             <FText variant="overline" color="textMuted" numberOfLines={1}>
-              {stringResource(R.string.month_income)}
+              {t('month_income')}
             </FText>
             <MoneyText amount={stats.monthlyIncome} currency={currency} kind="income" size="S" />
           </View>

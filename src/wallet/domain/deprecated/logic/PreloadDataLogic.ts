@@ -5,7 +5,6 @@ import * as Result from 'effect/Result';
 import { injectable } from '@ivy/di/Hilt';
 import { UUID } from '@ivy/kotlin/UUID';
 import { type ImmutableList, persistentListOf, toImmutableList } from '@ivy/kotlin/collections';
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { Category, CategoryId } from '@ivy/data/model/Category';
 import { ColorInt } from '@ivy/data/model/primitive/ColorInt';
 import { IconAsset } from '@ivy/data/model/primitive/IconAsset';
@@ -41,9 +40,9 @@ import {
   YellowLight,
 } from '@ivy/design/l0_system/Colors';
 import { Account, toDomainAccount } from '@ivy/legacy/datamodel/Account';
-import { R } from '@ivy/R';
 import { CreateAccountData } from './model/CreateAccountData';
 import { CreateCategoryData } from './model/CreateCategoryData';
+import { t } from '@ivy/core/i18n';
 
 /** @deprecated Legacy, get rid of it. */
 export class PreloadDataLogic {
@@ -66,7 +65,7 @@ export class PreloadDataLogic {
   preloadAccounts(): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       const cash = Account({
-        name: stringRes(R.string.cash),
+        name: t('cash'),
         currency: null,
         color: Green.toArgb(),
         icon: 'cash',
@@ -75,7 +74,7 @@ export class PreloadDataLogic {
       });
 
       const bank = Account({
-        name: stringRes(R.string.bank),
+        name: t('bank'),
         currency: null,
         color: IvyDark.toArgb(),
         icon: 'bank',
@@ -93,21 +92,21 @@ export class PreloadDataLogic {
   accountSuggestions(baseCurrency: string): ImmutableList<CreateAccountData> {
     return persistentListOf(
       CreateAccountData({
-        name: stringRes(R.string.cash),
+        name: t('cash'),
         currency: baseCurrency,
         color: Green,
         icon: 'cash',
         balance: 0.0,
       }),
       CreateAccountData({
-        name: stringRes(R.string.bank),
+        name: t('bank'),
         currency: baseCurrency,
         color: IvyDark,
         icon: 'bank',
         balance: 0.0,
       }),
       CreateAccountData({
-        name: stringRes(R.string.revoult),
+        name: t('revoult'),
         currency: baseCurrency,
         color: Blue,
         icon: 'revolut',
@@ -131,61 +130,61 @@ export class PreloadDataLogic {
   private preloadCategoriesCreateData(): CreateCategoryData[] {
     return [
       CreateCategoryData({
-        name: stringRes(R.string.food_drinks),
+        name: t('food_drinks'),
         color: Green,
         icon: 'fooddrink',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.bills_fees),
+        name: t('bills_fees'),
         color: Red,
         icon: 'bills',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.transport),
+        name: t('transport'),
         color: YellowLight,
         icon: 'transport',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.groceries),
+        name: t('groceries'),
         color: GreenLight,
         icon: 'groceries',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.entertainment),
+        name: t('entertainment'),
         color: Orange,
         icon: 'game',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.shopping),
+        name: t('shopping'),
         color: Ivy,
         icon: 'shopping',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.gifts),
+        name: t('gifts'),
         color: RedLight,
         icon: 'gift',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.health),
+        name: t('health'),
         color: IvyLight,
         icon: 'health',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.investments),
+        name: t('investments'),
         color: IvyDark,
         icon: 'leaf',
       }),
 
       CreateCategoryData({
-        name: stringRes(R.string.loans),
+        name: t('loans'),
         color: BlueDark,
         icon: 'loan',
       }),
@@ -218,91 +217,91 @@ export class PreloadDataLogic {
     return toImmutableList(
       this.preloadCategoriesCreateData().concat([
         CreateCategoryData({
-          name: stringRes(R.string.car),
+          name: t('car'),
           color: Blue3,
           icon: 'vehicle',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.work),
+          name: t('work'),
           color: Blue2Light,
           icon: 'work',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.home_category),
+          name: t('home_category'),
           color: Green2,
           icon: 'house',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.restaurant),
+          name: t('restaurant'),
           color: Orange3,
           icon: 'restaurant',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.family),
+          name: t('family'),
           color: Red3Light,
           icon: 'family',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.social_life),
+          name: t('social_life'),
           color: Blue2,
           icon: 'people',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.order_food),
+          name: t('order_food'),
           color: Orange2,
           icon: 'orderfood2',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.travel),
+          name: t('travel'),
           color: BlueLight,
           icon: 'travel',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.fitness),
+          name: t('fitness'),
           color: Purple2,
           icon: 'fitness',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.self_development),
+          name: t('self_development'),
           color: Yellow,
           icon: 'selfdevelopment',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.clothes),
+          name: t('clothes'),
           color: Green2Light,
           icon: 'clothes2',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.beauty),
+          name: t('beauty'),
           color: Red3,
           icon: 'makeup',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.education),
+          name: t('education'),
           color: Blue,
           icon: 'education',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.pet),
+          name: t('pet'),
           color: Orange3Light,
           icon: 'pet',
         }),
 
         CreateCategoryData({
-          name: stringRes(R.string.sports),
+          name: t('sports'),
           color: Purple1,
           icon: 'sports',
         }),

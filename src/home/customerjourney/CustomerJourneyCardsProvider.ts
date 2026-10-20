@@ -2,7 +2,6 @@ import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import type * as Layer from 'effect/Layer';
 import { router } from 'expo-router';
-import { stringRes } from '@ivy/base/legacy/GlobalUtils';
 import { SharedPrefs } from '@ivy/base/legacy/SharedPrefs';
 import { TransactionType } from '@ivy/base/model/TransactionType';
 import { TimeProvider } from '@ivy/base/time/TimeProvider';
@@ -15,6 +14,7 @@ import { MainTab } from '@ivy/legacy/data/model/MainTab';
 import { Routes } from '@ivy/navigation/Screens';
 import { R } from '@ivy/R';
 import { CustomerJourneyCardModel, CustomerJourneyDeps } from './CustomerJourneyCardModel';
+import { t } from '@ivy/core/i18n';
 
 /** @deprecated Legacy code */
 export class CustomerJourneyCardsProvider {
@@ -99,9 +99,9 @@ export class CustomerJourneyCardsProvider {
     return CustomerJourneyCardModel({
       id: 'adjust_balance',
       condition: (trnCount, _plannedPaymentsCount, _ivyContext, _deps) => Effect.succeed(trnCount === 0),
-      title: stringRes(R.string.adjust_initial_balance),
-      description: stringRes(R.string.adjust_initial_balance_description),
-      cta: stringRes(R.string.to_accounts),
+      title: t('adjust_initial_balance'),
+      description: t('adjust_initial_balance_description'),
+      cta: t('to_accounts'),
       ctaIcon: R.drawable.ic_custom_account_s,
       background: Gradient.solid(Ivy),
       hasDismiss: false,
@@ -116,9 +116,9 @@ export class CustomerJourneyCardsProvider {
       id: 'add_planned_payment',
       condition: (trnCount, plannedPaymentCount, _ivyContext, _deps) =>
         Effect.succeed(trnCount >= 1 && plannedPaymentCount === 0),
-      title: stringRes(R.string.create_first_planned_payment),
-      description: stringRes(R.string.create_first_planned_payment_description),
-      cta: stringRes(R.string.add_planned_payment),
+      title: t('create_first_planned_payment'),
+      description: t('create_first_planned_payment_description'),
+      cta: t('add_planned_payment'),
       ctaIcon: R.drawable.ic_planned_payments,
       background: Gradient.solid(Orange),
       hasDismiss: true,
@@ -137,9 +137,9 @@ export class CustomerJourneyCardsProvider {
     return CustomerJourneyCardModel({
       id: 'expenses_pie_chart',
       condition: (trnCount, _plannedPaymentsCount, _ivyContext, _deps) => Effect.succeed(trnCount >= 7),
-      title: stringRes(R.string.did_you_know),
-      description: stringRes(R.string.you_can_see_a_piechart),
-      cta: stringRes(R.string.expenses_piechart),
+      title: t('did_you_know'),
+      description: t('you_can_see_a_piechart'),
+      cta: t('expenses_piechart'),
       ctaIcon: R.drawable.ic_custom_bills_s,
       background: Gradient.solid(Red),
       hasDismiss: true,
@@ -153,9 +153,9 @@ export class CustomerJourneyCardsProvider {
     return CustomerJourneyCardModel({
       id: 'rate_us',
       condition: (trnCount, _plannedPaymentsCount, _ivyContext, _deps) => Effect.succeed(trnCount >= 10),
-      title: stringRes(R.string.review_ivy_wallet),
-      description: stringRes(R.string.review_ivy_wallet_description),
-      cta: stringRes(R.string.rate_us_on_google_play),
+      title: t('review_ivy_wallet'),
+      description: t('review_ivy_wallet_description'),
+      cta: t('rate_us_on_google_play'),
       ctaIcon: R.drawable.ic_custom_star_s,
       background: Gradient.solid(Green),
       hasDismiss: true,
