@@ -10,47 +10,25 @@ import { ExchangeRatesDao } from '../db/dao/read/ExchangeRatesDao';
 import { WriteExchangeRatesDao } from '../db/dao/write/WriteExchangeRatesDao';
 import type { ExchangeRate } from '../model/ExchangeRate';
 import type { AssetCode } from '../model/primitive/AssetCode';
-import { RemoteExchangeRatesDataSource } from '../remote/RemoteExchangeRatesDataSource';
 import { ExchangeRateMapper } from './mapper/ExchangeRateMapper';
 
 export class ExchangeRatesRepository {
   static readonly Tag = Context.Service<ExchangeRatesRepository>('com.ivy.data.repository.ExchangeRatesRepository');
   static readonly layer: Layer.Layer<ExchangeRatesRepository> = injectable(
     ExchangeRatesRepository.Tag,
-    () =>
-      [
-        ExchangeRateMapper,
-        ExchangeRatesDao,
-        WriteExchangeRatesDao,
-        RemoteExchangeRatesDataSource,
-        DispatchersProvider,
-      ] as const,
-    (mapper, exchangeRatesDao, writeExchangeRatesDao, remoteExchangeRatesDataSource, dispatchers) =>
-      new ExchangeRatesRepository(
-        mapper,
-        exchangeRatesDao,
-        writeExchangeRatesDao,
-        remoteExchangeRatesDataSource,
-        dispatchers,
-      ),
+    () => [ExchangeRateMapper, ExchangeRatesDao, WriteExchangeRatesDao, DispatchersProvider] as const,
+    (mapper, exchangeRatesDao, writeExchangeRatesDao, dispatchers) =>
+      new ExchangeRatesRepository(mapper, exchangeRatesDao, writeExchangeRatesDao, dispatchers),
   );
 
   constructor(
     private readonly mapper: ExchangeRateMapper,
     private readonly exchangeRatesDao: ExchangeRatesDao,
     private readonly writeExchangeRatesDao: WriteExchangeRatesDao,
-    private readonly remoteExchangeRatesDataSource: RemoteExchangeRatesDataSource,
     private readonly dispatchers: DispatchersProvider,
   ) {}
 
-  fetchEurExchangeRates(): Effect.Effect<Result.Result<ExchangeRate[], string>> {
-    return Effect.result(
-      Effect.gen({ self: this }, function* () {
-        const response = yield* Effect.fromResult(yield* this.remoteExchangeRatesDataSource.fetchEurExchangeRates());
-        return yield* Effect.fromResult(this.mapper.toDomain(response));
-      }),
-    );
-  }
+  // NOTE(port): `fetchEurExchangeRates()` moved to the Expo-native `src/features/exchange-rates` (fetch client).
 
   findAll(): Stream.Stream<ExchangeRate[]> {
     return Stream.map(this.exchangeRatesDao.findAll(), (entities) =>
