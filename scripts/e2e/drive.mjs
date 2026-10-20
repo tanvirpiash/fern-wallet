@@ -202,8 +202,20 @@ async function main() {
   if (await visible('Offline account', 15000)) await step('onboarding-offline', () => tap('Offline account'));
   if (await visible('Start fresh', 5000)) await step('onboarding-start-fresh', () => tap('Start fresh'));
   if (await visible(/^Set [A-Z]{3}$/, 5000)) await step('onboarding-currency', () => tap(/^Set [A-Z]{3}$/));
-  if (await visible('Add accounts', 5000)) await step('onboarding-accounts', () => tap('Next'));
-  if (await visible('Add categories', 5000)) await step('onboarding-categories', () => tap('Finish'));
+  // Accounts / categories steps: add one suggestion (exercises account/category creation), then continue; the
+  // button reads "Skip" until something was added.
+  if (await visible('Add accounts', 5000)) {
+    await step('onboarding-accounts', async () => {
+      if (await visible('Cash', 3000)) await tap('Cash');
+      await tap(/^(Next|Skip)$/);
+    });
+  }
+  if (await visible('Add categories', 5000)) {
+    await step('onboarding-categories', async () => {
+      if (await visible('Food & Drinks', 3000)) await tap('Food & Drinks');
+      await tap(/^(Finish|Skip)$/);
+    });
+  }
   if (await visible('I accept and agree', 3000)) {
     await step('disclaimer-accept-late', acceptDisclaimer);
   }
