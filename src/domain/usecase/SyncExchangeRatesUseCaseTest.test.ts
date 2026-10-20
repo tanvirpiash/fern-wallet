@@ -12,7 +12,7 @@ import { RemoteExchangeRatesDataSourceImpl } from '@ivy/data/remote/impl/RemoteE
 import { ExchangeRatesRepository } from '@ivy/data/repository/ExchangeRatesRepository';
 import { ExchangeRateMapper } from '@ivy/data/repository/mapper/ExchangeRateMapper';
 import { SyncExchangeRatesUseCase } from './exchange/SyncExchangeRatesUseCase';
-import { inMemoryIvyRoomDatabase } from '../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../test/room/InMemoryRoom';
 
 /**
  * NOTE(port): the Kotlin instrumented test calls the real currency API over the network. Unit tests must not depend
@@ -67,7 +67,7 @@ describe('SyncExchangeRatesUseCaseTest', () => {
   });
 
   afterEach(async () => {
-    await Effect.runPromise(db.room.close());
+    closeInMemoryDatabase();
     vi.unstubAllGlobals();
   });
 

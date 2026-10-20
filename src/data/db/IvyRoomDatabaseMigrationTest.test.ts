@@ -1,27 +1,20 @@
-import * as Effect from 'effect/Effect';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { appContext } from '@ivy/android/content/Context';
-import { RoomDatabase } from '@ivy/android/room/Room';
+import { openDatabaseSync } from 'expo-sqlite';
+import { prepareDatabase } from '@ivy/core/db/database';
 import { UUID } from '@ivy/kotlin/UUID';
 import { LoanType } from '../model/LoanType';
-import { IvyRoomDatabase } from './IvyRoomDatabase';
-import { Migration121to122_DeleteSEMigration } from './IvyRoomDatabaseAutoMigrations';
-import { Migration123to124_LoanIncludeDateTime } from './migration/Migration123to124_LoanIncludeDateTime';
-import { Migration124to125_LoanEditDateTime } from './migration/Migration124to125_LoanEditDateTime';
-import { Migration126to127_LoanRecordType } from './migration/Migration126to127_LoanRecordType';
-import { Migration129to130_LoanIncludeNote } from './migration/Migration129to130_LoanIncludeNote';
-import { schema130 } from './schema/Schema130';
-import { MigrationTestHelper } from '../../../test/room/MigrationTestHelper';
+import { MigrationTestHelper, migrationFrom } from '../../../test/room/MigrationTestHelper';
 
 const TestDb = 'migration-test';
 
 describe('IvyRoomDatabaseMigrationTest', () => {
   // @get:Rule MigrationTestHelper(instrumentation, IvyRoomDatabase::class.java, listOf(IvyRoomDatabase.DeleteSEMigration()), …)
-  // NOTE(port): the auto-migration spec is passed as its generated migration (`Migration121to122_DeleteSEMigration`).
+  // NOTE(port): the auto-migration spec is passed as the 121 → 122 migration (`migrations.ts`).
   let helper: MigrationTestHelper;
 
   beforeEach(() => {
-    helper = new MigrationTestHelper('com.ivy.data.db.IvyRoomDatabase', [new Migration121to122_DeleteSEMigration()]);
+    helper = new MigrationTestHelper('com.ivy.data.db.IvyRoomDatabase', [migrationFrom(121)]);
   });
 
   afterEach(() => {
@@ -51,7 +44,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
       db.close();
     }
 
-    const newDb = await helper.runMigrationsAndValidate(TestDb, 130, true, new Migration129to130_LoanIncludeNote());
+    const newDb = await helper.runMigrationsAndValidate(TestDb, 130, true, migrationFrom(129));
 
     const cursor = newDb.query('SELECT * FROM loans');
     expect(cursor.moveToFirst()).toBe(true);
@@ -88,8 +81,8 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
     }
 
     // when
-    await helper.runMigrationsAndValidate(TestDb, 124, true, new Migration123to124_LoanIncludeDateTime());
-    const newDb = await helper.runMigrationsAndValidate(TestDb, 125, true, new Migration124to125_LoanEditDateTime());
+    await helper.runMigrationsAndValidate(TestDb, 124, true, migrationFrom(123));
+    const newDb = await helper.runMigrationsAndValidate(TestDb, 125, true, migrationFrom(124));
 
     // then
     const cursor = newDb.query('SELECT * FROM loans');
@@ -128,7 +121,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
     }
 
     // when
-    const newDb = await helper.runMigrationsAndValidate(TestDb, 127, true, new Migration126to127_LoanRecordType());
+    const newDb = await helper.runMigrationsAndValidate(TestDb, 127, true, migrationFrom(126));
 
     // then
     const cursor = newDb.query('SELECT * FROM loan_records');
@@ -150,18 +143,12 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
     // Open latest version of the database.
     // Room validates and executes all migrations.
     // `Room.databaseBuilder(targetContext, IvyRoomDatabase::class.java, TestDb).addMigrations(*migrations()).build()`
-    const room = await Effect.runPromise(
-      RoomDatabase.open({
-        name: TestDb,
-        directory: appContext.databasesDir,
-        schema: schema130,
-        migrations: IvyRoomDatabase.migrations(),
-      }),
-    );
-    // NOTE(port): `RoomDatabase.open` runs Room's `onValidateSchema` after the migrations (against the schema's
+    const db = openDatabaseSync(TestDb, {}, appContext.databasesDir);
+    prepareDatabase(db);
+    // NOTE(port): `prepareDatabase` runs Room's `onValidateSchema` after the migrations (against the schema's
     // createSql); the migrated schema is also validated against the exported 130.json (dropped tables, identity hash).
-    helper.validate(room, 130);
+    helper.validate(db, 130);
     // openHelper.writableDatabase.close()
-    await Effect.runPromise(room.close());
+    db.closeSync();
   });
 });

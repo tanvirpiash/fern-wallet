@@ -1,16 +1,20 @@
 /**
- * `Room.inMemoryDatabaseBuilder(context, IvyRoomDatabase::class.java).build()` for tests: an `IvyRoomDatabase` on a
- * fresh `:memory:` expo-sqlite connection, created from the current schema (no migrations).
+ * An `IvyRoomDatabase` on a fresh in-memory database created from the current schema (no migrations), installed as
+ * the app database (`setDatabaseForTests`). Close it with `closeInMemoryDatabase()`.
  */
-import * as Effect from 'effect/Effect';
+import { openDatabaseSync } from 'expo-sqlite';
 import { RoomDatabase } from '@ivy/android/room/Room';
+import { getDb, prepareDatabase, setDatabaseForTests } from '@ivy/core/db/database';
 import { IvyRoomDatabase } from '@ivy/data/db/IvyRoomDatabase';
-import { schema130 } from '@ivy/data/db/schema/Schema130';
 
 export function inMemoryIvyRoomDatabase(): Promise<IvyRoomDatabase> {
-  return Effect.runPromise(
-    RoomDatabase.open({ name: ':memory:', directory: '', schema: schema130, migrations: [] }).pipe(
-      Effect.map((room) => new IvyRoomDatabase(room)),
-    ),
-  );
+  const db = openDatabaseSync(':memory:');
+  prepareDatabase(db);
+  setDatabaseForTests(db);
+  return Promise.resolve(new IvyRoomDatabase(new RoomDatabase()));
+}
+
+export function closeInMemoryDatabase(): void {
+  getDb().closeSync();
+  setDatabaseForTests(null);
 }

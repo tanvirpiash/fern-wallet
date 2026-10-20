@@ -3,9 +3,12 @@ import { TransactionType } from '@ivy/base/model/TransactionType';
 import { Instant, LocalDateTime, ZoneOffset } from '@ivy/java/time';
 import { UUID } from '@ivy/kotlin/UUID';
 import { LoanType } from '../model/LoanType';
-import { Migration121to122_DeleteSEMigration } from './IvyRoomDatabaseAutoMigrations';
-import { Migration128to129_DeleteIsDeleted } from './migration/Migration128to129_DeleteIsDeleted';
-import { MigrationTestHelper, type Cursor, type SupportSQLiteDatabase } from '../../../test/room/MigrationTestHelper';
+import {
+  MigrationTestHelper,
+  migrationFrom,
+  type Cursor,
+  type SupportSQLiteDatabase,
+} from '../../../test/room/MigrationTestHelper';
 
 const TestDb = 'migration-test';
 
@@ -14,14 +17,14 @@ describe('Migration128to129Test', () => {
   let helper: MigrationTestHelper;
 
   beforeEach(() => {
-    helper = new MigrationTestHelper('com.ivy.data.db.IvyRoomDatabase', [new Migration121to122_DeleteSEMigration()]);
+    helper = new MigrationTestHelper('com.ivy.data.db.IvyRoomDatabase', [migrationFrom(121)]);
   });
 
   afterEach(() => {
     helper.finished();
   });
 
-  const migration = new Migration128to129_DeleteIsDeleted();
+  const migration = migrationFrom(128);
 
   it('deletesDeletedTransactions', () =>
     migrationTestCase(

@@ -17,7 +17,7 @@ import { fakeRepositoryMemoFactory } from '../repository/fake/FakeRepositoryMemo
 import { AccountMapper } from '../repository/mapper/AccountMapper';
 import { BackupDataUseCase } from './BackupDataUseCase';
 import type { ImportResult } from './ImportResult';
-import { inMemoryIvyRoomDatabase } from '../../../test/room/InMemoryRoom';
+import { closeInMemoryDatabase, inMemoryIvyRoomDatabase } from '../../../test/room/InMemoryRoom';
 
 /** androidTest assets (`shared/data/core/src/androidTest/assets`) */
 const ASSETS_DIR = path.resolve(import.meta.dirname, '../../../test/resources/backups/android');
@@ -76,7 +76,7 @@ describe('BackupDataUseCaseAndroidTest', () => {
   }
 
   async function closeDb(): Promise<void> {
-    await Effect.runPromise(db.room.close());
+    closeInMemoryDatabase();
   }
 
   beforeEach(createDb);

@@ -14,17 +14,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import * as Effect from 'effect/Effect';
 import { openDatabaseSync, type SQLiteBindValue, type SQLiteDatabase } from 'expo-sqlite';
 import { appContext } from '@ivy/android/content/Context';
-import { RoomDatabase, type Migration } from '@ivy/android/room/Room';
-import {
-  describeTable,
-  readTableInfo,
-  tableMatches,
-  type ColumnInfo,
-  type TableInfo,
-} from '@ivy/android/room/TableInfo';
+import { prepareDatabase } from '@ivy/core/db/database';
+import { migrations as appMigrations, type Migration } from '@ivy/core/db/migrations';
+import { describeTable, readTableInfo, tableMatches, type ColumnInfo, type TableInfo } from '@ivy/core/db/tableInfo';
 import { IllegalStateException } from '@ivy/kotlin/Kotlin';
 
 const SCHEMAS_DIR = path.resolve(import.meta.dirname, '../resources/room-schemas');
@@ -77,7 +71,7 @@ function createSqlOf(entity: EntityBundle): string {
   return entity.createSql.replace('${TABLE_NAME}', entity.tableName);
 }
 
-// ---------------------------------------------------------------- TableInfo (runtime `@ivy/android/room/TableInfo`)
+// ---------------------------------------------------------------- TableInfo (runtime `@ivy/core/db/tableInfo`)
 
 /** The expected `TableInfo` of an entity in Room's exported schema JSON. */
 function expectedTableInfo(entity: EntityBundle): TableInfo {
@@ -272,7 +266,7 @@ export class SupportSQLiteDatabase {
 
 export class MigrationTestHelper {
   private readonly managedDatabases: SupportSQLiteDatabase[] = [];
-  private readonly managedRooms: RoomDatabase[] = [];
+  private readonly managedConnections: SQLiteDatabase[] = [];
 
   /**
    * @param databaseName the `@Database` class name (folder of the exported schemas)
@@ -302,7 +296,7 @@ export class MigrationTestHelper {
     return support;
   }
 
-  /** Runs the migrations through the production `RoomDatabase.open` and validates the result against `version`. */
+  /** Runs the migrations through the production `prepareDatabase` and validates the result against `version`. */
   async runMigrationsAndValidate(
     name: string,
     version: number,
@@ -310,28 +304,22 @@ export class MigrationTestHelper {
     ...migrations: Migration[]
   ): Promise<SupportSQLiteDatabase> {
     const schema = loadSchema(this.databaseName, version);
-    const room = await Effect.runPromise(
-      RoomDatabase.open({
-        name,
-        directory: this.directory,
-        schema: {
-          version,
-          identityHash: schema.database.identityHash,
-          createSql: schema.database.entities.map(createSqlOf),
-        },
-        migrations: [...migrations, ...this.autoMigrations],
-      }),
+    const db = openDatabaseSync(name, {}, this.directory);
+    this.managedConnections.push(db);
+    prepareDatabase(
+      db,
+      { version, identityHash: schema.database.identityHash, createSql: schema.database.entities.map(createSqlOf) },
+      [...migrations, ...this.autoMigrations],
     );
-    this.managedRooms.push(room);
-    validateSchema(room.db, schema, validateDroppedTables);
-    const support = new SupportSQLiteDatabase(room.db);
+    validateSchema(db, schema, validateDroppedTables);
+    const support = new SupportSQLiteDatabase(db);
     this.managedDatabases.push(support);
     return support;
   }
 
-  /** Validates an already opened Room database against the exported schema of `version`. */
-  validate(room: RoomDatabase, version: number, validateDroppedTables = true): void {
-    validateSchema(room.db, loadSchema(this.databaseName, version), validateDroppedTables);
+  /** Validates an already opened database against the exported schema of `version`. */
+  validate(db: SQLiteDatabase, version: number, validateDroppedTables = true): void {
+    validateSchema(db, loadSchema(this.databaseName, version), validateDroppedTables);
   }
 
   /** JUnit rule `finished()`: closes every database the helper opened. */
@@ -343,12 +331,19 @@ export class MigrationTestHelper {
         // already closed
       }
     }
-    for (const room of this.managedRooms.splice(0)) {
+    for (const db of this.managedConnections.splice(0)) {
       try {
-        room.db.closeSync();
+        db.closeSync();
       } catch {
         // already closed
       }
     }
   }
+}
+
+/** The app migration that starts at `from` (`@ivy/core/db/migrations`). */
+export function migrationFrom(from: number): Migration {
+  const m = appMigrations.find((it) => it.from === from);
+  if (m == null) throw new Error(`no migration from ${from}`);
+  return m;
 }
