@@ -8,6 +8,12 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **Expo-native architecture (user, 2026-10-20) — SUPERSEDES the "1:1 port of the logic" decision below:** the
+  whole codebase moves to Expo's / React Native's own architecture instead of emulating Kotlin/Android (Activity,
+  Application, Intents, Compose runtime, ViewModel store, Room, DataStore, WorkManager, Ktor, java.*, kotlin.*, Hilt,
+  R resources). Behaviour stays the same (Kotlin code remains the functional reference); the SQLite schema and the Ivy
+  backup/CSV formats stay compatible (data compat is not an emulation). PKGMAP 1:1 mapping is retired as code moves.
+  Plan + progress: "Iteration 9 — Expo-native re-architecture" below.
 - **Fresh UI (2026-10-19, user decision):** never migrate the legacy design. The UI is **not** ported 1:1: every screen,
   component and modal is designed fresh with a new design system ("Fresh UI"), built against the 1:1-ported
   ViewModel/state/event contracts. Kotlin UI files are kept only as a functional reference (what a screen shows/does).
