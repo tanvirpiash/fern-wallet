@@ -27,10 +27,13 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
     round trip); CSV export is UTF-16+BOM like Ivy; UTF-8 backups now also import. `src/kotlinx/serialization.ts` +
     entity specs remain only for the Room adapter / legacy `.create()` (go in D2a/C). 94 files / 933 tests.
   - When an agent reports: merge (see "Merge procedure"), run gates, update this section + STATUS.
-- **Running:** **D2a** repositories layer (launched 2026-10-20 after D1+D4 merged) — branch
-  `worktree-agent-a62e86be16a4b648f` (if this session is gone: check `git branch --list 'worktree-*'`; merge it if its
-  last commit passes the gates, else relaunch D2a from this file).
-- **Next after D2a:** D2b ∥ D3, then C.
+- ~~D2a~~ **merged** (`2ba864f`): plain repository functions returning table models —
+  `src/features/{accounts,categories,tags}/logic/*.ts`, `src/features/transactions/logic/transactionRules.ts`
+  (TransactionMapper rules + all TransactionRepository reads), `src/features/settings/logic/currency.ts`,
+  `src/core/values.ts`; equivalence-tested on 4 data sets (`test/repositoryDataSets.ts`). No new code uses the old
+  repositories/mappers; they remain only as thin adapters for legacy Acts/Logic (bridge `src/data/repository/
+  tableModels.ts`). DataObserver/RepositoryMemo/old mappers deleted. 91 files / 941 tests.
+- **Next:** D2b (read Acts) ∥ D3 (deprecated/ + writers) — launch both from this file; then C.
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 
 ## Decisions (fixed)
