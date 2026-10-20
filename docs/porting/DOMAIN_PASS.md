@@ -27,7 +27,10 @@ except the parts listed under "Keep", no `effect` / `mobx` / `mobx-react-lite` d
     round trip); CSV export is UTF-16+BOM like Ivy; UTF-8 backups now also import. `src/kotlinx/serialization.ts` +
     entity specs remain only for the Room adapter / legacy `.create()` (go in D2a/C). 94 files / 933 tests.
   - When an agent reports: merge (see "Merge procedure"), run gates, update this section + STATUS.
-- **Next:** D2a (repositories layer) — D1 + D4 are merged, so it can start; then D2b ∥ D3, then C.
+- **Running:** **D2a** repositories layer (launched 2026-10-20 after D1+D4 merged) — branch
+  `worktree-agent-a62e86be16a4b648f` (if this session is gone: check `git branch --list 'worktree-*'`; merge it if its
+  last commit passes the gates, else relaunch D2a from this file).
+- **Next after D2a:** D2b ∥ D3, then C.
 - Find agents' branches: `git branch --list 'worktree-*'`, `git worktree list`.
 
 ## Decisions (fixed)
