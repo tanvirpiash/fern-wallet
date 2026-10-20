@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
-import { PlannedPaymentsScreen } from '@ivy/fern/screens/transactions/PlannedPaymentsScreen';
-import { RestartOnFocus } from '@ivy/navigation/routing';
+import { PlannedPaymentsScreen } from '@ivy/features/planned/screens/PlannedPaymentsScreen';
 
 export default function PlannedPaymentsRoute(): ReactNode {
-  return (
-    <RestartOnFocus>
-      <PlannedPaymentsScreen />
-    </RestartOnFocus>
-  );
+  return <PlannedPaymentsScreen />;
 }
