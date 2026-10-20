@@ -1,0 +1,111 @@
+/**
+ * The `budgets` table (Kotlin `BudgetDao` + `WriteBudgetDao`). Category/account ids are stored comma-separated in
+ * `categoryIdsSerialized`/`accountIdsSerialized`. `isSynced`/`isDeleted` are obsolete cloud-sync columns.
+ */
+import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
+
+export const BUDGETS_TABLE = 'budgets';
+
+export interface Budget {
+  readonly name: string;
+  readonly amount: number;
+  readonly categoryIdsSerialized: string | null;
+  readonly accountIdsSerialized: string | null;
+  readonly isSynced: boolean;
+  readonly isDeleted: boolean;
+  readonly orderId: number;
+  readonly id: string;
+}
+
+export interface BudgetRow {
+  readonly name: string;
+  readonly amount: number;
+  readonly categoryIdsSerialized: string | null;
+  readonly accountIdsSerialized: string | null;
+  readonly isSynced: number;
+  readonly isDeleted: number;
+  readonly orderId: number;
+  readonly id: string;
+}
+
+const COLUMNS = [
+  'name',
+  'amount',
+  'categoryIdsSerialized',
+  'accountIdsSerialized',
+  'isSynced',
+  'isDeleted',
+  'orderId',
+  'id',
+] as const;
+
+export function toBudget(row: BudgetRow): Budget {
+  return {
+    name: row.name,
+    amount: row.amount,
+    categoryIdsSerialized: row.categoryIdsSerialized ?? null,
+    accountIdsSerialized: row.accountIdsSerialized ?? null,
+    isSynced: toBoolean(row.isSynced),
+    isDeleted: toBoolean(row.isDeleted),
+    orderId: row.orderId,
+    id: row.id,
+  };
+}
+
+export function toBudgetRow(value: Budget): BudgetRow {
+  return { ...value, isSynced: fromBoolean(value.isSynced), isDeleted: fromBoolean(value.isDeleted) };
+}
+
+// ---------------------------------------------------------------- reads (BudgetDao)
+
+export async function findAll(): Promise<Budget[]> {
+  const rows = await queryAll<BudgetRow>('SELECT * FROM budgets WHERE isDeleted = 0 ORDER BY orderId ASC');
+  return rows.map(toBudget);
+}
+
+export async function findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Promise<Budget[]> {
+  const rows = await queryAll<BudgetRow>('SELECT * FROM budgets WHERE isSynced = :synced AND isDeleted = :deleted', {
+    synced,
+    deleted,
+  });
+  return rows.map(toBudget);
+}
+
+export async function findById(id: string): Promise<Budget | null> {
+  const row = await queryFirst<BudgetRow>('SELECT * FROM budgets WHERE id = :id', { id });
+  return row == null ? null : toBudget(row);
+}
+
+export async function findMaxOrderNum(): Promise<number | null> {
+  return queryScalar<number>('SELECT MAX(orderId) FROM budgets');
+}
+
+// ---------------------------------------------------------------- writes (WriteBudgetDao)
+
+const UPSERT = upsertSql(BUDGETS_TABLE, COLUMNS, ['id']);
+
+/** `@Upsert` */
+export async function save(value: Budget): Promise<void> {
+  await saveMany([value]);
+}
+
+/** `@Upsert` (one transaction) */
+export async function saveMany(values: readonly Budget[]): Promise<void> {
+  await executeMany(
+    BUDGETS_TABLE,
+    UPSERT,
+    values.map((v) => {
+      const row = toBudgetRow(v);
+      return COLUMNS.map((c) => row[c]);
+    }),
+  );
+}
+
+export async function deleteById(id: string): Promise<void> {
+  await execute('DELETE FROM budgets WHERE id = :id', { id });
+}
+
+export async function deleteAll(): Promise<void> {
+  await execute('DELETE FROM budgets');
+}

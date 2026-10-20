@@ -1,0 +1,94 @@
+/**
+ * The `categories` table (Kotlin `CategoryDao` + `WriteCategoryDao`). `isSynced`/`isDeleted` are obsolete cloud-sync
+ * columns kept for backwards compatibility.
+ */
+import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
+
+export const CATEGORIES_TABLE = 'categories';
+
+export interface Category {
+  readonly name: string;
+  readonly color: number;
+  readonly icon: string | null;
+  readonly orderNum: number;
+  readonly isSynced: boolean;
+  readonly isDeleted: boolean;
+  readonly id: string;
+}
+
+export interface CategoryRow {
+  readonly name: string;
+  readonly color: number;
+  readonly icon: string | null;
+  readonly orderNum: number;
+  readonly isSynced: number;
+  readonly isDeleted: number;
+  readonly id: string;
+}
+
+const COLUMNS = ['name', 'color', 'icon', 'orderNum', 'isSynced', 'isDeleted', 'id'] as const;
+
+export function toCategory(row: CategoryRow): Category {
+  return {
+    name: row.name,
+    color: row.color,
+    icon: row.icon ?? null,
+    orderNum: row.orderNum ?? 0,
+    isSynced: toBoolean(row.isSynced),
+    isDeleted: toBoolean(row.isDeleted),
+    id: row.id,
+  };
+}
+
+export function toCategoryRow(value: Category): CategoryRow {
+  return { ...value, isSynced: fromBoolean(value.isSynced), isDeleted: fromBoolean(value.isDeleted) };
+}
+
+// ---------------------------------------------------------------- reads (CategoryDao)
+
+export async function findAll(deleted = false): Promise<Category[]> {
+  const rows = await queryAll<CategoryRow>(
+    'SELECT * FROM categories WHERE isDeleted = :deleted ORDER BY orderNum ASC',
+    { deleted },
+  );
+  return rows.map(toCategory);
+}
+
+export async function findById(id: string): Promise<Category | null> {
+  const row = await queryFirst<CategoryRow>('SELECT * FROM categories WHERE id = :id', { id });
+  return row == null ? null : toCategory(row);
+}
+
+export async function findMaxOrderNum(): Promise<number | null> {
+  return queryScalar<number>('SELECT MAX(orderNum) FROM categories');
+}
+
+// ---------------------------------------------------------------- writes (WriteCategoryDao)
+
+const UPSERT = upsertSql(CATEGORIES_TABLE, COLUMNS, ['id']);
+
+/** `@Upsert` */
+export async function save(value: Category): Promise<void> {
+  await saveMany([value]);
+}
+
+/** `@Upsert` (one transaction) */
+export async function saveMany(values: readonly Category[]): Promise<void> {
+  await executeMany(
+    CATEGORIES_TABLE,
+    UPSERT,
+    values.map((v) => {
+      const row = toCategoryRow(v);
+      return COLUMNS.map((c) => row[c]);
+    }),
+  );
+}
+
+export async function deleteById(id: string): Promise<void> {
+  await execute('DELETE FROM categories WHERE id = :id', { id });
+}
+
+export async function deleteAll(): Promise<void> {
+  await execute('DELETE FROM categories');
+}
