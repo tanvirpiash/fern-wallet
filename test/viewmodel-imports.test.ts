@@ -10,7 +10,6 @@ import { HomeViewModel } from '@ivy/home/HomeViewModel';
 import { drawables } from '@ivy/R/drawables';
 import { fontAssets } from '@ivy/R/font';
 import { SearchViewModel } from '@ivy/search/SearchViewModel';
-import { SettingsViewModel } from '@ivy/settings/SettingsViewModel';
 import { ComposeViewModel } from '@ivy/ui/ComposeViewModel';
 
 describe('ViewModel modules import on Node', () => {
@@ -18,7 +17,6 @@ describe('ViewModel modules import on Node', () => {
     ['DriveBackupViewModel', DriveBackupViewModel],
     ['HomeViewModel', HomeViewModel],
     ['SearchViewModel', SearchViewModel],
-    ['SettingsViewModel', SettingsViewModel],
   ] as const)('%s', (_name, viewModel) => {
     expect(viewModel.prototype).toBeInstanceOf(ComposeViewModel);
   });

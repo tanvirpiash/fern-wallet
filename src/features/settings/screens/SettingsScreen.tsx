@@ -1,13 +1,11 @@
 /**
- * Settings (Fresh UI). Logic = Kotlin `SettingsScreen` / `SettingsViewModel` 1:1 (same items, events, navigation
- * targets and confirmations); the layout is the Fern "grouped list" design, not the legacy one.
+ * Settings: profile (name, currency), import & export, app settings, privacy switches, attributions, delete all data,
+ * version. Same items, navigation targets and confirmations as the Kotlin `SettingsScreen`; Fern "grouped list" layout.
  */
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Theme } from '@ivy/base/legacy/Theme';
-import { composable } from '@ivy/compose/runtime';
-import { screenScopedViewModel } from '@ivy/compose/viewmodel';
+import { t } from '@ivy/core/i18n';
 import { CurrencyPicker } from '@ivy/fern/components';
 import {
   Avatar,
@@ -27,12 +25,10 @@ import {
   useFern,
   type FernIcon,
 } from '@ivy/fern/ui';
-import { rootScreen } from '@ivy/legacy/IvyComposeApp';
 import { Routes } from '@ivy/navigation/Screens';
-import { SettingsEvent } from '@ivy/settings/SettingsEvent';
-import { SettingsViewModel } from '@ivy/settings/SettingsViewModel';
+import { Theme } from '../data/settings';
+import { useSettingsScreen } from '../hooks/useSettingsScreen';
 import { NameSheet, StartDayOfMonthSheet } from './SettingsSheets';
-import { t } from '@ivy/core/i18n';
 
 type Overlay = 'none' | 'currency' | 'name' | 'startDay' | 'deleteAll' | 'deleteAllFinal';
 
@@ -42,16 +38,11 @@ type Overlay = 'none' | 'currency' | 'name' | 'startDay' | 'deleteAll' | 'delete
  * rather than shown as a destructive action that deletes nothing.
  */
 
-/** NOTE(port): Kotlin `BoxWithConstraintsScope.SettingsScreen()` — the scope receiver is dropped. */
-export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
-  const viewModel = screenScopedViewModel(SettingsViewModel);
-  const uiState = viewModel.uiState();
-  const root = rootScreen();
+export function SettingsScreen(): ReactNode {
+  const s = useSettingsScreen();
   const { space } = useFern();
   const [overlay, setOverlay] = useState<Overlay>('none');
   const close = (): void => setOverlay('none');
-  const onEvent = (e: SettingsEvent): void => viewModel.onEvent(e);
-  const startDateOfMonth = Number.parseInt(uiState.startDateOfMonth, 10) || 1;
 
   const switchRow = (
     key: string,
@@ -75,8 +66,8 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
     <Screen scroll topBar={<TopBar title={t('settings')} onBack={() => router.back()} border />}>
       {/* ---------------------------------------------------------------- profile */}
       <ProfileCard
-        name={uiState.name}
-        currencyCode={uiState.currencyCode}
+        name={s.name}
+        currencyCode={s.currencyCode}
         onEditName={() => setOverlay('name')}
         onEditCurrency={() => setOverlay('currency')}
         style={{ marginTop: space.l }}
@@ -89,15 +80,10 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
           icon={Icons.Spreadsheet}
           title={t('export_to_csv')}
           subtitle={t('do_not_use_for_backup_purposes')}
-          onPress={() => onEvent(SettingsEvent.ExportToCsv({ rootScreen: root }))}
+          onPress={s.exportToCsv}
           chevron
         />
-        <ListRow
-          icon={Icons.ShieldCheck}
-          title={t('backup_data')}
-          onPress={() => onEvent(SettingsEvent.BackupData({ rootScreen: root }))}
-          chevron
-        />
+        <ListRow icon={Icons.ShieldCheck} title={t('backup_data')} onPress={s.backupData} chevron />
         <ListRow
           icon={Icons.Drive}
           title={t('google_drive_backup')}
@@ -116,10 +102,10 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
       <SectionHeader title={t('app_settings')} />
       <ListGroup>
         <ListRow
-          icon={themeIcon(uiState.currentTheme)}
-          title={themeLabel(uiState.currentTheme)}
+          icon={themeIcon(s.currentTheme)}
+          title={themeLabel(s.currentTheme)}
           subtitle={t('tap_to_switch_theme')}
-          onPress={() => onEvent(SettingsEvent.SwitchTheme)}
+          onPress={s.switchTheme}
           trailing={<Icon icon={Icons.Recurring} size={18} color="textSubtle" />}
         />
         {/* NOTE(port): no Language row — the app's only language is English (user decision). */}
@@ -132,7 +118,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
         <ListRow
           icon={Icons.CalendarDays}
           title={t('start_date_of_month')}
-          value={`${startDateOfMonth}`}
+          value={`${s.startDateOfMonth}`}
           onPress={() => setOverlay('startDay')}
           chevron
         />
@@ -146,39 +132,32 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
 
       <SectionHeader title="Privacy & display" />
       <ListGroup>
-        {switchRow('lock', Icons.Fingerprint, t('lock_app'), uiState.lockApp, (lockApp) =>
-          onEvent(SettingsEvent.SetLockApp({ lockApp })),
-        )}
-        {switchRow(
-          'notifications',
-          Icons.Bell,
-          t('show_notifications'),
-          uiState.showNotifications,
-          (showNotifications) => onEvent(SettingsEvent.SetShowNotifications({ showNotifications })),
+        {switchRow('lock', Icons.Fingerprint, t('lock_app'), s.toggles.lockApp, (v) => s.setToggle('lockApp', v))}
+        {switchRow('notifications', Icons.Bell, t('show_notifications'), s.toggles.showNotifications, (v) =>
+          s.setToggle('showNotifications', v),
         )}
         {switchRow(
           'hideBalance',
           Icons.Hide,
           t('hide_balance'),
-          uiState.hideCurrentBalance,
-          (hideCurrentBalance) => onEvent(SettingsEvent.SetHideCurrentBalance({ hideCurrentBalance })),
+          s.toggles.hideCurrentBalance,
+          (v) => s.setToggle('hideCurrentBalance', v),
           t('hide_balance_description'),
         )}
         {switchRow(
           'hideIncome',
           Icons.Hide,
           t('hide_income'),
-          uiState.hideIncome,
-          (hideIncome) => onEvent(SettingsEvent.SetHideIncome({ hideIncome })),
+          s.toggles.hideIncome,
+          (v) => s.setToggle('hideIncome', v),
           t('hide_income_description'),
         )}
         {switchRow(
           'transfers',
           Icons.Transfer,
           t('transfers_as_income_expense'),
-          uiState.treatTransfersAsIncomeExpense,
-          (treatTransfersAsIncomeExpense) =>
-            onEvent(SettingsEvent.SetTransfersAsIncomeExpense({ treatTransfersAsIncomeExpense })),
+          s.toggles.treatTransfersAsIncomeExpense,
+          (v) => s.setToggle('treatTransfersAsIncomeExpense', v),
           t('transfers_as_income_expense_description'),
         )}
       </ListGroup>
@@ -210,7 +189,7 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
         tabular
         style={{ marginTop: space.xxl, paddingHorizontal: space.l, paddingVertical: space.m }}
       >
-        {`${root.buildVersionName} (${root.buildVersionCode})`}
+        {s.versionLabel}
       </FText>
 
       {/* ---------------------------------------------------------------- overlays */}
@@ -218,20 +197,15 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
         visible={overlay === 'currency'}
         onDismiss={close}
         title={t('set_currency')}
-        selected={uiState.currencyCode}
-        onSelect={(newCurrency) => onEvent(SettingsEvent.SetCurrency({ newCurrency }))}
+        selected={s.currencyCode}
+        onSelect={s.setCurrency}
       />
-      <NameSheet
-        visible={overlay === 'name'}
-        onDismiss={close}
-        name={uiState.name}
-        onSave={(newName) => onEvent(SettingsEvent.SetName({ newName }))}
-      />
+      <NameSheet visible={overlay === 'name'} onDismiss={close} name={s.name} onSave={s.setName} />
       <StartDayOfMonthSheet
         visible={overlay === 'startDay'}
         onDismiss={close}
-        selected={startDateOfMonth}
-        onSelect={(startDate) => onEvent(SettingsEvent.SetStartDateOfMonth({ startDate }))}
+        selected={s.startDateOfMonth}
+        onSelect={s.setStartDayOfMonth}
       />
       {/* Kotlin: two-step confirmation for deleting all user data */}
       <Dialog
@@ -252,17 +226,13 @@ export const SettingsScreen = composable(function SettingsScreen(): ReactNode {
         confirmLabel={t('delete')}
         onConfirm={() => {
           close();
-          onEvent(SettingsEvent.DeleteAllUserData);
+          s.deleteAllUserData();
         }}
       />
-      <ProgressDialog
-        visible={uiState.progressState}
-        title={t('exporting_data')}
-        message={t('exporting_data_description')}
-      />
+      <ProgressDialog visible={s.exporting} title={t('exporting_data')} message={t('exporting_data_description')} />
     </Screen>
   );
-});
+}
 
 // ---------------------------------------------------------------- profile card
 
