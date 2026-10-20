@@ -4,8 +4,7 @@
  * without the accounts excluded from the balance (`walletBalance`).
  */
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { toCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
+import { currentMonthPeriod, toRange, toClosedRange } from '@ivy/core/time/period';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
 import { findAllAccounts, saveAccounts } from './accounts';
 import { accountsData, walletBalance, type AccountData } from './balance';
@@ -24,7 +23,7 @@ export interface AccountsTabData {
 
 /** The current month for `startDayOfMonth` ("this must be monthly"). */
 function currentMonthRange(startDayOfMonth: number) {
-  return toCloseTimeRange(toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth));
+  return toClosedRange(toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth));
 }
 
 export async function loadAccountsTab(startDayOfMonth: number): Promise<AccountsTabData> {

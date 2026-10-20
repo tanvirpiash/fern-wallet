@@ -4,11 +4,10 @@
  * FlatList).
  */
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
-import { Icon as ComposeIcon, drawableIdentifier, painterResource } from '@ivy/compose/image';
-import { Color } from '@ivy/compose/ui/graphics';
-import { Modifier } from '@ivy/compose/ui/Modifier';
-import { format, shortenAmount, shouldShortAmount } from '@ivy/legacy/utils/AmountFormatting';
+import { Image, View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import { formatAmount, shortenAmount, shouldShortAmount } from '@ivy/core/money/format';
+import { drawables } from './drawables';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { argbToHex, Card, Divider, FText, Icon, onColor, resolveColor, Tappable, type ColorRef } from './primitives';
@@ -28,7 +27,46 @@ const GLYPH: Record<ItemIconSize, number> = { s: 24, m: 32, l: 48 };
 export function customIconDrawable(iconName: string | null, size: ItemIconSize): string | null {
   if (iconName == null) return null;
   const normalized = iconName.replaceAll(' ', '').trim().toLowerCase();
-  return drawableIdentifier(`ic_custom_${normalized}_${size}`) ?? drawableIdentifier(normalized);
+  const name = `ic_custom_${normalized}_${size}`;
+  return drawables[name] != null ? name : drawables[normalized] != null ? normalized : null;
+}
+
+/** Kotlin Compose SrcIn tint of a vector: every painted color becomes `hex` (per-element opacity kept). */
+const tintCache = new Map<string, string>();
+function tintSvg(svg: string, hex: string): string {
+  const key = `${hex}|${svg}`;
+  let out = tintCache.get(key);
+  if (out === undefined) {
+    out = svg
+      .replace(/(fill|stroke)="(?!none)[^"]*"/g, `$1="${hex}"`)
+      .replace(/stop-color="[^"]*"/g, `stop-color="${hex}"`);
+    tintCache.set(key, out);
+  }
+  return out;
+}
+
+/** A drawable of `drawables` as a `size` × `size` glyph tinted `#RRGGBB` (other XML drawables draw nothing). */
+function DrawableGlyph({ name, size, tint }: { name: string; size: number; tint: string }): ReactNode {
+  const entry = drawables[name];
+  const hex = tint.slice(0, 7).toUpperCase();
+  if (entry?.kind === 'vector') {
+    return (
+      <View style={{ width: size, height: size }} pointerEvents="none">
+        <SvgXml xml={tintSvg(entry.svg, hex)} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
+      </View>
+    );
+  }
+  if (entry?.kind === 'bitmap') {
+    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+    return (
+      <Image
+        source={entry.source}
+        resizeMode="contain"
+        style={{ width: size, height: size, tintColor: `rgb(${rgb})` }}
+      />
+    );
+  }
+  return null;
 }
 
 /**
@@ -75,11 +113,7 @@ export function ItemIcon({
       ]}
     >
       {drawable ? (
-        <ComposeIcon
-          painter={painterResource(drawable)}
-          tint={Color(parseInt(`FF${fg.slice(1, 7)}`, 16))}
-          modifier={Modifier.size(GLYPH[size])}
-        />
+        <DrawableGlyph name={drawable} size={GLYPH[size]} tint={fg} />
       ) : (
         <Icon icon={fallback} size={Math.round(tile * 0.5)} color={fg} />
       )}
@@ -132,7 +166,7 @@ export function MoneyText({
   const ink: ColorRef = color ?? (colored && kind !== 'neutral' ? kind : 'text');
   const sign = showSign ? (kind === 'income' ? '+' : kind === 'expense' ? '−' : '') : amount < 0 ? '−' : '';
   const abs = Math.abs(amount);
-  const number = compact && shouldShortAmount(abs) ? shortenAmount(abs) : format(abs, currency);
+  const number = compact && shouldShortAmount(abs) ? shortenAmount(abs) : formatAmount(abs, currency);
   const value = hidden ? '••••' : `${sign}${number}`;
   return (
     <View

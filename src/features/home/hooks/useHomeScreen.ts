@@ -7,8 +7,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { TransactionType } from '@ivy/base/model/TransactionType';
 import { setTheme } from '@ivy/core/appContext';
 import type { TimePeriod } from '@ivy/core/time/period';
 import { Routes } from '@ivy/navigation/Screens';
@@ -19,7 +17,7 @@ import { selectMainTab } from '@ivy/features/main/hooks/useMainTab';
 import { PLANNED_PAYMENT_RULES_TABLE } from '@ivy/features/planned/data/plannedPaymentRules';
 import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@ivy/features/tags/data/tags';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import { TRANSACTIONS_TABLE, TransactionType } from '@ivy/features/transactions/data/transactions';
 import { useShowAccountColors } from '@ivy/features/transactions/hooks/useShowAccountColors';
 import { type CustomerJourneyCard, dismissCustomerJourneyCard } from '../logic/customerJourney';
 import {
@@ -34,6 +32,7 @@ import {
   type HomePeriod,
 } from '../logic/homeActions';
 import { loadHome } from '../logic/loadHome';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 const TABLES = [
   ACCOUNTS_TABLE,
@@ -177,8 +176,8 @@ export function useHomeScreen() {
     },
     onExpensesClick: () => router.push(Routes.pieChart.href({ type: TransactionType.EXPENSE })),
 
-    payOrGet: (transaction: Transaction) => void payOrGet(transaction).catch(logFailure('pay or get')),
-    skip: (transaction: Transaction) => void skipTransaction(transaction).catch(logFailure('skip')),
+    payOrGet: (transaction: TransactionItem) => void payOrGet(transaction).catch(logFailure('pay or get')),
+    skip: (transaction: TransactionItem) => void skipTransaction(transaction).catch(logFailure('skip')),
     skipAllVisible,
     setSkipAllVisible,
     /** skips every overdue planned payment */

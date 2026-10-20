@@ -9,7 +9,7 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { localDecimalSeparator, localGroupingSeparator } from '@ivy/legacy/utils/AmountFormatting';
+import { decimalSeparator, groupingSeparator } from '@ivy/core/money/format';
 import { Icons } from '../icons';
 import { FText, Icon, Tappable } from '../primitives';
 import { useFern } from '../theme/FernTheme';
@@ -36,8 +36,8 @@ export function useAmountInput({
   const press = useCallback((key: AmountKey) => setExpression((e) => pressKey(e, key, decimals)), [decimals]);
   const set = useCallback((amount: number | null) => setExpression(fromNumber(amount, decimals)), [decimals]);
   return useMemo(() => {
-    const dec = localDecimalSeparator();
-    const group = localGroupingSeparator();
+    const dec = decimalSeparator();
+    const group = groupingSeparator();
     const value = evaluate(expression);
     const preview =
       hasOperator(expression) && value != null ? formatExpression(fromNumber(value, decimals), dec, group) : null;
@@ -168,7 +168,7 @@ export function Keypad({
                   <Icon icon={Icons.Backspace} size={22} color="text" />
                 ) : (
                   <FText variant="h2" color={k.op ? 'onPrimarySoft' : 'text'} tabular>
-                    {k.key === 'dot' ? localDecimalSeparator() : (k.label ?? k.key)}
+                    {k.key === 'dot' ? decimalSeparator() : (k.label ?? k.key)}
                   </FText>
                 )}
               </Tappable>

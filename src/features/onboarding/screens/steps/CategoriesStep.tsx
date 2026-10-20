@@ -5,8 +5,7 @@ import { View } from 'react-native';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { CategoryEditSheet, CategoryRow } from '@ivy/fern/components';
 import { Button, Card, Divider, FText, Icons, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
-import type { ImmutableList } from '@ivy/kotlin/collections';
-import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { toLowerCaseLocal } from '@ivy/core/text';
 import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../components';
 import { t } from '@ivy/core/i18n';
@@ -29,8 +28,8 @@ export function CategoriesStep({
   onDone,
   onSkip,
 }: {
-  categories: ImmutableList<Category>;
-  suggestions: ImmutableList<CreateCategoryData>;
+  categories: readonly Category[];
+  suggestions: readonly CreateCategoryData[];
   onBack: () => void;
   onCreateCategory: (data: CreateCategoryData) => void;
   onEditCategory: (updatedCategory: Category) => void;

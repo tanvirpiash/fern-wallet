@@ -4,7 +4,6 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
 import { notBlankTrimmed } from '@ivy/core/values';
 import { newTag } from '@ivy/features/tags/logic/tags';
 import type { Tag } from '@ivy/features/tags/data/tags';
@@ -27,8 +26,6 @@ import {
   FormLabel,
   IconNameField,
   IconPicker,
-  isDateDivider,
-  isTransaction,
   LoanCard,
   PeriodChooser,
   ReorderItemLabel,
@@ -39,10 +36,10 @@ import {
 } from '@ivy/fern/components';
 import { BudgetCard } from '@ivy/features/budgets/screens/BudgetCard';
 import { Banner, Button, Col, ColorDot, ItemIcon, Row, SectionHeader, Sheet, useFern } from '@ivy/fern/ui';
-import { UUID } from '@ivy/kotlin/UUID';
 import { toDisplayShort, type TimePeriod } from '@ivy/core/time/period';
 import { makeSampleData, type SampleData } from './sampleData';
 import { nowLocal } from '@ivy/core/time/clock';
+import { type TransactionItem, isDateDivider, isTransaction } from '@ivy/features/transactions/logic/transactionItem';
 
 type Open =
   | 'history'
@@ -75,8 +72,8 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
   const [currency, setCurrency] = useState('EUR');
   const [icon, setIcon] = useState<string | null>('groceries');
   const [color, setColor] = useState<number>(0xff2e9e6b | 0);
-  const [accountId, setAccountId] = useState<UUID | null>(data.accounts[0].id);
-  const [categoryId, setCategoryId] = useState<UUID | null>(data.categories[0].id);
+  const [accountId, setAccountId] = useState<string | null>(data.accounts[0].id);
+  const [categoryId, setCategoryId] = useState<string | null>(data.categories[0].id);
   const [period, setPeriod] = useState<TimePeriod>(data.period);
   const [amount, setAmount] = useState(24.5);
   const [tags, setTags] = useState<readonly Tag[]>(data.tags);
@@ -86,7 +83,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
   const [order, setOrder] = useState(data.accountsData);
   const close = (): void => setOpen(null);
   const say = (s: string): void => setLog(s);
-  const trnSay = (what: string) => (t: Transaction) => say(`${what}: ${t.title ?? t.type}`);
+  const trnSay = (what: string) => (t: TransactionItem) => say(`${what}: ${t.title ?? t.type}`);
   const periodLabel = toDisplayShort(period, 1);
 
   const shownTags = tagQuery === '' ? tags : tags.filter((t) => t.name.includes(tagQuery));

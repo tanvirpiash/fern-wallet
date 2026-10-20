@@ -7,9 +7,11 @@ import type { Instant } from '@js-joda/core';
 import { execute, executeMany, queryAll, queryFirst } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
-import { LoanRecordType } from '@ivy/base/model/LoanRecordType';
 
-export { LoanRecordType };
+export enum LoanRecordType {
+  INCREASE = 'INCREASE',
+  DECREASE = 'DECREASE',
+}
 
 export const LOAN_RECORDS_TABLE = 'loan_records';
 

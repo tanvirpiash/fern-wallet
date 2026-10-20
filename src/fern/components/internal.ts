@@ -4,9 +4,8 @@
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { UUID } from '@ivy/kotlin/UUID';
 import { Routes } from '@ivy/navigation/Screens';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 // ---------------------------------------------------------------- sheets
 
@@ -40,16 +39,16 @@ export function useStickyValue<T>(value: T | null): T | null {
 // ---------------------------------------------------------------- navigation
 
 /** Kotlin `onTransactionClick`: every history item (planned ones too) opens `EditTransactionScreen`. */
-export function openTransaction(transaction: Transaction): void {
+export function openTransaction(transaction: TransactionItem): void {
   router.push(Routes.editTransaction.href({ initialTransactionId: transaction.id, type: transaction.type }));
 }
 
 /** Kotlin account badge tap: the account's transactions. */
-export function openAccountTransactions(accountId: UUID): void {
+export function openAccountTransactions(accountId: string): void {
   router.push(Routes.transactions.href({ accountId, categoryId: null }));
 }
 
 /** Kotlin category badge tap: the category's transactions. */
-export function openCategoryTransactions(categoryId: UUID): void {
+export function openCategoryTransactions(categoryId: string): void {
   router.push(Routes.transactions.href({ accountId: null, categoryId }));
 }

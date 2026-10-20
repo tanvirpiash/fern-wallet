@@ -26,13 +26,13 @@ import {
 import { Button, Card, Dialog, Divider, IconButton, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import type { LoanRecordEdit, NewLoanRecordData } from '../logic/loanWrites';
 import type { LoanRecordModalData } from '../logic/modals';
 import { notBlankTrimmed, ToggleRow } from './shared';
 import { toLocalDateTime } from '@ivy/core/time/clock';
+import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
 
 export interface LoanRecordSheetProps {
   /** the screen's `loanRecordModalData`: null = closed, `loanRecord == null` = create */
@@ -145,7 +145,7 @@ function LoanRecordSheetBody({
   };
 
   const onAccountSelected = (it: Account): void => {
-    const newCurrency = it.currency ?? getDefaultFIATCurrency().currencyCode;
+    const newCurrency = it.currency ?? defaultFiatCurrencyCode();
     // Kotlin order: `selectedAcc` is still the previous account here
     const visibleNow =
       initialRecord?.convertedAmount != null && selectedAcc != null && newCurrency === data.baseCurrency;

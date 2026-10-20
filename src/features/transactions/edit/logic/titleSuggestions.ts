@@ -3,7 +3,7 @@
  * titles starting with the typed text, then the titles used in the category, then — while fewer than
  * `SUGGESTIONS_LIMIT` — the titles used in the account; each group by most used first, words capitalized.
  */
-import { capitalizeWords } from '@ivy/legacy/utils/UtilExt';
+import { capitalizeWords } from '@ivy/core/text';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 
 export const SUGGESTIONS_LIMIT = 10;

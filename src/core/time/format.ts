@@ -12,9 +12,9 @@
 import { getCalendars } from 'expo-localization';
 import { LocalDateTime, ZoneOffset, type Instant, type LocalDate, type LocalTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
-import { DateTimeFormatter } from '@ivy/java/time';
-import { Locale } from '@ivy/java/util';
-import { toLocalDateTime, today } from './clock';
+import { Locale } from '@ivy/core/i18n/locale';
+import { nowUtc, todayUtc, toLocalDateTime, today, zone } from './clock';
+import { DateTimeFormatter } from './dateTimeFormatter';
 
 export interface DateStyle {
   /** Yesterday / Today / Tomorrow, else Mon / Tue / … / Sun */
@@ -75,4 +75,51 @@ export function formatInstant(instant: Instant, style: DateStyle): string {
 /** An instant's UTC date-time. */
 export function formatInstantUtc(instant: Instant, style: DateStyle): string {
   return formatDateTime(LocalDateTime.ofInstant(instant, ZoneOffset.UTC), style);
+}
+
+// ---------------------------------------------------------------- pattern texts (Kotlin DateExt)
+
+/** Kotlin `LocalDate.formatLocal(pattern)`: the date with a java.time pattern in the app locale. */
+export function formatDate(date: LocalDate, pattern = 'dd MMM yyyy'): string {
+  return DateTimeFormatter.ofPattern(pattern).withLocale(Locale.getDefault()).format(date);
+}
+
+/** Kotlin `formatDateOnly()`: "Mar. 05" */
+export function formatDateOnly(date: LocalDate): string {
+  return formatDate(date, 'MMM. dd');
+}
+
+/** Kotlin `formatDateOnlyWithYear()`: "05 Mar, 2024" */
+export function formatDateOnlyWithYear(date: LocalDate): string {
+  return formatDate(date, 'dd MMM, yyyy');
+}
+
+/** Kotlin `formatDateWeekDayLong()`: "Tuesday, 05 Mar" */
+export function formatDateWeekDayLong(date: LocalDate): string {
+  return formatDate(date, 'EEEE, dd MMM');
+}
+
+/** Kotlin `LocalDate.closeDay()`: Today / Yesterday / Tomorrow (relative to the UTC date), else null. */
+export function closeDay(date: LocalDate): string | null {
+  const todayDate = todayUtc();
+  if (date.equals(todayDate)) return t('today');
+  if (date.equals(todayDate.minusDays(1))) return t('yesterday');
+  if (date.equals(todayDate.plusDays(1))) return t('tomorrow');
+  return null;
+}
+
+/** Kotlin `LocalDate.formatNicely(pattern, patternNoWeekDay)`: "Today, 05 Mar", else the date with `pattern`. */
+export function formatDateNicely(date: LocalDate, pattern = 'EEE, dd MMM', patternNoWeekDay = 'dd MMM'): string {
+  const close = closeDay(date);
+  return close != null ? `${close}, ${formatDate(date, patternNoWeekDay)}` : formatDate(date, pattern);
+}
+
+/**
+ * Kotlin `timeNowUTC().getISOFormattedDateTime()`: "yyyyMMdd-HHmm" of the UTC now shifted by the device zone's offset
+ * (`convertUTCtoLocal`), for file names.
+ */
+export function fileTimestampNow(): string {
+  const utc = nowUtc();
+  const local = utc.plusSeconds(utc.atZone(zone()).offset().totalSeconds());
+  return DateTimeFormatter.ofPattern('yyyyMMdd-HHmm').withLocale(Locale.getDefault()).format(local.atZone(zone()));
 }

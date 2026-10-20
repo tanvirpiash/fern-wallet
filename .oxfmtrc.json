@@ -5,5 +5,5 @@
   "semi": true,
   "singleQuote": true,
   "trailingComma": "all",
-  "ignorePatterns": ["src/R/**", "android/**", "ios/**", "dist/**", "**/*.md", "test/resources/**"]
+  "ignorePatterns": ["src/fern/ui/drawables.ts", "android/**", "ios/**", "dist/**", "**/*.md", "test/resources/**"]
 }

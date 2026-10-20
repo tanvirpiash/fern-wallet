@@ -30,7 +30,7 @@ import {
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
 import { repositoryForm, writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
-import { toBigDecimal } from '@ivy/java/math';
+import { Money } from '@ivy/core/money/decimal';
 
 export { TransactionType, type Transaction };
 export { repositoryForm, writeTransaction };
@@ -149,7 +149,7 @@ export function loadedExchangeRate(
   const toAccountCurrency = accountList.find((acc) => acc.id === transaction.toAccountId)?.currency ?? null;
   return {
     showCard: toAccountCurrency !== (account?.currency ?? null),
-    exchangeRate: toBigDecimal(toAmount).div(toBigDecimal(transaction.amount)).toDouble(),
+    exchangeRate: Money.of(toAmount).div(Money.of(transaction.amount)).toNumber(),
     convertedAmount: toAmount,
     toCurrencyCode: toAccountCurrency,
     fromCurrencyCode: currency,

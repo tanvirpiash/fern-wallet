@@ -7,11 +7,11 @@ import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { findAll as findAccounts, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
 import { findAll as findCategories } from '@ivy/features/categories/data/categories';
 import { findAll as findSettings } from '@ivy/features/settings/data/settings';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
 import { importSkip, OnboardingStep, useOnboardingFlow } from '../logic/onboardingFlow';
 import { useOnboardingScreen } from './useOnboardingScreen';
+import { currencyInfo, defaultCurrency } from '@ivy/core/money/currency';
 
 type Screen = ReturnType<typeof useOnboardingScreen>;
 
@@ -71,7 +71,7 @@ describe('useOnboardingScreen', () => {
     expect(screen.current().step).toBe(OnboardingStep.SPLASH);
     await untilStep(screen, OnboardingStep.LOGIN);
     expect(await findSettings()).toHaveLength(1);
-    expect(screen.current().currency).toEqual(IvyCurrency.getDefault());
+    expect(screen.current().currency).toEqual(defaultCurrency());
   });
 
   it('fresh user: login → path → currency → accounts → categories → done', async () => {
@@ -89,7 +89,7 @@ describe('useOnboardingScreen', () => {
     await run(screen, () => screen.current().back(), OnboardingStep.CHOOSE_PATH);
     await run(screen, () => screen.current().startFresh(), OnboardingStep.CURRENCY);
 
-    const eur = IvyCurrency.fromCode('EUR')!;
+    const eur = currencyInfo('EUR')!;
     await run(screen, () => screen.current().setBaseCurrency(eur), OnboardingStep.ACCOUNTS);
     expect((await findSettings())[0].currency).toBe('EUR');
     expect(screen.current().currency.code).toBe('EUR');
@@ -144,7 +144,7 @@ describe('useOnboardingScreen', () => {
         id: '0a000000-0000-0000-0000-000000000001',
       },
     ]);
-    await act(async () => screen.current().setBaseCurrency(IvyCurrency.fromCode('USD')!));
+    await act(async () => screen.current().setBaseCurrency(currencyInfo('USD')!));
     await vi.waitFor(() => expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(true));
     expect(useOnboardingFlow.getState().isLogin).toBe(true);
   });
@@ -152,7 +152,7 @@ describe('useOnboardingScreen', () => {
   it('skipping accounts and categories preloads the defaults', async () => {
     const screen = await render();
     await untilStep(screen, OnboardingStep.LOGIN);
-    await run(screen, () => screen.current().setBaseCurrency(IvyCurrency.fromCode('USD')!), OnboardingStep.ACCOUNTS);
+    await run(screen, () => screen.current().setBaseCurrency(currencyInfo('USD')!), OnboardingStep.ACCOUNTS);
     await run(screen, () => screen.current().onAddAccountsSkip(), OnboardingStep.CATEGORIES);
     await vi.waitFor(async () => expect((await findAccounts()).map((it) => it.name)).toEqual(['Cash', 'Bank']));
     await act(async () => screen.current().onAddCategoriesSkip());

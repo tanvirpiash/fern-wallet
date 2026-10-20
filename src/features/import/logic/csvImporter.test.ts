@@ -8,9 +8,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseCsv } from '@ivy/com/opencsv';
+import { parseCsv } from '@ivy/core/csv/opencsv';
 import { queryAll } from '@ivy/core/db/database';
-import { Charsets, toByteArray } from '@ivy/java/nio/charset';
+import { encodeUtf16 } from '@ivy/features/backup/logic/textEncoding';
 import {
   CSV_RESOURCES,
   dumpWallet,
@@ -162,7 +162,7 @@ describe('CSV importer', () => {
 
   describe('importing a picked file', () => {
     it('reads an Ivy Wallet CSV as UTF-16', async () => {
-      const uri = tempFile('export.csv', toByteArray(readCsvResource('ivy-v1.csv'), Charsets.UTF_16));
+      const uri = tempFile('export.csv', encodeUtf16(readCsvResource('ivy-v1.csv')));
       const result = await importFile(uri, ImportType.IVY, noProgress);
       expect({ result, wallet: await dumpWallet() }).toEqual(golden['ivy-v1.csv']);
     });

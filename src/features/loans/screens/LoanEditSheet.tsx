@@ -30,13 +30,13 @@ import {
 import { Button, Card, Dialog, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { LoanType, type Loan } from '../data/loans';
 import type { NewLoanData } from '../logic/loanWrites';
 import type { LoanModalData } from '../logic/modals';
 import { notBlankTrimmed, ToggleRow } from './shared';
 import { toLocalDateTime } from '@ivy/core/time/clock';
+import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
 
 export interface LoanEditSheetProps {
   /** the screen's `loanModalData`: null = closed, `loan == null` = create */
@@ -237,7 +237,7 @@ function LoanEditSheetBody({
         selectedId={selectedAcc?.id ?? null}
         onSelect={(it) => {
           setSelectedAcc(it);
-          setCurrencyCode(it.currency ?? getDefaultFIATCurrency().currencyCode);
+          setCurrencyCode(it.currency ?? defaultFiatCurrencyCode());
         }}
         onAddNew={() => setNewAccountOpen(true)}
       />

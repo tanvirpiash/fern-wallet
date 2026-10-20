@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { resetTo } from '@ivy/navigation/routing';
 import {
   EditPlannedScreen,
@@ -11,6 +10,7 @@ import {
   TransactionsScreen,
 } from '@ivy/navigation/Screens';
 import { routerStub } from './stubs/expo-router';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 type HrefObject = { pathname: string; params: Record<string, string> };
 const asObject = (h: unknown): HrefObject => h as HrefObject;
@@ -47,7 +47,7 @@ describe('Routes', () => {
   });
 
   it('passes transaction lists by reference', () => {
-    const transactions = [{ id: 't-1' }, { id: 't-2' }] as unknown as Transaction[];
+    const transactions = [{ id: 't-1' }, { id: 't-2' }] as unknown as TransactionItem[];
     const pie = PieChartStatisticScreen({ type: TransactionType.EXPENSE, transactions, accountList: ['a-1'] });
     const params = asObject(Routes.pieChart.href(pie)).params;
     expect(params.transactions).toMatch(/^\d+$/);

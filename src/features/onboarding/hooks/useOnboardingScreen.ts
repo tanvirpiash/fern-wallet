@@ -11,11 +11,9 @@ import type { Category } from '@ivy/features/categories/data/categories';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import type { ImmutableList } from '@ivy/kotlin/collections';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { useBackHandler } from '@ivy/navigation/routing';
 import { Routes } from '@ivy/navigation/Screens';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import {
   accountSuggestions,
   categorySuggestions,
@@ -42,6 +40,7 @@ import {
   setOnboardingStep,
   useOnboardingFlow,
 } from '../logic/onboardingFlow';
+import { type CurrencyInfo, defaultCurrency } from '@ivy/core/money/currency';
 
 const SPLASH_MS = 1000;
 
@@ -79,17 +78,17 @@ export function useOnboardingScreen() {
   }, [isSystemDarkMode]);
   /** Kotlin registers the back handler once the settings row exists */
   const backHandling = useRef(false);
-  const [accountSuggestionList, setAccountSuggestions] = useState<ImmutableList<CreateAccountData>>([]);
-  const [categorySuggestionList, setCategorySuggestions] = useState<ImmutableList<CreateCategoryData>>([]);
+  const [accountSuggestionList, setAccountSuggestions] = useState<readonly CreateAccountData[]>([]);
+  const [categorySuggestionList, setCategorySuggestions] = useState<readonly CreateCategoryData[]>([]);
 
   const accounts = useQuery({ ...ACCOUNTS_QUERY, enabled: step === OnboardingStep.ACCOUNTS }).data ?? [];
   const categories = useQuery({ ...CATEGORIES_QUERY, enabled: step === OnboardingStep.CATEGORIES }).data ?? [];
 
   /** Kotlin `start`: the settings row (first start), then the splash for a second. */
   const start = useCallback(async (): Promise<void> => {
-    const defaultCurrency = IvyCurrency.getDefault();
-    useOnboardingFlow.setState({ currency: defaultCurrency });
-    await initSettings(darkMode.current, defaultCurrency.code);
+    const currency = defaultCurrency();
+    useOnboardingFlow.setState({ currency });
+    await initSettings(darkMode.current, currency.code);
     backHandling.current = true;
     if (useOnboardingFlow.getState().step === OnboardingStep.SPLASH) {
       await sleep(SPLASH_MS);
@@ -129,7 +128,7 @@ export function useOnboardingScreen() {
     setOnboardingStep(OnboardingStep.CATEGORIES);
   };
 
-  const setBaseCurrency = async (baseCurrency: IvyCurrency): Promise<void> => {
+  const setBaseCurrency = async (baseCurrency: CurrencyInfo): Promise<void> => {
     await updateBaseCurrency(baseCurrency.code);
     useOnboardingFlow.setState({ currency: baseCurrency });
     // route to the accounts (loaded first, like Kotlin)
@@ -157,7 +156,7 @@ export function useOnboardingScreen() {
     loginOfflineAccount: () => setOnboardingStep(OnboardingStep.CHOOSE_PATH),
     startImport: () => router.push(Routes.import.href({ launchedFromOnboarding: true })),
     startFresh: () => setOnboardingStep(OnboardingStep.CURRENCY),
-    setBaseCurrency: (baseCurrency: IvyCurrency) =>
+    setBaseCurrency: (baseCurrency: CurrencyInfo) =>
       void setBaseCurrency(baseCurrency).catch(logFailure('set currency')),
 
     createAccount: (data: CreateAccountData) => void createAccount(data).catch(logFailure('create account')),

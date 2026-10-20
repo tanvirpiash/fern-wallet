@@ -12,7 +12,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { FText, Icon, Icons, ItemIcon, MoneyText, Tappable, TextField, useFern, type FernIcon } from '@ivy/fern/ui';
-import type { LocalDateTime } from '@ivy/java/time';
+import type { LocalDateTime } from '@js-joda/core';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { t } from '@ivy/core/i18n';
 import { formatDateTime, formatTime } from '@ivy/core/time/format';

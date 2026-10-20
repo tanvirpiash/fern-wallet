@@ -1,8 +1,6 @@
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { TransactionType } from '@ivy/base/model/TransactionType';
-import { type ImmutableList, persistentListOf } from '@ivy/kotlin/collections';
-import type { UUID } from '@ivy/kotlin/UUID';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { P, paramRoute } from './routing';
+import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 
 /**
  * Kotlin `Screens.kt` (the sealed `Screen` classes) → Expo Router routes (user decision 2026-10-19: navigation fully on
@@ -22,26 +20,29 @@ export function CSVScreen(p: CSVScreen): CSVScreen {
 }
 
 export interface EditTransactionScreen {
-  readonly initialTransactionId: UUID | null;
+  readonly initialTransactionId: string | null;
   readonly type: TransactionType;
   // extras
-  readonly accountId: UUID | null;
-  readonly categoryId: UUID | null;
+  readonly accountId: string | null;
+  readonly categoryId: string | null;
 }
 
 export function EditTransactionScreen(
-  p: Omit<EditTransactionScreen, 'accountId' | 'categoryId'> & { accountId?: UUID | null; categoryId?: UUID | null },
+  p: Omit<EditTransactionScreen, 'accountId' | 'categoryId'> & {
+    accountId?: string | null;
+    categoryId?: string | null;
+  },
 ): EditTransactionScreen {
   return { accountId: null, categoryId: null, ...p };
 }
 
 export interface TransactionsScreen {
-  readonly accountId: UUID | null;
-  readonly categoryId: UUID | null;
+  readonly accountId: string | null;
+  readonly categoryId: string | null;
   readonly unspecifiedCategory: boolean | null;
   readonly transactionType: TransactionType | null;
-  readonly accountIdFilterList: readonly UUID[];
-  readonly transactions: readonly Transaction[];
+  readonly accountIdFilterList: readonly string[];
+  readonly transactions: readonly TransactionItem[];
 }
 
 export function TransactionsScreen(p: Partial<TransactionsScreen>): TransactionsScreen {
@@ -50,8 +51,8 @@ export function TransactionsScreen(p: Partial<TransactionsScreen>): Transactions
     categoryId: null,
     unspecifiedCategory: false,
     transactionType: null,
-    accountIdFilterList: persistentListOf(),
-    transactions: persistentListOf(),
+    accountIdFilterList: [],
+    transactions: [],
     ...p,
   };
 }
@@ -59,8 +60,8 @@ export function TransactionsScreen(p: Partial<TransactionsScreen>): Transactions
 export interface PieChartStatisticScreen {
   readonly type: TransactionType;
   readonly filterExcluded: boolean;
-  readonly accountList: ImmutableList<UUID>;
-  readonly transactions: ImmutableList<Transaction>;
+  readonly accountList: readonly string[];
+  readonly transactions: readonly TransactionItem[];
   readonly treatTransfersAsIncomeExpense: boolean;
 }
 
@@ -69,19 +70,19 @@ export function PieChartStatisticScreen(
 ): PieChartStatisticScreen {
   return {
     filterExcluded: true,
-    accountList: persistentListOf(),
-    transactions: persistentListOf(),
+    accountList: [],
+    transactions: [],
     treatTransfersAsIncomeExpense: false,
     ...p,
   };
 }
 
 export interface EditPlannedScreen {
-  readonly plannedPaymentRuleId: UUID | null;
+  readonly plannedPaymentRuleId: string | null;
   readonly type: TransactionType;
   readonly amount: number | null;
-  readonly accountId: UUID | null;
-  readonly categoryId: UUID | null;
+  readonly accountId: string | null;
+  readonly categoryId: string | null;
   readonly title: string | null;
   readonly description: string | null;
 }
@@ -105,7 +106,7 @@ export function ImportScreen(p: ImportScreen): ImportScreen {
 }
 
 export interface LoanDetailsScreen {
-  readonly loanId: UUID;
+  readonly loanId: string;
 }
 
 export function LoanDetailsScreen(p: LoanDetailsScreen): LoanDetailsScreen {
@@ -131,13 +132,13 @@ export const Routes = {
     unspecifiedCategory: P.nullableBoolean,
     transactionType: P.nullableEnumOf(TransactionType),
     accountIdFilterList: P.stringList,
-    transactions: P.payloadList<Transaction>(),
+    transactions: P.payloadList<TransactionItem>(),
   }),
   pieChart: paramRoute('/pie-chart', PieChartStatisticScreen, {
     type: P.enumOf(TransactionType),
     filterExcluded: P.boolean,
     accountList: P.stringList,
-    transactions: P.payloadList<Transaction>(),
+    transactions: P.payloadList<TransactionItem>(),
     treatTransfersAsIncomeExpense: P.boolean,
   }),
   editPlanned: paramRoute('/edit-planned', EditPlannedScreen, {

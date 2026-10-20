@@ -3,43 +3,29 @@
  * picker via `pickDate` of `@ivy/core/time/pickers`), or "the last N days/weeks/months/years", or all time. Produces a
  * `TimePeriod` exactly like the Kotlin `ChoosePeriodModal` (and stores it as the app's selected period).
  *
- *   // VM-driven (TransactionsState / PieChartStatisticState have `choosePeriodModal: ChoosePeriodModalData | null`)
- *   <PeriodChooser {...periodChooserProps(state.choosePeriodModal)}
- *     onDismiss={() => onEvent(OnChoosePeriodModalData({ data: null }))}
- *     onSelect={(timePeriod) => onEvent(SetPeriod({ timePeriod }))} />
- *   // local state
  *   <PeriodChooser visible={open} period={state.period} onDismiss={…} onSelect={…} />
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { Button, FText, IconButton, Icons, Segmented, Sheet, Tappable, TextField, useFern, Icon } from '@ivy/fern/ui';
-import type { LocalDate, LocalDateTime } from '@ivy/java/time';
+import { formatDateOnlyWithYear } from '@ivy/core/time/format';
+import { capitalizeLocal } from '@ivy/core/text';
+import type { LocalDate, LocalDateTime } from '@js-joda/core';
 import { setSelectedPeriod } from '@ivy/core/appContext';
 import { nowInstant, todayUtc, toLocalDateTime, toUTC } from '@ivy/core/time/clock';
 import { pickDate as pickDay } from '@ivy/core/time/pickers';
 import { FromToTimeRange, isValid, LastNTimeRange, Month, TimePeriod } from '@ivy/core/time/period';
-import { formatDateOnlyWithYear } from '@ivy/legacy/utils/DateExt';
-import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
-import type { ChoosePeriodModalData } from '@ivy/wallet/ui/theme/modal/ChoosePeriodModal';
 import { useOpenSession } from './internal';
 import { t } from '@ivy/core/i18n';
 
 export interface PeriodChooserProps {
   visible: boolean;
   onDismiss: () => void;
-  /** the period to start from (`ChoosePeriodModalData.period`, `state.period`) */
+  /** the period to start from (`state.period`) */
   period: TimePeriod | null;
   /** chosen period (already stored with `setSelectedPeriod`); the sheet closes itself */
   onSelect: (period: TimePeriod) => void;
-}
-
-/** `{ visible, period }` from a VM's `ChoosePeriodModalData | null`. */
-export function periodChooserProps(modal: ChoosePeriodModalData | null): {
-  visible: boolean;
-  period: TimePeriod | null;
-} {
-  return { visible: modal != null, period: modal?.period ?? null };
 }
 
 export function PeriodChooser(props: PeriodChooserProps): ReactNode {

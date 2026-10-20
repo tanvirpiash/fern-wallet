@@ -2,7 +2,7 @@
  * The report filter (Kotlin `ReportFilter` + `validate()`): what the report includes. Built in the filter sheet,
  * applied by the report screen. Not persisted.
  */
-import type { TransactionType } from '@ivy/base/model/TransactionType';
+import type { TransactionType } from '@ivy/features/transactions/data/transactions';
 import type { TimePeriod } from '@ivy/core/time/period';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { Category } from '@ivy/features/categories/data/categories';

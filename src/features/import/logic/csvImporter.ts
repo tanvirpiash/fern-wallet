@@ -10,17 +10,15 @@
  * The two row mappers keep their own parsing rules (types, amounts, dates differ), so a file imports exactly as before.
  * Progress: the first half maps rows, the second half saves the transactions.
  */
-import { DateTimeFormatter, LocalDate, LocalDateTime, ZoneId, ZoneOffset, type Instant } from '@ivy/java/time';
+import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
+import { toLowerCaseLocal, isBlank, isNotBlank, toDoubleOrNull, toIntOrNull } from '@ivy/core/text';
+import { LocalDate, LocalDateTime, ZoneId, ZoneOffset, type Instant } from '@js-joda/core';
 import * as Crypto from 'expo-crypto';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
-import { IVY_COLOR_PICKER_COLORS_FREE } from '@ivy/design/IvyColorPicker';
-import { Green, IvyDark } from '@ivy/design/l0_system/Colors';
-import { toBigDecimal } from '@ivy/java/math';
-import { isBlank, isNotBlank, toDoubleOrNull, toIntOrNull } from '@ivy/kotlin/Kotlin';
-import { parseCsv } from '@ivy/com/opencsv';
-import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
+import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@ivy/core/colors';
+import { Money } from '@ivy/core/money/decimal';
+import { parseCsv } from '@ivy/core/csv/opencsv';
 import type { ColumnMappings, CsvRow } from './columnMapping';
 import {
   createAccount,
@@ -44,6 +42,7 @@ import {
   parseTransactionType,
 } from './parseFields';
 import type { RowMapping } from './sourceMappings';
+import { currencyInfo } from '@ivy/core/money/currency';
 
 export type { NamedItem };
 
@@ -152,15 +151,15 @@ async function createImportContext(): Promise<ImportContext & { accountsCount():
   /** `IVY_COLOR_PICKER_COLORS_FREE.getOrElse(index++) { index = 0; first }` (the next one is the first again) */
   const nextAccountColor = (): number => {
     const index = newAccountColorIndex++;
-    if (index >= 0 && index < IVY_COLOR_PICKER_COLORS_FREE.length) return IVY_COLOR_PICKER_COLORS_FREE[index].toArgb();
+    if (index >= 0 && index < COLOR_PICKER_FREE_ARGB.length) return COLOR_PICKER_FREE_ARGB[index];
     newAccountColorIndex = 0;
-    return IVY_COLOR_PICKER_COLORS_FREE[0].toArgb();
+    return COLOR_PICKER_FREE_ARGB[0];
   };
   const nextCategoryColor = (): number => {
     const index = newCategoryColorIndex++;
-    if (index >= 0 && index < IVY_COLOR_PICKER_COLORS_FREE.length) return IVY_COLOR_PICKER_COLORS_FREE[index].toArgb();
+    if (index >= 0 && index < COLOR_PICKER_FREE_ARGB.length) return COLOR_PICKER_FREE_ARGB[index];
     newCategoryColorIndex = 0;
-    return IVY_COLOR_PICKER_COLORS_FREE[0].toArgb();
+    return COLOR_PICKER_FREE_ARGB[0];
   };
 
   return {
@@ -175,8 +174,8 @@ async function createImportContext(): Promise<ImportContext & { accountsCount():
 
       let colorArgb: number;
       if (color != null) colorArgb = color;
-      else if (toLowerCaseLocal(name).includes('cash')) colorArgb = Green.toArgb();
-      else if (toLowerCaseLocal(name).includes('revolut')) colorArgb = IvyDark.toArgb();
+      else if (toLowerCaseLocal(name).includes('cash')) colorArgb = ARGB_GREEN;
+      else if (toLowerCaseLocal(name).includes('revolut')) colorArgb = ARGB_IVY_DARK;
       else colorArgb = nextAccountColor();
 
       const id = await createAccount({
@@ -206,8 +205,7 @@ async function createImportContext(): Promise<ImportContext & { accountsCount():
 /** A known currency code, else the base currency. */
 function accountCurrency(baseCurrency: string, currencyCode: string | null): string {
   try {
-    if (currencyCode != null && isNotBlank(currencyCode))
-      return IvyCurrency.fromCode(currencyCode)?.code ?? baseCurrency;
+    if (currencyCode != null && isNotBlank(currencyCode)) return currencyInfo(currencyCode)?.code ?? baseCurrency;
     return baseCurrency;
   } catch {
     return baseCurrency;
@@ -223,7 +221,7 @@ function newTransactionId(): string {
  * there, before any transaction was saved — so does this.
  */
 function checkDecimal(amount: number): void {
-  toBigDecimal(amount);
+  Money.of(amount);
 }
 
 /** `TimeConverter.toUTC`: the local date-time in the device zone. */

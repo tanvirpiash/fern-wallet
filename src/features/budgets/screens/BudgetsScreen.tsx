@@ -18,7 +18,6 @@ import {
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { useBudgetsScreen } from '../hooks/useBudgetsScreen';
 import { determineBudgetType, parseCategoryIds } from '../logic/budgetIds';
 import type { DisplayBudget } from '../logic/budgetTotals';
@@ -26,6 +25,7 @@ import type { BudgetsOverview } from '../logic/loadBudgets';
 import { BudgetCard } from './BudgetCard';
 import { BudgetEditSheet } from './BudgetEditSheet';
 import { rangeToDisplay } from '@ivy/core/time/period';
+import { formatAmount } from '@ivy/core/money/format';
 
 export function BudgetsScreen(): ReactNode {
   const screen = useBudgetsScreen();
@@ -133,9 +133,9 @@ function BudgetHeader({
 
   // Kotlin's "Budget info: …" line, kept as the tiles' accessibility text
   const categoryBudgetText = hasCategoryBudgets
-    ? t('for_categories', format(overview.categoryBudgetsTotal, currency), currency)
+    ? t('for_categories', formatAmount(overview.categoryBudgetsTotal, currency), currency)
     : '';
-  const appBudgetText = hasAppBudget ? t('app_budget', format(overview.appBudgetMax, currency), currency) : '';
+  const appBudgetText = hasAppBudget ? t('app_budget', formatAmount(overview.appBudgetMax, currency), currency) : '';
   const info =
     categoryBudgetText !== '' && appBudgetText !== ''
       ? t('budget_info_both', categoryBudgetText, appBudgetText)

@@ -3,7 +3,7 @@
  * category creation, suggestions and preloading (`preloadData`), balances and logout.
  */
 import * as Crypto from 'expo-crypto';
-import { currencyCode } from '@ivy/core/money/currency';
+import { currencyCode, defaultCurrency } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import {
@@ -22,9 +22,6 @@ import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchan
 import { scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
 import { findAll as findAllSettings, findFirst, save, Theme } from '@ivy/features/settings/data/settings';
 import { logout as deleteAllData } from '@ivy/features/settings/logic/logout';
-import type { ImmutableList } from '@ivy/kotlin/collections';
-import { AccountBalance } from '@ivy/legacy/data/model/AccountBalance';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import * as preloadData from './preloadData';
 
 export type { CreateAccountData, CreateCategoryData };
@@ -58,12 +55,18 @@ export async function updateBaseCurrency(code: string): Promise<void> {
   await save({ ...(await findFirst()), currency: code });
 }
 
+/** An account with its balance (account currency), as the onboarding accounts step lists it. */
+export interface AccountBalance {
+  readonly account: Account;
+  readonly balance: number;
+}
+
 /** Every account with its balance (account currency). */
-export async function loadAccountsWithBalance(): Promise<ImmutableList<AccountBalance>> {
+export async function loadAccountsWithBalance(): Promise<readonly AccountBalance[]> {
   const accounts = await findAllAccounts();
   const result: AccountBalance[] = [];
   for (const account of accounts) {
-    result.push(AccountBalance({ account, balance: await calculateAccountBalance(account) }));
+    result.push({ account, balance: await calculateAccountBalance(account) });
   }
   return result;
 }
@@ -91,11 +94,11 @@ export async function editCategory(updatedCategory: Category): Promise<void> {
 }
 
 /** Cash, bank and Revolut in `baseCurrency`. */
-export function accountSuggestions(baseCurrency: string): Promise<ImmutableList<CreateAccountData>> {
+export function accountSuggestions(baseCurrency: string): Promise<readonly CreateAccountData[]> {
   return Promise.resolve(preloadData.accountSuggestions(baseCurrency));
 }
 
-export function categorySuggestions(): Promise<ImmutableList<CreateCategoryData>> {
+export function categorySuggestions(): Promise<readonly CreateCategoryData[]> {
   return Promise.resolve(preloadData.categorySuggestions());
 }
 
@@ -122,6 +125,6 @@ export async function completeOnboarding(baseCurrency: string | null): Promise<v
   prefs.setBoolean(PrefKey.onboardingCompleted, true);
 
   scheduleTransactionReminders().catch((e: unknown) => console.warn('[reminder] scheduling failed', e));
-  const code = currencyCode(baseCurrency ?? IvyCurrency.getDefault().code);
+  const code = currencyCode(baseCurrency ?? defaultCurrency().code);
   if (code != null) await syncExchangeRates(code).catch(() => undefined);
 }

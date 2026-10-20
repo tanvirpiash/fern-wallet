@@ -3,7 +3,7 @@
 // Same inputs/outputs as the Kotlin modals; new layout.
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { useOpenSession } from '@ivy/fern/components';
 import {
@@ -19,12 +19,11 @@ import {
   TextField,
   useFern,
 } from '@ivy/fern/ui';
-import type { LocalDateTime } from '@ivy/java/time';
-import { forDisplay } from '@ivy/legacy/IntervalTypeExt';
+import { intervalForDisplay } from '@ivy/core/time/period';
+import { closeDay, formatDateWeekDayLong, formatDateNicely } from '@ivy/core/time/format';
+import { capitalizeLocal, isNotNullOrBlank } from '@ivy/core/text';
+import type { LocalDateTime } from '@js-joda/core';
 import { pickDate as pickDay } from '@ivy/core/time/pickers';
-import { closeDay, formatDateWeekDayLong, formatNicely } from '@ivy/legacy/utils/DateExt';
-import { capitalizeLocal } from '@ivy/legacy/utils/UtilExt';
-import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
 import type { RecurringRuleDraft } from '../hooks/useEditPlannedScreen';
 import { typeLabel } from './labels';
 import { t } from '@ivy/core/i18n';
@@ -187,7 +186,7 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
                 error={intervalN > 0 ? null : 'Enter a number above 0'}
               />
               <Segmented
-                options={INTERVALS.map((t) => ({ value: t, label: capitalizeLocal(forDisplay(t, intervalN)) }))}
+                options={INTERVALS.map((t) => ({ value: t, label: capitalizeLocal(intervalForDisplay(t, intervalN)) }))}
                 value={intervalType}
                 onChange={setIntervalType}
               />
@@ -208,7 +207,7 @@ function DateRow({ date, onPick }: { date: LocalDateTime; onPick: () => void }):
     <Tappable
       onPress={onPick}
       scale={false}
-      accessibilityLabel={close ?? formatNicely(day, 'EEEE, dd MMM')}
+      accessibilityLabel={close ?? formatDateNicely(day, 'EEEE, dd MMM')}
       style={{
         minHeight: 64,
         paddingLeft: space.l,
@@ -221,7 +220,7 @@ function DateRow({ date, onPick }: { date: LocalDateTime; onPick: () => void }):
       }}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <FText variant="h3">{close ?? formatNicely(day, 'EEEE, dd MMM')}</FText>
+        <FText variant="h3">{close ?? formatDateNicely(day, 'EEEE, dd MMM')}</FText>
         {close != null && (
           <FText variant="caption" color="textMuted">
             {formatDateWeekDayLong(day)}

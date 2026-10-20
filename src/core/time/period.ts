@@ -7,12 +7,42 @@
  *   const { from, to } = toRange(period, startDayOfMonth)
  *   toDisplayShort(period, startDayOfMonth)                  // "March" / "Mar, 2021" / "Mar 5 - Apr 4"
  */
-import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
+import { ChronoUnit, LocalTime, ZoneOffset, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
-import type { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { forDisplay as intervalForDisplay, incrementDate } from '@ivy/legacy/IntervalTypeExt';
-import { INSTANT_MIN_SAFE, nowInstant, nowLocal, todayUtc, toUTC } from './clock';
+import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
+import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, nowInstant, nowLocal, todayUtc, toUTC } from './clock';
 import { formatInstant } from './format';
+
+// ---------------------------------------------------------------- intervals
+
+/** Kotlin `IntervalType.forDisplay(intervalN)`: "day" / "days", "week" / "weeks", … (0 is plural). */
+export function intervalForDisplay(type: IntervalType, intervalN: number): string {
+  const plural = intervalN > 1 || intervalN === 0;
+  switch (type) {
+    case IntervalType.DAY:
+      return plural ? t('days') : t('day');
+    case IntervalType.WEEK:
+      return plural ? t('weeks') : t('week');
+    case IntervalType.MONTH:
+      return plural ? t('months') : t('month');
+    case IntervalType.YEAR:
+      return plural ? t('years') : t('year');
+  }
+}
+
+/** Kotlin `IntervalType.incrementDate(date, intervalN)`: months and years in UTC. */
+export function incrementDate(type: IntervalType, date: Instant, intervalN: number): Instant {
+  switch (type) {
+    case IntervalType.DAY:
+      return date.plus(intervalN, ChronoUnit.DAYS);
+    case IntervalType.WEEK:
+      return date.plus(intervalN * 7, ChronoUnit.DAYS);
+    case IntervalType.MONTH:
+      return date.atZone(ZoneOffset.UTC).plusMonths(intervalN).toInstant();
+    case IntervalType.YEAR:
+      return date.atZone(ZoneOffset.UTC).plusYears(intervalN).toInstant();
+  }
+}
 
 // ---------------------------------------------------------------- Month
 
@@ -76,6 +106,43 @@ export interface ClosedTimeRange {
 /** Kotlin `ClosedTimeRange.allTimeIvy()`: from the earliest safe instant to now. */
 export function allTimeRange(): ClosedTimeRange {
   return { from: INSTANT_MIN_SAFE, to: nowInstant() };
+}
+
+/** Kotlin `FromToTimeRange.from()`: the start, else the earliest safe instant. */
+export function rangeFrom(range: FromToTimeRange): Instant {
+  return range.from ?? INSTANT_MIN_SAFE;
+}
+
+/** Kotlin `FromToTimeRange.to()`: the end, else the latest safe instant. */
+export function rangeTo(range: FromToTimeRange): Instant {
+  return range.to ?? INSTANT_MAX_SAFE;
+}
+
+/** Kotlin `toCloseTimeRange()` / `toUTCCloseTimeRange()`: open ends become the safe bounds. */
+export function toClosedRange(range: FromToTimeRange): ClosedTimeRange {
+  return { from: rangeFrom(range), to: rangeTo(range) };
+}
+
+/** Kotlin `FromToTimeRange.includes(dateTime)`: strictly between the (safe) ends. */
+export function rangeIncludes(range: FromToTimeRange, dateTime: Instant): boolean {
+  return dateTime.isAfter(rangeFrom(range)) && dateTime.isBefore(rangeTo(range));
+}
+
+/** Kotlin `upcomingFrom()`: now when the range includes it, else the range's start. */
+export function upcomingFrom(range: FromToTimeRange): Instant {
+  const now = nowInstant();
+  return rangeIncludes(range, now) ? now : rangeFrom(range);
+}
+
+/** Kotlin `overdueTo()`: now when the range includes it, else the range's end. */
+export function overdueTo(range: FromToTimeRange): Instant {
+  const now = nowInstant();
+  return rangeIncludes(range, now) ? now : rangeTo(range);
+}
+
+/** Kotlin `todayStartOfDayUtc()`: today 00:00:00 device-local (the nanoseconds of now kept) as an instant. */
+export function todayStartOfDayUtc(): Instant {
+  return toUTC(nowLocal().withHour(0).withMinute(0).withSecond(0));
 }
 
 export interface LastNTimeRange {

@@ -4,18 +4,5 @@
     "types": []
   },
   "include": ["index.ts", "src/**/*.ts", "src/**/*.tsx", "expo-env.d.ts"],
-  "exclude": [
-    "node_modules",
-    "android",
-    "ios",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "src/**/testing/**",
-    "src/data/ArbAccountEntity.ts",
-    "src/data/ArbTransactionEntity.ts",
-    "src/data/TestResourceUtil.ts",
-    "src/domain/ArbTransactionsUtil.ts",
-    "src/domain/ValueUtil.ts",
-    "src/domain/model/StatSummaryAssertion.ts"
-  ]
+  "exclude": ["node_modules", "android", "ios", "**/*.test.ts", "**/*.test.tsx", "src/**/testing/**"]
 }

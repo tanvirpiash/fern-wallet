@@ -3,22 +3,22 @@
 import { useState, type ReactNode } from 'react';
 import { CurrencyList } from '@ivy/fern/components';
 import { Button, Icons, Screen, useFern } from '@ivy/fern/ui';
-import type { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { FlowTopBar, StepHeading } from '../components';
 import { t } from '@ivy/core/i18n';
+import type { CurrencyInfo } from '@ivy/core/money/currency';
 
 export function CurrencyStep({
   preselected,
   onBack,
   onSetCurrency,
 }: {
-  preselected: IvyCurrency;
+  preselected: CurrencyInfo;
   onBack: () => void;
-  onSetCurrency: (currency: IvyCurrency) => void;
+  onSetCurrency: (currency: CurrencyInfo) => void;
 }): ReactNode {
   const { space } = useFern();
   // Kotlin: `remember { mutableStateOf(preselectedCurrency) }`
-  const [currency, setCurrency] = useState<IvyCurrency>(preselected);
+  const [currency, setCurrency] = useState<CurrencyInfo>(preselected);
 
   return (
     <Screen

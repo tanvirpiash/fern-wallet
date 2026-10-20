@@ -1,13 +1,12 @@
 /**
  * Manual CSV import: parses one CSV value into a transaction field (Kotlin `ParseFields.kt`). Every parser returns
- * `null` when the value doesn't parse. Number and date parsing keep the Java semantics (`@ivy/java/text`,
- * `@ivy/java/time`), so the same files import the same way.
+ * `null` when the value doesn't parse. Number and date parsing keep the Java semantics (`DecimalFormat.parse`,
+ * `@ivy/core/time/dateTimeFormatter`), so the same files import the same way.
  */
-import { TransactionType } from '@ivy/base/model/TransactionType';
-import { isNotBlank, toDoubleOrNull } from '@ivy/kotlin/Kotlin';
-import { DecimalFormat, NumberFormat } from '@ivy/java/text';
-import { DateTimeFormatter, DateTimeParseException, LocalDate, LocalDateTime } from '@ivy/java/time';
-import { Locale } from '@ivy/java/util';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
+import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
+import { isNotBlank, toDoubleOrNull } from '@ivy/core/text';
+import { DateTimeParseException, LocalDate, LocalDateTime } from '@js-joda/core';
 import { type ColumnMapping, type CsvRow, DateMetadata, type TrnTypeMetadata } from './columnMapping';
 
 // region Parse amount
@@ -56,18 +55,10 @@ function parsePositiveDouble(string: string): number | null {
     .filter((it) => isDigit(it) || it === '.')
     .join('');
 
-  const numberFormat = NumberFormat.getInstance(Locale.US);
-  if (numberFormat instanceof DecimalFormat) {
-    try {
-      numberFormat.applyPattern('#,###.##');
-      const parsedNumber = numberFormat.parse(cleanedString);
-      if (parsedNumber != null) {
-        return parsedNumber;
-      }
-    } catch {
-      // ignored
-    }
-  }
+  // Kotlin `NumberFormat.getInstance(Locale.US)` with pattern "#,###.##": `parse` reads the longest number at the
+  // start (the cleaned text has no grouping separators), failing when there is none
+  const parsedNumber = parseFloat(cleanedString);
+  if (!Number.isNaN(parsedNumber)) return parsedNumber;
 
   return toDoubleOrNull(cleanedString) ?? toDoubleOrNull(string);
 }

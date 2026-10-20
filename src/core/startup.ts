@@ -11,7 +11,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import { Theme } from '@ivy/base/legacy/Theme';
+import { Theme } from '@ivy/features/settings/data/settings';
 import { initStartDayOfMonth, setTheme, useAppContext } from '@ivy/core/appContext';
 import { followAppGate } from '@ivy/core/appGate';
 import { cleanUpLegacyWork } from '@ivy/core/background/legacyWorkCleanup';

@@ -6,7 +6,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { LocalDateTime } from '@js-joda/core';
 import { useState } from 'react';
-import { getDefaultFIATCurrency } from '@ivy/legacy/utils/UtilExt';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
@@ -18,6 +17,7 @@ import { addLoan, reorderLoans, type NewLoanData } from '../logic/loanWrites';
 import { LoanModalData } from '../logic/modals';
 import { pickLoanDate, pickLoanTime } from './loanDateTime';
 import { nowInstant, toUTC } from '@ivy/core/time/clock';
+import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
 
 export enum LoanTab {
   PENDING = 'PENDING',
@@ -44,7 +44,7 @@ export function useLoansScreen() {
   /** the date-time picked for a new loan */
   const [dateTime, setDateTime] = useState(() => nowInstant());
 
-  const baseCurrency = data?.baseCurrency ?? getDefaultFIATCurrency().currencyCode;
+  const baseCurrency = data?.baseCurrency ?? defaultFiatCurrencyCode();
   const selectedAccount = data?.selectedAccount ?? null;
 
   /** Kotlin `updateDateTime`: an edited loan gets the new date-time; the screen keeps it for a new one. */

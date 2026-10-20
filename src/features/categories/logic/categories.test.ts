@@ -9,7 +9,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { category, DATA_SETS, INVALID_ROWS, MULTI_CURRENCY, seed } from '../../../../test/repositoryDataSets';
-import { fromDomainCategory, toDomainCategory } from '@ivy/data/repository/tableModels';
 import * as table from '../data/categories';
 import {
   categoryRow,
@@ -58,13 +57,6 @@ describe('categories (CategoryRepository / CategoryMapper)', () => {
         expect(await table.findById(it.id)).toEqual({ ...it, isSynced: true, isDeleted: false });
         await deleteCategory(it.id);
         expect(await table.findById(it.id)).toBeNull();
-      }
-    });
-
-    it('tableModels: fromDomainCategory(toDomainCategory(category)) is its row', async () => {
-      for (const it of await findAllCategories()) {
-        const copy = { ...it, id: `${it.id}-copy`, isSynced: false };
-        expect(fromDomainCategory(toDomainCategory(copy))).toEqual(categoryRow(copy));
       }
     });
   });

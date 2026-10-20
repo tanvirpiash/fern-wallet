@@ -8,7 +8,7 @@
  */
 import { transaction } from '@ivy/core/db/database';
 import { nowInstant } from '@ivy/core/time/clock';
-import type { FromToTimeRange } from '@ivy/core/time/period';
+import { type FromToTimeRange, rangeFrom, rangeTo } from '@ivy/core/time/period';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
@@ -22,7 +22,6 @@ import {
 import * as settings from '@ivy/features/settings/data/settings';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { writeTransaction, type Transaction } from '@ivy/features/transactions/logic/transactionRules';
-import { from, to } from '@ivy/legacy/data/model/FromToTimeRange';
 import * as rules from '../data/plannedPaymentRules';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from '../data/plannedPaymentRules';
 
@@ -78,7 +77,7 @@ export async function plannedPaymentsAmountFor(range: FromToTimeRange): Promise<
   const baseCurrency = (await settings.findFirst()).currency;
   const currencies = await accountCurrencies();
 
-  const dueTrns = await transactions.findAllDueToBetween(from(range), to(range));
+  const dueTrns = await transactions.findAllDueToBetween(rangeFrom(range), rangeTo(range));
   let sum = 0;
   for (const it of dueTrns) {
     const amount = await accountAmountInBaseCurrency(it.amount, it.accountId, baseCurrency, currencies);

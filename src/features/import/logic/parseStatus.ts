@@ -2,8 +2,7 @@
  * How well a mapped column parses over the sample rows (Kotlin `ParseStatus.kt`): the parsed sample values (as Kotlin
  * prints them) and whether any parsed.
  */
-import { doubleToString } from '@ivy/kotlin/Kotlin';
-import { mapNotNull } from '@ivy/kotlin/collections';
+import { doubleToString } from '@ivy/core/doubleToString';
 import type { ColumnMapping, CsvRow, MappingStatus } from './columnMapping';
 
 export const SAMPLE_SIZE = 20;
@@ -14,7 +13,11 @@ export function parseStatus<T, M>(
   parse: (value: string, metadata: M) => T | null,
 ): MappingStatus {
   return tryStatus(() => {
-    const parsed = mapNotNull(self, (it) => parse(valueAt(it.values, mapping.index), mapping.metadata));
+    const parsed: T[] = [];
+    for (const it of self) {
+      const value = parse(valueAt(it.values, mapping.index), mapping.metadata);
+      if (value != null) parsed.push(value);
+    }
 
     return {
       sampleValues: parsed.map((it) => kToString(it)),

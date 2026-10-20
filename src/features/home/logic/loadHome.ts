@@ -8,24 +8,21 @@
  * NOTE(port): Kotlin's `UpdateAccCacheAct` / `UpdateCategoriesCacheAct` filled `IvyWalletCtx.accountMap/categoryMap`;
  * nothing read those maps any more, so they're gone.
  */
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { Theme } from '@ivy/base/legacy/Theme';
 import { Money } from '@ivy/core/money/decimal';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
-import { toUTCCloseTimeRange } from '@ivy/legacy/data/model/FromToTimeRange';
-import { toRange, type ClosedTimeRange, type TimePeriod } from '@ivy/core/time/period';
+import { toRange, type ClosedTimeRange, type TimePeriod, toClosedRange } from '@ivy/core/time/period';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { walletBalance, walletIncomeExpense } from '@ivy/features/accounts/logic/balance';
 import { historyWithDateDividers, type HistoryItem } from '@ivy/features/transactions/logic/history';
+import { transactionItem, type TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
-import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
+import { findFirst as findSettings, type Theme } from '@ivy/features/settings/data/settings';
 import { type CustomerJourneyCard, loadCustomerJourneyCards } from './customerJourney';
 import { overdueTransactions, upcomingTransactions, type DueTransactions } from './dueTransactions';
 
 /** An upcoming / overdue section: its planned payments and totals (positive numbers). */
 export interface HomeDueSection {
-  readonly trns: readonly Transaction[];
+  readonly trns: readonly TransactionItem[];
   readonly income: number;
   readonly expenses: number;
 }
@@ -54,12 +51,12 @@ export interface HomeData {
 
 /** The period's UTC range (Kotlin `toRange(period, startDayOfMonth, …).toUTCCloseTimeRange()`). */
 export function homeRange(period: TimePeriod, startDayOfMonth: number): ClosedTimeRange {
-  return toUTCCloseTimeRange(toRange(period, startDayOfMonth));
+  return toClosedRange(toRange(period, startDayOfMonth));
 }
 
 function dueSection(due: DueTransactions): HomeDueSection {
   return {
-    trns: due.trns.map((it) => toLegacyTransaction(it)),
+    trns: due.trns.map((it) => transactionItem(it)),
     income: due.income.toNumber(),
     expenses: due.expense.abs().toNumber(),
   };

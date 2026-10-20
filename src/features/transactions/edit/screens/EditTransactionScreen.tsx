@@ -36,9 +36,7 @@ import {
   type FernIcon,
   type MoneyKind,
 } from '@ivy/fern/ui';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { Routes, type EditTransactionScreen as EditTransactionScreenData } from '@ivy/navigation/Screens';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { useEditTransactionScreen } from '../hooks/useEditTransactionScreen';
 import { shouldFocusAmount, shouldFocusCategory, shouldFocusTitle } from '../logic/createFlow';
 import { TransactionType, type Account } from '../logic/editTransaction';
@@ -47,6 +45,8 @@ import { DescriptionSheet } from './DescriptionSheet';
 import { FieldRow } from './FieldRow';
 import { nowInstant, toLocalDateTime } from '@ivy/core/time/clock';
 import { formatDateTime, formatInstant, formatTime } from '@ivy/core/time/format';
+import { decimalPlaces } from '@ivy/core/money/currency';
+import { formatAmount, formatDigits } from '@ivy/core/money/format';
 
 type Picker = 'amount' | 'account' | 'toAccount' | 'category' | 'tags' | 'description' | 'exchangeRate' | null;
 
@@ -301,7 +301,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
         <Tappable
           onPress={() => setOpen('amount')}
           disabled={busy}
-          accessibilityLabel={`Amount ${format(state.amount, state.currency)} ${state.currency}. Tap to change`}
+          accessibilityLabel={`Amount ${formatAmount(state.amount, state.currency)} ${state.currency}. Tap to change`}
           accessibilityRole="button"
           style={{
             alignItems: 'center',
@@ -366,9 +366,9 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
           <ListGroup inset={72}>
             <FieldRow
               label={t('exchange_rate')}
-              value={`1 ${state.currency} = ${format(
+              value={`1 ${state.currency} = ${formatDigits(
                 exchange.exchangeRate,
-                IvyCurrency.getDecimalPlaces(exchangeToCurrency),
+                decimalPlaces(exchangeToCurrency),
               )} ${exchangeToCurrency}`}
               leading={<ItemIcon iconName={null} color={null} neutral fallback={Icons.Coins} />}
               onPress={() => setOpen('exchangeRate')}

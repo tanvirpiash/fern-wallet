@@ -8,9 +8,9 @@ import { router } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { t } from '@ivy/core/i18n';
 import { showToast } from '@ivy/core/toast';
-import { DateTimeFormatter, FormatStyle, Instant, ZoneId } from '@ivy/java/time';
-import { jFormatLocale } from '@ivy/java/text';
-import { Locale } from '@ivy/java/util';
+import { DateTimeFormatter, FormatStyle } from '@ivy/core/time/dateTimeFormatter';
+import { formatFixed } from '@ivy/core/money/format';
+import { Instant, ZoneId } from '@js-joda/core';
 import { readDriveBackupSettings } from '../data/driveBackupPrefs';
 import { authorizationFromConsent, authorize, requestConsent } from '../data/googleAuth';
 import {
@@ -46,9 +46,7 @@ function formatDate(instant: Instant): string {
 
 function formatSize(bytes: number): string {
   const kb = bytes / BYTES_IN_KB;
-  return kb < BYTES_IN_KB
-    ? jFormatLocale(Locale.getDefault(), '%.1f KB', kb)
-    : jFormatLocale(Locale.getDefault(), '%.1f MB', kb / BYTES_IN_KB);
+  return kb < BYTES_IN_KB ? `${formatFixed(kb, 1)} KB` : `${formatFixed(kb / BYTES_IN_KB, 1)} MB`;
 }
 
 function toUi(backup: DriveBackup): DriveBackupItemUi {

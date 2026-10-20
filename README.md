@@ -7,9 +7,10 @@ parent folder, which is a fork of Ivy Wallet.
   format as the Kotlin app, so you can restore a backup from one app in the other.
 - **Coexists with Ivy Wallet.** The package is `com.fernwallet.app`, so it installs next to Ivy Wallet and
   keeps its own data.
-- **Logic is ported 1:1, the UI is new.** ViewModels, state, events, data, domain, DI and backup logic
-  are ported line by line from Kotlin. Every Kotlin file maps to exactly one TS file (see
-  `docs/porting/PKGMAP.tsv`). The UI ("Fresh UI", `src/fern`) is designed from scratch.
+- **Same behaviour, Expo-native code, new UI.** The Kotlin app is the behavioural reference: every screen,
+  calculation (money with Java's `BigDecimal` scale rules), CSV / backup format and quirk users can see works the
+  same. The code is plain TypeScript in an Expo / React architecture (features, TanStack Query, zustand), not a
+  translation of the Kotlin structure. The UI ("Fresh UI", `src/fern`) is designed from scratch.
 - **Android only.** Includes a Quick Settings tile, launcher shortcuts, Google Drive backup and a
   biometric lock. No home-screen widgets (removed). No Crashlytics or analytics.
 
@@ -17,11 +18,11 @@ parent folder, which is a fork of Ivy Wallet.
 
 - Expo SDK 58, React Native 0.88 (New Architecture), React 19.3, Hermes V1
 - TypeScript 7 (native `tsc`), oxlint + oxfmt, vitest
-- Effect v4: DI (`Context.Service` + `Layer`), async, errors, Stream, Schema
-- `src/compose`: a MobX-backed Jetpack Compose compatibility layer. `src/android/room`: a Room port on
-  top of expo-sqlite. js-joda stands in for `java.time`.
+- Plain modules + `async`/`await` (no DI container, no Effect / MobX); expo-sqlite (the Room database file and
+  schema, `src/core/db`), TanStack Query for database-backed screen data (invalidated by table writes), zustand for
+  app-wide state, decimal.js for money, js-joda for dates
 - Navigation is Expo Router (native stack): one route file per screen in `src/app/`, paths and typed arguments in
-  `Routes` (`src/navigation/Screens.ts`). ViewModels navigate with the imperative `router`.
+  `Routes` (`src/navigation/Screens.ts`). Screens navigate with the imperative `router`.
 
 ## Requirements
 
@@ -65,10 +66,11 @@ change check `bun install --frozen-lockfile` (what CI runs).
 
 Generators (rerun when the Kotlin side changes):
 
-- `bun scripts/gen-resources.mjs`: regenerates `src/R` (strings, drawables, fonts) from the Kotlin
-  resources.
-- `bun scripts/gen-room-schema.mjs`: regenerates the Room schema constants from the exported Room JSON.
-- `bun scripts/gen-pkgmap.mjs`: regenerates `docs/porting/PKGMAP.tsv`.
+- `bun scripts/gen-resources.mjs ../`: regenerates the icon drawables (`src/fern/ui/drawables.ts`,
+  `assets/drawable/`) from the Kotlin resources.
+- `bun scripts/gen-room-schema.mjs ../`: regenerates the Room schema constants (`src/core/db/schema/`) from the
+  exported Room JSON.
+- `bun scripts/dead-files.mjs "$PWD"`: lists source files nothing imports (and the ones only tests import).
 
 To check config and dependency versions, run `bunx expo-doctor` and `bunx expo install --check`. The
 `typescript` package is excluded from the install check on purpose (`expo.install.exclude`): this project
@@ -167,16 +169,15 @@ app.json, plugins/      Expo config + config plugins (signing, tile service, sho
 credentials/debug.jks   public debug signing key
 assets/                 icons, splash, fonts, drawables
 index.ts                entry point (setup imports, then expo-router/entry)
-src/app/                Expo Router routes: _layout (RootActivity + stack), one file per screen
-src/fern/               Fresh UI: design system (ui/), components, screens/<area>
+src/app/                Expo Router routes: _layout (app start, providers, gates), one file per screen
 src/navigation/         Routes (paths + typed screen arguments) and routing helpers
-src/<feature>/          1:1 ported logic: accounts, transactions, budgets, loans, reports, planned,
-                        importdata, drivebackup, exchangerates, settings, home, …
-src/data, src/domain, src/base, src/di            shared data/domain layers and DI
-src/compose, src/android, src/androidx, src/java, src/kotlin, src/kotlinx
-                        runtime shims (Compose, Room, java.time, Kotlin stdlib/serialization)
-src/R/                  generated resources (scripts/gen-resources.mjs)
-src/design, src/ui, src/legacy, src/wallet/ui     frozen legacy UI port (not extended)
-test/                   vitest tests and stubs
-docs/porting/           PORTING.md (conventions), STATUS.md (progress + decisions), PKGMAP.tsv, units/
+src/features/<feature>/ data/ (one module per table: model, row mapping, SQL), logic/ (plain functions),
+                        hooks/ (one useXxxScreen per screen), screens/ — accounts, transactions, budgets, loans,
+                        reports, planned, import, backup, drive-backup, exchange-rates, settings, home, …
+src/core/               db (expo-sqlite + migrations), storage, i18n, query, startup, app-wide zustand stores,
+                        money (decimal, currencies, amount texts), time (clock, periods, date texts), csv, files
+src/fern/               Fresh UI: design system (ui/, incl. the generated drawables), components, showcase
+test/                   vitest tests, data sets and stubs
+docs/porting/           EXPO_NATIVE.md (conventions), STATUS.md + DOMAIN_PASS.md (progress + decisions),
+                        DESIGN.md / COMPONENTS.md (Fresh UI), archive/ (the retired 1:1-port guide and PKGMAP)
 ```

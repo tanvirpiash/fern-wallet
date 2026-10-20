@@ -2,9 +2,6 @@
  * Actions of the account / category detail screen (Kotlin `TransactionsViewModel` events): deleting, editing
  * accounts (with the balance adjustment) / categories, paying / skipping planned payments.
  */
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import { fromLegacyTransaction } from '@ivy/data/repository/tableModels';
-import type { UUID } from '@ivy/kotlin/UUID';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { editAccount as editAccountWithBalance } from '@ivy/features/accounts/logic/accountCreator';
 import { deleteAccount as deleteAccountRow } from '@ivy/features/accounts/logic/accounts';
@@ -13,16 +10,17 @@ import { editCategory as saveEditedCategory } from '@ivy/features/categories/log
 import { payOrGet as payOrGetPlanned, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
 import { deletedByAccountId as deletePlannedRulesOfAccount } from '@ivy/features/planned/data/plannedPaymentRules';
 import { deleteAllByAccountId as deleteTransactionsOfAccount } from '@ivy/features/transactions/data/transactions';
+import { transactionOfItem, type TransactionItem } from './transactionItem';
 
 /** Kotlin `deleteAccount`: its transactions, its planned payment rules (soft delete), then the account. */
-export async function deleteAccount(accountId: UUID): Promise<void> {
+export async function deleteAccount(accountId: string): Promise<void> {
   await deleteTransactionsOfAccount(accountId);
   await deletePlannedRulesOfAccount(accountId);
   await deleteAccountRow(accountId);
 }
 
 /** Kotlin `deleteCategory`. */
-export async function deleteCategory(categoryId: UUID): Promise<void> {
+export async function deleteCategory(categoryId: string): Promise<void> {
   await deleteCategoryRow(categoryId);
 }
 
@@ -46,16 +44,16 @@ export async function editCategory(updatedCategory: Category): Promise<void> {
 }
 
 /** Kotlin `payOrGet`: pays (expense) / gets (income) a planned payment now. */
-export async function payOrGet(transaction: Transaction): Promise<void> {
-  await payOrGetPlanned(fromLegacyTransaction(transaction));
+export async function payOrGet(transaction: TransactionItem): Promise<void> {
+  await payOrGetPlanned(transactionOfItem(transaction));
 }
 
 /** Kotlin `skipTransaction`: deletes the planned occurrence without paying it. */
-export async function skipTransaction(transaction: Transaction): Promise<void> {
-  await payOrGetPlanned(fromLegacyTransaction(transaction), true);
+export async function skipTransaction(transaction: TransactionItem): Promise<void> {
+  await payOrGetPlanned(transactionOfItem(transaction), true);
 }
 
 /** Kotlin `skipTransactions` ("Skip all" overdue). */
-export async function skipTransactions(transactions: readonly Transaction[]): Promise<void> {
-  await skipPlannedPayments(transactions.map(fromLegacyTransaction));
+export async function skipTransactions(transactions: readonly TransactionItem[]): Promise<void> {
+  await skipPlannedPayments(transactions.map(transactionOfItem));
 }

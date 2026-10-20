@@ -12,7 +12,6 @@ import { saveAccount } from '@ivy/features/accounts/logic/accounts';
 import { findAllCategories, findMaxCategoryOrderNum, saveCategory } from '@ivy/features/categories/logic/categories';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
 import { writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
-import { nextOrderNum } from '@ivy/wallet/domain/pure/util/IvyDomainUtils';
 import type { ImportedTransaction } from './csvImporter';
 
 /** An account or category as the importer matches it (by name, ignoring case). */
@@ -43,6 +42,9 @@ export interface NewAccount {
   /** null = after the last account */
   readonly orderNum: number | null;
 }
+
+/** Kotlin `Double?.nextOrderNum()`: max + 1, or 0 when there is none. */
+const nextOrderNum = (max: number | null): number => (max != null ? max + 1 : 0.0);
 
 /**
  * Saves a new account (Kotlin legacy `Account.toDomainAccount` → `AccountRepository.save`); resolves its id, or null

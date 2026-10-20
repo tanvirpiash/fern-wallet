@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
 import { t } from '@ivy/core/i18n';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import { ColorDot, FText, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
+import { formatDigits } from '@ivy/core/money/format';
 
 export interface DonutSegment {
   readonly key: string;
@@ -24,7 +24,7 @@ const GAP_RAD = 0.035;
  * `PercentText`: `(amount / totalAmount * 100).format(2)`). Used by `Legend`, the `Donut` summary and the reports.
  */
 export function percentOf(amount: number, total: number): string {
-  return t('percent', total !== 0 ? format((amount / total) * 100, 2) : '0');
+  return t('percent', total !== 0 ? formatDigits((amount / total) * 100, 2) : '0');
 }
 
 function point(cx: number, cy: number, r: number, a: number): string {

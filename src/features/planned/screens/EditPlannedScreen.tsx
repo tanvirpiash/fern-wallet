@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
 import { View, type TextInputInstance } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { AccountEditSheet, AccountPicker, AmountSheet, CategoryEditSheet, CategoryPicker } from '@ivy/fern/components';
 import {
@@ -25,8 +25,8 @@ import {
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
-import { formatDateOnly } from '@ivy/legacy/utils/DateExt';
-import { isNotNullOrBlank } from '@ivy/legacy/utils/ValidationExt';
+import { formatDateOnly } from '@ivy/core/time/format';
+import { isNotNullOrBlank } from '@ivy/core/text';
 import type { EditPlannedScreen as EditPlannedScreenArgs } from '@ivy/navigation/Screens';
 import { useEditPlannedScreen } from '../hooks/useEditPlannedScreen';
 import {

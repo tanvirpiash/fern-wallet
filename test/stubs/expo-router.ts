@@ -2,7 +2,7 @@
  * `expo-router` for unit tests (aliased in vitest.config.mts). The imperative `router` keeps an in-memory stack and
  * records every call, so tests can assert navigation: `import { routerStub } from 'expo-router'`.
  */
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 import { passThrough } from './host';
 
 type Href = string | { pathname: string; params?: Record<string, string> };
@@ -55,26 +55,6 @@ export function useLocalSearchParams<T>(): T {
 /** Runs like a mount effect (a test tree is always focused). */
 export function useFocusEffect(effect: () => void | (() => void)): void {
   useEffect(effect, [effect]);
-}
-
-/** The route of a test tree: focused unless a test covers it (`navigationStub.setFocused(false)`). */
-export const navigationStub = {
-  focused: true,
-  listeners: new Set<() => void>(),
-  setFocused(focused: boolean): void {
-    navigationStub.focused = focused;
-    for (const cb of navigationStub.listeners) cb();
-  },
-};
-
-export function useIsFocused(): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      navigationStub.listeners.add(cb);
-      return () => navigationStub.listeners.delete(cb);
-    },
-    () => navigationStub.focused,
-  );
 }
 
 export function useNavigationContainerRef(): { isReady(): boolean } {

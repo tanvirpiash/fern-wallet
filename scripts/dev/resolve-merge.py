@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Usage: python3 scripts/dev/resolve-merge.py "$PWD" <conflicted files…>
-Resolve merge conflicts in list-like files (e.g. src/wallet/IvyAndroidApp.ts): union both sides, drop imports of
-deleted modules (and lines using their names), dedupe imports and simple list entries."""
+Resolve merge conflicts in list-like files (import blocks, registries, `as const` lists): union both sides, drop
+imports of deleted modules (and lines using their names), dedupe imports and simple list entries. Check the result
+by hand (duplicated `return` / list items) and run the gates."""
 import re, sys, os
 root=sys.argv[1]
 for rel in sys.argv[2:]:

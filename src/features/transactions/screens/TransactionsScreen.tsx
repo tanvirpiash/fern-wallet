@@ -8,14 +8,11 @@
  */
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import type { Transaction } from '@ivy/base/legacy/Transaction';
-import type { TransactionHistoryItem } from '@ivy/base/legacy/TransactionHistoryItem';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import {
   AccountEditSheet,
   CategoryEditSheet,
-  isTransaction,
   openAccountTransactions,
   openCategoryTransactions,
   openTransaction,
@@ -23,12 +20,15 @@ import {
   TransactionHistoryList,
 } from '@ivy/fern/components';
 import { Dialog, IconButton, Icons, Screen, TextField, TopBar } from '@ivy/fern/ui';
-import { persistentListOf } from '@ivy/kotlin/collections';
-import type { UUID } from '@ivy/kotlin/UUID';
 import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
 import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@ivy/navigation/Screens';
 import { useTransactionsScreen } from '../hooks/useTransactionsScreen';
 import { ItemHeader } from './TransactionsHeader';
+import {
+  type HistoryItem,
+  type TransactionItem,
+  isTransaction,
+} from '@ivy/features/transactions/logic/transactionItem';
 
 type AccountSheet = { readonly adjustBalance: boolean } | null;
 
@@ -76,7 +76,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
       router.push(
         Routes.pieChart.href({
           type,
-          accountList: persistentListOf<UUID>(account.id),
+          accountList: [account.id],
           filterExcluded: false,
           treatTransfersAsIncomeExpense: data?.treatTransfersAsIncomeExpense ?? false,
         }),
@@ -239,11 +239,11 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
   );
 }
 
-/** Kotlin `IncomeExpensesCards`: `history.filterIsInstance<Transaction>().count { it.type == type }`. */
-function countOf(history: readonly TransactionHistoryItem[], type: TransactionType): number {
+/** Kotlin `IncomeExpensesCards`: `history.filterIsInstance<TransactionItem>().count { it.type == type }`. */
+function countOf(history: readonly HistoryItem[], type: TransactionType): number {
   let n = 0;
   for (const it of history) {
-    if (isTransaction(it) && (it as Transaction).type === type) n++;
+    if (isTransaction(it) && (it as TransactionItem).type === type) n++;
   }
   return n;
 }

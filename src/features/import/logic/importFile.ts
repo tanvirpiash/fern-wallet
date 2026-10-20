@@ -5,8 +5,8 @@
 import { File } from 'expo-file-system';
 import { importBackup } from '@ivy/features/backup/logic/backup';
 import type { ImportResult } from '@ivy/features/backup/logic/importResult';
-import { bytesToString, type Charset, Charsets } from '@ivy/java/nio/charset';
-import { isBlank } from '@ivy/kotlin/Kotlin';
+import { decodeText, type Charset } from '@ivy/features/backup/logic/textEncoding';
+import { isBlank } from '@ivy/core/text';
 import { EMPTY_IMPORT_RESULT, importSourceCsv, type ProgressListener } from './csvImporter';
 import { ImportType } from './importType';
 import { normalizeCsv, sourceMapping } from './sourceMappings';
@@ -27,7 +27,7 @@ export async function importCsvFile(
   importType: ImportType,
   onProgress: ProgressListener,
 ): Promise<ImportResult> {
-  const rawCsv = readTextFile(uri, importType === ImportType.IVY ? Charsets.UTF_16 : Charsets.UTF_8);
+  const rawCsv = readTextFile(uri, importType === ImportType.IVY ? 'UTF-16' : 'UTF-8');
   if (rawCsv == null || isBlank(rawCsv)) return EMPTY_IMPORT_RESULT;
 
   const normalizedCsv = normalizeCsv(rawCsv, importType);
@@ -54,7 +54,7 @@ export function readTextFile(uri: string, charset: Charset): string | null {
   try {
     const file = new File(uri);
     if (!file.exists) return null;
-    const lines = bytesToString(file.bytesSync(), charset).split(/\r\n|\r|\n/);
+    const lines = decodeText(file.bytesSync(), charset).split(/\r\n|\r|\n/);
     if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
     return lines.map((line) => `${line}\n`).join('');
   } catch {

@@ -20,7 +20,7 @@ import {
   useFern,
 } from '@ivy/fern/ui';
 import type { RateUi } from '../hooks/useExchangeRatesScreen';
-import { localDecimalSeparator, localGroupingSeparator } from '@ivy/legacy/utils/AmountFormatting';
+import { decimalSeparator, groupingSeparator } from '@ivy/core/money/format';
 import { t } from '@ivy/core/i18n';
 
 /** Kotlin `decimalCountMax = 12` */
@@ -29,7 +29,7 @@ export const RATE_DECIMALS = 12;
 /** A rate for display: localized, grouped, up to 4 decimals (≥ 1) or 8 decimals (< 1), trailing zeros dropped. */
 export function formatRate(rate: number): string {
   const decimals = Math.abs(rate) >= 1 ? 4 : 8;
-  return formatExpression(fromNumber(rate, decimals), localDecimalSeparator(), localGroupingSeparator());
+  return formatExpression(fromNumber(rate, decimals), decimalSeparator(), groupingSeparator());
 }
 
 // ---------------------------------------------------------------- add rate

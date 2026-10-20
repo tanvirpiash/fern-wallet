@@ -4,7 +4,7 @@
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { openAccountTransactions, openCategoryTransactions } from '@ivy/fern/components';
 import { EmptyState, Fab, FText, Icon, Icons, MoneyText, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';

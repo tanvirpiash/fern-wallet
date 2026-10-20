@@ -7,16 +7,14 @@
  * Amounts in the base currency: `exchange`; history: `withDateDividers`; totals: `calcTrnsIncomeExpense`.
  */
 import { type Instant, LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
-import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
-import { TransactionType } from '@ivy/base/model/TransactionType';
 import { Money } from '@ivy/core/money/decimal';
 import { exchangeOrZero } from '@ivy/core/money/exchange';
-import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { findByAllAssociatedIdForTagId } from '@ivy/features/tags/data/tags';
 import {
   findAll as findAllTransactionRows,
   type Transaction as TransactionRow,
+  TransactionType,
 } from '@ivy/features/transactions/data/transactions';
 import {
   allTransactionTagIds,
@@ -26,14 +24,15 @@ import {
   type Transaction,
 } from '@ivy/features/transactions/logic/transactionRules';
 import { withDateDividers, type HistoryItem } from '@ivy/features/transactions/logic/history';
+import { transactionItem, type TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
 import {
   calcTrnsIncomeExpense,
   ZERO_INCOME_EXPENSE,
   type IncomeExpenseTransferPair,
 } from '@ivy/features/transactions/logic/incomeExpense';
-import { type FromToTimeRange, includes } from '@ivy/legacy/data/model/FromToTimeRange';
-import { toLowerCaseLocal } from '@ivy/legacy/utils/UtilExt';
+import { toLowerCaseLocal } from '@ivy/core/text';
 import type { ReportFilter } from './reportFilter';
+import { type FromToTimeRange, rangeIncludes } from '@ivy/core/time/period';
 
 export type { IncomeExpenseTransferPair };
 
@@ -53,12 +52,12 @@ export interface Report {
   /** totals of all matching transactions (income/expense shown with or without transfers, see `reportIncome`) */
   readonly incomeExpense: IncomeExpenseTransferPair;
   readonly balance: number;
-  readonly upcoming: readonly LegacyTransaction[];
+  readonly upcoming: readonly TransactionItem[];
   readonly upcomingIncomeExpense: IncomeExpenseTransferPair;
-  readonly overdue: readonly LegacyTransaction[];
+  readonly overdue: readonly TransactionItem[];
   readonly overdueIncomeExpense: IncomeExpenseTransferPair;
   /** every matching transaction (pie chart input) */
-  readonly transactions: readonly LegacyTransaction[];
+  readonly transactions: readonly TransactionItem[];
   /** the filter's accounts (Kotlin replaces the screen's account list with them) */
   readonly accounts: readonly Account[];
   readonly accountIdFilters: readonly string[];
@@ -124,7 +123,7 @@ async function matchingTransactions(query: ReportQuery): Promise<Matching> {
       !excludedIds.has(it.id) &&
       filter.trnTypes.includes(it.type) &&
       range != null &&
-      includes(range, timeOf(it)) &&
+      rangeIncludes(range, timeOf(it)) &&
       trnAccountMatches(it, accountIds) &&
       (categoryIds.has(it.categoryId) || it.type === TransactionType.TRANSFER),
   );
@@ -194,16 +193,16 @@ export async function buildReport(
   const upcoming = transactions.filter((it) => !settled(it) && localTime(it).isAfter(now)).sort(byTime);
   const overdue = transactions.filter((it) => !settled(it) && localTime(it).isBefore(now)).sort((a, b) => byTime(b, a));
 
-  const legacy = (list: readonly Transaction[]) => list.map((it) => toLegacyTransaction(it));
+  const items = (list: readonly Transaction[]) => list.map((it) => transactionItem(it));
   return {
     history: historyWithDividers,
     incomeExpense: totals,
     balance: totals.income.plus(totals.transferIncome).minus(totals.expense).minus(totals.transferExpense).toNumber(),
-    upcoming: legacy(upcoming),
+    upcoming: items(upcoming),
     upcomingIncomeExpense: await calcTrnsIncomeExpense(upcoming, accounts, baseCurrency),
-    overdue: legacy(overdue),
+    overdue: items(overdue),
     overdueIncomeExpense: await calcTrnsIncomeExpense(overdue, accounts, baseCurrency),
-    transactions: legacy(transactions),
+    transactions: items(transactions),
     accounts,
     accountIdFilters: accounts.map((it) => it.id),
   };

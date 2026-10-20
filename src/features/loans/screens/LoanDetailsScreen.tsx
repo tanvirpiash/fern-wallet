@@ -31,9 +31,7 @@ import {
 } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import type { LoanDetailsScreen as LoanDetailsScreenType } from '@ivy/navigation/Screens';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
 import { LoanType, type Loan } from '../data/loans';
 import { useLoanDetailsScreen } from '../hooks/useLoanDetailsScreen';
 import type { DisplayLoanRecord } from '../logic/loanDetails';
@@ -41,6 +39,8 @@ import { LoanEditSheet } from './LoanEditSheet';
 import { LoanRecordSheet } from './LoanRecordSheet';
 import { initialRecordKind, loanTypeLabel, recordKind } from './shared';
 import { formatDateTime, formatInstant } from '@ivy/core/time/format';
+import { currencyInfo } from '@ivy/core/money/currency';
+import { formatAmount, formatDigits } from '@ivy/core/money/format';
 
 export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType }): ReactNode {
   const state = useLoanDetailsScreen(screen.loanId);
@@ -200,7 +200,7 @@ function LoanHeaderCard({
   const percentPaid = percentOf(amountPaid, loanTotalAmount);
   const interestPercent = percentOf(interestPaid, loanTotalAmount);
   const leftToPay = loanTotalAmount - amountPaid;
-  const currencyName = IvyCurrency.fromCode(currency)?.name ?? '';
+  const currencyName = currencyInfo(currency)?.name ?? '';
 
   return (
     <Card padding="xl" style={{ gap: space.l }}>
@@ -224,7 +224,7 @@ function LoanHeaderCard({
       <Tappable
         onPress={onAmountClick}
         scale={false}
-        accessibilityLabel={`Loan amount ${format(loanTotalAmount, currency)} ${currency}`}
+        accessibilityLabel={`Loan amount ${formatAmount(loanTotalAmount, currency)} ${currency}`}
         style={{ borderRadius: radius.m, gap: space.xxs, alignSelf: 'flex-start' }}
       >
         <FText variant="overline" color="textMuted">
@@ -247,14 +247,14 @@ function LoanHeaderCard({
             {t('paid')}
           </FText>
           <FText variant="amountS" color="textMuted">
-            {`${format(amountPaid, currency)} / ${format(loanTotalAmount, currency)}`}
+            {`${formatAmount(amountPaid, currency)} / ${formatAmount(loanTotalAmount, currency)}`}
           </FText>
         </View>
         <ProgressBar progress={Math.min(1, percentPaid)} tone="income" height={10} />
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}>
-          <FText variant="amountM">{`${format(percentPaid * 100, 2)}%`}</FText>
+          <FText variant="amountM">{`${formatDigits(percentPaid * 100, 2)}%`}</FText>
           <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
-            {t('left_to_pay', format(leftToPay, currency), currency)}
+            {t('left_to_pay', formatAmount(leftToPay, currency), currency)}
           </FText>
         </View>
       </View>
@@ -266,9 +266,9 @@ function LoanHeaderCard({
           </FText>
           <ProgressBar progress={Math.min(1, interestPercent)} tone="accent" height={10} />
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}>
-            <FText variant="amountM">{`${format(interestPercent * 100, 2)}%`}</FText>
+            <FText variant="amountM">{`${formatDigits(interestPercent * 100, 2)}%`}</FText>
             <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
-              {t('interest_paid', format(interestPaid, currency), currency)}
+              {t('interest_paid', formatAmount(interestPaid, currency), currency)}
             </FText>
           </View>
         </View>
@@ -357,7 +357,7 @@ function LoanRecordRow({
           <MoneyText amount={r.amount} currency={record.loanRecordCurrencyCode} kind={kind} align="right" />
           {r.convertedAmount != null && (
             <FText variant="amountS" color="textMuted">
-              {`${format(r.convertedAmount, record.loanRecordCurrencyCode)} ${record.loanCurrencyCode}`}
+              {`${formatAmount(r.convertedAmount, record.loanRecordCurrencyCode)} ${record.loanCurrencyCode}`}
             </FText>
           )}
         </View>

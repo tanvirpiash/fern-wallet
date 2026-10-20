@@ -3,9 +3,9 @@
  * the category budgets and how much of it is left.
  */
 import { t } from '@ivy/core/i18n';
-import { format } from '@ivy/legacy/utils/AmountFormatting';
 import type { Budget } from '../data/budgets';
 import { isCategoryBudget, parseAccountIds, parseCategoryIds } from './budgetIds';
+import { formatAmount } from '@ivy/core/money/format';
 
 export interface DisplayBudget {
   readonly budget: Budget;
@@ -63,7 +63,7 @@ export function totalRemainingBudgetText(
   const budgetExceeded = totalRemainingBudget < 0;
   return t(
     budgetExceeded ? 'budget_exceeded_info' : 'total_budget_info',
-    format(Math.abs(totalRemainingBudget), baseCurrency),
+    formatAmount(Math.abs(totalRemainingBudget), baseCurrency),
     baseCurrency,
   );
 }

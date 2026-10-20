@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { AccountEditSheet } from '@ivy/fern/components';
 import { BottomNav, Icons, useFern, FadeInView } from '@ivy/fern/ui';

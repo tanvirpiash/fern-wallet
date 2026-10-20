@@ -4,7 +4,7 @@
  * currency step.
  */
 import { create } from 'zustand';
-import { IvyCurrency } from '@ivy/wallet/domain/data/IvyCurrency';
+import { type CurrencyInfo, defaultCurrency } from '@ivy/core/money/currency';
 
 export enum OnboardingStep {
   SPLASH = 'SPLASH',
@@ -18,13 +18,13 @@ export enum OnboardingStep {
 export interface OnboardingFlow {
   readonly step: OnboardingStep;
   /** the base currency (preselected on the currency step) */
-  readonly currency: IvyCurrency;
+  readonly currency: CurrencyInfo;
   /** the last "logged in?" check (Kotlin `isLoginCache`): there were accounts when the currency was set */
   readonly isLogin: boolean;
 }
 
 function initialFlow(): OnboardingFlow {
-  return { step: OnboardingStep.SPLASH, currency: IvyCurrency.getDefault(), isLogin: false };
+  return { step: OnboardingStep.SPLASH, currency: defaultCurrency(), isLogin: false };
 }
 
 export const useOnboardingFlow = create<OnboardingFlow>(initialFlow);

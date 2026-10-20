@@ -4,9 +4,13 @@
  */
 import { execute, executeMany, queryAll, queryFirst } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
-import { Theme } from '@ivy/base/legacy/Theme';
 
-export { Theme };
+export enum Theme {
+  LIGHT = 'LIGHT',
+  DARK = 'DARK',
+  AUTO = 'AUTO',
+  AMOLED_DARK = 'AMOLED_DARK',
+}
 
 export const SETTINGS_TABLE = 'settings';
 

@@ -1,12 +1,12 @@
 /**
  * Texts of the planned-payment screens: type labels, money tone, the rule's recurrence text.
  */
-import { TransactionType } from '@ivy/base/model/TransactionType';
+import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import type { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import type { MoneyKind } from '@ivy/fern/ui';
-import type { LocalDateTime } from '@ivy/java/time';
-import { forDisplay } from '@ivy/legacy/IntervalTypeExt';
-import { formatDateOnly, formatDateOnlyWithYear } from '@ivy/legacy/utils/DateExt';
+import { intervalForDisplay } from '@ivy/core/time/period';
+import { formatDateOnly, formatDateOnlyWithYear } from '@ivy/core/time/format';
+import type { LocalDateTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- types
@@ -47,11 +47,11 @@ export function ruleText(
     return `${t('planned_for_uppercase').trim()} ${date}`;
   }
   const start = startDate != null ? formatDateOnly(startDate.toLocalDate()) : '';
-  const interval = intervalType != null ? forDisplay(intervalType, intervalN ?? 0) : '';
+  const interval = intervalType != null ? intervalForDisplay(intervalType, intervalN ?? 0) : '';
   return `${t('starts_date', start).trim()} · ${t('repeats_every', intervalN ?? 0, interval)}`;
 }
 
 /** "Repeats every 2 weeks" (lower-case interval, sentence style) for the rule card on Edit Planned. */
 export function repeatsText(intervalN: number, intervalType: IntervalType): string {
-  return `${t('repeats_every_text')} ${intervalN} ${forDisplay(intervalType, intervalN)}`;
+  return `${t('repeats_every_text')} ${intervalN} ${intervalForDisplay(intervalType, intervalN)}`;
 }

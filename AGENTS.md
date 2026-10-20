@@ -28,26 +28,36 @@ bunx expo install --check      # SDK version check (--fix to fix)
 Run lint, typecheck and tests before declaring any task done. After a dependency change also run
 `bun install --frozen-lockfile` (CI fails on an out-of-date `bun.lock`).
 
-## This project is a port of a Kotlin app — read docs/porting/EXPO_NATIVE.md first
+## Architecture — read docs/porting/EXPO_NATIVE.md first
 
-- Fern Wallet (Expo) ports the Kotlin Android app in the parent folder (`..` = /home/tanvir/ivy-wallet): behaviour
-  and data are identical, the architecture is Expo/React-native (iteration 9). Conventions:
-  `docs/porting/EXPO_NATIVE.md`; progress: `docs/porting/STATUS.md` + `docs/porting/DOMAIN_PASS.md`.
-- Stack: plain TypeScript modules + `async`/`await` (no Effect, no DI, no MobX, no Compose runtime); features in
-  `src/features/<f>/{data,logic,hooks,screens}` (one `useXxxScreen()` hook per screen, TanStack Query invalidated by
-  database / settings changes, zustand for app-wide state); `src/core/` = expo-sqlite database + migrations
-  (`core/db`), settings storage, i18n, money (decimal.js), time (js-joda), app start (`core/startup`). Fern UI in
-  `src/fern/`. Still being removed (phase C2): the Kotlin-shaped model/helper layer (`src/base`, `src/legacy`,
-  `src/wallet`, `src/data/model`, `src/data/repository/tableModels.ts`, `src/kotlin`, `src/java`, `src/design`,
-  `src/compose/{image,text,ui}`) — don't add new users.
+- Fern Wallet re-implements the Kotlin Android app in the parent folder (`..` = /home/tanvir/ivy-wallet) as an
+  Expo-native app. **The Kotlin app is the behavioural reference** (read-only): same data (tables, values, backup
+  JSON, CSV formats), same calculations (money with Java `BigDecimal` scale / HALF_EVEN rules), same quirks users
+  can see. The code does not mirror the Kotlin structure. Conventions: `docs/porting/EXPO_NATIVE.md`; history and
+  decisions: `docs/porting/STATUS.md` + `docs/porting/DOMAIN_PASS.md` (the 1:1-port guide is in `docs/porting/archive/`).
+- Layout (everything lives here):
+  - `src/features/<f>/` — `data/` (one module per table: model, row mapping, verbatim SQL — THE model layer),
+    `logic/` (plain functions), `hooks/` (one `useXxxScreen()` per screen), `screens/`.
+  - `src/core/` — expo-sqlite database + migrations (`db`), settings storage, i18n + locale, TanStack Query bridge
+    (`query`), app start (`startup`), app-wide zustand stores (`appContext`, `appGate`), money (`Money` decimal,
+    currencies, amount texts), time (clock, periods, date texts, localized `DateTimeFormatter`), csv parser, files,
+    background work, plain value rules (`values`, `text`).
+  - `src/fern/` — the Fresh UI design system (`ui/`), shared domain components, showcase.
+  - `src/app/` — Expo Router route files; `src/navigation/` — `Routes` + routing helpers.
+- Stack: plain TypeScript modules + `async`/`await` (no Effect, no DI, no MobX, no Compose emulation). DB-backed
+  screen data → TanStack Query (`meta: { tables }`, invalidated by writes); UI-local state → `useState`; app-wide
+  state → small zustand stores in `src/core/`. Ids are UUID strings (`Crypto.randomUUID()`), amounts `number`
+  (`Money` where Kotlin used `BigDecimal`), dates js-joda.
 - **Navigation is Expo Router**. One route file per screen in `src/app/` (renders the feature screen; root layout
   `src/app/_layout.tsx` = app start, providers, `Stack.Protected` gate); paths and typed arguments in `Routes`
   (`src/navigation/Screens.ts`); screens use the imperative `router` (`router.push(Routes.settings)`,
   `router.push(Routes.editTransaction.href({ … }))`). Deep links are mapped to routes in `src/app/+native-intent.tsx`.
 - Android only; Hermes (V1) engine.
-- Drawables (`src/R/drawables.ts`) are generated: `bun scripts/gen-resources.mjs`. Room schemas:
-  `bun scripts/gen-room-schema.mjs` (then `bun run format`).
-- Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`). Dead code: `bun scripts/dead-files.mjs "$PWD"`.
+- Generated from the Kotlin project: icon drawables `src/fern/ui/drawables.ts` (`bun scripts/gen-resources.mjs ../`)
+  and Room schemas `src/core/db/schema/` (`bun scripts/gen-room-schema.mjs ../`); then `bun run format`.
+- Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`); characterization snapshots / golden files
+  (`test/readActs.test.ts`, `test/resources/**`, `src/features/*/logic/__snapshots__/`) pin the Kotlin behaviour —
+  a change there needs a reason. Dead code: `bun scripts/dead-files.mjs "$PWD"` (0 dead, 0 test-only).
 
 ## Building with EAS
 

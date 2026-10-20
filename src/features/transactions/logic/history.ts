@@ -3,37 +3,27 @@
  * `transactionsWithDateDividers`, `LegacyTrnsWithDateDivsAct`) and the period's transactions of some accounts
  * (`TrnsWithRangeAndAccFiltersAct`).
  *
- * A history is a list of date dividers, each followed by that day's transactions (the legacy `Transaction` model the
- * screens show). A divider carries the day's income and expenses in the base currency (planned payments included).
+ * A history is a list of date dividers, each followed by that day's transactions (`TransactionItem`: the rows with
+ * their tags, as the screens show them). A divider carries the day's income and expenses in the base currency (planned payments included).
  *
  * Kotlin quirks kept:
  * - days are sorted newest first by `(seconds of day2 − seconds of day1)` truncated to Int (`TreeMap` comparator);
  *   days that compare equal after the truncation (≈ 68 years apart) collapse into one group (the later one's list);
- * - `withDateDividers` groups by the transaction time (date, else due date); `legacyWithDateDividers` by the date
+ * - `withDateDividers` groups by the transaction time (date, else due date); `itemsWithDateDividers` by the date
  *   only — transactions without a date are left out;
  * - a transaction whose account doesn't exist adds 0 to its day's totals.
  */
 import { type Instant, type LocalDate, ZoneOffset } from '@js-joda/core';
-import type { Transaction as LegacyTransaction } from '@ivy/base/legacy/Transaction';
 import { Money } from '@ivy/core/money/decimal';
 import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, toLocalDate, zone } from '@ivy/core/time/clock';
 import type { ClosedTimeRange, FromToTimeRange } from '@ivy/core/time/period';
-import { toLegacyTag, toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import { findTagsByIds } from '@ivy/features/tags/logic/tags';
-import { toImmutableList } from '@ivy/kotlin/collections';
 import { findAllBetween } from '../data/transactions';
-import { baseCurrencyExchanger, legacyAmount, sumInBaseCurrency } from './incomeExpense';
+import { baseCurrencyExchanger, sumInBaseCurrency } from './incomeExpense';
+import { transactionItem, type HistoryItem, type TransactionItem } from './transactionItem';
 import { findTransactionsBetween, TransactionType, transactionTagIds, type Transaction } from './transactionRules';
 
-/** A day header of the history (`TransactionHistoryDateDivider`): the day's income / expenses, base currency. */
-export interface DateDivider {
-  readonly _tag: 'TransactionHistoryDateDivider';
-  readonly date: LocalDate;
-  readonly income: number;
-  readonly expenses: number;
-}
-
-export type HistoryItem = DateDivider | LegacyTransaction;
+export type { DateDivider, HistoryItem } from './transactionItem';
 
 /** The domain `time` of a transaction in repository form: its date, else its due date. */
 export const trnTime = (t: Transaction): Instant => (t.dateTime ?? t.dueDate)!;
@@ -78,7 +68,7 @@ function sortedDateGroups<T>(items: readonly T[], dateOf: (it: T) => LocalDate |
 
 /**
  * Kotlin `TrnsWithDateDivsAct`: transactions in repository form, grouped by their local day (device zone), each day
- * with its totals; the transactions become legacy `Transaction`s with the valid tags of `tagIds`.
+ * with its totals; the transactions become `TransactionItem`s with the valid tags of `tagIds`.
  */
 export async function withDateDividers(
   transactions: readonly Transaction[],
@@ -89,10 +79,9 @@ export async function withDateDividers(
   const exchangeToBase = baseCurrencyExchanger(baseCurrency);
   const out: HistoryItem[] = [];
   for (const [date, group] of sortedDateGroups(transactions, (it) => trnTime(it).atZone(zone()).toLocalDate())) {
-    const items: LegacyTransaction[] = [];
+    const items: TransactionItem[] = [];
     for (const it of group) {
-      const tags = await findTagsByIds(tagIds?.get(it.id) ?? []);
-      items.push(toLegacyTransaction(it, toImmutableList(tags.map(toLegacyTag))));
+      items.push(transactionItem(it, await findTagsByIds(tagIds?.get(it.id) ?? [])));
     }
     const income = await sumInBaseCurrency(
       group.filter((it) => it.type === TransactionType.INCOME),
@@ -111,19 +100,19 @@ export async function withDateDividers(
 }
 
 /**
- * Kotlin `LegacyTrnsWithDateDivsAct`: legacy `Transaction`s grouped by the local day of their date. `exchangeToBase`
+ * Kotlin `LegacyTrnsWithDateDivsAct`: transaction items grouped by the local day of their date. `exchangeToBase`
  * converts an account's amount to the base currency (default: `ExchangeAct`; the deprecated category logic passes
  * its own, see `loadTransactionsScreen`).
  */
-export async function legacyWithDateDividers(
-  transactions: readonly LegacyTransaction[],
+export async function itemsWithDateDividers(
+  transactions: readonly TransactionItem[],
   baseCurrency: string,
   exchangeToBase: (accountId: string, amount: Money) => Promise<Money> = baseCurrencyExchanger(baseCurrency),
 ): Promise<HistoryItem[]> {
   if (transactions.length === 0) return [];
-  const sum = async (list: readonly LegacyTransaction[]) => {
+  const sum = async (list: readonly TransactionItem[]) => {
     let total = Money.ZERO;
-    for (const it of list) total = total.plus(await exchangeToBase(it.accountId, legacyAmount(it.amount)));
+    for (const it of list) total = total.plus(await exchangeToBase(it.accountId, Money.of(it.amount)));
     return total;
   };
   const out: HistoryItem[] = [];
@@ -148,14 +137,14 @@ export async function historyWithDateDividers(range: ClosedTimeRange, baseCurren
 
 /**
  * Kotlin `TrnsWithRangeAndAccFiltersAct`: the table rows dated in `range` (no repository rules: invalid rows
- * included), as legacy `Transaction`s, from or to one of `accountIds`. Newest first.
+ * included), as `TransactionItem`s (without tags), from or to one of `accountIds`. Newest first.
  */
 export async function transactionsOfAccounts(
   range: FromToTimeRange,
   accountIds: ReadonlySet<string>,
-): Promise<LegacyTransaction[]> {
+): Promise<TransactionItem[]> {
   const rows = await findAllBetween(range.from ?? INSTANT_MIN_SAFE, range.to ?? INSTANT_MAX_SAFE);
   return rows
-    .map((it) => toLegacyTransaction(it))
+    .map((it) => transactionItem(it))
     .filter((it) => accountIds.has(it.accountId) || (it.toAccountId != null && accountIds.has(it.toAccountId)));
 }

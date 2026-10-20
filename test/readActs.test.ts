@@ -16,7 +16,6 @@ import { Money } from '@ivy/core/money/decimal';
 import { exchange } from '@ivy/core/money/exchange';
 import { resetClock, setClock } from '@ivy/core/time/clock';
 import { allTimeRange, type ClosedTimeRange, type FromToTimeRange } from '@ivy/core/time/period';
-import { toLegacyTransaction } from '@ivy/data/repository/tableModels';
 import * as accountsTable from '@ivy/features/accounts/data/accounts';
 import { findAllAccounts } from '@ivy/features/accounts/logic/accounts';
 import {
@@ -35,11 +34,12 @@ import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import * as transactionsTable from '@ivy/features/transactions/data/transactions';
 import {
   historyWithDateDividers,
-  legacyWithDateDividers,
+  itemsWithDateDividers,
   transactionsOfAccounts,
   withDateDividers,
 } from '@ivy/features/transactions/logic/history';
-import { calcTrnsIncomeExpense, legacyCalcTrnsIncomeExpense } from '@ivy/features/transactions/logic/incomeExpense';
+import { calcTrnsIncomeExpense, itemsIncomeExpense } from '@ivy/features/transactions/logic/incomeExpense';
+import { transactionItem } from '@ivy/features/transactions/logic/transactionItem';
 import {
   allTransactionTagIds,
   findAllTransactions,
@@ -47,7 +47,6 @@ import {
   findTransactionsBetween,
   transactionTagIds,
 } from '@ivy/features/transactions/logic/transactionRules';
-import { BigDecimal } from '@ivy/java/math';
 import { closeInMemoryDatabase, openInMemoryDatabase } from './db/inMemoryDb';
 import { READ_ACT_DATA_SETS, seed, type DataSet } from './repositoryDataSets';
 
@@ -66,10 +65,9 @@ const MAY_2022: ClosedTimeRange = {
 
 // ---------------------------------------------------------------- normalization
 
-/** Money / BigDecimal → "value@scale", js-joda values → ISO text, functions dropped, keys sorted. */
+/** Money → "value@scale", js-joda values → ISO text, functions dropped, keys sorted. */
 function norm(value: unknown): unknown {
   if (value === undefined || value === null) return null;
-  if (value instanceof BigDecimal) return `${value.toPlainString()}@${value.scale}`;
   if (value instanceof Money) return `${value.toString()}@${value.scale}`;
   if (Array.isArray(value)) return value.map(norm);
   if (value instanceof Set) return Array.from(value).map(norm);
@@ -103,7 +101,7 @@ async function baseCurrencyOf(set: DataSet): Promise<string> {
   return set.settings[0]?.currency ?? (await getBaseCurrency());
 }
 
-/** rows the legacy model can hold (`toBigDecimal` throws on Infinity) */
+/** rows a transaction item can hold (`transactionItem` throws on Infinity, like Kotlin's `toBigDecimal`) */
 const finiteAmounts = (it: { amount: number; toAmount: number | null }) =>
   Number.isFinite(it.amount) && (it.toAmount == null || Number.isFinite(it.toAmount));
 
@@ -224,7 +222,7 @@ describe('read Acts → plain functions', () => {
       const r: Record<string, unknown> = {};
       const base = await baseCurrencyOf(set);
       const rows = await findAllTransactions();
-      const legacy = (await transactionsTable.findAll()).filter(finiteAmounts).map((it) => toLegacyTransaction(it));
+      const legacy = (await transactionsTable.findAll()).filter(finiteAmounts).map((it) => transactionItem(it));
       const all = await accountsTable.findAll();
       const accountLists = { all, firstTwo: all.slice(0, 2), none: [] as typeof all };
       for (const baseCurrency of [base, 'EUR']) {
@@ -233,7 +231,7 @@ describe('read Acts → plain functions', () => {
             calcTrnsIncomeExpense(rows, accounts, baseCurrency),
           );
           await rec(r, `LegacyCalcTrnsIncomeExpenseAct ${baseCurrency} ${name}`, () =>
-            legacyCalcTrnsIncomeExpense(legacy, accounts, baseCurrency),
+            itemsIncomeExpense(legacy, accounts, baseCurrency),
           );
           for (const category of [...(await findAllCategories()), null]) {
             await rec(
@@ -282,8 +280,8 @@ describe('read Acts → plain functions', () => {
         const rows = await findAllTransactions();
         const tagIds = await allTransactionTagIds();
         await rec(r, `TrnsWithDateDivsAct ${baseCurrency}`, () => withDateDividers(rows, baseCurrency, tagIds));
-        const legacy = (await transactionsTable.findAll()).filter(finiteAmounts).map((it) => toLegacyTransaction(it));
-        await rec(r, `LegacyTrnsWithDateDivsAct ${baseCurrency}`, () => legacyWithDateDividers(legacy, baseCurrency));
+        const legacy = (await transactionsTable.findAll()).filter(finiteAmounts).map((it) => transactionItem(it));
+        await rec(r, `LegacyTrnsWithDateDivsAct ${baseCurrency}`, () => itemsWithDateDividers(legacy, baseCurrency));
       }
       expect(r).toMatchSnapshot();
     });
