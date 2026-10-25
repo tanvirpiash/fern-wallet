@@ -8,6 +8,9 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **UI consistency decisions (user, 2026-10-25):** form field labels in normal case everywhere (uppercase only for
+  section headers); delete in description/edit sheets = trash icon in the sheet header; Reports Fab extended with
+  "Filter" label like every other screen.
 - **App lock confirmation (user, 2026-10-25):** turning "Lock app" on requires the fingerprint / device credential
   (deviation from Kotlin, which just saved the setting); turning it off doesn't ask.
 > Since iteration 9 the code is Expo-native (no 1:1 port, no Effect/MobX/PKGMAP); decisions below that mention the
