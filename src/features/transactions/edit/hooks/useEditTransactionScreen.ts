@@ -176,6 +176,19 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     tagSearch: 0,
   });
   const tagSearchTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  /** a save that closes the screen is running / done */
+  const closing = useRef(false);
+  /** Pay / Delete / Duplicate is running: a double tap paid / copied twice and went back twice */
+  const finishing = useRef(false);
+  const finishOnce = (work: () => Promise<void>): void => {
+    if (finishing.current) return;
+    finishing.current = true;
+    launch(
+      work().finally(() => {
+        finishing.current = false;
+      }),
+    );
+  };
 
   // ---------------------------------------------------------------- start
 
@@ -261,6 +274,11 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
   };
 
   const saveInternal = async (close: boolean): Promise<void> => {
+    // a double tap on Add / Save / Pay: one save that closes — a second one went back twice (left the screen below)
+    if (close) {
+      if (closing.current) return;
+      closing.current = true;
+    }
     try {
       const s = stateRef.current;
       const f = fields.current;
@@ -297,6 +315,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       if (close) closeScreen();
     } catch (e) {
       console.error(e); // e.printStackTrace()
+      closing.current = false;
     }
   };
 
@@ -495,33 +514,27 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     },
 
     onPayPlannedPayment: (): void =>
-      launch(
-        (async () => {
-          const paid = await payOrGet(loadedTransaction());
-          if (paid == null) return;
-          fields.current.loaded = paid;
-          fields.current.paidHistory = paid.paidForDateTime;
-          set({ dueDate: paid.dueDate, dateTime: paid.dateTime });
-          saveIfEditMode(true);
-        })(),
-      ),
+      finishOnce(async () => {
+        const paid = await payOrGet(loadedTransaction());
+        if (paid == null) return;
+        fields.current.loaded = paid;
+        fields.current.paidHistory = paid.paidForDateTime;
+        set({ dueDate: paid.dueDate, dateTime: paid.dateTime });
+        saveIfEditMode(true);
+      }),
 
     delete: (): void =>
-      launch(
-        (async () => {
-          const loaded = fields.current.loaded;
-          if (loaded != null) await deleteTransaction(loaded.id);
-          closeScreen();
-        })(),
-      ),
+      finishOnce(async () => {
+        const loaded = fields.current.loaded;
+        if (loaded != null) await deleteTransaction(loaded.id);
+        closeScreen();
+      }),
 
     duplicate: (): void =>
-      launch(
-        (async () => {
-          await duplicateTransaction(loadedTransaction(), stateRef.current.transactionAssociatedTags, nowInstant());
-          closeScreen();
-        })(),
-      ),
+      finishOnce(async () => {
+        await duplicateTransaction(loadedTransaction(), stateRef.current.transactionAssociatedTags, nowInstant());
+        closeScreen();
+      }),
 
     /** Creates the category and selects it. */
     createCategory: (data: CreateCategoryData): void =>
