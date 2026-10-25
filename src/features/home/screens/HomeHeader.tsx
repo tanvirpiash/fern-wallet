@@ -42,7 +42,7 @@ export function HomeTopBar({
   onBalancePress: () => void;
   onOpenMoreMenu: () => void;
 }): ReactNode {
-  const { colors, space, motion } = useFern();
+  const { colors, radius, space, motion } = useFern();
   const insets = useSafeAreaInsets();
   const swipeDown = useSwipeDown(SWIPE_DOWN_THRESHOLD_OPEN_MORE_MENU, onOpenMoreMenu);
   const greeting = name.trim() !== '' ? t('hi_name', name) : t('hi');
@@ -59,7 +59,7 @@ export function HomeTopBar({
       >
         <View
           style={{
-            height: 60,
+            height: 56,
             flexDirection: 'row',
             alignItems: 'center',
             paddingLeft: space.gutter,
@@ -80,7 +80,7 @@ export function HomeTopBar({
                   onPress={onBalancePress}
                   scale={false}
                   accessibilityLabel="Balance"
-                  style={{ alignSelf: 'flex-start', paddingVertical: space.xs }}
+                  style={{ alignSelf: 'flex-start', paddingVertical: space.xs, borderRadius: radius.m }}
                 >
                   <MoneyText amount={balance} currency={currency} size="L" hidden={hideBalance} compact />
                 </Tappable>
@@ -113,19 +113,19 @@ function FlowCard({
 }): ReactNode {
   const { colors, radius, space } = useFern();
   return (
-    <Card onPress={onPress} accessibilityLabel={label} padding="m" style={{ flex: 1, gap: space.s }}>
+    <Card onPress={onPress} accessibilityLabel={label} style={{ flex: 1, gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <View
           style={{
             width: 28,
             height: 28,
-            borderRadius: radius.xs,
+            borderRadius: radius.s,
             backgroundColor: kind === 'income' ? colors.incomeSoft : colors.expenseSoft,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Icon icon={icon} size={16} color={kind} strokeWidth={2.4} />
+          <Icon icon={icon} size={16} color={kind} />
         </View>
         <FText variant="label" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>
           {label}
@@ -165,7 +165,7 @@ export function HomeSummary({
   onNextPeriod: () => void;
   onChoosePeriod: () => void;
 }): ReactNode {
-  const { space } = useFern();
+  const { radius, space } = useFern();
   const cashflow = income - expenses;
   return (
     <View style={{ gap: space.l, paddingTop: space.s, paddingBottom: space.xl }}>
@@ -173,7 +173,7 @@ export function HomeSummary({
         onPress={onBalancePress}
         scale={false}
         accessibilityLabel={hideBalance ? 'Show balance' : 'Open balance'}
-        style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.s }}
+        style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.s, borderRadius: radius.m }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
           <FText variant="overline" color="textMuted">

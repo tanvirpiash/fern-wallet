@@ -52,7 +52,7 @@ export function BalanceScreen(): ReactNode {
       </View>
 
       {/* now → planned → after */}
-      <Card padding="xl" style={{ gap: 0 }}>
+      <Card>
         <FlowStep icon={Icons.Wallet} tint={colors.primarySoft} ink="onPrimarySoft" label="Now" connector>
           <MoneyText amount={state.currentBalance} currency={currency} size="M" />
         </FlowStep>

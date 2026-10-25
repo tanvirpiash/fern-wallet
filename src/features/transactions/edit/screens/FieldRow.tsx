@@ -48,11 +48,11 @@ export function FieldRow({
         gap: space.m,
         paddingHorizontal: space.l,
         paddingVertical: space.m,
-        opacity: disabled ? 0.5 : 1,
+        opacity: disabled ? 0.45 : 1,
       }}
     >
       {leading}
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: space.xxs }}>
         <FText variant="caption" color="textMuted" numberOfLines={1}>
           {label}
         </FText>

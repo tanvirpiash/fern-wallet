@@ -12,6 +12,8 @@ import {
   Divider,
   EmptyState,
   FText,
+  groupPosition,
+  GroupedRow,
   IconButton,
   Icons,
   MoneyText,
@@ -66,10 +68,10 @@ export function AccountsTab({
   const hasAccounts = state.accountsData.length > 0;
   const openReorder = (): void => state.setReorderVisible(true);
 
-  const renderItem = ({ item }: { item: AccountTabItem }): ReactNode => {
+  const renderItem = ({ item, index }: { item: AccountTabItem; index: number }): ReactNode => {
     const open = (): void => openAccountTransactions(item.account.id);
     return state.compactAccountsModeEnabled ? (
-      <Card padding={0} style={{ overflow: 'hidden' }}>
+      <GroupedRow position={groupPosition(index, state.accountsData.length)} dividerInset={space.l + 44 + space.m}>
         <AccountRow
           account={item.account}
           balance={item.balance}
@@ -78,7 +80,7 @@ export function AccountsTab({
           onPress={open}
           onLongPress={openReorder}
         />
-      </Card>
+      </GroupedRow>
     ) : (
       <AccountCard data={item} baseCurrency={state.baseCurrency} onPress={open} onLongPress={openReorder} />
     );
@@ -100,7 +102,10 @@ export function AccountsTab({
         data={state.accountsData}
         keyExtractor={(d) => d.account.id}
         renderItem={renderItem}
-        ItemSeparatorComponent={() => <View style={{ height: state.compactAccountsModeEnabled ? space.s : space.m }} />}
+        // compact rows form one card group; account cards stack with the list gap
+        ItemSeparatorComponent={
+          state.compactAccountsModeEnabled ? undefined : () => <View style={{ height: space.s }} />
+        }
         ListHeaderComponent={
           loaded && hasAccounts && !state.hideTotalBalance ? (
             <View style={{ paddingBottom: space.xxl }}>
@@ -124,7 +129,8 @@ export function AccountsTab({
           ) : (
             <SkeletonList
               count={3}
-              variant="card"
+              variant={state.compactAccountsModeEnabled ? 'row' : 'card'}
+              grouped={state.compactAccountsModeEnabled}
               stats={!state.compactAccountsModeEnabled}
               trailing={state.compactAccountsModeEnabled ? 'amount' : 'none'}
             />

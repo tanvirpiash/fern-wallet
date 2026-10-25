@@ -4,16 +4,16 @@
  */
 import { router } from 'expo-router';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { View, type FlatList } from 'react-native';
+import type { FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '@ivy/core/i18n';
 import { openTransaction, TransactionHistoryList, type HistoryListItem } from '@ivy/fern/components';
-import { Icons, SearchField, TopBar, useFern } from '@ivy/fern/ui';
+import { Icons, Screen, SearchField, TopBar, useFern } from '@ivy/fern/ui';
 import { useSearchScreen } from '../hooks/useSearchScreen';
 
 export function SearchScreen(): ReactNode {
   const s = useSearchScreen();
-  const { colors, space } = useFern();
+  const { space } = useFern();
   const insets = useSafeAreaInsets();
 
   const listRef = useRef<FlatList<HistoryListItem>>(null);
@@ -24,13 +24,18 @@ export function SearchScreen(): ReactNode {
   }, [results]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <TopBar
-        onBack={() => router.back()}
-        content={
-          <SearchField value={s.query} onChangeText={s.setQuery} placeholder={t('search_transactions')} autoFocus />
-        }
-      />
+    <Screen
+      padded={false}
+      insetBottom={false}
+      topBar={
+        <TopBar
+          onBack={() => router.back()}
+          content={
+            <SearchField value={s.query} onChangeText={s.setQuery} placeholder={t('search_transactions')} autoFocus />
+          }
+        />
+      }
+    >
       <TransactionHistoryList
         listRef={listRef}
         history={results ?? []}
@@ -53,6 +58,6 @@ export function SearchScreen(): ReactNode {
             : t('no_transactions_for_query', s.query)
         }
       />
-    </View>
+    </Screen>
   );
 }

@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Card, FText, Icon, Icons, ListRow, onColor, Sheet, Tappable, useFern, type FernIcon } from '@ivy/fern/ui';
+import { FText, Icon, Icons, ListGroup, ListRow, onColor, Sheet, Tappable, useFern, type FernIcon } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 
 type Kind = 'income' | 'expense' | 'transfer';
@@ -41,7 +41,7 @@ function TypeTile({
         style={{
           width: 48,
           height: 48,
-          borderRadius: 24,
+          borderRadius: radius.pill,
           backgroundColor: colors[kind],
           alignItems: 'center',
           justifyContent: 'center',
@@ -84,7 +84,7 @@ export function AddTransactionSheet({
           <TypeTile kind="expense" icon={Icons.Expense} label={t('add_expense')} onPress={pick(onAddExpense)} />
           <TypeTile kind="transfer" icon={Icons.Transfer} label={t('transfer')} onPress={pick(onAddTransfer)} />
         </View>
-        <Card padding={0} style={{ overflow: 'hidden' }}>
+        <ListGroup>
           <ListRow
             leading={
               <View
@@ -105,7 +105,7 @@ export function AddTransactionSheet({
             chevron
             onPress={pick(onAddPlannedPayment)}
           />
-        </Card>
+        </ListGroup>
       </View>
     </Sheet>
   );

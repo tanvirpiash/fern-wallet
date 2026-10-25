@@ -168,7 +168,7 @@ export function HomeMoreSheet({
 
   return (
     <Sheet visible={visible} onDismiss={onDismiss}>
-      <View style={{ gap: space.xl }}>
+      <View style={{ gap: space.xxl }}>
         <Tappable
           onPress={() => open(Routes.search)}
           scale={false}
@@ -179,11 +179,11 @@ export function HomeMoreSheet({
             backgroundColor: colors.surfaceAlt,
             flexDirection: 'row',
             alignItems: 'center',
-            gap: space.m,
+            gap: space.s,
             paddingHorizontal: space.l,
           }}
         >
-          <Icon icon={Icons.Search} size={20} color="textMuted" />
+          <Icon icon={Icons.Search} size={20} color="textSubtle" />
           <FText variant="body" color="textMuted">
             {t('search_transactions')}
           </FText>

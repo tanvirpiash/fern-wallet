@@ -71,7 +71,7 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
 
   return (
     <View style={{ gap: space.l, paddingTop: space.xs, paddingBottom: space.s }}>
-      <Card padding="xl" style={{ gap: space.l }}>
+      <Card style={{ gap: space.l }}>
         <Tappable
           onPress={account != null || category != null ? p.onEditItem : undefined}
           disabled={account == null && category == null}
@@ -118,7 +118,7 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
         </Tappable>
       </Card>
 
-      <View style={{ flexDirection: 'row', gap: space.m }}>
+      <View style={{ flexDirection: 'row', gap: space.s }}>
         <StatCard
           type={TransactionType.INCOME}
           title={t('income_uppercase')}
@@ -177,7 +177,7 @@ function StatCard({
   const { space, radius, colors } = useFern();
   const income = type === TransactionType.INCOME;
   return (
-    <Card padding="l" onPress={onPress} style={{ flex: 1, gap: space.m }} accessibilityLabel={title}>
+    <Card onPress={onPress} style={{ flex: 1, gap: space.m }} accessibilityLabel={title}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <View
           style={{
