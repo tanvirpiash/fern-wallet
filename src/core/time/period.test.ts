@@ -81,15 +81,15 @@ describe('period', () => {
       );
     });
 
-    it('a custom start day: from that day to the day before it next month, 23:59:59', () => {
+    it('a custom start day: from that day to the end of the day before it next month', () => {
       expect(toRange(month(10), 14)).toEqual(
-        FromToTimeRange({ from: local(2024, 10, 14), to: local(2024, 11, 13, 23, 59, 59) }),
+        FromToTimeRange({ from: local(2024, 10, 14), to: local(2024, 11, 14).minusNanos(1) }),
       );
     });
 
     it('a start day beyond the month length clamps to its last day', () => {
       expect(toRange(month(2), 31)).toEqual(
-        FromToTimeRange({ from: local(2024, 2, 29), to: local(2024, 3, 30, 23, 59, 59) }),
+        FromToTimeRange({ from: local(2024, 2, 29), to: local(2024, 3, 31).minusNanos(1) }),
       );
     });
 

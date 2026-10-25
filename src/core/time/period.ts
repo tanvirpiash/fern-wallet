@@ -169,6 +169,25 @@ export function lastNForDisplay(range: LastNTimeRange): string {
   return `${range.periodN} ${intervalForDisplay(range.periodType, range.periodN)}`;
 }
 
+/**
+ * The custom range of the period chooser with a new "from" day (its 00:00 in the app zone; null clears it). Null when
+ * neither end is left.
+ */
+export function rangeWithFromDay(range: FromToTimeRange | null, day: LocalDate | null): FromToTimeRange | null {
+  if (day == null && range?.to == null) return null;
+  return FromToTimeRange({ from: day != null ? toUTC(day.atStartOfDay()) : null, to: range?.to ?? null });
+}
+
+/**
+ * The custom range of the period chooser with a new "to" day: the whole day counts (its last moment in the app zone;
+ * null clears it). Null when neither end is left. NOTE: Kotlin took the day's 00:00 when no range existed yet (so
+ * "To Mar 5" left Mar 5 out) and the day's end otherwise.
+ */
+export function rangeWithToDay(range: FromToTimeRange | null, day: LocalDate | null): FromToTimeRange | null {
+  if (range?.from == null && day == null) return null;
+  return FromToTimeRange({ from: range?.from ?? null, to: day != null ? toUTC(atEndOfDay(day)) : null });
+}
+
 /** "Mar 5 - Apr 4" / "From Mar 5" / "To Apr 4" / "Range" (dates in the app zone). */
 export function rangeToDisplay(range: FromToTimeRange): string {
   const style = { weekDay: false };
@@ -200,8 +219,11 @@ export function TimePeriod(p: Partial<TimePeriod> = {}): TimePeriod {
  */
 export function currentMonthPeriod(startDayOfMonth: number): TimePeriod {
   const todayDate = today();
-  // e.g. month = Nov, startDate = 7: the period runs from Nov (7) till Dec (6) → a new period starts once today >= 7
-  const newPeriodStarted = todayDate.dayOfMonth() >= startDayOfMonth;
+  // e.g. month = Nov, startDate = 7: the period runs from Nov (7) till Dec (6) → a new period starts once today >= 7.
+  // A start day past the month's end starts on its last day (`withDayOfMonthSafe`, start day 31: Feb 28, Apr 30).
+  // NOTE: Kotlin compared with the start day itself, so on Feb 28 / Apr 30 (start day 31) "this month" was the
+  // previous period, which had already ended.
+  const newPeriodStarted = todayDate.dayOfMonth() >= Math.min(startDayOfMonth, todayDate.lengthOfMonth());
   // not started yet: the ongoing period is the previous month's
   const periodDate = newPeriodStarted ? todayDate : todayDate.minusMonths(1);
   return TimePeriod({ month: Month.fromMonthValue(periodDate.monthValue()), year: periodDate.year() });
@@ -223,8 +245,9 @@ export function withDayOfMonthSafe(date: LocalDate, targetDayOfMonth: number): L
   return date.withDayOfMonth(targetDayOfMonth > maxDayOfMonth ? maxDayOfMonth : targetDayOfMonth);
 }
 
+/** The last moment of the day (23:59:59.999999999). NOTE: Kotlin used 23:59:59, leaving the last second out. */
 export function atEndOfDay(date: LocalDate): LocalDateTime {
-  return date.atTime(23, 59, 59);
+  return date.atTime(LocalTime.MAX);
 }
 
 function startOfMonth(date: LocalDate): Instant {
@@ -235,7 +258,7 @@ function endOfMonth(date: LocalDate): Instant {
   return toUTC(date.withDayOfMonth(date.lengthOfMonth()).atTime(LocalTime.MAX));
 }
 
-/** e.g. start day 14: 14.10 00:00 – 13.11 23:59:59 (app zone). */
+/** e.g. start day 14: 14.10 00:00 – 13.11 23:59:59.999999999 (app zone). */
 function customStartDayOfMonthPeriodRange(date: LocalDate, startDayOfMonth: number): readonly [Instant, Instant] {
   const from = toUTC(withDayOfMonthSafe(date, startDayOfMonth).atStartOfDay());
   // startDayOfMonth != 1 shifts the month N days forward, so `to` is in the next month (14.10-13.11, not 14.10-14.11)
