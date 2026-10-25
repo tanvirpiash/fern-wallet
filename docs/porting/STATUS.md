@@ -514,12 +514,15 @@ Progress log:
   unreferenced → drop with A1 (generator change).
 
 ## Next steps — after iteration 9
-1. Check the CI emulator walk for the C2 merge (`git fetch origin e2e-results`); fix what it finds.
-2. Small follow-ups: error + retry instead of an endless splash when `startApp` fails (`src/core/startup.ts`);
-   `bun remove expo-store-review` (unused since C1); review `docs/porting/{COMPONENTS,UI_CONTRACTS}.md` for stale
-   ViewModel references.
-3. Release v1.0.1 (v1.0.0 crashed at start, R8 — fixed in `d077d3d`) once the walk is green.
-4. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
+- 2026-10-25: CI run 27 (`db46e69`, C2): **21/21**, no app errors in logcat. Follow-ups done: a failed `startApp`
+  shows "Fern Wallet couldn't start" + **Try again** (root layout `StartFailed`, system theme; `useAppStarted` returns
+  `starting | started | failed{error, retry}`, test `src/core/startup.test.tsx`) instead of an endless splash;
+  `expo-store-review` removed; `UI_CONTRACTS.md` → `archive/` (ViewModel-era); DESIGN.md / COMPONENTS.md describe
+  hooks + current types. expo-doctor 19/20: SDK 58 **patch** updates released since 2026-10-20 (`bunx expo install
+  --fix`, needs a new dev client) — not done yet, not checked in CI.
+1. Push → CI walk on the follow-ups; then **release v1.0.1** (v1.0.0 crashed at start, R8 — fixed in `d077d3d`).
+2. Optional: apply the SDK 58 patch updates before the release.
+3. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
    OAuth client for `com.fernwallet.app` (release SHA-1) if Drive should work in CI/release APKs.
 
 ## Next steps — Iteration 7 (done/superseded — kept for reference)

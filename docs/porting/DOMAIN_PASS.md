@@ -204,5 +204,5 @@ names the tested sha); each push cancels the running one.
   unchanged files first): `test/__snapshots__/readActs.test.ts.snap`, `test/resources/transactionsScreen/golden.json`.
   PKGMAP/PORTING/units → `docs/porting/archive/`; gen-pkgmap + legacy-graph scripts deleted; AGENTS.md/README/
   EXPO_NATIVE describe the Expo-native layout. 80 files / 866 tests; expo-doctor 20/20.
-- **Domain pass + phase C: DONE.** Leftovers: unused `expo-store-review` dependency; a failed `startApp` keeps the
-  splash forever (logged only) — show an error/retry; `scripts/gen-room-schema.mjs` still needed for schema JSONs.
+- **Domain pass + phase C: DONE.** Leftovers fixed 2026-10-25 (start error + retry, `expo-store-review` removed);
+  `scripts/gen-room-schema.mjs` stays (schema JSONs). Further work: STATUS "Next steps — after iteration 9".

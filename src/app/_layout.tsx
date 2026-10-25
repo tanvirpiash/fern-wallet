@@ -3,13 +3,14 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { type ReactNode, useEffect } from 'react';
-import { View } from 'react-native';
+import { useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startHref, useAppGate } from '@ivy/core/appGate';
 import { queryClient } from '@ivy/core/query';
-import { useAppStarted, useAppTheme } from '@ivy/core/startup';
+import { t } from '@ivy/core/i18n';
+import { type AppStart, useAppStarted, useAppTheme } from '@ivy/core/startup';
 import { AppLockGate } from '@ivy/features/app-lock/AppLockGate';
-import { useFern } from '@ivy/fern/ui';
+import { EmptyState, Icons, useFern } from '@ivy/fern/ui';
 import { FernRoot } from '@ivy/fern/ui/FernRoot';
 import { fernModeOf } from '@ivy/fern/ui/theme/FernTheme';
 import { fernFontAssets } from '@ivy/fern/ui/theme/fonts';
@@ -24,20 +25,27 @@ export const unstable_settings = { anchor: 'main' };
  * Root layout: the app start (`@ivy/core/startup`: database, followers, reminders) and the fonts behind the splash
  * screen, then the providers (safe area, Fern theme from the settings / system, app lock) around the screen stack.
  * One route file per screen (paths and arguments: `Routes` in src/navigation/Screens.ts); covered screens are frozen.
- * Deep links are mapped to routes in `+native-intent.tsx`.
+ * Deep links are mapped to routes in `+native-intent.tsx`. A failed start (e.g. the database can't be opened) shows
+ * an error with "Try again" instead of the splash screen.
  *
  * Which screens are reachable follows `useAppGate` (disclaimer → onboarding → app): when a flag changes, Expo Router
  * leaves the screens whose guard turned false and goes to `redirectTo`. Import / CSV import are open in every state
  * (onboarding's "import backup" and Settings both use them).
  */
 export default function RootLayout(): ReactNode {
-  const started = useAppStarted();
+  const start = useAppStarted();
   const [fontsLoaded, fontError] = useFonts(fernFontAssets);
-  const ready = started && (fontsLoaded || fontError != null);
+  const fontsSettled = fontsLoaded || fontError != null;
+  const ready = start.status === 'started' && fontsSettled;
+  const failed = start.status === 'failed' && fontsSettled;
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => undefined);
-  }, [ready]);
+    if (ready || failed) SplashScreen.hideAsync().catch(() => undefined);
+  }, [ready, failed]);
+
+  if (start.status === 'failed') {
+    return failed ? <StartFailed start={start} /> : null;
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -53,6 +61,27 @@ export default function RootLayout(): ReactNode {
         </SafeAreaProvider>
       )}
     </QueryClientProvider>
+  );
+}
+
+/** The start failed: the error and "Try again" (system theme — the saved one lives in the database). */
+function StartFailed({ start }: { start: Extract<AppStart, { status: 'failed' }> }): ReactNode {
+  const systemDark = useColorScheme() === 'dark';
+  const detail = start.error instanceof Error ? start.error.message : String(start.error);
+  return (
+    <SafeAreaProvider>
+      <FernRoot mode={systemDark ? 'dark' : 'light'}>
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <EmptyState
+            icon={Icons.Error}
+            title={t('start_failed_title')}
+            message={t('start_failed_message', detail)}
+            action={t('start_failed_retry')}
+            onAction={start.retry}
+          />
+        </View>
+      </FernRoot>
+    </SafeAreaProvider>
   );
 }
 

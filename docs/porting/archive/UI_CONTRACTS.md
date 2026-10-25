@@ -1,5 +1,8 @@
 # UI contracts for the Fresh UI
 
+> **Archived (iteration 9):** wave-C ViewModel/event contracts from the 1:1 port. Screens now use one
+> `useXxxScreen()` hook each (`src/features/<f>/hooks/`); kept only as history.
+
 Wave C agents' "UI contract" sections, collected by the lead. Iteration 4 builds each screen fresh against these
 (the ViewModel/state/events are the 1:1-ported logic; the Kotlin layout notes are only a functional reference).
 

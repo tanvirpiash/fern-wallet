@@ -1,7 +1,7 @@
 # Fern design system
 
-The Fresh UI for Fern Wallet. Every screen and sheet is built from this system. Never from the frozen legacy
-UI (`src/design`, `src/ui`, `src/wallet/ui/theme/**`, legacy components/modals) and never by copying a Kotlin layout.
+The Fresh UI for Fern Wallet. Every screen and sheet is built from this system. Never from the legacy Ivy
+UI (deleted in iteration 9) and never by copying a Kotlin layout.
 Kotlin screens are only a functional reference: what a screen shows and what it does.
 
 Code: `src/fern/ui/**` (import from the barrel `@ivy/fern/ui`). Live catalogue: `src/fern/showcase/DesignShowcase.tsx`
@@ -63,8 +63,8 @@ titles. Body copy is `body` with `textMuted`.
 
 ## 3. Components (`@ivy/fern/ui`)
 
-All components are plain React Native (no `src/compose` Modifier layer), styled from tokens, and accept `style` for
-outer layout. They take plain props. Screens are `composable(...)` (MobX observer), so they re-render on ViewModel state.
+All components are plain React Native, styled from tokens, and accept `style` for outer layout. They take plain
+props. Screens get their data and actions from one `useXxxScreen()` hook (TanStack Query + zustand) and re-render on it.
 
 | Area | Component | Use |
 |---|---|---|

@@ -559,6 +559,9 @@ export const en = {
   drive_backup_restored: 'Restored %1$d transactions, %2$d accounts and %3$d categories',
   drive_backup_error: 'Google Drive error: %1$s',
   drive_backup_connect_cancelled: "Google Drive access wasn't granted",
+  start_failed_title: "Fern Wallet couldn't start",
+  start_failed_message: 'The app data could not be opened (%1$s).',
+  start_failed_retry: 'Try again',
 } as const;
 
 export type StringKey = keyof typeof en;

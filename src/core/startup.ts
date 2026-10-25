@@ -45,21 +45,37 @@ async function runStart(): Promise<void> {
   }
 }
 
-/** Starts the app on mount; true once the start has completed (a failed start is logged and stays false). */
-export function useAppStarted(): boolean {
-  const [started, setStarted] = useState(false);
+export type AppStart =
+  | { status: 'starting' }
+  | { status: 'started' }
+  | { status: 'failed'; error: unknown; retry: () => void };
+
+/** Starts the app on mount; a failed start is logged and reported with a `retry` that starts it again. */
+export function useAppStarted(): AppStart {
+  const [start, setStart] = useState<AppStart>({ status: 'starting' });
   useEffect(() => {
     let cancelled = false;
-    startApp()
-      .then(() => {
-        if (!cancelled) setStarted(true);
-      })
-      .catch((e: unknown) => console.error('[startup] start failed', e));
+    const attempt = () => {
+      startApp()
+        .then(() => {
+          if (!cancelled) setStart({ status: 'started' });
+        })
+        .catch((e: unknown) => {
+          console.error('[startup] start failed', e);
+          if (cancelled) return;
+          const retry = () => {
+            setStart({ status: 'starting' });
+            attempt();
+          };
+          setStart({ status: 'failed', error: e, retry });
+        });
+    };
+    attempt();
     return () => {
       cancelled = true;
     };
   }, []);
-  return started;
+  return start;
 }
 
 /**
