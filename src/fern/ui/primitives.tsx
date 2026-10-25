@@ -75,6 +75,9 @@ export interface FTextProps {
   tabular?: boolean;
   align?: TextStyle['textAlign'];
   numberOfLines?: number;
+  /** shrink the font (down to `minimumFontScale`) instead of cutting the text at `numberOfLines` (amounts) */
+  adjustsFontSizeToFit?: boolean;
+  minimumFontScale?: number;
   selectable?: boolean;
   style?: StyleProp<TextStyle>;
   children?: ReactNode;
@@ -87,6 +90,8 @@ export function FText({
   tabular,
   align,
   numberOfLines,
+  adjustsFontSizeToFit,
+  minimumFontScale,
   selectable,
   style,
   children,
@@ -97,6 +102,8 @@ export function FText({
   return (
     <Text
       numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
+      minimumFontScale={minimumFontScale}
       selectable={selectable}
       accessibilityLabel={accessibilityLabel}
       style={[
@@ -523,12 +530,14 @@ export function Badge({
     paddingHorizontal: space.s,
     borderRadius: radius.pill,
     backgroundColor: bg,
-    ...(size === 'm' ? { height: 26 } : { paddingVertical: space.xxs }),
+    // grows with the font scale; never wider than its container (a long tag name ends in "…")
+    ...(size === 'm' ? { minHeight: 26 } : { paddingVertical: space.xxs }),
+    maxWidth: '100%',
   };
   const body = (
     <>
       {leading ?? (icon ? <Icon icon={icon} size={12} color={fg} strokeWidth={2.6} /> : null)}
-      <FText variant={size === 'm' ? 'caption' : 'overline'} color={fg} numberOfLines={1}>
+      <FText variant={size === 'm' ? 'caption' : 'overline'} color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
         {label}
       </FText>
     </>

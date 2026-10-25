@@ -135,7 +135,8 @@ export function TopBar({
       }}
     >
       <View
-        style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.s, gap: space.xs }}
+        // min: title + subtitle at a large font scale are taller than 56 dp (they ran into the content below)
+        style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.s, gap: space.xs }}
       >
         {/* no back button: the title starts on the screen gutter like the content */}
         {onBack ? (
@@ -264,7 +265,7 @@ export function BottomNav<T extends string>({
         accessibilityRole="tab"
         accessibilityLabel={item.label}
         accessibilityState={{ selected: active }}
-        style={{ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center', gap: space.xs }}
+        style={{ flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: space.xs }}
       >
         {/* Never flattened: a View that starts transparent is optimized away, and when the tab becomes active its
             new native view got the background without the rounded corners (square pill on Accounts). */}

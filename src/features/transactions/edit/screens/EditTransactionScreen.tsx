@@ -220,6 +220,8 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
   }
 
   const busy = state.backgroundProcessingStarted;
+  // the screen's actions (Add / Save / Pay, Duplicate, Delete) run once: disabled while one closes the screen
+  const actionsDisabled = busy || state.closing;
 
   return (
     <Screen
@@ -232,13 +234,13 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
           actions={
             editMode ? (
               <>
-                <IconButton icon={Icons.Copy} label="Duplicate" onPress={state.duplicate} disabled={busy} />
+                <IconButton icon={Icons.Copy} label="Duplicate" onPress={state.duplicate} disabled={actionsDisabled} />
                 <IconButton
                   icon={Icons.Delete}
                   label={t('delete')}
                   onPress={() => setDeleteVisible(true)}
                   color={colors.danger}
-                  disabled={busy}
+                  disabled={actionsDisabled}
                 />
               </>
             ) : undefined
@@ -251,7 +253,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
           icon={primary.icon}
           onPress={primary.onPress}
           loading={busy}
-          disabled={busy}
+          disabled={actionsDisabled}
           size="l"
           fullWidth
         />
