@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { evaluate, formatExpression, fromNumber, pressKey, type AmountKey } from '@ivy/fern/ui/amount/calc';
+import {
+  canConfirmAmount,
+  evaluate,
+  formatExpression,
+  fromNumber,
+  pressKey,
+  type AmountKey,
+} from '@ivy/fern/ui/amount/calc';
 
 function type(keys: AmountKey[], start = '', decimals = 2): string {
   return keys.reduce((e, k) => pressKey(e, k, decimals), start);
@@ -47,5 +54,78 @@ describe('fern amount calculator', () => {
     expect(evaluate('-5')).toBe(-5);
     expect(evaluate('-5+3')).toBe(-2);
     expect(formatExpression('-1234.5')).toBe('−1,234.5');
+  });
+});
+
+describe('fern amount calculator — edge cases', () => {
+  const nines: AmountKey[] = Array<AmountKey>(12).fill('9');
+
+  it('leading zeros, repeated separators and operators', () => {
+    expect(type(['0', '0', 'dot', '5'])).toBe('0.5');
+    expect(type(['5', 'plus', '0', '0', '3'])).toBe('5+3');
+    expect(type(['5', 'plus', 'dot', '5'])).toBe('5+0.5');
+    expect(type(['5', 'dot', '5', 'dot', '5'])).toBe('5.55');
+    expect(type(['5', 'dot', 'dot', 'plus', 'dot', 'dot', '1'])).toBe('5+0.1');
+    expect(type(['minus', '5'])).toBe('5');
+    expect(type(['5', 'plus', 'minus', 'times', 'divide', '2', 'equals'])).toBe('2.5');
+    expect(type(['5', 'divide', '0', 'equals'])).toBe('5÷0');
+    expect(evaluate('2+3×4−6÷2')).toBe(11);
+    expect(type(nines.concat(['9']))).toBe('999999999999');
+  });
+
+  it('decimal-exact arithmetic (no binary floating-point residue)', () => {
+    expect(evaluate('0.1×3')).toBe(0.3);
+    expect(evaluate('1.1+2.2')).toBe(3.3);
+    expect(evaluate('0.3−0.1')).toBe(0.2);
+    expect(evaluate('4.35×100')).toBe(435);
+  });
+
+  it('results are rounded HALF_EVEN on the decimal value to the allowed decimals', () => {
+    // 5.35 ÷ 2 = 2.675 exactly → 2.68 (the double 2.675 is 2.67499…, toFixed gave "2.67")
+    expect(type(['5', 'dot', '3', '5', 'divide', '2', 'equals'])).toBe('2.68');
+    expect(type(['0', 'dot', '2', '5', 'divide', '2', 'equals'])).toBe('0.12');
+    expect(type(['0', 'dot', '3', '5', 'divide', '2', 'equals'])).toBe('0.18');
+    expect(evaluate('10÷3', 2)).toBe(3.33);
+    expect(evaluate('2÷3', 0)).toBe(1);
+  });
+
+  it('keeps rate precision beyond 8 decimals (12-decimal exchange rates)', () => {
+    expect(evaluate('0.000000063', 12)).toBe(0.000000063);
+    expect(evaluate('0.000000000123', 12)).toBe(0.000000000123);
+    expect(evaluate('1÷158000', 12)).toBe(0.000006329114);
+  });
+
+  it('a huge result never turns into an exponent expression', () => {
+    expect(evaluate([...nines, '×', ...nines].join(''))).toBeNull();
+    const huge = type([...nines, 'times', ...nines, 'equals']);
+    expect(huge).not.toMatch(/e/i);
+    expect(type([...nines, 'times', '9', 'equals'])).toBe('8999999999991');
+    expect(fromNumber(1e21)).toBe('');
+    expect(fromNumber(123456789012.34)).toBe('123456789012.34');
+  });
+
+  it('never produces a negative zero', () => {
+    expect(fromNumber(-0.001)).toBe('0');
+    expect(fromNumber(-0)).toBe('0');
+    expect(Object.is(evaluate('-0×5'), 0)).toBe(true);
+    expect(Object.is(evaluate('-0.001', 2), 0)).toBe(true);
+    expect(type(['5', 'minus', '5', 'sign'])).toBe('0');
+  });
+});
+
+describe('confirming an amount', () => {
+  it('negative results only where negatives are allowed', () => {
+    expect(canConfirmAmount(evaluate('5−8'), {})).toBe(false);
+    expect(canConfirmAmount(evaluate('5−8'), { allowNegative: true })).toBe(true);
+    expect(canConfirmAmount(-3, { requireValue: false })).toBe(false);
+    expect(canConfirmAmount(-3, { requireValue: false, allowNegative: true })).toBe(true);
+  });
+
+  it('empty, zero and positive-only', () => {
+    expect(canConfirmAmount(null, {})).toBe(false);
+    expect(canConfirmAmount(null, { requireValue: false })).toBe(true);
+    expect(canConfirmAmount(0, {})).toBe(true);
+    expect(canConfirmAmount(0, { requirePositive: true })).toBe(false);
+    expect(canConfirmAmount(0.5, { requirePositive: true })).toBe(true);
   });
 });
