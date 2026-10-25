@@ -3,7 +3,8 @@
  * (one `data<n>.json` in UTF-16 with a big-endian BOM), import a backup zip or a bare backup JSON file.
  *
  * Import merges into the existing data: backup accounts / categories whose name matches exactly one existing
- * account / category take its id (no duplicates); every row is upserted by id (all in one database transaction);
+ * account / category (trimmed, ignoring case) take its id, name and — accounts — currency (no duplicates); every row
+ * is upserted by id (all in one database transaction), so importing the same backup twice changes nothing;
  * the settings row is replaced and the notification, app lock, hide balance and transfers-as-income/expense settings
  * are restored when the backup has them. Accounts go through
  * the Kotlin domain mapping (deleted ones and blank names are dropped, name / currency / icon normalized, marked
@@ -14,11 +15,11 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { type Db, transaction } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import * as accountsTable from '@ivy/features/accounts/data/accounts';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { saveAccounts, toValidAccount } from '@ivy/features/accounts/logic/accounts';
+import { toAccountRow, type Account } from '@ivy/features/accounts/data/accounts';
+import { accountRow, toValidAccount } from '@ivy/features/accounts/logic/accounts';
 import * as budgetsTable from '@ivy/features/budgets/data/budgets';
 import * as categoriesTable from '@ivy/features/categories/data/categories';
-import type { Category } from '@ivy/features/categories/data/categories';
+import { toCategoryRow, type Category } from '@ivy/features/categories/data/categories';
 import * as loanRecordsTable from '@ivy/features/loans/data/loanRecords';
 import * as loansTable from '@ivy/features/loans/data/loans';
 import * as plannedTable from '@ivy/features/planned/data/plannedPaymentRules';
@@ -26,6 +27,7 @@ import * as settingsTable from '@ivy/features/settings/data/settings';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import * as tagsTable from '@ivy/features/tags/data/tags';
 import * as transactionsTable from '@ivy/features/transactions/data/transactions';
+import { toTransactionRow } from '@ivy/features/transactions/data/transactions';
 import { type BackupData, decodeBackupJson, encodeBackupJson } from './backupFormat';
 import { EMPTY_IMPORT_RESULT, type ImportResult } from './importResult';
 import { decodeBackupText, encodeUtf16 } from './textEncoding';
@@ -184,67 +186,139 @@ export async function importBackupOrThrow(
   }
 }
 
-/** Imports a backup's JSON text (Kotlin `importJson`). Throws when it isn't a valid backup. */
+/**
+ * Imports a backup's JSON text (Kotlin `importJson`). Throws when it isn't a valid backup. The counts are the rows
+ * the import added or changed (not deleted ones, not duplicates or rows the wallet already has as they are), so
+ * importing the same backup again reports nothing; every backup row is valid, so `rowsFound` = the transactions
+ * imported (none "not recognized").
+ */
 export async function importBackupJson(json: string, onProgress: BackupProgress = noProgress): Promise<ImportResult> {
-  const data = decodeBackupJson(await mergeExistingAccountsAndCategories(json));
-  onProgress(0.4);
-  await insertData(data, onProgress);
+  const { data, counts } = await transaction(async (tx) => {
+    const merged = await mergeExistingAccountsAndCategories(json, tx);
+    const backup = decodeBackupJson(merged.json);
+    onProgress(0.4);
+    return { data: backup, counts: await insertData(backup, merged, onProgress, tx) };
+  });
+  for (const key of RESTORED_PREFS) {
+    const value = data.sharedPrefs[key];
+    if (value != null) prefs.setBoolean(key, toBoolean(value));
+  }
+  onProgress(0.9);
   onProgress(1.0);
   return {
-    rowsFound: data.transactions.length,
-    transactionsImported: data.transactions.length,
-    accountsImported: data.accounts.length,
-    categoriesImported: data.categories.length,
+    rowsFound: counts.transactions,
+    transactionsImported: counts.transactions,
+    accountsImported: counts.accounts,
+    categoriesImported: counts.categories,
     failedRows: [],
   };
 }
 
-/** Pairs (backup id → existing id) for every name shared by exactly two of the existing + backup rows. */
-function replacementPairs<T extends { readonly id: string; readonly name: string }>(
-  existing: readonly T[],
-  backup: readonly T[],
-): [string, string][] {
+interface NamedRow {
+  readonly id: string;
+  readonly name: string;
+  readonly isDeleted: boolean;
+}
+
+/** The name a backup row is matched by: "Cash", "cash" and " Cash " are the same account. */
+const nameKey = (name: string): string => name.trim().toLowerCase();
+
+/**
+ * Backup id → the existing row it merges into: the one existing row whose name matches (trimmed, ignoring case).
+ * Not merged: deleted backup rows (they would delete the existing row), blank names, names that two existing rows
+ * share (ambiguous) and a backup row that already has the existing row's id (a re-import).
+ */
+function nameMatches<T extends NamedRow>(existing: readonly T[], backup: readonly T[]): Map<string, T> {
   const byName = new Map<string, T[]>();
-  for (const it of [...existing, ...backup]) {
-    const group = byName.get(it.name);
-    if (group == null) byName.set(it.name, [it]);
+  for (const it of existing) {
+    const key = nameKey(it.name);
+    if (key === '') continue;
+    const group = byName.get(key);
+    if (group == null) byName.set(key, [it]);
     else group.push(it);
   }
-  return Array.from(byName.values())
-    .filter((group) => group.length === 2)
-    .map(([zero, first]): [string, string] => (backup.includes(zero) ? [zero.id, first.id] : [first.id, zero.id]));
+  const matches = new Map<string, T>();
+  for (const it of backup) {
+    if (it.isDeleted) continue;
+    const group = byName.get(nameKey(it.name));
+    if (group?.length === 1 && group[0]!.id !== it.id) matches.set(it.id, group[0]!);
+  }
+  return matches;
+}
+
+/** The backup JSON with merged ids replaced, and the existing accounts / categories they merged into (by id). */
+interface MergedBackup {
+  readonly json: string;
+  readonly accounts: ReadonlyMap<string, Account>;
+  readonly categories: ReadonlyMap<string, Category>;
 }
 
 /**
  * Kotlin `accommodateExistingAccountsAndCategories`: replaces (as text, every occurrence) the ids of backup accounts
- * and categories that share their name with an existing one by the existing id. Throws when the JSON isn't valid.
+ * and categories that match an existing one by name (`nameMatches`; Kotlin: the exact name) by the existing id, so
+ * their transactions, budgets, … follow. Throws when the JSON isn't valid.
  */
-async function mergeExistingAccountsAndCategories(json: string): Promise<string> {
+async function mergeExistingAccountsAndCategories(json: string, tx: Db): Promise<MergedBackup> {
   const data = decodeBackupJson(json);
-  const existingAccounts: readonly Account[] = await accountsTable.findAll();
-  const existingCategories: readonly Category[] = await categoriesTable.findAll();
-  if (existingAccounts.length === 0 && existingCategories.length === 0) return json;
-
-  const pairs = [
-    ...replacementPairs(existingAccounts, data.accounts),
-    ...replacementPairs(existingCategories, data.categories),
-  ];
+  const accountMatches = nameMatches(await accountsTable.findAll(false, tx), data.accounts);
+  const categoryMatches = nameMatches(await categoriesTable.findAll(false, tx), data.categories);
   let out = json;
-  for (const [from, to] of pairs) out = out.split(from).join(to);
-  return out;
+  for (const [from, to] of [...accountMatches, ...categoryMatches]) out = out.split(from).join(to.id);
+  return {
+    json: out,
+    accounts: new Map(Array.from(accountMatches.values(), (it) => [it.id, it])),
+    categories: new Map(Array.from(categoryMatches.values(), (it) => [it.id, it])),
+  };
 }
 
 /**
  * Backup accounts as Kotlin saved them (`AccountMapper.toDomain` → `AccountRepository.saveMany` → `toEntity`):
  * deleted accounts and blank names are dropped; currency trimmed + upper case (else the base currency); icon
- * normalized; `isSynced = true`, `isDeleted = false`.
+ * normalized; `isSynced = true`, `isDeleted = false`. An account merged into an existing one keeps the existing
+ * name and currency (the rest comes from the backup). NOTE: when the currencies differ, the backup's transactions
+ * keep their amounts — they now count in the existing account's currency (there is no reliable rate to convert).
+ * Returns the rows it writes.
  */
-async function saveImportedAccounts(backupAccounts: readonly Account[], tx: Db): Promise<void> {
+async function importedAccounts(
+  backupAccounts: readonly Account[],
+  merged: ReadonlyMap<string, Account>,
+  tx: Db,
+): Promise<Account[]> {
   const baseCurrency = await getBaseCurrency(tx);
-  await saveAccounts(
-    backupAccounts.flatMap((it) => toValidAccount(it, baseCurrency) ?? []),
-    tx,
-  );
+  return backupAccounts.flatMap((it) => {
+    const existing = merged.get(it.id);
+    const row = existing != null ? { ...it, name: existing.name, currency: existing.currency } : it;
+    const valid = toValidAccount(row, baseCurrency);
+    return valid != null ? [accountRow(valid)] : [];
+  });
+}
+
+/** Backup categories (saved as they are); one merged into an existing category keeps the existing name. */
+function importedCategories(backupCategories: readonly Category[], merged: ReadonlyMap<string, Category>): Category[] {
+  return backupCategories.map((it) => {
+    const existing = merged.get(it.id);
+    return existing != null ? { ...it, name: existing.name } : it;
+  });
+}
+
+/**
+ * How many of `rows` (not deleted; the last one of an id, like the upsert) are new or differ from the existing row
+ * with their id (compared as stored: `toRow`).
+ */
+function addedOrChanged<T extends { readonly id: string; readonly isDeleted: boolean }>(
+  rows: readonly T[],
+  existing: readonly T[],
+  toRow: (value: T) => object,
+): number {
+  const before = new Map(existing.map((it) => [it.id, toRow(it) as Record<string, unknown>]));
+  let count = 0;
+  for (const row of new Map(rows.map((it) => [it.id, it])).values()) {
+    if (row.isDeleted) continue;
+    const old = before.get(row.id);
+    const now = toRow(row) as Record<string, unknown>;
+    if (old == null || Object.keys(old).some((key) => old[key] !== now[key])) count++;
+  }
+  return count;
 }
 
 const toBoolean = (text: string): boolean => text.toLowerCase() === 'true';
@@ -258,42 +332,51 @@ const RESTORED_PREFS = [
 ] as const;
 
 /**
- * Kotlin `insertDataToDb` (same steps and progress), in one database transaction: a failing write leaves the data as
- * it was (Kotlin could stop half way, with the import reported as failed). Departing from Kotlin, the settings row
- * is only replaced when the backup has one (an empty settings table breaks every screen that reads the base currency)
- * and only the app settings the backup has are restored (Kotlin reset the missing ones, e.g. turned the app lock off).
+ * Kotlin `insertDataToDb` (same steps and progress), in the import's database transaction: a failing write leaves the
+ * data as it was (Kotlin could stop half way, with the import reported as failed). Departing from Kotlin, the
+ * settings row is only replaced when the backup has one (an empty settings table breaks every screen that reads the
+ * base currency) and only the app settings the backup has are restored (Kotlin reset the missing ones, e.g. turned
+ * the app lock off; restored by the caller once the transaction committed). Returns the counts of added / changed
+ * transactions, accounts and categories.
  */
-async function insertData(data: BackupData, onProgress: BackupProgress): Promise<void> {
-  await transaction(async (tx) => {
-    await transactionsTable.saveMany(data.transactions, tx);
-    onProgress(0.6);
+async function insertData(
+  data: BackupData,
+  merged: MergedBackup,
+  onProgress: BackupProgress,
+  tx: Db,
+): Promise<{ transactions: number; accounts: number; categories: number }> {
+  const accounts = await importedAccounts(data.accounts, merged.accounts, tx);
+  const categories = importedCategories(data.categories, merged.categories);
+  const counts = {
+    transactions: addedOrChanged(data.transactions, await transactionsTable.findAll(tx), toTransactionRow),
+    accounts: addedOrChanged(accounts, await accountsTable.findAll(false, tx), toAccountRow),
+    categories: addedOrChanged(categories, await categoriesTable.findAll(false, tx), toCategoryRow),
+  };
 
-    await Promise.all([
-      saveImportedAccounts(data.accounts, tx),
-      budgetsTable.saveMany(data.budgets, tx),
-      categoriesTable.saveMany(data.categories, tx),
-    ]);
-    onProgress(0.7);
+  await transactionsTable.saveMany(data.transactions, tx);
+  onProgress(0.6);
 
-    await Promise.all([loansTable.saveMany(data.loans, tx), loanRecordsTable.saveMany(data.loanRecords, tx)]);
-    onProgress(0.8);
+  await Promise.all([
+    accountsTable.saveMany(accounts, tx),
+    budgetsTable.saveMany(data.budgets, tx),
+    categoriesTable.saveMany(categories, tx),
+  ]);
+  onProgress(0.7);
 
-    await Promise.all([
-      plannedTable.saveMany(data.plannedPaymentRules, tx),
-      (async () => {
-        if (data.settings.length === 0) return;
-        await settingsTable.deleteAll(tx);
-        await settingsTable.saveMany(data.settings, tx);
-      })(),
-      tagsTable.saveMany(data.tags, tx),
-      tagsTable.saveAssociations(data.tagAssociations, tx),
-    ]);
-  });
-  for (const key of RESTORED_PREFS) {
-    const value = data.sharedPrefs[key];
-    if (value != null) prefs.setBoolean(key, toBoolean(value));
-  }
-  onProgress(0.9);
+  await Promise.all([loansTable.saveMany(data.loans, tx), loanRecordsTable.saveMany(data.loanRecords, tx)]);
+  onProgress(0.8);
+
+  await Promise.all([
+    plannedTable.saveMany(data.plannedPaymentRules, tx),
+    (async () => {
+      if (data.settings.length === 0) return;
+      await settingsTable.deleteAll(tx);
+      await settingsTable.saveMany(data.settings, tx);
+    })(),
+    tagsTable.saveMany(data.tags, tx),
+    tagsTable.saveAssociations(data.tagAssociations, tx),
+  ]);
+  return counts;
 }
 
 /**

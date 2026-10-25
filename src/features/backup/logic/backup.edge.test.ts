@@ -7,7 +7,8 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getDb } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
+import { findAll as findAllAccounts, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
+import { findAll as findAllCategories } from '@ivy/features/categories/data/categories';
 import { findAll as findAllSettings } from '@ivy/features/settings/data/settings';
 import { findAll as findAllTransactions } from '@ivy/features/transactions/data/transactions';
 import {
@@ -115,14 +116,57 @@ describe('backup import edge cases', () => {
     expect(snapshot()).toEqual(before);
   });
 
-  it('importing the same backup twice changes nothing the second time', async () => {
+  it('importing the same backup twice changes nothing the second time (and counts nothing)', async () => {
     await seedExisting();
     const file = tempFile('twice.json', utf16be(backupJson()));
     const bytes = new File(file).bytesSync();
-    await importBackup(file);
+    expect(await importBackup(file)).toMatchObject({ transactionsImported: 1, accountsImported: 1 });
     const once = snapshot();
-    await importBackup(tempFile('twice-again.json', bytes));
+    expect(await importBackup(tempFile('twice-again.json', bytes))).toEqual(EMPTY);
     expect(snapshot()).toEqual(once);
+  });
+
+  it('counts only the rows it added or changed: no duplicates, no deleted rows', async () => {
+    await seedExisting(); // accounts Cash, Bank; categories Food, Unique existing
+    const result = await importText(
+      'counts.json',
+      backupJson((d) => {
+        const trn = (d.transactions as Record<string, unknown>[])[0]!;
+        d.transactions = [
+          trn,
+          { ...trn, amount: 9 }, // the same id again: one row
+          { ...trn, id: uuid('e', 2), isDeleted: true }, // saved deleted, not counted
+          { ...trn, id: uuid('e', 3) },
+        ];
+        d.accounts = [
+          { name: 'Wallet', color: 0, currency: 'EUR', id: uuid('d', 1) },
+          { name: 'Gone', color: 0, isDeleted: true, id: uuid('d', 2) }, // dropped
+          { name: '  ', color: 0, id: uuid('d', 3) }, // dropped
+        ];
+        d.categories = [
+          { name: 'Groceries', color: 0, id: uuid('f', 1) },
+          { name: 'Old', color: 0, isDeleted: true, id: uuid('f', 2) }, // saved deleted, not counted
+        ];
+      }),
+    );
+    expect(result).toEqual({
+      rowsFound: 2,
+      transactionsImported: 2,
+      accountsImported: 1,
+      categoriesImported: 1,
+      failedRows: [],
+    });
+
+    // a changed row counts again, unchanged ones don't
+    const again = await importText(
+      'counts-again.json',
+      backupJson((d) => {
+        (d.transactions as Record<string, unknown>[])[0]!.amount = 11; // was 9 (the last duplicate)
+        d.accounts = [{ name: 'Wallet', color: 0, currency: 'EUR', id: uuid('d', 1) }];
+        d.categories = [{ name: 'Groceries', color: 5, id: uuid('f', 1) }];
+      }),
+    );
+    expect(again).toMatchObject({ transactionsImported: 1, accountsImported: 0, categoriesImported: 1 });
   });
 
   it('merges a backup account / category into the existing one with the same name (its rows follow)', async () => {
@@ -141,19 +185,57 @@ describe('backup import edge cases', () => {
     expect(trn!.categoryId).toBe(uuid('c', 91));
   });
 
-  it('names that differ only by case / spaces are not merged (exact name match, like Ivy)', async () => {
-    await seedExisting(); // Cash, Bank
-    await importText(
+  it('matches names trimmed and ignoring case ("cash" = "Cash", "Bank " = "Bank"); keeps the existing name', async () => {
+    await seedExisting(); // Cash (USD), Bank (GBP); Food, Unique existing
+    const result = await importText(
       'case.json',
       backupJson((d) => {
         d.accounts = [
           { name: 'cash', color: 0, currency: 'USD', id: uuid('d', 1) },
-          { name: 'Bank ', color: 0, currency: 'USD', id: uuid('d', 2) },
+          { name: 'Bank ', color: 0, currency: 'GBP', id: uuid('d', 2) },
         ];
+        d.categories = [{ name: ' FOOD', color: 0, id: uuid('f', 1) }];
       }),
     );
-    // "Bank " is trimmed when saved, so the wallet then has two "Bank" accounts (see the report's open questions)
-    expect((await findAllAccounts()).map((it) => it.name).sort()).toEqual(['Bank', 'Bank', 'Cash', 'cash']);
+    expect((await findAllAccounts()).map((it) => [it.id, it.name]).sort()).toEqual([
+      [uuid('a', 91), 'Cash'],
+      [uuid('a', 92), 'Bank'],
+    ]);
+    expect((await findAllCategories()).map((it) => it.name).sort()).toEqual(['Food', 'Unique existing']);
+    const [trn] = await findAllTransactions();
+    expect([trn!.accountId, trn!.categoryId]).toEqual([uuid('a', 91), uuid('c', 91)]);
+    expect(result).toMatchObject({ accountsImported: 2, categoriesImported: 1 }); // color / order came from the backup
+  });
+
+  it('a merged account keeps its currency; the backup amounts stay as they are', async () => {
+    await seedExisting(); // Cash is USD
+    await importText(
+      'currency.json',
+      backupJson((d) => {
+        d.accounts = [{ name: 'CASH', color: 0, currency: 'EUR', id: uuid('d', 1) }];
+      }),
+    );
+    expect((await findAllAccounts()).find((it) => it.id === uuid('a', 91))?.currency).toBe('USD');
+    // NOTE: the backup's 3.50 EUR expense is now a 3.50 expense of the USD account (no conversion: the backup has no
+    // reliable rate, and converting would change the user's recorded amounts)
+    expect((await findAllTransactions()).map((it) => [it.accountId, it.amount])).toEqual([[uuid('a', 91), 3.5]]);
+  });
+
+  it('two existing rows with the same name: ambiguous, nothing is merged', async () => {
+    await seedExisting();
+    await saveAccounts([{ ...(await findAllAccounts())[0]!, id: uuid('a', 93), name: 'cash ' }]);
+    await importText(
+      'ambiguous.json',
+      backupJson((d) => {
+        d.accounts = [{ name: 'Cash', color: 0, currency: 'USD', id: uuid('d', 1) }];
+      }),
+    );
+    expect((await findAllAccounts()).map((it) => it.id).sort()).toEqual([
+      uuid('a', 91),
+      uuid('a', 92),
+      uuid('a', 93),
+      uuid('d', 1),
+    ]);
   });
 
   it('duplicate ids in a backup end up as one row (the last one)', async () => {

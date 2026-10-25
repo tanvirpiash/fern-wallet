@@ -42,7 +42,7 @@
       },
       {
         "name": "Bank",
-        "currency": "EUR",
+        "currency": "GBP",
         "color": -13293952,
         "icon": "bank",
         "orderNum": 1,

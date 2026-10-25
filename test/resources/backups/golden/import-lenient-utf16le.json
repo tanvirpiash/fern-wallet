@@ -2,7 +2,7 @@
   "result": {
     "rowsFound": 2,
     "transactionsImported": 2,
-    "accountsImported": 9,
+    "accountsImported": 7,
     "categoriesImported": 2,
     "failedRows": []
   },

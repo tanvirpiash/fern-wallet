@@ -85,13 +85,20 @@ describe('backup import / export', () => {
   afterEach(() => closeInMemoryDatabase());
 
   it('imports the Ivy Wallet 450 (150) backup (zip and json)', async () => {
-    for (const file of ['backups/android/450-150.zip', 'backups/android/450-150.json']) {
-      const result = await importBackup(tempFile(file.replaceAll('/', '_'), resource(file)));
-      expect(result.failedRows).toEqual([]);
-      expect(result.accountsImported).toBeGreaterThan(0);
-      expect(result.categoriesImported).toBeGreaterThan(0);
-      expect(result.transactionsImported).toBeGreaterThan(0);
-    }
+    const zip = await importBackup(tempFile('450-150.zip', resource('backups/android/450-150.zip')));
+    expect(zip.failedRows).toEqual([]);
+    expect(zip.accountsImported).toBeGreaterThan(0);
+    expect(zip.categoriesImported).toBeGreaterThan(0);
+    expect(zip.transactionsImported).toBeGreaterThan(0);
+    // the same data as JSON: nothing new
+    const json = await importBackup(tempFile('450-150.json', resource('backups/android/450-150.json')));
+    expect(json).toEqual({
+      rowsFound: 0,
+      transactionsImported: 0,
+      accountsImported: 0,
+      categoriesImported: 0,
+      failedRows: [],
+    });
   });
 
   it('returns zero counts for a missing or invalid file and throws from importBackupJson', async () => {

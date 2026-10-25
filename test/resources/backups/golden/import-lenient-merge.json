@@ -2,7 +2,7 @@
   "result": {
     "rowsFound": 2,
     "transactionsImported": 2,
-    "accountsImported": 9,
+    "accountsImported": 7,
     "categoriesImported": 2,
     "failedRows": []
   },
@@ -29,7 +29,7 @@
       },
       {
         "name": "Cash",
-        "currency": "GBP",
+        "currency": "USD",
         "color": 0,
         "icon": "wallet",
         "orderNum": 0,
@@ -70,6 +70,17 @@
         "isSynced": 1,
         "isDeleted": 0,
         "id": "d0000000-0000-0000-0000-000000000005"
+      },
+      {
+        "name": "Twin",
+        "currency": "EUR",
+        "color": 0,
+        "icon": null,
+        "orderNum": 0,
+        "includeInBalance": 1,
+        "isSynced": 1,
+        "isDeleted": 0,
+        "id": "d0000000-0000-0000-0000-000000000007"
       },
       {
         "name": "Twin",
