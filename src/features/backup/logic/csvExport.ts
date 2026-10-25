@@ -1,7 +1,7 @@
 /**
  * The Ivy CSV export (Kotlin `ExportCsvUseCase`): one row per transaction with the columns of `CSV_COLUMNS`, values
  * escaped like Apache Commons `escapeCsv` (minus backslashes), amounts as `#,##0.00` (HALF_EVEN, English symbols),
- * dates as ISO local date-times in the device time zone, `\n` line ends; the file is UTF-16 with a BOM.
+ * dates as ISO local date-times in the app zone (`zone()` of `@ivy/core/time/clock`), `\n` line ends; the file is UTF-16 with a BOM.
  *
  * Transactions are taken like the Kotlin domain mapping did (`TransactionMapper.toDomain`, i.e.
  * `transactionRules.toRepositoryForm`): a transaction is left out when it has no date, its amount isn't > 0, its
@@ -9,9 +9,17 @@
  * Titles, descriptions and names are trimmed (blank = empty), currencies trimmed + upper case (an account without one
  * uses the base currency: `findAllAccounts`); categories as `findAllCategories` lists them.
  */
-import { DateTimeException, DateTimeFormatter, Instant, type LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
+import {
+  DateTimeException,
+  DateTimeFormatter,
+  Instant,
+  type LocalDateTime,
+  type ZoneId,
+  ZoneOffset,
+} from '@js-joda/core';
 import { Decimal } from 'decimal.js';
 import { File } from 'expo-file-system';
+import { zone as appZone } from '@ivy/core/time/clock';
 import { validAccountsById, type ValidAccount } from '@ivy/features/accounts/logic/accounts';
 import { findAllCategories } from '@ivy/features/categories/logic/categories';
 import * as transactionsTable from '@ivy/features/transactions/data/transactions';
@@ -139,12 +147,9 @@ function csvValues(
 
 /**
  * The Ivy CSV text of `transactions` (default: every transaction, newest first). `zone` = the time zone of the
- * dates (the device's).
+ * dates (the app's).
  */
-export async function exportCsv(
-  transactions?: readonly Transaction[],
-  zone: ZoneId = ZoneId.systemDefault(),
-): Promise<string> {
+export async function exportCsv(transactions?: readonly Transaction[], zone: ZoneId = appZone()): Promise<string> {
   const trns = transactions ?? (await transactionsTable.findAll());
   const accounts = await validAccountsById();
   const categoryNames = new Map((await findAllCategories()).map((it) => [it.id, it.name]));

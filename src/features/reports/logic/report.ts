@@ -6,7 +6,7 @@
  * transactions as the repository returned them (`transactionRules`), the upcoming/overdue split and the balance.
  * Amounts in the base currency: `exchange`; history: `withDateDividers`; totals: `calcTrnsIncomeExpense`.
  */
-import { type Instant, LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
+import type { Instant } from '@js-joda/core';
 import { Money } from '@ivy/core/money/decimal';
 import { exchangeOrZero } from '@ivy/core/money/exchange';
 import type { Account } from '@ivy/features/accounts/data/accounts';
@@ -32,6 +32,7 @@ import {
 } from '@ivy/features/transactions/logic/incomeExpense';
 import { toLowerCaseLocal } from '@ivy/core/text';
 import type { ReportFilter } from './reportFilter';
+import { nowInstant } from '@ivy/core/time/clock';
 import { type FromToTimeRange, rangeIncludes } from '@ivy/core/time/period';
 
 export type { IncomeExpenseTransferPair };
@@ -174,11 +175,8 @@ export async function filterReportTransactionRows(query: ReportQuery): Promise<T
 
 const byTime = (a: Transaction, b: Transaction): number => timeOf(a).compareTo(timeOf(b));
 
-/** Builds the report for a valid filter (Kotlin `setFilter`). `now` = the current UTC date-time. */
-export async function buildReport(
-  query: ReportQuery,
-  now: LocalDateTime = LocalDateTime.now(ZoneOffset.UTC),
-): Promise<Report> {
+/** Builds the report for a valid filter (Kotlin `setFilter`). */
+export async function buildReport(query: ReportQuery, now: Instant = nowInstant()): Promise<Report> {
   const { filter, baseCurrency } = query;
   const accounts = filter.accounts;
   const { transactions, tagIds } = await matchingTransactions({ ...query, accounts });
@@ -187,11 +185,10 @@ export async function buildReport(
   const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds);
   const totals = await calcTrnsIncomeExpense(history, accounts, baseCurrency);
 
-  // Kotlin compares the time in the device zone with "now" in UTC
+  // NOTE: due after / before now (Kotlin compared the device-local due time with the UTC wall clock of now)
   const settled = (it: Transaction) => it.dateTime != null;
-  const localTime = (it: Transaction) => timeOf(it).atZone(ZoneId.systemDefault()).toLocalDateTime();
-  const upcoming = transactions.filter((it) => !settled(it) && localTime(it).isAfter(now)).sort(byTime);
-  const overdue = transactions.filter((it) => !settled(it) && localTime(it).isBefore(now)).sort((a, b) => byTime(b, a));
+  const upcoming = transactions.filter((it) => !settled(it) && timeOf(it).isAfter(now)).sort(byTime);
+  const overdue = transactions.filter((it) => !settled(it) && timeOf(it).isBefore(now)).sort((a, b) => byTime(b, a));
 
   const items = (list: readonly Transaction[]) => list.map((it) => transactionItem(it));
   return {

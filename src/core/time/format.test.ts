@@ -2,14 +2,7 @@ import { LocalDate, LocalDateTime, LocalTime, ZoneOffset } from '@js-joda/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Locale } from '@ivy/core/i18n/locale';
 import { resetClock, setClock } from './clock';
-import {
-  formatDateTime,
-  formatInstant,
-  formatInstantUtc,
-  formatTime,
-  setUses24HourClock,
-  type DateStyle,
-} from './format';
+import { formatDateTime, formatInstant, formatTime, setUses24HourClock, type DateStyle } from './format';
 
 /** Kotlin `IvyTimeFormatterTest` over the plain formatting functions (today / zone / 12-24h pinned per case). */
 describe('format', () => {
@@ -201,18 +194,6 @@ describe('format', () => {
 
     // When
     const formatted = formatInstant(instant, testCase.style);
-
-    // Then
-    expect(formatted).toEqual(testCase.expectedFormatted);
-  });
-
-  it.each(Object.entries(DateOnlyTestCases))('validate Instant - formatUtc (date-only) [%s]', (_name, testCase) => {
-    // Given
-    pinToday(testCase.today);
-    const instant = testCase.date.toInstant(ZoneOffset.UTC);
-
-    // When
-    const formatted = formatInstantUtc(instant, testCase.style);
 
     // Then
     expect(formatted).toEqual(testCase.expectedFormatted);

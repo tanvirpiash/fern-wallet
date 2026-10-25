@@ -26,7 +26,7 @@ import { formatDateOnlyWithYear } from '@ivy/core/time/format';
 import { capitalizeLocal } from '@ivy/core/text';
 import type { LocalDate, LocalDateTime } from '@js-joda/core';
 import { setSelectedPeriod } from '@ivy/core/appContext';
-import { nowInstant, todayUtc, toLocalDateTime, toUTC } from '@ivy/core/time/clock';
+import { nowInstant, today, toLocalDateTime, toUTC } from '@ivy/core/time/clock';
 import { pickDate as pickDay } from '@ivy/core/time/pickers';
 import { FromToTimeRange, isValid, LastNTimeRange, Month, TimePeriod } from '@ivy/core/time/period';
 import { useOpenSession } from './internal';
@@ -77,7 +77,7 @@ function SectionTitle({ title, active, first }: { title: string; active: boolean
 function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChooserProps): ReactNode {
   const { colors, radius, space } = useFern();
   const [draft, setDraft] = useState<TimePeriod | null>(period);
-  const currentYear = todayUtc().year();
+  const currentYear = today().year();
   const [year, setYear] = useState(period?.month != null ? (period.year ?? currentYear) : currentYear);
   const lastN = draft?.lastNRange ?? null;
   const [nText, setNText] = useState(lastN != null ? String(lastN.periodN) : '');

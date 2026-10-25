@@ -29,7 +29,17 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   columns are plain epoch millis. "Now", zone conversion, texts and periods are plain functions: `@ivy/core/time/clock`
   (`nowInstant()`, `today()`, `toLocalDateTime(instant)`, `toUTC(localDateTime)`; tests pin it with `setClock`),
   `…/format` (`formatDateTime(dt, { weekDay, time })`), `…/period` (`TimePeriod`, `toRange`, `toDisplayShort`);
-  native dialogs are awaitable: `await pickDate({ initial })` / `pickTime()` (`…/pickers`, null = cancelled). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
+  native dialogs are awaitable: `await pickDate({ initial })` / `pickTime()` (`…/pickers`, null = cancelled).
+- **One time zone (user decision 2026-10-25):** `zone()` (clock) = the Settings "Time zone" (`PrefKey.timeZone`, IANA
+  id) when set and valid, else the device's zone. Every conversion between an instant and a calendar day / time /
+  day boundary goes through it (`today()`, `nowLocal()`, `toLocalDate`, `toUTC`, `startOfToday()`, periods,
+  `incrementDate`) — never `ZoneOffset.UTC` days, `ZoneId.systemDefault()`, `LocalDate.now()` or JS `Date` local
+  fields. Stored values never shift: `Instant` columns are absolute; the one legacy `LocalDateTime` column
+  (`loans.dateTime`) is a wall clock (read / written / shown as is, `toUTC` only to hand it to a picker). Pickers
+  exchange calendar values only (UTC-encoded day / time); callers combine the picked day + time with `toUTC`. CSV
+  dates are wall clocks in the app zone. A setting change refetches every query (`@ivy/core/query`), moves a
+  current-month selection (`updateTimeZone` in `appContext`) and reschedules the reminders. Tests pin the zone with
+  `setClock({ zone })` or `test/timeZoneScenarios.ts` (incl. setting ≠ device). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
   with `BigDecimal` use `Money` (`@ivy/core/money/decimal`: value + scale, HALF_EVEN division); amount texts:
   `@ivy/core/money/format` (`formatAmount(x, code)`), currencies: `@ivy/core/money/currency`.
 - **IDs:** UUID strings (`Crypto.randomUUID()` from expo-crypto for new ids).

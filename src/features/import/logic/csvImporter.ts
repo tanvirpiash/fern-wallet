@@ -12,7 +12,8 @@
  */
 import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
 import { toLowerCaseLocal, isBlank, isNotBlank, toDoubleOrNull, toIntOrNull } from '@ivy/core/text';
-import { LocalDate, LocalDateTime, ZoneId, ZoneOffset, type Instant } from '@js-joda/core';
+import { LocalDate, LocalDateTime, type Instant } from '@js-joda/core';
+import { nowLocal, toUTC } from '@ivy/core/time/clock';
 import * as Crypto from 'expo-crypto';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
@@ -224,9 +225,9 @@ function checkDecimal(amount: number): void {
   Money.of(amount);
 }
 
-/** `TimeConverter.toUTC`: the local date-time in the device zone. */
+/** `TimeConverter.toUTC`: a CSV date-time is a wall-clock value in the app zone. */
 function toInstant(dateTime: LocalDateTime): Instant {
-  return dateTime.atZone(ZoneId.systemDefault()).toInstant();
+  return toUTC(dateTime);
 }
 
 // ---------------------------------------------------------------- import from another app (Kotlin `CSVImporter`)
@@ -461,24 +462,20 @@ function mapDate(m: RowMapping, dateString: string | null): LocalDateTime | null
 
   console.error(`Import: Cannot parse ${dateString}`);
   // As a fallback set all transactions 1 year before now
-  return LocalDateTime.now(ZoneOffset.UTC).minusYears(1);
+  return nowLocal().minusYears(1);
 }
 
+/*
+ * NOTE (one-zone rule, `@ivy/core/time/clock`): the parsed date-time is the CSV's wall clock in the app zone. Kotlin
+ * shifted it by the device zone's offset (`convertLocalToUTC`, the offset *now*) and then converted it with the
+ * device zone again, so an import landed one offset early (Dhaka: 6 hours) and an export → import didn't round-trip.
+ */
 function parseDateOnly(text: string, dateFormat: string): LocalDateTime {
-  return localToUtc(LocalDate.parse(text, DateTimeFormatter.ofPattern(dateFormat).toJoda()).atTime(12, 0));
+  return LocalDate.parse(text, DateTimeFormatter.ofPattern(dateFormat).toJoda()).atTime(12, 0);
 }
 
 function parseDateTime(text: string, dateTimeFormat: string): LocalDateTime {
-  return localToUtc(LocalDateTime.parse(text, DateTimeFormatter.ofPattern(dateTimeFormat).toJoda()));
-}
-
-/**
- * Kotlin `convertLocalToUTC`: shifts by the device zone's offset *now* (not at that date). The result is then
- * converted with the device zone again (`toInstant`) — a Kotlin quirk kept so imports store the same instants.
- */
-function localToUtc(dateTime: LocalDateTime): LocalDateTime {
-  const offset = LocalDateTime.now().atZone(ZoneId.systemDefault()).offset().totalSeconds();
-  return dateTime.minusSeconds(offset);
+  return LocalDateTime.parse(text, DateTimeFormatter.ofPattern(dateTimeFormat).toJoda());
 }
 
 /** `List<String>.extract(index)`: null for an unmapped or missing column. */

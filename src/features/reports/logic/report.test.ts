@@ -2,7 +2,7 @@
  * Characterization of the report (Kotlin `ReportViewModel.filterTransactions` / `setFilter`) on an in-memory DB, with
  * the plain domain functions (exchange, history, income / expense).
  */
-import { Instant, LocalDateTime } from '@js-joda/core';
+import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
@@ -237,7 +237,7 @@ describe('filterReportTransactions', () => {
 });
 
 describe('buildReport', () => {
-  const now = LocalDateTime.parse('2024-01-15T12:00:00');
+  const now = Instant.parse('2024-01-15T12:00:00Z');
 
   it('builds totals, balance, history and the upcoming/overdue planned payments', async () => {
     const report = await buildReport(query(), now);

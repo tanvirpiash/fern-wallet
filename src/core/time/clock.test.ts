@@ -8,7 +8,6 @@ import {
   resetClock,
   setClock,
   today,
-  todayUtc,
   toLocalDate,
   toLocalDateTime,
   toLocalTime,
@@ -235,7 +234,6 @@ describe('clock: now', () => {
     expect(nowLocal()).toEqual(LocalDateTime.of(2024, 8, 5, 1, 30));
     expect(today()).toEqual(LocalDate.of(2024, 8, 5));
     expect(nowLocalTime()).toEqual(LocalTime.of(1, 30));
-    expect(todayUtc()).toEqual(LocalDate.of(2024, 8, 4));
   });
 
   it('accepts a function for "now" and resets to the system clock', () => {

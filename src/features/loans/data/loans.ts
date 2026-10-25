@@ -1,6 +1,6 @@
 /**
  * The `loans` table (Kotlin `LoanDao` + `WriteLoanDao`). `dateTime` is a `LocalDateTime` column (UTC-based epoch
- * millis). `isSynced`/`isDeleted` are obsolete cloud-sync columns.
+ * millis): a wall-clock date-time in the app zone, never shifted (`@ivy/core/time/clock`). `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
 import type { LocalDateTime } from '@js-joda/core';
 import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';

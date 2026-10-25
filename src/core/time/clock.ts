@@ -1,74 +1,137 @@
 /**
- * "Now" and local ↔ UTC conversion (was the Kotlin `TimeProvider` / `TimeConverter` services). Local means the
- * device's time zone. Tests pin the clock and the zone with `setClock({ now, zone })` and undo it with `resetClock()`.
+ * "Now" and the app's time zone (was the Kotlin `TimeProvider` / `TimeConverter` services).
+ *
+ * ONE ZONE RULE (user decision 2026-10-25, departs from the Kotlin app's UTC quirks): every conversion between an
+ * absolute moment (`Instant` / epoch millis) and a calendar date, time of day or day boundary uses `zone()` — the
+ * "Time zone" setting (`PrefKey.timeZone`, an IANA id) when set and valid, else the device's zone. "Today", "now"
+ * (local), month / period ranges and stepping, date dividers, upcoming / overdue, planned-payment stepping, report
+ * grouping, CSV import / export, backup list dates, the 8 PM reminder and every date text go through it. Nothing
+ * uses UTC days or the device zone directly.
+ *
+ * Stored data never shifts (`./dbTime`): `Instant` columns (transactions.dateTime / dueDate / paidForDateTime,
+ * planned_payment_rules.startDate, loan_records.dateTime, tags.dateTime) are absolute epoch millis; the one legacy
+ * `LocalDateTime` column, `loans.dateTime`, is a wall-clock value encoded as UTC millis — it is read and written as
+ * that wall clock (no zone math), shown as is, and only turned into an instant (for the pickers) with `toUTC` in
+ * `zone()`. Changing the setting therefore re-labels days, it never rewrites rows.
  *
  *   nowInstant()                   // Instant.now()
- *   today()                        // the device's local date
- *   toLocalDateTime(instant)       // instant → device-local date-time (out-of-range instants clamp to the safe bounds)
- *   toUTC(localDateTime)           // device-local date-time → instant
+ *   today() / nowLocal()           // in zone()
+ *   toLocalDateTime(instant)       // instant → date-time in zone() (out-of-range instants clamp to the safe bounds)
+ *   toUTC(localDateTime)           // date-time in zone() → instant
+ *
+ * Tests pin the clock and the zone with `setClock({ now, zone })` (wins over the setting) and undo it with
+ * `resetClock()`.
  */
+import '@js-joda/timezone';
 import { DateTimeException, Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@js-joda/core';
+import { getCalendars } from 'expo-localization';
+import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 
 export interface ClockOverride {
   /** a fixed instant, or a function returning "now" */
   readonly now?: Instant | (() => Instant);
-  /** the device time zone */
+  /** the app's time zone (wins over the setting and the device) */
   readonly zone?: ZoneId;
 }
 
 const systemNow = (): Instant => Instant.now();
-const systemZone = (): ZoneId => ZoneId.systemDefault();
 
 let nowFn: () => Instant = systemNow;
-let zoneFn: () => ZoneId = systemZone;
+let zoneOverride: ZoneId | null = null;
 
 /** Test seam: pins "now" and/or the time zone (fields left out keep their current value). */
 export function setClock(override: ClockOverride): void {
   const { now, zone } = override;
   if (now !== undefined) nowFn = typeof now === 'function' ? now : () => now;
-  if (zone !== undefined) zoneFn = () => zone;
+  if (zone !== undefined) zoneOverride = zone;
 }
 
-/** Back to the system clock and zone. */
+/** Back to the system clock and the app zone (setting, else device). */
 export function resetClock(): void {
   nowFn = systemNow;
-  zoneFn = systemZone;
+  zoneOverride = null;
+}
+
+// ---------------------------------------------------------------- zone
+
+/** The zone of an IANA id (or offset id), null when the id is blank or unknown. */
+export function parseZoneId(id: string | null | undefined): ZoneId | null {
+  if (id == null || id.trim() === '') return null;
+  try {
+    return ZoneId.of(id.trim());
+  } catch {
+    return null;
+  }
+}
+
+/** The device's time zone. */
+export function deviceZone(): ZoneId {
+  return ZoneId.systemDefault();
+}
+
+/** The device zone's IANA id for texts ("Asia/Dhaka"); the localization module's id when js-joda only knows "SYSTEM". */
+export function deviceZoneId(): string {
+  const id = deviceZone().id();
+  if (id !== 'SYSTEM') return id;
+  return getCalendars()[0]?.timeZone ?? id;
+}
+
+/** the setting, read once per change (undefined = not read yet) */
+let pinnedCache: { readonly id: string | null; readonly zone: ZoneId | null } | undefined;
+
+prefs.subscribe((key) => {
+  if (key === PrefKey.timeZone || key === null) pinnedCache = undefined;
+});
+
+function pinned(): { readonly id: string | null; readonly zone: ZoneId | null } {
+  if (pinnedCache === undefined) {
+    const id = prefs.getString(PrefKey.timeZone, null);
+    pinnedCache = { id, zone: parseZoneId(id) };
+  }
+  return pinnedCache;
+}
+
+/** The "Time zone" setting: the pinned zone, or null = follow the device (also for a stored id that isn't valid). */
+export function pinnedZone(): ZoneId | null {
+  return pinned().zone;
+}
+
+/** Pins the app to `id` (an IANA id), or follows the device again (null, blank or an unknown id). */
+export function setPinnedZoneId(id: string | null): void {
+  const zone = parseZoneId(id);
+  if (zone == null) prefs.remove(PrefKey.timeZone);
+  else prefs.setString(PrefKey.timeZone, zone.id());
+}
+
+/** The app's time zone: the test override, else the "Time zone" setting, else the device's zone. */
+export function zone(): ZoneId {
+  return zoneOverride ?? pinned().zone ?? deviceZone();
 }
 
 // ---------------------------------------------------------------- now
-
-/** The device's time zone. */
-export function zone(): ZoneId {
-  return zoneFn();
-}
 
 export function nowInstant(): Instant {
   return nowFn();
 }
 
-/** Now as a device-local date-time. */
+/** Now as a date-time in the app zone. */
 export function nowLocal(): LocalDateTime {
-  return LocalDateTime.ofInstant(nowFn(), zoneFn());
+  return LocalDateTime.ofInstant(nowFn(), zone());
 }
 
-/** Today in the device's time zone. */
+/** Today in the app zone. */
 export function today(): LocalDate {
   return nowLocal().toLocalDate();
 }
 
-/** The device-local time of day now. */
+/** The time of day now in the app zone. */
 export function nowLocalTime(): LocalTime {
   return nowLocal().toLocalTime();
 }
 
-/** Today in UTC (the legacy `dateNowUTC()` the period helpers use). */
-export function todayUtc(): LocalDate {
-  return LocalDate.ofInstant(nowFn(), ZoneOffset.UTC);
-}
-
-/** Now as a UTC date-time (the legacy `timeNowUTC()`). */
-export function nowUtc(): LocalDateTime {
-  return LocalDateTime.ofInstant(nowFn(), ZoneOffset.UTC);
+/** Today 00:00 in the app zone, as an instant. */
+export function startOfToday(): Instant {
+  return toUTC(today().atStartOfDay());
 }
 
 // ---------------------------------------------------------------- safe bounds
@@ -92,10 +155,10 @@ export const INSTANT_MAX_SAFE: Instant = Instant.ofEpochMilli(LONG_MAX_VALUE_MIL
 
 // ---------------------------------------------------------------- conversion
 
-/** The instant in the device's time zone; instants beyond `LocalDateTime`'s range clamp to the safe bounds (UTC). */
+/** The instant in the app zone; instants beyond `LocalDateTime`'s range clamp to the safe bounds (UTC). */
 export function toLocalDateTime(instant: Instant): LocalDateTime {
   try {
-    return instant.atZone(zoneFn()).toLocalDateTime();
+    return instant.atZone(zone()).toLocalDateTime();
   } catch (e) {
     if (!(e instanceof DateTimeException)) throw e;
     // overflow of LocalDateTime's MIN/MAX
@@ -105,10 +168,10 @@ export function toLocalDateTime(instant: Instant): LocalDateTime {
   }
 }
 
-/** The instant's device-local date; instants beyond `LocalDate`'s range clamp to the safe bounds (UTC). */
+/** The instant's date in the app zone; instants beyond `LocalDate`'s range clamp to the safe bounds (UTC). */
 export function toLocalDate(instant: Instant): LocalDate {
   try {
-    return instant.atZone(zoneFn()).toLocalDate();
+    return instant.atZone(zone()).toLocalDate();
   } catch (e) {
     if (!(e instanceof DateTimeException)) throw e;
     // overflow of LocalDate's MIN/MAX
@@ -122,7 +185,7 @@ export function toLocalTime(instant: Instant): LocalTime {
   return toLocalDateTime(instant).toLocalTime();
 }
 
-/** A device-local date-time as an instant. */
+/** A date-time in the app zone as an instant. */
 export function toUTC(localDateTime: LocalDateTime): Instant {
-  return localDateTime.atZone(zoneFn()).toInstant();
+  return localDateTime.atZone(zone()).toInstant();
 }

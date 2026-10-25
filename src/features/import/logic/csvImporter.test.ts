@@ -3,6 +3,10 @@
  * Kotlin-port importers (`CSVImporter` for app exports, `CSVImporterV2` for the manual mapping) on the same sample
  * files before they were deleted: the merged importer must store exactly the same accounts, categories and
  * transactions and report the same result.
+ *
+ * Re-recorded 2026-10-25 (one-zone rule, `@ivy/core/time/clock`): app-export dates parsed with a pattern are the
+ * CSV's wall clock in the app zone; Kotlin's `convertLocalToUTC` stored them one zone offset early (the fixture's
+ * UTC+6: −6 h). Only those `dateTime` / `dueDate` values moved (+21600000 ms); nothing else changed.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -145,12 +149,12 @@ describe('CSV importer', () => {
     expect(progress).toEqual([0, 1 / 6, 2 / 6, 0.5, 0.5 + 1 / 6, 0.5 + 2 / 6]);
   });
 
-  it('dates no pattern parses fall back to one year before now (UTC)', async () => {
+  it('dates no pattern parses fall back to one year before now', async () => {
     const csv = 'Date,Type,Category,Amount,Currency,Note,Wallet\nyesterday-ish,Expense,Food,1,USD,,Cash\n';
     await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
     const [row] = await queryAll<{ dateTime: number }>('SELECT dateTime FROM transactions');
-    // 2025-10-20T00:00 as a local (UTC+6) date-time
-    expect(row.dateTime).toBe(Date.parse('2025-10-20T00:00:00+06:00'));
+    // now = 2026-10-20T06:00 at UTC+6 → 2025-10-20T06:00 there (Kotlin: the UTC wall clock read at UTC+6)
+    expect(row.dateTime).toBe(Date.parse('2025-10-20T06:00:00+06:00'));
   });
 
   it('an amount that is no decimal (NaN) fails the whole import before any transaction is saved', async () => {

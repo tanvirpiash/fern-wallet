@@ -2,8 +2,8 @@
  * CSV import tests: sample exports (`test/resources/csv`), a fresh wallet (in-memory database) and a
  * normalized dump of what an import stored (ids replaced by names, so two runs compare).
  *
- * Imports convert dates with the device zone and "now"; `useFixedClock` pins both (zone UTC+6, 2026-10-20), so the
- * expected values hold on every machine.
+ * Imports convert dates with the app zone and "now"; `useFixedClock` pins both (the device zone UTC+6 — the app
+ * follows it without a "Time zone" setting — and 2026-10-20), so the expected values hold on every machine.
  */
 import fs from 'node:fs';
 import path from 'node:path';

@@ -43,7 +43,7 @@ import {
 import { capitalizeLocal, isNotNullOrBlank } from '@ivy/core/text';
 import type { LocalDate } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
-import { nowInstant, toLocalDateTime, today, todayUtc, nowUtc } from '@ivy/core/time/clock';
+import { nowInstant, toLocalDateTime, today } from '@ivy/core/time/clock';
 import { formatInstant, formatDate } from '@ivy/core/time/format';
 import {
   isDateDivider,
@@ -202,11 +202,13 @@ export function TransactionRow({
   const isExpense = trn.type === TransactionType.EXPENSE;
   const kind = typeKind(trn.type);
 
-  // Kotlin TypeAmountCurrency: upcoming / overdue expense styles
+  // Kotlin TypeAmountCurrency: upcoming / overdue expense styles. NOTE: due after now / before today, both in the app
+  // zone (Kotlin compared the device-local due time with the UTC wall clock and the UTC date)
+  const now = nowInstant();
   const dueLocal = trn.dueDate != null ? toLocalDateTime(trn.dueDate) : null;
-  const upcomingExpense = isExpense && dueLocal != null && dueLocal.isAfter(nowUtc());
-  const overdueExpense = isExpense && dueLocal != null && dueLocal.isBefore(todayUtc().atStartOfDay());
-  const dueInFuture = trn.dueDate != null && trn.dueDate.isAfter(nowInstant());
+  const upcomingExpense = isExpense && trn.dueDate != null && trn.dueDate.isAfter(now);
+  const overdueExpense = isExpense && dueLocal != null && dueLocal.isBefore(today().atStartOfDay());
+  const dueInFuture = trn.dueDate != null && trn.dueDate.isAfter(now);
   const planned = trn.dueDate != null && trn.dateTime == null;
 
   const hasTitle = isNotNullOrBlank(trn.title);

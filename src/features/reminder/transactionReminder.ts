@@ -4,13 +4,15 @@
  *
  * Expo-native: instead of a worker that wakes up daily and checks, the reminders are scheduled as `expo-notifications`
  * DATE triggers for the next `DAYS_AHEAD` evenings. Today's is skipped once a transaction for today exists; the
- * schedule is rebuilt whenever transactions change, the setting changes, or the app starts.
+ * schedule is rebuilt whenever transactions change, the setting or the app's time zone changes, or the app starts.
+ * "8 PM" and "today" are in the app zone (`zone()` of `@ivy/core/time/clock`).
  */
-import { LocalDate, LocalDateTime, ZoneId } from '@js-joda/core';
+import type { LocalDate, LocalDateTime } from '@js-joda/core';
 import * as Notifications from 'expo-notifications';
 import { onTablesChanged, queryScalar } from '@ivy/core/db/database';
 import { t } from '@ivy/core/i18n';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { nowLocal, toUTC } from '@ivy/core/time/clock';
 
 const CHANNEL_ID = 'transaction_reminder';
 const ID_PREFIX = 'transaction-reminder-';
@@ -19,10 +21,10 @@ const DAYS_AHEAD = 14;
 const MINIMUM_TRANSACTIONS_PER_DAY = 1;
 
 function epochMilli(value: LocalDateTime): number {
-  return value.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+  return toUTC(value).toEpochMilli();
 }
 
-/** Transactions dated on `day` (local time), like the Kotlin worker's `findAllBetween(startOfDay, endOfDay)`. */
+/** Transactions dated on `day` (app zone), like the Kotlin worker's `findAllBetween(startOfDay, endOfDay)`. */
 async function countTransactionsOn(day: LocalDate): Promise<number> {
   return (
     (await queryScalar<number>(
@@ -47,7 +49,7 @@ export async function cancelTransactionReminders(): Promise<void> {
 }
 
 /** Rebuilds the reminder schedule (none when notifications are off). */
-export async function scheduleTransactionReminders(now: LocalDateTime = LocalDateTime.now()): Promise<void> {
+export async function scheduleTransactionReminders(now: LocalDateTime = nowLocal()): Promise<void> {
   await cancelTransactionReminders();
   if (!prefs.getBoolean(PrefKey.showNotifications, true)) return;
 
@@ -83,7 +85,7 @@ let pending: ReturnType<typeof setTimeout> | null = null;
 
 /**
  * Keeps the schedule current while the app runs (once): after transaction writes (debounced) and when the
- * notifications setting changes. `isEnabled` = onboarding done (no reminders before).
+ * notifications or the time zone setting changes. `isEnabled` = onboarding done (no reminders before).
  */
 export function followTransactionReminders(isEnabled: () => boolean): void {
   if (following) return;
@@ -100,6 +102,13 @@ export function followTransactionReminders(isEnabled: () => boolean): void {
     if (tables.has('transactions')) reschedule();
   });
   prefs.subscribe((key) => {
-    if (key === PrefKey.showNotifications || key === PrefKey.onboardingCompleted || key === null) reschedule();
+    if (
+      key === PrefKey.showNotifications ||
+      key === PrefKey.onboardingCompleted ||
+      key === PrefKey.timeZone ||
+      key === null
+    ) {
+      reschedule();
+    }
   });
 }

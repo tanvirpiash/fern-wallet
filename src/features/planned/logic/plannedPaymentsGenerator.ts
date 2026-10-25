@@ -8,13 +8,17 @@
  * recurring rule without `intervalN` / `intervalType` throws after its first transaction. NOTE(port): the writes run
  * in one database transaction, so such a failure now leaves the table unchanged (Kotlin kept the deletion and the
  * first transaction). The editor never saves such a rule.
+ *
+ * The due dates step in calendar units in the app zone (`incrementDate`): a monthly rule on Jan 31 09:00 is due
+ * Feb 28 09:00, Mar 28 09:00, … in that zone. NOTE: Kotlin stepped months / years in UTC (one-zone rule).
  */
 import * as Crypto from 'expo-crypto';
-import { ChronoUnit, ZoneOffset, type Instant } from '@js-joda/core';
+import type { Instant } from '@js-joda/core';
 import { transaction } from '@ivy/core/db/database';
+import { incrementDate } from '@ivy/core/time/period';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { findByRecurringRuleId, writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
-import { IntervalType, type PlannedPaymentRule } from '../data/plannedPaymentRules';
+import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 
 const GENERATED_INSTANCES_LIMIT = 72;
 /** 3 years (365 days each) */
@@ -24,20 +28,6 @@ const GENERATION_SECONDS = 94_608_000;
 function required<T>(value: T | null, name: string): T {
   if (value == null) throw new Error(`NullPointerException: ${name}`);
   return value;
-}
-
-/** Kotlin `IntervalType.incrementDate(date, intervalN)` (months / years in UTC). */
-export function incrementDate(intervalType: IntervalType, date: Instant, intervalN: number): Instant {
-  switch (intervalType) {
-    case IntervalType.DAY:
-      return date.plus(intervalN, ChronoUnit.DAYS);
-    case IntervalType.WEEK:
-      return date.plus(intervalN * 7, ChronoUnit.DAYS);
-    case IntervalType.MONTH:
-      return date.atZone(ZoneOffset.UTC).plusMonths(intervalN).toInstant();
-    case IntervalType.YEAR:
-      return date.atZone(ZoneOffset.UTC).plusYears(intervalN).toInstant();
-  }
 }
 
 /** Kotlin `generate(rule)` */

@@ -14,7 +14,8 @@ import { importFinished } from '@ivy/features/onboarding/logic/onboardingFlow';
 import { showToast } from '@ivy/core/toast';
 import { DateTimeFormatter, FormatStyle } from '@ivy/core/time/dateTimeFormatter';
 import { formatFixed } from '@ivy/core/money/format';
-import { Instant, ZoneId } from '@js-joda/core';
+import { Instant } from '@js-joda/core';
+import { zone } from '@ivy/core/time/clock';
 import { readDriveBackupSettings } from '../data/driveBackupPrefs';
 import { authorizationFromConsent, authorize, requestConsent } from '../data/googleAuth';
 import {
@@ -45,7 +46,7 @@ const BYTES_IN_KB = 1024.0;
 const dateFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT);
 
 function formatDate(instant: Instant): string {
-  return dateFormatter.format(instant.atZone(ZoneId.systemDefault()));
+  return dateFormatter.format(instant.atZone(zone()));
 }
 
 function formatSize(bytes: number): string {

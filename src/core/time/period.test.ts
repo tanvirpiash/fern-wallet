@@ -25,7 +25,7 @@ const month = (m: number, year: number | null = 2024): TimePeriod =>
 
 describe('period', () => {
   beforeEach(() => {
-    // today: 2024-11-10 (UTC and local), device zone UTC+2
+    // today: 2024-11-10 (UTC and local), app zone UTC+2
     setClock({ now: Instant.parse('2024-11-10T12:00:00Z'), zone: ZONE });
   });
   afterEach(() => {
@@ -49,9 +49,9 @@ describe('period', () => {
       ]);
     });
 
-    it('uses the UTC date (late evening at UTC−5 is already the next month in UTC)', () => {
+    it('uses the date in the app zone (late evening at UTC−5 is still November there; Kotlin: the UTC date)', () => {
       setClock({ now: Instant.parse('2024-12-01T02:00:00Z'), zone: ZoneOffset.ofHours(-5) });
-      expect(currentMonthPeriod(1).month?.monthValue).toBe(12);
+      expect(currentMonthPeriod(1).month?.monthValue).toBe(11);
     });
   });
 

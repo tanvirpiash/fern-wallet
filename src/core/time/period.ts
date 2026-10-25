@@ -7,10 +7,10 @@
  *   const { from, to } = toRange(period, startDayOfMonth)
  *   toDisplayShort(period, startDayOfMonth)                  // "March" / "Mar, 2021" / "Mar 5 - Apr 4"
  */
-import { ChronoUnit, LocalTime, ZoneOffset, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
+import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, nowInstant, nowLocal, todayUtc, toUTC } from './clock';
+import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, nowInstant, nowLocal, today, toUTC, zone } from './clock';
 import { formatInstant } from './format';
 
 // ---------------------------------------------------------------- intervals
@@ -30,17 +30,22 @@ export function intervalForDisplay(type: IntervalType, intervalN: number): strin
   }
 }
 
-/** Kotlin `IntervalType.incrementDate(date, intervalN)`: months and years in UTC. */
+/**
+ * Kotlin `IntervalType.incrementDate(date, intervalN)`: `intervalN` calendar days / weeks / months / years later in the
+ * app zone (the wall-clock time stays; a month end clamps, e.g. Jan 31 + 1 month = Feb 28/29). NOTE: Kotlin stepped
+ * months and years in UTC and days as 24 hours (one-zone rule, `./clock`).
+ */
 export function incrementDate(type: IntervalType, date: Instant, intervalN: number): Instant {
+  const local = date.atZone(zone());
   switch (type) {
     case IntervalType.DAY:
-      return date.plus(intervalN, ChronoUnit.DAYS);
+      return local.plusDays(intervalN).toInstant();
     case IntervalType.WEEK:
-      return date.plus(intervalN * 7, ChronoUnit.DAYS);
+      return local.plusWeeks(intervalN).toInstant();
     case IntervalType.MONTH:
-      return date.atZone(ZoneOffset.UTC).plusMonths(intervalN).toInstant();
+      return local.plusMonths(intervalN).toInstant();
     case IntervalType.YEAR:
-      return date.atZone(ZoneOffset.UTC).plusYears(intervalN).toInstant();
+      return local.plusYears(intervalN).toInstant();
   }
 }
 
@@ -81,9 +86,9 @@ export namespace Month {
   }
 }
 
-/** The month in the current (UTC) year, on today's day of month (clamped by js-joda). */
+/** The month in the current year, on today's day of month (clamped by js-joda). */
 export function monthDate(month: Month): LocalDate {
-  return todayUtc().withMonth(month.monthValue);
+  return today().withMonth(month.monthValue);
 }
 
 // ---------------------------------------------------------------- ranges
@@ -140,8 +145,8 @@ export function overdueTo(range: FromToTimeRange): Instant {
   return rangeIncludes(range, now) ? now : rangeTo(range);
 }
 
-/** Kotlin `todayStartOfDayUtc()`: today 00:00:00 device-local (the nanoseconds of now kept) as an instant. */
-export function todayStartOfDayUtc(): Instant {
+/** Kotlin `todayStartOfDayUtc()`: today 00:00:00 in the app zone (the nanoseconds of now kept) as an instant. */
+export function todayStartOfDay(): Instant {
   return toUTC(nowLocal().withHour(0).withMinute(0).withSecond(0));
 }
 
@@ -164,7 +169,7 @@ export function lastNForDisplay(range: LastNTimeRange): string {
   return `${range.periodN} ${intervalForDisplay(range.periodType, range.periodN)}`;
 }
 
-/** "Mar 5 - Apr 4" / "From Mar 5" / "To Apr 4" / "Range" (device-local dates). */
+/** "Mar 5 - Apr 4" / "From Mar 5" / "To Apr 4" / "Range" (dates in the app zone). */
 export function rangeToDisplay(range: FromToTimeRange): string {
   const style = { weekDay: false };
   const { from, to } = range;
@@ -188,13 +193,13 @@ export function TimePeriod(p: Partial<TimePeriod> = {}): TimePeriod {
 }
 
 /**
- * The monthly period running today (UTC date):
+ * The monthly period running today (app zone):
  * 1. startDayOfMonth = 1, today = Nov. 10 → Nov. 1 - Nov. 30
  * 2. startDayOfMonth = 10, today = Nov. 9 → Oct. 10 - Nov. 9
  * 3. startDayOfMonth = 10, today = Nov. 10 → Nov. 10 - Dec. 9
  */
 export function currentMonthPeriod(startDayOfMonth: number): TimePeriod {
-  const todayDate = todayUtc();
+  const todayDate = today();
   // e.g. month = Nov, startDate = 7: the period runs from Nov (7) till Dec (6) → a new period starts once today >= 7
   const newPeriodStarted = todayDate.dayOfMonth() >= startDayOfMonth;
   // not started yet: the ongoing period is the previous month's
@@ -230,7 +235,7 @@ function endOfMonth(date: LocalDate): Instant {
   return toUTC(date.withDayOfMonth(date.lengthOfMonth()).atTime(LocalTime.MAX));
 }
 
-/** e.g. start day 14: 14.10 00:00 – 13.11 23:59:59 (device-local). */
+/** e.g. start day 14: 14.10 00:00 – 13.11 23:59:59 (app zone). */
 function customStartDayOfMonthPeriodRange(date: LocalDate, startDayOfMonth: number): readonly [Instant, Instant] {
   const from = toUTC(withDayOfMonthSafe(date, startDayOfMonth).atStartOfDay());
   // startDayOfMonth != 1 shifts the month N days forward, so `to` is in the next month (14.10-13.11, not 14.10-14.11)
@@ -238,7 +243,7 @@ function customStartDayOfMonthPeriodRange(date: LocalDate, startDayOfMonth: numb
   return [from, to];
 }
 
-/** The period's instants. A period without month / range / last N is the current (UTC) month. */
+/** The period's instants. A period without month / range / last N is the current month. */
 export function toRange(period: TimePeriod, startDayOfMonth: number): FromToTimeRange {
   const { month, year, fromToRange, lastNRange } = period;
   if (month != null) {
@@ -251,7 +256,7 @@ export function toRange(period: TimePeriod, startDayOfMonth: number): FromToTime
   }
   if (fromToRange != null) return fromToRange;
   if (lastNRange != null) return FromToTimeRange({ from: lastNFrom(lastNRange), to: nowInstant() });
-  const date = todayUtc();
+  const date = today();
   return FromToTimeRange({ from: startOfMonth(date), to: endOfMonth(date) });
 }
 

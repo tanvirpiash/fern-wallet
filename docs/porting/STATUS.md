@@ -8,6 +8,12 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **One time zone for every date (user, 2026-10-25; departs from Kotlin's UTC quirks):** Settings → App settings →
+  "Time zone" (`PrefKey.timeZone` = `time_zone`, an IANA id; absent = follow the device). Every instant ↔ day / time /
+  month conversion uses `zone()` of `@ivy/core/time/clock` (today, now, periods and month stepping, date dividers,
+  upcoming / overdue, planned-payment stepping, reports, CSV import / export, Drive backup dates, the 8 PM reminder,
+  date texts). Stored data and the backup / CSV formats are unchanged; `loans.dateTime` (the only legacy
+  `LocalDateTime` column) is a wall clock, never shifted. Fixes "date select sometimes shows an earlier day" (UTC+6).
 - **Item icons = Lucide for all + more (user, 2026-10-25):** every category/account/loan icon is drawn as a Lucide
   glyph (one size per tile; the Kotlin vector artwork had different margins). Stored values unchanged (Kotlin names
   map to glyphs); ~240 extra icons stored as `lucide:<glyph>` (Kotlin Ivy shows its fallback for them — accepted).
@@ -581,6 +587,19 @@ Progress log:
   resized at all (adjustResize is a no-op edge-to-edge) → Add button under the keyboard. Fix: `useKeyboardInset`
   (`src/fern/ui/keyboard.ts`, height + bottom inset) used by `Sheet` (bottom + max height) and `Screen` (bottom
   padding; no nav inset while open). Verify with the next walk.
+- 2026-10-25 **Time zone setting + one zone everywhere** (user decision above; bug: "date select sometimes shows an
+  earlier day" in Asia/Dhaka). Cause: `pickDateOfInstant` opened the UTC dialog on the raw instant (00:00–05:59 in
+  UTC+6 = the previous UTC day) and read the picked moment back with the device zone (+1 day for some picks); plus
+  UTC "today"/"now" in periods, account/report upcoming-overdue, closeDay, month arrows, period chooser year, and
+  UTC month stepping for planned payments. Now: pickers exchange calendar values only (day = UTC midnight, time =
+  1970-01-01 UTC; `encodeDay`/`decodeDay`/`encodeTime`/`decodeTime`), `todayUtc`/`nowUtc`/`formatInstantUtc` deleted,
+  `incrementDate` steps calendar units in the app zone (one copy, `period.ts`), CSV import reads wall clocks in the
+  app zone (Kotlin's `convertLocalToUTC` double shift dropped → `test/resources/csv/expected.json` pattern-parsed
+  dates +6 h, re-recorded). Changing the setting refetches every query, moves a "current month" selection, and
+  reschedules reminders. Tests: `src/core/time/timeZone.test.ts`, `test/time-zone.test.ts` (Dhaka, Los Angeles,
+  Kiritimati, UTC, setting ≠ device; 00:30 / 23:30 local), `pickers.test.ts` (every day of 2024, every minute),
+  `settings/logic/timeZones.test.ts`. Needs a device check of the native pickers with `timeZoneName: 'UTC'` in time
+  mode.
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive

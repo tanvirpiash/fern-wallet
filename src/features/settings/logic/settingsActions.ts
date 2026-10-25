@@ -2,12 +2,12 @@
  * Settings screen actions (Kotlin `SettingsViewModel`). The settings row (currency, name, theme) is written here;
  * backup / CSV export go through `features/backup`; "delete all data" is `logout`.
  */
-import { DateTimeFormatter, LocalDateTime } from '@js-joda/core';
 import { setDataBackupCompleted, setTheme, updateStartDayOfMonth } from '@ivy/core/appContext';
 import { createFile, shareFile } from '@ivy/core/files';
 import { t } from '@ivy/core/i18n';
 import { currencyCode } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { fileTimestampNow } from '@ivy/core/time/format';
 import { showToast } from '@ivy/core/toast';
 import { confirmEnableAppLock } from '@ivy/features/app-lock/appLock';
 import { exportBackup } from '@ivy/features/backup/logic/backup';
@@ -117,17 +117,12 @@ export async function setLockApp(enabled: boolean): Promise<void> {
   }
 }
 
-/** `yyyyMMdd-HHmm`, local time (Kotlin `timeNowUTC().getISOFormattedDateTime()`). */
-function fileTimestamp(): string {
-  return LocalDateTime.now().format(DateTimeFormatter.ofPattern('yyyyMMdd-HHmm'));
-}
-
 /** Kotlin's "create document" launcher asked for this type for every file (CSV and zip). */
 const CREATE_FILE_MIME_TYPE = 'application/csv';
 
 /** Lets the user create a CSV file with every transaction, then shares it. */
 export async function exportToCsv(): Promise<void> {
-  const uri = await createFile(`IvyWalletExport_${fileTimestamp()}.csv`, CREATE_FILE_MIME_TYPE);
+  const uri = await createFile(`IvyWalletExport_${fileTimestampNow()}.csv`, CREATE_FILE_MIME_TYPE);
   if (uri == null) return;
   // Kotlin ignores a failed write and shares the file anyway
   await exportCsvToFile(uri);
@@ -139,7 +134,7 @@ export async function exportToCsv(): Promise<void> {
  * brackets the export itself (after the file was created).
  */
 export async function backupData(onProgress: (exporting: boolean) => void): Promise<void> {
-  const uri = await createFile(`IvyWalletBackup_${fileTimestamp()}.zip`, CREATE_FILE_MIME_TYPE);
+  const uri = await createFile(`IvyWalletBackup_${fileTimestampNow()}.zip`, CREATE_FILE_MIME_TYPE);
   if (uri == null) return;
   onProgress(true);
   try {

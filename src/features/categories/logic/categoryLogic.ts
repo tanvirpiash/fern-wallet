@@ -9,7 +9,7 @@
  */
 import {
   type FromToTimeRange,
-  todayStartOfDayUtc,
+  todayStartOfDay,
   rangeFrom,
   overdueTo,
   rangeTo,
@@ -157,15 +157,15 @@ export interface CategoryDue {
   readonly expenses: number;
 }
 
-/** Kotlin `filterUpcomingLegacy`: due after today 00:00 (local, as UTC) — the future ones. */
+/** Kotlin `filterUpcomingLegacy`: due after today 00:00 (app zone) — the future ones. */
 function upcomingOnly(list: readonly Transaction[]): Transaction[] {
-  const threshold = todayStartOfDayUtc();
+  const threshold = todayStartOfDay();
   return list.filter((it) => it.dueDate != null && it.dueDate.isAfter(threshold));
 }
 
-/** Kotlin `filterOverdueLegacy`: due before today 00:00 (local, as UTC) — the past ones. */
+/** Kotlin `filterOverdueLegacy`: due before today 00:00 (app zone) — the past ones. */
 function overdueOnly(list: readonly Transaction[]): Transaction[] {
-  const threshold = todayStartOfDayUtc();
+  const threshold = todayStartOfDay();
   return list.filter((it) => it.dueDate != null && it.dueDate.isBefore(threshold));
 }
 

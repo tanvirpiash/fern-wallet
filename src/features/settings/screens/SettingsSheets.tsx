@@ -1,13 +1,31 @@
 /**
- * Settings edit sheets: profile name (Kotlin `NameModal`) and start day of the month
- * (Kotlin `ChooseStartDateOfMonthModal`). Both follow the Fern sheet conventions: `visible` + `onDismiss`, the form
- * resets each time the sheet opens.
+ * Settings edit sheets: profile name (Kotlin `NameModal`), start day of the month
+ * (Kotlin `ChooseStartDateOfMonthModal`) and the time zone (Fern only). They follow the Fern sheet conventions:
+ * `visible` + `onDismiss`, the form resets each time the sheet opens.
  */
-import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { useMemo, useState, type ReactNode } from 'react';
+import { FlatList, useWindowDimensions, View } from 'react-native';
 import { useOpenSession } from '@ivy/fern/components';
-import { Button, FText, Sheet, Tappable, TextField, useFern } from '@ivy/fern/ui';
+import {
+  Button,
+  EmptyState,
+  FText,
+  GroupedRow,
+  groupPosition,
+  Icons,
+  ListGroup,
+  ListRow,
+  SearchField,
+  SectionHeader,
+  Sheet,
+  Tappable,
+  TextField,
+  useFern,
+} from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
+import { isBlank } from '@ivy/core/text';
+import { nowInstant } from '@ivy/core/time/clock';
+import { searchTimeZones, timeZoneOptions, type TimeZoneChoice } from '../logic/timeZones';
 
 // ---------------------------------------------------------------- name
 
@@ -110,6 +128,89 @@ export function StartDayOfMonthSheet({
               Array.from({ length: PER_ROW - row.length }, (_, i) => <View key={`pad${i}`} style={{ flex: 1 }} />)}
           </View>
         ))}
+      </View>
+    </Sheet>
+  );
+}
+
+// ---------------------------------------------------------------- time zone
+
+export interface TimeZoneSheetProps {
+  visible: boolean;
+  onDismiss: () => void;
+  choice: TimeZoneChoice;
+  /** an IANA id, or null = follow the device; the sheet closes itself */
+  onSelect: (id: string | null) => void;
+}
+
+/** "Use device time zone" + every IANA zone (sorted by GMT offset), searchable by city, region or offset. */
+export function TimeZoneSheet(props: TimeZoneSheetProps): ReactNode {
+  const session = useOpenSession(props.visible);
+  return <TimeZoneSheetBody key={session} {...props} />;
+}
+
+function TimeZoneSheetBody({ visible, onDismiss, choice, onSelect }: TimeZoneSheetProps): ReactNode {
+  const { space } = useFern();
+  const { height } = useWindowDimensions();
+  const [query, setQuery] = useState('');
+  // offsets as of opening the sheet
+  const options = useMemo(() => (visible ? timeZoneOptions(nowInstant()) : []), [visible]);
+  const items = useMemo(() => searchTimeZones(options, query), [options, query]);
+  const pick = (id: string | null): void => {
+    onSelect(id);
+    onDismiss();
+  };
+  return (
+    <Sheet
+      visible={visible}
+      onDismiss={onDismiss}
+      title={t('time_zone')}
+      subtitle={t('time_zone_description')}
+      scroll={false}
+    >
+      {/* a fixed body height: the sheet doesn't jump while filtering */}
+      <View style={{ height: Math.round(height * 0.62), gap: space.s }}>
+        <SearchField value={query} onChangeText={setQuery} placeholder={t('time_zone_search')} />
+        <FlatList
+          data={items}
+          keyExtractor={(it) => it.id}
+          keyboardShouldPersistTaps="handled"
+          initialNumToRender={20}
+          ListHeaderComponent={
+            isBlank(query) ? (
+              <View>
+                <ListGroup>
+                  <ListRow
+                    icon={Icons.Device}
+                    title={t('time_zone_use_device')}
+                    subtitle={choice.deviceLabel}
+                    selected={choice.pinnedId == null}
+                    onPress={() => pick(null)}
+                  />
+                </ListGroup>
+                <SectionHeader title={t('time_zone_all')} />
+              </View>
+            ) : undefined
+          }
+          renderItem={({ item, index }) => (
+            <GroupedRow position={groupPosition(index, items.length)} dividerInset={space.l}>
+              <ListRow
+                title={item.city}
+                subtitle={item.region !== '' ? item.region : null}
+                value={item.offsetLabel}
+                selected={item.id === choice.pinnedId}
+                onPress={() => pick(item.id)}
+              />
+            </GroupedRow>
+          )}
+          ListEmptyComponent={
+            <EmptyState
+              icon={Icons.Search}
+              title={t('time_zone_no_results', query.trim())}
+              style={{ paddingVertical: space.xxl }}
+            />
+          }
+        />
       </View>
     </Sheet>
   );

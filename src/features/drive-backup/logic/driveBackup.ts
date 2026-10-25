@@ -3,8 +3,9 @@
  * The backup itself is the Ivy backup zip (`features/backup`), so the format stays the same as a manual backup. Failures come back as a [DriveResult]: `consentRequired` (access revoked or expired — the screen
  * switches to "Reconnect") or `failure` with the message shown to the user.
  */
-import { DateTimeFormatter, Instant, LocalDateTime } from '@js-joda/core';
+import { DateTimeFormatter, Instant } from '@js-joda/core';
 import { Directory, File, Paths } from 'expo-file-system';
+import { nowInstant, nowLocal } from '@ivy/core/time/clock';
 import { exportBackup, importBackup } from '@ivy/features/backup/logic/backup';
 import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { cancelDriveAutoBackup, scheduleDriveAutoBackup } from '../background/autoBackupTask';
@@ -184,8 +185,9 @@ async function deleteOldBackups(): Promise<void> {
 export function backup(): Promise<DriveResult<DriveBackup>> {
   return withLock(async () => {
     const result = await driveCatching(async () => {
-      const now = Instant.now();
-      const name = `IvyWalletBackup_${LocalDateTime.now().format(BACKUP_NAME_FORMAT)}${BACKUP_EXTENSION}`;
+      const now = nowInstant();
+      // the file name's date-time is in the app zone
+      const name = `IvyWalletBackup_${nowLocal().format(BACKUP_NAME_FORMAT)}${BACKUP_EXTENSION}`;
       const file = new File(workDir(), name);
       try {
         await exportBackup(file.uri);

@@ -1,6 +1,6 @@
 /**
  * Upcoming and overdue planned payments (Kotlin `UpcomingAct`, `OverdueAct`, `DueTrnsInfoAct` + `isUpcoming` /
- * `isOverdue`): the transactions due in a range (repository form, by due date) whose due day — in the device zone —
+ * `isOverdue`): the transactions due in a range (repository form, by due date) whose due day — in the app zone —
  * is today or later (upcoming) / before today (overdue), with their income and expenses in the base currency.
  *
  * Kotlin quirk kept: a due transaction whose account doesn't exist adds 0 to the totals.

@@ -29,6 +29,8 @@ export const PrefKey = {
   cardDismissedSuffix: '_cj_dismissed',
   categorySortOrder: 'categorySortOrder',
   dataBackupCompleted: 'data_backup_completed',
+  /** Fern only: the app's time zone (IANA id, e.g. `Asia/Dhaka`); absent = follow the device (`@ivy/core/time/clock`) */
+  timeZone: 'time_zone',
 } as const;
 
 export class PrefTypeError extends Error {

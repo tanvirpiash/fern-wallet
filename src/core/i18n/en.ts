@@ -572,6 +572,13 @@ export const en = {
   drive_restore_intro_title: 'Restore your wallet from Google Drive',
   drive_restore_intro:
     'Connect the Google account you backed up with, then pick a backup. Your accounts, categories and transactions come back on this phone.',
+  time_zone: 'Time zone',
+  time_zone_description: 'Dates, "today" and the daily reminder follow this zone',
+  time_zone_device: 'Device · %1$s',
+  time_zone_use_device: 'Use device time zone',
+  time_zone_all: 'All time zones',
+  time_zone_search: 'Search city, region or GMT offset',
+  time_zone_no_results: 'No time zone matches "%1$s"',
 } as const;
 
 export type StringKey = keyof typeof en;

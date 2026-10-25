@@ -1,6 +1,6 @@
 /**
- * Settings screen state: the settings row (currency, name, theme), the switches and the start day of the month
- * (stored settings), the export progress; the actions of `logic/settingsActions`.
+ * Settings screen state: the settings row (currency, name, theme), the switches, the start day of the month and the
+ * time zone (stored settings), the export progress; the actions of `logic/settingsActions` / `logic/timeZones`.
  */
 import { useQuery } from '@tanstack/react-query';
 import * as Application from 'expo-application';
@@ -20,6 +20,7 @@ import {
   switchTheme,
   type SettingsToggles,
 } from '../logic/settingsActions';
+import { readTimeZoneChoice, setTimeZone } from '../logic/timeZones';
 
 const logFailure =
   (what: string) =>
@@ -39,6 +40,11 @@ export function useSettingsScreen() {
     meta: { settings: true },
     queryFn: readStartDayOfMonth,
   }).data;
+  const timeZone = useQuery({
+    queryKey: ['timeZone'],
+    meta: { settings: true },
+    queryFn: () => readTimeZoneChoice(),
+  }).data;
   const [exporting, setExporting] = useState(false);
 
   return {
@@ -53,6 +59,8 @@ export function useSettingsScreen() {
       treatTransfersAsIncomeExpense: false,
     },
     startDateOfMonth: startDateOfMonth ?? 1,
+    /** the "Time zone" setting and its texts (null while loading) */
+    timeZone: timeZone ?? null,
     /** the backup is being written */
     exporting,
     versionLabel: appVersionLabel(),
@@ -61,6 +69,8 @@ export function useSettingsScreen() {
     setName: (newName: string) => void setName(newName).catch(logFailure('set name')),
     switchTheme: () => void switchTheme().catch(logFailure('switch theme')),
     setStartDayOfMonth: (day: number) => setStartDayOfMonth(day),
+    /** an IANA id, or null = follow the device */
+    setTimeZone: (id: string | null) => setTimeZone(id),
     setToggle: (toggle: keyof SettingsToggles, value: boolean) =>
       toggle === 'lockApp' ? void setLockApp(value).catch(logFailure('lock app')) : setToggle(toggle, value),
     exportToCsv: () => void exportToCsv().catch(logFailure('CSV export')),

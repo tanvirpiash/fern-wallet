@@ -49,6 +49,7 @@ import FileTextIcon from 'lucide-react-native/icons/file-text';
 import FingerprintPatternIcon from 'lucide-react-native/icons/fingerprint-pattern';
 import FolderOpenIcon from 'lucide-react-native/icons/folder-open';
 import FunnelIcon from 'lucide-react-native/icons/funnel';
+import GlobeIcon from 'lucide-react-native/icons/globe';
 import GripVerticalIcon from 'lucide-react-native/icons/grip-vertical';
 import HandCoinsIcon from 'lucide-react-native/icons/hand-coins';
 import HardDriveIcon from 'lucide-react-native/icons/hard-drive';
@@ -81,6 +82,7 @@ import SettingsIcon from 'lucide-react-native/icons/settings';
 import ShapesIcon from 'lucide-react-native/icons/shapes';
 import Share2Icon from 'lucide-react-native/icons/share-2';
 import ShieldCheckIcon from 'lucide-react-native/icons/shield-check';
+import SmartphoneIcon from 'lucide-react-native/icons/smartphone';
 import SparklesIcon from 'lucide-react-native/icons/sparkles';
 import SproutIcon from 'lucide-react-native/icons/sprout';
 import StarIcon from 'lucide-react-native/icons/star';
@@ -188,6 +190,10 @@ export const Icons = {
   /** theme: AMOLED black */
   ThemeAmoled: MoonStarIcon,
   CalendarDays: CalendarDaysIcon,
+  /** the app's time zone setting */
+  TimeZone: GlobeIcon,
+  /** "follow the device" options */
+  Device: SmartphoneIcon,
   Book: BookOpenIcon,
   Restore: ArchiveRestoreIcon,
   CloudOff: CloudOffIcon,

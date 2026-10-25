@@ -2,7 +2,6 @@
  * Sample domain data for the showcase's domain-component sections. Built on demand (UUIDs are random).
  */
 import * as Crypto from 'expo-crypto';
-import { Instant, LocalDate } from '@js-joda/core';
 import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
 import { LoanType, type Loan } from '@ivy/features/loans/data/loans';
 import type { Account } from '@ivy/features/accounts/data/accounts';
@@ -14,6 +13,8 @@ import { serializeIds } from '@ivy/features/budgets/logic/budgetIds';
 import type { DisplayBudget } from '@ivy/features/budgets/logic/budgetTotals';
 import type { CategoryData } from '@ivy/features/categories/logic/categoryList';
 import type { DueSectionData } from '@ivy/fern/components';
+import type { Instant } from '@js-joda/core';
+import { nowInstant, today as todayInAppZone } from '@ivy/core/time/clock';
 import { TimePeriod, currentMonthPeriod } from '@ivy/core/time/period';
 import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
 import {
@@ -110,8 +111,8 @@ export function makeSampleData(): SampleData {
   const salary = category('Salary', 'work', 0xff14cc9e, 3);
   const categories = [groceries, rent, food, salary];
 
-  const now = Instant.now();
-  const today = LocalDate.now();
+  const now = nowInstant();
+  const today = todayInAppZone();
   const trn = (
     p: Pick<Transaction, 'accountId' | 'type' | 'amount'> & Partial<Transaction> & { tags?: readonly Tag[] },
   ): TransactionItem =>

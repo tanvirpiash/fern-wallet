@@ -13,7 +13,7 @@
  *   only — transactions without a date are left out;
  * - a transaction whose account doesn't exist adds 0 to its day's totals.
  */
-import { type Instant, type LocalDate, ZoneOffset } from '@js-joda/core';
+import type { Instant, LocalDate } from '@js-joda/core';
 import { Money } from '@ivy/core/money/decimal';
 import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, toLocalDate, zone } from '@ivy/core/time/clock';
 import type { ClosedTimeRange, FromToTimeRange } from '@ivy/core/time/period';
@@ -41,7 +41,8 @@ function sortedDateGroups<T>(items: readonly T[], dateOf: (it: T) => LocalDate |
     }
     group[1].push(it);
   }
-  const seconds = (date: LocalDate) => date.atStartOfDay().toEpochSecond(ZoneOffset.UTC);
+  // a sort key of the calendar day (Kotlin `atStartOfDay().toEpochSecond(UTC)`): no zone involved
+  const seconds = (date: LocalDate) => date.toEpochDay() * 86_400;
   const compare = (date1: LocalDate, date2: LocalDate): number => (seconds(date2) - seconds(date1)) | 0;
   const sorted: [LocalDate, T[]][] = [];
   for (const [date, list] of groups.values()) {
@@ -67,7 +68,7 @@ function sortedDateGroups<T>(items: readonly T[], dateOf: (it: T) => LocalDate |
 }
 
 /**
- * Kotlin `TrnsWithDateDivsAct`: transactions in repository form, grouped by their local day (device zone), each day
+ * Kotlin `TrnsWithDateDivsAct`: transactions in repository form, grouped by their day in the app zone, each day
  * with its totals; the transactions become `TransactionItem`s with the valid tags of `tagIds`.
  */
 export async function withDateDividers(
@@ -100,7 +101,7 @@ export async function withDateDividers(
 }
 
 /**
- * Kotlin `LegacyTrnsWithDateDivsAct`: transaction items grouped by the local day of their date. `exchangeToBase`
+ * Kotlin `LegacyTrnsWithDateDivsAct`: transaction items grouped by the day of their date in the app zone. `exchangeToBase`
  * converts an account's amount to the base currency (default: `ExchangeAct`; the deprecated category logic passes
  * its own, see `loadTransactionsScreen`).
  */

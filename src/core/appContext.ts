@@ -10,7 +10,7 @@
 import { create } from 'zustand';
 import { Theme } from '@ivy/features/settings/data/settings';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { todayUtc } from '@ivy/core/time/clock';
+import { setPinnedZoneId, today } from '@ivy/core/time/clock';
 import { currentMonthPeriod, incrementMonthPeriod, type TimePeriod } from '@ivy/core/time/period';
 
 export interface AppContext {
@@ -62,12 +62,12 @@ export function initSelectedPeriod(startDayOfMonth: number, forceReinitialize = 
 
 /**
  * The month arrows (Kotlin `incrementMonthPeriod`): the month period `increment` months away from `period` (its year,
- * else the current UTC year), which also becomes the selected period — or null when `period` isn't a month.
+ * else the current year), which also becomes the selected period — or null when `period` isn't a month.
  */
 export function stepSelectedMonth(period: TimePeriod, increment: number): TimePeriod | null {
   const month = period.month;
   if (month == null) return null;
-  const next = incrementMonthPeriod(month, increment, period.year ?? todayUtc().year());
+  const next = incrementMonthPeriod(month, increment, period.year ?? today().year());
   setSelectedPeriod(next);
   return next;
 }
@@ -93,6 +93,27 @@ export function updateStartDayOfMonth(startDay: number): boolean {
   setStartDayOfMonth(startDay);
   initSelectedPeriod(startDay, true);
   return true;
+}
+
+function samePeriod(a: TimePeriod, b: TimePeriod): boolean {
+  return (
+    a.month?.monthValue === b.month?.monthValue && a.year === b.year && a.fromToRange == null && a.lastNRange == null
+  );
+}
+
+/**
+ * The "Time zone" setting (IANA id, null = follow the device; `@ivy/core/time/clock`). "Today" may move to another
+ * day or month, so a selected period that was the current month becomes the current month of the new zone (an
+ * older / custom period is kept). The queries refetch (`@ivy/core/query`) and the reminders are rescheduled
+ * (`followTransactionReminders`) on the setting change itself.
+ */
+export function updateTimeZone(id: string | null): void {
+  const { selectedPeriod, selectedPeriodInitialized, startDayOfMonth } = useAppContext.getState();
+  const wasCurrent = samePeriod(selectedPeriod, currentMonthPeriod(startDayOfMonth));
+  setPinnedZoneId(id);
+  if (wasCurrent || !selectedPeriodInitialized) {
+    useAppContext.setState({ selectedPeriod: currentMonthPeriod(startDayOfMonth) });
+  }
 }
 
 export function setTheme(theme: Theme): void {

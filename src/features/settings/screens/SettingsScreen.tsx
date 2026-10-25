@@ -27,9 +27,9 @@ import {
 import { Routes } from '@ivy/navigation/Screens';
 import { Theme } from '../data/settings';
 import { useSettingsScreen } from '../hooks/useSettingsScreen';
-import { NameSheet, StartDayOfMonthSheet } from './SettingsSheets';
+import { NameSheet, StartDayOfMonthSheet, TimeZoneSheet } from './SettingsSheets';
 
-type Overlay = 'none' | 'currency' | 'name' | 'startDay' | 'deleteAll' | 'deleteAllFinal';
+type Overlay = 'none' | 'currency' | 'name' | 'startDay' | 'timeZone' | 'deleteAll' | 'deleteAllFinal';
 
 /*
  * NOTE: Kotlin declares a "delete cloud data" DeleteModal (→ `SettingsEvent.DeleteCloudUserData`) but nothing ever
@@ -112,6 +112,13 @@ export function SettingsScreen(): ReactNode {
           title={t('start_date_of_month')}
           value={`${s.startDateOfMonth}`}
           onPress={() => setOverlay('startDay')}
+          chevron
+        />
+        <ListRow
+          icon={Icons.TimeZone}
+          title={t('time_zone')}
+          subtitle={s.timeZone?.label}
+          onPress={() => setOverlay('timeZone')}
           chevron
         />
         <ListRow
@@ -199,6 +206,14 @@ export function SettingsScreen(): ReactNode {
         selected={s.startDateOfMonth}
         onSelect={s.setStartDayOfMonth}
       />
+      {s.timeZone != null && (
+        <TimeZoneSheet
+          visible={overlay === 'timeZone'}
+          onDismiss={close}
+          choice={s.timeZone}
+          onSelect={s.setTimeZone}
+        />
+      )}
       {/* Kotlin: two-step confirmation for deleting all user data */}
       <Dialog
         visible={overlay === 'deleteAll'}

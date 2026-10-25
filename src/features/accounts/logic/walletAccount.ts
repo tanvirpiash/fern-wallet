@@ -3,9 +3,8 @@
  * it to a new value, and the account's upcoming / overdue planned payments of a period.
  */
 import * as Crypto from 'expo-crypto';
-import { ZoneOffset, type Instant } from '@js-joda/core';
 import { currencyCode } from '@ivy/core/money/currency';
-import { nowInstant, todayUtc } from '@ivy/core/time/clock';
+import { nowInstant, startOfToday } from '@ivy/core/time/clock';
 import { type FromToTimeRange, rangeFrom, overdueTo, rangeTo, upcomingFrom } from '@ivy/core/time/period';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
@@ -101,11 +100,6 @@ export interface DueTransactions {
   readonly expenses: number;
 }
 
-/** Kotlin `filterUpcoming` / `filterOverdue` threshold: today 00:00 UTC. */
-function todayStartOfDayUtc(): Instant {
-  return todayUtc().atStartOfDay().atZone(ZoneOffset.UTC).toInstant();
-}
-
 function totals(trns: readonly Transaction[]): DueTransactions {
   let income = 0;
   let expenses = 0;
@@ -122,7 +116,8 @@ function totals(trns: readonly Transaction[]): DueTransactions {
  */
 export async function accountUpcoming(accountId: string, range: FromToTimeRange): Promise<DueTransactions> {
   const rows = await findDueBetweenByAccount(upcomingFrom(range), rangeTo(range), accountId);
-  const threshold = todayStartOfDayUtc();
+  // Kotlin `filterUpcoming` threshold; NOTE: today 00:00 in the app zone (Kotlin: 00:00 UTC)
+  const threshold = startOfToday();
   // make sure that it's in the future
   return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && it.dueDate.isAfter(threshold)));
 }
@@ -133,7 +128,8 @@ export async function accountUpcoming(accountId: string, range: FromToTimeRange)
  */
 export async function accountOverdue(accountId: string, range: FromToTimeRange): Promise<DueTransactions> {
   const rows = await findDueBetweenByAccount(rangeFrom(range), overdueTo(range), accountId);
-  const threshold = todayStartOfDayUtc();
+  // Kotlin `filterOverdue` threshold; NOTE: today 00:00 in the app zone (Kotlin: 00:00 UTC)
+  const threshold = startOfToday();
   // make sure that it's in the past
   return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && it.dueDate.isBefore(threshold)));
 }
