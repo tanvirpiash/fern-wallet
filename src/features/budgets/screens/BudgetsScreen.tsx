@@ -65,7 +65,7 @@ export function BudgetsScreen(): ReactNode {
         data={screen.budgets}
         keyExtractor={(item) => item.budget.id}
         renderItem={renderItem}
-        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: 120, flexGrow: 1 }}
+        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.fabClearance, flexGrow: 1 }}
         ListHeaderComponent={
           screen.overview != null ? (
             <BudgetHeader overview={screen.overview} totalRemainingBudgetText={screen.totalRemainingBudgetText} />

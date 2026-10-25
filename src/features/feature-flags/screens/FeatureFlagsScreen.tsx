@@ -1,7 +1,7 @@
 // Feature flags ("Advanced features"): a section per group, a switch per flag; tapping the row or the switch flips it.
 import { router } from 'expo-router';
 import { Fragment, type ReactNode } from 'react';
-import { EmptyState, Icons, ListGroup, ListRow, Screen, SectionHeader, Switch, TopBar, useFern } from '@ivy/fern/ui';
+import { EmptyState, Icons, ListGroup, Screen, SectionHeader, SwitchRow, TopBar, useFern } from '@ivy/fern/ui';
 import { useFeatureFlagsScreen } from '../hooks/useFeatureFlagsScreen';
 
 export function FeatureFlagsScreen(): ReactNode {
@@ -17,12 +17,12 @@ export function FeatureFlagsScreen(): ReactNode {
           <SectionHeader title={section.name} style={index === 0 ? { paddingTop: space.s } : undefined} />
           <ListGroup inset={space.l}>
             {section.features.map((feature) => (
-              <ListRow
+              <SwitchRow
                 key={feature.key}
                 title={feature.name}
                 subtitle={feature.description}
-                onPress={() => toggle(feature.key)}
-                trailing={<Switch value={feature.enabled} onChange={() => toggle(feature.key)} label={feature.name} />}
+                value={feature.enabled}
+                onChange={() => toggle(feature.key)}
               />
             ))}
           </ListGroup>

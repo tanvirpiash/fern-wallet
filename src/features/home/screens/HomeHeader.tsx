@@ -14,6 +14,7 @@ import {
   Icon,
   IconButton,
   Icons,
+  IconTile,
   MoneyText,
   PeriodSelector,
   Tappable,
@@ -111,22 +112,11 @@ function FlowCard({
   hidden: boolean;
   onPress: () => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   return (
     <Card onPress={onPress} accessibilityLabel={label} style={{ flex: 1, gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        <View
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: radius.s,
-            backgroundColor: kind === 'income' ? colors.incomeSoft : colors.expenseSoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon icon={icon} size={16} color={kind} />
-        </View>
+        <IconTile icon={icon} tone={kind} size="s" />
         <FText variant="label" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>
           {label}
         </FText>

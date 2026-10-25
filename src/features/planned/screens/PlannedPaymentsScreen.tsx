@@ -7,7 +7,19 @@ import { FlatList, View } from 'react-native';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { openAccountTransactions, openCategoryTransactions } from '@ivy/fern/components';
-import { EmptyState, Fab, FText, Icon, Icons, MoneyText, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
+import {
+  EmptyState,
+  Fab,
+  FText,
+  Icon,
+  Icons,
+  MoneyText,
+  Screen,
+  SkeletonList,
+  Tappable,
+  TopBar,
+  useFern,
+} from '@ivy/fern/ui';
 import { Routes } from '@ivy/navigation/Screens';
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 import { usePlannedPaymentsScreen } from '../hooks/usePlannedPaymentsScreen';
@@ -84,14 +96,22 @@ export function PlannedPaymentsScreen(): ReactNode {
         renderItem={renderItem}
         ItemSeparatorComponent={() => <View style={{ height: space.s }} />}
         ListEmptyComponent={
-          <EmptyState
-            icon={Icons.Planned}
-            title={t('no_planned_payments')}
-            // NOTE: Kotlin's `no_planned_payments_description` points at the old '⚡' bottom-bar button.
-            message={t('create_first_planned_payment_description')}
-          />
+          state.loading ? (
+            <SkeletonList count={3} variant="card" />
+          ) : (
+            <EmptyState
+              icon={Icons.Planned}
+              title={t('no_planned_payments')}
+              // NOTE: Kotlin's `no_planned_payments_description` points at the old '⚡' bottom-bar button.
+              message={t('create_first_planned_payment_description')}
+            />
+          )
         }
-        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingTop: space.s, paddingBottom: 120 }}
+        contentContainerStyle={{
+          paddingHorizontal: space.gutter,
+          paddingTop: space.s,
+          paddingBottom: space.fabClearance,
+        }}
       />
     </Screen>
   );

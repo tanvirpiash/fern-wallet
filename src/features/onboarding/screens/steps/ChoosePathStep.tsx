@@ -2,7 +2,7 @@
 // plus the "importing may take a while" note. The layout is new.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Banner, Card, FText, Icon, Icons, Screen, useFern, type FernIcon } from '@ivy/fern/ui';
+import { Banner, Card, FText, Icon, Icons, IconTile, Screen, useFern, type FernIcon } from '@ivy/fern/ui';
 import { capitalizeLocal } from '@ivy/core/text';
 import { FlowTopBar, StepHeading } from '../components';
 import { t } from '@ivy/core/i18n';
@@ -62,7 +62,7 @@ function PathCard({
   subtitle: string;
   onPress: () => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { colors, space } = useFern();
   const soft = tone === 'soft';
   return (
     <Card
@@ -73,19 +73,8 @@ function PathCard({
       style={soft ? { borderWidth: 1, borderColor: colors.primarySoft } : undefined}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        {/* the ItemIcon "m" tile (44, radius m); the recommended path is on the brand color */}
-        <View
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: radius.m,
-            backgroundColor: soft ? colors.primary : colors.surfaceAlt,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon icon={icon} size={22} color={soft ? 'onPrimary' : 'text'} />
-        </View>
+        {/* the recommended path is on the brand color */}
+        <IconTile icon={icon} tone={soft ? 'primary' : 'neutral'} filled={soft} />
         <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="h3" color={soft ? 'onPrimarySoft' : 'text'}>
             {title}

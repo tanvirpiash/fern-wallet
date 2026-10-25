@@ -3,25 +3,16 @@
  */
 import { useMemo, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
-import { FText, useFern } from '@ivy/fern/ui';
+import { Card, FText, useFern } from '@ivy/fern/ui';
 import type { CsvRow } from '../logic/columnMapping';
 
 const CELL_WIDTH = 140;
 const VISIBLE_ROWS = 10;
 
 export function CsvPreview({ csv }: { csv: readonly CsvRow[] }): ReactNode {
-  const { colors, radius } = useFern();
   const rows = useMemo(() => csv.slice(0, VISIBLE_ROWS), [csv]);
   return (
-    <View
-      style={{
-        borderRadius: radius.l,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: colors.surface,
-        overflow: 'hidden',
-      }}
-    >
+    <Card padding={0}>
       <ScrollView horizontal showsHorizontalScrollIndicator nestedScrollEnabled>
         <View>
           {rows.map((row, index) => (
@@ -35,7 +26,7 @@ export function CsvPreview({ csv }: { csv: readonly CsvRow[] }): ReactNode {
           ))}
         </View>
       </ScrollView>
-    </View>
+    </Card>
   );
 }
 

@@ -130,7 +130,7 @@ export function ExchangeRatesScreen(): ReactNode {
         keyExtractor={(it) => it.key}
         renderItem={renderItem}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.fabClearance }}
         ListHeaderComponent={
           <SearchField
             value={query}

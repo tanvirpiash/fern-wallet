@@ -10,7 +10,7 @@ import { authenticateToUnlock, unlockApp } from './appLock';
  * biometrics) can't authenticate, so it just unlocks (Kotlin `osAuthentication`).
  */
 export function AppLockedScreen(): ReactNode {
-  const { colors, space } = useFern();
+  const { colors, radius, space } = useFern();
 
   const authenticate = useCallback(() => {
     void (async () => {
@@ -29,7 +29,7 @@ export function AppLockedScreen(): ReactNode {
           style={{
             width: 152,
             height: 152,
-            borderRadius: 76,
+            borderRadius: radius.pill,
             borderWidth: 1,
             borderColor: colors.border,
             alignItems: 'center',
@@ -41,7 +41,7 @@ export function AppLockedScreen(): ReactNode {
             style={{
               width: 112,
               height: 112,
-              borderRadius: 56,
+              borderRadius: radius.pill,
               backgroundColor: colors.primarySoft,
               alignItems: 'center',
               justifyContent: 'center',

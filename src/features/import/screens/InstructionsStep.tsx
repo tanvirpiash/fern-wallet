@@ -3,7 +3,7 @@
 // (→ `uploadFile`). The step content is `importInstructions(type)`. New layout: a vertical timeline.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Card, FText, Icon, Icons, Screen, SectionHeader, Tappable, useFern } from '@ivy/fern/ui';
+import { Button, Card, FText, Icon, Icons, IconTile, Screen, SectionHeader, Tappable, useFern } from '@ivy/fern/ui';
 import { importTypeAppId, importTypeAppName, importTypeLogo, type ImportType } from '../logic/importType';
 import { openGooglePlayAppPage, openUrlInBrowser } from '../logic/links';
 import { FlowTopBar, StepHeading } from '@ivy/features/onboarding/screens/components';
@@ -77,7 +77,7 @@ function StepItem({
   onOpenUrl: (url: string) => void;
   onUploadClick: () => void;
 }): ReactNode {
-  const { colors, space } = useFern();
+  const { colors, radius, space } = useFern();
   const upload = step.kind === 'upload';
   return (
     <View style={{ flexDirection: 'row', gap: space.m }}>
@@ -87,7 +87,7 @@ function StepItem({
           style={{
             width: BADGE,
             height: BADGE,
-            borderRadius: BADGE / 2,
+            borderRadius: radius.pill,
             backgroundColor: upload ? colors.primary : colors.primarySoft,
             alignItems: 'center',
             justifyContent: 'center',
@@ -146,18 +146,7 @@ function LinkCard({ link, onPress }: { link: InstructionLink; onPress: () => voi
         backgroundColor: colors.surfaceAlt,
       }}
     >
-      <View
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          backgroundColor: colors.surface,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon icon={icon} size={18} color="primary" />
-      </View>
+      <IconTile icon={icon} round background="surface" iconColor="primary" />
       <View style={{ flex: 1, gap: space.xxs }}>
         <FText variant="caption" color="textMuted">
           {link.caption}

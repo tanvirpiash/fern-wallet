@@ -42,7 +42,7 @@ export function ImportResultView({
   tryAgainLabel?: string;
   onFinish: () => void;
 }): ReactNode {
-  const { colors, space } = useFern();
+  const { colors, radius, space } = useFern();
   const [showAllFailed, setShowAllFailed] = useState(false);
 
   const importSuccess = result.transactionsImported > 0 && result.transactionsImported > result.rowsFound / 2;
@@ -74,7 +74,7 @@ export function ImportResultView({
           style={{
             width: 88,
             height: 88,
-            borderRadius: 44,
+            borderRadius: radius.pill,
             backgroundColor: importSuccess ? colors.primarySoft : colors.dangerSoft,
             alignItems: 'center',
             justifyContent: 'center',

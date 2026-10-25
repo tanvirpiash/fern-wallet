@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Card, FText, Icon, IconButton, Icons, useFern, type FernIcon } from '@ivy/fern/ui';
+import { Button, Card, FText, IconButton, Icons, IconTile, useFern, type FernIcon } from '@ivy/fern/ui';
 import type { CustomerJourneyCard } from '../logic/customerJourney';
 
 const ICON_BY_ID: Readonly<Record<string, FernIcon>> = {
@@ -28,27 +28,12 @@ function JourneyCard({
   onAction: () => void;
   onDismiss: () => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const accent = ACCENT_IDS.has(card.id);
   return (
     <Card onPress={onAction} accessibilityLabel={card.title} style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m }}>
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: radius.s,
-            backgroundColor: accent ? colors.accentSoft : colors.primarySoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon
-            icon={ICON_BY_ID[card.id] ?? Icons.Sparkles}
-            size={20}
-            color={accent ? 'onAccentSoft' : 'onPrimarySoft'}
-          />
-        </View>
+        <IconTile icon={ICON_BY_ID[card.id] ?? Icons.Sparkles} tone={accent ? 'accent' : 'primary'} />
         <View style={{ flex: 1, gap: space.xs, paddingTop: space.xxs }}>
           <FText variant="h3">{card.title}</FText>
           <FText variant="body" color="textMuted">

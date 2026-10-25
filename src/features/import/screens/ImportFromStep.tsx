@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Card, FText, Icon, Icons, ItemIcon, ListGroup, ListRow, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
+import { Card, FText, Icon, Icons, IconTile, ListGroup, ListRow, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import { IMPORT_TYPES, importTypeListName, importTypeLogo, type ImportType } from '../logic/importType';
 import { Routes } from '@ivy/navigation/Screens';
 import { FlowTopBar, StepHeading } from '@ivy/features/onboarding/screens/components';
@@ -38,7 +38,7 @@ export function ImportFromStep({
         style={{ marginTop: space.xxl }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <ItemIcon iconName={null} color={null} fallback={Icons.Spreadsheet} />
+          <IconTile icon={Icons.Spreadsheet} tone="primary" />
           <View style={{ flex: 1, gap: space.xxs }}>
             <FText variant="bodyStrong">{t('manual_csv_import')}</FText>
             <FText variant="caption" color="textMuted">

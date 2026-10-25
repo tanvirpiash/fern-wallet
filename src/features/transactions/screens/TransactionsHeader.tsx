@@ -9,8 +9,8 @@ import {
   Button,
   Card,
   FText,
-  Icon,
   Icons,
+  IconTile,
   ItemIcon,
   MoneyText,
   PeriodSelector,
@@ -174,23 +174,12 @@ function StatCard({
   onPress?: () => void;
   onAdd: () => void;
 }): ReactNode {
-  const { space, radius, colors } = useFern();
+  const { space } = useFern();
   const income = type === TransactionType.INCOME;
   return (
     <Card onPress={onPress} style={{ flex: 1, gap: space.m }} accessibilityLabel={title}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        <View
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: radius.s,
-            backgroundColor: income ? colors.incomeSoft : colors.expenseSoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon icon={income ? Icons.Income : Icons.Expense} size={16} color={income ? 'income' : 'expense'} />
-        </View>
+        <IconTile icon={income ? Icons.Income : Icons.Expense} tone={income ? 'income' : 'expense'} size="s" />
         <FText variant="overline" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>
           {title}
         </FText>

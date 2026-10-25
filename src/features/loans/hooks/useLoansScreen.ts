@@ -30,11 +30,12 @@ function launch(work: Promise<unknown>): void {
 }
 
 export function useLoansScreen() {
-  const data = useQuery({
+  const query = useQuery({
     queryKey: ['loans'],
     meta: { tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE], settings: true },
     queryFn: loadLoans,
-  }).data;
+  });
+  const data = query.data;
 
   const [selectedTab, setSelectedTab] = useState(LoanTab.PENDING);
   /** If true paid off loans will be visible */
@@ -59,6 +60,8 @@ export function useLoansScreen() {
   };
 
   return {
+    /** true until the first load finished (the list shows skeletons) */
+    loading: query.isPending,
     baseCurrency,
     accounts: data?.accounts ?? [],
     selectedAccount,

@@ -6,7 +6,19 @@ import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { LoanCard, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
-import { EmptyState, Fab, FText, IconButton, Icons, Screen, Segmented, TopBar, useFern } from '@ivy/fern/ui';
+import {
+  Card,
+  EmptyState,
+  Fab,
+  FText,
+  IconButton,
+  Icons,
+  Screen,
+  Segmented,
+  SkeletonList,
+  TopBar,
+  useFern,
+} from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { Routes } from '@ivy/navigation/Screens';
@@ -74,7 +86,7 @@ export function LoansScreen(): ReactNode {
         data={loans}
         keyExtractor={(it) => it.loan.id}
         ListHeaderComponent={header}
-        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: 120, flexGrow: 1 }}
+        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.fabClearance, flexGrow: 1 }}
         ItemSeparatorComponent={() => <View style={{ height: space.s }} />}
         renderItem={({ item }) => (
           <LoanCard
@@ -84,7 +96,9 @@ export function LoansScreen(): ReactNode {
           />
         )}
         ListEmptyComponent={
-          paidOffHidden ? (
+          state.loading ? (
+            <SkeletonList count={3} variant="card" progress />
+          ) : paidOffHidden ? (
             <EmptyState
               icon={Icons.Hide}
               title="Paid-off loans are hidden"
@@ -151,25 +165,15 @@ function OweTile({
   tone: 'income' | 'expense';
   a11y: string;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   return (
-    <View
-      accessible
-      accessibilityLabel={a11y}
-      style={{
-        flex: 1,
-        borderRadius: radius.l,
-        padding: space.l,
-        gap: space.xs,
-        backgroundColor: tone === 'expense' ? colors.expenseSoft : colors.incomeSoft,
-      }}
-    >
+    <Card tone={tone} accessible accessibilityLabel={a11y} style={{ flex: 1, gap: space.xs }}>
       <FText variant="overline" color={tone}>
         {label}
       </FText>
       <FText variant="amountM" numberOfLines={1}>
         {value}
       </FText>
-    </View>
+    </Card>
   );
 }
