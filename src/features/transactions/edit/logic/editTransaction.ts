@@ -31,6 +31,7 @@ import * as transactions from '@ivy/features/transactions/data/transactions';
 import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
 import { repositoryForm, writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
 import { Money } from '@ivy/core/money/decimal';
+import { decimalPlaces } from '@ivy/core/money/currency';
 
 export { TransactionType, type Transaction };
 export { repositoryForm, writeTransaction };
@@ -135,8 +136,9 @@ export const NO_EXCHANGE_RATE: ExchangeRateState = {
 };
 
 /**
- * Kotlin `display()`: the card of a loaded transaction. The rate is `toAmount / amount` in `BigDecimal` (keeps the
- * scale of `toAmount`, HALF_EVEN), the destination currency is looked up in the account list.
+ * Kotlin `display()`: the card of a loaded transaction. The rate is `toAmount / amount` (34 significant digits;
+ * Kotlin's `/` kept the scale of `toAmount`: 6.7 / 1000.0 = 0.0), the destination currency is looked up in the account
+ * list.
  */
 export function loadedExchangeRate(
   transaction: Transaction,
@@ -149,7 +151,7 @@ export function loadedExchangeRate(
   const toAccountCurrency = accountList.find((acc) => acc.id === transaction.toAccountId)?.currency ?? null;
   return {
     showCard: toAccountCurrency !== (account?.currency ?? null),
-    exchangeRate: Money.of(toAmount).div(Money.of(transaction.amount)).toNumber(),
+    exchangeRate: Money.of(toAmount).divPrecise(Money.of(transaction.amount)).toNumber(),
     convertedAmount: toAmount,
     toCurrencyCode: toAccountCurrency,
     fromCurrencyCode: currency,
@@ -192,7 +194,11 @@ export async function nextExchangeRate(
       toCurrencyCode: toCurrency,
       fromCurrencyCode: fromCurrency,
       exchangeRate,
-      convertedAmount: exchangeRate * input.amount,
+      // whole cents of the destination currency (HALF_EVEN; Kotlin stored `rate * amount` as is, e.g. 92.293493 EUR)
+      convertedAmount: Money.of(exchangeRate)
+        .times(Money.of(input.amount))
+        .setScale(decimalPlaces(toCurrency))
+        .toNumber(),
     },
     save: true,
   };

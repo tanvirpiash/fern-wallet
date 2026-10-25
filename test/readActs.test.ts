@@ -6,7 +6,9 @@
  *
  * Equivalence evidence: in commit "D2b (1/3)" this file ran every old Act (real app runtime, same seeded in-memory
  * database) next to its new function and required identical results (money as exact value + scale, thrown errors by
- * message); the snapshots were recorded then and are unchanged since. The `AccountDataAct` adapter over
+ * message); the snapshots were recorded then. Re-recorded 2026-10-25 for one deliberate change: conversions divide
+ * with 34 significant digits (`Money.divPrecise`) instead of Kotlin's scale-keeping `/` (10.0 USD → 9.3 EUR instead of
+ * 9.26; 3.0 JPY → 0.0 USD) — only exchanged values changed. The `AccountDataAct` adapter over
  * `accountsData` was checked against it here too until the adapter was deleted. Money is snapshotted as "value@scale".
  * The labels keep the Kotlin Act names.
  */

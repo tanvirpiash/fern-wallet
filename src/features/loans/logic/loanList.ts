@@ -10,7 +10,9 @@ import * as loansData from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
 import * as loanRecordsData from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
-import { formatAmount, formatDigits } from '@ivy/core/money/format';
+import { exactSum } from '@ivy/core/money/decimal';
+import { displaysAsZero, formatAmount, formatDigits } from '@ivy/core/money/format';
+import { amountInBaseCurrency } from '@ivy/features/exchange-rates/logic/exchangeRates';
 
 /** A loan as listed (Kotlin `DisplayLoan`). */
 export interface DisplayLoan {
@@ -44,17 +46,16 @@ export interface LoansData {
  * interest records don't count; decreases pay the loan off, increases raise its total.
  */
 export function amountPaidAndTotal(loan: Loan, records: readonly LoanRecord[]): [number, number] {
-  return records.reduce<[number, number]>(
-    (value, record) => {
-      const [paid, total] = value;
-      if (record.interest) return value;
-      const convertedAmount = record.convertedAmount ?? record.amount;
-      return record.loanRecordType === LoanRecordType.INCREASE
-        ? [paid, total + convertedAmount]
-        : [paid + convertedAmount, total];
-    },
-    [0.0, loan.amount],
-  );
+  // decimal sums: 0.7 + 0.2 + 0.1 must pay off 1.00 (doubles give 0.9999999999999999 → never "completed")
+  const paid: number[] = [];
+  const total: number[] = [loan.amount];
+  for (const record of records) {
+    if (record.interest) continue;
+    const convertedAmount = record.convertedAmount ?? record.amount;
+    if (record.loanRecordType === LoanRecordType.INCREASE) total.push(convertedAmount);
+    else paid.push(convertedAmount);
+  }
+  return [exactSum(paid), exactSum(total)];
 }
 
 function defaultAccount(accounts: readonly Account[]): Account | null {
@@ -64,7 +65,15 @@ function defaultAccount(accounts: readonly Account[]): Account | null {
 }
 
 const totalText = (total: number, currency: string): string =>
-  total !== 0.0 ? `${formatAmount(total, currency)} ${currency}` : '';
+  !displaysAsZero(total, currency) ? `${formatAmount(total, currency)} ${currency}` : '';
+
+/** Paid off: 100 % paid, or what's left shows as zero (converted records 50.004 + 49.995 of 100); a 0 loan is pending. */
+function isPaidOff(it: DisplayLoan): boolean {
+  if (it.percentPaid >= 1.0) return true;
+  return (
+    it.loanTotalAmount !== 0 && displaysAsZero(exactSum([it.loanTotalAmount, -it.amountPaid]), it.currencyCode ?? '')
+  );
+}
 
 export async function loadLoans(): Promise<LoansData> {
   const defaultCurrency = (await settings.findFirst()).currency;
@@ -72,8 +81,10 @@ export async function loadLoans(): Promise<LoansData> {
   const selectedAccount = defaultAccount(accounts);
   const baseCurrency = selectedAccount != null ? (selectedAccount.currency ?? defaultCurrency) : defaultCurrency;
 
-  let totalOweAmount = 0.0;
-  let totalOwedAmount = 0.0;
+  // what's left of each loan in the base currency (Kotlin summed the loans' own currencies as if they were the base
+  // currency, and an overpaid loan lowered the others' total)
+  const owe: number[] = [];
+  const owed: number[] = [];
   const all: DisplayLoan[] = [];
   for (const loan of await loansData.findAll()) {
     const [amountPaid, loanTotalAmount] = amountPaidAndTotal(loan, await loanRecordsData.findAllByLoanId(loan.id));
@@ -82,8 +93,10 @@ export async function loadLoans(): Promise<LoansData> {
       loan.accountId != null ? (accounts.find((it) => it.id === loan.accountId)?.currency ?? null) : null;
     const currCode = accountCurrency ?? defaultCurrency;
 
-    if (loan.type === LoanType.BORROW) totalOweAmount += loanTotalAmount - amountPaid;
-    else if (loan.type === LoanType.LEND) totalOwedAmount += loanTotalAmount - amountPaid;
+    const left = Math.max(0, exactSum([loanTotalAmount, -amountPaid]));
+    const leftInBase = await amountInBaseCurrency(left, currCode, defaultCurrency);
+    if (loan.type === LoanType.BORROW) owe.push(leftInBase);
+    else if (loan.type === LoanType.LEND) owed.push(leftInBase);
 
     all.push({
       loan,
@@ -102,9 +115,9 @@ export async function loadLoans(): Promise<LoansData> {
     baseCurrency,
     accounts,
     selectedAccount,
-    pendingLoans: all.filter((it) => it.percentPaid < 1.0),
-    completedLoans: all.filter((it) => it.percentPaid >= 1.0),
-    totalOweAmount: totalText(totalOweAmount, defaultCurrency),
-    totalOwedAmount: totalText(totalOwedAmount, defaultCurrency),
+    pendingLoans: all.filter((it) => !isPaidOff(it)),
+    completedLoans: all.filter(isPaidOff),
+    totalOweAmount: totalText(exactSum(owe), defaultCurrency),
+    totalOwedAmount: totalText(exactSum(owed), defaultCurrency),
   };
 }

@@ -10,6 +10,7 @@ import * as loanRecords from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import * as loans from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
+import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { amountPaidAndTotal, loadLoans } from './loanList';
 
 const loan = (overrides: Partial<Loan> = {}): Loan => ({
@@ -70,6 +71,13 @@ describe('amountPaidAndTotal', () => {
   it('is [0, amount] without records', () => {
     expect(amountPaidAndTotal(loan({ amount: 250 }), [])).toEqual([0, 250]);
   });
+
+  it('sums without floating-point residue (0.7 + 0.2 + 0.1 pays off a 1.00 loan)', () => {
+    const records = [record({ amount: 0.7 }), record({ amount: 0.2 }), record({ amount: 0.1 })];
+    expect(amountPaidAndTotal(loan({ amount: 1 }), records)).toEqual([1, 1]);
+    const increases = [0.1, 0.2].map((amount) => record({ amount, loanRecordType: LoanRecordType.INCREASE }));
+    expect(amountPaidAndTotal(loan({ amount: 0 }), increases)).toEqual([0, 0.3]);
+  });
 });
 
 describe('loadLoans', () => {
@@ -116,6 +124,48 @@ describe('loadLoans', () => {
     expect(borrow?.formattedDisplayText).toMatch(/^250\.00 USD \/ 1,000\.00 USD \(25\.00%\)$/);
     expect(data.totalOweAmount).toBe('750.00 EUR');
     expect(data.totalOwedAmount).toBe('180.00 EUR');
+  });
+
+  it('a loan paid off in parts is completed (no 0.9999999999999999 paid of 1)', async () => {
+    await loans.save(loan({ id: 'l1', amount: 1 }));
+    await loanRecords.saveMany([0.7, 0.2, 0.1].map((amount, i) => record({ id: `r${i}`, amount })));
+    const data = await loadLoans();
+    expect(data.completedLoans.map((it) => it.loan.id)).toEqual(['l1']);
+    expect(data.totalOweAmount).toBe('');
+  });
+
+  it('a loan whose rest shows as 0.00 is completed (converted records 50.004 + 49.995 of 100)', async () => {
+    await loans.saveMany([loan({ id: 'l1', amount: 100 }), loan({ id: 'l2', amount: 100, orderNum: 1 })]);
+    await loanRecords.saveMany([
+      record({ id: 'r1', amount: 54, convertedAmount: 50.004 }),
+      record({ id: 'r2', amount: 54, convertedAmount: 49.995 }),
+      record({ id: 'r3', loanId: 'l2', amount: 99.99 }),
+    ]);
+    const data = await loadLoans();
+    expect(data.completedLoans.map((it) => it.loan.id)).toEqual(['l1']);
+    expect(data.pendingLoans.map((it) => it.loan.id)).toEqual(['l2']);
+    expect(data.totalOweAmount).toBe('0.01 EUR');
+  });
+
+  it('the totals convert each loan to the base currency; an overpaid loan counts 0, not negative', async () => {
+    await accounts.saveMany([account({ id: 'usd', currency: 'USD' }), account({ id: 'jpy', currency: 'JPY' })]);
+    await saveRate({ baseCurrency: 'EUR', currency: 'USD', rate: 1.25, manualOverride: false });
+    await saveRate({ baseCurrency: 'EUR', currency: 'JPY', rate: 160, manualOverride: false });
+    await loans.saveMany([
+      loan({ id: 'usd', amount: 1000, accountId: 'usd', orderNum: 0 }),
+      loan({ id: 'jpy', amount: 16000, accountId: 'jpy', orderNum: 1 }),
+      loan({ id: 'eur', amount: 100, type: LoanType.LEND, orderNum: 2 }),
+      loan({ id: 'over', amount: 50, type: LoanType.LEND, orderNum: 3 }),
+    ]);
+    await loanRecords.saveMany([
+      record({ id: 'r1', loanId: 'usd', amount: 500 }),
+      record({ id: 'r2', loanId: 'over', amount: 80 }),
+    ]);
+    const data = await loadLoans();
+    // 500 USD = 400 EUR, 16,000 JPY = 100 EUR (not "16,500.00 EUR")
+    expect(data.totalOweAmount).toBe('500.00 EUR');
+    // the overpaid loan doesn't lower what the other one still owes you
+    expect(data.totalOwedAmount).toBe('100.00 EUR');
   });
 
   it('preselects the last selected account, else the first; a new loan starts in its currency', async () => {

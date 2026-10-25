@@ -20,7 +20,7 @@ export interface AmountInput {
   readonly expression: string;
   /** localized expression for display */
   readonly display: string;
-  /** evaluated amount, or null when empty/invalid */
+  /** evaluated amount rounded to the allowed decimals (what a confirm saves), or null when empty/invalid */
   readonly value: number | null;
   /** localized result while the expression contains an operator, else null */
   readonly preview: string | null;
@@ -38,7 +38,7 @@ export function useAmountInput({
   return useMemo(() => {
     const dec = decimalSeparator();
     const group = groupingSeparator();
-    const value = evaluate(expression);
+    const value = evaluate(expression, decimals);
     const preview =
       hasOperator(expression) && value != null ? formatExpression(fromNumber(value, decimals), dec, group) : null;
     return { expression, display: formatExpression(expression, dec, group), value, preview, press, set };

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Locale } from '@ivy/core/i18n/locale';
 import {
   decimalSeparator,
+  displaysAsZero,
   formatAmount,
   formatDecimal,
   formatDigits,
@@ -71,5 +72,60 @@ describe('amounts', () => {
     expect(shortenAmount(150_000)).toBe('150k');
     expect(shortenAmount(1500.5)).toBe('1.50k');
     expect(shortenAmount(999.5)).toBe('999.5');
+  });
+});
+
+describe('amount edge cases', () => {
+  it('no negative zero: -0 and tiny negatives that round to zero show as 0 (fiat, crypto, %.2f)', () => {
+    expect(formatAmount(-0, 'USD')).toBe('0.00');
+    expect(formatAmount(-0.001, 'USD')).toBe('0.00');
+    expect(formatAmount(-0.005, 'EUR')).toBe('0.00');
+    expect(formatAmount(-1e-10, 'BTC')).toBe('0');
+    expect(formatAmount(-0.004, 'BTC')).toBe('-0.004');
+    expect(formatAmount(-0.006, 'USD')).toBe('-0.01');
+    expect(formatDigits(-0, 2)).toBe('0.00');
+    expect(formatDigits(-0.001, 2)).toBe('0.00');
+    expect(formatDigits(-0.005, 2)).toBe('-0.01');
+    Locale.setDefault(new Locale('de', 'DE'));
+    expect(formatAmount(-0.001, 'EUR')).toBe('0,00');
+  });
+
+  it('displaysAsZero: what a cashflow line hides', () => {
+    expect(displaysAsZero(0, 'USD')).toBe(true);
+    expect(displaysAsZero(5.5e-17, 'USD')).toBe(true);
+    expect(displaysAsZero(-0.004, 'USD')).toBe(true);
+    expect(displaysAsZero(0.005, 'USD')).toBe(true);
+    expect(displaysAsZero(0.006, 'USD')).toBe(false);
+    expect(displaysAsZero(0.004, 'BTC')).toBe(false);
+  });
+
+  it('tiny, huge and odd-decimal currencies', () => {
+    expect(formatAmount(0.001, 'USD')).toBe('0.00');
+    expect(formatAmount(0.015, 'USD')).toBe('0.02');
+    expect(formatAmount(1e12, 'USD')).toBe('1,000,000,000,000.00');
+    expect(formatAmount(1e15, 'USD')).toBe('1,000,000,000,000,000.00');
+    expect(formatAmount(Number.MAX_SAFE_INTEGER, 'USD')).toBe('9,007,199,254,740,991.00');
+    expect(formatAmount(1e-7, 'BTC')).toBe('0.0000001');
+    expect(formatAmount(0.12345678, 'BTC')).toBe('0.12345678');
+    expect(formatAmount(1500, 'JPY')).toBe('1,500.00');
+    expect(formatAmount(1.2345, 'KWD')).toBe('1.23');
+    expect(formatAmount(5, 'NOT_A_CODE')).toBe('5.00');
+  });
+
+  it('shortening boundaries: a value that rounds up to 1000k is 1m', () => {
+    expect(shortenAmount(100_000)).toBe('100k');
+    expect(shortenAmount(999_994.9)).toBe('999.99k');
+    expect(shortenAmount(999_995)).toBe('1m');
+    expect(shortenAmount(999_999)).toBe('1m');
+    expect(shortenAmount(1_000_000)).toBe('1m');
+    expect(shortenAmount(1_004_999)).toBe('1m');
+    expect(shortenAmount(1_995_000)).toBe('2m');
+    expect(shortenAmount(1_250_000)).toBe('1.25m');
+    expect(shortenAmount(-999_999)).toBe('-1m');
+  });
+
+  it('shortening beyond the Int range keeps the value', () => {
+    expect(shortenAmount(2.5e15)).toBe('2500000000m');
+    expect(shortenAmount(1e16)).toBe('10000000000m');
   });
 });

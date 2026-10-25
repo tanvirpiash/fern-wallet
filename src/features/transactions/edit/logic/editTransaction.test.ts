@@ -230,11 +230,11 @@ describe('edit transaction logic', () => {
   });
 
   describe('exchange rate card', () => {
-    it('loaded transfer: BigDecimal rate with the scale of toAmount; card when the currencies differ', () => {
+    it('loaded transfer: the precise rate toAmount / amount; card when the currencies differ', () => {
       const t = transaction(TRANSFER, USD, 3, null, { toAccountId: EUR, toAmount: 50 });
       expect(loadedExchangeRate(t, [usd, eur], usd, 'USD')).toEqual({
         showCard: true,
-        exchangeRate: 16.7, // 50.0 / 3.0 = 16.7 (scale 1, HALF_EVEN)
+        exchangeRate: 16.666666666666668, // 50 / 3 (Kotlin kept the scale of toAmount: 16.7)
         convertedAmount: 50,
         toCurrencyCode: 'EUR',
         fromCurrencyCode: 'USD',
@@ -293,6 +293,25 @@ describe('edit transaction logic', () => {
       });
       const reversed = await nextExchangeRate({ ...base, toAccount: usd, fromAccount: eur, current: custom }, convert);
       expect(reversed.state.exchangeRate).toBe(3); // other direction: not the custom rate
+    });
+
+    it("a loaded transfer's rate keeps its precision (Kotlin `/` kept toAmount's scale: 6.7 / 1000.0 = 0.0)", () => {
+      const jpy = account(BLANK, 'JPY', 5);
+      const trn = transaction(TRANSFER, BLANK, 1000, null, { toAccountId: USD, toAmount: 6.7 });
+      expect(loadedExchangeRate(trn, [jpy, usd], jpy, 'JPY').exchangeRate).toBe(0.0067);
+      const trn2 = transaction(TRANSFER, USD, 100, null, { toAccountId: BLANK, toAmount: 15023 });
+      expect(loadedExchangeRate(trn2, [jpy, usd], usd, 'USD').exchangeRate).toBe(150.23);
+    });
+
+    it('the converted amount is whole cents of the destination currency (HALF_EVEN), no float residue', async () => {
+      const at = async (amount: number, exchangeRate: number, toAccount = eur) =>
+        (await nextExchangeRate({ ...base, amount, exchangeRate, toAccount }, convert)).state.convertedAmount;
+      expect(await at(100, 0.92293493)).toBe(92.29);
+      expect(await at(10.1, 1.1)).toBe(11.11);
+      expect(await at(0.25, 0.5)).toBe(0.12);
+      expect(await at(0.35, 0.5)).toBe(0.18);
+      // crypto keeps its decimals
+      expect(await at(100, 0.0000094339, account(BLANK, 'BTC', 5))).toBe(0.00094339);
     });
 
     it('convertAmount (Kotlin ExchangeRatesLogic)', async () => {

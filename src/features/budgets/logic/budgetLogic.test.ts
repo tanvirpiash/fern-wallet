@@ -5,6 +5,7 @@ import { createBudget, deleteBudget, editBudget, reorderBudgets } from './budget
 import { determineBudgetType, isCategoryBudget, parseIds, serializeIds } from './budgetIds';
 import {
   appBudgetMax,
+  budgetProgress,
   calculateSpentAmount,
   calculateTotalRemainingBudget,
   categoryBudgetsTotal,
@@ -99,6 +100,28 @@ describe('budget totals (BudgetViewModel)', () => {
     expect(totalRemainingBudgetText(10, 0, 'USD')).toBeNull();
     expect(totalRemainingBudgetText(10, 100, 'USD')).toMatch(/^Total Remaining Budget: 10(\.00)? USD$/);
     expect(totalRemainingBudgetText(-25, 100, 'USD')).toMatch(/^Budget exceeded by 25(\.00)? USD$/);
+  });
+
+  it('sums without floating-point residue (0.1 + 0.2 spent of a 0.3 budget is not exceeded)', () => {
+    const small = [trn({ baseAmount: 0.1 }), trn({ baseAmount: 0.2 })];
+    expect(calculateSpentAmount(budget({ amount: 0.3 }), small)).toBe(0.3);
+    const cat = budget({ amount: 3.3, categoryIdsSerialized: C1 });
+    const spent = calculateSpentAmount(cat, [trn({ baseAmount: 1.1 }), trn({ baseAmount: 2.2 })]);
+    expect(spent).toBe(3.3);
+    expect(categoryBudgetsTotal([cat, budget({ amount: 0.1, categoryIdsSerialized: C2 }), cat])).toBe(6.7);
+    expect(calculateTotalRemainingBudget([{ budget: cat, spentAmount: spent }], 3.3)).toBe(0);
+    expect(budgetProgress(0.3, 0.30000000000000004)?.exceeded).toBe(false);
+  });
+
+  it('exceeded only by at least a displayed cent', () => {
+    expect(totalRemainingBudgetText(-0.004, 100, 'USD')).toBe('Total Remaining Budget: 0.00 USD');
+    expect(totalRemainingBudgetText(-0.01, 100, 'USD')).toBe('Budget exceeded by 0.01 USD');
+    expect(budgetProgress(100, 100.004)).toEqual({ percentSpent: 1.00004, exceeded: false, left: 0 });
+    expect(budgetProgress(100, 100.01)?.exceeded).toBe(true);
+    expect(budgetProgress(100, 150)).toEqual({ percentSpent: 1.5, exceeded: true, left: 50 });
+    expect(budgetProgress(100, 0)).toEqual({ percentSpent: 0, exceeded: false, left: 100 });
+    // a 0 budget shows no battery
+    expect(budgetProgress(0, 50)).toBeNull();
   });
 });
 

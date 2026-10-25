@@ -3,6 +3,7 @@
  * starting record, "Add record" (FAB), edit (`LoanEditSheet`), record add/edit (`LoanRecordSheet`), delete behind a
  * `Dialog`, and the blocking "recalculating" overlay (`useLoanDetailsScreen`).
  */
+import { exactSum } from '@ivy/core/money/decimal';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
@@ -205,7 +206,7 @@ function LoanHeaderCard({
   const borrowed = loan.type === LoanType.BORROW;
   const percentPaid = percentOf(amountPaid, loanTotalAmount);
   const interestPercent = percentOf(interestPaid, loanTotalAmount);
-  const leftToPay = loanTotalAmount - amountPaid;
+  const leftToPay = exactSum([loanTotalAmount, -amountPaid]);
   const currencyName = currencyInfo(currency)?.name ?? '';
 
   return (

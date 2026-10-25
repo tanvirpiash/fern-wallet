@@ -91,6 +91,15 @@ describe('loanAmounts', () => {
     ];
     expect(loanAmounts(1000, records)).toEqual({ amountPaid: 145, loanInterestAmountPaid: 30, loanTotalAmount: 1407 });
   });
+
+  it('sums without floating-point residue', () => {
+    const records = [0.7, 0.2, 0.1].flatMap((amount) => [
+      record({ amount }),
+      record({ amount, interest: true }),
+      record({ amount, loanRecordType: LoanRecordType.INCREASE }),
+    ]);
+    expect(loanAmounts(0.1, records)).toEqual({ amountPaid: 1, loanInterestAmountPaid: 1, loanTotalAmount: 1.1 });
+  });
 });
 
 describe('loadLoanDetails', () => {

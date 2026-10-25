@@ -34,6 +34,7 @@ import {
   extractValue,
   parseAccount,
   parseAccountCurrency,
+  normalizeNumberText,
   parseAmount,
   parseCategory,
   parseDate,
@@ -359,9 +360,13 @@ function mapType(row: readonly string[], m: RowMapping): TransactionType | null 
   return m.defaultTypeToExpense ? TransactionType.EXPENSE : null;
 }
 
+/**
+ * An app export's amount: the decimal separator is recognized ("1,500.00", "-12,5", BudgetBakers' "-12 50") —
+ * Kotlin dropped every ',' ("-12,5" → -125) and skipped "-12 50"; other texts as Kotlin read them.
+ */
 function mapAmount(amount: string | null): number | null {
   if (amount == null || isBlank(amount)) return null;
-  return toDoubleOrNull(amount.replaceAll(',', ''));
+  return toDoubleOrNull(normalizeNumberText(amount) ?? amount.replaceAll(',', ''));
 }
 
 const SUPPORTED_DATE_TIME_PATTERNS = [

@@ -26,9 +26,13 @@ import { t } from '@ivy/core/i18n';
 /** Kotlin `decimalCountMax = 12` */
 export const RATE_DECIMALS = 12;
 
-/** A rate for display: localized, grouped, up to 4 decimals (≥ 1) or 8 decimals (< 1), trailing zeros dropped. */
+/**
+ * A rate for display: localized, grouped, trailing zeros dropped; up to 4 decimals (≥ 1), else at least 8 decimals and
+ * 4 significant digits (up to 12): 0.000000063 instead of 0.00000006.
+ */
 export function formatRate(rate: number): string {
-  const decimals = Math.abs(rate) >= 1 ? 4 : 8;
+  const abs = Math.abs(rate);
+  const decimals = abs >= 1 ? 4 : abs === 0 ? 8 : Math.min(RATE_DECIMALS, Math.max(8, 3 - Math.floor(Math.log10(abs))));
   return formatExpression(fromNumber(rate, decimals), decimalSeparator(), groupingSeparator());
 }
 

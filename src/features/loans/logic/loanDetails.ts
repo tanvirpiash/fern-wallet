@@ -3,6 +3,7 @@
  * account, currencies and whether each has a transaction), the paid / interest / total amounts and whether the loan
  * has its main transaction.
  */
+import { exactSum } from '@ivy/core/money/decimal';
 import * as accountsData from '@ivy/features/accounts/data/accounts';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -51,16 +52,17 @@ export interface LoanAmounts {
  * increase. Records count with their amount in the loan's currency (`convertedAmount`) when they have one.
  */
 export function loanAmounts(loanAmount: number, records: readonly LoanRecord[]): LoanAmounts {
-  let amountPaid = 0.0;
-  let loanInterestAmountPaid = 0.0;
-  let loanTotalAmount = loanAmount;
+  // decimal sums (no 0.9999999999999999 paid of 1.00)
+  const paid: number[] = [];
+  const interest: number[] = [];
+  const total: number[] = [loanAmount];
   for (const record of records) {
     const convertedAmount = record.convertedAmount ?? record.amount;
-    if (record.loanRecordType === LoanRecordType.INCREASE) loanTotalAmount += convertedAmount;
-    else if (!record.interest) amountPaid += convertedAmount;
-    else loanInterestAmountPaid += convertedAmount;
+    if (record.loanRecordType === LoanRecordType.INCREASE) total.push(convertedAmount);
+    else if (!record.interest) paid.push(convertedAmount);
+    else interest.push(convertedAmount);
   }
-  return { amountPaid, loanInterestAmountPaid, loanTotalAmount };
+  return { amountPaid: exactSum(paid), loanInterestAmountPaid: exactSum(interest), loanTotalAmount: exactSum(total) };
 }
 
 export async function loadLoanDetails(loanId: string): Promise<LoanDetailsData> {

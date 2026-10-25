@@ -3,7 +3,7 @@
  */
 export * from './actions';
 export * from './amount/AmountInput';
-export { evaluate, formatExpression, fromNumber, pressKey, type AmountKey } from './amount/calc';
+export { canConfirmAmount, evaluate, formatExpression, fromNumber, pressKey, type AmountKey } from './amount/calc';
 export * from './charts';
 export * from './feedback';
 export { FernRoot } from './FernRoot';

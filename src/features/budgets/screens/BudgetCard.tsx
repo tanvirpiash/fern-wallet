@@ -9,7 +9,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { t } from '@ivy/core/i18n';
 import { Card, Chip, ColorDot, FText, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
 import { determineBudgetType, parseCategoryIds } from '../logic/budgetIds';
-import type { DisplayBudget } from '../logic/budgetTotals';
+import { budgetProgress, type DisplayBudget } from '../logic/budgetTotals';
 import type { BudgetCategory } from '../logic/loadBudgets';
 import { formatAmount } from '@ivy/core/money/format';
 
@@ -38,8 +38,9 @@ export function BudgetCard({
   const categoryIds = parseCategoryIds(budget);
   const budgetCategories = categories != null ? categories.filter((c) => categoryIds.includes(c.id)) : [];
   // Kotlin BudgetBattery: nothing when the budget is 0
-  const percentSpent = budget.amount !== 0 ? spent / budget.amount : null;
-  const exceeded = percentSpent != null && percentSpent > 1;
+  const progress = budgetProgress(budget.amount, spent, baseCurrency);
+  const percentSpent = progress?.percentSpent ?? null;
+  const exceeded = progress?.exceeded === true;
   const tone = percentSpent == null || percentSpent <= 0.75 ? 'primary' : 'accent';
 
   return (
@@ -70,7 +71,7 @@ export function BudgetCard({
                 {exceeded ? t('budget_exceeded_by') : t('left_to_spend')}
               </FText>
               <MoneyText
-                amount={Math.abs(budget.amount - spent)}
+                amount={progress?.left ?? 0}
                 currency={baseCurrency}
                 size="M"
                 color={exceeded ? 'danger' : undefined}
