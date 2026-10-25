@@ -10,6 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const APP_ID = process.env.APP_ID ?? 'com.fernwallet.app';
+const APP_LABEL = process.env.APP_LABEL ?? 'Fern Wallet';
 const OUT = process.argv[2] ?? 'e2e-out';
 mkdirSync(OUT, { recursive: true });
 
@@ -17,7 +18,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
 const adbRaw = (...args) => execFileSync('adb', args, { maxBuffer: 64 << 20 });
 
-const report = { appId: APP_ID, startedAt: new Date().toISOString(), steps: [] };
+const report = { appId: APP_ID, startedAt: new Date().toISOString(), steps: [], systemDialogs: [] };
 let shotIndex = 0;
 
 // ---- UI tree -------------------------------------------------------------------------------------------------
@@ -67,8 +68,26 @@ function parseNodes(xml) {
   return nodes;
 }
 
+// System "<app> isn't responding" dialogs (an emulator under load: e.g. Pixel Launcher in run 29) cover the app, so
+// every lookup fails. Press "Wait" and read the screen again; each dialog is recorded in report.systemDialogs, and one
+// about this app fails the current step (see `step`).
+let appAnrInStep = null;
+
 async function nodes() {
-  return parseNodes(await dumpXml());
+  let list = parseNodes(await dumpXml());
+  for (let i = 0; i < 3; i++) {
+    const title = list.find((n) => /isn['’]t responding$/.test(n.text));
+    if (!title) break;
+    const wait = list.find((n) => n.text === 'Wait' && n.w > 0 && n.h > 0);
+    report.systemDialogs.push({ at: new Date().toISOString(), title: title.text, dismissed: wait != null });
+    console.log(`system dialog: ${title.text}${wait ? ' — pressing Wait' : ''}`);
+    if (title.text.startsWith(APP_LABEL)) appAnrInStep = title.text;
+    if (!wait) break;
+    adb('shell', 'input', 'tap', String(wait.x), String(wait.y));
+    await sleep(1500);
+    list = parseNodes(await dumpXml());
+  }
+  return list;
 }
 
 const matches = (n, m) => (m instanceof RegExp ? m.test(n.text) || m.test(n.desc) : n.text === m || n.desc === m);
@@ -130,11 +149,16 @@ async function shot(name) {
 async function step(name, fn) {
   const t0 = Date.now();
   const entry = { name, ok: true, ms: 0 };
+  appAnrInStep = null;
   try {
     await fn();
   } catch (e) {
     entry.ok = false;
     entry.error = String(e?.message ?? e);
+  }
+  if (appAnrInStep != null) {
+    entry.ok = false;
+    entry.error = [entry.error, appAnrInStep].filter(Boolean).join('; ');
   }
   entry.running = appRunning();
   entry.foreground = entry.running && (await appInForeground());
