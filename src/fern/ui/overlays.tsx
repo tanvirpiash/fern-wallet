@@ -8,7 +8,8 @@
  *   </Sheet>
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { Dimensions, Keyboard, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Dimensions, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useKeyboardInset } from './keyboard';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -44,21 +45,6 @@ function usePresence(visible: boolean, duration: number): { mounted: boolean; pr
     }
   }, [visible, duration, progress]);
   return { mounted, progress };
-}
-
-function useKeyboardHeight(active: boolean): number {
-  const [h, setH] = useState(0);
-  useEffect(() => {
-    if (!active) return;
-    const show = Keyboard.addListener('keyboardDidShow', (e) => setH(e.endCoordinates.height));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setH(0));
-    return () => {
-      show.remove();
-      hide.remove();
-      setH(0);
-    };
-  }, [active]);
-  return h;
 }
 
 // ---------------------------------------------------------------- Sheet
@@ -100,7 +86,7 @@ export function Sheet({
   // the Modal window's height (edge-to-edge: the whole screen; RN's Modal window doesn't resize for the IME)
   const [areaHeight, setAreaHeight] = useState(Dimensions.get('window').height);
   const drag = useSharedValue(0);
-  const keyboard = useKeyboardHeight(mounted);
+  const keyboard = useKeyboardInset(mounted);
   // The sheet sits on the keyboard, so it may only be as tall as the space above it, below the status bar: a
   // window-relative 92% pushed the title and the first fields of tall sheets off the top of the screen.
   const maxHeight =

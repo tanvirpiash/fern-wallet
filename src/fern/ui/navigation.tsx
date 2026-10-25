@@ -7,6 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { PixelRatio, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useKeyboardInset } from './keyboard';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -47,10 +48,14 @@ export function Screen({
 }: ScreenProps): ReactNode {
   const { colors, space } = useFern();
   const insets = useSafeAreaInsets();
-  const bottom = (insetBottom ?? !footer) ? insets.bottom : 0;
+  // the window doesn't resize for the keyboard (edge-to-edge): make room for it, so a footer (Save) and the focused
+  // field stay above it; the keyboard also covers the navigation bar, so no bottom inset while it's open
+  const keyboard = useKeyboardInset();
+  const navInset = keyboard > 0 ? 0 : insets.bottom;
+  const bottom = (insetBottom ?? !footer) ? navInset : 0;
   const pad: ViewStyle = { paddingHorizontal: padded ? space.gutter : 0 };
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: keyboard }}>
       {topBar ?? <View style={{ height: insets.top }} />}
       {scroll ? (
         <ScrollView
@@ -72,7 +77,7 @@ export function Screen({
           style={{
             paddingHorizontal: space.gutter,
             paddingTop: space.m,
-            paddingBottom: insets.bottom + space.m,
+            paddingBottom: navInset + space.m,
             backgroundColor: colors.bg,
             borderTopWidth: 1,
             borderTopColor: colors.border,

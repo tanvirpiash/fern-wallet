@@ -575,6 +575,12 @@ Progress log:
   `IconPicker` got a search field and 17 extra sections; the generated `drawables.ts` (794 KB of SVG strings, all
   vector drawables) and the 8 bitmaps only it referenced are gone; `gen-resources.mjs` only copies the bitmaps `src/`
   requires. Picker drops the Brands/Crypto sections and duplicate glyphs (stored values still draw).
+- 2026-10-25 **Keyboard walk run 37 (`454ceb2`)**: sheets (New account, Create category, Create budget, New loan)
+  keep title + field visible, but the Add button sat 62 px (= nav bar, 24 dp) under the keyboard: RN's keyboard
+  height excludes the navigation bar, edge-to-edge windows start behind it. Edit transaction (Screen): window not
+  resized at all (adjustResize is a no-op edge-to-edge) → Add button under the keyboard. Fix: `useKeyboardInset`
+  (`src/fern/ui/keyboard.ts`, height + bottom inset) used by `Sheet` (bottom + max height) and `Screen` (bottom
+  padding; no nav inset while open). Verify with the next walk.
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
