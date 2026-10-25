@@ -2,7 +2,7 @@
  * "Import from another app" (Kotlin `ImportViewModel.uploadFile`): a `.csv` file goes through the CSV importer with
  * the app's mapping; anything else is an Ivy backup (zip / JSON) (`features/backup`).
  */
-import { File } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import { importBackup } from '@ivy/features/backup/logic/backup';
 import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { decodeText, type Charset } from '@ivy/features/backup/logic/textEncoding';
@@ -28,6 +28,7 @@ export async function importCsvFile(
   onProgress: ProgressListener,
 ): Promise<ImportResult> {
   const rawCsv = readTextFile(uri, importType === ImportType.IVY ? 'UTF-16' : 'UTF-8');
+  discardPickedCopy(uri);
   if (rawCsv == null || isBlank(rawCsv)) return EMPTY_IMPORT_RESULT;
 
   const normalizedCsv = normalizeCsv(rawCsv, importType);
@@ -39,6 +40,21 @@ export async function importCsvFile(
   } catch (e) {
     console.error(e);
     return EMPTY_IMPORT_RESULT;
+  }
+}
+
+/**
+ * Deletes the file picker's copy of a picked file (`pickFile` copies it into the cache folder) once it was read: it
+ * holds the user's financial data and nothing else ever removed it (only a backup import empties the cache). Files
+ * outside the cache folder are never touched.
+ */
+export function discardPickedCopy(uri: string): void {
+  try {
+    if (!uri.startsWith(Paths.cache.uri)) return;
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // ignored
   }
 }
 

@@ -120,18 +120,23 @@ export async function setLockApp(enabled: boolean): Promise<void> {
 /** Kotlin's "create document" launcher asked for this type for every file (CSV and zip). */
 const CREATE_FILE_MIME_TYPE = 'application/csv';
 
-/** Lets the user create a CSV file with every transaction, then shares it. */
+/**
+ * Lets the user create a CSV file with every transaction, then shares it. A failed write says so and shares nothing
+ * (Kotlin ignored it and shared the empty file).
+ */
 export async function exportToCsv(): Promise<void> {
   const uri = await createFile(`IvyWalletExport_${fileTimestampNow()}.csv`, CREATE_FILE_MIME_TYPE);
   if (uri == null) return;
-  // Kotlin ignores a failed write and shares the file anyway
-  await exportCsvToFile(uri);
+  if (!(await exportCsvToFile(uri))) {
+    showToast(t('export_failed', t('export_write_failed')));
+    return;
+  }
   await shareFile(uri, 'text/csv');
 }
 
 /**
  * Lets the user create a backup zip (Ivy backup format), marks the backup as done, then shares it. `onProgress`
- * brackets the export itself (after the file was created).
+ * brackets the export itself (after the file was created). A failed export shows a message (no "done", no share).
  */
 export async function backupData(onProgress: (exporting: boolean) => void): Promise<void> {
   const uri = await createFile(`IvyWalletBackup_${fileTimestampNow()}.zip`, CREATE_FILE_MIME_TYPE);
@@ -139,6 +144,11 @@ export async function backupData(onProgress: (exporting: boolean) => void): Prom
   onProgress(true);
   try {
     await exportBackup(uri);
+  } catch (e) {
+    // a backup that silently didn't happen is the worst outcome: say so (Kotlin only logged it)
+    console.warn('[backup] export failed', e);
+    showToast(t('export_failed', e instanceof Error && e.message !== '' ? e.message : String(e)));
+    return;
   } finally {
     onProgress(false);
   }

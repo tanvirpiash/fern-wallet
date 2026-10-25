@@ -147,3 +147,7 @@ export async function deleteById(id: string): Promise<void> {
 export async function deleteAll(): Promise<void> {
   await execute('DELETE FROM loan_records');
 }
+
+export async function deleteAllByLoanId(loanId: string): Promise<void> {
+  await execute('DELETE FROM loan_records WHERE loanId = :loanId', { loanId });
+}

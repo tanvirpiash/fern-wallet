@@ -1,9 +1,12 @@
 /**
  * Loan and loan record writes (Kotlin `LoanCreator`, `LoanRecordCreator` and the loan view models' save flows). Each
  * flow keeps the loan's / record's associated transaction in sync (`loanTransactions`, Kotlin
- * `LoanTransactionsLogic`). Like Kotlin, a failing write is logged and swallowed.
+ * `LoanTransactionsLogic`). Like Kotlin, a failing write is logged and swallowed. Departing from Kotlin, each flow
+ * runs in one database transaction (a loan never stays without its transaction, or the other way round) and removing
+ * a loan also removes its records (they stayed in the database and in every backup).
  */
 import * as Crypto from 'expo-crypto';
+import { transaction } from '@ivy/core/db/database';
 import type { LocalDateTime, Instant } from '@js-joda/core';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import * as loans from '../data/loans';
@@ -73,8 +76,9 @@ export async function createLoan(data: NewLoanData): Promise<string | null> {
       dateTime: data.dateTime,
       id: Crypto.randomUUID(),
     };
-    loanId = item.id;
     await loans.save(item);
+    // only a saved loan gets its main transaction
+    loanId = item.id;
   } catch (e) {
     console.error(e);
   }
@@ -155,21 +159,34 @@ export async function deleteLoanRecord(item: LoanRecord): Promise<void> {
 
 /** Loans: "Add loan" (+ its main transaction). */
 export async function addLoan(data: NewLoanData): Promise<void> {
-  const loanId = await createLoan(data);
-  if (loanId != null) await loanSync.createAssociatedLoanTransaction(data, loanId);
+  await transaction(async () => {
+    const loanId = await createLoan(data);
+    if (loanId != null) await loanSync.createAssociatedLoanTransaction(data, loanId);
+  });
 }
 
 /** Loan details: save the edited loan. `current` is the loan as loaded (its account before the edit). */
 export async function editLoan(current: Loan | null, loan: Loan, createLoanTransaction: boolean): Promise<void> {
-  if (current != null) await loanSync.recalculateLoanRecords(current.accountId, loan.accountId, loan.id);
-  await loanSync.editAssociatedLoanTransaction(loan, createLoanTransaction);
-  await saveEditedLoan(loan);
+  await transaction(async () => {
+    if (current != null) await loanSync.recalculateLoanRecords(current.accountId, loan.accountId, loan.id);
+    await loanSync.editAssociatedLoanTransaction(loan, createLoanTransaction);
+    await saveEditedLoan(loan);
+  });
 }
 
 /** Loan details: delete the loan and its transactions. Whether the loan was deleted (→ close the screen). */
 export async function removeLoan(loan: Loan): Promise<boolean> {
-  await loanSync.deleteAssociatedLoanTransactions(loan.id);
-  return deleteLoan(loan);
+  try {
+    await transaction(async () => {
+      await loanSync.deleteAssociatedLoanTransactions(loan.id);
+      await loanRecords.deleteAllByLoanId(loan.id);
+      await loans.deleteById(loan.id);
+    });
+    return true;
+  } catch (e) {
+    console.error(e);
+    return false;
+  }
 }
 
 /** Loan details: "Add record" (amount converted to the loan's currency, + its transaction). */
@@ -178,8 +195,10 @@ export async function addLoanRecord(loan: Loan, data: NewLoanRecordData): Promis
     ...data,
     convertedAmount: await loanSync.convertedAmountForNewRecord(data, loan.accountId),
   };
-  const loanRecordId = await createLoanRecord(loan.id, modifiedData);
-  if (loanRecordId != null) await loanSync.createAssociatedLoanRecordTransaction(loan, loanRecordId, modifiedData);
+  await transaction(async () => {
+    const loanRecordId = await createLoanRecord(loan.id, modifiedData);
+    if (loanRecordId != null) await loanSync.createAssociatedLoanRecordTransaction(loan, loanRecordId, modifiedData);
+  });
 }
 
 /** Loan details: save an edited record. */
@@ -191,13 +210,17 @@ export async function editLoanRecord(loan: Loan, edit: LoanRecordEdit): Promise<
     edit.reCalculateLoanAmount,
   );
   const modifiedLoanRecord: LoanRecord = { ...edit.newLoanRecord, convertedAmount };
-  // Kotlin passes the record without the new converted amount here
-  await loanSync.editAssociatedLoanRecordTransaction(loan, edit.newLoanRecord, edit.createLoanRecordTransaction);
-  await saveEditedLoanRecord(modifiedLoanRecord);
+  await transaction(async () => {
+    // Kotlin passes the record without the new converted amount here
+    await loanSync.editAssociatedLoanRecordTransaction(loan, edit.newLoanRecord, edit.createLoanRecordTransaction);
+    await saveEditedLoanRecord(modifiedLoanRecord);
+  });
 }
 
 /** Loan details: delete a record and its transaction. */
 export async function removeLoanRecord(loanRecord: LoanRecord): Promise<void> {
-  await deleteLoanRecord(loanRecord);
-  await loanSync.deleteAssociatedLoanRecordTransaction(loanRecord.id);
+  await transaction(async () => {
+    await deleteLoanRecord(loanRecord);
+    await loanSync.deleteAssociatedLoanRecordTransaction(loanRecord.id);
+  });
 }

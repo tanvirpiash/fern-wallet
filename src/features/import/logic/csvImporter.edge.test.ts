@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { File, Paths } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryAll } from '@ivy/core/db/database';
 import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
@@ -86,6 +87,28 @@ describe('CSV import edge cases', () => {
     const source = await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
     expect(source).toMatchObject({ rowsFound: 0, transactionsImported: 0 });
     expect(await transactions()).toEqual([]);
+  });
+
+  it("the file picker's copy in the cache folder is deleted once read; other files are kept", async () => {
+    const picked = (name: string) => {
+      const file = new File(Paths.cache, 'DocumentPicker', name);
+      file.create({ intermediates: true, overwrite: true });
+      file.write('Date,Account,Type,Amount\n15/01/2023 10:00,Cash,Expense,1\n');
+      return file;
+    };
+    const forScreen = picked('a.csv');
+    filePicked(forScreen.uri);
+    expect(useCsvImport.getState().csv).toHaveLength(2);
+    expect(forScreen.exists).toBe(false);
+
+    const forImport = picked('b.csv');
+    await importCsvFile(forImport.uri, ImportType.KTW_MONEY_MANAGER, noProgress);
+    expect(forImport.exists).toBe(false);
+
+    const outside = new File(Paths.document, 'mine.csv');
+    outside.create({ overwrite: true });
+    filePicked(outside.uri);
+    expect(outside.exists).toBe(true);
   });
 
   it('a UTF-8 BOM is not part of the first column name (also without TextDecoder, like Hermes)', () => {

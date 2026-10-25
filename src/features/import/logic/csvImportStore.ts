@@ -9,7 +9,7 @@ import { EMPTY_IMPORT_RESULT, type ImportResult } from '@ivy/features/backup/log
 import type { Charset } from '@ivy/features/backup/logic/textEncoding';
 import { INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
 import { importMappedCsv } from './csvImporter';
-import { readTextFile } from './importFile';
+import { discardPickedCopy, readTextFile } from './importFile';
 
 export type CsvImportStatus =
   | { readonly _tag: 'Idle' }
@@ -42,6 +42,7 @@ export function filePicked(uri: string): void {
   readCsv(uri, false);
   const columnsSize = useCsvImport.getState().columns?.values.length ?? null;
   if (columnsSize != null && columnsSize < 3) readCsv(uri, true);
+  discardPickedCopy(uri);
   const csv = useCsvImport.getState().csv;
   useCsvImport.setState({
     csv: csv != null ? csv.map((row) => ({ values: row.values.map((it) => it.trim()) })) : null,
