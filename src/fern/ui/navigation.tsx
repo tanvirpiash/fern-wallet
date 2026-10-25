@@ -252,7 +252,10 @@ export function BottomNav<T extends string>({
         accessibilityState={{ selected: active }}
         style={{ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center', gap: 4 }}
       >
+        {/* Never flattened: a View that starts transparent is optimized away, and when the tab becomes active its
+            new native view got the background without the rounded corners (square pill on Accounts). */}
         <View
+          collapsable={false}
           style={{
             width: 56,
             height: 30,
