@@ -7,6 +7,7 @@ import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { isTransaction } from '@ivy/features/transactions/logic/transactionItem';
 import {
+  MissingRatesBanner,
   openAccountTransactions,
   openCategoryTransactions,
   openTransaction,
@@ -168,6 +169,8 @@ function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilt
           />
         </View>
       )}
+
+      <MissingRatesBanner currencies={state.missingCurrencies} />
 
       <View style={{ gap: space.xs }}>
         <FText variant="overline" color="textMuted">

@@ -4,6 +4,7 @@
  * The month's transactions are `transactionsOfAccounts`, the stats `categoryIncomeWithAccountFilters`.
  */
 import { useAppContext } from '@ivy/core/appContext';
+import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
@@ -17,18 +18,22 @@ export interface CategoriesWithStats {
   readonly baseCurrency: string;
   /** in `orderNum` order */
   readonly categories: readonly CategoryData[];
+  /** currencies left out of the categories' numbers (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 export async function loadCategoriesWithStats(): Promise<CategoriesWithStats> {
   const [rows, accounts, baseCurrency] = await Promise.all([findAllCategories(), findAllAccounts(), getBaseCurrency()]);
-  const categories = await monthlyStats(validCategories(rows), accounts, baseCurrency);
-  return { baseCurrency, categories };
+  const missing: MissingRates = new Set();
+  const categories = await monthlyStats(validCategories(rows), accounts, baseCurrency, missing);
+  return { baseCurrency, categories, missingCurrencies: missingCurrencies(missing) };
 }
 
 async function monthlyStats(
   categories: readonly Category[],
   accounts: readonly Account[],
   baseCurrency: string,
+  missing: MissingRates,
 ): Promise<CategoryData[]> {
   const startDayOfMonth = useAppContext.getState().startDayOfMonth;
   // this must be monthly
@@ -42,6 +47,7 @@ async function monthlyStats(
         accounts,
         category.id,
         baseCurrency,
+        missing,
       );
       return {
         category,

@@ -16,6 +16,7 @@
  */
 import type { Instant, LocalDate } from '@js-joda/core';
 import { Money } from '@ivy/core/money/decimal';
+import type { MissingRates } from '@ivy/core/money/exchange';
 import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, toLocalDate, zone } from '@ivy/core/time/clock';
 import type { ClosedTimeRange, FromToTimeRange } from '@ivy/core/time/period';
 import { findTagsByIds } from '@ivy/features/tags/logic/tags';
@@ -48,15 +49,17 @@ function sortedDateGroups<T>(items: readonly T[], dateOf: (it: T) => LocalDate |
 
 /**
  * Kotlin `TrnsWithDateDivsAct`: transactions in repository form, grouped by their day in the app zone, each day
- * with its totals; the transactions become `TransactionItem`s with the valid tags of `tagIds`.
+ * with its totals (amounts without an exchange rate left out, their currencies go into `missing`); the transactions
+ * become `TransactionItem`s with the valid tags of `tagIds`.
  */
 export async function withDateDividers(
   transactions: readonly Transaction[],
   baseCurrency: string,
   tagIds?: ReadonlyMap<string, readonly string[]>,
+  missing?: MissingRates,
 ): Promise<HistoryItem[]> {
   if (transactions.length === 0) return [];
-  const exchangeToBase = baseCurrencyExchanger(baseCurrency);
+  const exchangeToBase = baseCurrencyExchanger(baseCurrency, missing);
   const out: HistoryItem[] = [];
   for (const [date, group] of sortedDateGroups(transactions, (it) => trnTime(it).atZone(zone()).toLocalDate())) {
     const items: TransactionItem[] = [];
@@ -110,9 +113,18 @@ export async function itemsWithDateDividers(
 }
 
 /** Kotlin `HistoryWithDateDivsAct`: the range's transactions (`findAllBetween`, with their tags) with dividers. */
-export async function historyWithDateDividers(range: ClosedTimeRange, baseCurrency: string): Promise<HistoryItem[]> {
+export async function historyWithDateDividers(
+  range: ClosedTimeRange,
+  baseCurrency: string,
+  missing?: MissingRates,
+): Promise<HistoryItem[]> {
   const transactions = await findTransactionsBetween(range.from, range.to);
-  return withDateDividers(transactions, baseCurrency, await transactionTagIds(transactions.map((it) => it.id)));
+  return withDateDividers(
+    transactions,
+    baseCurrency,
+    await transactionTagIds(transactions.map((it) => it.id)),
+    missing,
+  );
 }
 
 /**

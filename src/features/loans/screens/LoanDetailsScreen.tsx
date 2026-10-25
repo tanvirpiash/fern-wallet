@@ -3,11 +3,10 @@
  * starting record, "Add record" (FAB), edit (`LoanEditSheet`), record add/edit (`LoanRecordSheet`), delete behind a
  * `Dialog`, and the blocking "recalculating" overlay (`useLoanDetailsScreen`).
  */
-import { exactSum } from '@ivy/core/money/decimal';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { openAccountTransactions } from '@ivy/fern/components';
+import { MissingRatesBanner, openAccountTransactions } from '@ivy/fern/components';
 import {
   Badge,
   Card,
@@ -38,12 +37,13 @@ import type { LoanDetailsScreen as LoanDetailsScreenType } from '@ivy/navigation
 import { LoanType, type Loan } from '../data/loans';
 import { useLoanDetailsScreen } from '../hooks/useLoanDetailsScreen';
 import type { DisplayLoanRecord } from '../logic/loanDetails';
+import { loanRemaining } from '../logic/loanList';
 import { LoanEditSheet } from './LoanEditSheet';
 import { LoanRecordSheet } from './LoanRecordSheet';
 import { initialRecordKind, loanTypeLabel, recordKind } from './shared';
 import { formatDateTime, formatInstant } from '@ivy/core/time/format';
 import { currencyInfo } from '@ivy/core/money/currency';
-import { formatAmount, formatDigits } from '@ivy/core/money/format';
+import { displaysAsZero, formatAmount, formatDigits } from '@ivy/core/money/format';
 
 export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType }): ReactNode {
   const state = useLoanDetailsScreen(screen.loanId);
@@ -63,6 +63,7 @@ export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType })
           onAmountClick={state.onAmountClick}
           onAccountClick={(a) => openAccountTransactions(a.id)}
         />
+        <MissingRatesBanner currencies={state.missingCurrencies} style={{ marginTop: space.l }} />
         <SectionHeader title="Records" />
       </View>
     ) : (
@@ -206,7 +207,8 @@ function LoanHeaderCard({
   const borrowed = loan.type === LoanType.BORROW;
   const percentPaid = percentOf(amountPaid, loanTotalAmount);
   const interestPercent = percentOf(interestPaid, loanTotalAmount);
-  const leftToPay = exactSum([loanTotalAmount, -amountPaid]);
+  // never "−20.00 left": an overpaid loan shows 0 left and how much it was overpaid
+  const { left: leftToPay, overpaid } = loanRemaining(loanTotalAmount, amountPaid);
   const currencyName = currencyInfo(currency)?.name ?? '';
 
   return (
@@ -264,6 +266,11 @@ function LoanHeaderCard({
             {t('left_to_pay', formatAmount(leftToPay, currency), currency)}
           </FText>
         </View>
+        {!displaysAsZero(overpaid, currency) && (
+          <FText variant="caption" color="accent" numberOfLines={1}>
+            {t('overpaid_by', formatAmount(overpaid, currency), currency)}
+          </FText>
+        )}
       </View>
 
       {interestPaid !== 0 && (

@@ -8,7 +8,7 @@
  */
 import type { Instant } from '@js-joda/core';
 import { Money } from '@ivy/core/money/decimal';
-import { exchangeOrZero } from '@ivy/core/money/exchange';
+import { exchangeOrZero, missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { findByAllAssociatedIdForTagId } from '@ivy/features/tags/data/tags';
 import {
@@ -62,6 +62,8 @@ export interface Report {
   /** the filter's accounts (Kotlin replaces the screen's account list with them) */
   readonly accounts: readonly Account[];
   readonly accountIdFilters: readonly string[];
+  /** currencies left out of the totals (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 /** The report of nothing (Kotlin `OnFilter(null)`): zero totals, no transactions. */
@@ -98,7 +100,7 @@ interface Matching {
   readonly tagIds: ReadonlyMap<string, readonly string[]>;
 }
 
-async function matchingTransactions(query: ReportQuery): Promise<Matching> {
+async function matchingTransactions(query: ReportQuery, missing?: MissingRates): Promise<Matching> {
   const { filter, baseCurrency, accounts, unspecifiedCategoryId, range } = query;
 
   const accountIds = new Set(filter.accounts.map((it) => it.id));
@@ -144,6 +146,7 @@ async function matchingTransactions(query: ReportQuery): Promise<Matching> {
             fromCurrency: accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
           },
           Money.of(it.amount),
+          missing,
         )
       ).toNumber();
       if (
@@ -181,11 +184,12 @@ const byTime = (a: Transaction, b: Transaction): number => timeOf(a).compareTo(t
 export async function buildReport(query: ReportQuery, now: Instant = nowInstant()): Promise<Report> {
   const { filter, baseCurrency } = query;
   const accounts = filter.accounts;
-  const { transactions, tagIds } = await matchingTransactions({ ...query, accounts });
+  const missing: MissingRates = new Set();
+  const { transactions, tagIds } = await matchingTransactions({ ...query, accounts }, missing);
   const history = [...transactions].sort((a, b) => byTime(b, a));
 
-  const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds);
-  const totals = await calcTrnsIncomeExpense(history, accounts, baseCurrency);
+  const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds, missing);
+  const totals = await calcTrnsIncomeExpense(history, accounts, baseCurrency, missing);
 
   // NOTE: due from now on / before now (Kotlin compared the device-local due time with the UTC wall clock of now, and
   // a payment due exactly now was in neither list)
@@ -205,6 +209,7 @@ export async function buildReport(query: ReportQuery, now: Instant = nowInstant(
     transactions: items(transactions),
     accounts,
     accountIdFilters: accounts.map((it) => it.id),
+    missingCurrencies: missingCurrencies(missing),
   };
 }
 

@@ -8,6 +8,7 @@ import { t } from '@ivy/core/i18n';
 import {
   CategoryEditSheet,
   CategoryRow,
+  MissingRatesBanner,
   openCategoryTransactions,
   ReorderItemLabel,
   ReorderSheet,
@@ -102,8 +103,11 @@ export function CategoriesScreen(): ReactNode {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.fabClearance, flexGrow: 1 }}
         ListHeaderComponent={
-          screen.showCategorySearchBar ? (
-            <SearchField value={query} onChangeText={screen.setSearchQuery} style={{ marginBottom: space.l }} />
+          screen.showCategorySearchBar || screen.missingCurrencies.length > 0 ? (
+            <View style={{ gap: space.l, marginBottom: space.l }}>
+              <MissingRatesBanner currencies={screen.missingCurrencies} />
+              {screen.showCategorySearchBar && <SearchField value={query} onChangeText={screen.setSearchQuery} />}
+            </View>
           ) : undefined
         }
         ListEmptyComponent={

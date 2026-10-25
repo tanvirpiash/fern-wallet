@@ -69,6 +69,8 @@ export function useLoansScreen() {
     completedLoans: data?.completedLoans ?? [],
     totalOweAmount: data?.totalOweAmount ?? '',
     totalOwedAmount: data?.totalOwedAmount ?? '',
+    /** currencies left out of the loans' numbers / totals (no exchange rate) */
+    missingCurrencies: data?.missingCurrencies ?? [],
     selectedTab,
     paidOffLoanVisibility,
     reorderModalVisible,

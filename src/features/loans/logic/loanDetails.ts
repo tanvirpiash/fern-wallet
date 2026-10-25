@@ -4,6 +4,7 @@
  * has its main transaction.
  */
 import { exactSum } from '@ivy/core/money/decimal';
+import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import * as accountsData from '@ivy/features/accounts/data/accounts';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -12,6 +13,7 @@ import * as loansData from '../data/loans';
 import type { Loan } from '../data/loans';
 import * as loanRecordsData from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
+import { recordsInLoanCurrency } from './loanList';
 
 /** A record as listed (Kotlin `DisplayLoanRecord`). */
 export interface DisplayLoanRecord {
@@ -39,6 +41,8 @@ export interface LoanDetailsData {
   readonly selectedLoanAccount: Account | null;
   /** whether the loan has its main transaction */
   readonly createLoanTransaction: boolean;
+  /** currencies of records left out of the amounts (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 export interface LoanAmounts {
@@ -88,7 +92,11 @@ export async function loadLoanDetails(loanId: string): Promise<LoanDetailsData> 
     });
   }
 
-  const amounts = loanAmounts(loan?.amount ?? 0.0, records);
+  const missing: MissingRates = new Set();
+  const amounts = loanAmounts(
+    loan?.amount ?? 0.0,
+    await recordsInLoanCurrency(records, baseCurrency, accounts, defaultCurrency, missing),
+  );
   const associatedTransaction = loan != null ? await transactions.findLoanTransaction(loan.id) : null;
 
   return {
@@ -101,5 +109,6 @@ export async function loadLoanDetails(loanId: string): Promise<LoanDetailsData> 
     accounts,
     selectedLoanAccount,
     createLoanTransaction: associatedTransaction != null,
+    missingCurrencies: missingCurrencies(missing),
   };
 }

@@ -9,6 +9,7 @@
  * nothing read those maps any more, so they're gone.
  */
 import { Money } from '@ivy/core/money/decimal';
+import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { toRange, type ClosedTimeRange, type TimePeriod, toClosedRange } from '@ivy/core/time/period';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
@@ -47,6 +48,8 @@ export interface HomeData {
   readonly hideBalance: boolean;
   readonly hideIncome: boolean;
   readonly customerJourneyCards: readonly CustomerJourneyCard[];
+  /** currencies left out of the balance / income / expenses / day totals (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 /** The period's UTC range (Kotlin `toRange(period, startDayOfMonth, …).toUTCCloseTimeRange()`). */
@@ -73,16 +76,19 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
   const accounts = await findAllAccounts();
   const categories = await findAllCategories();
 
+  // amounts without an exchange rate are left out of every total
+  const missing: MissingRates = new Set();
+
   // loadIncomeExpenseBalance
-  const incomeExpense = await walletIncomeExpense(accounts, baseCurrency, range);
-  const balance = await walletBalance({ baseCurrency });
+  const incomeExpense = await walletIncomeExpense(accounts, baseCurrency, range, missing);
+  const balance = await walletBalance({ baseCurrency, missing });
 
   // loadTrnHistory
-  const history = await historyWithDateDividers(range, baseCurrency);
+  const history = await historyWithDateDividers(range, baseCurrency, missing);
 
   // loadDueTrns
-  const upcoming = await upcomingTransactions(range, baseCurrency);
-  const overdue = await overdueTransactions(range.to, baseCurrency);
+  const upcoming = await upcomingTransactions(range, baseCurrency, missing);
+  const overdue = await overdueTransactions(range.to, baseCurrency, missing);
 
   return {
     theme: settings.theme,
@@ -102,5 +108,6 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
     hideBalance,
     hideIncome,
     customerJourneyCards: await loadCustomerJourneyCards(),
+    missingCurrencies: missingCurrencies(missing),
   };
 }

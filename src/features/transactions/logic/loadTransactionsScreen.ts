@@ -7,7 +7,7 @@
 import * as Crypto from 'expo-crypto';
 import { t } from '@ivy/core/i18n';
 import { Money } from '@ivy/core/money/decimal';
-import { exchange } from '@ivy/core/money/exchange';
+import { exchange, missingCurrencies, recordMissingRate, type MissingRates } from '@ivy/core/money/exchange';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
 import { accountOverdue, accountUpcoming } from '@ivy/features/accounts/logic/walletAccount';
 import {
@@ -42,7 +42,7 @@ import { findAllCategories, findCategory, type Category } from '@ivy/features/ca
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
 import { itemsWithDateDividers } from './history';
 import { transactionItem, type HistoryItem, type TransactionItem } from './transactionItem';
-import { itemsIncomeExpense } from './incomeExpense';
+import { baseCurrencyExchanger, itemsIncomeExpense } from './incomeExpense';
 
 /** The screen's arguments (`TransactionsScreen` route params). */
 export interface TransactionsTarget {
@@ -80,6 +80,8 @@ export interface TransactionsData {
   readonly history: readonly HistoryItem[];
   readonly upcoming: DueTotals;
   readonly overdue: DueTotals;
+  /** currencies left out of the base-currency numbers (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 interface Common {
@@ -88,9 +90,13 @@ interface Common {
   readonly accounts: readonly Account[];
   readonly treatTransfersAsIncomeExpense: boolean;
   readonly range: FromToTimeRange;
+  /** collects the currencies left out of the totals */
+  readonly missing: MissingRates;
 }
 
-type Detail = Omit<TransactionsData, keyof Omit<Common, 'range'> | 'currency'> & { readonly currency?: string };
+type Detail = Omit<TransactionsData, keyof Omit<Common, 'range' | 'missing'> | 'currency' | 'missingCurrencies'> & {
+  readonly currency?: string;
+};
 
 const NO_DUE: DueTotals = { trns: [], income: 0, expenses: 0 };
 
@@ -129,6 +135,7 @@ export async function loadTransactionsScreen(
     accounts: await findAllAccounts(),
     treatTransfersAsIncomeExpense: prefs.getBoolean(PrefKey.transfersAsIncomeExpense, false),
     range: toRange(period, startDayOfMonth),
+    missing: new Set(),
   };
 
   let detail: Detail;
@@ -156,12 +163,13 @@ export async function loadTransactionsScreen(
     treatTransfersAsIncomeExpense: common.treatTransfersAsIncomeExpense,
     ...detail,
     currency: detail.currency ?? baseCurrency,
+    missingCurrencies: missingCurrencies(common.missing),
   };
 }
 
 /** Kotlin `initForAccount`. */
 async function forAccount(common: Common, accountId: string): Promise<Detail> {
-  const { baseCurrency, range } = common;
+  const { baseCurrency, range, missing } = common;
   const initialAccount = await findAccountById(accountId);
   if (initialAccount == null) throw new Error('account not found');
   const currency = isNotNullOrBlank(initialAccount.currency) ? initialAccount.currency : baseCurrency;
@@ -173,7 +181,9 @@ async function forAccount(common: Common, accountId: string): Promise<Detail> {
   let balanceBaseCurrency: number | null = null;
   if (baseCurrency !== currency) {
     // Kotlin converts the Double balance back (`toBigDecimal()`)
-    const exchanged = await exchange({ baseCurrency, fromCurrency: currency }, Money.of(balance));
+    const data = { baseCurrency, fromCurrency: currency };
+    const exchanged = await exchange(data, Money.of(balance));
+    if (exchanged == null) await recordMissingRate(missing, data, balance);
     balanceBaseCurrency = exchanged?.toNumber() ?? null;
   }
 
@@ -188,6 +198,7 @@ async function forAccount(common: Common, accountId: string): Promise<Detail> {
   const history = await itemsWithDateDividers(
     trns.map((it) => transactionItem(it)),
     baseCurrency,
+    baseCurrencyExchanger(baseCurrency, missing),
   );
 
   return {
@@ -213,14 +224,19 @@ function dueItems(due: { trns: readonly TableTransaction[]; income: number; expe
 /**
  * Kotlin `LegacyTrnDateDividers.withDateDividers(exchangeRatesLogic, …)`: the transactions grouped by day, each day
  * after a divider with its income / expenses in the base currency, converted with the deprecated `convertAmount`
- * (account currency, else the base currency; a missing account converts from "").
+ * (account currency, else the base currency; a missing account converts from ""); an amount without a rate is left
+ * out (its currency goes into `missing`).
  */
-async function withDateDividers(transactions: readonly TransactionItem[]): Promise<HistoryItem[]> {
+async function withDateDividers(
+  transactions: readonly TransactionItem[],
+  missing: MissingRates,
+): Promise<HistoryItem[]> {
   const baseCurrency = (await findSettings()).currency;
   return itemsWithDateDividers(transactions, baseCurrency, async (accountId, amount) => {
     const account = await findAccountById(accountId);
     const fromCurrency = account != null ? (account.currency ?? baseCurrency) : '';
-    return Money.of(await convertAmount(baseCurrency, amount.toNumber(), fromCurrency, baseCurrency));
+    const converted = await convertAmount(baseCurrency, amount.toNumber(), fromCurrency, baseCurrency, missing);
+    return converted != null ? Money.of(converted) : Money.ZERO;
   });
 }
 
@@ -234,7 +250,7 @@ async function forCategory(
   accountFilterList: readonly string[],
   transactions: readonly TransactionItem[] | null,
 ): Promise<Detail> {
-  const { range } = common;
+  const { range, missing } = common;
   const accountFilterSet: ReadonlySet<string> = new Set(accountFilterList);
   const validCategory = await findCategory(categoryId);
   if (validCategory == null) throw new Error('category not found');
@@ -245,10 +261,13 @@ async function forCategory(
   let history: HistoryItem[];
   if (transactions == null) {
     const categoryHistory = await historyByCategory(categoryId, range, accountFilterSet);
-    balance = await categoryBalance(categoryHistory);
-    income = await calculateCategoryIncome(categoryId, range, accountFilterSet);
-    expenses = await calculateCategoryExpenses(categoryId, range, accountFilterSet);
-    history = await withDateDividers(categoryHistory.map((it) => transactionItem(it)));
+    balance = await categoryBalance(categoryHistory, missing);
+    income = await calculateCategoryIncome(categoryId, range, accountFilterSet, missing);
+    expenses = await calculateCategoryExpenses(categoryId, range, accountFilterSet, missing);
+    history = await withDateDividers(
+      categoryHistory.map((it) => transactionItem(it)),
+      missing,
+    );
   } else {
     const trans = transactions.filter((it) => it.type !== TransactionType.TRANSFER && it.categoryId === categoryId);
     const incomeTrans = transactions.filter((it) => it.categoryId === categoryId && it.type === TransactionType.INCOME);
@@ -260,10 +279,10 @@ async function forCategory(
       trans.length > 0
         ? ofAccounts(trans, accountFilterSet)
         : (await historyByCategory(categoryId, range, accountFilterSet)).map((it) => transactionItem(it));
-    balance = await categoryBalance(categoryHistory);
-    income = await sumOfAccounts(incomeTrans, accountFilterSet);
-    expenses = await sumOfAccounts(expenseTrans, accountFilterSet);
-    history = await withDateDividers(categoryHistory);
+    balance = await categoryBalance(categoryHistory, missing);
+    income = await sumOfAccounts(incomeTrans, accountFilterSet, missing);
+    expenses = await sumOfAccounts(expenseTrans, accountFilterSet, missing);
+    history = await withDateDividers(categoryHistory, missing);
   }
 
   return {
@@ -275,25 +294,28 @@ async function forCategory(
     expenses,
     initWithTransactions: transactions != null,
     history,
-    upcoming: dueItems(await upcomingByCategory(categoryId, range)),
-    overdue: dueItems(await overdueByCategory(categoryId, range)),
+    upcoming: dueItems(await upcomingByCategory(categoryId, range, missing)),
+    overdue: dueItems(await overdueByCategory(categoryId, range, missing)),
   };
 }
 
 /** Kotlin `initForUnspecifiedCategory`. */
 async function forUnspecified(common: Common): Promise<Detail> {
-  const { range } = common;
+  const { range, missing } = common;
   return {
     account: null,
     category: null,
-    balance: await calculateUnspecifiedBalance(range),
+    balance: await calculateUnspecifiedBalance(range, missing),
     balanceBaseCurrency: null,
-    income: await calculateUnspecifiedIncome(range),
-    expenses: await calculateUnspecifiedExpenses(range),
+    income: await calculateUnspecifiedIncome(range, missing),
+    expenses: await calculateUnspecifiedExpenses(range, missing),
     initWithTransactions: false,
-    history: await withDateDividers((await historyUnspecified(range)).map((it) => transactionItem(it))),
-    upcoming: dueItems(await upcomingUnspecified(range)),
-    overdue: dueItems(await overdueUnspecified(range)),
+    history: await withDateDividers(
+      (await historyUnspecified(range)).map((it) => transactionItem(it)),
+      missing,
+    ),
+    upcoming: dueItems(await upcomingUnspecified(range, missing)),
+    overdue: dueItems(await overdueUnspecified(range, missing)),
   };
 }
 
@@ -333,10 +355,10 @@ async function forAccountTransfers(
   accountFilterList: readonly string[],
   transactions: readonly TransactionItem[],
 ): Promise<Detail> {
-  const { baseCurrency } = common;
+  const { baseCurrency, missing } = common;
   const trans = accountTransfers(transactions, accountFilterList);
   const accounts = accountFilterList.flatMap((accId) => common.accounts.find((it) => it.id === accId) ?? []);
-  const historyIncomeExpense = await itemsIncomeExpense(trans, accounts, baseCurrency);
+  const historyIncomeExpense = await itemsIncomeExpense(trans, accounts, baseCurrency, missing);
   const income = historyIncomeExpense.transferIncome.toNumber();
   const expenses = historyIncomeExpense.transferExpense.toNumber();
   return {
@@ -347,7 +369,7 @@ async function forAccountTransfers(
     income,
     expenses,
     initWithTransactions: true,
-    history: await itemsWithDateDividers(transactions, baseCurrency),
+    history: await itemsWithDateDividers(transactions, baseCurrency, baseCurrencyExchanger(baseCurrency, missing)),
     upcoming: NO_DUE,
     overdue: NO_DUE,
   };

@@ -151,6 +151,8 @@ export function useReportScreen() {
     filter,
     history: report?.history ?? [],
     balance: report?.balance ?? 0,
+    /** currencies left out of the report's totals (no exchange rate) */
+    missingCurrencies: report?.missingCurrencies ?? [],
     income,
     expenses,
     upcoming: {

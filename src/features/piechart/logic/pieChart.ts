@@ -7,11 +7,16 @@
  * of the accounts (`transactionsOfAccounts`), the totals (`itemsIncomeExpense`) and the category amounts
  * (`categoryIncomeWithAccountFilters`); the categories are the valid ones (`findAllCategories`). Amounts stay `Money`
  * (Kotlin `BigDecimal`) until the result, like Kotlin.
+ *
+ * NOTE: the "Account transfers" slice is shown only when transfers count as income / expenses
+ * (`treatTransferAsIncExp`), i.e. when they are in the total too — Kotlin also showed it without counting it, so the
+ * shares added up to more than 100%. Amounts without an exchange rate are left out (`missingCurrencies`).
  */
 import * as Crypto from 'expo-crypto';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import { Money } from '@ivy/core/money/decimal';
+import { exchangeOrZero, missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { categoryIncomeWithAccountFilters } from '@ivy/features/categories/logic/categoryIncome';
@@ -19,7 +24,11 @@ import { ARGB_RED_LIGHT } from '@ivy/core/colors';
 import { loadCategories, loadAccounts } from '@ivy/features/reports/logic/reportData';
 import { transactionsOfAccounts } from '@ivy/features/transactions/logic/history';
 import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
-import { itemsIncomeExpense, type IncomeExpenseTransferPair } from '@ivy/features/transactions/logic/incomeExpense';
+import {
+  itemsIncomeExpense,
+  trnCurrency,
+  type IncomeExpenseTransferPair,
+} from '@ivy/features/transactions/logic/incomeExpense';
 import type { FromToTimeRange } from '@ivy/core/time/period';
 
 export interface CategoryAmount {
@@ -38,7 +47,9 @@ export interface PieChartInput {
   readonly type: TransactionType;
   /** empty = every account included in the balance */
   readonly accountIdFilterList: readonly string[];
+  /** transfers count as income / expenses: in the total and as the "Account transfers" slice */
   readonly treatTransferAsIncExp: boolean;
+  /** the "Account transfers" slice may be shown (an account filter); only with `treatTransferAsIncExp` */
   readonly showAccountTransfersCategory: boolean;
   /** non-empty: chart these instead of the period's transactions */
   readonly existingTransactions: readonly TransactionItem[];
@@ -48,6 +59,8 @@ export interface PieChart {
   readonly totalAmount: number;
   /** by amount, descending; zero amounts left out */
   readonly categoryAmounts: readonly CategoryAmount[];
+  /** currencies left out of the amounts (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 let accountTransfersCategory: Category | null = null;
@@ -117,7 +130,10 @@ async function categoryAmounts(
   return byAmountDescending(amounts);
 }
 
-/** Adds "Account transfers" (transfers out for expenses, in for income) when shown and there are any. */
+/**
+ * Adds "Account transfers" (transfers out for expenses, in for income) when shown, counted in the total and there are
+ * any.
+ */
 function withAccountTransfers(
   input: PieChartInput,
   amounts: readonly CategoryAmount[],
@@ -127,7 +143,9 @@ function withAccountTransfers(
   // Kotlin `BigDecimal ==` is `equals` (scale-sensitive)
   const noTransfers =
     incomeExpense.transferIncome.equals(Money.ZERO) && incomeExpense.transferExpense.equals(Money.ZERO);
-  if (!input.showAccountTransfersCategory || noTransfers) return byAmountDescending(amounts);
+  if (!input.showAccountTransfersCategory || !input.treatTransferAsIncExp || noTransfers) {
+    return byAmountDescending(amounts);
+  }
 
   const accountIds = new Set(input.accountIdFilterList);
   const transfers = transactions
@@ -149,6 +167,36 @@ function withAccountTransfers(
       isCategoryUnspecified: true,
     },
   ]);
+}
+
+/**
+ * The currencies the chart left out (no exchange rate): of its type's transactions, and of the transfers when they
+ * count (out for expenses, in for income), as `itemsIncomeExpense` converts them.
+ */
+async function chartMissingCurrencies(
+  input: PieChartInput,
+  transactions: readonly TransactionItem[],
+  accountsUsed: readonly Account[],
+): Promise<string[]> {
+  const missing: MissingRates = new Set();
+  const hasAccount = (id: string | null) => accountsUsed.some((it) => it.id === id);
+  const note = (accountId: string, amount: number) =>
+    exchangeOrZero(
+      { baseCurrency: input.baseCurrency, fromCurrency: trnCurrency(accountId, accountsUsed, input.baseCurrency) },
+      Money.of(amount),
+      missing,
+    );
+  for (const t of transactions) {
+    if (t.type === input.type) {
+      await note(t.accountId, t.amount);
+    } else if (t.type === TransactionType.TRANSFER && input.treatTransferAsIncExp) {
+      if (input.type === TransactionType.EXPENSE && hasAccount(t.accountId)) await note(t.accountId, t.amount);
+      if (input.type === TransactionType.INCOME && hasAccount(t.toAccountId)) {
+        await note(t.toAccountId ?? t.accountId, t.toAmount);
+      }
+    }
+  }
+  return missingCurrencies(missing);
 }
 
 function totalAmount(input: PieChartInput, incomeExpense: IncomeExpenseTransferPair): Money {
@@ -177,5 +225,9 @@ export async function loadPieChart(input: PieChartInput): Promise<PieChart> {
     incomeExpense,
     transactions,
   );
-  return { totalAmount: totalAmount(input, incomeExpense).toNumber(), categoryAmounts: amounts };
+  return {
+    totalAmount: totalAmount(input, incomeExpense).toNumber(),
+    categoryAmounts: amounts,
+    missingCurrencies: await chartMissingCurrencies(input, transactions, accountsUsed),
+  };
 }

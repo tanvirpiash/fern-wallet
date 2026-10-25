@@ -11,8 +11,9 @@ import { LoanType, type Loan } from '../data/loans';
 import * as loanRecordsData from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import { exactSum } from '@ivy/core/money/decimal';
+import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import { displaysAsZero, formatAmount, formatDigits } from '@ivy/core/money/format';
-import { amountInBaseCurrency } from '@ivy/features/exchange-rates/logic/exchangeRates';
+import { amountInBaseCurrency, convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
 
 /** A loan as listed (Kotlin `DisplayLoan`). */
 export interface DisplayLoan {
@@ -39,6 +40,48 @@ export interface LoansData {
   /** formatted "amount CUR"; '' when 0 */
   readonly totalOweAmount: string;
   readonly totalOwedAmount: string;
+  /** currencies left out of the loans' numbers / the totals (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
+}
+
+/** What's left of a loan and how much it was overpaid (both ≥ 0, in the loan's currency). */
+export interface LoanRemaining {
+  readonly left: number;
+  readonly overpaid: number;
+}
+
+/** "Left to pay" never goes below 0: paying more than the total shows 0 left and the overpaid amount. */
+export function loanRemaining(loanTotalAmount: number, amountPaid: number): LoanRemaining {
+  const diff = exactSum([loanTotalAmount, -amountPaid]);
+  return diff >= 0 ? { left: diff, overpaid: 0 } : { left: 0, overpaid: -diff };
+}
+
+/**
+ * The records with their amounts in the loan's currency: a record in another currency without a stored converted
+ * amount (no exchange rate when it was saved) is converted now; when that's still impossible it's left out of the
+ * loan's numbers (never counted 1:1) and its currency goes into `missing`.
+ */
+export async function recordsInLoanCurrency(
+  records: readonly LoanRecord[],
+  loanCurrency: string,
+  accounts: readonly Account[],
+  defaultCurrency: string,
+  missing?: MissingRates,
+): Promise<LoanRecord[]> {
+  const result: LoanRecord[] = [];
+  for (const record of records) {
+    const recordCurrency =
+      record.accountId != null
+        ? (accounts.find((it) => it.id === record.accountId)?.currency ?? defaultCurrency)
+        : defaultCurrency;
+    if (record.convertedAmount != null || recordCurrency === loanCurrency) {
+      result.push(record);
+      continue;
+    }
+    const convertedAmount = await convertAmount(defaultCurrency, record.amount, recordCurrency, loanCurrency, missing);
+    if (convertedAmount != null) result.push({ ...record, convertedAmount });
+  }
+  return result;
 }
 
 /**
@@ -86,15 +129,24 @@ export async function loadLoans(): Promise<LoansData> {
   const owe: number[] = [];
   const owed: number[] = [];
   const all: DisplayLoan[] = [];
+  const missing: MissingRates = new Set();
   for (const loan of await loansData.findAll()) {
-    const [amountPaid, loanTotalAmount] = amountPaidAndTotal(loan, await loanRecordsData.findAllByLoanId(loan.id));
-    const percentPaid = loanTotalAmount !== 0.0 ? amountPaid / loanTotalAmount : 0.0;
     const accountCurrency =
       loan.accountId != null ? (accounts.find((it) => it.id === loan.accountId)?.currency ?? null) : null;
     const currCode = accountCurrency ?? defaultCurrency;
+    const records = await recordsInLoanCurrency(
+      await loanRecordsData.findAllByLoanId(loan.id),
+      currCode,
+      accounts,
+      defaultCurrency,
+      missing,
+    );
+    const [amountPaid, loanTotalAmount] = amountPaidAndTotal(loan, records);
+    const percentPaid = loanTotalAmount !== 0.0 ? amountPaid / loanTotalAmount : 0.0;
 
-    const left = Math.max(0, exactSum([loanTotalAmount, -amountPaid]));
-    const leftInBase = await amountInBaseCurrency(left, currCode, defaultCurrency);
+    const { left } = loanRemaining(loanTotalAmount, amountPaid);
+    // a loan without an exchange rate is left out of the totals
+    const leftInBase = (await amountInBaseCurrency(left, currCode, defaultCurrency, missing)) ?? 0;
     if (loan.type === LoanType.BORROW) owe.push(leftInBase);
     else if (loan.type === LoanType.LEND) owed.push(leftInBase);
 
@@ -119,5 +171,6 @@ export async function loadLoans(): Promise<LoansData> {
     completedLoans: all.filter(isPaidOff),
     totalOweAmount: totalText(exactSum(owe), defaultCurrency),
     totalOwedAmount: totalText(exactSum(owed), defaultCurrency),
+    missingCurrencies: missingCurrencies(missing),
   };
 }

@@ -4,6 +4,7 @@
  * `walletBalance` and `plannedPaymentsAmountFor`.
  */
 import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
+import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import { walletBalance } from '@ivy/features/accounts/logic/balance';
 import { findFirst } from '@ivy/features/settings/data/settings';
 import { toRange, type TimePeriod } from '@ivy/core/time/period';
@@ -14,6 +15,8 @@ export interface BalanceData {
   readonly currentBalance: number;
   readonly plannedPaymentsAmount: number;
   readonly balanceAfterPlannedPayments: number;
+  /** currencies left out of the numbers (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 /** The app-wide selected period (what the screen opens with). */
@@ -36,11 +39,12 @@ export function stepMonth(period: TimePeriod, increment: number): TimePeriod | n
 
 export async function loadBalance(period: TimePeriod, numberOfMonthsAhead: number): Promise<BalanceData> {
   const baseCurrencyCode = (await findFirst()).currency;
-  const currentBalance = (await walletBalance({ baseCurrency: baseCurrencyCode })).toNumber();
+  const missing: MissingRates = new Set();
+  const currentBalance = (await walletBalance({ baseCurrency: baseCurrencyCode, missing })).toNumber();
 
   // + positive if Income > Expenses else - negative
   const range = toRange(period, useAppContext.getState().startDayOfMonth);
-  const plannedPayments = await plannedPaymentsAmountFor(range);
+  const plannedPayments = await plannedPaymentsAmountFor(range, missing);
   const plannedPaymentsAmount = plannedPayments * (numberOfMonthsAhead >= 0 ? numberOfMonthsAhead : 1.0);
 
   return {
@@ -48,5 +52,6 @@ export async function loadBalance(period: TimePeriod, numberOfMonthsAhead: numbe
     currentBalance,
     plannedPaymentsAmount,
     balanceAfterPlannedPayments: currentBalance + plannedPaymentsAmount,
+    missingCurrencies: missingCurrencies(missing),
   };
 }

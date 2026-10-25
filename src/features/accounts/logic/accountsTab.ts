@@ -3,6 +3,7 @@
  * balance in the base currency and this month's income / expenses (`accountsData`), and the wallet totals with and
  * without the accounts excluded from the balance (`walletBalance`).
  */
+import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { currentMonthPeriod, toRange, toClosedRange } from '@ivy/core/time/period';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
@@ -19,6 +20,8 @@ export interface AccountsTabData {
   readonly totalBalanceWithExcluded: number;
   /** wallet balance of the accounts included in the balance */
   readonly totalBalanceWithoutExcluded: number;
+  /** currencies left out of the totals / base-currency balances (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 /** The current month for `startDayOfMonth` ("this must be monthly"). */
@@ -33,14 +36,16 @@ export async function loadAccountsTab(startDayOfMonth: number): Promise<Accounts
   const accounts = await findAllAccounts();
   const includeTransfersInCalc = prefs.getBoolean(PrefKey.transfersAsIncomeExpense, false);
 
-  const totalWithExcluded = await walletBalance({ baseCurrency, withExcluded: true });
+  const missing: MissingRates = new Set();
+  const totalWithExcluded = await walletBalance({ baseCurrency, withExcluded: true, missing });
   const totalWithoutExcluded = await walletBalance({ baseCurrency });
 
   return {
     baseCurrency,
-    accountsData: await accountsData(accounts, baseCurrency, range, includeTransfersInCalc),
+    accountsData: await accountsData(accounts, baseCurrency, range, includeTransfersInCalc, missing),
     totalBalanceWithExcluded: totalWithExcluded.toNumber(),
     totalBalanceWithoutExcluded: totalWithoutExcluded.toNumber(),
+    missingCurrencies: missingCurrencies(missing),
   };
 }
 

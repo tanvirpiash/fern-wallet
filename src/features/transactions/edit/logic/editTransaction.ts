@@ -173,7 +173,7 @@ export async function nextExchangeRate(
     readonly exchangeRate: number | null;
     readonly resetRate: boolean;
   },
-  convertAmount: (baseCurrency: string, amount: number, from: string, to: string) => Promise<number>,
+  convertAmount: (baseCurrency: string, amount: number, from: string, to: string) => Promise<number | null>,
 ): Promise<{ readonly state: ExchangeRateState; readonly save: boolean }> {
   const { current, toAccount, fromAccount, baseCurrency } = input;
   const toCurrency = toAccount?.currency ?? baseCurrency;
@@ -187,7 +187,8 @@ export async function nextExchangeRate(
     input.exchangeRate ??
     (sameCurrencies && !input.resetRate
       ? current.exchangeRate
-      : await convertAmount(baseCurrency, 1.0, fromCurrency, toCurrency));
+      : // no stored rate: the card starts at 1 for the user to set (it's shown and editable, not a hidden total)
+        ((await convertAmount(baseCurrency, 1.0, fromCurrency, toCurrency)) ?? 1.0));
   return {
     state: {
       showCard: true,

@@ -16,7 +16,8 @@ import { decimalPlaces } from '@ivy/core/money/currency';
 export interface AmountSheetProps {
   visible: boolean;
   onDismiss: () => void;
-  /** currency code shown next to the amount; also sets the max decimals (fiat 2, crypto up to 8) */
+  /** currency code shown next to the amount; also sets the max decimals (the currency's: JPY 0, EUR 2, KWD 3; crypto
+   * up to 8) — no decimal key for a currency without decimals */
   currency: string;
   /** prefilled when the sheet opens (null/0 → empty) */
   initialAmount?: number | null;
@@ -35,7 +36,8 @@ export interface AmountSheetProps {
   requireValue?: boolean;
   /** confirm needs an amount > 0 (exchange rates) */
   requirePositive?: boolean;
-  /** max decimals; default: the currency's (fiat 2, crypto up to 8). Exchange rates use 12 (Kotlin `decimalCountMax`) */
+  /** max decimals; default: the currency's (JPY 0, EUR 2, KWD 3, crypto up to 8). Exchange rates use 12 (Kotlin
+   * `decimalCountMax`) */
   decimals?: number;
 }
 
@@ -76,7 +78,12 @@ function AmountSheetBody({
       footer={<Button label={confirmLabel ?? t('set')} onPress={confirm} disabled={!canConfirm} fullWidth />}
     >
       <AmountDisplay input={input} currency={currency} tone={tone} />
-      <Keypad onKey={input.press} signKey={allowNegative} signDisabled={input.expression === ''} />
+      <Keypad
+        onKey={input.press}
+        decimalKey={decimals > 0}
+        signKey={allowNegative}
+        signDisabled={input.expression === ''}
+      />
     </Sheet>
   );
 }

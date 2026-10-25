@@ -11,8 +11,13 @@
  *
  * null = no conversion possible (blank code, missing or non-positive rate) — Kotlin's `None`. A zero amount of scale 0
  * (`BigDecimal.ZERO`) is returned as is before anything else is checked.
+ *
+ * Missing rate (user decision 2026-10-25): an amount that can't be converted is LEFT OUT of a total (`exchangeOrZero`
+ * adds 0), never counted 1:1. Totals collect the currencies they left out in a `MissingRates` set, so the screens can
+ * warn ("No exchange rate for JPY — totals leave it out") and link to Exchange rates.
  */
 import { findRate } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { currencyCode } from './currency';
 import { Money } from './decimal';
 
 export interface ExchangeData {
@@ -60,7 +65,54 @@ export async function exchange(data: ExchangeData, amount: Money): Promise<Money
   return amount.divPrecise(rateBaseFrom).times(rateBaseTo);
 }
 
-/** `exchange(…).orZero()` / `getOrNull() ?: BigDecimal.ZERO` */
-export async function exchangeOrZero(data: ExchangeData, amount: Money): Promise<Money> {
-  return (await exchange(data, amount)) ?? Money.ZERO;
+/** The currencies a total left out because there was no exchange rate for them (filled by the totals). */
+export type MissingRates = Set<string>;
+
+/** The currencies of a `MissingRates` set, sorted (what a screen shows). */
+export function missingCurrencies(missing: ReadonlySet<string>): string[] {
+  return [...missing].sort();
+}
+
+/**
+ * Which currency of a failed conversion has no rate (null when there's nothing a rate could fix: a blank / unknown
+ * code, e.g. a transaction of a deleted account).
+ */
+async function currencyWithoutRate(data: ExchangeData): Promise<string | null> {
+  const fromCurrency = validCurrency(data.fromCurrency);
+  const toCurrency = validCurrency(data.toCurrency ?? data.baseCurrency);
+  const baseCurrency = validCurrency(data.baseCurrency);
+  if (fromCurrency == null || toCurrency == null || baseCurrency == null) return null;
+  if (fromCurrency !== baseCurrency && (await validRate(baseCurrency, fromCurrency)) == null) return fromCurrency;
+  if (toCurrency !== baseCurrency && (await validRate(baseCurrency, toCurrency)) == null) return toCurrency;
+  return null;
+}
+
+/** Notes a currency without a rate (normalized; a blank code is no currency a rate could fix). */
+export function noteMissingRate(missing: MissingRates | undefined, code: string): void {
+  const normalized = currencyCode(code);
+  if (missing != null && normalized != null) missing.add(normalized);
+}
+
+/** Records the currency a failed conversion of `amount` left out (a zero amount leaves nothing out). */
+export async function recordMissingRate(
+  missing: MissingRates | undefined,
+  data: ExchangeData,
+  amount: Money | number,
+): Promise<void> {
+  if (missing == null) return;
+  const zero = typeof amount === 'number' ? amount === 0 : amount.compareTo(Money.ZERO) === 0;
+  if (zero) return;
+  const currency = await currencyWithoutRate(data);
+  if (currency != null) noteMissingRate(missing, currency);
+}
+
+/**
+ * `exchange(…).orZero()` / `getOrNull() ?: BigDecimal.ZERO`: an amount that can't be converted is left out of the
+ * total (0); its currency goes into `missing`.
+ */
+export async function exchangeOrZero(data: ExchangeData, amount: Money, missing?: MissingRates): Promise<Money> {
+  const result = await exchange(data, amount);
+  if (result != null) return result;
+  await recordMissingRate(missing, data, amount);
+  return Money.ZERO;
 }

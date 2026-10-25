@@ -3,221 +3,221 @@
 exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category > converted amounts of new / edited records 1`] = `
 [
   "new eur eur: null",
-  "edit rec3 eur eur:    ",
-  "edit rec1 eur eur:    ",
-  "edit rec2 eur eur:    ",
-  "edit rec4 eur eur:    ",
-  "edit rec6 eur eur:    ",
-  "new eur usd: 30.272727272727266",
-  "edit rec3 eur usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 eur usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 eur usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 eur usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 eur usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
-  "new eur gbp: 33.3",
-  "edit rec3 eur gbp: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 eur gbp: 50 68.51 50 68.51",
-  "edit rec2 eur gbp: 5 6.86 5 6.86",
-  "edit rec4 eur gbp: 3 4.12 3 4.12",
-  "edit rec6 eur gbp: 7 9.6 7 9.6",
+  "edit rec3 eur eur: null null null null",
+  "edit rec1 eur eur: null null null null",
+  "edit rec2 eur eur: null null null null",
+  "edit rec4 eur eur: null null null null",
+  "edit rec6 eur eur: null null null null",
+  "new eur usd: 30.27",
+  "edit rec3 eur usd: 10.91 14.95 10.91 14.95",
+  "edit rec1 eur usd: 45.45 62.28 45.45 62.28",
+  "edit rec2 eur usd: 4.55 6.24 4.55 6.24",
+  "edit rec4 eur usd: 2.73 3.75 2.73 3.75",
+  "edit rec6 eur usd: 6.36 8.73 6.36 8.73",
+  "new eur gbp: null",
+  "edit rec3 eur gbp: null null null null",
+  "edit rec1 eur gbp: null null null null",
+  "edit rec2 eur gbp: null null null null",
+  "edit rec4 eur gbp: null null null null",
+  "edit rec6 eur gbp: null null null null",
   "new eur none: null",
-  "edit rec3 eur none:    ",
-  "edit rec1 eur none:    ",
-  "edit rec2 eur none:    ",
-  "edit rec4 eur none:    ",
-  "edit rec6 eur none:    ",
-  "new eur jpy: 33.3",
-  "edit rec3 eur jpy: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 eur jpy: 50 68.51 50 68.51",
-  "edit rec2 eur jpy: 5 6.86 5 6.86",
-  "edit rec4 eur jpy: 3 4.12 3 4.12",
-  "edit rec6 eur jpy: 7 9.6 7 9.6",
+  "edit rec3 eur none: null null null null",
+  "edit rec1 eur none: null null null null",
+  "edit rec2 eur none: null null null null",
+  "edit rec4 eur none: null null null null",
+  "edit rec6 eur none: null null null null",
+  "new eur jpy: null",
+  "edit rec3 eur jpy: null null null null",
+  "edit rec1 eur jpy: null null null null",
+  "edit rec2 eur jpy: null null null null",
+  "edit rec4 eur jpy: null null null null",
+  "edit rec6 eur jpy: null null null null",
   "new eur null: null",
-  "edit rec3 eur null:    ",
-  "edit rec1 eur null:    ",
-  "edit rec2 eur null:    ",
-  "edit rec4 eur null:    ",
-  "edit rec6 eur null:    ",
+  "edit rec3 eur null: null null null null",
+  "edit rec1 eur null: null null null null",
+  "edit rec2 eur null: null null null null",
+  "edit rec4 eur null: null null null null",
+  "edit rec6 eur null: null null null null",
   "new usd eur: 36.63",
-  "edit rec3 usd eur: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd eur: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd eur: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd eur: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd eur: 7.7 10.56 7.700000000000001 10.56",
+  "edit rec3 usd eur: 13.2 18.1 13.2 18.1",
+  "edit rec1 usd eur: 55 75.36 55 75.36",
+  "edit rec2 usd eur: 5.5 7.55 5.5 7.55",
+  "edit rec4 usd eur: 3.3 4.53 3.3 4.53",
+  "edit rec6 usd eur: 7.7 10.56 7.7 10.56",
   "new usd usd: null",
-  "edit rec3 usd usd:    ",
-  "edit rec1 usd usd:    ",
-  "edit rec2 usd usd:    ",
-  "edit rec4 usd usd:    ",
-  "edit rec6 usd usd:    ",
-  "new usd gbp: 36.63",
-  "edit rec3 usd gbp: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd gbp: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd gbp: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd gbp: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd gbp: 7.700000000000001 10.56 7.700000000000001 10.56",
+  "edit rec3 usd usd: null null null null",
+  "edit rec1 usd usd: null null null null",
+  "edit rec2 usd usd: null null null null",
+  "edit rec4 usd usd: null null null null",
+  "edit rec6 usd usd: null null null null",
+  "new usd gbp: null",
+  "edit rec3 usd gbp: null null null null",
+  "edit rec1 usd gbp: null null null null",
+  "edit rec2 usd gbp: null null null null",
+  "edit rec4 usd gbp: null null null null",
+  "edit rec6 usd gbp: null null null null",
   "new usd none: 36.63",
-  "edit rec3 usd none: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd none: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd none: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd none: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd none: 7.7 10.56 7.700000000000001 10.56",
-  "new usd jpy: 36.63",
-  "edit rec3 usd jpy: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd jpy: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd jpy: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd jpy: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd jpy: 7.700000000000001 10.56 7.700000000000001 10.56",
+  "edit rec3 usd none: 13.2 18.1 13.2 18.1",
+  "edit rec1 usd none: 55 75.36 55 75.36",
+  "edit rec2 usd none: 5.5 7.55 5.5 7.55",
+  "edit rec4 usd none: 3.3 4.53 3.3 4.53",
+  "edit rec6 usd none: 7.7 10.56 7.7 10.56",
+  "new usd jpy: null",
+  "edit rec3 usd jpy: null null null null",
+  "edit rec1 usd jpy: null null null null",
+  "edit rec2 usd jpy: null null null null",
+  "edit rec4 usd jpy: null null null null",
+  "edit rec6 usd jpy: null null null null",
   "new usd null: 36.63",
-  "edit rec3 usd null: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd null: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd null: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd null: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd null: 7.7 10.56 7.700000000000001 10.56",
-  "new gbp eur: 33.3",
-  "edit rec3 gbp eur: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 gbp eur: 50 68.51 50 68.51",
-  "edit rec2 gbp eur: 5 6.86 5 6.86",
-  "edit rec4 gbp eur: 3 4.12 3 4.12",
-  "edit rec6 gbp eur: 7.7 10.56 7 9.6",
-  "new gbp usd: 30.272727272727266",
-  "edit rec3 gbp usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 gbp usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 gbp usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 gbp usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 gbp usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
+  "edit rec3 usd null: 13.2 18.1 13.2 18.1",
+  "edit rec1 usd null: 55 75.36 55 75.36",
+  "edit rec2 usd null: 5.5 7.55 5.5 7.55",
+  "edit rec4 usd null: 3.3 4.53 3.3 4.53",
+  "edit rec6 usd null: 7.7 10.56 7.7 10.56",
+  "new gbp eur: null",
+  "edit rec3 gbp eur: null null null null",
+  "edit rec1 gbp eur: null null null null",
+  "edit rec2 gbp eur: null null null null",
+  "edit rec4 gbp eur: null null null null",
+  "edit rec6 gbp eur: 7.7 10.56 null null",
+  "new gbp usd: null",
+  "edit rec3 gbp usd: null null null null",
+  "edit rec1 gbp usd: 45.45 62.28 null null",
+  "edit rec2 gbp usd: null null null null",
+  "edit rec4 gbp usd: null null null null",
+  "edit rec6 gbp usd: null null null null",
   "new gbp gbp: null",
-  "edit rec3 gbp gbp:    ",
-  "edit rec1 gbp gbp:    ",
-  "edit rec2 gbp gbp:    ",
-  "edit rec4 gbp gbp:    ",
-  "edit rec6 gbp gbp:    ",
-  "new gbp none: 33.3",
-  "edit rec3 gbp none: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 gbp none: 50 68.51 50 68.51",
-  "edit rec2 gbp none: 5 6.86 5 6.86",
-  "edit rec4 gbp none: 3 4.12 3 4.12",
-  "edit rec6 gbp none: 7.7 10.56 7 9.6",
-  "new gbp jpy: 33.3",
-  "edit rec3 gbp jpy: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 gbp jpy: 50 68.51 50 68.51",
-  "edit rec2 gbp jpy: 5 6.86 5 6.86",
-  "edit rec4 gbp jpy: 3 4.12 3 4.12",
-  "edit rec6 gbp jpy: 7 9.6 7 9.6",
-  "new gbp null: 33.3",
-  "edit rec3 gbp null: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 gbp null: 50 68.51 50 68.51",
-  "edit rec2 gbp null: 5 6.86 5 6.86",
-  "edit rec4 gbp null: 3 4.12 3 4.12",
-  "edit rec6 gbp null: 7.7 10.56 7 9.6",
+  "edit rec3 gbp gbp: null null null null",
+  "edit rec1 gbp gbp: null null null null",
+  "edit rec2 gbp gbp: null null null null",
+  "edit rec4 gbp gbp: null null null null",
+  "edit rec6 gbp gbp: null null null null",
+  "new gbp none: null",
+  "edit rec3 gbp none: null null null null",
+  "edit rec1 gbp none: null null null null",
+  "edit rec2 gbp none: null null null null",
+  "edit rec4 gbp none: null null null null",
+  "edit rec6 gbp none: 7.7 10.56 null null",
+  "new gbp jpy: null",
+  "edit rec3 gbp jpy: null null null null",
+  "edit rec1 gbp jpy: null null null null",
+  "edit rec2 gbp jpy: null null null null",
+  "edit rec4 gbp jpy: null null null null",
+  "edit rec6 gbp jpy: null null null null",
+  "new gbp null: null",
+  "edit rec3 gbp null: null null null null",
+  "edit rec1 gbp null: null null null null",
+  "edit rec2 gbp null: null null null null",
+  "edit rec4 gbp null: null null null null",
+  "edit rec6 gbp null: 7.7 10.56 null null",
   "new none eur: null",
-  "edit rec3 none eur:    ",
-  "edit rec1 none eur:    ",
-  "edit rec2 none eur:    ",
-  "edit rec4 none eur:    ",
-  "edit rec6 none eur:    ",
-  "new none usd: 30.272727272727266",
-  "edit rec3 none usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 none usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 none usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 none usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 none usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
-  "new none gbp: 33.3",
-  "edit rec3 none gbp: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 none gbp: 50 68.51 50 68.51",
-  "edit rec2 none gbp: 5 6.86 5 6.86",
-  "edit rec4 none gbp: 3 4.12 3 4.12",
-  "edit rec6 none gbp: 7 9.6 7 9.6",
+  "edit rec3 none eur: null null null null",
+  "edit rec1 none eur: null null null null",
+  "edit rec2 none eur: null null null null",
+  "edit rec4 none eur: null null null null",
+  "edit rec6 none eur: null null null null",
+  "new none usd: 30.27",
+  "edit rec3 none usd: 10.91 14.95 10.91 14.95",
+  "edit rec1 none usd: 45.45 62.28 45.45 62.28",
+  "edit rec2 none usd: 4.55 6.24 4.55 6.24",
+  "edit rec4 none usd: 2.73 3.75 2.73 3.75",
+  "edit rec6 none usd: 6.36 8.73 6.36 8.73",
+  "new none gbp: null",
+  "edit rec3 none gbp: null null null null",
+  "edit rec1 none gbp: null null null null",
+  "edit rec2 none gbp: null null null null",
+  "edit rec4 none gbp: null null null null",
+  "edit rec6 none gbp: null null null null",
   "new none none: null",
-  "edit rec3 none none:    ",
-  "edit rec1 none none:    ",
-  "edit rec2 none none:    ",
-  "edit rec4 none none:    ",
-  "edit rec6 none none:    ",
-  "new none jpy: 33.3",
-  "edit rec3 none jpy: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 none jpy: 50 68.51 50 68.51",
-  "edit rec2 none jpy: 5 6.86 5 6.86",
-  "edit rec4 none jpy: 3 4.12 3 4.12",
-  "edit rec6 none jpy: 7 9.6 7 9.6",
+  "edit rec3 none none: null null null null",
+  "edit rec1 none none: null null null null",
+  "edit rec2 none none: null null null null",
+  "edit rec4 none none: null null null null",
+  "edit rec6 none none: null null null null",
+  "new none jpy: null",
+  "edit rec3 none jpy: null null null null",
+  "edit rec1 none jpy: null null null null",
+  "edit rec2 none jpy: null null null null",
+  "edit rec4 none jpy: null null null null",
+  "edit rec6 none jpy: null null null null",
   "new none null: null",
-  "edit rec3 none null:    ",
-  "edit rec1 none null:    ",
-  "edit rec2 none null:    ",
-  "edit rec4 none null:    ",
-  "edit rec6 none null:    ",
-  "new jpy eur: 33.3",
-  "edit rec3 jpy eur: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 jpy eur: 50 68.51 50 68.51",
-  "edit rec2 jpy eur: 5 6.86 5 6.86",
-  "edit rec4 jpy eur: 3 4.12 3 4.12",
-  "edit rec6 jpy eur: 7.7 10.56 7 9.6",
-  "new jpy usd: 30.272727272727266",
-  "edit rec3 jpy usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 jpy usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 jpy usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 jpy usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 jpy usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
-  "new jpy gbp: 33.3",
-  "edit rec3 jpy gbp: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 jpy gbp: 50 68.51 50 68.51",
-  "edit rec2 jpy gbp: 5 6.86 5 6.86",
-  "edit rec4 jpy gbp: 3 4.12 3 4.12",
-  "edit rec6 jpy gbp: 7 9.6 7 9.6",
-  "new jpy none: 33.3",
-  "edit rec3 jpy none: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 jpy none: 50 68.51 50 68.51",
-  "edit rec2 jpy none: 5 6.86 5 6.86",
-  "edit rec4 jpy none: 3 4.12 3 4.12",
-  "edit rec6 jpy none: 7.7 10.56 7 9.6",
+  "edit rec3 none null: null null null null",
+  "edit rec1 none null: null null null null",
+  "edit rec2 none null: null null null null",
+  "edit rec4 none null: null null null null",
+  "edit rec6 none null: null null null null",
+  "new jpy eur: null",
+  "edit rec3 jpy eur: null null null null",
+  "edit rec1 jpy eur: null null null null",
+  "edit rec2 jpy eur: null null null null",
+  "edit rec4 jpy eur: null null null null",
+  "edit rec6 jpy eur: 7.7 11 null null",
+  "new jpy usd: null",
+  "edit rec3 jpy usd: null null null null",
+  "edit rec1 jpy usd: 45.45 62 null null",
+  "edit rec2 jpy usd: null null null null",
+  "edit rec4 jpy usd: null null null null",
+  "edit rec6 jpy usd: null null null null",
+  "new jpy gbp: null",
+  "edit rec3 jpy gbp: null null null null",
+  "edit rec1 jpy gbp: null null null null",
+  "edit rec2 jpy gbp: null null null null",
+  "edit rec4 jpy gbp: null null null null",
+  "edit rec6 jpy gbp: null null null null",
+  "new jpy none: null",
+  "edit rec3 jpy none: null null null null",
+  "edit rec1 jpy none: null null null null",
+  "edit rec2 jpy none: null null null null",
+  "edit rec4 jpy none: null null null null",
+  "edit rec6 jpy none: 7.7 11 null null",
   "new jpy jpy: null",
-  "edit rec3 jpy jpy:    ",
-  "edit rec1 jpy jpy:    ",
-  "edit rec2 jpy jpy:    ",
-  "edit rec4 jpy jpy:    ",
-  "edit rec6 jpy jpy:    ",
-  "new jpy null: 33.3",
-  "edit rec3 jpy null: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 jpy null: 50 68.51 50 68.51",
-  "edit rec2 jpy null: 5 6.86 5 6.86",
-  "edit rec4 jpy null: 3 4.12 3 4.12",
-  "edit rec6 jpy null: 7.7 10.56 7 9.6",
+  "edit rec3 jpy jpy: null null null null",
+  "edit rec1 jpy jpy: null null null null",
+  "edit rec2 jpy jpy: null null null null",
+  "edit rec4 jpy jpy: null null null null",
+  "edit rec6 jpy jpy: null null null null",
+  "new jpy null: null",
+  "edit rec3 jpy null: null null null null",
+  "edit rec1 jpy null: null null null null",
+  "edit rec2 jpy null: null null null null",
+  "edit rec4 jpy null: null null null null",
+  "edit rec6 jpy null: 7.7 11 null null",
   "new null eur: null",
-  "edit rec3 null eur:    ",
-  "edit rec1 null eur:    ",
-  "edit rec2 null eur:    ",
-  "edit rec4 null eur:    ",
-  "edit rec6 null eur:    ",
-  "new null usd: 30.272727272727266",
-  "edit rec3 null usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 null usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 null usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 null usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 null usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
-  "new null gbp: 33.3",
-  "edit rec3 null gbp: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 null gbp: 50 68.51 50 68.51",
-  "edit rec2 null gbp: 5 6.86 5 6.86",
-  "edit rec4 null gbp: 3 4.12 3 4.12",
-  "edit rec6 null gbp: 7 9.6 7 9.6",
+  "edit rec3 null eur: null null null null",
+  "edit rec1 null eur: null null null null",
+  "edit rec2 null eur: null null null null",
+  "edit rec4 null eur: null null null null",
+  "edit rec6 null eur: null null null null",
+  "new null usd: 30.27",
+  "edit rec3 null usd: 10.91 14.95 10.91 14.95",
+  "edit rec1 null usd: 45.45 62.28 45.45 62.28",
+  "edit rec2 null usd: 4.55 6.24 4.55 6.24",
+  "edit rec4 null usd: 2.73 3.75 2.73 3.75",
+  "edit rec6 null usd: 6.36 8.73 6.36 8.73",
+  "new null gbp: null",
+  "edit rec3 null gbp: null null null null",
+  "edit rec1 null gbp: null null null null",
+  "edit rec2 null gbp: null null null null",
+  "edit rec4 null gbp: null null null null",
+  "edit rec6 null gbp: null null null null",
   "new null none: null",
-  "edit rec3 null none:    ",
-  "edit rec1 null none:    ",
-  "edit rec2 null none:    ",
-  "edit rec4 null none:    ",
-  "edit rec6 null none:    ",
-  "new null jpy: 33.3",
-  "edit rec3 null jpy: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 null jpy: 50 68.51 50 68.51",
-  "edit rec2 null jpy: 5 6.86 5 6.86",
-  "edit rec4 null jpy: 3 4.12 3 4.12",
-  "edit rec6 null jpy: 7 9.6 7 9.6",
+  "edit rec3 null none: null null null null",
+  "edit rec1 null none: null null null null",
+  "edit rec2 null none: null null null null",
+  "edit rec4 null none: null null null null",
+  "edit rec6 null none: null null null null",
+  "new null jpy: null",
+  "edit rec3 null jpy: null null null null",
+  "edit rec1 null jpy: null null null null",
+  "edit rec2 null jpy: null null null null",
+  "edit rec4 null jpy: null null null null",
+  "edit rec6 null jpy: null null null null",
   "new null null: null",
-  "edit rec3 null null:    ",
-  "edit rec1 null null:    ",
-  "edit rec2 null null:    ",
-  "edit rec4 null null:    ",
-  "edit rec6 null null:    ",
+  "edit rec3 null null: null null null null",
+  "edit rec1 null null: null null null null",
+  "edit rec2 null null: null null null null",
+  "edit rec4 null null: null null null null",
+  "edit rec6 null null: null null null null",
 ]
 `;
 
@@ -546,72 +546,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
 
 exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category > recalculateLoanRecords when the loan account changes 1`] = `
 {
-  "l1 blankCur → eur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
-  "l1 blankCur → none": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
-  "l1 blankCur → null": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
   "l1 blankCur → usd": {
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
-        ],
-      },
-    },
-  },
-  "l1 eur → blankCur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
         ],
       },
     },
@@ -620,32 +566,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
-        ],
-      },
-    },
-  },
-  "l1 none → blankCur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
         ],
       },
     },
@@ -654,32 +582,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
-        ],
-      },
-    },
-  },
-  "l1 null → blankCur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
         ],
       },
     },
@@ -688,68 +598,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
-        ],
-      },
-    },
-  },
-  "l1 usd → blankCur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-      },
-    },
-  },
-  "l1 usd → eur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
-  "l1 usd → none": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
-  "l1 usd → null": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
       },
     },
@@ -1287,13 +1143,11 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -1314,7 +1168,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":30,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"usd","convertedAmount":27.27272727272727,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":30,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"usd","convertedAmount":27.27,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1327,7 +1181,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":30,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"usd","convertedAmount":27.27272727272727,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":30,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"usd","convertedAmount":27.27,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1359,14 +1213,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
   },
   "lt1 variant 0 true": {
     "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
       "loans": {
         "added": [
           "{"name":"Borrowed","amount":500,"type":"BORROW","color":-15584170,"icon":null,"orderNum":0,"accountId":"eur","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l1"}",
@@ -1393,16 +1239,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
   },
   "lt1 variant 1 true": {
     "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-      },
       "loans": {
         "added": [
           "{"name":"Edited","amount":999,"type":"BORROW","color":-15584170,"icon":null,"orderNum":0,"accountId":"gbp","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l1"}",
@@ -1419,23 +1255,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "value": "start,end",
   },
   "lt1 variant 2 true": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
+    "changes": {},
     "value": "start,end",
   },
   "lt1 variant 3 false": {
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":500,"note":"Borrowed","dateTime":1650456000000,"interest":0,"accountId":"usd","convertedAmount":454.5454545454545,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":500,"note":"Borrowed","dateTime":1650456000000,"interest":0,"accountId":"usd","convertedAmount":454.55,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1448,7 +1275,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":500,"note":"Borrowed","dateTime":1650456000000,"interest":0,"accountId":"usd","convertedAmount":454.5454545454545,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":500,"note":"Borrowed","dateTime":1650456000000,"interest":0,"accountId":"usd","convertedAmount":454.55,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1495,7 +1322,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":999,"note":"Edited","dateTime":1651320000000,"interest":0,"accountId":"gbp","convertedAmount":999,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+          "{"loanId":"l1","amount":999,"note":"Edited","dateTime":1651320000000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -1508,7 +1335,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":999,"note":"Edited","dateTime":1651320000000,"interest":0,"accountId":"gbp","convertedAmount":999,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+          "{"loanId":"l1","amount":999,"note":"Edited","dateTime":1651320000000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -1534,13 +1361,11 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -1561,7 +1386,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":50,"note":null,"dateTime":1651320000000,"interest":0,"accountId":"usd","convertedAmount":45.45454545454545,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1651320000000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1574,7 +1399,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":50,"note":null,"dateTime":1651320000000,"interest":0,"accountId":"usd","convertedAmount":45.45454545454545,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1651320000000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1660,13 +1485,11 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -1687,7 +1510,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":70,"note":"  ","dateTime":1650888000000,"interest":0,"accountId":"usd","convertedAmount":63.63636363636363,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":70,"note":"  ","dateTime":1650888000000,"interest":0,"accountId":"usd","convertedAmount":63.64,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1700,7 +1523,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":70,"note":"  ","dateTime":1650888000000,"interest":0,"accountId":"usd","convertedAmount":63.63636363636363,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":70,"note":"  ","dateTime":1650888000000,"interest":0,"accountId":"usd","convertedAmount":63.64,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1732,14 +1555,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
   },
   "s1 variant 2 true": {
     "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
       "loans": {
         "added": [
           "{"name":"Car loan","amount":1000,"type":"BORROW","color":-15584170,"icon":null,"orderNum":0,"accountId":"eur","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l1"}",
@@ -1755,7 +1570,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":1000,"note":null,"dateTime":1652788800000,"interest":0,"accountId":"usd","convertedAmount":909.090909090909,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":1000,"note":null,"dateTime":1652788800000,"interest":0,"accountId":"usd","convertedAmount":909.09,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1768,7 +1583,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":1000,"note":null,"dateTime":1652788800000,"interest":0,"accountId":"usd","convertedAmount":909.090909090909,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":1000,"note":null,"dateTime":1652788800000,"interest":0,"accountId":"usd","convertedAmount":909.09,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -1791,221 +1606,221 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
 exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans > converted amounts of new / edited records 1`] = `
 [
   "new eur eur: null",
-  "edit rec3 eur eur:    ",
-  "edit rec1 eur eur:    ",
-  "edit rec2 eur eur:    ",
-  "edit rec4 eur eur:    ",
-  "edit rec6 eur eur:    ",
-  "new eur usd: 30.272727272727266",
-  "edit rec3 eur usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 eur usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 eur usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 eur usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 eur usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
-  "new eur gbp: 33.3",
-  "edit rec3 eur gbp: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 eur gbp: 50 68.51 50 68.51",
-  "edit rec2 eur gbp: 5 6.86 5 6.86",
-  "edit rec4 eur gbp: 3 4.12 3 4.12",
-  "edit rec6 eur gbp: 7 9.6 7 9.6",
+  "edit rec3 eur eur: null null null null",
+  "edit rec1 eur eur: null null null null",
+  "edit rec2 eur eur: null null null null",
+  "edit rec4 eur eur: null null null null",
+  "edit rec6 eur eur: null null null null",
+  "new eur usd: 30.27",
+  "edit rec3 eur usd: 10.91 14.95 10.91 14.95",
+  "edit rec1 eur usd: 45.45 62.28 45.45 62.28",
+  "edit rec2 eur usd: 4.55 6.24 4.55 6.24",
+  "edit rec4 eur usd: 2.73 3.75 2.73 3.75",
+  "edit rec6 eur usd: 6.36 8.73 6.36 8.73",
+  "new eur gbp: null",
+  "edit rec3 eur gbp: null null null null",
+  "edit rec1 eur gbp: null null null null",
+  "edit rec2 eur gbp: null null null null",
+  "edit rec4 eur gbp: null null null null",
+  "edit rec6 eur gbp: null null null null",
   "new eur none: null",
-  "edit rec3 eur none:    ",
-  "edit rec1 eur none:    ",
-  "edit rec2 eur none:    ",
-  "edit rec4 eur none:    ",
-  "edit rec6 eur none:    ",
-  "new eur jpy: 33.3",
-  "edit rec3 eur jpy: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 eur jpy: 50 68.51 50 68.51",
-  "edit rec2 eur jpy: 5 6.86 5 6.86",
-  "edit rec4 eur jpy: 3 4.12 3 4.12",
-  "edit rec6 eur jpy: 7 9.6 7 9.6",
+  "edit rec3 eur none: null null null null",
+  "edit rec1 eur none: null null null null",
+  "edit rec2 eur none: null null null null",
+  "edit rec4 eur none: null null null null",
+  "edit rec6 eur none: null null null null",
+  "new eur jpy: null",
+  "edit rec3 eur jpy: null null null null",
+  "edit rec1 eur jpy: null null null null",
+  "edit rec2 eur jpy: null null null null",
+  "edit rec4 eur jpy: null null null null",
+  "edit rec6 eur jpy: null null null null",
   "new eur null: null",
-  "edit rec3 eur null:    ",
-  "edit rec1 eur null:    ",
-  "edit rec2 eur null:    ",
-  "edit rec4 eur null:    ",
-  "edit rec6 eur null:    ",
+  "edit rec3 eur null: null null null null",
+  "edit rec1 eur null: null null null null",
+  "edit rec2 eur null: null null null null",
+  "edit rec4 eur null: null null null null",
+  "edit rec6 eur null: null null null null",
   "new usd eur: 36.63",
-  "edit rec3 usd eur: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd eur: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd eur: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd eur: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd eur: 7.7 10.56 7.700000000000001 10.56",
+  "edit rec3 usd eur: 13.2 18.1 13.2 18.1",
+  "edit rec1 usd eur: 55 75.36 55 75.36",
+  "edit rec2 usd eur: 5.5 7.55 5.5 7.55",
+  "edit rec4 usd eur: 3.3 4.53 3.3 4.53",
+  "edit rec6 usd eur: 7.7 10.56 7.7 10.56",
   "new usd usd: null",
-  "edit rec3 usd usd:    ",
-  "edit rec1 usd usd:    ",
-  "edit rec2 usd usd:    ",
-  "edit rec4 usd usd:    ",
-  "edit rec6 usd usd:    ",
-  "new usd gbp: 36.63",
-  "edit rec3 usd gbp: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd gbp: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd gbp: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd gbp: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd gbp: 7.700000000000001 10.56 7.700000000000001 10.56",
+  "edit rec3 usd usd: null null null null",
+  "edit rec1 usd usd: null null null null",
+  "edit rec2 usd usd: null null null null",
+  "edit rec4 usd usd: null null null null",
+  "edit rec6 usd usd: null null null null",
+  "new usd gbp: null",
+  "edit rec3 usd gbp: null null null null",
+  "edit rec1 usd gbp: null null null null",
+  "edit rec2 usd gbp: null null null null",
+  "edit rec4 usd gbp: null null null null",
+  "edit rec6 usd gbp: null null null null",
   "new usd none: 36.63",
-  "edit rec3 usd none: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd none: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd none: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd none: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd none: 7.7 10.56 7.700000000000001 10.56",
-  "new usd jpy: 36.63",
-  "edit rec3 usd jpy: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd jpy: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd jpy: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd jpy: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd jpy: 7.700000000000001 10.56 7.700000000000001 10.56",
+  "edit rec3 usd none: 13.2 18.1 13.2 18.1",
+  "edit rec1 usd none: 55 75.36 55 75.36",
+  "edit rec2 usd none: 5.5 7.55 5.5 7.55",
+  "edit rec4 usd none: 3.3 4.53 3.3 4.53",
+  "edit rec6 usd none: 7.7 10.56 7.7 10.56",
+  "new usd jpy: null",
+  "edit rec3 usd jpy: null null null null",
+  "edit rec1 usd jpy: null null null null",
+  "edit rec2 usd jpy: null null null null",
+  "edit rec4 usd jpy: null null null null",
+  "edit rec6 usd jpy: null null null null",
   "new usd null: 36.63",
-  "edit rec3 usd null: 13.200000000000001 18.095000000000006 13.200000000000001 18.095000000000006",
-  "edit rec1 usd null: 55.00000000000001 75.36100000000002 55.00000000000001 75.36100000000002",
-  "edit rec2 usd null: 5.5 7.546000000000001 5.5 7.546000000000001",
-  "edit rec4 usd null: 3.3000000000000003 4.532000000000001 3.3000000000000003 4.532000000000001",
-  "edit rec6 usd null: 7.7 10.56 7.700000000000001 10.56",
-  "new gbp eur: 33.3",
-  "edit rec3 gbp eur: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 gbp eur: 50 68.51 50 68.51",
-  "edit rec2 gbp eur: 5 6.86 5 6.86",
-  "edit rec4 gbp eur: 3 4.12 3 4.12",
-  "edit rec6 gbp eur: 7.7 10.56 7 9.6",
-  "new gbp usd: 30.272727272727266",
-  "edit rec3 gbp usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 gbp usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 gbp usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 gbp usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 gbp usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
+  "edit rec3 usd null: 13.2 18.1 13.2 18.1",
+  "edit rec1 usd null: 55 75.36 55 75.36",
+  "edit rec2 usd null: 5.5 7.55 5.5 7.55",
+  "edit rec4 usd null: 3.3 4.53 3.3 4.53",
+  "edit rec6 usd null: 7.7 10.56 7.7 10.56",
+  "new gbp eur: null",
+  "edit rec3 gbp eur: null null null null",
+  "edit rec1 gbp eur: null null null null",
+  "edit rec2 gbp eur: null null null null",
+  "edit rec4 gbp eur: null null null null",
+  "edit rec6 gbp eur: 7.7 10.56 null null",
+  "new gbp usd: null",
+  "edit rec3 gbp usd: null null null null",
+  "edit rec1 gbp usd: 45.45 62.28 null null",
+  "edit rec2 gbp usd: null null null null",
+  "edit rec4 gbp usd: null null null null",
+  "edit rec6 gbp usd: null null null null",
   "new gbp gbp: null",
-  "edit rec3 gbp gbp:    ",
-  "edit rec1 gbp gbp:    ",
-  "edit rec2 gbp gbp:    ",
-  "edit rec4 gbp gbp:    ",
-  "edit rec6 gbp gbp:    ",
-  "new gbp none: 33.3",
-  "edit rec3 gbp none: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 gbp none: 50 68.51 50 68.51",
-  "edit rec2 gbp none: 5 6.86 5 6.86",
-  "edit rec4 gbp none: 3 4.12 3 4.12",
-  "edit rec6 gbp none: 7.7 10.56 7 9.6",
-  "new gbp jpy: 33.3",
-  "edit rec3 gbp jpy: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 gbp jpy: 50 68.51 50 68.51",
-  "edit rec2 gbp jpy: 5 6.86 5 6.86",
-  "edit rec4 gbp jpy: 3 4.12 3 4.12",
-  "edit rec6 gbp jpy: 7 9.6 7 9.6",
-  "new gbp null: 33.3",
-  "edit rec3 gbp null: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 gbp null: 50 68.51 50 68.51",
-  "edit rec2 gbp null: 5 6.86 5 6.86",
-  "edit rec4 gbp null: 3 4.12 3 4.12",
-  "edit rec6 gbp null: 7.7 10.56 7 9.6",
+  "edit rec3 gbp gbp: null null null null",
+  "edit rec1 gbp gbp: null null null null",
+  "edit rec2 gbp gbp: null null null null",
+  "edit rec4 gbp gbp: null null null null",
+  "edit rec6 gbp gbp: null null null null",
+  "new gbp none: null",
+  "edit rec3 gbp none: null null null null",
+  "edit rec1 gbp none: null null null null",
+  "edit rec2 gbp none: null null null null",
+  "edit rec4 gbp none: null null null null",
+  "edit rec6 gbp none: 7.7 10.56 null null",
+  "new gbp jpy: null",
+  "edit rec3 gbp jpy: null null null null",
+  "edit rec1 gbp jpy: null null null null",
+  "edit rec2 gbp jpy: null null null null",
+  "edit rec4 gbp jpy: null null null null",
+  "edit rec6 gbp jpy: null null null null",
+  "new gbp null: null",
+  "edit rec3 gbp null: null null null null",
+  "edit rec1 gbp null: null null null null",
+  "edit rec2 gbp null: null null null null",
+  "edit rec4 gbp null: null null null null",
+  "edit rec6 gbp null: 7.7 10.56 null null",
   "new none eur: null",
-  "edit rec3 none eur:    ",
-  "edit rec1 none eur:    ",
-  "edit rec2 none eur:    ",
-  "edit rec4 none eur:    ",
-  "edit rec6 none eur:    ",
-  "new none usd: 30.272727272727266",
-  "edit rec3 none usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 none usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 none usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 none usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 none usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
-  "new none gbp: 33.3",
-  "edit rec3 none gbp: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 none gbp: 50 68.51 50 68.51",
-  "edit rec2 none gbp: 5 6.86 5 6.86",
-  "edit rec4 none gbp: 3 4.12 3 4.12",
-  "edit rec6 none gbp: 7 9.6 7 9.6",
+  "edit rec3 none eur: null null null null",
+  "edit rec1 none eur: null null null null",
+  "edit rec2 none eur: null null null null",
+  "edit rec4 none eur: null null null null",
+  "edit rec6 none eur: null null null null",
+  "new none usd: 30.27",
+  "edit rec3 none usd: 10.91 14.95 10.91 14.95",
+  "edit rec1 none usd: 45.45 62.28 45.45 62.28",
+  "edit rec2 none usd: 4.55 6.24 4.55 6.24",
+  "edit rec4 none usd: 2.73 3.75 2.73 3.75",
+  "edit rec6 none usd: 6.36 8.73 6.36 8.73",
+  "new none gbp: null",
+  "edit rec3 none gbp: null null null null",
+  "edit rec1 none gbp: null null null null",
+  "edit rec2 none gbp: null null null null",
+  "edit rec4 none gbp: null null null null",
+  "edit rec6 none gbp: null null null null",
   "new none none: null",
-  "edit rec3 none none:    ",
-  "edit rec1 none none:    ",
-  "edit rec2 none none:    ",
-  "edit rec4 none none:    ",
-  "edit rec6 none none:    ",
-  "new none jpy: 33.3",
-  "edit rec3 none jpy: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 none jpy: 50 68.51 50 68.51",
-  "edit rec2 none jpy: 5 6.86 5 6.86",
-  "edit rec4 none jpy: 3 4.12 3 4.12",
-  "edit rec6 none jpy: 7 9.6 7 9.6",
+  "edit rec3 none none: null null null null",
+  "edit rec1 none none: null null null null",
+  "edit rec2 none none: null null null null",
+  "edit rec4 none none: null null null null",
+  "edit rec6 none none: null null null null",
+  "new none jpy: null",
+  "edit rec3 none jpy: null null null null",
+  "edit rec1 none jpy: null null null null",
+  "edit rec2 none jpy: null null null null",
+  "edit rec4 none jpy: null null null null",
+  "edit rec6 none jpy: null null null null",
   "new none null: null",
-  "edit rec3 none null:    ",
-  "edit rec1 none null:    ",
-  "edit rec2 none null:    ",
-  "edit rec4 none null:    ",
-  "edit rec6 none null:    ",
-  "new jpy eur: 33.3",
-  "edit rec3 jpy eur: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 jpy eur: 50 68.51 50 68.51",
-  "edit rec2 jpy eur: 5 6.86 5 6.86",
-  "edit rec4 jpy eur: 3 4.12 3 4.12",
-  "edit rec6 jpy eur: 7.7 10.56 7 9.6",
-  "new jpy usd: 30.272727272727266",
-  "edit rec3 jpy usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 jpy usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 jpy usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 jpy usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 jpy usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
-  "new jpy gbp: 33.3",
-  "edit rec3 jpy gbp: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 jpy gbp: 50 68.51 50 68.51",
-  "edit rec2 jpy gbp: 5 6.86 5 6.86",
-  "edit rec4 jpy gbp: 3 4.12 3 4.12",
-  "edit rec6 jpy gbp: 7 9.6 7 9.6",
-  "new jpy none: 33.3",
-  "edit rec3 jpy none: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 jpy none: 50 68.51 50 68.51",
-  "edit rec2 jpy none: 5 6.86 5 6.86",
-  "edit rec4 jpy none: 3 4.12 3 4.12",
-  "edit rec6 jpy none: 7.7 10.56 7 9.6",
+  "edit rec3 none null: null null null null",
+  "edit rec1 none null: null null null null",
+  "edit rec2 none null: null null null null",
+  "edit rec4 none null: null null null null",
+  "edit rec6 none null: null null null null",
+  "new jpy eur: null",
+  "edit rec3 jpy eur: null null null null",
+  "edit rec1 jpy eur: null null null null",
+  "edit rec2 jpy eur: null null null null",
+  "edit rec4 jpy eur: null null null null",
+  "edit rec6 jpy eur: 7.7 11 null null",
+  "new jpy usd: null",
+  "edit rec3 jpy usd: null null null null",
+  "edit rec1 jpy usd: 45.45 62 null null",
+  "edit rec2 jpy usd: null null null null",
+  "edit rec4 jpy usd: null null null null",
+  "edit rec6 jpy usd: null null null null",
+  "new jpy gbp: null",
+  "edit rec3 jpy gbp: null null null null",
+  "edit rec1 jpy gbp: null null null null",
+  "edit rec2 jpy gbp: null null null null",
+  "edit rec4 jpy gbp: null null null null",
+  "edit rec6 jpy gbp: null null null null",
+  "new jpy none: null",
+  "edit rec3 jpy none: null null null null",
+  "edit rec1 jpy none: null null null null",
+  "edit rec2 jpy none: null null null null",
+  "edit rec4 jpy none: null null null null",
+  "edit rec6 jpy none: 7.7 11 null null",
   "new jpy jpy: null",
-  "edit rec3 jpy jpy:    ",
-  "edit rec1 jpy jpy:    ",
-  "edit rec2 jpy jpy:    ",
-  "edit rec4 jpy jpy:    ",
-  "edit rec6 jpy jpy:    ",
-  "new jpy null: 33.3",
-  "edit rec3 jpy null: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 jpy null: 50 68.51 50 68.51",
-  "edit rec2 jpy null: 5 6.86 5 6.86",
-  "edit rec4 jpy null: 3 4.12 3 4.12",
-  "edit rec6 jpy null: 7.7 10.56 7 9.6",
+  "edit rec3 jpy jpy: null null null null",
+  "edit rec1 jpy jpy: null null null null",
+  "edit rec2 jpy jpy: null null null null",
+  "edit rec4 jpy jpy: null null null null",
+  "edit rec6 jpy jpy: null null null null",
+  "new jpy null: null",
+  "edit rec3 jpy null: null null null null",
+  "edit rec1 jpy null: null null null null",
+  "edit rec2 jpy null: null null null null",
+  "edit rec4 jpy null: null null null null",
+  "edit rec6 jpy null: 7.7 11 null null",
   "new null eur: null",
-  "edit rec3 null eur:    ",
-  "edit rec1 null eur:    ",
-  "edit rec2 null eur:    ",
-  "edit rec4 null eur:    ",
-  "edit rec6 null eur:    ",
-  "new null usd: 30.272727272727266",
-  "edit rec3 null usd: 10.909090909090908 14.954545454545457 10.909090909090908 14.954545454545457",
-  "edit rec1 null usd: 45.45 62.27559000000001 45.45454545454545 62.28181818181818",
-  "edit rec2 null usd: 4.545454545454545 6.236363636363636 4.545454545454545 6.236363636363636",
-  "edit rec4 null usd: 2.727272727272727 3.745454545454545 2.727272727272727 3.745454545454545",
-  "edit rec6 null usd: 6.363636363636363 8.727272727272727 6.363636363636363 8.727272727272727",
-  "new null gbp: 33.3",
-  "edit rec3 null gbp: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 null gbp: 50 68.51 50 68.51",
-  "edit rec2 null gbp: 5 6.86 5 6.86",
-  "edit rec4 null gbp: 3 4.12 3 4.12",
-  "edit rec6 null gbp: 7 9.6 7 9.6",
+  "edit rec3 null eur: null null null null",
+  "edit rec1 null eur: null null null null",
+  "edit rec2 null eur: null null null null",
+  "edit rec4 null eur: null null null null",
+  "edit rec6 null eur: null null null null",
+  "new null usd: 30.27",
+  "edit rec3 null usd: 10.91 14.95 10.91 14.95",
+  "edit rec1 null usd: 45.45 62.28 45.45 62.28",
+  "edit rec2 null usd: 4.55 6.24 4.55 6.24",
+  "edit rec4 null usd: 2.73 3.75 2.73 3.75",
+  "edit rec6 null usd: 6.36 8.73 6.36 8.73",
+  "new null gbp: null",
+  "edit rec3 null gbp: null null null null",
+  "edit rec1 null gbp: null null null null",
+  "edit rec2 null gbp: null null null null",
+  "edit rec4 null gbp: null null null null",
+  "edit rec6 null gbp: null null null null",
   "new null none: null",
-  "edit rec3 null none:    ",
-  "edit rec1 null none:    ",
-  "edit rec2 null none:    ",
-  "edit rec4 null none:    ",
-  "edit rec6 null none:    ",
-  "new null jpy: 33.3",
-  "edit rec3 null jpy: 12 16.450000000000003 12 16.450000000000003",
-  "edit rec1 null jpy: 50 68.51 50 68.51",
-  "edit rec2 null jpy: 5 6.86 5 6.86",
-  "edit rec4 null jpy: 3 4.12 3 4.12",
-  "edit rec6 null jpy: 7 9.6 7 9.6",
+  "edit rec3 null none: null null null null",
+  "edit rec1 null none: null null null null",
+  "edit rec2 null none: null null null null",
+  "edit rec4 null none: null null null null",
+  "edit rec6 null none: null null null null",
+  "new null jpy: null",
+  "edit rec3 null jpy: null null null null",
+  "edit rec1 null jpy: null null null null",
+  "edit rec2 null jpy: null null null null",
+  "edit rec4 null jpy: null null null null",
+  "edit rec6 null jpy: null null null null",
   "new null null: null",
-  "edit rec3 null null:    ",
-  "edit rec1 null null:    ",
-  "edit rec2 null null:    ",
-  "edit rec4 null null:    ",
-  "edit rec6 null null:    ",
+  "edit rec3 null null: null null null null",
+  "edit rec1 null null: null null null null",
+  "edit rec2 null null: null null null null",
+  "edit rec4 null null: null null null null",
+  "edit rec6 null null: null null null null",
 ]
 `;
 
@@ -2250,72 +2065,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
 
 exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans > recalculateLoanRecords when the loan account changes 1`] = `
 {
-  "l1 blankCur → eur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
-  "l1 blankCur → none": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
-  "l1 blankCur → null": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
   "l1 blankCur → usd": {
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
-        ],
-      },
-    },
-  },
-  "l1 eur → blankCur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
         ],
       },
     },
@@ -2324,32 +2085,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
-        ],
-      },
-    },
-  },
-  "l1 none → blankCur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
         ],
       },
     },
@@ -2358,32 +2101,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
-        ],
-      },
-    },
-  },
-  "l1 null → blankCur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
         ],
       },
     },
@@ -2392,68 +2117,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
-        ],
-      },
-    },
-  },
-  "l1 usd → blankCur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-      },
-    },
-  },
-  "l1 usd → eur": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
-  "l1 usd → none": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
-  },
-  "l1 usd → null": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
       },
     },
@@ -2841,13 +2512,11 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -2868,7 +2537,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":30,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"usd","convertedAmount":27.27272727272727,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":30,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"usd","convertedAmount":27.27,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -2881,7 +2550,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":30,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"usd","convertedAmount":27.27272727272727,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":30,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"usd","convertedAmount":27.27,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -2913,14 +2582,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
   },
   "lt1 variant 0 true": {
     "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
       "loans": {
         "added": [
           "{"name":"Borrowed","amount":500,"type":"BORROW","color":-15584170,"icon":null,"orderNum":0,"accountId":"eur","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l1"}",
@@ -2947,16 +2608,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
   },
   "lt1 variant 1 true": {
     "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
-          "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
-        ],
-      },
       "loans": {
         "added": [
           "{"name":"Edited","amount":999,"type":"BORROW","color":-15584170,"icon":null,"orderNum":0,"accountId":"gbp","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l1"}",
@@ -2973,23 +2624,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "value": "start,end",
   },
   "lt1 variant 2 true": {
-    "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
-    },
+    "changes": {},
     "value": "start,end",
   },
   "lt1 variant 3 false": {
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":500,"note":"Borrowed","dateTime":1650456000000,"interest":0,"accountId":"usd","convertedAmount":454.5454545454545,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":500,"note":"Borrowed","dateTime":1650456000000,"interest":0,"accountId":"usd","convertedAmount":454.55,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -3002,7 +2644,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":500,"note":"Borrowed","dateTime":1650456000000,"interest":0,"accountId":"usd","convertedAmount":454.5454545454545,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":500,"note":"Borrowed","dateTime":1650456000000,"interest":0,"accountId":"usd","convertedAmount":454.55,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -3049,7 +2691,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":999,"note":"Edited","dateTime":1651320000000,"interest":0,"accountId":"gbp","convertedAmount":999,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+          "{"loanId":"l1","amount":999,"note":"Edited","dateTime":1651320000000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -3062,7 +2704,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":999,"note":"Edited","dateTime":1651320000000,"interest":0,"accountId":"gbp","convertedAmount":999,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+          "{"loanId":"l1","amount":999,"note":"Edited","dateTime":1651320000000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -3088,13 +2730,11 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -3115,7 +2755,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":50,"note":null,"dateTime":1651320000000,"interest":0,"accountId":"usd","convertedAmount":45.45454545454545,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1651320000000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -3128,7 +2768,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":50,"note":null,"dateTime":1651320000000,"interest":0,"accountId":"usd","convertedAmount":45.45454545454545,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1651320000000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -3214,13 +2854,11 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":13.200000000000001,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3000000000000003,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
+          "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":3.3,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":5.5,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
         "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
@@ -3241,7 +2879,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":70,"note":"  ","dateTime":1650888000000,"interest":0,"accountId":"usd","convertedAmount":63.63636363636363,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":70,"note":"  ","dateTime":1650888000000,"interest":0,"accountId":"usd","convertedAmount":63.64,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -3254,7 +2892,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":70,"note":"  ","dateTime":1650888000000,"interest":0,"accountId":"usd","convertedAmount":63.63636363636363,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":70,"note":"  ","dateTime":1650888000000,"interest":0,"accountId":"usd","convertedAmount":63.64,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -3286,14 +2924,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
   },
   "s1 variant 2 true": {
     "changes": {
-      "loan_records": {
-        "added": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":12,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-        "removed": [
-          "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
-        ],
-      },
       "loans": {
         "added": [
           "{"name":"Car loan","amount":1000,"type":"BORROW","color":-15584170,"icon":null,"orderNum":0,"accountId":"eur","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l1"}",
@@ -3309,7 +2939,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":1000,"note":null,"dateTime":1652788800000,"interest":0,"accountId":"usd","convertedAmount":909.090909090909,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":1000,"note":null,"dateTime":1652788800000,"interest":0,"accountId":"usd","convertedAmount":909.09,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
@@ -3322,7 +2952,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "loan_records": {
         "added": [
-          "{"loanId":"l1","amount":1000,"note":null,"dateTime":1652788800000,"interest":0,"accountId":"usd","convertedAmount":909.090909090909,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
+          "{"loanId":"l1","amount":1000,"note":null,"dateTime":1652788800000,"interest":0,"accountId":"usd","convertedAmount":909.09,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",
         ],
         "removed": [
           "{"loanId":"l1","amount":12,"note":null,"dateTime":1646128800000,"interest":0,"accountId":"gbp","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec3"}",

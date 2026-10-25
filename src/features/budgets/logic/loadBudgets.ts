@@ -5,7 +5,7 @@
  * the expenses converted to the base currency (`exchange`).
  */
 import { setStartDayOfMonth } from '@ivy/core/appContext';
-import { exchange } from '@ivy/core/money/exchange';
+import { exchange, recordMissingRate } from '@ivy/core/money/exchange';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
 import { findAll as findAllCategories } from '@ivy/features/categories/data/categories';
@@ -17,6 +17,7 @@ import { findTransactionsBetween, TransactionType } from '@ivy/features/transact
 import { findAll as findAllBudgets, type Budget } from '../data/budgets';
 import {
   appBudgetMax,
+  budgetsMissingCurrencies,
   calculateSpentAmount,
   calculateTotalRemainingBudget,
   categoryBudgetsTotal,
@@ -43,6 +44,8 @@ export interface BudgetsOverview {
   readonly categoryBudgetsTotal: number;
   readonly appBudgetMax: number;
   readonly totalRemainingBudget: number;
+  /** currencies of expenses left out of the spent amounts (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 export async function loadBudgetsOverview(): Promise<BudgetsOverview> {
@@ -68,6 +71,7 @@ export async function loadBudgetsOverview(): Promise<BudgetsOverview> {
     categoryBudgetsTotal: categoryTotal,
     appBudgetMax: appBudgetMax(budgets),
     totalRemainingBudget: calculateTotalRemainingBudget(displayBudgets, categoryTotal),
+    missingCurrencies: budgetsMissingCurrencies(budgets, transactions),
   };
 }
 
@@ -85,20 +89,25 @@ async function monthTransactions(
   const { from, to } = toClosedRange(timeRange);
   const transactions: BudgetTransaction[] = [];
   for (const it of await findTransactionsBetween(from, to)) {
-    const baseAmount =
-      it.type === TransactionType.EXPENSE
-        ? ((
-            await exchange(
-              { baseCurrency, fromCurrency: trnCurrency(it.accountId, accounts, baseCurrency) },
-              trnValue(it),
-            )
-          )?.toNumber() ?? null)
-        : null;
+    let baseAmount: number | null = null;
+    let missingRateCurrency: string | null = null;
+    if (it.type === TransactionType.EXPENSE) {
+      const data = { baseCurrency, fromCurrency: trnCurrency(it.accountId, accounts, baseCurrency) };
+      const exchanged = await exchange(data, trnValue(it));
+      if (exchanged == null) {
+        // an expense without an exchange rate is left out of the spent amounts
+        const missing = new Set<string>();
+        await recordMissingRate(missing, data, trnValue(it));
+        missingRateCurrency = [...missing][0] ?? null;
+      }
+      baseAmount = exchanged?.toNumber() ?? null;
+    }
     transactions.push({
       type: TYPE_TAG[it.type],
       accountId: it.accountId,
       categoryId: it.categoryId,
       baseAmount,
+      missingRateCurrency,
     });
   }
   return { timeRange, transactions };

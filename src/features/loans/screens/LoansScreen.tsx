@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { LoanCard, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
+import { LoanCard, MissingRatesBanner, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
 import {
   Card,
   EmptyState,
@@ -50,6 +50,7 @@ export function LoansScreen(): ReactNode {
   const header = (
     <View style={{ gap: space.l, paddingBottom: space.l }}>
       <OweSummary owe={state.totalOweAmount} owed={state.totalOwedAmount} />
+      <MissingRatesBanner currencies={state.missingCurrencies} />
       <Segmented options={TAB_OPTIONS} value={state.selectedTab} onChange={state.setTab} />
     </View>
   );

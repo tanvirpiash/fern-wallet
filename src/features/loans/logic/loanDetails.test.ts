@@ -11,6 +11,7 @@ import * as loanRecords from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import * as loans from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
+import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { loadLoanDetails, loanAmounts } from './loanDetails';
 
 const loan = (overrides: Partial<Loan> = {}): Loan => ({
@@ -125,6 +126,8 @@ describe('loadLoanDetails', () => {
       record({ id: 'r2', amount: 20, interest: true, dateTime: Instant.ofEpochMilli(1_000) }),
     ]);
     await transactions.saveMany([transaction({ id: 't1' }), transaction({ id: 't2', loanRecordId: 'r1' })]);
+    // the EUR records have no stored conversion: they're converted to the loan's USD when read (1 EUR = 1.25 USD)
+    await saveRate({ baseCurrency: 'EUR', currency: 'USD', rate: 1.25, manualOverride: false });
 
     const data = await loadLoanDetails('l1');
 
@@ -132,7 +135,7 @@ describe('loadLoanDetails', () => {
     expect(data.baseCurrency).toBe('USD');
     expect(data.selectedLoanAccount?.id).toBe('a1');
     expect(data.createLoanTransaction).toBe(true);
-    expect(data).toMatchObject({ amountPaid: 100, loanAmountPaid: 20, loanTotalAmount: 1000 });
+    expect(data).toMatchObject({ amountPaid: 125, loanAmountPaid: 25, loanTotalAmount: 1000, missingCurrencies: [] });
     expect(
       data.displayLoanRecords.map((it) => ({
         id: it.loanRecord.id,
@@ -145,6 +148,19 @@ describe('loadLoanDetails', () => {
       { id: 'r1', account: 'a2', recordCurrency: 'EUR', loanCurrency: 'USD', transaction: true },
       { id: 'r2', account: null, recordCurrency: 'EUR', loanCurrency: 'USD', transaction: false },
     ]);
+  });
+
+  it('a record in another currency without an exchange rate is left out of the amounts (never 1:1)', async () => {
+    await accounts.saveMany([account({ id: 'a1', currency: 'USD' }), account({ id: 'jpy', currency: 'JPY' })]);
+    await loans.save(loan({ accountId: 'a1' }));
+    await loanRecords.saveMany([
+      record({ id: 'r1', accountId: 'a1', amount: 100 }),
+      record({ id: 'r2', accountId: 'jpy', amount: 5000 }),
+    ]);
+    const data = await loadLoanDetails('l1');
+    expect(data).toMatchObject({ amountPaid: 100, loanTotalAmount: 1000, missingCurrencies: ['JPY'] });
+    // the record is still listed
+    expect(data.displayLoanRecords.map((it) => it.loanRecord.id)).toEqual(['r1', 'r2']);
   });
 
   it("uses the base currency without an account; no main transaction; deleted transactions don't count", async () => {

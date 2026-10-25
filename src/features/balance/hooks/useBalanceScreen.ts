@@ -45,6 +45,8 @@ export function useBalanceScreen() {
     currentBalance: data?.currentBalance ?? 0.0,
     plannedPaymentsAmount: data?.plannedPaymentsAmount ?? 0.0,
     balanceAfterPlannedPayments: data?.balanceAfterPlannedPayments ?? 0.0,
+    /** currencies left out of the numbers (no exchange rate) */
+    missingCurrencies: data?.missingCurrencies ?? [],
     setPeriod: restart,
     nextMonth: () => step(1),
     previousMonth: () => step(-1),

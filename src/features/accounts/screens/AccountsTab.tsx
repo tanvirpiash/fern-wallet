@@ -6,7 +6,14 @@
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { t } from '@ivy/core/i18n';
-import { AccountCard, AccountRow, openAccountTransactions, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
+import {
+  AccountCard,
+  AccountRow,
+  MissingRatesBanner,
+  openAccountTransactions,
+  ReorderItemLabel,
+  ReorderSheet,
+} from '@ivy/fern/components';
 import {
   Card,
   Divider,
@@ -66,6 +73,7 @@ export function AccountsTab({
 
   const loaded = state.data != null;
   const hasAccounts = state.accountsData.length > 0;
+  const missingCurrencies = state.data?.missingCurrencies ?? [];
   const openReorder = (): void => state.setReorderVisible(true);
 
   const renderItem = ({ item, index }: { item: AccountTabItem; index: number }): ReactNode => {
@@ -107,13 +115,16 @@ export function AccountsTab({
           state.compactAccountsModeEnabled ? undefined : () => <View style={{ height: space.s }} />
         }
         ListHeaderComponent={
-          loaded && hasAccounts && !state.hideTotalBalance ? (
-            <View style={{ paddingBottom: space.xxl }}>
-              <TotalBalanceCard
-                currency={state.baseCurrency}
-                total={state.data?.totalBalanceWithoutExcluded ?? 0}
-                totalWithExcluded={state.data?.totalBalanceWithExcluded ?? 0}
-              />
+          loaded && hasAccounts && (!state.hideTotalBalance || missingCurrencies.length > 0) ? (
+            <View style={{ paddingBottom: space.xxl, gap: space.l }}>
+              {!state.hideTotalBalance && (
+                <TotalBalanceCard
+                  currency={state.baseCurrency}
+                  total={state.data?.totalBalanceWithoutExcluded ?? 0}
+                  totalWithExcluded={state.data?.totalBalanceWithExcluded ?? 0}
+                />
+              )}
+              <MissingRatesBanner currencies={missingCurrencies} />
             </View>
           ) : undefined
         }

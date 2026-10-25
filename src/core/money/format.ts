@@ -3,7 +3,8 @@
  * `String.format`): the app locale's grouping / decimal separators, HALF_EVEN rounding in `DecimalFormat`, HALF_UP in
  * `"%.2f".format(x)`.
  *
- *   formatAmount(1234.5, 'EUR')     // "1,234.50"  (fiat: #,##0.00)
+ *   formatAmount(1234.5, 'EUR')     // "1,234.50"  (fiat: the currency's decimals, #,##0.00)
+ *   formatAmount(1234.5, 'JPY')     // "1,234"     (JPY has no decimals; KWD 3: "1,234.500")
  *   formatAmount(0.00012, 'BTC')    // "0.00012"   (crypto: up to 9 decimals, trailing zeros dropped)
  *   formatDigits(12.345, 2)         // "12.35"     ("%.2f")
  *   shortenAmount(1_250_000)        // "1.25m"
@@ -11,7 +12,7 @@
 import { Decimal } from 'decimal.js';
 import { doubleToString } from '@ivy/core/doubleToString';
 import { Locale } from '@ivy/core/i18n/locale';
-import { currencyInfo } from './currency';
+import { currencyInfo, decimalPlaces } from './currency';
 
 // ---------------------------------------------------------------- java.text.DecimalFormat
 
@@ -131,7 +132,9 @@ function formatCrypto(value: number): string {
 
 /**
  * Kotlin `Double.format(currencyCode)`: crypto currencies with up to 9 decimals (no dangling separator, "0" when
- * empty), everything else (fiat, blank or unknown codes) as `#,##0.00`.
+ * empty), everything else with the currency's own decimals, HALF_EVEN (`#,##0.00`; JPY `#,##0`, KWD `#,##0.000`;
+ * blank or unknown codes 2). Kotlin printed every fiat currency with 2 (user decision 2026-10-25). Stored values keep
+ * their decimals: 1,234.5 JPY shows as "1,234".
  */
 export function formatAmount(value: number, currencyCode: string): string {
   return noNegativeZero(formatAmountText(value, currencyCode));
@@ -149,7 +152,8 @@ function formatAmountText(value: number, currencyCode: string): string {
     }
     return result.length === 0 ? '0' : result;
   }
-  return formatDecimal(value, '#,##0.00');
+  const decimals = decimalPlaces(currencyCode);
+  return formatDecimal(value, decimals > 0 ? `#,##0.${'0'.repeat(decimals)}` : '#,##0');
 }
 
 /** Whether `formatAmount(value, currencyCode)` shows zero ("0.00", "0"): e.g. a cashflow of 0.004 or -5.5e-17. */

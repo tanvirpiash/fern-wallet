@@ -4,9 +4,11 @@
  * paying / skipping a planned transaction.
  *
  * Kotlin quirks kept: the totals read the raw tables (`*Dao`, not the repository rules) and convert with the
- * deprecated exchange helper (`sumInBaseCurrency`: codes compared as stored, missing rate = 1:1).
+ * deprecated exchange helper (`sumInBaseCurrency`: codes compared as stored). A rule / transaction without an exchange
+ * rate is left out of the totals; its currency is listed in `missingCurrencies` (user decision 2026-10-25).
  */
 import { transaction } from '@ivy/core/db/database';
+import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
 import { nowInstant } from '@ivy/core/time/clock';
 import { type FromToTimeRange, rangeFrom, rangeTo } from '@ivy/core/time/period';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -44,6 +46,8 @@ export interface PlannedPayments {
   readonly recurring: readonly rules.PlannedPaymentRule[];
   readonly recurringIncome: number;
   readonly recurringExpenses: number;
+  /** currencies left out of the totals (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 export async function loadPlannedPayments(): Promise<PlannedPayments> {
@@ -52,16 +56,18 @@ export async function loadPlannedPayments(): Promise<PlannedPayments> {
   const accountList = await accounts.findAll();
   const oneTime = await rules.findAllByOneTime(true);
   const recurring = await rules.findAllByOneTime(false);
+  const missing: MissingRates = new Set();
   return {
     currency,
     categories,
     accounts: accountList,
     oneTime,
     recurring,
-    oneTimeIncome: await oneTimeIncome(),
-    oneTimeExpenses: await oneTimeExpenses(),
-    recurringIncome: await recurringIncome(),
-    recurringExpenses: await recurringExpenses(),
+    oneTimeIncome: await oneTimeIncome(missing),
+    oneTimeExpenses: await oneTimeExpenses(missing),
+    recurringIncome: await recurringIncome(missing),
+    recurringExpenses: await recurringExpenses(missing),
+    missingCurrencies: missingCurrencies(missing),
   };
 }
 
@@ -73,23 +79,21 @@ const AVG_DAYS_IN_MONTH = 30.436875;
  * Kotlin `plannedPaymentsAmountFor(range)`: the planned (due) transactions of the range in the base currency, income
  * positive, expenses negative, transfers 0 (raw rows: every not-deleted row with a due date in the range).
  */
-export async function plannedPaymentsAmountFor(range: FromToTimeRange): Promise<number> {
+export async function plannedPaymentsAmountFor(range: FromToTimeRange, missing?: MissingRates): Promise<number> {
   const baseCurrency = (await settings.findFirst()).currency;
   const currencies = await accountCurrencies();
 
   const dueTrns = await transactions.findAllDueToBetween(rangeFrom(range), rangeTo(range));
   let sum = 0;
   for (const it of dueTrns) {
-    const amount = await accountAmountInBaseCurrency(it.amount, it.accountId, baseCurrency, currencies);
+    if (it.type === TransactionType.TRANSFER) continue; // transfers count 0
+    const amount = (await accountAmountInBaseCurrency(it.amount, it.accountId, baseCurrency, currencies, missing)) ?? 0;
     switch (it.type) {
       case TransactionType.INCOME:
         sum += amount;
         break;
       case TransactionType.EXPENSE:
         sum += -amount;
-        break;
-      case TransactionType.TRANSFER:
-        sum += 0.0;
         break;
     }
   }
@@ -99,48 +103,63 @@ export async function plannedPaymentsAmountFor(range: FromToTimeRange): Promise<
 const ofType = (list: readonly PlannedPaymentRule[], type: TransactionType) => list.filter((it) => it.type === type);
 
 /** Kotlin `oneTimeIncome()` */
-export async function oneTimeIncome(): Promise<number> {
-  return sumInBaseCurrency(ofType(await rules.findAllByOneTime(true), TransactionType.INCOME));
+export async function oneTimeIncome(missing?: MissingRates): Promise<number> {
+  return sumInBaseCurrency(ofType(await rules.findAllByOneTime(true), TransactionType.INCOME), missing);
 }
 
 /** Kotlin `oneTimeExpenses()` */
-export async function oneTimeExpenses(): Promise<number> {
-  return sumInBaseCurrency(ofType(await rules.findAllByOneTime(true), TransactionType.EXPENSE));
+export async function oneTimeExpenses(missing?: MissingRates): Promise<number> {
+  return sumInBaseCurrency(ofType(await rules.findAllByOneTime(true), TransactionType.EXPENSE), missing);
 }
 
 /** Kotlin `recurringIncome()` (per month) */
-export async function recurringIncome(): Promise<number> {
-  return sumRecurringForMonthInBaseCurrency(ofType(await rules.findAllByOneTime(false), TransactionType.INCOME));
+export async function recurringIncome(missing?: MissingRates): Promise<number> {
+  return sumRecurringForMonthInBaseCurrency(
+    ofType(await rules.findAllByOneTime(false), TransactionType.INCOME),
+    missing,
+  );
 }
 
 /** Kotlin `recurringExpenses()` (per month) */
-export async function recurringExpenses(): Promise<number> {
-  return sumRecurringForMonthInBaseCurrency(ofType(await rules.findAllByOneTime(false), TransactionType.EXPENSE));
+export async function recurringExpenses(missing?: MissingRates): Promise<number> {
+  return sumRecurringForMonthInBaseCurrency(
+    ofType(await rules.findAllByOneTime(false), TransactionType.EXPENSE),
+    missing,
+  );
 }
 
-async function sumRecurringForMonthInBaseCurrency(list: readonly PlannedPaymentRule[]): Promise<number> {
+async function sumRecurringForMonthInBaseCurrency(
+  list: readonly PlannedPaymentRule[],
+  missing?: MissingRates,
+): Promise<number> {
   const currencies = await accountCurrencies();
   const baseCurrency = (await settings.findFirst()).currency;
 
   let sum = 0;
   for (const it of list) {
-    sum += await amountForMonthInBaseCurrency(it, baseCurrency, currencies);
+    sum += await amountForMonthInBaseCurrency(it, baseCurrency, currencies, missing);
   }
   return sum;
 }
 
-/** Kotlin `amountForMonthInBaseCurrency`: a recurring rule's amount per month (rules without a valid interval as is). */
+/**
+ * Kotlin `amountForMonthInBaseCurrency`: a recurring rule's amount per month (rules without a valid interval as is);
+ * 0 without an exchange rate (left out).
+ */
 async function amountForMonthInBaseCurrency(
   plannedPayment: PlannedPaymentRule,
   baseCurrency: string,
   currencies: AccountCurrencies,
+  missing?: MissingRates,
 ): Promise<number> {
-  const amountBaseCurrency = await accountAmountInBaseCurrency(
-    plannedPayment.amount,
-    plannedPayment.accountId,
-    baseCurrency,
-    currencies,
-  );
+  const amountBaseCurrency =
+    (await accountAmountInBaseCurrency(
+      plannedPayment.amount,
+      plannedPayment.accountId,
+      baseCurrency,
+      currencies,
+      missing,
+    )) ?? 0;
 
   if (plannedPayment.oneTime) return amountBaseCurrency;
 

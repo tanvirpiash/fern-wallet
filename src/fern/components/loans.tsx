@@ -3,13 +3,13 @@
  *
  * Functional reference: Kotlin `LoansScreen.LoanItem` (`LoanHeader` + `LoanInfo`).
  */
-import { exactSum } from '@ivy/core/money/decimal';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { LoanType } from '@ivy/features/loans/data/loans';
 import { Badge, Card, ColorDot, FText, ItemIcon, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
+import { loanRemaining, type DisplayLoan } from '@ivy/features/loans/logic/loanList';
+import { displaysAsZero, formatAmount } from '@ivy/core/money/format';
 import { t } from '@ivy/core/i18n';
 import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
 
@@ -29,7 +29,8 @@ export function LoanCard({ data, account, onPress, onLongPress, style }: LoanCar
   const loan = data.loan;
   const borrowed = loan.type === LoanType.BORROW;
   const currency = data.currencyCode ?? defaultFiatCurrencyCode();
-  const leftToPay = exactSum([data.loanTotalAmount, -data.amountPaid]);
+  // never "−20.00 left": an overpaid loan shows 0 left and how much it was overpaid
+  const { left: leftToPay, overpaid } = loanRemaining(data.loanTotalAmount, data.amountPaid);
   return (
     <Card onPress={onPress} onLongPress={onLongPress} accessibilityLabel={loan.name} style={[{ gap: space.m }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
@@ -54,6 +55,11 @@ export function LoanCard({ data, account, onPress, onLongPress, style }: LoanCar
         />
       </View>
       <MoneyText amount={leftToPay} currency={currency} size="L" />
+      {!displaysAsZero(overpaid, currency) && (
+        <FText variant="caption" color="accent" numberOfLines={1}>
+          {t('overpaid_by', formatAmount(overpaid, currency), currency)}
+        </FText>
+      )}
       <ProgressBar progress={Math.min(1, data.percentPaid)} tone="income" />
       <FText variant="amountS" color="textMuted" numberOfLines={1}>
         {data.formattedDisplayText}
