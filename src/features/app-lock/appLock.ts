@@ -19,6 +19,14 @@ export function isAppLockEnabled(): boolean {
 
 export const useAppLock = create<{ readonly locked: boolean }>(() => ({ locked: isAppLockEnabled() }));
 
+/**
+ * Kotlin locks every new activity (`RootViewModel.start`: `appLocked = appLockEnabled`). Here the JS state outlives
+ * the activity (closing the app from Recents keeps the process), so the gate calls this whenever the UI mounts.
+ */
+export function lockIfEnabled(): void {
+  if (isAppLockEnabled() && !useAppLock.getState().locked) useAppLock.setState({ locked: true });
+}
+
 export function unlockApp(): void {
   useAppLock.setState({ locked: false });
 }

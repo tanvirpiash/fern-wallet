@@ -528,6 +528,9 @@ Progress log:
   `no_backup/drive_backup`, but expo-file-system only writes in `files/` + `cache/`. Fixed → `files/drive_backup`;
   the expo-file-system test stub now enforces the same rule (it reproduced the error before the fix). CI run 29 (docs
   only) 0/15 = emulator "Pixel Launcher isn't responding" dialog over the app → driver presses Wait (`851dde7`).
+  **App lock** (user, device): reopening after closing from Recents didn't lock — Kotlin locks every new activity
+  (new RootViewModel), but the JS state survives the activity; `AppLockGate` now locks on mount (`lockIfEnabled`,
+  test `AppLockGate.test.tsx`). Enabling the lock asks for no fingerprint — same as Kotlin (setting only).
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive

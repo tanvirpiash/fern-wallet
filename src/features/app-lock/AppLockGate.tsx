@@ -1,13 +1,16 @@
 /**
- * Covers the app with the lock screen while locked. The screen stack stays mounted underneath (Expo Router needs its
+ * Covers the app with the lock screen while locked. Mounting the gate (a new activity: first start or reopening after
+ * the app was closed from Recents) locks the app again when the lock is on. The screen stack stays mounted underneath (Expo Router needs its
  * navigator), hidden from accessibility; back while locked leaves the app.
  */
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { AppLockedScreen } from './AppLockedScreen';
-import { useAppLock } from './appLock';
+import { lockIfEnabled, useAppLock } from './appLock';
 
 export function AppLockGate({ children }: { children?: ReactNode }): ReactNode {
+  // Before reading `locked`, so the first frame is already covered.
+  useState(lockIfEnabled);
   const locked = useAppLock((s) => s.locked);
   return (
     <>
