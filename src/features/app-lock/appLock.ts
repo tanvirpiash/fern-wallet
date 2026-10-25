@@ -20,6 +20,13 @@ export function isAppLockEnabled(): boolean {
 export const useAppLock = create<{ readonly locked: boolean }>(() => ({ locked: isAppLockEnabled() }));
 
 /**
+ * When the app went to the background (epoch millis), null while in the foreground. A successful authentication
+ * clears it: the device-credential screen (PIN / pattern) is another activity, so the app is "in the background"
+ * while the user types it — a slow entry must not lock the app again right after it was unlocked.
+ */
+let backgroundSince: number | null = null;
+
+/**
  * Kotlin locks every new activity (`RootViewModel.start`: `appLocked = appLockEnabled`). Here the JS state outlives
  * the activity (closing the app from Recents keeps the process), so the gate calls this whenever the UI mounts.
  */
@@ -28,6 +35,7 @@ export function lockIfEnabled(): void {
 }
 
 export function unlockApp(): void {
+  backgroundSince = null;
   useAppLock.setState({ locked: false });
 }
 
@@ -59,7 +67,9 @@ export async function confirmEnableAppLock(): Promise<EnableLockResult> {
     disableDeviceFallback: false,
     requireConfirmation: false,
   });
-  return result.success ? 'confirmed' : 'cancelled';
+  if (!result.success) return 'cancelled';
+  backgroundSince = null;
+  return 'confirmed';
 }
 
 let following = false;
@@ -68,7 +78,6 @@ let following = false;
 export function followAppLock(): void {
   if (following) return;
   following = true;
-  let backgroundSince: number | null = null;
   let last = AppState.currentState as string | null | undefined;
   AppState.addEventListener('change', (next) => {
     if (next === 'background' && last !== 'background') backgroundSince = Date.now();

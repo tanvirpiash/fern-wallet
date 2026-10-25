@@ -17,7 +17,10 @@ export function AppLockedScreen(): ReactNode {
       const level = await LocalAuthentication.getEnrolledLevelAsync().catch(() => null);
       if (level === LocalAuthentication.SecurityLevel.NONE) unlockApp();
       else await authenticateToUnlock();
-    })();
+    })().catch((e: unknown) => {
+      // the prompt couldn't open (no activity, internal error): stays locked, "Unlock" tries again
+      console.warn('[app-lock] authentication failed', e);
+    });
   }, []);
 
   useEffect(authenticate, [authenticate]);
