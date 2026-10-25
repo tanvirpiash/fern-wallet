@@ -168,8 +168,8 @@ function TimeZoneSheetBody({ visible, onDismiss, choice, onSelect }: TimeZoneShe
       subtitle={t('time_zone_description')}
       scroll={false}
     >
-      {/* a fixed body height: the sheet doesn't jump while filtering */}
-      <View style={{ height: Math.round(height * 0.62), gap: space.s }}>
+      {/* a fixed body height: the sheet doesn't jump while filtering; it shrinks with the sheet above the keyboard */}
+      <View style={{ height: Math.round(height * 0.62), flexShrink: 1, gap: space.s }}>
         <SearchField value={query} onChangeText={setQuery} placeholder={t('time_zone_search')} />
         <FlatList
           data={items}

@@ -81,7 +81,7 @@ export function BudgetsScreen(): ReactNode {
               message={t('no_budgets_text')}
               action={t('add_budget')}
               onAction={() => screen.openBudgetModal(null)}
-              style={{ flex: 1, justifyContent: 'center' }}
+              fill
             />
           )
         }

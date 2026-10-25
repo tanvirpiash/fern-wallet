@@ -105,9 +105,10 @@ export function LoansScreen(): ReactNode {
               message={`${tabLoans.length} completed ${tabLoans.length === 1 ? 'loan' : 'loans'}`}
               action="Show"
               onAction={state.togglePaidOffLoanVisibility}
+              fill
             />
           ) : (
-            <EmptyState icon={Icons.Loans} title={t('no_loans')} message={t('no_loans_description')} />
+            <EmptyState icon={Icons.Loans} title={t('no_loans')} message={t('no_loans_description')} fill />
           )
         }
       />
