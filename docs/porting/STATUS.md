@@ -610,6 +610,16 @@ Progress log:
   Kiritimati, UTC, setting ≠ device; 00:30 / 23:30 local), `pickers.test.ts` (every day of 2024, every minute),
   `settings/logic/timeZones.test.ts`. Needs a device check of the native pickers with `timeZoneName: 'UTC'` in time
   mode.
+- 2026-10-25 **Edge-case pass** (user: "check every edge case"; Kotlin is not the correctness reference). Round 1:
+  5 agents (time, money, data, UI/keyboard, lifecycle) → ~64 real bugs fixed with failing-first tests; round 2:
+  decided follow-ups (one due-by-day rule, skipped planned payments kept as deleted rows, CSV date order per file +
+  failed rows + ISO + de-dup by ID + tab files, missing-rate banner + left out of totals, ISO currency decimals,
+  half-up keypad, overpaid loans, explicit Save + "Discard changes?", onboarding resume, notification permission
+  once, lock prompt on return, transaction handle `tx` + fail-fast misuse/watchdog, deleted-account transfers →
+  income/expense, case-insensitive backup merge, size-scaled Drive timeouts, Delete all data disconnects Drive,
+  "Already up to date" imports). v1.3.0 walk (run 40): 26/26 incl. 5 keyboard checks. 118 files / 1508 tests.
+  Known limits: CSV export keeps 2 decimals + can't mark the DST fall-back 01:30 (format); a loan whose account was
+  deleted displays in the base currency (loans have no currency column). The walk's 11 new UI checks haven't run yet.
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
