@@ -521,7 +521,8 @@ Progress log:
   hooks + current types. SDK 58 patch updates applied (`bunx expo install --fix`, 18 packages incl. expo 58.0.19,
   expo-router 58.0.26, expo-sqlite 58.0.14; `expo-status-bar` config plugin added by it) → expo-doctor 20/20; needs
   a new dev client.
-1. Push → CI walk on the follow-ups; then **release v1.0.1** (v1.0.0 crashed at start, R8 — fixed in `d077d3d`).
+1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
+   2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
    OAuth client for `com.fernwallet.app` (release SHA-1) if Drive should work in CI/release APKs.
 
