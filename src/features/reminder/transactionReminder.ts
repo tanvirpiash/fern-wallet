@@ -24,12 +24,15 @@ function epochMilli(value: LocalDateTime): number {
   return toUTC(value).toEpochMilli();
 }
 
-/** Transactions dated on `day` (app zone), like the Kotlin worker's `findAllBetween(startOfDay, endOfDay)`. */
+/**
+ * Transactions dated on `day` (app zone), like the Kotlin worker's `findAllBetween(startOfDay, endOfDay)`. NOTE: up to
+ * the day's last millisecond (Kotlin stopped at 23:59:59).
+ */
 async function countTransactionsOn(day: LocalDate): Promise<number> {
   return (
     (await queryScalar<number>(
       'SELECT COUNT(*) FROM transactions WHERE isDeleted = 0 AND dateTime >= :startDate AND dateTime <= :endDate',
-      { startDate: epochMilli(day.atStartOfDay()), endDate: epochMilli(day.atTime(23, 59, 59)) },
+      { startDate: epochMilli(day.atStartOfDay()), endDate: epochMilli(day.plusDays(1).atStartOfDay()) - 1 },
     )) ?? 0
   );
 }

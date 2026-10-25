@@ -108,10 +108,13 @@ export function useLoanDetailsScreen(loanId: string) {
     // ---------------------------------------------------------------- screen
     onAmountClick: () => setLoanModalData(loanModal(true)),
     onEditLoanClick: () => setLoanModalData(loanModal(false)),
-    onAddRecord: () =>
+    onAddRecord: () => {
+      // a new record starts now (not when the screen was opened)
+      setDateTime(nowInstant());
       setLoanRecordModalData(
         LoanRecordModalData({ loanRecord: null, baseCurrency, selectedAccount: selectedLoanAccount }),
-      ),
+      );
+    },
     createAccount: (accountData: CreateAccountData) => launch(createAccount(accountData)),
 
     // ---------------------------------------------------------------- loan sheet
@@ -122,8 +125,8 @@ export function useLoanDetailsScreen(loanId: string) {
     editLoan: (editedLoan: Loan, createTransaction: boolean) =>
       launch(editLoan(loan, editedLoan, createTransaction).finally(() => setWaitModalVisible(false))),
     performCalculation: () => setWaitModalVisible(true),
-    changeLoanDate: () => void pickLoanDate(loanModalData, updateLoanDateTime),
-    changeLoanTime: () => void pickLoanTime(loanModalData, updateLoanDateTime),
+    changeLoanDate: () => void pickLoanDate(loanModalData, dateTime, updateLoanDateTime),
+    changeLoanTime: () => void pickLoanTime(loanModalData, dateTime, updateLoanDateTime),
 
     // ---------------------------------------------------------------- record sheet
     onClickLoanRecord: (record: DisplayLoanRecord) =>
@@ -150,8 +153,8 @@ export function useLoanDetailsScreen(loanId: string) {
       setLoanRecordModalData(null);
       setDateTime(nowInstant());
     },
-    changeRecordDate: () => void pickRecordDate(loanRecordModalData, updateRecordDateTime),
-    changeRecordTime: () => void pickRecordTime(loanRecordModalData, updateRecordDateTime),
+    changeRecordDate: () => void pickRecordDate(loanRecordModalData, dateTime, updateRecordDateTime),
+    changeRecordTime: () => void pickRecordTime(loanRecordModalData, dateTime, updateRecordDateTime),
 
     // ---------------------------------------------------------------- delete dialog
     showDeleteModal: setDeleteModalVisible,

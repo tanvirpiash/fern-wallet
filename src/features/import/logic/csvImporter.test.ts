@@ -7,6 +7,8 @@
  * Re-recorded 2026-10-25 (one-zone rule, `@ivy/core/time/clock`): app-export dates parsed with a pattern are the
  * CSV's wall clock in the app zone; Kotlin's `convertLocalToUTC` stored them one zone offset early (the fixture's
  * UTC+6: −6 h). Only those `dateTime` / `dueDate` values moved (+21600000 ms); nothing else changed.
+ * Re-recorded again 2026-10-25: a timestamp with an offset is that moment (Spendee's `…+01:00` rows moved +5 h,
+ * 18000000 ms); Kotlin dropped the offset.
  */
 import fs from 'node:fs';
 import os from 'node:os';

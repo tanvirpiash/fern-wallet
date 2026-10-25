@@ -10,7 +10,7 @@
 import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, nowInstant, nowLocal, today, toUTC, zone } from './clock';
+import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, nowInstant, nowLocal, startOfToday, today, toUTC, zone } from './clock';
 import { formatInstant } from './format';
 
 // ---------------------------------------------------------------- intervals
@@ -96,10 +96,25 @@ export function monthDate(month: Month): LocalDate {
 export interface FromToTimeRange {
   readonly from: Instant | null;
   readonly to: Instant | null;
+  /** the period chooser's "All time" (see `allTimeFromToRange`) */
+  readonly allTime?: true;
 }
 
 export function FromToTimeRange(p: FromToTimeRange): FromToTimeRange {
   return p;
+}
+
+/**
+ * The period chooser's "All time" (Kotlin `AllTime`): no start, until 24 hours from now. Marked as such: Kotlin took any
+ * range without a start ending in the future for "All time", which a picked "To" day (today or later) now is too.
+ */
+export function allTimeFromToRange(): FromToTimeRange {
+  return { from: null, to: nowInstant().plusSeconds(24 * 60 * 60), allTime: true };
+}
+
+/** Whether `range` is the period chooser's "All time". */
+export function isAllTime(range: FromToTimeRange | null): boolean {
+  return range?.allTime === true;
 }
 
 /** A range with both ends (Kotlin `ClosedTimeRange`). */
@@ -133,21 +148,25 @@ export function rangeIncludes(range: FromToTimeRange, dateTime: Instant): boolea
   return dateTime.isAfter(rangeFrom(range)) && dateTime.isBefore(rangeTo(range));
 }
 
-/** Kotlin `upcomingFrom()`: now when the range includes it, else the range's start. */
+/** Within the (safe) ends, both included — like the database reads (`dateTime >= from AND dateTime <= to`). */
+export function rangeContains(range: FromToTimeRange, dateTime: Instant): boolean {
+  return !dateTime.isBefore(rangeFrom(range)) && !dateTime.isAfter(rangeTo(range));
+}
+
+/**
+ * Kotlin `upcomingFrom()`: where the upcoming planned payments of the range start — today 00:00 (app zone) when the
+ * range includes it, else the range's start. NOTE: Kotlin started at now, so a payment due earlier today was neither
+ * upcoming nor overdue on the account / category screens (Home counts it as upcoming).
+ */
 export function upcomingFrom(range: FromToTimeRange): Instant {
-  const now = nowInstant();
-  return rangeIncludes(range, now) ? now : rangeFrom(range);
+  const start = startOfToday();
+  return rangeIncludes(range, start) ? start : rangeFrom(range);
 }
 
-/** Kotlin `overdueTo()`: now when the range includes it, else the range's end. */
+/** Kotlin `overdueTo()`: where the overdue planned payments of the range end — today 00:00 when the range includes it, else the range's end (see `upcomingFrom`). */
 export function overdueTo(range: FromToTimeRange): Instant {
-  const now = nowInstant();
-  return rangeIncludes(range, now) ? now : rangeTo(range);
-}
-
-/** Kotlin `todayStartOfDayUtc()`: today 00:00:00 in the app zone (the nanoseconds of now kept) as an instant. */
-export function todayStartOfDay(): Instant {
-  return toUTC(nowLocal().withHour(0).withMinute(0).withSecond(0));
+  const start = startOfToday();
+  return rangeIncludes(range, start) ? start : rangeTo(range);
 }
 
 export interface LastNTimeRange {
@@ -167,6 +186,25 @@ export function lastNFrom(range: LastNTimeRange): Instant {
 /** "3 weeks" */
 export function lastNForDisplay(range: LastNTimeRange): string {
   return `${range.periodN} ${intervalForDisplay(range.periodType, range.periodN)}`;
+}
+
+/**
+ * The custom range of the period chooser with a new "from" day (its 00:00 in the app zone; null clears it). Null when
+ * neither end is left.
+ */
+export function rangeWithFromDay(range: FromToTimeRange | null, day: LocalDate | null): FromToTimeRange | null {
+  if (day == null && range?.to == null) return null;
+  return FromToTimeRange({ from: day != null ? toUTC(day.atStartOfDay()) : null, to: range?.to ?? null });
+}
+
+/**
+ * The custom range of the period chooser with a new "to" day: the whole day counts (its last moment in the app zone;
+ * null clears it). Null when neither end is left. NOTE: Kotlin took the day's 00:00 when no range existed yet (so
+ * "To Mar 5" left Mar 5 out) and the day's end otherwise.
+ */
+export function rangeWithToDay(range: FromToTimeRange | null, day: LocalDate | null): FromToTimeRange | null {
+  if (range?.from == null && day == null) return null;
+  return FromToTimeRange({ from: range?.from ?? null, to: day != null ? toUTC(atEndOfDay(day)) : null });
 }
 
 /** "Mar 5 - Apr 4" / "From Mar 5" / "To Apr 4" / "Range" (dates in the app zone). */
@@ -200,8 +238,11 @@ export function TimePeriod(p: Partial<TimePeriod> = {}): TimePeriod {
  */
 export function currentMonthPeriod(startDayOfMonth: number): TimePeriod {
   const todayDate = today();
-  // e.g. month = Nov, startDate = 7: the period runs from Nov (7) till Dec (6) → a new period starts once today >= 7
-  const newPeriodStarted = todayDate.dayOfMonth() >= startDayOfMonth;
+  // e.g. month = Nov, startDate = 7: the period runs from Nov (7) till Dec (6) → a new period starts once today >= 7.
+  // A start day past the month's end starts on its last day (`withDayOfMonthSafe`, start day 31: Feb 28, Apr 30).
+  // NOTE: Kotlin compared with the start day itself, so on Feb 28 / Apr 30 (start day 31) "this month" was the
+  // previous period, which had already ended.
+  const newPeriodStarted = todayDate.dayOfMonth() >= Math.min(startDayOfMonth, todayDate.lengthOfMonth());
   // not started yet: the ongoing period is the previous month's
   const periodDate = newPeriodStarted ? todayDate : todayDate.minusMonths(1);
   return TimePeriod({ month: Month.fromMonthValue(periodDate.monthValue()), year: periodDate.year() });
@@ -223,8 +264,9 @@ export function withDayOfMonthSafe(date: LocalDate, targetDayOfMonth: number): L
   return date.withDayOfMonth(targetDayOfMonth > maxDayOfMonth ? maxDayOfMonth : targetDayOfMonth);
 }
 
+/** The last moment of the day (23:59:59.999999999). NOTE: Kotlin used 23:59:59, leaving the last second out. */
 export function atEndOfDay(date: LocalDate): LocalDateTime {
-  return date.atTime(23, 59, 59);
+  return date.atTime(LocalTime.MAX);
 }
 
 function startOfMonth(date: LocalDate): Instant {
@@ -235,7 +277,7 @@ function endOfMonth(date: LocalDate): Instant {
   return toUTC(date.withDayOfMonth(date.lengthOfMonth()).atTime(LocalTime.MAX));
 }
 
-/** e.g. start day 14: 14.10 00:00 – 13.11 23:59:59 (app zone). */
+/** e.g. start day 14: 14.10 00:00 – 13.11 23:59:59.999999999 (app zone). */
 function customStartDayOfMonthPeriodRange(date: LocalDate, startDayOfMonth: number): readonly [Instant, Instant] {
   const from = toUTC(withDayOfMonthSafe(date, startDayOfMonth).atStartOfDay());
   // startDayOfMonth != 1 shifts the month N days forward, so `to` is in the next month (14.10-13.11, not 14.10-14.11)

@@ -12,8 +12,8 @@
  */
 import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
 import { toLowerCaseLocal, isBlank, isNotBlank, toDoubleOrNull, toIntOrNull } from '@ivy/core/text';
-import { LocalDate, LocalDateTime, type Instant } from '@js-joda/core';
-import { nowLocal, toUTC } from '@ivy/core/time/clock';
+import { Instant, LocalDate, LocalDateTime, ZonedDateTime } from '@js-joda/core';
+import { nowLocal, today, toUTC } from '@ivy/core/time/clock';
 import * as Crypto from 'expo-crypto';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
@@ -230,6 +230,21 @@ function toInstant(dateTime: LocalDateTime): Instant {
   return toUTC(dateTime);
 }
 
+/**
+ * A CSV timestamp with an offset or zone ("2023-01-15T14:30:00+01:00", "…Z", RFC 1123) is that moment; null when the
+ * text has none. NOTE: Kotlin dropped the offset and read the wall clock in the device zone.
+ */
+function parseMoment(text: string): Instant | null {
+  for (const format of [DateTimeFormatter.ISO_DATE_TIME, DateTimeFormatter.RFC_1123_DATE_TIME]) {
+    try {
+      return ZonedDateTime.parse(text, format).toInstant();
+    } catch {
+      // no offset / zone, or another format
+    }
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------- import from another app (Kotlin `CSVImporter`)
 
 /**
@@ -316,8 +331,8 @@ async function mapSourceRow(
       accountId,
       toAccountId,
       toAmount: toAmount ?? amount,
-      dateTime: dateTime != null ? toInstant(dateTime) : null,
-      dueDate: dueDate != null ? toInstant(dueDate) : null,
+      dateTime,
+      dueDate,
       categoryId: category?.id ?? null,
       title: extract(row, m.title),
       description: extract(row, m.description),
@@ -417,9 +432,13 @@ const ISO_FORMATS = [
 ];
 
 /** The row's date: the mapping's formats first, then the supported patterns, then ISO; else one year ago. */
-function mapDate(m: RowMapping, dateString: string | null): LocalDateTime | null {
+function mapDate(m: RowMapping, dateString: string | null): Instant | null {
   if (dateString == null || isBlank(dateString)) return null;
+  const local = mapLocalDate(m, dateString);
+  return local instanceof Instant ? local : toInstant(local);
+}
 
+function mapLocalDate(m: RowMapping, dateString: string): LocalDateTime | Instant {
   if (m.dateOnlyFormat != null) {
     try {
       return parseDateOnly(dateString, m.dateOnlyFormat);
@@ -452,6 +471,9 @@ function mapDate(m: RowMapping, dateString: string | null): LocalDateTime | null
     }
   }
 
+  const moment = parseMoment(dateString);
+  if (moment != null) return moment;
+
   for (const format of ISO_FORMATS) {
     try {
       return LocalDateTime.parse(dateString, format);
@@ -475,7 +497,16 @@ function parseDateOnly(text: string, dateFormat: string): LocalDateTime {
 }
 
 function parseDateTime(text: string, dateTimeFormat: string): LocalDateTime {
-  return LocalDateTime.parse(text, DateTimeFormatter.ofPattern(dateTimeFormat).toJoda());
+  const parsed = LocalDateTime.parse(text, DateTimeFormatter.ofPattern(dateTimeFormat).toJoda());
+  return /(^|[^y])yy([^y]|$)/.test(dateTimeFormat) ? nearestCentury(parsed) : parsed;
+}
+
+/**
+ * A 2-digit year ("yy", read as 2000–2099) in the century that puts it at most 20 years ahead of today, like
+ * `SimpleDateFormat`: "99" → 1999, "24" → 2024. NOTE: Kotlin's `yy` read "99" as 2099.
+ */
+function nearestCentury(dateTime: LocalDateTime): LocalDateTime {
+  return dateTime.year() > today().year() + 20 ? dateTime.minusYears(100) : dateTime;
 }
 
 /** `List<String>.extract(index)`: null for an unmapped or missing column. */

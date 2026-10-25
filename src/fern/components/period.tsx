@@ -26,9 +26,18 @@ import { formatDateOnlyWithYear } from '@ivy/core/time/format';
 import { capitalizeLocal } from '@ivy/core/text';
 import type { LocalDate, LocalDateTime } from '@js-joda/core';
 import { setSelectedPeriod } from '@ivy/core/appContext';
-import { nowInstant, today, toLocalDateTime, toUTC } from '@ivy/core/time/clock';
+import { today, toLocalDateTime } from '@ivy/core/time/clock';
 import { pickDate as pickDay } from '@ivy/core/time/pickers';
-import { FromToTimeRange, isValid, LastNTimeRange, Month, TimePeriod } from '@ivy/core/time/period';
+import {
+  allTimeFromToRange,
+  isAllTime,
+  isValid,
+  LastNTimeRange,
+  Month,
+  rangeWithFromDay,
+  rangeWithToDay,
+  TimePeriod,
+} from '@ivy/core/time/period';
 import { useOpenSession } from './internal';
 import { t } from '@ivy/core/i18n';
 
@@ -89,38 +98,18 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   // ---- from / to (Kotlin FromToRange / IntervalFromToDate)
   const fromLocal = range?.from != null ? toLocalDateTime(range.from) : null;
   const toLocal = range?.to != null ? toLocalDateTime(range.to) : null;
-  const setFrom = (from: LocalDateTime | null): void => {
-    setDraft(
-      TimePeriod({
-        fromToRange:
-          from == null && range?.to == null
-            ? null
-            : range != null
-              ? { ...range, from: from != null ? toUTC(from) : null }
-              : FromToTimeRange({ from: from != null ? toUTC(from) : null, to: null }),
-      }),
-    );
+  // "from" = the day's 00:00, "to" = the day's end (the whole day counts), both in the app zone
+  const setFrom = (from: LocalDate | null): void => {
+    setDraft(TimePeriod({ fromToRange: rangeWithFromDay(range, from) }));
   };
-  const setTo = (to: LocalDateTime | null): void => {
-    setDraft(
-      TimePeriod({
-        fromToRange:
-          range?.from == null && to == null
-            ? null
-            : range != null
-              ? { ...range, to: to != null ? toUTC(to.plusDays(1).minusNanos(1)) : null }
-              : FromToTimeRange({ from: null, to: to != null ? toUTC(to) : null }),
-      }),
-    );
+  const setTo = (to: LocalDate | null): void => {
+    setDraft(TimePeriod({ fromToRange: rangeWithToDay(range, to) }));
   };
-  // cancelling reports `initial ?? max ?? min` like the Kotlin cancel listeners (see `pickDate`)
+  // cancelling changes nothing (NOTE: Kotlin set the day before "to" / after "from" when a new end was cancelled)
   const pickDate = async (border: 'from' | 'to'): Promise<void> => {
     const current = border === 'from' ? fromLocal : toLocal;
-    const other = border === 'from' ? toLocal : fromLocal;
-    const min: LocalDate | null = border === 'to' ? (other?.toLocalDate().plusDays(1) ?? null) : null;
-    const max: LocalDate | null = border === 'from' ? (other?.toLocalDate().minusDays(1) ?? null) : null;
-    const date = await pickDay({ initial: current?.toLocalDate() ?? null, min, max });
-    if (date != null) (border === 'from' ? setFrom : setTo)(date.atStartOfDay());
+    const date = await pickDay({ initial: current?.toLocalDate() ?? null });
+    if (date != null) (border === 'from' ? setFrom : setTo)(date);
   };
 
   // ---- last N (Kotlin LastNPeriod)
@@ -145,7 +134,7 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   };
 
   // ---- all time (Kotlin AllTime)
-  const allTimeActive = range != null && range.from == null && range.to != null && range.to.isAfter(nowInstant());
+  const allTimeActive = isAllTime(range);
 
   const valid = draft != null && isValid(draft) && (draft.lastNRange == null || draft.lastNRange.periodN > 0);
   const confirm = (): void => {
@@ -271,9 +260,7 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
         onPress={() =>
           setDraft(
             TimePeriod({
-              fromToRange: allTimeActive
-                ? null
-                : FromToTimeRange({ from: null, to: nowInstant().plusSeconds(24 * 60 * 60) }),
+              fromToRange: allTimeActive ? null : allTimeFromToRange(),
             }),
           )
         }

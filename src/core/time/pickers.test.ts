@@ -73,28 +73,10 @@ describe('pickers (stubbed DateTimePickerAndroid)', () => {
       await expect(picked).resolves.toBeNull();
     });
 
-    it.each([
-      [
-        'initial',
-        { initial: LocalDate.of(2024, 1, 2), min: LocalDate.of(2024, 1, 1), max: LocalDate.of(2024, 1, 3) },
-        LocalDate.of(2024, 1, 2),
-      ],
-      ['max', { min: LocalDate.of(2024, 1, 1), max: LocalDate.of(2024, 1, 3) }, LocalDate.of(2024, 1, 3)],
-      ['min', { min: LocalDate.of(2024, 1, 1) }, LocalDate.of(2024, 1, 1)],
-      ['nothing', {}, null],
-    ] as const)(
-      'cancelled: resolves what the Kotlin cancel listeners reported last (%s)',
-      async (_name, options, expected) => {
-        const picked = pickDate(options);
-        last().onDismiss!();
-        await expect(picked).resolves.toEqual(expected);
-      },
-    );
-
-    it('does not limit the dialog with min / max (like Kotlin)', () => {
-      void pickDate({ min: LocalDate.of(2024, 1, 1), max: LocalDate.of(2024, 1, 3) });
-      expect(last().minimumDate).toBeUndefined();
-      expect(last().maximumDate).toBeUndefined();
+    it('cancelled: null, also with an initial day (cancelling changes nothing; Kotlin reported the initial day)', async () => {
+      const picked = pickDate({ initial: LocalDate.of(2024, 1, 2) });
+      last().onDismiss!();
+      await expect(picked).resolves.toBeNull();
     });
 
     it('resolves null when the dialog fails', async () => {

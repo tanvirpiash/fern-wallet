@@ -25,15 +25,7 @@ import {
   zone,
 } from './clock';
 import { closeDay, fileTimestampNow, formatInstant } from './format';
-import {
-  currentMonthPeriod,
-  incrementDate,
-  lastNFrom,
-  LastNTimeRange,
-  rangeIncludes,
-  todayStartOfDay,
-  toRange,
-} from './period';
+import { currentMonthPeriod, incrementDate, lastNFrom, LastNTimeRange, rangeIncludes, toRange } from './period';
 
 const LOS_ANGELES = ZoneId.of('America/Los_Angeles');
 
@@ -120,7 +112,6 @@ describe.each(ZONE_SCENARIOS)('days and months in the app zone: %s', (_name, sce
       expect(nowLocalTime()).toEqual(local.toLocalTime());
       expect(toLocalDate(nowInstant())).toEqual(day);
       expect(startOfToday()).toEqual(atStart(day));
-      expect(todayStartOfDay()).toEqual(atStart(day));
       expect(toUTC(local)).toEqual(nowInstant());
     });
 
@@ -153,7 +144,7 @@ describe.each(ZONE_SCENARIOS)('days and months in the app zone: %s', (_name, sce
       // the 31st: the period that started on the 15th
       const custom = toRange(currentMonthPeriod(15), 15);
       expect(custom.from).toEqual(atStart(day.withDayOfMonth(15)));
-      expect(custom.to).toEqual(atStart(day.plusMonths(1).withDayOfMonth(15)).minusSeconds(1));
+      expect(custom.to).toEqual(atStart(day.plusMonths(1).withDayOfMonth(15)).minusNanos(1));
       expect(rangeIncludes(custom, nowInstant())).toBe(true);
     });
 

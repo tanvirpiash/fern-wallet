@@ -103,8 +103,8 @@ describe.each(ZONE_SCENARIOS)('one zone: %s', (_name, scenario) => {
       expect(titles((await upcomingTransactions(month, 'USD')).trns)).toEqual(['today early', 'today late']);
       expect(titles((await overdueTransactions(nowInstant(), 'USD')).trns)).toEqual(['yesterday']);
 
-      // the account / category screens: due from now on, after today 00:00 / due before now, before today 00:00
-      const later = now.toLocalTime().isBefore(LocalTime.of(0, 1)) ? ['today early', 'today late'] : ['today late'];
+      // the account / category screens: the same days (a payment due earlier today stays upcoming)
+      const later = ['today early', 'today late'];
       expect(titles((await accountUpcoming(EXISTING_ACCOUNT, month)).trns)).toEqual(later);
       expect(titles((await accountOverdue(EXISTING_ACCOUNT, month)).trns)).toEqual(['yesterday']);
       expect(titles((await upcomingByCategory(EXISTING_CATEGORY, month)).trns)).toEqual(later);
@@ -142,7 +142,7 @@ describe.each(ZONE_SCENARIOS)('one zone: %s', (_name, scenario) => {
     });
   });
 
-  it('planned payments step across month ends at the same local time (Jan 31 00:30 → Feb 29 → Mar 29)', async () => {
+  it('planned payments step across month ends at the same local time (Jan 31 00:30 → Feb 29 → Mar 31)', async () => {
     scenario.at(LocalDateTime.of(2024, 1, 20, 12, 0));
     await generatePlannedPayments({
       startDate: local(LocalDateTime.of(2024, 1, 31, 0, 30)),
@@ -162,8 +162,8 @@ describe.each(ZONE_SCENARIOS)('one zone: %s', (_name, scenario) => {
     const due = (await transactions.findAll())
       .map((it) => it.dueDate!.atZone(scenario.appZone).toLocalDateTime().toString())
       .sort();
-    expect(due).toHaveLength(37); // 3 × 365 days from the start: through 2027-01-29
-    expect(due.slice(0, 4)).toEqual(['2024-01-31T00:30', '2024-02-29T00:30', '2024-03-29T00:30', '2024-04-29T00:30']);
+    expect(due).toHaveLength(36); // 3 × 365 days from the start: through 2026-12-31 (2027-01-31 is past 2027-01-30)
+    expect(due.slice(0, 4)).toEqual(['2024-01-31T00:30', '2024-02-29T00:30', '2024-03-31T00:30', '2024-04-30T00:30']);
     expect(due.every((it) => it.endsWith('T00:30'))).toBe(true);
   });
 

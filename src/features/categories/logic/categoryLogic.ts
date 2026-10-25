@@ -7,14 +7,8 @@
  * the deprecated exchange helper (`sumInBaseCurrency`: codes compared as stored, missing rate = 1:1). An empty
  * `accountFilterSet` means every account.
  */
-import {
-  type FromToTimeRange,
-  todayStartOfDay,
-  rangeFrom,
-  overdueTo,
-  rangeTo,
-  upcomingFrom,
-} from '@ivy/core/time/period';
+import { startOfToday } from '@ivy/core/time/clock';
+import { type FromToTimeRange, rangeFrom, overdueTo, rangeTo, upcomingFrom } from '@ivy/core/time/period';
 import {
   accountAmountInBaseCurrency,
   accountCurrencies,
@@ -157,15 +151,18 @@ export interface CategoryDue {
   readonly expenses: number;
 }
 
-/** Kotlin `filterUpcomingLegacy`: due after today 00:00 (app zone) — the future ones. */
+/**
+ * Kotlin `filterUpcomingLegacy`: due today 00:00 (app zone) or later. NOTE: Kotlin's threshold kept the milliseconds of
+ * now and was exclusive, so a payment due at 00:00 was overdue or in neither list.
+ */
 function upcomingOnly(list: readonly Transaction[]): Transaction[] {
-  const threshold = todayStartOfDay();
-  return list.filter((it) => it.dueDate != null && it.dueDate.isAfter(threshold));
+  const threshold = startOfToday();
+  return list.filter((it) => it.dueDate != null && !it.dueDate.isBefore(threshold));
 }
 
 /** Kotlin `filterOverdueLegacy`: due before today 00:00 (app zone) — the past ones. */
 function overdueOnly(list: readonly Transaction[]): Transaction[] {
-  const threshold = todayStartOfDay();
+  const threshold = startOfToday();
   return list.filter((it) => it.dueDate != null && it.dueDate.isBefore(threshold));
 }
 
