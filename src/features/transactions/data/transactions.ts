@@ -498,6 +498,23 @@ export async function deleteById(id: string, db: Db = appDb): Promise<void> {
   await db.execute('DELETE FROM transactions WHERE id = :id', { id });
 }
 
+/**
+ * Before deleting an account: its transfers with other accounts become the other account's own transaction, with
+ * the amount on that account's side — a transfer to the other account an income of `toAmount` (`amount` when that
+ * isn't positive, like the repository form), a transfer from it an expense of `amount`. Transfers within the account
+ * stay (deleted with it).
+ */
+export async function detachTransfersOfAccount(accountId: string, db: Db = appDb): Promise<void> {
+  await db.execute(
+    "UPDATE transactions SET type = 'INCOME', accountId = toAccountId, amount = CASE WHEN toAmount > 0 THEN toAmount ELSE amount END, toAccountId = NULL, toAmount = NULL, isSynced = 0 WHERE type = 'TRANSFER' AND accountId = :accountId AND toAccountId IS NOT NULL AND toAccountId != :accountId",
+    { accountId },
+  );
+  await db.execute(
+    "UPDATE transactions SET type = 'EXPENSE', toAccountId = NULL, toAmount = NULL, isSynced = 0 WHERE type = 'TRANSFER' AND toAccountId = :accountId AND accountId != :accountId",
+    { accountId },
+  );
+}
+
 export async function deleteAllByAccountId(accountId: string, db: Db = appDb): Promise<void> {
   await db.execute('DELETE FROM transactions WHERE accountId = :accountId', { accountId });
 }

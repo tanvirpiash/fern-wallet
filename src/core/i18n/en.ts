@@ -140,7 +140,8 @@ export const en = {
   account_transfers: 'Account Transfers',
   no_transactions_for_period:
     'You don\'t have any transactions for %1$s.\nTo add one, scroll down and tap the "Add income" or "Add expense" button at the top.',
-  account_confirm_deletion_description: 'Note: Deleting this account will permanently remove all related transactions.',
+  account_confirm_deletion_description:
+    'Note: Deleting this account will permanently remove its transactions. Transfers with other accounts stay on them as an expense or income.',
   category_confirm_deletion_description: 'Note: Deleting this category will remove it permanently.',
   account_confirm_deletion_type_account_name: 'Type "%s" to delete your account',
   edit: 'Edit',

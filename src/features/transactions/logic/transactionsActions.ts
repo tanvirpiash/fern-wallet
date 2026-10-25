@@ -10,15 +10,22 @@ import { deleteCategory as deleteCategoryRow, type Category } from '@ivy/feature
 import { editCategory as saveEditedCategory } from '@ivy/features/categories/logic/categoryCreator';
 import { payOrGet as payOrGetPlanned, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
 import { deletedByAccountId as deletePlannedRulesOfAccount } from '@ivy/features/planned/data/plannedPaymentRules';
-import { deleteAllByAccountId as deleteTransactionsOfAccount } from '@ivy/features/transactions/data/transactions';
+import {
+  deleteAllByAccountId as deleteTransactionsOfAccount,
+  detachTransfersOfAccount,
+} from '@ivy/features/transactions/data/transactions';
 import { transactionOfItem, type TransactionItem } from './transactionItem';
 
 /**
  * Kotlin `deleteAccount`: its transactions, its planned payment rules (soft delete), then the account — in one
  * database transaction (Kotlin's three writes could stop half way, leaving the account without its transactions).
+ * Departing from Kotlin (user decision 2026-10-25): its transfers with other accounts first become the other
+ * account's expense (money left it) / income (money arrived on it), so the other account's balance and history stay
+ * as they were (Kotlin deleted the transfers from it and kept the ones to it, which then counted nowhere).
  */
 export async function deleteAccount(accountId: string): Promise<void> {
   await transaction(async (tx) => {
+    await detachTransfersOfAccount(accountId, tx);
     await deleteTransactionsOfAccount(accountId, tx);
     await deletePlannedRulesOfAccount(accountId, tx);
     await deleteAccountRow(accountId, tx);

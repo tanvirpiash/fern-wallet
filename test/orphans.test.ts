@@ -245,14 +245,54 @@ describe('balances after deleting an account with transfers', () => {
   });
   afterEach(() => closeInMemoryDatabase());
 
-  it('transfers to / from the deleted account leave the other account consistently (balance = what it lists)', async () => {
+  it("transfers with the deleted account become the other account's expense / income: its balance stays", async () => {
+    // user decision 2026-10-25 (Kotlin dropped the −40 to the deleted account and deleted the +15 from it, so the
+    // other account's balance jumped by +25)
     const { accountBalance } = await import('@ivy/features/accounts/logic/balance');
     const before = (await accountBalance(USD_ACCOUNT)).toNumber();
     await deleteAccount(GONE);
-    // −40 to the deleted account no longer counts (Kotlin: a transfer to a missing account is dropped everywhere),
-    // +15 from it was deleted with it
-    expect((await accountBalance(USD_ACCOUNT)).toNumber()).toBe(before + 40 - 15);
+    expect((await accountBalance(USD_ACCOUNT)).toNumber()).toBe(before);
+    expect(
+      await queryAll(
+        'SELECT type, accountId, amount, toAccountId, toAmount, title FROM transactions WHERE amount IN (40, 15) ORDER BY amount',
+      ),
+    ).toEqual([
+      { type: 'INCOME', accountId: USD_ACCOUNT, amount: 15, toAccountId: null, toAmount: null, title: null },
+      { type: 'EXPENSE', accountId: USD_ACCOUNT, amount: 40, toAccountId: null, toAmount: null, title: 'to gone' },
+    ]);
     const screen = await loadTransactionsScreen(target({ accountId: USD_ACCOUNT }), currentMonthPeriod(1), 1);
-    expect(JSON.stringify(screen)).not.toContain('to gone');
+    expect(JSON.stringify(screen)).toContain('to gone');
+    // the deleted account's own rows (its expenses, a transfer to itself) went with it
+    expect(
+      await queryAll('SELECT id FROM transactions WHERE accountId = :id OR toAccountId = :id', { id: GONE }),
+    ).toEqual([]);
+  });
+
+  it("multi-currency transfers keep the amount on the other account's side", async () => {
+    const { accountBalance } = await import('@ivy/features/accounts/logic/balance');
+    const JPY_GONE = '0a000000-0000-0000-0000-0000000000fe';
+    await saveAccounts([{ ...account(JPY_GONE, 'JPY', 6), name: 'Yen' }]);
+    await saveTransactions([
+      // 10 USD left the USD account, 1500 JPY arrived on the deleted one
+      transaction(TransactionType.TRANSFER, USD_ACCOUNT, 10, null, { toAccountId: JPY_GONE, toAmount: 1500 }),
+      // 3000 JPY left the deleted account, 20 USD arrived on the USD account
+      transaction(TransactionType.TRANSFER, JPY_GONE, 3000, null, { toAccountId: USD_ACCOUNT, toAmount: 20 }),
+      // within the deleted account
+      transaction(TransactionType.TRANSFER, JPY_GONE, 7, null, { toAccountId: JPY_GONE, toAmount: 7 }),
+    ]);
+    const before = (await accountBalance(USD_ACCOUNT)).toNumber();
+    await deleteAccount(JPY_GONE);
+    expect((await accountBalance(USD_ACCOUNT)).toNumber()).toBe(before);
+    expect(
+      await queryAll(
+        'SELECT type, accountId, amount, toAccountId, toAmount FROM transactions WHERE accountId = :usd AND amount IN (10, 20) ORDER BY amount',
+        { usd: USD_ACCOUNT },
+      ),
+    ).toEqual([
+      { type: 'EXPENSE', accountId: USD_ACCOUNT, amount: 10, toAccountId: null, toAmount: null },
+      { type: 'INCOME', accountId: USD_ACCOUNT, amount: 20, toAccountId: null, toAmount: null },
+    ]);
+    const left = 'SELECT id FROM transactions WHERE accountId = :id OR toAccountId = :id';
+    expect(await queryAll(left, { id: JPY_GONE })).toEqual([]);
   });
 });
