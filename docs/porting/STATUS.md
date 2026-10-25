@@ -624,6 +624,12 @@ Progress log:
   "Already up to date" imports). v1.3.0 walk (run 40): 26/26 incl. 5 keyboard checks. 118 files / 1508 tests.
   Former known limits (CSV decimals, DST fall-back hour in CSV, loans on a deleted account) → user decisions, see
   "User decisions". The walk's 11 new UI checks haven't run yet.
+- 2026-10-25 **v1.4.1 released** (GitHub Release, Latest, `fern-wallet-v1.4.1.apk` 66.2 MB, release-signed; run #49:
+  walk 37/37). v1.2.0 / v1.3.0 / v1.4.0 were tagged but never published: since the walk became the release gate the
+  release job downloaded 2 artifacts into sub-folders, because `needs.android.outputs.artifact` was blanked by GitHub
+  ("Skip output … may contain secret": the artifact name contains the signing alias "fern"). Fixed in `c3a0060`: the
+  walk and release jobs download `fern-wallet-release-*-<sha>` by pattern. Tag runs can't restore other tags' caches,
+  so each release rebuilds the AVD snapshot (~2 min) — optional: create it on master.
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
