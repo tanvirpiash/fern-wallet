@@ -325,7 +325,8 @@ export function toRange(period: TimePeriod, startDayOfMonth: number): FromToTime
     return FromToTimeRange({ from, to });
   }
   if (fromToRange != null) return fromToRange;
-  if (lastNRange != null) return FromToTimeRange({ from: lastNFrom(lastNRange), to: nowInstant() });
+  // "the last N …" includes the rest of today (NOTE: Kotlin ended at now, leaving out entries later today)
+  if (lastNRange != null) return FromToTimeRange({ from: lastNFrom(lastNRange), to: toUTC(atEndOfDay(today())) });
   const date = today();
   return FromToTimeRange({ from: startOfMonth(date), to: endOfMonth(date) });
 }
