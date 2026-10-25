@@ -8,6 +8,8 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **Emulator walk = release gate (user, 2026-10-25):** runs on `v*` tags (GitHub Release only after a green walk)
+  and on manual "Run workflow" (`e2e` input); branch pushes build the APK without a walk.
 - **UI consistency decisions (user, 2026-10-25):** form field labels in normal case everywhere (uppercase only for
   section headers); delete in description/edit sheets = trash icon in the sheet header; Reports Fab extended with
   "Filter" label like every other screen.
