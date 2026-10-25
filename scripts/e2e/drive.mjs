@@ -68,9 +68,9 @@ function parseNodes(xml) {
   return nodes;
 }
 
-// System "<app> isn't responding" dialogs (an emulator under load: e.g. Pixel Launcher in run 29) cover the app, so
-// every lookup fails. Press "Wait" and read the screen again; each dialog is recorded in report.systemDialogs, and one
-// about this app fails the current step (see `step`).
+// System "<app> isn't responding" dialogs (run.sh hides them; kept as a fallback): another app's (the emulator's
+// Pixel Launcher hung for whole walks in runs 29/32, and "Wait" brought the dialog straight back) → "Close app", so it
+// restarts; one about this app → "Wait" and the current step fails (see `step`). All are in report.systemDialogs.
 let appAnrInStep = null;
 
 async function nodes() {
@@ -78,12 +78,14 @@ async function nodes() {
   for (let i = 0; i < 3; i++) {
     const title = list.find((n) => /isn['’]t responding$/.test(n.text));
     if (!title) break;
-    const wait = list.find((n) => n.text === 'Wait' && n.w > 0 && n.h > 0);
-    report.systemDialogs.push({ at: new Date().toISOString(), title: title.text, dismissed: wait != null });
-    console.log(`system dialog: ${title.text}${wait ? ' — pressing Wait' : ''}`);
-    if (title.text.startsWith(APP_LABEL)) appAnrInStep = title.text;
-    if (!wait) break;
-    adb('shell', 'input', 'tap', String(wait.x), String(wait.y));
+    const ours = title.text.startsWith(APP_LABEL);
+    const choice = ours ? 'Wait' : 'Close app';
+    const button = list.find((n) => n.text === choice && n.w > 0 && n.h > 0);
+    report.systemDialogs.push({ at: new Date().toISOString(), title: title.text, pressed: button ? choice : null });
+    console.log(`system dialog: ${title.text}${button ? ` — pressing ${choice}` : ''}`);
+    if (ours) appAnrInStep = title.text;
+    if (!button) break;
+    adb('shell', 'input', 'tap', String(button.x), String(button.y));
     await sleep(1500);
     list = parseNodes(await dumpXml());
   }
