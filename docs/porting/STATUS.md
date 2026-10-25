@@ -8,6 +8,9 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **Kotlin is not the correctness reference (user, 2026-10-25):** "the Kotlin app has edge-case bugs too — if it's
+  an issue it needs fixing". Kotlin stays the functional reference (what a feature does) and data stays compatible
+  (schema, backup, CSV); earlier "Kotlin quirk kept on purpose" notes no longer apply to user-visible bugs.
 - **One time zone for every date (user, 2026-10-25; departs from Kotlin's UTC quirks):** Settings → App settings →
   "Time zone" (`PrefKey.timeZone` = `time_zone`, an IANA id; absent = follow the device). Every instant ↔ day / time /
   month conversion uses `zone()` of `@ivy/core/time/clock` (today, now, periods and month stepping, date dividers,

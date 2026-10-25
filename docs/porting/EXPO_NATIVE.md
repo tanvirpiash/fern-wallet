@@ -63,8 +63,8 @@ Shared tables live in the feature that owns them (`accounts`, `categories`, `tra
 ## Rules
 - Data compat is not negotiable: same tables/columns/values (booleans 0/1, epoch-ms dates, enum names as TEXT), same
   backup JSON, same CSV formats.
-- Port behaviour from the **live** code path (legacy Acts/Logic that the current ViewModels call), including Kotlin
-  quirks that users can see; drop dead branches. Write a test for each data module (in-memory DB:
+- Port behaviour from the **live** code path (legacy Acts/Logic that the current ViewModels call); drop dead branches.
+  Kotlin bugs are not kept (user decision 2026-10-25): if a behaviour is wrong for users, fix it with a test. Write a test for each data module (in-memory DB:
   `test/db/inMemoryDb.ts`) and for non-trivial logic.
 - After removing code: run `bun scripts/dead-files.mjs "$PWD"` and delete what it reports (DEAD and TEST-ONLY).
 - Gates before every commit: `bun run typecheck`, `bun run lint` (0 errors), `bun run format`, `bun run test`.

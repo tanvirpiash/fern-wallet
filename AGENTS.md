@@ -31,9 +31,10 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
 ## Architecture — read docs/porting/EXPO_NATIVE.md first
 
 - Fern Wallet re-implements the Kotlin Android app in the parent folder (`..` = /home/tanvir/ivy-wallet) as an
-  Expo-native app. **The Kotlin app is the behavioural reference** (read-only): same data (tables, values, backup
-  JSON, CSV formats), same calculations (money with Java `BigDecimal` scale / HALF_EVEN rules), same quirks users
-  can see. The code does not mirror the Kotlin structure. Conventions: `docs/porting/EXPO_NATIVE.md`; history and
+  Expo-native app. The Kotlin app is the **functional reference** (read-only) for what a feature does, and data stays
+  compatible: same tables/values, backup JSON and CSV formats, money with Java `BigDecimal` scale / HALF_EVEN rules.
+  It is **not** the reference for correctness (user decision 2026-10-25): an edge case that is wrong for users is a
+  bug and gets fixed (with a test) even if Kotlin behaves the same. The code does not mirror the Kotlin structure. Conventions: `docs/porting/EXPO_NATIVE.md`; history and
   decisions: `docs/porting/STATUS.md` + `docs/porting/DOMAIN_PASS.md` (the 1:1-port guide is in `docs/porting/archive/`).
 - Layout (everything lives here):
   - `src/features/<f>/` — `data/` (one module per table: model, row mapping, verbatim SQL — THE model layer),
