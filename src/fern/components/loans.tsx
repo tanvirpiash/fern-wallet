@@ -3,6 +3,7 @@
  *
  * Functional reference: Kotlin `LoansScreen.LoanItem` (`LoanHeader` + `LoanInfo`).
  */
+import { exactSum } from '@ivy/core/money/decimal';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { LoanType } from '@ivy/features/loans/data/loans';
@@ -28,7 +29,7 @@ export function LoanCard({ data, account, onPress, onLongPress, style }: LoanCar
   const loan = data.loan;
   const borrowed = loan.type === LoanType.BORROW;
   const currency = data.currencyCode ?? defaultFiatCurrencyCode();
-  const leftToPay = data.loanTotalAmount - data.amountPaid;
+  const leftToPay = exactSum([data.loanTotalAmount, -data.amountPaid]);
   return (
     <Card onPress={onPress} onLongPress={onLongPress} accessibilityLabel={loan.name} style={[{ gap: space.m }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>

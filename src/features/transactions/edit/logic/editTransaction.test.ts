@@ -295,6 +295,17 @@ describe('edit transaction logic', () => {
       expect(reversed.state.exchangeRate).toBe(3); // other direction: not the custom rate
     });
 
+    it('the converted amount is whole cents of the destination currency (HALF_EVEN), no float residue', async () => {
+      const at = async (amount: number, exchangeRate: number, toAccount = eur) =>
+        (await nextExchangeRate({ ...base, amount, exchangeRate, toAccount }, convert)).state.convertedAmount;
+      expect(await at(100, 0.92293493)).toBe(92.29);
+      expect(await at(10.1, 1.1)).toBe(11.11);
+      expect(await at(0.25, 0.5)).toBe(0.12);
+      expect(await at(0.35, 0.5)).toBe(0.18);
+      // crypto keeps its decimals
+      expect(await at(100, 0.0000094339, account(BLANK, 'BTC', 5))).toBe(0.00094339);
+    });
+
     it('convertAmount (Kotlin ExchangeRatesLogic)', async () => {
       expect(await convertAmount('USD', 10, 'USD', 'EUR')).toBe(5);
       expect(await convertAmount('USD', 10, 'EUR', 'USD')).toBe(20);

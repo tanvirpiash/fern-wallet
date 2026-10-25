@@ -6,6 +6,7 @@
  *   a.plus(b) / a.minus(b)  scale = max(scale a, scale b)
  *   a.times(b)            scale = scale a + scale b
  *   a.div(b)              Kotlin `/` = divide(b, HALF_EVEN): the result keeps a's scale (10.0 / 3 = 3.3)
+ *   a.setScale(2)         `setScale(2, HALF_EVEN)`
  *   a.equals(b)           Kotlin `==` = BigDecimal.equals: value AND scale (0.0 != 0)
  *   a.toNumber()          `toDouble()`
  *
@@ -83,6 +84,11 @@ export class Money {
     return new Money(roundToScale(this.value.dividedBy(other.value), this.scale), this.scale);
   }
 
+  /** `setScale(scale, RoundingMode.HALF_EVEN)` */
+  setScale(scale: number): Money {
+    return new Money(roundToScale(this.value, scale), scale);
+  }
+
   negate(): Money {
     return new Money(this.value.negated(), this.scale);
   }
@@ -108,4 +114,14 @@ export class Money {
   toString(): string {
     return this.scale > 0 ? this.value.toFixed(this.scale) : this.value.toFixed(0);
   }
+}
+
+/**
+ * The sum of amounts in decimal arithmetic, as a number: 0.1 + 0.2 = 0.3 (a plain `+` gives 0.30000000000000004,
+ * which turns "spent 0.3 of 0.3" into "exceeded"). Non-finite values are summed as plain numbers.
+ */
+export function exactSum(values: Iterable<number>): number {
+  const list = [...values];
+  if (!list.every(Number.isFinite)) return list.reduce((a, b) => a + b, 0);
+  return Money.sum(list, Money.of).toNumber();
 }

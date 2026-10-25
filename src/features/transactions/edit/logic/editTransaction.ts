@@ -31,6 +31,7 @@ import * as transactions from '@ivy/features/transactions/data/transactions';
 import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
 import { repositoryForm, writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
 import { Money } from '@ivy/core/money/decimal';
+import { decimalPlaces } from '@ivy/core/money/currency';
 
 export { TransactionType, type Transaction };
 export { repositoryForm, writeTransaction };
@@ -192,7 +193,11 @@ export async function nextExchangeRate(
       toCurrencyCode: toCurrency,
       fromCurrencyCode: fromCurrency,
       exchangeRate,
-      convertedAmount: exchangeRate * input.amount,
+      // whole cents of the destination currency (HALF_EVEN; Kotlin stored `rate * amount` as is, e.g. 92.293493 EUR)
+      convertedAmount: Money.of(exchangeRate)
+        .times(Money.of(input.amount))
+        .setScale(decimalPlaces(toCurrency))
+        .toNumber(),
     },
     save: true,
   };

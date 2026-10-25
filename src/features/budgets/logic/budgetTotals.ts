@@ -5,7 +5,8 @@
 import { t } from '@ivy/core/i18n';
 import type { Budget } from '../data/budgets';
 import { isCategoryBudget, parseAccountIds, parseCategoryIds } from './budgetIds';
-import { formatAmount } from '@ivy/core/money/format';
+import { exactSum } from '@ivy/core/money/decimal';
+import { displaysAsZero, formatAmount } from '@ivy/core/money/format';
 
 export interface DisplayBudget {
   readonly budget: Budget;
@@ -28,13 +29,13 @@ export interface BudgetTransaction {
 export function calculateSpentAmount(budget: Budget, transactions: readonly BudgetTransaction[]): number {
   const accountsFilter = parseAccountIds(budget);
   const categoryFilter = parseCategoryIds(budget);
-  let sum = 0.0;
+  const amounts: number[] = [];
   for (const it of transactions) {
     if (accountsFilter.length !== 0 && !accountsFilter.includes(it.accountId)) continue;
     if (categoryFilter.length !== 0 && (it.categoryId == null || !categoryFilter.includes(it.categoryId))) continue;
-    sum += it.type === 'Expense' ? (it.baseAmount ?? 0.0) : 0.0;
+    amounts.push(it.type === 'Expense' ? (it.baseAmount ?? 0.0) : 0.0);
   }
-  return sum;
+  return exactSum(amounts);
 }
 
 /** The biggest app (no categories) budget, 0 when there's none. */
@@ -44,13 +45,28 @@ export function appBudgetMax(budgets: readonly Budget[]): number {
 }
 
 export function categoryBudgetsTotal(budgets: readonly Budget[]): number {
-  return budgets.filter(isCategoryBudget).reduce((sum, it) => sum + it.amount, 0.0);
+  return exactSum(budgets.filter(isCategoryBudget).map((it) => it.amount));
 }
 
 /** The category budgets' total minus what they spent (negative = exceeded). */
 export function calculateTotalRemainingBudget(budgets: readonly DisplayBudget[], categoryBudgetsTotal: number): number {
-  const spent = budgets.filter((it) => isCategoryBudget(it.budget)).reduce((sum, it) => sum + it.spentAmount, 0.0);
-  return categoryBudgetsTotal - spent;
+  const spent = exactSum(budgets.filter((it) => isCategoryBudget(it.budget)).map((it) => it.spentAmount));
+  return exactSum([categoryBudgetsTotal, -spent]);
+}
+
+/**
+ * A budget's battery: the share spent, whether it is exceeded and what's left (or over). Exceeded only when the
+ * overspend shows as at least one cent (100.004 of 100 is not "exceeded by 0.00"). Null for a 0 budget (no battery).
+ */
+export function budgetProgress(
+  amount: number,
+  spent: number,
+  currency = '',
+): { readonly percentSpent: number; readonly exceeded: boolean; readonly left: number } | null {
+  if (amount === 0) return null;
+  const remaining = exactSum([amount, -spent]);
+  const exceeded = remaining < 0 && !displaysAsZero(remaining, currency);
+  return { percentSpent: spent / amount, exceeded, left: exceeded ? -remaining : Math.max(remaining, 0) };
 }
 
 /** "…left from category budgets" / "budget exceeded by…"; null without category budgets. */
@@ -60,7 +76,7 @@ export function totalRemainingBudgetText(
   baseCurrency: string,
 ): string | null {
   if (!(categoryBudgetsTotal > 0)) return null;
-  const budgetExceeded = totalRemainingBudget < 0;
+  const budgetExceeded = totalRemainingBudget < 0 && !displaysAsZero(totalRemainingBudget, baseCurrency);
   return t(
     budgetExceeded ? 'budget_exceeded_info' : 'total_budget_info',
     formatAmount(Math.abs(totalRemainingBudget), baseCurrency),
