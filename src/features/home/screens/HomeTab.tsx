@@ -124,7 +124,6 @@ export function HomeTab(): ReactNode {
         balance={balance}
         buffer={buffer}
         currency={baseCurrency}
-        hideBalance={s.hideBalance}
         onSwitchTheme={s.switchTheme}
         onBufferClick={() => s.setBufferSheetVisible(true)}
       />

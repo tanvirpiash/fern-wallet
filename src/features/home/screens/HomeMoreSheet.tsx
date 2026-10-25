@@ -79,19 +79,18 @@ function QuickTile({
 
 /**
  * Kotlin `BufferBattery`: the fill is `buffer / balance` (1 when the balance is 0); over 25/50/75 % it shifts from
- * green to ochre to red. The text is "left to spend" (balance − buffer) or "buffer exceeded by".
+ * green to ochre to red. The text is "left to spend" (balance − buffer) or "buffer exceeded by". Like Kotlin, the
+ * amounts show even with "Hide current balance" on (the setting hides the balance itself).
  */
 function SavingsGoalCard({
   buffer,
   balance,
   currency,
-  hideBalance,
   onPress,
 }: {
   buffer: number;
   balance: number;
   currency: string;
-  hideBalance: boolean;
   onPress: () => void;
 }): ReactNode {
   const { space } = useFern();
@@ -121,7 +120,6 @@ function SavingsGoalCard({
           size="S"
           kind={exceeded ? 'expense' : 'neutral'}
           showSign={false}
-          hidden={hideBalance}
           align="right"
         />
       </View>
@@ -136,7 +134,6 @@ export function HomeMoreSheet({
   balance,
   buffer,
   currency,
-  hideBalance,
   onSwitchTheme,
   onBufferClick,
 }: {
@@ -146,7 +143,6 @@ export function HomeMoreSheet({
   balance: number;
   buffer: number;
   currency: string;
-  hideBalance: boolean;
   onSwitchTheme: () => void;
   onBufferClick: () => void;
 }): ReactNode {
@@ -199,13 +195,7 @@ export function HomeMoreSheet({
           </View>
         </View>
 
-        <SavingsGoalCard
-          buffer={buffer}
-          balance={balance}
-          currency={currency}
-          hideBalance={hideBalance}
-          onPress={onBufferClick}
-        />
+        <SavingsGoalCard buffer={buffer} balance={balance} currency={currency} onPress={onBufferClick} />
       </View>
     </Sheet>
   );
