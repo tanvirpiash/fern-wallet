@@ -13,18 +13,11 @@ vi.mock('react-native-safe-area-context', async (importOriginal) => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: 24, left: 0, right: 0 }),
 }));
 
-// `animations.finish` false: exit animations never finish, so a hidden overlay stays mounted (as it does while it
-// animates out); true: they finish at once (the stub's default) and the overlay unmounts.
-const animations = vi.hoisted(() => ({ finish: false }));
+// Exit animations never finish here (the stub finishes them at once): a closed overlay stays mounted, as it does
+// while it animates out on a device.
 vi.mock('react-native-reanimated', async (importOriginal) => {
   const original = await importOriginal<typeof import('react-native-reanimated')>();
-  return {
-    ...original,
-    withTiming: <T,>(toValue: T, _config?: unknown, done?: (finished?: boolean) => void) => {
-      if (animations.finish) done?.(true);
-      return toValue;
-    },
-  };
+  return { ...original, withTiming: <T,>(toValue: T) => toValue };
 });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -36,7 +29,6 @@ const emit = (type: string, height: number): void =>
 let renderer: ReactTestRenderer | null = null;
 
 beforeEach(() => {
-  animations.finish = false;
   handlers.clear();
   vi.spyOn(Keyboard, 'addListener').mockImplementation(((type: string, handler: KeyboardHandler) => {
     const set = handlers.get(type) ?? new Set<KeyboardHandler>();
@@ -150,7 +142,7 @@ describe('OverlayGate', () => {
   );
 
   it('hides open sheets and dialogs (app locked / screen covered) and shows them again; gates nest', async () => {
-    animations.finish = true;
+    // no exit animation: the Modal windows leave in the same commit (before the covered screen is frozen)
     const r = await render(tree(false));
     expect(modals(r)).toHaveLength(3);
     await act(async () => r.update(tree(true)));

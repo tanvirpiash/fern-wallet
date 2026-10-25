@@ -490,6 +490,30 @@ async function main() {
   });
   await home();
 
+  // a deep link while a sheet is open: the new screen comes up without the old screen's sheet on top of it (a sheet
+  // is a window of its own; it used to stay over the edit-transaction screen)
+  await step('deeplink-over-open-sheet', async () => {
+    await tap('Accounts');
+    await tap('Add account');
+    await sleep(1200);
+    await skipUnless('New account', 'the account sheet');
+    if (keyboardTop() != null) await back(); // the name field's keyboard (back again would close the sheet)
+    adb(
+      'shell',
+      'am',
+      'start',
+      '-a',
+      'android.intent.action.VIEW',
+      '-d',
+      'fernwallet://add-transaction?add_transaction_type_extra=EXPENSE',
+    );
+    if (await visible('Set', 8000)) await back(); // the amount keypad of a new expense
+    await sleep(800);
+    if (await visible('New account', 1500)) throw new Error('the "New account" sheet stayed on top of the new screen');
+    if (!(await visible(/^(Add|Save)$/, 5000))) throw new Error('no edit-transaction screen after the deep link');
+  });
+  await home();
+
   report.finishedAt = new Date().toISOString();
 }
 

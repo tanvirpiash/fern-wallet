@@ -43,9 +43,14 @@ export function OverlayGate({ hidden, children }: { hidden: boolean; children?: 
   return <OverlaysHidden value={parent || hidden}>{children}</OverlaysHidden>;
 }
 
-/** The overlay is shown: `visible` and no `OverlayGate` above it hides overlays. */
-function useShown(visible: boolean): boolean {
-  return visible && !use(OverlaysHidden);
+/**
+ * `shown`: `visible` and no `OverlayGate` above hides overlays. `gated`: a gate hides it — it leaves at once, without
+ * the exit animation: its screen is about to be frozen (covered), and a Modal window left in a frozen tree stayed on
+ * top of the new screen.
+ */
+function useGate(visible: boolean): { shown: boolean; gated: boolean } {
+  const gated = use(OverlaysHidden);
+  return { shown: visible && !gated, gated };
 }
 
 /** Keeps the overlay mounted while it animates out; `progress` goes 0 → 1 → 0. */
@@ -102,7 +107,7 @@ export function Sheet({
 }: SheetProps): ReactNode {
   const { colors, radius, space, motion, elevation } = useFern();
   const insets = useSafeAreaInsets();
-  const shown = useShown(visible);
+  const { shown, gated } = useGate(visible);
   const { mounted, progress } = usePresence(shown, motion.slow);
   const [height, setHeight] = useState(Dimensions.get('window').height);
   // the Modal window's height (edge-to-edge: the whole screen; RN's Modal window doesn't resize for the IME)
@@ -140,7 +145,7 @@ export function Sheet({
     transform: [{ translateY: interpolate(progress.value, [0, 1], [height, 0]) + drag.value }],
   }));
 
-  if (!mounted) return null;
+  if (!mounted || gated) return null;
   return (
     <Modal
       transparent
@@ -283,7 +288,7 @@ export function Dialog({
   children,
 }: DialogProps): ReactNode {
   const { colors, radius, space, motion, elevation } = useFern();
-  const shown = useShown(visible);
+  const { shown, gated } = useGate(visible);
   const { mounted, progress } = usePresence(shown, motion.base);
   // a text field in the dialog (type the name to delete) opens the keyboard over the window's lower part (edge-to-edge,
   // never resized): center the card in the space above it, or the confirm button sat under the keyboard
@@ -293,7 +298,7 @@ export function Dialog({
     opacity: progress.value,
     transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
   }));
-  if (!mounted) return null;
+  if (!mounted || gated) return null;
   return (
     <Modal
       transparent
@@ -377,13 +382,14 @@ export function ProgressDialog({
   onRequestClose?: () => void;
 }): ReactNode {
   const { colors, radius, space, motion, elevation } = useFern();
-  const { mounted, progress } = usePresence(useShown(visible), motion.base);
+  const { shown, gated } = useGate(visible);
+  const { mounted, progress } = usePresence(shown, motion.base);
   const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
   const card = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
   }));
-  if (!mounted) return null;
+  if (!mounted || gated) return null;
   return (
     <Modal
       transparent
