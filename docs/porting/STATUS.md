@@ -538,6 +538,17 @@ Progress log:
   test `AppLockGate.test.tsx`). **User decision:** turning "Lock app" on asks for the fingerprint / device
   credential first (Kotlin only saved the setting); cancelled → stays off; no device screen lock → toast, stays off;
   turning it off doesn't ask (`setLockApp`, `confirmEnableAppLock`).
+- 2026-10-25 **UI consistency pass** (user: "rounded in some places, square in others"; 5 worktree agents: design
+  system + 3 screen groups + adoption). Root causes fixed in the primitives: Fabric **view flattening** (a View whose
+  background appears later loses its borderRadius → `collapsable={false}`: tab highlight, static ListRow/Card/
+  GroupedRow/Checkbox/Radio); **unclipped ripples** (Card always clips; ListRow full-bleed inside cards via
+  CardContext); **GroupedRow seams** (fractional row heights → rows overlap 1 physical px). New: `IconTile`,
+  `tileRadius`, `SwitchRow`, `ListRow titleLines`, Card tones, `ProgressBar color/animateIn`, `fieldHeight`,
+  `space.fabClearance`, `rippleOnPrimary`/`knob` colors; DESIGN.md radius-by-role table + Android rendering rules;
+  top-bar title = `h3` (doc fixed). Screens moved to the primitives (hand-made tiles/cards/switch rows/bars gone).
+  User decisions applied (normal-case form labels, header trash icon, Reports "Filter" Fab); Loans/Planned show
+  skeletons while loading. Left: EditTransaction amount area + InstructionsStep link cards stay `Tappable` (Card has
+  no `disabled` / `accessibilityRole`). Not yet seen on a device — CI walk screenshots next.
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive

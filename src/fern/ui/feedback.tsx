@@ -347,6 +347,7 @@ export function ProgressBar({
   tone = 'primary',
   color,
   height = 8,
+  animateIn = true,
   style,
 }: {
   progress: number;
@@ -354,12 +355,14 @@ export function ProgressBar({
   /** fill color instead of `tone` (e.g. a category's own color via `argbToHex`); "over" still turns `danger` */
   color?: string;
   height?: number;
+  /** grow from 0 on mount (default); false = start at `progress` (bars re-mounted per step, e.g. onboarding) */
+  animateIn?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors, motion } = useFern();
   const p = Number.isFinite(progress) ? Math.max(0, progress) : 0;
   const over = p > 1;
-  const w = useSharedValue(0);
+  const w = useSharedValue(animateIn ? 0 : Math.min(1, p));
   useEffect(() => {
     w.set(withSpring(Math.min(1, p), motion.spring.gentle));
   }, [p, w, motion.spring.gentle]);
