@@ -176,7 +176,9 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   the currency's own decimals (JPY "1,500", EUR "1,500.00", KWD "1,500.000"; crypto up to 9).
 - **Missing exchange rates**: a screen whose totals are in the base currency shows `MissingRatesBanner
   currencies={data.missingCurrencies}` (warning `Banner`: "No exchange rate for JPY — totals leave it out", action →
-  Exchange rates) near those totals; it renders nothing when no currency is missing.
+  Exchange rates) near those totals; it renders nothing when no currency is missing. A transfer between currencies
+  without a stored rate shows its rate row as a placeholder ("Set the rate: 1 USD = ? JPY") and keeps Save disabled
+  until a rate is set.
 - **Empty and loading**: every list has an `EmptyState`. A list that is the screen's content (Loans, Budgets,
   Categories, Planned payments, Accounts, Reports) centers it in the space under its header (`EmptyState fill` +
   `contentContainerStyle={{ flexGrow: 1 }}`); lists under a big header (history) and lists in sheets keep it at the

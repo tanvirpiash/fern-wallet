@@ -31,6 +31,7 @@ const day = (d: string) => Instant.parse(`${d}T12:00:00Z`);
 const USD_ACC = id(1);
 const EUR_ACC = id(2);
 const HIDDEN_ACC = id(3);
+const GBP_ACC = id(4);
 const FOOD = id(11);
 const SALARY = id(12);
 const TAG_A = id(21);
@@ -221,6 +222,40 @@ describe('filterReportTransactions', () => {
     // t1 = 20 USD, t3 = 10 EUR = 20 USD
     expect(await matching({ minAmount: 15, maxAmount: 25 })).toEqual([T(1), T(3)].sort());
     expect(await matching({ minAmount: 60 })).toEqual([T(2), T(8)].sort());
+  });
+
+  it('missing exchange rate: an amount filter leaves out what cannot be converted, and reports it', async () => {
+    const gbp = account(GBP_ACC, 'Pounds', 'GBP', 3);
+    await accounts.save(gbp);
+    // 20 GBP has no rate: Kotlin compared it as 0 (it passed a "max 25" filter)
+    await transactions.saveMany([
+      trn(9, { accountId: GBP_ACC, amount: 20, categoryId: FOOD, dateTime: day('2024-01-11') }),
+      trn(10, {
+        accountId: GBP_ACC,
+        type: TRANSFER,
+        amount: 5,
+        toAccountId: USD_ACC,
+        toAmount: 6,
+        dueDate: day('2024-01-28'),
+      }),
+    ]);
+    const withGbp = (patch: Partial<ReportFilter>) => query({ accounts: [...allAccounts, gbp], ...patch });
+    const filtered = await filterReportTransactions(withGbp({ minAmount: 0, maxAmount: 25 }));
+    expect(filtered.map((it) => it.id)).not.toContain(T(9));
+    const report = await buildReport(withGbp({ maxAmount: 25 }), Instant.parse('2024-01-15T12:00:00Z'));
+    expect(report.transactions.map((it) => it.id)).not.toContain(T(9));
+    expect(report.missingCurrencies).toEqual(['GBP']);
+    // without an amount filter it's listed and left out of the totals
+    const all = await buildReport(withGbp({}), Instant.parse('2024-01-15T12:00:00Z'));
+    expect(all.transactions.map((it) => it.id)).toContain(T(9));
+    expect(all.missingCurrencies).toEqual(['GBP']);
+    await transactions.deleteById(T(9));
+    // a planned GBP transfer alone: the upcoming section shows income / expenses only, the totals' transfers count
+    const transferOnly = await buildReport(withGbp({ trnTypes: [TRANSFER] }), Instant.parse('2024-01-15T12:00:00Z'));
+    expect(transferOnly.upcoming.map((it) => it.id)).toEqual([T(10)]);
+    expect(transferOnly.missingCurrencies).toEqual(['GBP']);
+    await transactions.deleteById(T(10));
+    await accounts.deleteById(GBP_ACC);
   });
 
   it('filters by keywords in title or description, ignoring case', async () => {

@@ -494,6 +494,8 @@ export const en = {
   missing_exchange_rate: 'No exchange rate for %1$s — totals leave it out',
   missing_exchange_rates: 'No exchange rates for %1$s — totals leave them out',
   missing_exchange_rate_action: 'Add exchange rate',
+  exchange_rate_needed: 'Set the rate: 1 %1$s = ? %2$s',
+  exchange_rate_required: 'Set the exchange rate of the transfer first',
   add_tags: 'Add Tags',
   this_transaction_is_associated_with_loan: '* This transaction is associated with Loan : %1$s',
   this_transaction_is_associated_with_loan_record: '* This transaction is associated with a Loan Record of Loan : %1$s',

@@ -80,21 +80,25 @@ export async function sumInBaseCurrency(
 }
 
 /**
- * Kotlin `CalcTrnsIncomeExpenseAct`: income, expense, transfers in / out of `accounts`, in the base currency (an
- * amount without an exchange rate is left out, its currency goes into `missing`).
+ * Kotlin `CalcTrnsIncomeExpenseAct`: income, expense, transfers in / out of `accounts`, in the base currency. An
+ * amount without an exchange rate is left out; income / expenses note its currency in `missing`, transfers in
+ * `transfersMissing` (the same set by default; a caller that doesn't show the transfer sums passes none).
  */
 export async function calcTrnsIncomeExpense(
   transactions: readonly Transaction[],
   accounts: readonly Account[],
   baseCurrency: string,
   missing?: MissingRates,
+  transfersMissing: MissingRates | undefined = missing,
 ): Promise<IncomeExpenseTransferPair> {
-  const inBase = (t: Transaction) =>
+  const inBaseNoting = (t: Transaction, noteIn: MissingRates | undefined) =>
     exchangeOrZero(
       { baseCurrency, fromCurrency: trnCurrency(t.accountId, accounts, baseCurrency) },
       trnValue(t),
-      missing,
+      noteIn,
     );
+  const inBase = (t: Transaction) => inBaseNoting(t, missing);
+  const transferInBase = (t: Transaction) => inBaseNoting(t, transfersMissing);
   const hasAccount = (id: string | null) => accounts.some((it) => it.id === id);
 
   let { income, expense, transferIncome, transferExpense } = ZERO_INCOME_EXPENSE;
@@ -102,8 +106,8 @@ export async function calcTrnsIncomeExpense(
     const transfer = t.type === TransactionType.TRANSFER;
     income = income.plus(t.type === TransactionType.INCOME ? await inBase(t) : Money.ZERO);
     expense = expense.plus(t.type === TransactionType.EXPENSE ? await inBase(t) : Money.ZERO);
-    transferIncome = transferIncome.plus(transfer && hasAccount(t.toAccountId) ? await inBase(t) : Money.ZERO);
-    transferExpense = transferExpense.plus(transfer && hasAccount(t.accountId) ? await inBase(t) : Money.ZERO);
+    transferIncome = transferIncome.plus(transfer && hasAccount(t.toAccountId) ? await transferInBase(t) : Money.ZERO);
+    transferExpense = transferExpense.plus(transfer && hasAccount(t.accountId) ? await transferInBase(t) : Money.ZERO);
   }
   return { income, expense, transferIncome, transferExpense };
 }

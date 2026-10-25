@@ -300,6 +300,34 @@ describe('useEditTransactionScreen', () => {
     expect(routerStub.calls).toEqual(['back']);
   });
 
+  it('transfer to a currency without a rate: no 1:1 amount, Save needs a rate first', async () => {
+    const JPY = '0a000000-0000-0000-0000-0000000000b9';
+    await accounts.save(account(JPY, 'JPY', 3));
+    const toast = vi.spyOn(ToastAndroid, 'show');
+    const screen = await render(newScreen(TRANSFER, { accountId: USD }));
+    await act(async () => screen.current().onAmountChanged(10));
+    await act(async () => screen.current().onToAccountChanged((await accounts.findById(JPY))!));
+    await settle();
+    expect(screen.current().customExchangeRateState).toMatchObject({ exchangeRate: null, convertedAmount: null });
+    expect(screen.current().exchangeRateMissing).toBe(true);
+    await act(async () => screen.current().save());
+    await settle();
+    expect(toast).toHaveBeenLastCalledWith('Set the exchange rate of the transfer first', ToastAndroid.LONG);
+    expect((await transactions.findAll()).some((it) => it.toAccountId === JPY)).toBe(false);
+
+    await act(async () => screen.current().updateExchangeRate(150.25));
+    await settle();
+    expect(screen.current().exchangeRateMissing).toBe(false);
+    await act(async () => screen.current().save());
+    await settle();
+    // 1,502.5 JPY rounded to the currency's 0 decimals (HALF_EVEN)
+    expect((await transactions.findAll()).find((it) => it.toAccountId === JPY)).toMatchObject({
+      type: TRANSFER,
+      amount: 10,
+      toAmount: 1502,
+    });
+  });
+
   it('loaded transfer: destination account and its exchange rate', async () => {
     const t = transaction(TRANSFER, USD, 4, null, { toAccountId: EUR, toAmount: 2, dateTime: T2020 });
     await transactions.save(t);

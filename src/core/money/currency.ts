@@ -274,9 +274,11 @@ export function defaultCurrency(): CurrencyInfo {
 
 /**
  * The currency's decimals (Kotlin `IvyCurrency.getDecimalPlaces(code)`: 18 for a crypto currency, else 2): crypto 18,
- * an ISO currency its minor units (JPY 0, EUR 2, KWD 3), anything else 2. The code is matched exactly (upper-case).
+ * an ISO currency its minor units (JPY 0, EUR 2, KWD 3), anything else 2. The code is normalized first (" jpy " =
+ * JPY: legacy rows may hold such codes).
  */
 export function decimalPlaces(code: string): number {
-  if (CRYPTO.some((it) => it.code === code)) return CRYPTO_DECIMAL;
-  return ISO_DECIMALS[code] ?? FIAT_DECIMAL;
+  const normalized = currencyCode(code) ?? '';
+  if (CRYPTO.some((it) => it.code === normalized)) return CRYPTO_DECIMAL;
+  return ISO_DECIMALS[normalized] ?? FIAT_DECIMAL;
 }

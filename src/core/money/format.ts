@@ -12,7 +12,7 @@
 import { Decimal } from 'decimal.js';
 import { doubleToString } from '@ivy/core/doubleToString';
 import { Locale } from '@ivy/core/i18n/locale';
-import { currencyInfo, decimalPlaces } from './currency';
+import { currencyCode as normalizedCode, currencyInfo, decimalPlaces } from './currency';
 
 // ---------------------------------------------------------------- java.text.DecimalFormat
 
@@ -141,7 +141,8 @@ export function formatAmount(value: number, currencyCode: string): string {
 }
 
 function formatAmountText(value: number, currencyCode: string): string {
-  if (currencyInfo(currencyCode)?.isCrypto === true) {
+  // the code normalized (trim + upper-case: " btc " is BTC); a blank code formats like fiat
+  if (currencyInfo(normalizedCode(currencyCode) ?? '')?.isCrypto === true) {
     const result = formatCrypto(value);
     const lastChar = result.length > 0 ? result.charAt(result.length - 1) : null;
     const separator = decimalSeparator();

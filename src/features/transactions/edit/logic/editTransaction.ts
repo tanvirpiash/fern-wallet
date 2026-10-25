@@ -125,7 +125,8 @@ export interface ExchangeRateState {
   readonly showCard: boolean;
   readonly toCurrencyCode: string | null;
   readonly fromCurrencyCode: string | null;
-  readonly exchangeRate: number;
+  /** null = no stored rate for the pair: the user must set one before saving (user decision 2026-10-25) */
+  readonly exchangeRate: number | null;
   readonly convertedAmount: number | null;
 }
 
@@ -189,8 +190,9 @@ export async function nextExchangeRate(
     input.exchangeRate ??
     (sameCurrencies && !input.resetRate
       ? current.exchangeRate
-      : // no stored rate: the card starts at 1 for the user to set (it's shown and editable, not a hidden total)
-        ((await convertAmount(baseCurrency, 1.0, fromCurrency, toCurrency)) ?? 1.0));
+      : // no stored rate: the card starts empty and the transfer can't be saved until the user sets a rate (Kotlin
+        // used 1, i.e. 100 USD → 100 JPY)
+        await convertAmount(baseCurrency, 1.0, fromCurrency, toCurrency));
   return {
     state: {
       showCard: true,
@@ -198,10 +200,10 @@ export async function nextExchangeRate(
       fromCurrencyCode: fromCurrency,
       exchangeRate,
       // whole cents of the destination currency (HALF_EVEN; Kotlin stored `rate * amount` as is, e.g. 92.293493 EUR)
-      convertedAmount: Money.of(exchangeRate)
-        .times(Money.of(input.amount))
-        .setScale(decimalPlaces(toCurrency))
-        .toNumber(),
+      convertedAmount:
+        exchangeRate != null
+          ? Money.of(exchangeRate).times(Money.of(input.amount)).setScale(decimalPlaces(toCurrency)).toNumber()
+          : null,
     },
     save: true,
   };

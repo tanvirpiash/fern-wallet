@@ -8,7 +8,7 @@
  */
 import type { Instant } from '@js-joda/core';
 import { Money } from '@ivy/core/money/decimal';
-import { exchangeOrZero, missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
+import { exchange, missingCurrencies, recordMissingRate, type MissingRates } from '@ivy/core/money/exchange';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { findByAllAssociatedIdForTagId } from '@ivy/features/tags/data/tags';
 import {
@@ -133,22 +133,24 @@ async function matchingTransactions(query: ReportQuery, missing?: MissingRates):
       (categoryIds.has(it.categoryId) || it.type === TransactionType.TRANSFER),
   );
 
-  // amount, converted to the base currency (no amount limits → nothing to convert)
+  // amount, converted to the base currency (no amount limits → nothing to convert); an amount that can't be
+  // converted (no exchange rate) can't be compared: the transaction is left out of the report and its currency noted
+  // (Kotlin compared it as 0)
   let byAmount = candidates;
   if (filter.minAmount != null || filter.maxAmount != null) {
     byAmount = [];
     for (const it of candidates) {
-      const amount = (
-        await exchangeOrZero(
-          {
-            baseCurrency,
-            // Kotlin `trnCurrency`: the account's currency, else the base currency
-            fromCurrency: accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
-          },
-          Money.of(it.amount),
-          missing,
-        )
-      ).toNumber();
+      const data = {
+        baseCurrency,
+        // Kotlin `trnCurrency`: the account's currency, else the base currency
+        fromCurrency: accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
+      };
+      const exchanged = it.amount === 0 ? Money.ZERO : await exchange(data, Money.of(it.amount));
+      if (exchanged == null) {
+        await recordMissingRate(missing, data, it.amount);
+        continue;
+      }
+      const amount = exchanged.toNumber();
       if (
         (filter.minAmount == null || amount >= filter.minAmount) &&
         (filter.maxAmount == null || amount <= filter.maxAmount)
@@ -206,9 +208,10 @@ export async function buildReport(query: ReportQuery, now: Instant = nowInstant(
     incomeExpense: totals,
     balance: totals.income.plus(totals.transferIncome).minus(totals.expense).minus(totals.transferExpense).toNumber(),
     upcoming: items(upcoming),
-    upcomingIncomeExpense: await calcTrnsIncomeExpense(upcoming, accounts, baseCurrency),
+    // the sections show income / expenses only: their transfers without a rate aren't reported
+    upcomingIncomeExpense: await calcTrnsIncomeExpense(upcoming, accounts, baseCurrency, missing, undefined),
     overdue: items(overdue),
-    overdueIncomeExpense: await calcTrnsIncomeExpense(overdue, accounts, baseCurrency),
+    overdueIncomeExpense: await calcTrnsIncomeExpense(overdue, accounts, baseCurrency, missing, undefined),
     transactions: items(transactions),
     accounts,
     accountIdFilters: accounts.map((it) => it.id),

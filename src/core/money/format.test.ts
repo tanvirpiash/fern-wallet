@@ -104,7 +104,12 @@ describe('currency decimals (ISO 4217 minor units)', () => {
     expect(['USD', 'EUR', 'BGN'].map(decimalPlaces)).toEqual([2, 2, 2]);
     expect(decimalPlaces('BTC')).toBe(18);
     expect(decimalPlaces('')).toBe(2);
-    expect(decimalPlaces('jpy')).toBe(2);
+    // codes are normalized (legacy rows: lower-case / padded)
+    expect(decimalPlaces('jpy')).toBe(0);
+    expect(decimalPlaces(' kwd ')).toBe(3);
+    expect(decimalPlaces('btc')).toBe(18);
+    expect(formatAmount(1234.5, ' jpy ')).toBe('1,234');
+    expect(formatAmount(0.00012, 'btc')).toBe('0.00012');
   });
 });
 
