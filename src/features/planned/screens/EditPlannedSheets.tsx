@@ -13,6 +13,7 @@ import {
   Icon,
   IconButton,
   Icons,
+  ListRow,
   Segmented,
   Sheet,
   Tappable,
@@ -47,46 +48,31 @@ export function PaymentTypeSheet({
   const { colors, radius, space } = useFern();
   return (
     <Sheet visible={visible} onDismiss={onDismiss} title={t('set_payment_type')}>
-      <View style={{ gap: space.s }}>
+      <View style={{ gap: space.xxs }}>
         {TYPES.map((type) => {
           const income = type === TransactionType.INCOME;
-          const active = type === selected;
           return (
-            <Tappable
+            <ListRow
               key={type}
+              title={typeLabel(type)}
+              leading={
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: radius.s,
+                    backgroundColor: income ? colors.incomeSoft : colors.expenseSoft,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Icon icon={income ? Icons.Income : Icons.Expense} size={20} color={income ? 'income' : 'expense'} />
+                </View>
+              }
+              selected={type === selected}
               onPress={() => onSelect(type)}
               accessibilityRole="radio"
-              accessibilityLabel={typeLabel(type)}
-              accessibilityState={{ selected: active }}
-              style={{
-                minHeight: 64,
-                paddingHorizontal: space.l,
-                borderRadius: radius.l,
-                borderWidth: active ? 2 : 1,
-                borderColor: active ? colors.primary : colors.border,
-                backgroundColor: colors.surface,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space.m,
-              }}
-            >
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: radius.s,
-                  backgroundColor: income ? colors.incomeSoft : colors.expenseSoft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon icon={income ? Icons.Income : Icons.Expense} size={20} color={income ? 'income' : 'expense'} />
-              </View>
-              <FText variant="bodyStrong" style={{ flex: 1 }}>
-                {typeLabel(type)}
-              </FText>
-              {active && <Icon icon={Icons.Check} size={20} color="primary" />}
-            </Tappable>
+            />
           );
         })}
       </View>
@@ -219,7 +205,7 @@ function DateRow({ date, onPick }: { date: LocalDateTime; onPick: () => void }):
         gap: space.m,
       }}
     >
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: space.xxs }}>
         <FText variant="h3">{close ?? formatDateNicely(day, 'EEEE, dd MMM')}</FText>
         {close != null && (
           <FText variant="caption" color="textMuted">

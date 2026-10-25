@@ -85,7 +85,7 @@ export function ToggleRow({
       >
         <Icon icon={icon} size={20} />
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: space.xxs }}>
         <FText variant="bodyStrong">{title}</FText>
         {subtitle != null && (
           <FText variant="caption" color="textMuted">

@@ -50,7 +50,7 @@ export function BudgetCard({
       style={[{ gap: space.m }, style]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m }}>
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="h3" numberOfLines={1}>
             {budget.name}
           </FText>
@@ -65,7 +65,7 @@ export function BudgetCard({
         <>
           <ProgressBar progress={percentSpent} tone={tone} />
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.m }}>
-            <View style={{ flexShrink: 1, gap: 2 }}>
+            <View style={{ flexShrink: 1, gap: space.xxs }}>
               <FText variant="caption" color={exceeded ? 'danger' : 'textMuted'}>
                 {exceeded ? t('budget_exceeded_by') : t('left_to_spend')}
               </FText>

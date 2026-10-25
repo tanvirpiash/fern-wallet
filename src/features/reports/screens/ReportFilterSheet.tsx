@@ -139,21 +139,16 @@ function FilterSheetBody({
         onDismiss={onDismiss}
         title={t('filter')}
         headerAction={
-          <Tappable
+          <Button
+            label={t('clean_filter')}
+            variant="ghost"
+            size="s"
             onPress={() => {
               // Kotlin "Clean filter": clears the local filter and sends `OnFilter(null)` right away
               setLocal(null);
               onSetFilter(null);
             }}
-            borderless
-            hitSlop={10}
-            scale={false}
-            accessibilityLabel={t('clean_filter')}
-          >
-            <FText variant="label" color="textMuted">
-              {t('clean_filter')}
-            </FText>
-          </Tappable>
+          />
         }
         footer={
           <View style={{ gap: space.s }}>
@@ -218,7 +213,7 @@ function FilterSheetBody({
               <Chip
                 key={a.id}
                 label={a.name}
-                leading={<ColorDot color={a.color} size={12} />}
+                leading={<ColorDot color={a.color} />}
                 selected={isAccountSelected(a)}
                 onPress={() => toggleAccount(a)}
               />
@@ -240,7 +235,7 @@ function FilterSheetBody({
               <Chip
                 key={c.id}
                 label={c.name}
-                leading={<ColorDot color={c.color} size={12} />}
+                leading={<ColorDot color={c.color} />}
                 selected={isCategorySelected(c)}
                 onPress={() => toggleCategory(c)}
               />

@@ -45,7 +45,7 @@ export function PlannedPaymentCard({
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <ItemIcon iconName={category?.icon ?? null} color={category?.color ?? null} size="m" fallback={Icons.Planned} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="bodyStrong" numberOfLines={1}>
             {title}
           </FText>

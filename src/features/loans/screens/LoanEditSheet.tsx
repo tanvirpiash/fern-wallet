@@ -27,7 +27,7 @@ import {
   IconPicker,
   useStickyValue,
 } from '@ivy/fern/components';
-import { Button, Card, Dialog, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
+import { Button, Dialog, Icons, ListGroup, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
@@ -185,14 +185,14 @@ function LoanEditSheetBody({
         <FormLabel>{t('associated_account')}</FormLabel>
         <AccountField account={selectedAcc} onPress={() => setAccountPickerOpen(true)} />
 
-        <Card padding={0} style={{ marginTop: space.m }}>
+        <ListGroup style={{ marginTop: space.m }}>
           <ToggleRow
             icon={Icons.Receipt}
             title={t('create_main_transaction')}
             value={createLoanTrans}
             onChange={setCreateLoanTrans}
           />
-        </Card>
+        </ListGroup>
 
         <FormLabel>Date</FormLabel>
         <DateTimeField dateTime={dateTime} onSetDate={onSetDate} onSetTime={onSetTime} />

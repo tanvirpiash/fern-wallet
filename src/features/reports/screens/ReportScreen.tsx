@@ -26,7 +26,6 @@ import {
   Screen,
   SectionHeader,
   Switch,
-  Tappable,
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
@@ -121,7 +120,7 @@ export function ReportScreen(): ReactNode {
 }
 
 function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilter: () => void }): ReactNode {
-  const { space } = useFern();
+  const { colors, radius, space } = useFern();
   const filter = state.filter;
 
   const trns = state.history.filter(isTransaction);
@@ -202,10 +201,31 @@ function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilt
       </View>
 
       {state.showTransfersAsIncExpSwitch && (
-        <Card padding="m">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-            <Icon icon={Icons.Transfer} size={20} color="transfer" />
-            <FText variant="body" style={{ flex: 1 }}>
+        // laid out like the app's other switch rows (ListRow metrics); the title may wrap
+        <Card padding={0}>
+          <View
+            style={{
+              minHeight: 60,
+              paddingHorizontal: space.l,
+              paddingVertical: space.m,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.m,
+            }}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: radius.s,
+                backgroundColor: colors.transferSoft,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon icon={Icons.Transfer} size={20} color="transfer" />
+            </View>
+            <FText variant="bodyStrong" style={{ flex: 1 }}>
               {t('transfers_as_income_expense')}
             </FText>
             <Switch
@@ -239,14 +259,14 @@ function StatCard({
 }): ReactNode {
   const { colors, radius, space } = useFern();
   const average = count > 0 ? amount / count : 0;
-  const body = (
-    <>
+  return (
+    <Card onPress={onPress} accessibilityLabel={`${label} breakdown`} style={{ flex: 1, gap: space.xs }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <View
           style={{
             width: 28,
             height: 28,
-            borderRadius: 14,
+            borderRadius: radius.s,
             backgroundColor: kind === 'income' ? colors.incomeSoft : colors.expenseSoft,
             alignItems: 'center',
             justifyContent: 'center',
@@ -268,22 +288,6 @@ function StatCard({
           {`Avg ${formatAmount(average, currency)} ${currency}`}
         </FText>
       )}
-    </>
-  );
-  const style = {
-    flex: 1,
-    padding: space.l,
-    gap: space.xs,
-    borderRadius: radius.l,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  } as const;
-  return onPress ? (
-    <Tappable onPress={onPress} accessibilityLabel={`${label} breakdown`} style={style}>
-      {body}
-    </Tappable>
-  ) : (
-    <View style={style}>{body}</View>
+    </Card>
   );
 }

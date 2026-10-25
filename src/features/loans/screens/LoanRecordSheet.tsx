@@ -23,7 +23,7 @@ import {
   FormLabel,
   useStickyValue,
 } from '@ivy/fern/components';
-import { Button, Card, Dialog, Divider, IconButton, Icons, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
+import { Button, Dialog, IconButton, Icons, ListGroup, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
@@ -70,7 +70,7 @@ function LoanRecordSheetBody({
   onCreateAccount,
   onDismiss,
 }: LoanRecordSheetProps & { data: LoanRecordModalData; visible: boolean }): ReactNode {
-  const { space } = useFern();
+  const { colors, space } = useFern();
   const initialRecord = data.loanRecord;
 
   const [note, setNote] = useState(initialRecord?.note ?? '');
@@ -164,7 +164,12 @@ function LoanRecordSheetBody({
         title={initialRecord != null ? t('edit_record') : t('new_record')}
         headerAction={
           initialRecord != null ? (
-            <IconButton icon={Icons.Delete} label={t('delete')} variant="tonal" onPress={() => setDeleteOpen(true)} />
+            <IconButton
+              icon={Icons.Delete}
+              label={t('delete')}
+              color={colors.danger}
+              onPress={() => setDeleteOpen(true)}
+            />
           ) : undefined
         }
         footer={
@@ -200,7 +205,7 @@ function LoanRecordSheetBody({
         <FormLabel>{t('associated_account')}</FormLabel>
         <AccountField account={selectedAcc} onPress={() => setAccountPickerOpen(true)} />
 
-        <Card padding={0} style={{ marginTop: space.m }}>
+        <ListGroup style={{ marginTop: space.m }}>
           <ToggleRow
             icon={Icons.Receipt}
             title={t('create_main_transaction')}
@@ -208,28 +213,22 @@ function LoanRecordSheetBody({
             onChange={setCreateTrans}
           />
           {recordType === LoanRecordType.DECREASE && (
-            <>
-              <Divider inset={space.l} />
-              <ToggleRow
-                icon={Icons.Percent}
-                title={t('mark_as_interest')}
-                value={loanInterest}
-                onChange={setLoanInterest}
-              />
-            </>
+            <ToggleRow
+              icon={Icons.Percent}
+              title={t('mark_as_interest')}
+              value={loanInterest}
+              onChange={setLoanInterest}
+            />
           )}
           {reCalculateVisible && (
-            <>
-              <Divider inset={space.l} />
-              <ToggleRow
-                icon={Icons.Refresh}
-                title={t('recalculate_amount_with_today_exchange_rates')}
-                value={reCalculate}
-                onChange={setReCalculate}
-              />
-            </>
+            <ToggleRow
+              icon={Icons.Refresh}
+              title={t('recalculate_amount_with_today_exchange_rates')}
+              value={reCalculate}
+              onChange={setReCalculate}
+            />
           )}
-        </Card>
+        </ListGroup>
 
         <FormLabel>Date</FormLabel>
         <DateTimeField dateTime={toLocalDateTime(dateTime)} onSetDate={onSetDate} onSetTime={onSetTime} />
