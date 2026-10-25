@@ -110,7 +110,17 @@
         "id": "60000000-0000-0000-0000-000000000001"
       }
     ],
-    "settings": [],
+    "settings": [
+      {
+        "theme": "DARK",
+        "currency": "EUR",
+        "bufferAmount": 0,
+        "name": "Me",
+        "isSynced": 0,
+        "isDeleted": 0,
+        "id": "50000000-0000-0000-0000-000000000001"
+      }
+    ],
     "transactions": [
       {
         "accountId": "d0000000-0000-0000-0000-000000000001",
@@ -137,11 +147,11 @@
     "tags_association": []
   },
   "prefs": {
-    "hide_current_balance": false,
+    "hide_current_balance": true,
     "last_selected_account_id": "a0000000-0000-0000-0000-000000000001",
-    "lock_app": false,
+    "lock_app": true,
     "onboarding_completed": true,
-    "show_notifications": true,
-    "transfers_as_inc_exp": false
+    "show_notifications": false,
+    "transfers_as_inc_exp": true
   }
 }

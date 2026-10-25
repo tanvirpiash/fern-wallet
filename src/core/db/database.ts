@@ -274,7 +274,11 @@ export async function clearTables(tables: readonly string[]): Promise<void> {
   notifyTablesChanged(tables);
 }
 
-/** Runs `fn` in one transaction, after earlier writes; its writes are committed (or rolled back) together. */
+/**
+ * Runs `fn` in one transaction, after earlier writes; its writes are committed (or rolled back) together. The tables
+ * it wrote are announced once, after COMMIT / ROLLBACK: announcing each write made screens refetch (and show rows
+ * that might still be rolled back) once per row — thousands of refetches during a CSV import.
+ */
 export function transaction<T>(fn: () => Promise<T>): Promise<T> {
   if (transactionDepth > 0) return fn();
   return serialized(async () => {
@@ -290,6 +294,10 @@ export function transaction<T>(fn: () => Promise<T>): Promise<T> {
       transactionDepth--;
       await db.execAsync('ROLLBACK');
       throw e;
+    } finally {
+      const tables = pendingTables;
+      pendingTables = new Set();
+      notifyTablesChanged(tables);
     }
   });
 }
@@ -305,8 +313,15 @@ export function onTablesChanged(listener: TablesListener): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Tables written inside the running `transaction`, announced when it ends. */
+let pendingTables = new Set<string>();
+
 export function notifyTablesChanged(tables: Iterable<string>): void {
   const set = new Set(Array.from(tables, (t) => t.toLowerCase()));
   if (set.size === 0) return;
+  if (transactionDepth > 0) {
+    for (const t of set) pendingTables.add(t);
+    return;
+  }
   for (const l of listeners) l(set);
 }

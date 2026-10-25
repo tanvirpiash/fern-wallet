@@ -6,7 +6,9 @@
 import { DateTimeFormatter, Instant } from '@js-joda/core';
 import { Directory, File, Paths } from 'expo-file-system';
 import { nowInstant, nowLocal } from '@ivy/core/time/clock';
-import { exportBackup, importBackup } from '@ivy/features/backup/logic/backup';
+import { t } from '@ivy/core/i18n';
+import { exportBackup, importBackupOrThrow } from '@ivy/features/backup/logic/backup';
+import { BackupFormatError } from '@ivy/features/backup/logic/backupFormat';
 import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { cancelDriveAutoBackup, scheduleDriveAutoBackup } from '../background/autoBackupTask';
 import {
@@ -105,6 +107,26 @@ function workDir(): Directory {
   return dir;
 }
 
+/**
+ * The work folder, emptied first: a zip left by a backup / restore that the system killed (its `finally` never ran)
+ * would otherwise stay in `files/` for good. Only called under [withLock], so nothing else is using it.
+ */
+function cleanWorkDir(): Directory {
+  const dir = workDir();
+  try {
+    for (const it of dir.list()) {
+      try {
+        it.delete();
+      } catch {
+        // ignored
+      }
+    }
+  } catch {
+    // ignored
+  }
+  return dir;
+}
+
 /** `file.delete()` (no exception when the file doesn't exist) */
 function deleteQuietly(file: File): void {
   try {
@@ -188,7 +210,7 @@ export function backup(): Promise<DriveResult<DriveBackup>> {
       const now = nowInstant();
       // the file name's date-time is in the app zone
       const name = `IvyWalletBackup_${nowLocal().format(BACKUP_NAME_FORMAT)}${BACKUP_EXTENSION}`;
-      const file = new File(workDir(), name);
+      const file = new File(cleanWorkDir(), name);
       try {
         await exportBackup(file.uri);
         const uploaded = await withAccessToken((token) => driveApi.upload(token, name, file));
@@ -206,15 +228,22 @@ export function backup(): Promise<DriveResult<DriveBackup>> {
 
 /**
  * Imports the backup on top of the existing data, the same way as importing a backup file: accounts and categories
- * with matching names are merged, everything else is added.
+ * with matching names are merged, everything else is added. A file that isn't a valid backup fails the restore
+ * (departing from Kotlin, which reported "restored 0 transactions").
  */
 export function restore(backupId: string): Promise<DriveResult<ImportResult>> {
   return withLock(() =>
     driveCatching(async () => {
-      const file = new File(workDir(), `restore_${backupId}${BACKUP_EXTENSION}`);
+      const file = new File(cleanWorkDir(), `restore_${backupId}${BACKUP_EXTENSION}`);
       try {
         await withAccessToken((token) => driveApi.download(token, backupId, file));
-        return await importBackup(file.uri);
+        try {
+          return await importBackupOrThrow(file.uri);
+        } catch (e) {
+          // not "restored 0 transactions": the file is damaged or isn't a backup (nothing was imported)
+          if (e instanceof BackupFormatError) throw new Error(t('drive_backup_invalid_file'), { cause: e });
+          throw e;
+        }
       } finally {
         deleteQuietly(file);
       }

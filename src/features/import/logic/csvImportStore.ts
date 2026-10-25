@@ -5,7 +5,7 @@
  */
 import { create } from 'zustand';
 import { parseCsv } from '@ivy/core/csv/opencsv';
-import type { ImportResult } from '@ivy/features/backup/logic/importResult';
+import { EMPTY_IMPORT_RESULT, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import type { Charset } from '@ivy/features/backup/logic/textEncoding';
 import { INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
 import { importMappedCsv } from './csvImporter';
@@ -85,13 +85,22 @@ export function setMetadata<F extends 'amount' | 'toAmount' | 'type' | 'date'>(
   useCsvImport.setState({ mappings: { ...mappings, [field]: { ...mappings[field], metadata } } });
 }
 
-/** Imports the rows with the current mappings, reporting the progress; ends on the result. */
+/**
+ * Imports the rows with the current mappings, reporting the progress; ends on the result. A failing import (nothing
+ * is saved then) ends on an empty result instead of leaving the progress spinning.
+ */
 export async function continueImport(): Promise<void> {
   const { csv, mappings } = useCsvImport.getState();
   if (csv == null) return;
-  const importResult = await importMappedCsv(csv, mappings, (progressPercent) =>
-    useCsvImport.setState({ status: { _tag: 'Processing', percent: Math.round(progressPercent * 100) } }),
-  );
+  let importResult: ImportResult;
+  try {
+    importResult = await importMappedCsv(csv, mappings, (progressPercent) =>
+      useCsvImport.setState({ status: { _tag: 'Processing', percent: Math.round(progressPercent * 100) } }),
+    );
+  } catch (e) {
+    console.error('[csv] import failed', e);
+    importResult = EMPTY_IMPORT_RESULT;
+  }
   useCsvImport.setState({ status: { _tag: 'Result', importResult } });
 }
 

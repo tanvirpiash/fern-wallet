@@ -48,13 +48,16 @@ function hasCsvExtension(uri: string): boolean {
 
 /**
  * The file's text, its lines joined with `\n` (also after the last line, like Kotlin's `readLine()` loop); null
- * when it can't be read.
+ * when it can't be read. A leading byte order mark is dropped (spreadsheet apps write UTF-8 CSVs with one; it
+ * would stick to the first column's name).
  */
 export function readTextFile(uri: string, charset: Charset): string | null {
   try {
     const file = new File(uri);
     if (!file.exists) return null;
-    const lines = decodeText(file.bytesSync(), charset).split(/\r\n|\r|\n/);
+    const lines = decodeText(file.bytesSync(), charset)
+      .replace(/^\uFEFF/, '')
+      .split(/\r\n|\r|\n/);
     if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
     return lines.map((line) => `${line}\n`).join('');
   } catch {

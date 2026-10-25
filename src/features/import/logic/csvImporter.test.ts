@@ -7,6 +7,8 @@
  * Re-recorded 2026-10-25 (one-zone rule, `@ivy/core/time/clock`): app-export dates parsed with a pattern are the
  * CSV's wall clock in the app zone; Kotlin's `convertLocalToUTC` stored them one zone offset early (the fixture's
  * UTC+6: −6 h). Only those `dateTime` / `dueDate` values moved (+21600000 ms); nothing else changed.
+ * Changed 2026-10-25 (deliberate departure): a manually mapped transfer sends its "Amount" (Kotlin used "To Amount"
+ * for both sides) — `manual.csv#monthFirst`'s transfer amount 85.5 → 100.
  */
 import fs from 'node:fs';
 import os from 'node:os';
