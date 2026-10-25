@@ -4,6 +4,7 @@ import { resetAppContext, setTheme, useAppContext } from '@ivy/core/appContext';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findFirst, save, Theme, type Settings } from '../data/settings';
+import { permissionStub } from '../../../../test/stubs/expo-notifications';
 
 const logoutModule = vi.hoisted(() => ({ logout: vi.fn(async () => undefined) }));
 const files = vi.hoisted(() => ({
@@ -135,6 +136,18 @@ describe('settings actions', () => {
       hideIncome: true,
       treatTransfersAsIncomeExpense: true,
     });
+  });
+
+  it('turning notifications on asks for the permission (once); turning them off does not', async () => {
+    permissionStub.reset();
+    permissionStub.status = 'undetermined';
+    setToggle('showNotifications', false);
+    expect(permissionStub.requests).toHaveLength(0);
+    setToggle('showNotifications', true);
+    await vi.waitFor(() => expect(permissionStub.requests).toHaveLength(1));
+    setToggle('showNotifications', true);
+    await Promise.resolve();
+    expect(permissionStub.requests).toHaveLength(1);
   });
 
   it('lock app: turning it on needs the fingerprint / screen lock; turning it off does not ask', async () => {

@@ -17,6 +17,16 @@ export interface Migration {
   migrate(db: MigrationDb): void;
 }
 
+/**
+ * `ALTER TABLE … ADD COLUMN` unless the column exists. Room's exported schemas 113 and 119 (what a fresh install of
+ * those versions created) already had a column that the next migration adds (`accounts.currency`,
+ * `transactions.loanId`): Kotlin failed there with "duplicate column name" — so does a plain `ADD COLUMN`.
+ */
+function addColumnIfMissing(db: MigrationDb, table: string, column: string, definition: string): void {
+  if (db.all(`PRAGMA table_info(${table})`).some((c) => c.name === column)) return;
+  db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
 /** 121 → 122 was a Room auto-migration (deleted the Salt Edge columns): Room rebuilds the changed tables. */
 function deleteSaltEdgeColumns(db: MigrationDb): void {
   for (const tableName of ['accounts', 'transactions', 'categories']) {
@@ -128,7 +138,7 @@ export const migrations: readonly Migration[] = [
     from: 113,
     to: 114,
     migrate(db) {
-      db.exec('ALTER TABLE accounts ADD COLUMN currency TEXT');
+      addColumnIfMissing(db, 'accounts', 'currency', 'TEXT');
       db.exec('ALTER TABLE transactions ADD COLUMN toAmount REAL');
     },
   },
@@ -193,7 +203,7 @@ export const migrations: readonly Migration[] = [
     from: 119,
     to: 120,
     migrate(db) {
-      db.exec('ALTER TABLE transactions ADD COLUMN loanId TEXT');
+      addColumnIfMissing(db, 'transactions', 'loanId', 'TEXT');
       db.exec('ALTER TABLE transactions ADD COLUMN loanRecordId TEXT');
 
       db.exec('ALTER TABLE loan_records ADD COLUMN interest INTEGER NOT NULL DEFAULT 0');

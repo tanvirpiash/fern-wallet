@@ -19,7 +19,10 @@ import {
   type CreateCategoryData,
 } from '@ivy/features/categories/logic/categoryCreator';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
-import { scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
+import {
+  requestNotificationPermission,
+  scheduleTransactionReminders,
+} from '@ivy/features/reminder/transactionReminder';
 import { findAll as findAllSettings, findFirst, save, Theme } from '@ivy/features/settings/data/settings';
 import { logout as deleteAllData } from '@ivy/features/settings/logic/logout';
 import * as preloadData from './preloadData';
@@ -118,12 +121,16 @@ export async function logout(): Promise<void> {
 }
 
 /**
- * Marks onboarding as completed — the root layout's guard then shows the app — schedules the transaction reminder
- * and syncs the exchange rates for the base currency (a failed sync is ignored).
+ * Marks onboarding as completed — the root layout's guard then shows the app — asks for the notification permission
+ * (when notifications are on), schedules the transaction reminder and syncs the exchange rates for the base currency
+ * (a failed sync is ignored).
  */
 export async function completeOnboarding(baseCurrency: string | null): Promise<void> {
   prefs.setBoolean(PrefKey.onboardingCompleted, true);
 
+  if (prefs.getBoolean(PrefKey.showNotifications, true)) {
+    requestNotificationPermission().catch((e: unknown) => console.warn('[reminder] permission request failed', e));
+  }
   scheduleTransactionReminders().catch((e: unknown) => console.warn('[reminder] scheduling failed', e));
   const code = currencyCode(baseCurrency ?? defaultCurrency().code);
   if (code != null) await syncExchangeRates(code).catch(() => undefined);

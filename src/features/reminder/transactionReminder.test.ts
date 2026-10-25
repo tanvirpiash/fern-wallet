@@ -1,11 +1,16 @@
 import { LocalDateTime, ZoneId } from '@js-joda/core';
 import Storage from 'expo-sqlite/kv-store';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import * as Notifications from 'expo-notifications';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { execute } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
-import { scheduledStub } from '../../../test/stubs/expo-notifications';
-import { scheduleTransactionReminders } from './transactionReminder';
+import { channelsStub, permissionStub, scheduledStub } from '../../../test/stubs/expo-notifications';
+import {
+  cancelTransactionReminders,
+  requestNotificationPermission,
+  scheduleTransactionReminders,
+} from './transactionReminder';
 
 const NOW = LocalDateTime.of(2026, 10, 20, 10, 0);
 const millis = (t: LocalDateTime) => t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
@@ -22,9 +27,14 @@ describe('transaction reminder', () => {
   beforeEach(async () => {
     await openInMemoryDatabase();
     scheduledStub.clear();
+    channelsStub.clear();
+    permissionStub.reset();
     Storage.clearSync();
   });
-  afterEach(() => closeInMemoryDatabase());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    closeInMemoryDatabase();
+  });
 
   it('schedules 8 PM reminders for today and the next 13 days', async () => {
     await scheduleTransactionReminders(NOW);
@@ -51,5 +61,68 @@ describe('transaction reminder', () => {
     prefs.setBoolean(PrefKey.showNotifications, false);
     await scheduleTransactionReminders(NOW);
     expect(scheduledStub.size).toBe(0);
+  });
+
+  /** Holds the next `scheduleNotificationAsync` call until `release()`. */
+  function holdNextSchedule(): { release: () => void } {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const original = Notifications.scheduleNotificationAsync;
+    vi.spyOn(Notifications, 'scheduleNotificationAsync').mockImplementationOnce(async (request) => {
+      await gate;
+      return original(request);
+    });
+    return { release };
+  }
+
+  it('runs one rebuild at a time: notifications switched off during a rebuild end with no reminders', async () => {
+    const held = holdNextSchedule();
+    // the rebuild is scheduling (past its "notifications on?" check) when the user switches them off
+    const rebuilding = scheduleTransactionReminders(NOW);
+    await vi.waitFor(() => expect(Notifications.scheduleNotificationAsync).toHaveBeenCalled());
+    prefs.setBoolean(PrefKey.showNotifications, false);
+    const cancelling = cancelTransactionReminders();
+    held.release();
+    await Promise.all([rebuilding, cancelling]);
+    expect(scheduledStub.size).toBe(0);
+  });
+
+  it('a rebuild after a transaction write waits for the running one (no stale reminder for today)', async () => {
+    const held = holdNextSchedule();
+    const first = scheduleTransactionReminders(NOW);
+    await vi.waitFor(() => expect(Notifications.scheduleNotificationAsync).toHaveBeenCalled());
+    await insertTransaction(NOW.minusHours(1));
+    const second = scheduleTransactionReminders(NOW);
+    held.release();
+    await Promise.all([first, second]);
+    expect(scheduledStub.has('transaction-reminder-2026-10-20')).toBe(false);
+    expect(scheduledStub.size).toBe(13);
+  });
+
+  it('a failing rebuild does not block the next one', async () => {
+    closeInMemoryDatabase();
+    await expect(scheduleTransactionReminders(NOW)).rejects.toThrow();
+    await openInMemoryDatabase();
+    await scheduleTransactionReminders(NOW);
+    expect(scheduledStub.size).toBe(14);
+  });
+
+  it('asks for the notification permission once, after creating the channel (Android 13+)', async () => {
+    permissionStub.status = 'undetermined';
+    expect(await requestNotificationPermission()).toBe(true);
+    expect(permissionStub.requests).toEqual([['transaction_reminder']]);
+    // granted: no prompt again
+    expect(await requestNotificationPermission()).toBe(true);
+    expect(permissionStub.requests).toHaveLength(1);
+  });
+
+  it('a denied permission: no prompt again, reminders are still scheduled (shown once allowed in system settings)', async () => {
+    permissionStub.status = 'undetermined';
+    permissionStub.answer = 'denied';
+    expect(await requestNotificationPermission()).toBe(false);
+    expect(await requestNotificationPermission()).toBe(false);
+    expect(permissionStub.requests).toHaveLength(1);
+    await scheduleTransactionReminders(NOW);
+    expect(scheduledStub.size).toBe(14);
   });
 });

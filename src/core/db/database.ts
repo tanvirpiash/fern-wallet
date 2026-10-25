@@ -49,14 +49,17 @@ let opening: Promise<SQLiteDatabase> | null = null;
 export function openAppDatabase(): Promise<SQLiteDatabase> {
   if (database != null) return Promise.resolve(database);
   opening ??= (async () => {
+    let db: SQLiteDatabase | null = null;
     try {
-      const db = await openDatabaseAsync(DB_NAME, {}, databasesDirectory());
+      db = await openDatabaseAsync(DB_NAME, {}, databasesDirectory());
       await db.execAsync('PRAGMA foreign_keys = OFF;');
       prepareDatabase(db);
       database = db;
       return db;
     } catch (e) {
       opening = null;
+      // "Try again" opens a new connection: don't leave this one open next to it
+      await db?.closeAsync().catch(() => undefined);
       throw e;
     }
   })();

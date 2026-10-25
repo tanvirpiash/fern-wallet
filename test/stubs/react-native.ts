@@ -98,7 +98,7 @@ export const AppState = {
 export const appStateStub = {
   emit(type: 'change' | 'focus' | 'blur', state?: AppStateStatus): void {
     if (type === 'change' && state != null) AppState.currentState = state;
-    for (const handler of [...(appStateHandlers.get(type) ?? [])]) handler(state);
+    for (const handler of appStateHandlers.get(type) ?? []) handler(state);
   },
 };
 
