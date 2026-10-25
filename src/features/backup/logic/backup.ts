@@ -69,7 +69,8 @@ export async function readBackupData(): Promise<BackupData> {
     loansTable.findAll(),
     plannedTable.findAll(),
     settingsTable.findAll(),
-    transactionsTable.findAll(),
+    // the skipped occurrences of recurring rules too (deleted rows: hidden on import, keep the rule from regenerating them)
+    (async () => [...(await transactionsTable.findAll()), ...(await transactionsTable.findAllSkippedPlanned())])(),
     tagsTable.findAll(),
     tagsTable.findAllAssociations(),
   ]);

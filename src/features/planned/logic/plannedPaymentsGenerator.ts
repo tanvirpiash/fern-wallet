@@ -1,13 +1,15 @@
 /**
  * The planned transactions of a rule (Kotlin `PlannedPaymentsGenerator`): after a rule is saved, its not-yet-happened
  * transactions are replaced — one for a one-time rule (unless it already has one), up to 72 over 3 years for a
- * recurring rule (the first N slots are skipped when N of its transactions already happened). Each transaction is
- * written through the repository rules (`writeTransaction`), so e.g. a transfer rule generates nothing.
+ * recurring rule. An occurrence that was paid (`paidForDateTime`) or skipped (a deleted row, `dueDate`) isn't generated
+ * again; paid / skipped ones that match no occurrence (the schedule changed) skip the first N occurrences, like Kotlin
+ * did for every paid one. NOTE: Kotlin only counted (paying the 5th month first dropped the 1st) and forgot skips (they
+ * were deleted). Each transaction is written through the repository rules (`writeTransaction`), so e.g. a transfer
+ * rule generates nothing.
  *
  * Kotlin quirks kept: a rule without `startDate` throws (`!!`) right after the old transactions are deleted; a
- * recurring rule without `intervalN` / `intervalType` throws after its first transaction. NOTE(port): the writes run
- * in one database transaction, so such a failure now leaves the table unchanged (Kotlin kept the deletion and the
- * first transaction). The editor never saves such a rule.
+ * recurring rule without `intervalN` / `intervalType` throws. NOTE(port): the writes run in one database transaction,
+ * so such a failure leaves the table unchanged (Kotlin kept the deletion and the first transaction). The editor never saves such a rule.
  *
  * The due dates are the start date plus 1, 2, 3, … intervals in calendar units in the app zone (`incrementDate`), each
  * counted from the start: a monthly rule on Jan 31 09:00 is due Feb 29 09:00, Mar 31 09:00, Apr 30 09:00, …; a daily
@@ -24,6 +26,8 @@ import { findByRecurringRuleId, writeTransaction } from '@ivy/features/transacti
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 
 const GENERATED_INSTANCES_LIMIT = 72;
+/** guard for a rule that never advances (interval 0 or negative) */
+const MAX_SLOTS = 10_000;
 /** 3 years (365 days each) */
 const GENERATION_SECONDS = 94_608_000;
 
@@ -36,8 +40,8 @@ function required<T>(value: T | null, name: string): T {
 /** Kotlin `generate(rule)` */
 export async function generatePlannedPayments(rule: PlannedPaymentRule): Promise<void> {
   await transaction(async () => {
-    // delete all not happened transactions
-    await transactions.deletedByRecurringRuleIdAndNoDateTime(rule.id);
+    // delete all not happened transactions (the skipped ones stay, see `findSkippedByRecurringRuleId`)
+    await transactions.deleteUnskippedPlannedByRecurringRuleId(rule.id);
 
     if (rule.oneTime) {
       await generateOneTime(rule);
@@ -58,26 +62,39 @@ async function generateRecurring(rule: PlannedPaymentRule): Promise<void> {
   const startDate = required(rule.startDate, 'startDate');
   const endDate = startDate.plusSeconds(GENERATION_SECONDS);
 
-  const trns = await findByRecurringRuleId(rule.id);
-  let trnsToSkip = trns.length;
+  // the occurrences in the window: the start date plus 1, 2, 3, … intervals
+  const slots: Instant[] = [];
+  for (let step = 1, date = startDate; date.isBefore(endDate); step++) {
+    slots.push(date);
+    const intervalN = required(rule.intervalN, 'intervalN');
+    date = incrementDate(required(rule.intervalType, 'intervalType'), startDate, intervalN * step);
+    if (slots.length > MAX_SLOTS) break;
+  }
+
+  // done occurrences: paid (their due date is `paidForDateTime`) or skipped (deleted rows, `dueDate`)
+  const done = [
+    ...(await findByRecurringRuleId(rule.id)).map((it) => it.paidForDateTime),
+    ...(await transactions.findSkippedByRecurringRuleId(rule.id)).map((it) => it.dueDate),
+  ];
+  const slotTimes = new Set(slots.map((it) => it.toEpochMilli()));
+  const doneTimes = new Set<number>();
+  // done ones that match no occurrence (paid without a due date, or before the schedule changed) skip the first ones
+  let trnsToSkip = 0;
+  for (const it of done) {
+    if (it != null && slotTimes.has(it.toEpochMilli())) doneTimes.add(it.toEpochMilli());
+    else trnsToSkip++;
+  }
 
   let generatedTransactions = 0;
-
-  let date = startDate;
-  for (let step = 1; date.isBefore(endDate); step++) {
+  for (const date of slots) {
     if (generatedTransactions >= GENERATED_INSTANCES_LIMIT) break;
-
+    if (doneTimes.has(date.toEpochMilli())) continue;
     if (trnsToSkip > 0) {
-      // skip first N happened transactions
       trnsToSkip--;
     } else {
-      // generate transaction
       await generateTransaction(rule, date);
       generatedTransactions++;
     }
-
-    const intervalN = required(rule.intervalN, 'intervalN');
-    date = incrementDate(required(rule.intervalType, 'intervalType'), startDate, intervalN * step);
   }
 }
 

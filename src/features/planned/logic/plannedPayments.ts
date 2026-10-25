@@ -169,6 +169,19 @@ async function amountForMonthInBaseCurrency(
 // ---------------------------------------------------------------- pay / skip (Kotlin payOrGetLegacy)
 
 /**
+ * Skips a planned transaction: an occurrence of a recurring rule is kept as a deleted row (so regenerating the rule
+ * doesn't bring it back, see `plannedPaymentsGenerator`), anything else is deleted. NOTE: Kotlin deleted it, and the
+ * next save of the rule regenerated it.
+ */
+async function skipPlanned(t: Transaction, rule: PlannedPaymentRule | null): Promise<void> {
+  if (rule != null && !rule.oneTime) {
+    await transactions.save({ ...t, dateTime: null, isDeleted: true, isSynced: false });
+  } else {
+    await transactions.deleteById(t.id);
+  }
+}
+
+/**
  * Kotlin `payOrGetLegacy(transaction, skipTransaction)`: pays (expense) / gets (income) a planned transaction now —
  * `paidFor` = its due date, no due date, `dateTime` = now — or, with `skip`, deletes it. A paid one-time rule is
  * deleted. Returns the paid transaction, or null when `transaction` isn't a planned one (nothing happens).
@@ -189,7 +202,7 @@ export async function payOrGet(t: Transaction, skip: boolean = false): Promise<T
 
   await transaction(async () => {
     if (skip) {
-      await transactions.deleteById(paidTransaction.id);
+      await skipPlanned(t, plannedPaymentRule);
     } else {
       await writeTransaction(paidTransaction);
     }
@@ -216,7 +229,7 @@ export async function skipPlannedPayments(list: readonly Transaction[]): Promise
   }
 
   await transaction(async () => {
-    for (const it of planned) await transactions.deleteById(it.id);
+    for (const [i, it] of planned.entries()) await skipPlanned(it, plannedPaymentRules[i] ?? null);
 
     for (const plannedPaymentRule of plannedPaymentRules) {
       if (plannedPaymentRule != null && plannedPaymentRule.oneTime) {
