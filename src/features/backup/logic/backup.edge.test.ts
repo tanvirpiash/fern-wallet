@@ -141,6 +141,21 @@ describe('backup import edge cases', () => {
     expect(trn!.categoryId).toBe(uuid('c', 91));
   });
 
+  it('names that differ only by case / spaces are not merged (exact name match, like Ivy)', async () => {
+    await seedExisting(); // Cash, Bank
+    await importText(
+      'case.json',
+      backupJson((d) => {
+        d.accounts = [
+          { name: 'cash', color: 0, currency: 'USD', id: uuid('d', 1) },
+          { name: 'Bank ', color: 0, currency: 'USD', id: uuid('d', 2) },
+        ];
+      }),
+    );
+    // "Bank " is trimmed when saved, so the wallet then has two "Bank" accounts (see the report's open questions)
+    expect((await findAllAccounts()).map((it) => it.name).sort()).toEqual(['Bank', 'Bank', 'Cash', 'cash']);
+  });
+
   it('duplicate ids in a backup end up as one row (the last one)', async () => {
     await importText(
       'dup.json',
@@ -233,6 +248,13 @@ describe('backup import edge cases', () => {
     expect((await importBackup(picked.uri)).transactionsImported).toBe(1);
     expect(new Directory(Paths.cache).list()).toEqual([]);
     expect(kept.exists).toBe(true);
+
+    // also when the picked file isn't a backup (its copy must not stay behind)
+    const bad = new File(Paths.cache, 'DocumentPicker', 'photo.jpg');
+    bad.create({ intermediates: true, overwrite: true });
+    bad.write(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
+    expect(await importBackup(bad.uri)).toEqual(EMPTY);
+    expect(bad.exists).toBe(false);
   });
 
   it('a zip whose JSON entry name has odd characters still imports', async () => {

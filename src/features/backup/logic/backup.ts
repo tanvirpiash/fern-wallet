@@ -176,9 +176,12 @@ export async function importBackupOrThrow(
       json = null;
     }
   }
-  const result = await importBackupJson(json ?? '', onProgress);
-  clearCacheDir();
-  return result;
+  try {
+    return await importBackupJson(json ?? '', onProgress);
+  } finally {
+    // also after a failed import: the picked file's copy in the cache must not stay behind
+    clearCacheDir();
+  }
 }
 
 /** Imports a backup's JSON text (Kotlin `importJson`). Throws when it isn't a valid backup. */
