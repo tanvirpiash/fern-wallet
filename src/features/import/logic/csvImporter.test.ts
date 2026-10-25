@@ -9,6 +9,9 @@
  * UTC+6: −6 h). Only those `dateTime` / `dueDate` values moved (+21600000 ms); nothing else changed.
  * Re-recorded again 2026-10-25: a timestamp with an offset is that moment (Spendee's `…+01:00` rows moved +5 h,
  * 18000000 ms); Kotlin dropped the offset.
+ * Re-recorded 2026-10-25 (CSV dates, `./csvDates`): app imports list their failed rows (Kotlin's list was always
+ * empty); one day / month order per file — Fortune City mixes both, so its ambiguous "1/5/2023 3:04 PM" follows the
+ * locale (tests: en-US, January 5; was May 1); the manual import's date-only rows are at 12:00 (were 00:00).
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -137,11 +140,11 @@ describe('CSV importer', () => {
     });
   });
 
-  it('app exports never list failed rows (Kotlin quirk)', async () => {
+  it('app exports list the rows that failed (Kotlin never did)', async () => {
     const csv = readCsvResource('ivy-v1.csv');
     const result = await importSourceCsv(csv, sourceMapping(ImportType.IVY, csv.split('\n')[0]), noProgress);
     expect(result.rowsFound - result.transactionsImported).toBe(3);
-    expect(result.failedRows).toEqual([]);
+    expect(result.failedRows.map((it) => it.index)).toEqual([6, 7, 11]);
   });
 
   it('reports progress: mapping is the first half, saving the second', async () => {
@@ -151,12 +154,11 @@ describe('CSV importer', () => {
     expect(progress).toEqual([0, 1 / 6, 2 / 6, 0.5, 0.5 + 1 / 6, 0.5 + 2 / 6]);
   });
 
-  it('dates no pattern parses fall back to one year before now', async () => {
+  it('a date no pattern parses fails the row (Kotlin dated it one year before now)', async () => {
     const csv = 'Date,Type,Category,Amount,Currency,Note,Wallet\nyesterday-ish,Expense,Food,1,USD,,Cash\n';
-    await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
-    const [row] = await queryAll<{ dateTime: number }>('SELECT dateTime FROM transactions');
-    // now = 2026-10-20T06:00 at UTC+6 → 2025-10-20T06:00 there (Kotlin: the UTC wall clock read at UTC+6)
-    expect(row.dateTime).toBe(Date.parse('2025-10-20T06:00:00+06:00'));
+    const result = await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
+    expect(result.failedRows.map((it) => it.index)).toEqual([2]);
+    expect(await queryAll('SELECT dateTime FROM transactions')).toEqual([]);
   });
 
   it('an amount that is no decimal (NaN) fails the whole import before any transaction is saved', async () => {

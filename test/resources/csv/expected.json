@@ -5,7 +5,53 @@
       "transactionsImported": 8,
       "accountsImported": 3,
       "categoriesImported": 3,
-      "failedRows": []
+      "failedRows": [
+        {
+          "index": 6,
+          "content": [
+            "18/01/2023 11:00",
+            "Zero",
+            "Food",
+            "Bank",
+            "0",
+            "EXPENSE",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "index": 7,
+          "content": [
+            "19/01/2023 11:00",
+            "Unknown",
+            "Food",
+            "Bank",
+            "5",
+            "REFUND",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "index": 11,
+          "content": [
+            "23/01/2023 10:00",
+            "No account",
+            "Food",
+            "",
+            "10",
+            "EXPENSE",
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      ]
     },
     "wallet": {
       "accounts": [
@@ -430,7 +476,40 @@
       "transactionsImported": 2,
       "accountsImported": 1,
       "categoriesImported": 1,
-      "failedRows": []
+      "failedRows": [
+        {
+          "index": 4,
+          "content": [
+            "01/17/2023 10:00:00",
+            "HDFC",
+            "Transfer",
+            "",
+            "To cash",
+            "1000",
+            "Transfer-Out",
+            "",
+            "1000",
+            "INR",
+            "1000"
+          ]
+        },
+        {
+          "index": 5,
+          "content": [
+            "01/18/2023 10:00:00",
+            "Cash",
+            "Food",
+            "",
+            "Fix",
+            "5",
+            "Exp.",
+            "",
+            "5",
+            "INR",
+            "5"
+          ]
+        }
+      ]
     },
     "wallet": {
       "accounts": [
@@ -521,7 +600,24 @@
       "transactionsImported": 2,
       "accountsImported": 2,
       "categoriesImported": 2,
-      "failedRows": []
+      "failedRows": [
+        {
+          "index": 2,
+          "content": [
+            "Revolut",
+            "Groceries",
+            "EUR",
+            "-12 50",
+            "-12 50",
+            "Expenses",
+            "CASH",
+            "Cash",
+            "Milk  eggs",
+            "2023-01-15 14:30:00",
+            ""
+          ]
+        }
+      ]
     },
     "wallet": {
       "accounts": [
@@ -630,7 +726,22 @@
       "transactionsImported": 3,
       "accountsImported": 1,
       "categoriesImported": 2,
-      "failedRows": []
+      "failedRows": [
+        {
+          "index": 4,
+          "content": [
+            "2023-01-17T10:00:00Z",
+            "Second",
+            "Transfer",
+            "",
+            "-50",
+            "USD",
+            "",
+            "",
+            "me"
+          ]
+        }
+      ]
     },
     "wallet": {
       "accounts": [
@@ -885,7 +996,23 @@
       "transactionsImported": 2,
       "accountsImported": 1,
       "categoriesImported": 1,
-      "failedRows": []
+      "failedRows": [
+        {
+          "index": 4,
+          "content": [
+            "01/17/2023",
+            "Transfer",
+            "Bank",
+            "Cash",
+            "100",
+            "USD",
+            "100",
+            "USD",
+            "",
+            ""
+          ]
+        }
+      ]
     },
     "wallet": {
       "accounts": [
@@ -976,7 +1103,26 @@
       "transactionsImported": 2,
       "accountsImported": 2,
       "categoriesImported": 2,
-      "failedRows": []
+      "failedRows": [
+        {
+          "index": 4,
+          "content": [
+            "Transfer",
+            "2023-01-17 10:00:00",
+            "10:00",
+            "Move",
+            "20",
+            "USD",
+            "1",
+            "(Transfer)",
+            "(Transfer)",
+            "Bank",
+            "",
+            "",
+            ""
+          ]
+        }
+      ]
     },
     "wallet": {
       "accounts": [
@@ -1195,7 +1341,19 @@
       "transactionsImported": 3,
       "accountsImported": 1,
       "categoriesImported": 2,
-      "failedRows": []
+      "failedRows": [
+        {
+          "index": 5,
+          "content": [
+            "Cash",
+            "Food",
+            "0",
+            "TWD",
+            "1/21/2023 10:00",
+            "Free"
+          ]
+        }
+      ]
     },
     "wallet": {
       "accounts": [
@@ -1253,7 +1411,7 @@
           "toAmount": null,
           "title": "Noodles",
           "description": null,
-          "dateTime": 1682931840000,
+          "dateTime": 1672909440000,
           "dueDate": null,
           "recurringRuleId": null,
           "paidForDateTime": null,
@@ -1593,7 +1751,7 @@
           "toAmount": null,
           "title": "Coffee",
           "description": "morning",
-          "dateTime": 1673719200000,
+          "dateTime": 1673762400000,
           "dueDate": null,
           "recurringRuleId": null,
           "paidForDateTime": null,
@@ -1612,7 +1770,7 @@
           "toAmount": null,
           "title": "Positive",
           "description": null,
-          "dateTime": 1685642400000,
+          "dateTime": 1685685600000,
           "dueDate": null,
           "recurringRuleId": null,
           "paidForDateTime": null,
@@ -1782,7 +1940,7 @@
           "toAmount": null,
           "title": null,
           "description": null,
-          "dateTime": 1675620000000,
+          "dateTime": 1675663200000,
           "dueDate": null,
           "recurringRuleId": null,
           "paidForDateTime": null,
@@ -1801,7 +1959,7 @@
           "toAmount": null,
           "title": null,
           "description": null,
-          "dateTime": 1675620000000,
+          "dateTime": 1675663200000,
           "dueDate": null,
           "recurringRuleId": null,
           "paidForDateTime": null,

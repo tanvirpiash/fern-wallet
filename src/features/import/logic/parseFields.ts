@@ -6,7 +6,9 @@
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
 import { isNotBlank, toDoubleOrNull } from '@ivy/core/text';
-import { DateTimeParseException, LocalDate, LocalDateTime } from '@js-joda/core';
+import { DateTimeParseException, type Instant, LocalDateTime } from '@js-joda/core';
+import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
+import { flexibleDigits, parseCsvDate, parseMoment } from './csvDates';
 import { type ColumnMapping, type CsvRow, DateMetadata, type TrnTypeMetadata } from './columnMapping';
 
 // region Parse amount
@@ -100,16 +102,31 @@ function isNegative(d: number | null): boolean {
 // "last successful format" fast path never runs.
 export let lastSuccessfulFormat: string | null = null;
 
-export function parseDate(value: string, metadata: DateMetadata): LocalDateTime | null {
+/**
+ * The value as an instant: a timestamp with an offset is that moment, other values are a wall clock in the app zone
+ * (ISO "2023-01-15T10:00:00", or the formats of the user's day / month order, single-digit day and month accepted). A
+ * date without time is 12:00; an impossible day (31/04, 29/02/2023) doesn't parse. NOTE: Kotlin rejected ISO
+ * timestamps and single digits, put a date-only value at 00:00 and moved an impossible day to the month's end.
+ */
+export function parseDate(value: string, metadata: DateMetadata): Instant | null {
   return tryParse(() => {
+    const trimmed = value.trim();
+    const moment = parseMoment(trimmed);
+    if (moment != null) return moment;
+    try {
+      return toUTC(LocalDateTime.parse(trimmed, DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+    } catch (e) {
+      if (!isDateTimeParseException(e)) throw e;
+    }
+
     const cleanedValue = [...value]
       .filter((it) => isLetterOrDigit(it) || it === '-' || it === '/' || it === ':' || it === ' ')
       .join('');
 
-    const possibleFormats = possibleDateFormats(metadata);
+    const possibleFormats = possibleDateFormats(metadata).map(flexibleDigits);
     if (lastSuccessfulFormat != null) {
       try {
-        return LocalDateTime.parse(cleanedValue, DateTimeFormatter.ofPattern(lastSuccessfulFormat).toJoda());
+        return toUTC(parseCsvDate(cleanedValue, lastSuccessfulFormat));
       } catch (e) {
         if (!isDateTimeParseException(e)) throw e;
         // Ignore and continue trying other formats
@@ -118,20 +135,20 @@ export function parseDate(value: string, metadata: DateMetadata): LocalDateTime 
     }
     for (const format of possibleFormats) {
       try {
-        return LocalDateTime.parse(cleanedValue, DateTimeFormatter.ofPattern(format).toJoda());
+        return toUTC(parseCsvDate(cleanedValue, format));
       } catch (e) {
         if (!isDateTimeParseException(e)) throw e;
         // Ignore and continue trying other formats
-        try {
-          return LocalDate.parse(cleanedValue, DateTimeFormatter.ofPattern(format).toJoda()).atStartOfDay();
-        } catch (e2) {
-          if (!isDateTimeParseException(e2)) throw e2;
-          // Ignore and continue trying other formats
-        }
       }
     }
     return null;
   });
+}
+
+/** `parseDate` as the wall clock in the app zone (the mapping screen's sample values). */
+export function parseDateLocal(value: string, metadata: DateMetadata): LocalDateTime | null {
+  const instant = parseDate(value, metadata);
+  return instant != null ? toLocalDateTime(instant) : null;
 }
 
 /** `catch (e: DateTimeParseException)` */
