@@ -96,10 +96,25 @@ export function monthDate(month: Month): LocalDate {
 export interface FromToTimeRange {
   readonly from: Instant | null;
   readonly to: Instant | null;
+  /** the period chooser's "All time" (see `allTimeFromToRange`) */
+  readonly allTime?: true;
 }
 
 export function FromToTimeRange(p: FromToTimeRange): FromToTimeRange {
   return p;
+}
+
+/**
+ * The period chooser's "All time" (Kotlin `AllTime`): no start, until 24 hours from now. Marked as such: Kotlin took any
+ * range without a start ending in the future for "All time", which a picked "To" day (today or later) now is too.
+ */
+export function allTimeFromToRange(): FromToTimeRange {
+  return { from: null, to: nowInstant().plusSeconds(24 * 60 * 60), allTime: true };
+}
+
+/** Whether `range` is the period chooser's "All time". */
+export function isAllTime(range: FromToTimeRange | null): boolean {
+  return range?.allTime === true;
 }
 
 /** A range with both ends (Kotlin `ClosedTimeRange`). */

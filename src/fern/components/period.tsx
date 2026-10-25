@@ -26,10 +26,11 @@ import { formatDateOnlyWithYear } from '@ivy/core/time/format';
 import { capitalizeLocal } from '@ivy/core/text';
 import type { LocalDate, LocalDateTime } from '@js-joda/core';
 import { setSelectedPeriod } from '@ivy/core/appContext';
-import { nowInstant, today, toLocalDateTime } from '@ivy/core/time/clock';
+import { today, toLocalDateTime } from '@ivy/core/time/clock';
 import { pickDate as pickDay } from '@ivy/core/time/pickers';
 import {
-  FromToTimeRange,
+  allTimeFromToRange,
+  isAllTime,
   isValid,
   LastNTimeRange,
   Month,
@@ -133,7 +134,7 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   };
 
   // ---- all time (Kotlin AllTime)
-  const allTimeActive = range != null && range.from == null && range.to != null && range.to.isAfter(nowInstant());
+  const allTimeActive = isAllTime(range);
 
   const valid = draft != null && isValid(draft) && (draft.lastNRange == null || draft.lastNRange.periodN > 0);
   const confirm = (): void => {
@@ -259,9 +260,7 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
         onPress={() =>
           setDraft(
             TimePeriod({
-              fromToRange: allTimeActive
-                ? null
-                : FromToTimeRange({ from: null, to: nowInstant().plusSeconds(24 * 60 * 60) }),
+              fromToRange: allTimeActive ? null : allTimeFromToRange(),
             }),
           )
         }

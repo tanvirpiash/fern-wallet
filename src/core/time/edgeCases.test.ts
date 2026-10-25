@@ -20,10 +20,12 @@ import {
 } from './clock';
 import { formatDateTime, formatInstant, setUses24HourClock } from './format';
 import {
+  allTimeFromToRange,
   currentMonthPeriod,
   FromToTimeRange,
   incrementDate,
   incrementMonthPeriod,
+  isAllTime,
   Month,
   rangeWithFromDay,
   rangeWithToDay,
@@ -174,6 +176,17 @@ describe('the custom range of the period chooser', () => {
     const both = rangeWithToDay(from, LocalDate.of(2024, 3, 10))!;
     expect(toLocalDateTime(both.from!).toString()).toBe('2024-03-01T00:00');
     expect(toLocalDateTime(both.to!).toString()).toBe('2024-03-10T23:59:59.999999999');
+  });
+
+  it('"All time" is marked: a picked "To" today or later is not taken for it; picking a day on it ends it', () => {
+    setClock({ now: Instant.parse('2024-03-05T06:00:00Z'), zone: ZoneId.of('Asia/Dhaka') });
+    const allTime = allTimeFromToRange();
+    expect([allTime.from, allTime.to?.toString(), isAllTime(allTime)]).toEqual([null, '2024-03-06T06:00:00Z', true]);
+    expect(isAllTime(rangeWithToDay(null, LocalDate.of(2024, 3, 5)))).toBe(false);
+    expect(isAllTime(rangeWithToDay(null, LocalDate.of(2030, 1, 1)))).toBe(false);
+    expect(isAllTime(rangeWithToDay(allTime, LocalDate.of(2024, 3, 9)))).toBe(false);
+    expect(isAllTime(rangeWithFromDay(allTime, LocalDate.of(2024, 3, 1)))).toBe(false);
+    expect(isAllTime(null)).toBe(false);
   });
 
   it('clearing both ends clears the range', () => {
