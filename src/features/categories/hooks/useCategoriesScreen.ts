@@ -33,7 +33,11 @@ export function useCategoriesScreen() {
 
   const data = useQuery({
     queryKey: CATEGORIES_KEY,
-    meta: { tables: [CATEGORIES_TABLE, ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, EXCHANGE_RATES_TABLE] },
+    meta: {
+      tables: [CATEGORIES_TABLE, ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, EXCHANGE_RATES_TABLE],
+      // this month starts on the "start day of month" setting
+      settings: true,
+    },
     queryFn: loadCategoriesWithStats,
   }).data;
   const display =

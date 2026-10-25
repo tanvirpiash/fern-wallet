@@ -105,17 +105,17 @@ const MILLION = 1000000;
 const N_100K = 100000;
 const THOUSAND = 1000;
 
-/** Kotlin `Double.toInt()`: truncates toward zero, saturates at the Int range, NaN → 0. */
-function toInt(x: number): number {
-  if (Number.isNaN(x)) return 0;
-  if (x >= 2147483647) return 2147483647;
-  if (x <= -2147483648) return -2147483648;
-  return Math.trunc(x);
+/**
+ * An amount text never shows a negative zero: `-0` and negatives that round to zero ("-0.00", "-0") lose the minus.
+ * Departs from Java's `DecimalFormat` / `String.format`, which print "-0.00" (e.g. for an empty expense total).
+ */
+function noNegativeZero(text: string): string {
+  return text.startsWith('-') && !/[1-9]/.test(text) ? text.slice(1) : text;
 }
 
-/** Kotlin `Double.format(digits)` = `"%.<digits>f".format(this)` (app locale). */
+/** Kotlin `Double.format(digits)` = `"%.<digits>f".format(this)` (app locale), without a negative zero. */
 export function formatDigits(value: number, digits: number): string {
-  return formatFixed(value, digits);
+  return noNegativeZero(formatFixed(value, digits));
 }
 
 /** Kotlin `formatCrypto()`: up to 9 decimals, trailing zeros cut. */
@@ -134,6 +134,10 @@ function formatCrypto(value: number): string {
  * empty), everything else (fiat, blank or unknown codes) as `#,##0.00`.
  */
 export function formatAmount(value: number, currencyCode: string): string {
+  return noNegativeZero(formatAmountText(value, currencyCode));
+}
+
+function formatAmountText(value: number, currencyCode: string): string {
   if (currencyInfo(currencyCode)?.isCrypto === true) {
     const result = formatCrypto(value);
     const lastChar = result.length > 0 ? result.charAt(result.length - 1) : null;
@@ -148,16 +152,32 @@ export function formatAmount(value: number, currencyCode: string): string {
   return formatDecimal(value, '#,##0.00');
 }
 
-function formatShortenedNumber(value: number, extension: string): string {
-  // Kotlin `hasSignificantDecimalPart`
-  const significantDecimals = Math.abs(value - toInt(value)) >= 0.009;
-  return significantDecimals ? `${formatDigits(value, 2)}${extension}` : `${toInt(value)}${extension}`;
+/** Whether `formatAmount(value, currencyCode)` shows zero ("0.00", "0"): e.g. a cashflow of 0.004 or -5.5e-17. */
+export function displaysAsZero(value: number, currencyCode: string): boolean {
+  return !/[1-9]/.test(formatAmount(value, currencyCode));
 }
 
-/** Kotlin `shortenAmount`: "1.25m", "12k", else the plain `Double.toString()`. */
+/** `value` rounded like `formatDigits(value, 2)` ("%.2f": HALF_UP). */
+const roundedTo2 = (value: number): Decimal => new Decimal(value).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+
+function formatShortenedNumber(value: number, extension: string): string {
+  // Kotlin `hasSignificantDecimalPart`; a value that rounds to a whole number prints as one (1.999 → "2", not "2.00";
+  // Kotlin printed "2.00m"), and no `Int` overflow (Kotlin's `toInt()` capped 2.5e15 at 2147483647)
+  if (Math.abs(value - Math.trunc(value)) < 0.009) return `${Math.trunc(value)}${extension}`;
+  const rounded = roundedTo2(value);
+  return rounded.isInteger() ? `${rounded.toFixed(0)}${extension}` : `${formatDigits(value, 2)}${extension}`;
+}
+
+/**
+ * Kotlin `shortenAmount`: "1.25m", "12k", else the plain `Double.toString()`. A thousands value that rounds up to
+ * 1000k is shown in millions (999,999 → "1m"; Kotlin printed "1000.00k").
+ */
 export function shortenAmount(amount: number): string {
-  if (Math.abs(amount) >= MILLION) return formatShortenedNumber(amount / MILLION, 'm');
-  if (Math.abs(amount) >= THOUSAND) return formatShortenedNumber(amount / THOUSAND, 'k');
+  const abs = Math.abs(amount);
+  if (abs >= MILLION || (abs >= THOUSAND && roundedTo2(abs / THOUSAND).greaterThanOrEqualTo(THOUSAND))) {
+    return formatShortenedNumber(amount / MILLION, 'm');
+  }
+  if (abs >= THOUSAND) return formatShortenedNumber(amount / THOUSAND, 'k');
   return doubleToString(amount);
 }
 

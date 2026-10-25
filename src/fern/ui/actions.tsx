@@ -77,7 +77,8 @@ export function Button({
       rippleColor={variant === 'primary' || variant === 'danger' ? colors.rippleOnPrimary : undefined}
       style={[
         {
-          height: HEIGHT[size],
+          // min: a large font scale makes the button taller instead of clipping its label
+          minHeight: HEIGHT[size],
           paddingHorizontal: space[PAD[size]],
           borderRadius: radius.pill,
           backgroundColor: c.bg,
@@ -98,7 +99,12 @@ export function Button({
       ) : (
         <>
           {icon && <Icon icon={icon} size={ICON[size]} color={c.fg} />}
-          <FText variant={size === 's' ? 'label' : 'bodyStrong'} color={c.fg} numberOfLines={1}>
+          <FText
+            variant={size === 's' ? 'label' : 'bodyStrong'}
+            color={c.fg}
+            numberOfLines={1}
+            style={{ flexShrink: 1 }}
+          >
             {label}
           </FText>
           {iconRight && <Icon icon={iconRight} size={ICON[size]} color={c.fg} />}

@@ -26,6 +26,7 @@ export function EmptyState({
   message,
   action,
   onAction,
+  fill,
   style,
 }: {
   icon?: FernIcon;
@@ -33,12 +34,21 @@ export function EmptyState({
   message?: string;
   action?: string;
   onAction?: () => void;
+  /**
+   * The empty list is the screen's content: center it vertically in the space left under the list header (the list's
+   * `contentContainerStyle` needs `flexGrow: 1`). Every full-screen list does this, so empty screens look alike.
+   */
+  fill?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors, radius, space } = useFern();
   return (
     <View
-      style={[{ alignItems: 'center', paddingVertical: space.huge, paddingHorizontal: space.xxl, gap: space.m }, style]}
+      style={[
+        { alignItems: 'center', paddingVertical: space.huge, paddingHorizontal: space.xxl, gap: space.m },
+        fill && { flex: 1, justifyContent: 'center' },
+        style,
+      ]}
     >
       <View
         style={{

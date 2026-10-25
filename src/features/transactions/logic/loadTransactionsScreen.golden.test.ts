@@ -7,6 +7,9 @@
  * The golden file `test/resources/transactionsScreen/golden.json` was recorded from the code before the domain pass
  * D3 (legacy `WalletAccountLogic` / `WalletCategoryLogic` through the app runtime), on the day "now" is pinned to (the
  * old upcoming / overdue filter read the system date). `UPDATE_GOLDEN=1` rewrites it.
+ *
+ * Re-recorded 2026-10-25: amounts converted to the base currency divide with 34 significant digits
+ * (`Money.divPrecise`; Kotlin's `/` kept the amount's scale: 45.45 showed as 45.50) — only converted values changed.
  */
 import fs from 'node:fs';
 import path from 'node:path';

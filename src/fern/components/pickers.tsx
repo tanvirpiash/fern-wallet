@@ -161,7 +161,8 @@ export function CurrencyPicker({ visible, onDismiss, selected, onSelect, title }
       subtitle={t('supports_crypto')}
       scroll={false}
     >
-      <View style={{ height }}>
+      {/* shrinks with the sheet when the search opens the keyboard (else the list's end sat under it, unreachable) */}
+      <View style={{ height, flexShrink: 1 }}>
         <CurrencyList
           selected={selected}
           onSelect={(code, c) => {
@@ -222,7 +223,8 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
   }
   return (
     <Sheet visible={visible} onDismiss={onDismiss} title={t('choose_icon')} scroll={false}>
-      <View style={{ height, gap: space.s }}>
+      {/* shrinks with the sheet when the search opens the keyboard (see CurrencyPicker) */}
+      <View style={{ height, flexShrink: 1, gap: space.s }}>
         <SearchField value={query} onChangeText={setQuery} placeholder={t('search_icons')} />
         <FlatList
           style={{ flex: 1 }}

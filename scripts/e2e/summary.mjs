@@ -18,8 +18,12 @@ const lines = [
 ];
 lines.push('| Step | Result | Time | Note |', '|---|---|---|---|');
 for (const s of r.steps) {
-  const note = [s.error, s.running ? '' : 'app not running'].filter(Boolean).join('; ').replaceAll('|', '\\|');
-  lines.push(`| ${s.name} | ${s.ok ? '✅' : '❌'} | ${(s.ms / 1000).toFixed(1)} s | ${note} |`);
+  const note = [s.error, s.skipped, s.running ? '' : 'app not running']
+    .filter(Boolean)
+    .join('; ')
+    .replaceAll('|', '\\|');
+  const result = !s.ok ? '❌' : s.skipped ? '⏭️' : '✅';
+  lines.push(`| ${s.name} | ${result} | ${(s.ms / 1000).toFixed(1)} s | ${note} |`);
 }
 if (r.fatal) lines.push('', '```', r.fatal, '```');
 const errPath = join(out, 'logcat-errors.txt');

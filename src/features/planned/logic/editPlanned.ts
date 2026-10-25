@@ -7,6 +7,7 @@
  * `accountCreator` / `categoryCreator`.
  */
 import * as Crypto from 'expo-crypto';
+import { transaction } from '@ivy/core/db/database';
 import type { LocalDateTime } from '@js-joda/core';
 import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -125,16 +126,20 @@ export function plannedRuleToSave(form: PlannedForm): PlannedPaymentRule {
   };
 }
 
-/** Kotlin `save()` body: upsert the rule, then regenerate its not-yet-happened transactions. */
+/** Kotlin `save()` body: upsert the rule, then regenerate its not-yet-happened transactions (one transaction). */
 export async function savePlannedRule(rule: PlannedPaymentRule): Promise<void> {
-  await rules.save(rule);
-  await generatePlannedPayments(rule);
+  await transaction(async () => {
+    await rules.save(rule);
+    await generatePlannedPayments(rule);
+  });
 }
 
-/** Kotlin `delete()`: the rule and its planned (not-yet-happened) transactions. */
+/** Kotlin `delete()`: the rule and its planned (not-yet-happened) transactions, in one database transaction. */
 export async function deletePlannedRule(ruleId: string): Promise<void> {
-  await rules.deleteById(ruleId);
-  await transactions.deletedByRecurringRuleIdAndNoDateTime(ruleId);
+  await transaction(async () => {
+    await rules.deleteById(ruleId);
+    await transactions.deletedByRecurringRuleIdAndNoDateTime(ruleId);
+  });
 }
 
 /** Kotlin `CategoryCreator.createCategory`: the created category, or null (blank name / failure, logged). */

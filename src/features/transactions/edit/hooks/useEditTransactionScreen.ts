@@ -176,6 +176,21 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     tagSearch: 0,
   });
   const tagSearchTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  // An action that closes the screen runs (Add / Save / Pay / Duplicate / Delete). A second tap while the first write
+  // ran or the screen animated out paid / duplicated again and closed the screen below this one too (the screen
+  // under it, or Main's back exits the app). Only failures reopen the actions.
+  const closingRef = useRef(false);
+  const [closing, setClosing] = useState(false);
+  const startClosing = (): boolean => {
+    if (closingRef.current) return false;
+    closingRef.current = true;
+    setClosing(true);
+    return true;
+  };
+  const stopClosing = (): void => {
+    closingRef.current = false;
+    setClosing(false);
+  };
 
   // ---------------------------------------------------------------- start
 
@@ -297,25 +312,44 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       if (close) closeScreen();
     } catch (e) {
       console.error(e); // e.printStackTrace()
+      if (close) stopClosing();
     }
   };
 
-  /** Kotlin `save(closeScreen)`: transfer problems → toast; a zero amount is silently not saved. */
-  const save = (close: boolean = true): void => {
+  /**
+   * Kotlin `save(closeScreen)`: transfer problems → toast; a zero amount is silently not saved. A closing save runs
+   * once (`closingStarted`: the caller already holds the closing guard).
+   */
+  const save = (close: boolean = true, closingStarted: boolean = false): void => {
     const s = stateRef.current;
     const validation = validateTransaction(s.transactionType, s.account, s.toAccount, s.amount);
     if (validation !== 'ok') {
       if (validation !== 'zeroAmount') showToast(t(validation));
+      if (closingStarted) stopClosing();
       return;
     }
+    if (close && !closingStarted && !startClosing()) return;
     void saveInternal(close);
   };
 
-  const saveIfEditMode = (close: boolean = false): void => {
+  const saveIfEditMode = (close: boolean = false, closingStarted: boolean = false): void => {
     if (editMode) {
       set({ hasChanges: true });
-      save(close);
+      save(close, closingStarted);
+    } else if (closingStarted) {
+      stopClosing();
     }
+  };
+
+  /** Runs an action that ends by closing the screen, once; a failure lets the user try again. */
+  const closingAction = (work: () => Promise<void>): void => {
+    if (!startClosing()) return;
+    launch(
+      work().catch((e: unknown) => {
+        stopClosing();
+        throw e;
+      }),
+    );
   };
 
   const updateCustomExchangeRateState = async (
@@ -387,6 +421,8 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
   return {
     editMode,
     ...state,
+    /** an action that closes the screen is running (its buttons are disabled) */
+    closing,
     titleSuggestions: showTitleSuggestions ? state.titleSuggestions : [],
     accounts: accountList,
     categories,
@@ -495,33 +531,30 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     },
 
     onPayPlannedPayment: (): void =>
-      launch(
-        (async () => {
-          const paid = await payOrGet(loadedTransaction());
-          if (paid == null) return;
-          fields.current.loaded = paid;
-          fields.current.paidHistory = paid.paidForDateTime;
-          set({ dueDate: paid.dueDate, dateTime: paid.dateTime });
-          saveIfEditMode(true);
-        })(),
-      ),
+      closingAction(async () => {
+        const paid = await payOrGet(loadedTransaction());
+        if (paid == null) {
+          stopClosing();
+          return;
+        }
+        fields.current.loaded = paid;
+        fields.current.paidHistory = paid.paidForDateTime;
+        set({ dueDate: paid.dueDate, dateTime: paid.dateTime });
+        saveIfEditMode(true, true);
+      }),
 
     delete: (): void =>
-      launch(
-        (async () => {
-          const loaded = fields.current.loaded;
-          if (loaded != null) await deleteTransaction(loaded.id);
-          closeScreen();
-        })(),
-      ),
+      closingAction(async () => {
+        const loaded = fields.current.loaded;
+        if (loaded != null) await deleteTransaction(loaded.id);
+        closeScreen();
+      }),
 
     duplicate: (): void =>
-      launch(
-        (async () => {
-          await duplicateTransaction(loadedTransaction(), stateRef.current.transactionAssociatedTags, nowInstant());
-          closeScreen();
-        })(),
-      ),
+      closingAction(async () => {
+        await duplicateTransaction(loadedTransaction(), stateRef.current.transactionAssociatedTags, nowInstant());
+        closeScreen();
+      }),
 
     /** Creates the category and selects it. */
     createCategory: (data: CreateCategoryData): void =>

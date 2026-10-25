@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { PixelRatio, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useKeyboardInset } from './keyboard';
+import { useKeyboardInset, useOverlayOpen } from './keyboard';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,8 +49,9 @@ export function Screen({
   const { colors, space } = useFern();
   const insets = useSafeAreaInsets();
   // the window doesn't resize for the keyboard (edge-to-edge): make room for it, so a footer (Save) and the focused
-  // field stay above it; the keyboard also covers the navigation bar, so no bottom inset while it's open
-  const keyboard = useKeyboardInset();
+  // field stay above it; the keyboard also covers the navigation bar, so no bottom inset while it's open. A keyboard
+  // opened in a sheet / dialog belongs to that window: the screen under it stays as it is
+  const keyboard = useKeyboardInset(!useOverlayOpen());
   const navInset = keyboard > 0 ? 0 : insets.bottom;
   const bottom = (insetBottom ?? !footer) ? navInset : 0;
   const pad: ViewStyle = { paddingHorizontal: padded ? space.gutter : 0 };
@@ -135,7 +136,8 @@ export function TopBar({
       }}
     >
       <View
-        style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.s, gap: space.xs }}
+        // min: title + subtitle at a large font scale are taller than 56 dp (they ran into the content below)
+        style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.s, gap: space.xs }}
       >
         {/* no back button: the title starts on the screen gutter like the content */}
         {onBack ? (
@@ -264,7 +266,7 @@ export function BottomNav<T extends string>({
         accessibilityRole="tab"
         accessibilityLabel={item.label}
         accessibilityState={{ selected: active }}
-        style={{ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center', gap: space.xs }}
+        style={{ flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: space.xs }}
       >
         {/* Never flattened: a View that starts transparent is optimized away, and when the tab becomes active its
             new native view got the background without the rounded corners (square pill on Accounts). */}

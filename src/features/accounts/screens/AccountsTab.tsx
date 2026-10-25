@@ -125,6 +125,7 @@ export function AccountsTab({
               message="Add your bank accounts, cards and cash to track where your money is."
               action={t('add_account')}
               onAction={onAddAccount}
+              fill
             />
           ) : (
             <SkeletonList
@@ -136,7 +137,7 @@ export function AccountsTab({
             />
           )
         }
-        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.xxl }}
+        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.xxl, flexGrow: 1 }}
       />
 
       <ReorderSheet

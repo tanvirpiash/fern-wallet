@@ -7,10 +7,14 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
 ## Stack
 - **No Effect, no DI:** `async`/`await`, `try`/`catch`, plain functions and ES modules (the Effect/Hilt runtime is gone
   since phase C). **App start:** `src/app/_layout.tsx` + `@ivy/core/startup` (`startApp()`: followers, database open,
-  reminders; `useAppTheme()`); headless background tasks open what they need themselves.
+  reminders; `useAppTheme()`); headless background tasks open what they need themselves (`openAppDatabase()` is
+  idempotent). Background tasks (`expo-background-task`, defined at module scope via `index.ts`): Drive auto-backup
+  and the daily reminder refresh (the reminder schedule covers 14 evenings; the task keeps it rolling).
 - **Database:** `@ivy/core/db/database` — `queryAll` / `queryFirst` / `queryScalar` / `queryColumn` for reads,
   `execute` / `executeMany` / `clearTables` / `transaction` for writes (serialized; they announce the changed table).
   SQL is the Kotlin `@Query` text **verbatim** with `:name` params (lists expand). Never open another connection.
+  A flow that writes more than one row / table (delete with its dependents, loan + its transaction, an import) runs
+  in one `transaction(async () => …)`: all or nothing, and its tables are announced once, after COMMIT / ROLLBACK.
 - **Settings:** `@ivy/core/storage/prefs` (`prefs.getBoolean(PrefKey.x, false)`) and
   `@ivy/core/storage/jsonStore` (`appDataStore`) — same keys/format as before (existing installs).
 - **Screen state:** one `useXxxScreen()` hook per screen (`src/features/<f>/hooks/`):
@@ -44,7 +48,11 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   current-month selection (`updateTimeZone` in `appContext`) and reschedules the reminders. Tests pin the zone with
   `setClock({ zone })` or `test/timeZoneScenarios.ts` (incl. setting ≠ device). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
   with `BigDecimal` use `Money` (`@ivy/core/money/decimal`: value + scale, HALF_EVEN division); amount texts:
-  `@ivy/core/money/format` (`formatAmount(x, code)`), currencies: `@ivy/core/money/currency`.
+  `@ivy/core/money/format` (`formatAmount(x, code)`), currencies: `@ivy/core/money/currency`. Money rules beyond Kotlin
+  (2026-10-25): conversions divide with `Money.divPrecise` (34 digits; Kotlin's `/` kept the dividend's scale), sums
+  of user amounts that decide a state (exceeded, paid off, remaining) use `exactSum` (no 0.30000000000000004), a state
+  like "exceeded" needs at least one displayed cent (`displaysAsZero`), amount texts never show "-0.00", the keypad
+  computes in decimal and confirms the value rounded HALF_EVEN to the allowed decimals.
 - **IDs:** UUID strings (`Crypto.randomUUID()` from expo-crypto for new ids).
 
 ## Layout

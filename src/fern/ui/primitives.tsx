@@ -75,6 +75,9 @@ export interface FTextProps {
   tabular?: boolean;
   align?: TextStyle['textAlign'];
   numberOfLines?: number;
+  /** shrink the font (down to `minimumFontScale`) instead of cutting the text at `numberOfLines` (amounts) */
+  adjustsFontSizeToFit?: boolean;
+  minimumFontScale?: number;
   selectable?: boolean;
   style?: StyleProp<TextStyle>;
   children?: ReactNode;
@@ -87,6 +90,8 @@ export function FText({
   tabular,
   align,
   numberOfLines,
+  adjustsFontSizeToFit,
+  minimumFontScale,
   selectable,
   style,
   children,
@@ -97,6 +102,8 @@ export function FText({
   return (
     <Text
       numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
+      minimumFontScale={minimumFontScale}
       selectable={selectable}
       accessibilityLabel={accessibilityLabel}
       style={[
@@ -523,12 +530,14 @@ export function Badge({
     paddingHorizontal: space.s,
     borderRadius: radius.pill,
     backgroundColor: bg,
-    ...(size === 'm' ? { height: 26 } : { paddingVertical: space.xxs }),
+    // grows with the font scale; never wider than its container (a long tag name ends in "…")
+    ...(size === 'm' ? { minHeight: 26 } : { paddingVertical: space.xxs }),
+    maxWidth: '100%',
   };
   const body = (
     <>
       {leading ?? (icon ? <Icon icon={icon} size={12} color={fg} strokeWidth={2.6} /> : null)}
-      <FText variant={size === 'm' ? 'caption' : 'overline'} color={fg} numberOfLines={1}>
+      <FText variant={size === 'm' ? 'caption' : 'overline'} color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
         {label}
       </FText>
     </>
@@ -544,6 +553,18 @@ export function Badge({
 }
 
 // ---------------------------------------------------------------- avatar
+
+/**
+ * The first character a person sees in `s`: a whole emoji (`👩‍💻`, `🇧🇩`, `👍🏽`) or accented letter. `charAt(0)` took
+ * half of an emoji's surrogate pair and drew a broken glyph. Without `Intl.Segmenter`: the first code point.
+ */
+export function firstGrapheme(s: string): string {
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)) return segment;
+    return '';
+  }
+  return Array.from(s)[0] ?? '';
+}
 
 /**
  * A round avatar: the first letter of `name`, or `icon` when there is no name (profile, people).
@@ -562,7 +583,7 @@ export function Avatar({
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors } = useFern();
-  const initial = name != null && name.trim() !== '' ? name.trim().charAt(0).toUpperCase() : null;
+  const initial = name != null && name.trim() !== '' ? firstGrapheme(name.trim()).toUpperCase() : null;
   return (
     <View
       style={[

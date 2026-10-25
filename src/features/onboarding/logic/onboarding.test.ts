@@ -7,7 +7,7 @@ import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findAll as findSettings, findFirst, Theme } from '@ivy/features/settings/data/settings';
 import { ARGB_GREEN } from '@ivy/core/colors';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { scheduledStub } from '../../../../test/stubs/expo-notifications';
+import { permissionStub, scheduledStub } from '../../../../test/stubs/expo-notifications';
 import {
   accountSuggestions,
   categorySuggestions,
@@ -40,6 +40,7 @@ describe('onboarding logic', () => {
     await openInMemoryDatabase();
     prefs.clear();
     scheduledStub.clear();
+    permissionStub.reset();
     Storage.clearSync();
     vi.stubGlobal(
       'fetch',
@@ -129,6 +130,14 @@ describe('onboarding logic', () => {
     expect((await findAllRates()).every((it) => it.baseCurrency === 'EUR')).toBe(true);
     expect((await findAllRates()).length).toBe(3);
     await vi.waitFor(() => expect(scheduledStub.size).toBeGreaterThan(0));
+  });
+
+  it('completing asks for the notification permission (Android 13+ starts without it)', async () => {
+    permissionStub.status = 'undetermined';
+    await initSettings(false, 'USD');
+    await completeOnboarding('EUR');
+    await vi.waitFor(() => expect(permissionStub.requests).toHaveLength(1));
+    expect(permissionStub.status).toBe('granted');
   });
 
   it('a failing rates sync still completes onboarding', async () => {

@@ -9,6 +9,14 @@
  * UTC+6: −6 h). Only those `dateTime` / `dueDate` values moved (+21600000 ms); nothing else changed.
  * Re-recorded again 2026-10-25: a timestamp with an offset is that moment (Spendee's `…+01:00` rows moved +5 h,
  * 18000000 ms); Kotlin dropped the offset.
+ *
+ * Re-recorded 2026-10-25 (decimal separators, `normalizeNumberText`): `wallet-budgetbakers.csv`'s "-12,50" row
+ * (normalized to "-12 50") now imports as 12.5 — Kotlin skipped it silently; its category is now created first
+ * (Groceries / Salary swap colors and orderNum). Nothing else changed.
+ *
+ * Changed 2026-10-25 (deliberate departure): a manually mapped transfer sends its "Amount" (Kotlin used "To Amount"
+ * for both sides) — `manual.csv#monthFirst`'s transfer amount 85.5 → 100.
+ *
  * Re-recorded 2026-10-25 (CSV dates, `./csvDates`): app imports list their failed rows (Kotlin's list was always
  * empty); one day / month order per file — Fortune City mixes both, so its ambiguous "1/5/2023 3:04 PM" follows the
  * locale (tests: en-US, January 5; was May 1); the manual import's date-only rows are at 12:00 (were 00:00).

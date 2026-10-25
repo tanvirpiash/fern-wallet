@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, useIsFocused } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { type ReactNode, useEffect } from 'react';
 import { useColorScheme, View } from 'react-native';
@@ -10,7 +10,7 @@ import { queryClient } from '@ivy/core/query';
 import { t } from '@ivy/core/i18n';
 import { type AppStart, useAppStarted, useAppTheme } from '@ivy/core/startup';
 import { AppLockGate } from '@ivy/features/app-lock/AppLockGate';
-import { EmptyState, Icons, useFern } from '@ivy/fern/ui';
+import { EmptyState, Icons, OverlayGate, useFern } from '@ivy/fern/ui';
 import { FernRoot } from '@ivy/fern/ui/FernRoot';
 import { fernModeOf } from '@ivy/fern/ui/theme/FernTheme';
 import { fernFontAssets } from '@ivy/fern/ui/theme/fonts';
@@ -96,7 +96,10 @@ function ScreenStack(): ReactNode {
   const gate = useAppGate();
   const start = startHref(gate);
   return (
-    <Stack screenOptions={{ headerShown: false, freezeOnBlur: true, contentStyle: { backgroundColor: colors.bg } }}>
+    <Stack
+      screenOptions={{ headerShown: false, freezeOnBlur: true, contentStyle: { backgroundColor: colors.bg } }}
+      screenLayout={({ children }) => <ScreenOverlays>{children}</ScreenOverlays>}
+    >
       <Stack.Screen name="index" />
       <Stack.Screen name="import" />
       <Stack.Screen name="csv" />
@@ -131,4 +134,13 @@ function ScreenStack(): ReactNode {
       </Stack.Protected>
     </Stack>
   );
+}
+
+/**
+ * A screen's sheets and dialogs show only while it is the focused screen: they are RN `Modal`s (own windows), so one
+ * left open stayed on top of a screen pushed over its screen (e.g. a deep link to "add expense" while the
+ * "New account" sheet was open) and didn't come back intact. They reappear when the screen is shown again.
+ */
+function ScreenOverlays({ children }: { children?: ReactNode }): ReactNode {
+  return <OverlayGate hidden={!useIsFocused()}>{children}</OverlayGate>;
 }

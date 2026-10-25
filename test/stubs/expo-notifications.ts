@@ -51,13 +51,42 @@ export async function dismissNotificationAsync(_identifier: string): Promise<voi
 export async function cancelScheduledNotificationAsync(identifier: string): Promise<void> {
   scheduledStub.delete(identifier);
 }
-export async function setNotificationChannelAsync(_channelId: string, _channel: unknown): Promise<null> {
+/** Channels created so far (tests read and reset it). */
+export const channelsStub = new Set<string>();
+export async function setNotificationChannelAsync(channelId: string, _channel: unknown): Promise<null> {
+  channelsStub.add(channelId);
   return null;
 }
 export function setNotificationHandler(_handler: unknown): void {}
+type PermissionStatus = 'granted' | 'denied' | 'undetermined';
+/**
+ * The notification permission (tests set it): `status`, whether the system may still show the prompt, what the user
+ * answers and how often the prompt was shown (with the channels that existed then).
+ */
+export const permissionStub = {
+  status: 'granted' as PermissionStatus,
+  canAskAgain: true,
+  answer: 'granted' as PermissionStatus,
+  requests: [] as (readonly string[])[],
+  reset(): void {
+    this.status = 'granted';
+    this.canAskAgain = true;
+    this.answer = 'granted';
+    this.requests = [];
+  },
+};
+function permissionResponse() {
+  const { status, canAskAgain } = permissionStub;
+  return { granted: status === 'granted', status, canAskAgain, expires: 'never' as const };
+}
 export async function getPermissionsAsync() {
-  return { granted: true, status: 'granted' as const };
+  return permissionResponse();
 }
 export async function requestPermissionsAsync(_permissions?: unknown) {
-  return { granted: true, status: 'granted' as const };
+  if (permissionStub.canAskAgain && permissionStub.status !== 'granted') {
+    permissionStub.requests.push([...channelsStub]);
+    permissionStub.status = permissionStub.answer;
+    if (permissionStub.answer === 'denied') permissionStub.canAskAgain = false;
+  }
+  return permissionResponse();
 }

@@ -8,6 +8,7 @@
  * gave it on every read after the first.
  */
 import * as Crypto from 'expo-crypto';
+import { transaction } from '@ivy/core/db/database';
 import { Instant } from '@js-joda/core';
 import { nowInstant } from '@ivy/core/time/clock';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
@@ -119,14 +120,18 @@ export async function saveTag(tag: Tag): Promise<void> {
 
 /** Kotlin `TagRepository.deleteById(id)`: the tag's associations, then the tag. */
 export async function deleteTag(id: string): Promise<void> {
-  await tags.deleteAssociationsByTagId(id);
-  await tags.deleteById(id);
+  await transaction(async () => {
+    await tags.deleteAssociationsByTagId(id);
+    await tags.deleteById(id);
+  });
 }
 
 /** Kotlin `TagRepository.deleteAll()`: every association, then every tag. */
 export async function deleteAllTags(): Promise<void> {
-  await tags.deleteAllAssociations();
-  await tags.deleteAll();
+  await transaction(async () => {
+    await tags.deleteAllAssociations();
+    await tags.deleteAll();
+  });
 }
 
 /** Kotlin `TagRepository.associateTagToEntity(associationId, tagId)` */

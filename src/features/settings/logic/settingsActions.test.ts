@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { resetAppContext, setTheme, useAppContext } from '@ivy/core/appContext';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { t } from '@ivy/core/i18n';
 import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { findFirst, save, Theme, type Settings } from '../data/settings';
+import { permissionStub } from '../../../../test/stubs/expo-notifications';
 
 const logoutModule = vi.hoisted(() => ({ logout: vi.fn(async () => undefined) }));
 const files = vi.hoisted(() => ({
@@ -137,6 +139,18 @@ describe('settings actions', () => {
     });
   });
 
+  it('turning notifications on asks for the permission (once); turning them off does not', async () => {
+    permissionStub.reset();
+    permissionStub.status = 'undetermined';
+    setToggle('showNotifications', false);
+    expect(permissionStub.requests).toHaveLength(0);
+    setToggle('showNotifications', true);
+    await vi.waitFor(() => expect(permissionStub.requests).toHaveLength(1));
+    setToggle('showNotifications', true);
+    await Promise.resolve();
+    expect(permissionStub.requests).toHaveLength(1);
+  });
+
   it('lock app: turning it on needs the fingerprint / screen lock; turning it off does not ask', async () => {
     appLockModule.confirmEnableAppLock.mockResolvedValueOnce('cancelled');
     await setLockApp(true);
@@ -193,6 +207,23 @@ describe('settings actions', () => {
     );
     expect(csvModule.exportCsvToFile).toHaveBeenCalledWith('content://export');
     expect(files.shareFile).toHaveBeenCalledWith('content://export', 'text/csv');
+  });
+
+  it('a failing backup / CSV export says so and shares nothing (no "backup done", no empty file shared)', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    files.createFile.mockResolvedValueOnce('content://backup');
+    backupModule.exportBackup.mockRejectedValueOnce(new Error('ENOSPC: no space left on device'));
+    const progress: boolean[] = [];
+    await backupData((p) => progress.push(p));
+    expect(progress).toEqual([true, false]);
+    expect(prefs.has(PrefKey.dataBackupCompleted)).toBe(false);
+    expect(toastModule.showToast).toHaveBeenLastCalledWith(t('export_failed', 'ENOSPC: no space left on device'));
+
+    files.createFile.mockResolvedValueOnce('content://csv');
+    csvModule.exportCsvToFile.mockResolvedValueOnce(false);
+    await exportToCsv();
+    expect(files.shareFile).not.toHaveBeenCalled();
+    expect(toastModule.showToast).toHaveBeenCalledTimes(2);
   });
 
   it('delete all data runs logout', async () => {

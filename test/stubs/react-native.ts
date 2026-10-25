@@ -78,9 +78,28 @@ export const StyleSheet = {
   hairlineWidth: 1 / windowMetrics.scale,
 };
 
+type AppStateStatus = 'active' | 'background' | 'inactive';
+const appStateHandlers = new Map<string, Set<(state?: AppStateStatus) => void>>();
+
 export const AppState = {
-  currentState: 'active' as 'active' | 'background' | 'inactive',
-  addEventListener: (_type: string, _handler: unknown) => subscription(),
+  currentState: 'active' as AppStateStatus,
+  addEventListener: (type: string, handler: (state?: AppStateStatus) => void) => {
+    const handlers = appStateHandlers.get(type) ?? new Set();
+    appStateHandlers.set(type, handlers);
+    handlers.add(handler);
+    return { remove: () => handlers.delete(handler) };
+  },
+};
+
+/**
+ * Tests: emits an `AppState` event like the native module — `'change'` with the new state (also sets
+ * `currentState`), Android's window `'focus'` / `'blur'` without one.
+ */
+export const appStateStub = {
+  emit(type: 'change' | 'focus' | 'blur', state?: AppStateStatus): void {
+    if (type === 'change' && state != null) AppState.currentState = state;
+    for (const handler of appStateHandlers.get(type) ?? []) handler(state);
+  },
 };
 
 export const BackHandler = {

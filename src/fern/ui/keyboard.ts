@@ -5,7 +5,7 @@
  * behind that bar — the emulator walk (run 37) measured the Add buttons exactly one nav-bar height (24 dp) under the
  * keyboard. So the covered height is the event height + the bottom safe-area inset.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,4 +24,35 @@ export function useKeyboardInset(active = true): number {
     };
   }, [active]);
   return height > 0 ? height + insets.bottom : 0;
+}
+
+// ---------------------------------------------------------------- overlays own the keyboard
+
+let openOverlays = 0;
+const overlayListeners = new Set<() => void>();
+const subscribeOverlays = (listener: () => void): (() => void) => {
+  overlayListeners.add(listener);
+  return () => overlayListeners.delete(listener);
+};
+const notifyOverlays = (): void => overlayListeners.forEach((listener) => listener());
+
+/** A `Sheet` / `Dialog` / `ProgressDialog` counts as open while its Modal window is on screen (`open`). */
+export function useRegisterOverlay(open: boolean): void {
+  useEffect(() => {
+    if (!open) return;
+    openOverlays++;
+    notifyOverlays();
+    return () => {
+      openOverlays--;
+      notifyOverlays();
+    };
+  }, [open]);
+}
+
+/**
+ * An overlay window is open. It takes the input focus, so the keyboard is its own: a `Screen` under it must not make
+ * room for that keyboard (its content and footer jumped up behind the scrim).
+ */
+export function useOverlayOpen(): boolean {
+  return useSyncExternalStore(subscribeOverlays, () => openOverlays > 0);
 }

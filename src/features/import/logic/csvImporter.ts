@@ -28,6 +28,7 @@ import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/fea
 import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@ivy/core/colors';
 import { Money } from '@ivy/core/money/decimal';
 import { parseCsv } from '@ivy/core/csv/opencsv';
+import { transaction } from '@ivy/core/db/database';
 import type { ColumnMappings, CsvRow } from './columnMapping';
 import {
   createAccount,
@@ -42,6 +43,7 @@ import {
   extractValue,
   parseAccount,
   parseAccountCurrency,
+  normalizeNumberText,
   parseAmount,
   parseCategory,
   parseDate,
@@ -112,8 +114,16 @@ interface ImportRowsOptions<Row> {
   readonly onProgress: ProgressListener;
 }
 
-/** Maps, joins and saves `rows` (header already removed). */
-export async function importRows<Row>(rows: readonly Row[], options: ImportRowsOptions<Row>): Promise<ImportResult> {
+/**
+ * Maps, joins and saves `rows` (header already removed), in one database transaction: an import that fails part way
+ * leaves no accounts, categories or transactions behind (Kotlin kept what it had saved so far), and screens refresh
+ * once at the end instead of once per row.
+ */
+export function importRows<Row>(rows: readonly Row[], options: ImportRowsOptions<Row>): Promise<ImportResult> {
+  return transaction(() => importRowsNow(rows, options));
+}
+
+async function importRowsNow<Row>(rows: readonly Row[], options: ImportRowsOptions<Row>): Promise<ImportResult> {
   const rowsCount = rows.length;
   const context = await createImportContext();
   const initialAccountsCount = context.accountsCount();
@@ -359,9 +369,13 @@ function mapType(row: readonly string[], m: RowMapping): TransactionType | null 
   return m.defaultTypeToExpense ? TransactionType.EXPENSE : null;
 }
 
+/**
+ * An app export's amount: the decimal separator is recognized ("1,500.00", "-12,5", BudgetBakers' "-12 50") —
+ * Kotlin dropped every ',' ("-12,5" → -125) and skipped "-12 50"; other texts as Kotlin read them.
+ */
 function mapAmount(amount: string | null): number | null {
   if (amount == null || isBlank(amount)) return null;
-  return toDoubleOrNull(amount.replaceAll(',', ''));
+  return toDoubleOrNull(normalizeNumberText(amount) ?? amount.replaceAll(',', ''));
 }
 
 const SUPPORTED_DATE_TIME_PATTERNS = [
@@ -528,18 +542,17 @@ async function mapMappedRow(
         )
       : null;
 
-  // NOTE: Kotlin quirk kept: a transfer's amount is read from the "To Amount" column
-  const csvAmount =
-    type !== TransactionType.TRANSFER
-      ? parseAmount(extractValue(row, f.amount), f.amount.metadata)
-      : parseAmount(extractValue(row, f.toAmount), f.toAmount.metadata);
+  const toAmount =
+    type === TransactionType.TRANSFER ? parseAmount(extractValue(row, f.toAmount), f.toAmount.metadata) : null;
+  // A transfer sends its "Amount" and receives its "To Amount" (optional: the same amount). Departing from Kotlin,
+  // which took both from "To Amount" (a transfer between currencies lost the sent amount; without that optional
+  // column every transfer failed); an Amount of 0 (Ivy's export keeps transfers there) still falls back to it.
+  const ownAmount = parseAmount(extractValue(row, f.amount), f.amount.metadata);
+  const csvAmount = type === TransactionType.TRANSFER && (ownAmount == null || ownAmount === 0) ? toAmount : ownAmount;
   if (csvAmount == null) return null;
   const amount = Math.abs(csvAmount);
   // Cannot save transactions with zero amount
   if (amount <= 0) return null;
-
-  const toAmount =
-    type === TransactionType.TRANSFER ? parseAmount(extractValue(row, f.toAmount), f.toAmount.metadata) : null;
 
   const dateTime = parseDate(extractValue(row, f.date), f.date.metadata);
   if (dateTime == null) return null;

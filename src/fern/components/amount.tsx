@@ -8,7 +8,7 @@
  * Functional reference: Kotlin `AmountModal` (calculator, `showPlusMinus`, decimals by currency).
  */
 import type { ReactNode } from 'react';
-import { AmountDisplay, Button, Keypad, Sheet, useAmountInput } from '@ivy/fern/ui';
+import { AmountDisplay, Button, canConfirmAmount, Keypad, Sheet, useAmountInput } from '@ivy/fern/ui';
 import { useOpenSession } from './internal';
 import { t } from '@ivy/core/i18n';
 import { decimalPlaces } from '@ivy/core/money/currency';
@@ -24,7 +24,8 @@ export interface AmountSheetProps {
   onConfirm: (amount: number) => void;
   title?: string;
   subtitle?: string;
-  /** show the keypad's ± key (Kotlin `showPlusMinus`: only the account balance) */
+  /** show the keypad's ± key and accept negative results (Kotlin `showPlusMinus`: only the account balance); without
+   * it a negative result ("5 − 8") can't be confirmed */
   allowNegative?: boolean;
   /** amount color while typing a typed transaction */
   tone?: 'text' | 'income' | 'expense' | 'transfer';
@@ -61,7 +62,7 @@ function AmountSheetBody({
   const decimals = decimalsProp ?? Math.min(decimalPlaces(currency), 8);
   const input = useAmountInput({ initial: initialAmount === 0 ? null : initialAmount, decimals });
   const value = input.value;
-  const canConfirm = requirePositive ? value != null && value > 0 : !requireValue || value != null;
+  const canConfirm = canConfirmAmount(value, { requireValue, requirePositive, allowNegative });
   const confirm = (): void => {
     onConfirm(value ?? 0);
     onDismiss();

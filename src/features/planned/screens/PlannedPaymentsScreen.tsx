@@ -104,6 +104,7 @@ export function PlannedPaymentsScreen(): ReactNode {
               title={t('no_planned_payments')}
               // NOTE: Kotlin's `no_planned_payments_description` points at the old '⚡' bottom-bar button.
               message={t('create_first_planned_payment_description')}
+              fill
             />
           )
         }
@@ -111,6 +112,7 @@ export function PlannedPaymentsScreen(): ReactNode {
           paddingHorizontal: space.gutter,
           paddingTop: space.s,
           paddingBottom: space.fabClearance,
+          flexGrow: 1,
         }}
       />
     </Screen>

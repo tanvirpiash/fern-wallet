@@ -6,7 +6,8 @@
  *   otherwise walks `migrations` by `PRAGMA user_version`, then checks the tables against the schema. It also keeps
  *   Room's `room_master_table` identity hash, so the Kotlin build can still open the file.
  * - Queries keep the Kotlin app's SQL with `:name` parameters (a list argument expands to `(:ids_0, :ids_1, …)`).
- * - Writes are serialized and announce the tables they touch (`onTablesChanged`), which drives screen refreshes.
+ * - Writes are serialized and announce the tables they touch (`onTablesChanged`), which drives screen refreshes;
+ *   a `transaction` announces its tables once it committed / rolled back.
  *   NOTE: expo-sqlite's `addDatabaseChangeListener` isn't used: it fires once per row (floods during a backup
  *   import) and SQLite's update hook skips `DELETE FROM t` without a WHERE clause.
  */
@@ -49,14 +50,17 @@ let opening: Promise<SQLiteDatabase> | null = null;
 export function openAppDatabase(): Promise<SQLiteDatabase> {
   if (database != null) return Promise.resolve(database);
   opening ??= (async () => {
+    let db: SQLiteDatabase | null = null;
     try {
-      const db = await openDatabaseAsync(DB_NAME, {}, databasesDirectory());
+      db = await openDatabaseAsync(DB_NAME, {}, databasesDirectory());
       await db.execAsync('PRAGMA foreign_keys = OFF;');
       prepareDatabase(db);
       database = db;
       return db;
     } catch (e) {
       opening = null;
+      // "Try again" opens a new connection: don't leave this one open next to it
+      await db?.closeAsync().catch(() => undefined);
       throw e;
     }
   })();
@@ -274,7 +278,12 @@ export async function clearTables(tables: readonly string[]): Promise<void> {
   notifyTablesChanged(tables);
 }
 
-/** Runs `fn` in one transaction, after earlier writes; its writes are committed (or rolled back) together. */
+/**
+ * Runs `fn` in one transaction, after earlier writes; its writes are committed (or rolled back) together. The tables
+ * it wrote are announced once it ended: announced right away, the queries re-read rows that weren't committed yet
+ * (same connection) — and kept showing them when the transaction was rolled back — and refetched once per row
+ * (thousands of refetches during a CSV import).
+ */
 export function transaction<T>(fn: () => Promise<T>): Promise<T> {
   if (transactionDepth > 0) return fn();
   return serialized(async () => {
@@ -290,6 +299,8 @@ export function transaction<T>(fn: () => Promise<T>): Promise<T> {
       transactionDepth--;
       await db.execAsync('ROLLBACK');
       throw e;
+    } finally {
+      announcePending();
     }
   });
 }
@@ -305,8 +316,22 @@ export function onTablesChanged(listener: TablesListener): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Tables written inside the running `transaction`, announced when it ends. */
+const pendingTables = new Set<string>();
+
 export function notifyTablesChanged(tables: Iterable<string>): void {
   const set = new Set(Array.from(tables, (t) => t.toLowerCase()));
   if (set.size === 0) return;
+  if (transactionDepth > 0) {
+    for (const t of set) pendingTables.add(t);
+    return;
+  }
   for (const l of listeners) l(set);
+}
+
+function announcePending(): void {
+  if (pendingTables.size === 0) return;
+  const tables = new Set(pendingTables);
+  pendingTables.clear();
+  for (const l of listeners) l(tables);
 }

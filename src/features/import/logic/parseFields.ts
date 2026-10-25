@@ -5,6 +5,7 @@
  */
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
+import { Decimal } from 'decimal.js';
 import { isNotBlank, toDoubleOrNull } from '@ivy/core/text';
 import { DateTimeParseException, type Instant, LocalDateTime } from '@js-joda/core';
 import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
@@ -12,57 +13,117 @@ import { flexibleDigits, parseCsvDate, parseMoment } from './csvDates';
 import { type ColumnMapping, type CsvRow, DateMetadata, type TrnTypeMetadata } from './columnMapping';
 
 // region Parse amount
+/** The multipliers the mapping screen offers (metadata); anything else is 1. */
+const MULTIPLIERS = new Set([-10_000, -1_000, -100, -10, 10, 100, 1_000, 10_000]);
+
+/**
+ * A CSV amount as a positive number (manual mapping): currency symbols / codes, signs and parentheses are ignored,
+ * the decimal separator is recognized (`normalizeNumberText`: "1,234.56", "1.234,56", "12,50", "1 234,56") and the
+ * multiplier is applied as a decimal shift (3 × 0.1 = 0.3). Null without a number.
+ *
+ * Departs from Kotlin, which dropped every ',' and read ' ' as '.': "12,50" became 1250, "1.234,56" 1.23456 and
+ * "€ 12.00" 0.12.
+ */
 export function parseAmount(
   value: string,
   metadata: number, // a broken multiplier
 ): number | null {
   return tryParse(() => {
-    let multiplier: number;
-    switch (metadata) {
-      case -10_000:
-        multiplier = 0.0001;
-        break;
-      case -1_000:
-        multiplier = 0.001;
-        break;
-      case -100:
-        multiplier = 0.01;
-        break;
-      case -10:
-        multiplier = 0.1;
-        break;
-      case 10:
-        multiplier = 10.0;
-        break;
-      case 100:
-        multiplier = 100.0;
-        break;
-      case 1_000:
-        multiplier = 1_000.0;
-        break;
-      case 1_0000:
-        multiplier = 10_000.0;
-        break;
-      default:
-        multiplier = 1.0;
-    }
-    const double = parsePositiveDouble(value);
-    if (double == null) return null;
-    return Math.abs(double * multiplier);
+    const number = parsePositiveDecimal(value);
+    if (number == null) return null;
+    const multiplier = MULTIPLIERS.has(metadata) ? metadata : 1;
+    const shifted = multiplier < 0 ? number.dividedBy(-multiplier) : number.times(multiplier);
+    return Math.abs(shifted.toNumber());
   });
 }
 
-function parsePositiveDouble(string: string): number | null {
-  const cleanedString = [...string.replaceAll('-', '').replaceAll(' ', '.')]
-    .filter((it) => isDigit(it) || it === '.')
-    .join('');
+function parsePositiveDecimal(string: string): Decimal | null {
+  // keep the digits and separators; signs, parentheses, currency symbols / codes go
+  const numberPart = [...string]
+    .map((it) => (isDigit(it) ? it : SEPARATOR.test(it) ? it : ' '))
+    .join('')
+    .trim();
+  const normalized = normalizeNumberText(numberPart);
+  if (normalized != null) return new Decimal(normalized);
+  // not one number (e.g. "12.50  1.00"): the first one, like Kotlin's `NumberFormat.parse`
+  const first = /^\d+(\.\d+)?/.exec(numberPart.replace(/[^\d.]+/g, ' ').trim());
+  return first != null ? new Decimal(first[0]) : null;
+}
 
-  // Kotlin `NumberFormat.getInstance(Locale.US)` with pattern "#,###.##": `parse` reads the longest number at the
-  // start (the cleaned text has no grouping separators), failing when there is none
-  const parsedNumber = parseFloat(cleanedString);
-  if (!Number.isNaN(parsedNumber)) return parsedNumber;
+/** a decimal / grouping separator: '.', ',', an apostrophe or a space (incl. NBSP / narrow NBSP) */
+const SEPARATOR = /^[.,'’\s]$/u;
 
-  return toDoubleOrNull(cleanedString) ?? toDoubleOrNull(string);
+/**
+ * A number text with grouping separators as a plain decimal ("1,234.56" / "1.234,56" / "1 234,56" / "1'234.56" /
+ * "12,50" → "1234.56" / "1234.56" / "1234.56" / "1234.56" / "12.50"), keeping a leading sign; null when the text is not
+ * just a number. With both '.' and ',' the last one is the decimal separator; a single ',' / space followed by exactly
+ * 3 digits (after a non-zero integer part) groups thousands, any other single ',' / space is the decimal separator
+ * (BudgetBakers' "-12,50" arrives as "-12 50"); a single '.' is always decimal; a separator that occurs more than once
+ * groups (the last one is decimal when not followed by 3 digits).
+ */
+export function normalizeNumberText(text: string): string | null {
+  let t = text.trim();
+  let sign = '';
+  if (t.startsWith('-') || t.startsWith('+')) {
+    sign = t.charAt(0);
+    t = t.slice(1).trim();
+  }
+  const tokens = t.match(/\d+|[.,'’]|\s+/gu);
+  if (tokens == null || tokens.join('') !== t || !/\d/.test(t)) return null;
+  // digit groups and the separators between them (a separator at the start = no integer digits)
+  const groups: string[] = [];
+  const seps: SeparatorKind[] = [];
+  let expectDigits = true;
+  for (const token of tokens) {
+    const isDigits = /^\d/.test(token);
+    if (isDigits !== expectDigits) {
+      if (!isDigits && groups.length === 0) {
+        groups.push('');
+        seps.push(kindOf(token));
+        continue;
+      }
+      return null;
+    }
+    if (isDigits) groups.push(token);
+    else seps.push(kindOf(token));
+    expectDigits = !isDigits;
+  }
+  if (seps.length === groups.length) seps.pop(); // a trailing separator ("12.")
+  if (seps.length === 0) return sign + groups[0];
+
+  const decimalIndex = decimalSeparatorIndex(seps, groups);
+  if (decimalIndex === undefined) return null;
+  const intDigits = groups.slice(0, decimalIndex == null ? groups.length : decimalIndex + 1).join('');
+  const fraction = decimalIndex == null ? '' : groups.slice(decimalIndex + 1).join('');
+  return sign + (intDigits === '' ? '0' : intDigits) + (fraction !== '' ? `.${fraction}` : '');
+}
+
+type SeparatorKind = '.' | ',' | ' ';
+
+function kindOf(token: string): SeparatorKind {
+  return token === '.' || token === ',' ? token : ' ';
+}
+
+/** The index (in `seps`) of the decimal separator, null = none (all grouping), undefined = not a valid number. */
+function decimalSeparatorIndex(seps: readonly SeparatorKind[], groups: readonly string[]): number | null | undefined {
+  const last = (kind: SeparatorKind): number => seps.lastIndexOf(kind);
+  const count = (kind: SeparatorKind): number => seps.filter((it) => it === kind).length;
+  const digitsAfter = (i: number): number => groups[i + 1]?.length ?? 0;
+
+  if (count('.') > 0 && count(',') > 0) {
+    const decimal = Math.max(last('.'), last(','));
+    // the decimal separator occurs once and comes last
+    return count(seps[decimal]) === 1 && decimal === seps.length - 1 ? decimal : undefined;
+  }
+  const kind: SeparatorKind = count('.') > 0 ? '.' : count(',') > 0 ? ',' : ' ';
+  // spaces / apostrophes group when there is a '.' or ','
+  if (kind !== ' ' && seps.slice(last(kind) + 1).length > 0) return undefined;
+  const at = last(kind);
+  if (count(kind) > 1) return digitsAfter(at) === 3 ? null : at;
+  if (kind === '.') return at;
+  const integerPart = groups.slice(0, at + 1).join('');
+  const groupsThousands = digitsAfter(at) === 3 && integerPart !== '' && !/^0+$/.test(integerPart);
+  return groupsThousands ? null : at;
 }
 // endregion
 

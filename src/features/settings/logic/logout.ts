@@ -2,7 +2,9 @@
  * "Delete all data" (Kotlin `LogoutLogic.logout()`): every table's rows (one database transaction, Kotlin's order),
  * then the DataStore settings (feature flags, legal acceptance, Drive backup state) and the SharedPreferences
  * (onboarding flag, app settings). Clearing the onboarding flag sends the root layout's guards back to the start.
+ * The in-memory session (selected period, start day, backup flag) starts over too.
  */
+import { resetSession } from '@ivy/core/appContext';
 import { clearTables } from '@ivy/core/db/database';
 import { prefs } from '@ivy/core/storage/prefs';
 import { appDataStore } from '@ivy/core/storage/jsonStore';
@@ -38,4 +40,5 @@ export async function logout(): Promise<void> {
   await clearTables(USER_DATA_TABLES);
   appDataStore.replace({});
   prefs.clear();
+  resetSession();
 }

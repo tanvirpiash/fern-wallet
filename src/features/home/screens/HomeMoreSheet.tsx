@@ -24,6 +24,7 @@ import {
 } from '@ivy/fern/ui';
 import { Routes } from '@ivy/navigation/Screens';
 import { t } from '@ivy/core/i18n';
+import { savingsGoalProgress } from '../logic/savingsGoal';
 
 function themeLabel(theme: Theme): string {
   switch (theme) {
@@ -78,7 +79,7 @@ function QuickTile({
 }
 
 /**
- * Kotlin `BufferBattery`: the fill is `buffer / balance` (1 when the balance is 0); over 25/50/75 % it shifts from
+ * Kotlin `BufferBattery` (`savingsGoalProgress`): the fill is `buffer / balance` (full when exceeded); over 25/50/75 % it shifts from
  * green to ochre to red. The text is "left to spend" (balance − buffer) or "buffer exceeded by". Like Kotlin, the
  * amounts show even with "Hide current balance" on (the setting hides the balance itself).
  */
@@ -94,9 +95,7 @@ function SavingsGoalCard({
   onPress: () => void;
 }): ReactNode {
   const { space } = useFern();
-  const exceeded = balance < buffer;
-  const leftToSpend = balance - buffer;
-  const usedPercent = balance !== 0 ? (balance - leftToSpend) / balance : 1;
+  const { exceeded, leftToSpend, usedPercent } = savingsGoalProgress(balance, buffer, currency);
   const tone = usedPercent <= 0.5 ? 'primary' : usedPercent <= 0.75 ? 'accent' : 'expense';
   return (
     <Card onPress={onPress} accessibilityLabel={t('edit_savings_goal')} style={{ gap: space.m }}>
@@ -108,7 +107,7 @@ function SavingsGoalCard({
         <MoneyText amount={buffer} currency={currency} size="M" align="right" />
         <Icon icon={Icons.Edit} size={16} color="textSubtle" />
       </View>
-      <ProgressBar progress={Math.min(1, Math.max(0, usedPercent))} tone={tone} height={10} />
+      <ProgressBar progress={usedPercent} tone={tone} height={10} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <Icon icon={exceeded ? Icons.Warning : Icons.Success} size={16} color={exceeded ? 'expense' : 'income'} />
         <FText variant="label" color="textMuted" style={{ flex: 1 }}>
@@ -172,7 +171,7 @@ export function HomeMoreSheet({
           }}
         >
           <Icon icon={Icons.Search} size={20} color="textSubtle" />
-          <FText variant="body" color="textMuted">
+          <FText variant="body" color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>
             {t('search_transactions')}
           </FText>
         </Tappable>

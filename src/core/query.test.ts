@@ -1,0 +1,91 @@
+import { QueryObserver } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../test/db/inMemoryDb';
+import { execute, queryColumn, transaction } from './db/database';
+import { connectQueryInvalidation, queryClient } from './query';
+import { appDataStore } from './storage/jsonStore';
+import { PrefKey, prefs } from './storage/prefs';
+
+const insertCategory = (id: string) =>
+  execute(
+    "INSERT INTO categories (name, color, icon, orderNum, isSynced, isDeleted, id) VALUES ('c', 0, NULL, 0, 0, 0, :id)",
+    { id },
+  );
+
+/** An active query (like a mounted screen) reading `tables`; returns its latest data. */
+function observe<T>(key: string, meta: { tables?: string[]; settings?: boolean }, queryFn: () => Promise<T>) {
+  const observer = new QueryObserver(queryClient, { queryKey: [key], meta, queryFn });
+  const unsubscribe = observer.subscribe(() => undefined);
+  return { data: () => observer.getCurrentResult().data, unsubscribe };
+}
+
+describe('query invalidation (@ivy/core/query)', () => {
+  beforeEach(async () => {
+    await openInMemoryDatabase();
+    connectQueryInvalidation();
+    queryClient.clear();
+    prefs.clear();
+  });
+  afterEach(() => {
+    queryClient.clear();
+    closeInMemoryDatabase();
+  });
+
+  it('a write refetches the queries that read its table, not the others', async () => {
+    const reads = { categories: 0, accounts: 0 };
+    const categories = observe('c', { tables: ['categories'] }, async () => ++reads.categories);
+    const accounts = observe('a', { tables: ['accounts'] }, async () => ++reads.accounts);
+    await vi.waitFor(() => expect([categories.data(), accounts.data()]).toEqual([1, 1]));
+    await insertCategory('c1');
+    await vi.waitFor(() => expect(categories.data()).toBe(2));
+    expect(accounts.data()).toBe(1);
+    categories.unsubscribe();
+    accounts.unsubscribe();
+  });
+
+  it('a rolled-back transaction leaves no rows on screen that were never saved', async () => {
+    const ids = observe('ids', { tables: ['categories'] }, () => queryColumn<string>('SELECT id FROM categories'));
+    await vi.waitFor(() => expect(ids.data()).toEqual([]));
+    await expect(
+      transaction(async () => {
+        await insertCategory('phantom');
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        throw new Error('second step failed');
+      }),
+    ).rejects.toThrow('second step failed');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(ids.data()).toEqual([]);
+    expect(await queryColumn('SELECT id FROM categories')).toEqual([]);
+    ids.unsubscribe();
+  });
+
+  it('a committed transaction refetches every table it wrote', async () => {
+    const ids = observe('ids', { tables: ['categories'] }, () => queryColumn<string>('SELECT id FROM categories'));
+    await vi.waitFor(() => expect(ids.data()).toEqual([]));
+    await transaction(async () => {
+      await insertCategory('a');
+      await insertCategory('b');
+    });
+    await vi.waitFor(() => expect(ids.data()).toEqual(['a', 'b']));
+    ids.unsubscribe();
+  });
+
+  it('settings changes refetch settings queries; the time zone / clearing everything refetch all', async () => {
+    let settingsReads = 0;
+    let tableReads = 0;
+    const s = observe('s', { settings: true }, async () => ++settingsReads);
+    const t = observe('t', { tables: ['accounts'] }, async () => ++tableReads);
+    await vi.waitFor(() => expect([s.data(), t.data()]).toEqual([1, 1]));
+    prefs.setBoolean(PrefKey.hideCurrentBalance, true);
+    appDataStore.update({ some_flag: true });
+    await vi.waitFor(() => expect(s.data()).toBe(3));
+    expect(t.data()).toBe(1);
+    prefs.setString(PrefKey.timeZone, 'Asia/Dhaka');
+    await vi.waitFor(() => expect(t.data()).toBe(2));
+    prefs.clear();
+    await vi.waitFor(() => expect(t.data()).toBe(3));
+    s.unsubscribe();
+    t.unsubscribe();
+  });
+});

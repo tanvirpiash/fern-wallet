@@ -8,6 +8,11 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **Edge-case product choices (user, 2026-10-25):** amounts with no exchange rate are left out of totals + a
+  warning with a link to Exchange rates (never counted 1:1); each currency shows/enters its own decimals (JPY 0,
+  KWD 3; crypto keeps its decimals); the calculator keypad rounds half up (0.25 ÷ 2 = 0.13; conversions stay
+  HALF_EVEN); deleting an account turns its transfers with other accounts into an expense/income on the other
+  account (balances unchanged); back on an edited, unsaved transaction / planned payment asks "Discard changes?".
 - **Kotlin is not the correctness reference (user, 2026-10-25):** "the Kotlin app has edge-case bugs too — if it's
   an issue it needs fixing". Kotlin stays the functional reference (what a feature does) and data stays compatible
   (schema, backup, CSV); earlier "Kotlin quirk kept on purpose" notes no longer apply to user-visible bugs.

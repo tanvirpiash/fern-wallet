@@ -7,9 +7,9 @@
  *     …form…
  *   </Sheet>
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { Dimensions, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useKeyboardInset } from './keyboard';
+import { useKeyboardInset, useRegisterOverlay } from './keyboard';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -26,6 +26,32 @@ import { Button } from './actions';
 import { Spinner } from './feedback';
 import { FText } from './primitives';
 import { useFern } from './theme/FernTheme';
+
+// ---------------------------------------------------------------- OverlayGate
+
+const OverlaysHidden = createContext(false);
+
+/**
+ * Hides every `Sheet` / `Dialog` / `ProgressDialog` below it while `hidden`. They are RN `Modal`s, i.e. windows of
+ * their own above the app's window: without this, an open sheet stayed on top of the app lock screen (readable and
+ * usable while locked) and of a screen pushed over its own screen (a deep link while a sheet was open). Hidden
+ * overlays come back when `hidden` turns false (their `visible` prop is untouched). Gates nest: hidden if any is.
+ * Used by the app lock gate (locked) and the root stack's screen layout (screen not focused).
+ */
+export function OverlayGate({ hidden, children }: { hidden: boolean; children?: ReactNode }): ReactNode {
+  const parent = use(OverlaysHidden);
+  return <OverlaysHidden value={parent || hidden}>{children}</OverlaysHidden>;
+}
+
+/**
+ * `shown`: `visible` and no `OverlayGate` above hides overlays. `gated`: a gate hides it — it leaves at once, without
+ * the exit animation: its screen is about to be frozen (covered), and a Modal window left in a frozen tree stayed on
+ * top of the new screen.
+ */
+function useGate(visible: boolean): { shown: boolean; gated: boolean } {
+  const gated = use(OverlaysHidden);
+  return { shown: visible && !gated, gated };
+}
 
 /** Keeps the overlay mounted while it animates out; `progress` goes 0 → 1 → 0. */
 function usePresence(visible: boolean, duration: number): { mounted: boolean; progress: SharedValue<number> } {
@@ -81,7 +107,8 @@ export function Sheet({
 }: SheetProps): ReactNode {
   const { colors, radius, space, motion, elevation } = useFern();
   const insets = useSafeAreaInsets();
-  const { mounted, progress } = usePresence(visible, motion.slow);
+  const { shown, gated } = useGate(visible);
+  const { mounted, progress } = usePresence(shown, motion.slow);
   const [height, setHeight] = useState(Dimensions.get('window').height);
   // the Modal window's height (edge-to-edge: the whole screen; RN's Modal window doesn't resize for the IME)
   const [areaHeight, setAreaHeight] = useState(Dimensions.get('window').height);
@@ -93,8 +120,8 @@ export function Sheet({
     keyboard > 0 ? Math.max(0, areaHeight - keyboard - insets.top - space.s) : Math.round(areaHeight * 0.92);
 
   useEffect(() => {
-    if (visible) drag.set(0);
-  }, [visible, drag]);
+    if (shown) drag.set(0);
+  }, [shown, drag]);
 
   const pan = usePanGesture({
     enabled: dismissible,
@@ -118,7 +145,8 @@ export function Sheet({
     transform: [{ translateY: interpolate(progress.value, [0, 1], [height, 0]) + drag.value }],
   }));
 
-  if (!mounted) return null;
+  useRegisterOverlay(mounted && !gated);
+  if (!mounted || gated) return null;
   return (
     <Modal
       transparent
@@ -127,11 +155,13 @@ export function Sheet({
       navigationBarTranslucent
       animationType="none"
       onRequestClose={() => {
-        if (dismissible) onDismiss();
+        if (dismissible && shown) onDismiss();
       }}
     >
+      {/* No touches while it animates out: a second tap on Save / Add during the exit animation saved twice. */}
       <GestureHandlerRootView
         style={StyleSheet.absoluteFill}
+        pointerEvents={shown ? 'auto' : 'none'}
         onLayout={(e) => setAreaHeight(e.nativeEvent.layout.height)}
       >
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
@@ -259,13 +289,18 @@ export function Dialog({
   children,
 }: DialogProps): ReactNode {
   const { colors, radius, space, motion, elevation } = useFern();
-  const { mounted, progress } = usePresence(visible, motion.base);
+  const { shown, gated } = useGate(visible);
+  const { mounted, progress } = usePresence(shown, motion.base);
+  // a text field in the dialog (type the name to delete) opens the keyboard over the window's lower part (edge-to-edge,
+  // never resized): center the card in the space above it, or the confirm button sat under the keyboard
+  const keyboard = useKeyboardInset(mounted);
   const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
   const card = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
   }));
-  if (!mounted) return null;
+  useRegisterOverlay(mounted && !gated);
+  if (!mounted || gated) return null;
   return (
     <Modal
       transparent
@@ -273,49 +308,57 @@ export function Dialog({
       statusBarTranslucent
       navigationBarTranslucent
       animationType="none"
-      onRequestClose={onDismiss}
+      onRequestClose={() => {
+        if (shown) onDismiss();
+      }}
     >
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} accessibilityLabel="Close" />
-      </Animated.View>
-      <View
-        style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: space.xxl }]}
-        pointerEvents="box-none"
-      >
-        <Animated.View
-          accessibilityRole="alert"
-          style={[
-            {
-              width: '100%',
-              maxWidth: 360,
-              backgroundColor: colors.surfaceRaised,
-              borderRadius: radius.xl,
-              padding: space.xxl,
-              gap: space.m,
-              ...elevation.overlay,
-            },
-            card,
-          ]}
-        >
-          <FText variant="h3">{title}</FText>
-          {message && (
-            <FText variant="body" color="textMuted">
-              {message}
-            </FText>
-          )}
-          {children}
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: space.s, marginTop: space.s }}>
-            <Button label={cancelLabel} onPress={onDismiss} variant="ghost" size="s" />
-            <Button
-              label={confirmLabel}
-              onPress={onConfirm}
-              variant={destructive ? 'danger' : 'primary'}
-              size="s"
-              loading={loading}
-              disabled={confirmDisabled}
-            />
-          </View>
+      {/* No touches while it animates out: a second tap on the confirm button confirmed twice. */}
+      <View style={StyleSheet.absoluteFill} pointerEvents={shown ? 'box-none' : 'none'}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} accessibilityLabel="Close" />
         </Animated.View>
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { alignItems: 'center', justifyContent: 'center', padding: space.xxl, paddingBottom: space.xxl + keyboard },
+          ]}
+          pointerEvents="box-none"
+        >
+          <Animated.View
+            accessibilityRole="alert"
+            style={[
+              {
+                width: '100%',
+                maxWidth: 360,
+                backgroundColor: colors.surfaceRaised,
+                borderRadius: radius.xl,
+                padding: space.xxl,
+                gap: space.m,
+                ...elevation.overlay,
+              },
+              card,
+            ]}
+          >
+            <FText variant="h3">{title}</FText>
+            {message && (
+              <FText variant="body" color="textMuted">
+                {message}
+              </FText>
+            )}
+            {children}
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: space.s, marginTop: space.s }}>
+              <Button label={cancelLabel} onPress={onDismiss} variant="ghost" size="s" />
+              <Button
+                label={confirmLabel}
+                onPress={onConfirm}
+                variant={destructive ? 'danger' : 'primary'}
+                size="s"
+                loading={loading}
+                disabled={confirmDisabled}
+              />
+            </View>
+          </Animated.View>
+        </View>
       </View>
     </Modal>
   );
@@ -341,13 +384,15 @@ export function ProgressDialog({
   onRequestClose?: () => void;
 }): ReactNode {
   const { colors, radius, space, motion, elevation } = useFern();
-  const { mounted, progress } = usePresence(visible, motion.base);
+  const { shown, gated } = useGate(visible);
+  const { mounted, progress } = usePresence(shown, motion.base);
   const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
   const card = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
   }));
-  if (!mounted) return null;
+  useRegisterOverlay(mounted && !gated);
+  if (!mounted || gated) return null;
   return (
     <Modal
       transparent

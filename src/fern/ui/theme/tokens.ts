@@ -66,7 +66,7 @@ const light: FernColors = {
 
   text: '#15191A',
   textMuted: '#585F5B',
-  textSubtle: '#8A908B',
+  textSubtle: '#656965',
 
   primary: '#1E6B4A',
   primaryPressed: '#16573B',
@@ -74,18 +74,18 @@ const light: FernColors = {
   primarySoft: '#DCEBE2',
   onPrimarySoft: '#0F4A31',
 
-  accent: '#B7791F',
+  accent: '#8E5E18',
   accentSoft: '#F5E8CE',
   onAccentSoft: '#6B4410',
 
-  income: '#1E8A5A',
+  income: '#1A764D',
   incomeSoft: '#DDF1E6',
-  expense: '#C9443A',
+  expense: '#B53D34',
   expenseSoft: '#FAE3E0',
   transfer: '#3B5BDB',
   transferSoft: '#E3E8FB',
 
-  danger: '#C9443A',
+  danger: '#B53D34',
   dangerSoft: '#FAE3E0',
   onDanger: '#FFFFFF',
 
@@ -106,7 +106,7 @@ const dark: FernColors = {
 
   text: '#ECEFEA',
   textMuted: '#A4ADA7',
-  textSubtle: '#717B75',
+  textSubtle: '#878F8A',
 
   primary: '#62C595',
   primaryPressed: '#4FB283',

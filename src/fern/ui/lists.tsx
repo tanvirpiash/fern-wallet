@@ -5,10 +5,10 @@
  */
 import { Children, Fragment, isValidElement, use, type ReactNode } from 'react';
 import { PixelRatio, View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
-import { formatAmount, shortenAmount, shouldShortAmount } from '@ivy/core/money/format';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { itemIconGlyph } from './itemIcons';
+import { moneyParts, type MoneyKind } from './moneyText';
 import {
   argbToHex,
   Card,
@@ -88,7 +88,7 @@ export function ItemIcon({
 
 // ---------------------------------------------------------------- MoneyText
 
-export type MoneyKind = 'income' | 'expense' | 'transfer' | 'neutral';
+export type { MoneyKind } from './moneyText';
 export type MoneySize = 'XL' | 'L' | 'M' | 'S';
 
 const MONEY_VARIANT: Record<MoneySize, FernType> = { XL: 'amountXL', L: 'amountL', M: 'amountM', S: 'amountS' };
@@ -96,7 +96,7 @@ const CURRENCY_VARIANT: Record<MoneySize, FernType> = { XL: 'h3', L: 'label', M:
 
 /**
  * An amount with its currency. `kind` sets sign and color (income `+`, expense `−`); `neutral` keeps the value's own
- * sign. `hidden` masks it (hide-balance setting). `compact` shortens big amounts (≥ 100k) to `1.25m` / `350k`
+ * sign; an amount shown as zero has no sign (`moneyParts`). `hidden` masks it (hide-balance setting). `compact` shortens big amounts (≥ 100k) to `1.25m` / `350k`
  * (Kotlin `shortenBigNumbers`).
  */
 export function MoneyText({
@@ -129,9 +129,7 @@ export function MoneyText({
 }): ReactNode {
   const { space } = useFern();
   const ink: ColorRef = color ?? (colored && kind !== 'neutral' ? kind : 'text');
-  const sign = showSign ? (kind === 'income' ? '+' : kind === 'expense' ? '−' : '') : amount < 0 ? '−' : '';
-  const abs = Math.abs(amount);
-  const number = compact && shouldShortAmount(abs) ? shortenAmount(abs) : formatAmount(abs, currency);
+  const { sign, number } = moneyParts(amount, currency, { kind, showSign, compact });
   const value = hidden ? '••••' : `${sign}${number}`;
   return (
     <View
@@ -147,7 +145,15 @@ export function MoneyText({
         style,
       ]}
     >
-      <FText variant={MONEY_VARIANT[size]} color={ink} numberOfLines={1} style={{ flexShrink: 1 }}>
+      {/* one line, never cut: a narrow row or a big font scale shrinks the digits instead ("1,234,5…" misread) */}
+      <FText
+        variant={MONEY_VARIANT[size]}
+        color={ink}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.5}
+        style={{ flexShrink: 1 }}
+      >
         {value}
       </FText>
       <FText variant={CURRENCY_VARIANT[size]} color={colored && kind !== 'neutral' ? ink : 'textMuted'}>

@@ -1,4 +1,4 @@
-/** `expo-background-task` for unit tests (aliased in vitest.config.mts): registration is a no-op. */
+/** `expo-background-task` for unit tests (aliased in vitest.config.mts): registrations are kept in memory. */
 export enum BackgroundTaskStatus {
   Restricted = 1,
   Available = 2,
@@ -10,8 +10,14 @@ export enum BackgroundTaskResult {
 export async function getStatusAsync(): Promise<BackgroundTaskStatus> {
   return BackgroundTaskStatus.Available;
 }
-export async function registerTaskAsync(_taskName: string, _options?: { minimumInterval?: number }): Promise<void> {}
-export async function unregisterTaskAsync(_taskName: string): Promise<void> {}
+/** Registered task names (tests read and reset it). */
+export const registeredTasksStub = new Set<string>();
+export async function registerTaskAsync(taskName: string, _options?: { minimumInterval?: number }): Promise<void> {
+  registeredTasksStub.add(taskName);
+}
+export async function unregisterTaskAsync(taskName: string): Promise<void> {
+  registeredTasksStub.delete(taskName);
+}
 export async function triggerTaskWorkerForTestingAsync(): Promise<boolean> {
   return false;
 }

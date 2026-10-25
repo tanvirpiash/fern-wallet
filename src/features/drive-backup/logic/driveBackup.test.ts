@@ -26,7 +26,7 @@ fakeBackup.importBackup = async (uri: string) => {
 };
 vi.mock('@ivy/features/backup/logic/backup', () => ({
   exportBackup: (uri: string) => fakeBackup.exportBackup(uri),
-  importBackup: (uri: string) => fakeBackup.importBackup(uri),
+  importBackupOrThrow: (uri: string) => fakeBackup.importBackup(uri),
 }));
 
 const { backup, disconnect, listBackups, onAuthorized, restore, setAutoBackupEnabled, MAX_BACKUPS } =

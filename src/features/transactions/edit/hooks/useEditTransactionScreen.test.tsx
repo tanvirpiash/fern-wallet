@@ -152,6 +152,55 @@ describe('useEditTransactionScreen', () => {
     expect(routerStub.calls).toEqual(['back']);
   });
 
+  it('a double tap on Add saves one transaction and closes only this screen', async () => {
+    await transactions.deleteAll();
+    await accounts.saveMany([account(USD, 'USD', 0)]);
+    routerStub.stack = ['/main', '/transactions', '/edit-transaction'];
+    const screen = await render(newScreen(EXPENSE));
+    await act(async () => screen.current().onAmountChanged(3));
+    await settle();
+    const before = (await transactions.findAll()).length;
+    await act(async () => {
+      screen.current().save();
+      screen.current().save();
+    });
+    await settle();
+    expect((await transactions.findAll()).length).toBe(before + 1);
+    expect(routerStub.calls).toEqual(['back']);
+    expect(routerStub.stack).toEqual(['/main', '/transactions']);
+  });
+
+  it('a double tap on Duplicate / Delete / Pay acts once and closes only this screen', async () => {
+    await transactions.deleteAll();
+    await accounts.saveMany([account(USD, 'USD', 0)]);
+    const t = transaction(EXPENSE, USD, 6, null, { title: 'Hotel', dateTime: T2020 });
+    await transactions.save(t);
+    const twice = async (action: () => void) => {
+      routerStub.reset();
+      routerStub.stack = ['/main', '/transactions', '/edit-transaction'];
+      await act(async () => {
+        action();
+        action();
+      });
+      await settle();
+      expect(routerStub.calls).toEqual(['back']);
+    };
+
+    let screen = await render(editScreen(t.id));
+    await twice(() => screen.current().duplicate());
+    expect((await transactions.findAll()).filter((it) => it.title === 'Hotel')).toHaveLength(2);
+    await act(async () => renderer?.unmount());
+
+    const planned = transaction(EXPENSE, USD, 3, null, { dateTime: null, dueDate: T2030 });
+    await transactions.save(planned);
+    screen = await render(editScreen(planned.id));
+    await twice(() => screen.current().onPayPlannedPayment());
+    await act(async () => renderer?.unmount());
+
+    screen = await render(editScreen(t.id));
+    await twice(() => screen.current().delete());
+  });
+
   it('edit mode: every change saves right away (no navigation); hasChanges', async () => {
     const t = transaction(EXPENSE, USD, 5, null, { title: 'Bus', dateTime: T2020 });
     await transactions.save(t);
@@ -322,6 +371,81 @@ describe('useEditTransactionScreen', () => {
     await act(async () => screen.current().deselectTag(trip));
     await settle();
     expect(screen.current().transactionAssociatedTags).toEqual([]);
+  });
+
+  it('double tap: Add / Pay / Duplicate / Delete run once (one write, one back), Add again after a failure', async () => {
+    // Add: the second tap (before the first save finished) neither saves again nor closes the screen below
+    const screen = await render(newScreen(EXPENSE, { accountId: USD }));
+    await act(async () => screen.current().onAmountChanged(4.25));
+    await settle();
+    await act(async () => {
+      screen.current().save();
+      screen.current().save();
+    });
+    expect(screen.current().closing).toBe(true);
+    await settle();
+    expect((await transactions.findAll()).filter((it) => it.amount === 4.25)).toHaveLength(1);
+    expect(routerStub.calls).toEqual(['back']);
+    await act(async () => renderer?.unmount());
+
+    // Pay twice → paid once, one back
+    routerStub.reset();
+    routerStub.stack = ['/main', '/edit-transaction'];
+    const planned = transaction(EXPENSE, USD, 3, null, { dateTime: null, dueDate: T2030 });
+    await transactions.save(planned);
+    const pay = await render(editScreen(planned.id));
+    await act(async () => {
+      pay.current().onPayPlannedPayment();
+      pay.current().onPayPlannedPayment();
+    });
+    await settle();
+    expect(routerStub.calls).toEqual(['back']);
+    await act(async () => renderer?.unmount());
+
+    // Duplicate twice → one copy, one back
+    routerStub.reset();
+    routerStub.stack = ['/main', '/edit-transaction'];
+    const original = transaction(EXPENSE, USD, 8, null, { title: 'Twice', dateTime: T2020 });
+    await transactions.save(original);
+    const dup = await render(editScreen(original.id));
+    await act(async () => {
+      dup.current().duplicate();
+      dup.current().duplicate();
+    });
+    await settle();
+    expect((await transactions.findAll()).filter((it) => it.title === 'Twice')).toHaveLength(2);
+    expect(routerStub.calls).toEqual(['back']);
+    await act(async () => renderer?.unmount());
+
+    // Delete twice → one back
+    routerStub.reset();
+    routerStub.stack = ['/main', '/edit-transaction'];
+    const del = await render(editScreen(original.id));
+    await act(async () => {
+      del.current().delete();
+      del.current().delete();
+    });
+    await settle();
+    expect(await transactions.findById(original.id)).toBeNull();
+    expect(routerStub.calls).toEqual(['back']);
+    await act(async () => renderer?.unmount());
+
+    // a failed write reopens Add
+    routerStub.reset();
+    routerStub.stack = ['/main', '/edit-transaction'];
+    const retry = await render(newScreen(EXPENSE, { accountId: USD }));
+    await act(async () => retry.current().onAmountChanged(2));
+    await settle();
+    const write = vi.spyOn(transactions, 'save').mockRejectedValueOnce(new Error('disk full'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await act(async () => retry.current().save());
+    await settle();
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(routerStub.calls).toEqual([]);
+    expect(retry.current().closing).toBe(false);
+    await act(async () => retry.current().save());
+    await settle();
+    expect(routerStub.calls).toEqual(['back']);
   });
 
   it('create category from the sheet selects it', async () => {

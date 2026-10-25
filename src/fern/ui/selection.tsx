@@ -57,7 +57,8 @@ export function Chip({
       accessibilityState={{ selected: !!selected }}
       style={[
         {
-          height: CHIP_HEIGHT,
+          // grows with a large font scale instead of clipping its label
+          minHeight: CHIP_HEIGHT,
           paddingLeft: icon || leading ? space.m : space.l,
           paddingRight: onRemove ? space.xs : space.l,
           borderRadius: radius.pill,
@@ -68,13 +69,15 @@ export function Chip({
           backgroundColor: selected ? colors.primarySoft : colors.surface,
           borderWidth: 1,
           borderColor: selected ? colors.primarySoft : colors.border,
+          // a long label (a 100-character tag or title, no spaces) ends in "…" instead of running off the screen
+          maxWidth: '100%',
         },
         style,
       ]}
     >
       {leading}
       {icon && <Icon icon={selected ? Icons.Check : icon} size={16} color={fg} />}
-      <FText variant="label" color={fg} numberOfLines={1}>
+      <FText variant="label" color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
         {label}
       </FText>
       {onRemove && (
@@ -180,7 +183,7 @@ export function Segmented<T extends string>({
             style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s }}
           >
             {o.icon && <Icon icon={o.icon} size={16} color={fg} />}
-            <FText variant="label" color={fg} numberOfLines={1}>
+            <FText variant="label" color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
               {o.label}
             </FText>
           </Tappable>

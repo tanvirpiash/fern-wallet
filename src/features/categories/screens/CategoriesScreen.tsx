@@ -110,7 +110,12 @@ export function CategoriesScreen(): ReactNode {
           screen.loading ? (
             <SkeletonList count={4} grouped={compact} variant={compact ? 'row' : 'card'} stats={!compact} />
           ) : query.trim() !== '' ? (
-            <EmptyState icon={Icons.Search} title="No matching categories" message={`Nothing matches "${query}".`} />
+            <EmptyState
+              icon={Icons.Search}
+              title="No matching categories"
+              message={`Nothing matches "${query}".`}
+              fill
+            />
           ) : (
             <EmptyState
               icon={Icons.Categories}
@@ -118,7 +123,7 @@ export function CategoriesScreen(): ReactNode {
               message="Categories group your transactions. Add one to get started."
               action={t('add_category')}
               onAction={addCategory}
-              style={{ flex: 1, justifyContent: 'center' }}
+              fill
             />
           )
         }
