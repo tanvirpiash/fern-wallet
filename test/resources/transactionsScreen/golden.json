@@ -1061,7 +1061,7 @@
   "category": null,
   "currency": "USD",
   "balance": -61.35,
-  "balanceBaseCurrency": -55.77,
+  "balanceBaseCurrency": -55.77272727272727,
   "income": 0,
   "expenses": 132.35,
   "initWithTransactions": false,
@@ -1070,7 +1070,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 11.23
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -1120,7 +1120,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -1148,7 +1148,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -1412,7 +1412,7 @@
   "category": null,
   "currency": "USD",
   "balance": -61.35,
-  "balanceBaseCurrency": -55.77,
+  "balanceBaseCurrency": -55.77272727272727,
   "income": 20,
   "expenses": 132.35,
   "initWithTransactions": false,
@@ -1421,7 +1421,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 11.23
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -1471,7 +1471,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -1499,7 +1499,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -1526,7 +1526,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -1819,7 +1819,7 @@
   "category": null,
   "currency": "USD",
   "balance": -61.35,
-  "balanceBaseCurrency": -55.77,
+  "balanceBaseCurrency": -55.77272727272727,
   "income": 0,
   "expenses": 0,
   "initWithTransactions": false,
@@ -1996,7 +1996,7 @@
   "category": null,
   "currency": "USD",
   "balance": -61.35,
-  "balanceBaseCurrency": -55.77,
+  "balanceBaseCurrency": -55.77272727272727,
   "income": 20,
   "expenses": 132.35,
   "initWithTransactions": false,
@@ -2005,7 +2005,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 11.23
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -2055,7 +2055,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -2083,7 +2083,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -2110,7 +2110,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -12577,17 +12577,17 @@
    "isDeleted": false,
    "id": "00000000-0000-4000-8000-000000000001"
   },
-  "balance": 3.6999999999999997,
+  "balance": 3.6363636363636362,
   "balanceBaseCurrency": null,
-  "income": 7.3,
-  "expenses": 3.6,
+  "income": 7.2727272727272725,
+  "expenses": 3.6363636363636362,
   "initWithTransactions": true,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 8.2
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -12681,7 +12681,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.23
+    "expenses": 22.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -12803,7 +12803,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -12831,7 +12831,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -12886,7 +12886,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -13064,17 +13064,17 @@
    "isDeleted": false,
    "id": "00000000-0000-4000-8000-000000000001"
   },
-  "balance": 3.6999999999999997,
+  "balance": 3.6363636363636362,
   "balanceBaseCurrency": null,
-  "income": 7.3,
-  "expenses": 3.6,
+  "income": 7.2727272727272725,
+  "expenses": 3.6363636363636362,
   "initWithTransactions": true,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 8.2
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -13168,7 +13168,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.23
+    "expenses": 22.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -13290,7 +13290,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -13318,7 +13318,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -13373,7 +13373,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -13551,17 +13551,17 @@
    "isDeleted": false,
    "id": "00000000-0000-4000-8000-000000000001"
   },
-  "balance": 3.6999999999999997,
+  "balance": 3.6363636363636362,
   "balanceBaseCurrency": null,
-  "income": 7.3,
-  "expenses": 3.6,
+  "income": 7.2727272727272725,
+  "expenses": 3.6363636363636362,
   "initWithTransactions": true,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 8.2
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -13655,7 +13655,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.23
+    "expenses": 22.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -13777,7 +13777,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -13805,7 +13805,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -13860,7 +13860,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -14038,17 +14038,17 @@
    "isDeleted": false,
    "id": "00000000-0000-4000-8000-000000000001"
   },
-  "balance": 3.6999999999999997,
+  "balance": 3.6363636363636362,
   "balanceBaseCurrency": null,
-  "income": 7.3,
-  "expenses": 3.6,
+  "income": 7.2727272727272725,
+  "expenses": 3.6363636363636362,
   "initWithTransactions": true,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 8.2
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -14142,7 +14142,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.23
+    "expenses": 22.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -14264,7 +14264,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -14292,7 +14292,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -14347,7 +14347,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -14535,7 +14535,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 8.2
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -14629,7 +14629,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.23
+    "expenses": 22.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -14751,7 +14751,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -14779,7 +14779,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -14834,7 +14834,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -15022,7 +15022,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 8.2
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -15116,7 +15116,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.23
+    "expenses": 22.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -15238,7 +15238,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -15266,7 +15266,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -15321,7 +15321,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -15509,7 +15509,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 8.2
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -15603,7 +15603,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.23
+    "expenses": 22.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -15725,7 +15725,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -15753,7 +15753,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -15808,7 +15808,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {
@@ -15996,7 +15996,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 8.2
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -16090,7 +16090,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.23
+    "expenses": 22.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -16212,7 +16212,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-30",
     "income": 0,
-    "expenses": 45.5
+    "expenses": 45.45454545454545
    },
    {
     "_tag": "Transaction",
@@ -16240,7 +16240,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-25",
     "income": 0,
-    "expenses": 63.6
+    "expenses": 63.63636363636363
    },
    {
     "_tag": "Transaction",
@@ -16295,7 +16295,7 @@
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-09-10",
-    "income": 18.2,
+    "income": 18.181818181818183,
     "expenses": 0
    },
    {

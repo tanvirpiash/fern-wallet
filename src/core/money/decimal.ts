@@ -6,6 +6,7 @@
  *   a.plus(b) / a.minus(b)  scale = max(scale a, scale b)
  *   a.times(b)            scale = scale a + scale b
  *   a.div(b)              Kotlin `/` = divide(b, HALF_EVEN): the result keeps a's scale (10.0 / 3 = 3.3)
+ *   a.divPrecise(b)       `divide(b, MathContext.DECIMAL128)` (conversions: 10.0 / 150 = 0.0666…, not 0.1)
  *   a.setScale(2)         `setScale(2, HALF_EVEN)`
  *   a.equals(b)           Kotlin `==` = BigDecimal.equals: value AND scale (0.0 != 0)
  *   a.toNumber()          `toDouble()`
@@ -82,6 +83,16 @@ export class Money {
   div(other: Money): Money {
     if (other.value.isZero()) throw new Error('ArithmeticException: / by zero');
     return new Money(roundToScale(this.value.dividedBy(other.value), this.scale), this.scale);
+  }
+
+  /**
+   * `divide(b, MathContext.DECIMAL128)`: 34 significant digits, HALF_EVEN, at least this scale. For conversions — Kotlin's
+   * `/` (`div`) keeps this scale, so 10.0 JPY / 150 became 0.1 USD and 3.0 / 150 became 0.0. Throws on a zero divisor.
+   */
+  divPrecise(other: Money): Money {
+    if (other.value.isZero()) throw new Error('ArithmeticException: / by zero');
+    const quotient = this.value.dividedBy(other.value).toSignificantDigits(34, Decimal.ROUND_HALF_EVEN);
+    return new Money(quotient, Math.max(this.scale, quotient.decimalPlaces()));
   }
 
   /** `setScale(scale, RoundingMode.HALF_EVEN)` */

@@ -5,7 +5,8 @@
  *
  *   from == to         → the amount
  *   from == base       → amount × rate(base → to)
- *   to == base         → amount / rate(base → from)          (Kotlin `/`: keeps the amount's scale, HALF_EVEN)
+ *   to == base         → amount / rate(base → from)          (34 significant digits, HALF_EVEN; Kotlin's `/` kept the
+ *                                                             amount's scale: 10.0 JPY → 0.1 USD — departs from Kotlin)
  *   otherwise          → amount / rate(base → from) × rate(base → to)
  *
  * null = no conversion possible (blank code, missing or non-positive rate) — Kotlin's `None`. A zero amount of scale 0
@@ -50,13 +51,13 @@ export async function exchange(data: ExchangeData, amount: Money): Promise<Money
   if (baseCurrency === toCurrency) {
     // e.g. 10 EUR → BGN with rate (BGN → EUR) ≈ 0.51: 10 / 0.51 ≈ 19.67 BGN
     const rateToFrom = await validRate(toCurrency, fromCurrency);
-    return rateToFrom != null ? amount.div(rateToFrom) : null;
+    return rateToFrom != null ? amount.divPrecise(rateToFrom) : null;
   }
   const rateBaseFrom = await validRate(baseCurrency, fromCurrency);
   if (rateBaseFrom == null) return null;
   const rateBaseTo = await validRate(baseCurrency, toCurrency);
   if (rateBaseTo == null) return null;
-  return amount.div(rateBaseFrom).times(rateBaseTo);
+  return amount.divPrecise(rateBaseFrom).times(rateBaseTo);
 }
 
 /** `exchange(…).orZero()` / `getOrNull() ?: BigDecimal.ZERO` */

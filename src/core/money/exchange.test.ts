@@ -1,0 +1,61 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
+import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { Money } from './decimal';
+import { exchange, exchangeOrZero } from './exchange';
+
+const to2 = (m: Money | null): string | null => (m == null ? null : m.toNumber().toFixed(2));
+
+describe('exchange edge cases', () => {
+  beforeAll(async () => {
+    await openInMemoryDatabase();
+    await saveRates([
+      { baseCurrency: 'USD', currency: 'JPY', rate: 150, manualOverride: false },
+      { baseCurrency: 'USD', currency: 'EUR', rate: 0.92, manualOverride: false },
+      { baseCurrency: 'USD', currency: 'GBP', rate: 0.79, manualOverride: true },
+      { baseCurrency: 'USD', currency: 'BTC', rate: 0.0000094, manualOverride: false },
+    ]);
+  });
+  afterAll(() => closeInMemoryDatabase());
+
+  it('to the base currency keeps the precision (Kotlin `/` kept the amount scale: 10.0 JPY → 0.1 USD)', async () => {
+    expect(to2(await exchange({ baseCurrency: 'USD', fromCurrency: 'JPY' }, Money.of(10)))).toBe('0.07');
+    // a 3 JPY expense was 0.0 USD
+    expect(to2(await exchange({ baseCurrency: 'USD', fromCurrency: 'JPY' }, Money.of(3)))).toBe('0.02');
+    expect(to2(await exchange({ baseCurrency: 'USD', fromCurrency: 'JPY' }, Money.of(12346)))).toBe('82.31');
+    // 1 BTC = 106,382.98 USD
+    expect(to2(await exchange({ baseCurrency: 'USD', fromCurrency: 'BTC' }, Money.of(1)))).toBe('106382.98');
+  });
+
+  it('a chain A → base → B divides precisely before multiplying', async () => {
+    // 100 GBP → USD (126.582278…) → EUR: 116.4557, not 126.6 × 0.92 = 116.47
+    const eur = await exchange({ baseCurrency: 'USD', fromCurrency: 'GBP', toCurrency: 'EUR' }, Money.of(100));
+    expect(to2(eur)).toBe('116.46');
+    const jpy = await exchange({ baseCurrency: 'USD', fromCurrency: 'EUR', toCurrency: 'JPY' }, Money.of(1));
+    expect(to2(jpy)).toBe('163.04');
+  });
+
+  it('from the base currency multiplies; same currency is the amount', async () => {
+    expect(to2(await exchange({ baseCurrency: 'USD', fromCurrency: 'USD', toCurrency: 'JPY' }, Money.of(10)))).toBe(
+      '1500.00',
+    );
+    expect(to2(await exchange({ baseCurrency: 'USD', fromCurrency: 'EUR', toCurrency: 'EUR' }, Money.of(7)))).toBe(
+      '7.00',
+    );
+  });
+
+  it('missing or blank currencies / rates: no conversion (null, or 0 for orZero)', async () => {
+    expect(await exchange({ baseCurrency: 'USD', fromCurrency: 'CHF' }, Money.of(10))).toBeNull();
+    expect(await exchange({ baseCurrency: 'USD', fromCurrency: null }, Money.of(10))).toBeNull();
+    expect(await exchange({ baseCurrency: 'USD', fromCurrency: ' ' }, Money.of(10))).toBeNull();
+    expect((await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'CHF' }, Money.of(10))).toNumber()).toBe(0);
+    expect(await exchange({ baseCurrency: 'USD', fromCurrency: 'CHF' }, Money.ZERO)).toBe(Money.ZERO);
+  });
+
+  it('a zero or negative stored rate is no rate', async () => {
+    await openInMemoryDatabase();
+    await saveRates([{ baseCurrency: 'USD', currency: 'EUR', rate: 0, manualOverride: true }]);
+    expect(await exchange({ baseCurrency: 'USD', fromCurrency: 'EUR' }, Money.of(10))).toBeNull();
+    expect(await exchange({ baseCurrency: 'USD', fromCurrency: 'USD', toCurrency: 'EUR' }, Money.of(10))).toBeNull();
+  });
+});
