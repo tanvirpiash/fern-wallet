@@ -93,10 +93,13 @@ function withLock<T>(block: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** `context.noBackupFilesDir/drive_backup` — not the cache dir: the backup export/import wipes it. */
+/**
+ * `files/drive_backup` for the zip being uploaded / downloaded (deleted right after). Kotlin used
+ * `noBackupFilesDir`, but expo-file-system may only write in `files/` and `cache/` (anything else: "Missing 'WRITE'
+ * permission"); not the cache dir: the backup export/import wipes it. Android auto-backup is off (`allowBackup`).
+ */
 function workDir(): Directory {
-  const noBackupFilesDir = `${Paths.document.uri.replace(/\/$/, '').replace(/\/files$/, '')}/no_backup`;
-  const dir = new Directory(noBackupFilesDir, 'drive_backup');
+  const dir = new Directory(Paths.document, 'drive_backup');
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
   return dir;
 }

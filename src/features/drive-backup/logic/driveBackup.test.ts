@@ -175,7 +175,7 @@ describe('Drive backup logic', () => {
 
     expect(backupData.exported).toHaveLength(1);
     expect(backupData.exported[0]).toMatch(
-      /\/no_backup\/drive_backup\/IvyWalletBackup_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.zip$/,
+      /\/files\/drive_backup\/IvyWalletBackup_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.zip$/,
     );
     expect(new File(backupData.exported[0]!).exists).toBe(false); // the temp zip is deleted
 
@@ -233,7 +233,7 @@ describe('Drive backup logic', () => {
     });
     expect(calls[0]!.url).toBe('https://www.googleapis.com/drive/v3/files/file-7?alt=media');
     expect(backupData.imported).toEqual([
-      { uri: expect.stringMatching(/\/no_backup\/drive_backup\/restore_file-7\.zip$/), bytes: Array.from(ZIP_BYTES) },
+      { uri: expect.stringMatching(/\/files\/drive_backup\/restore_file-7\.zip$/), bytes: Array.from(ZIP_BYTES) },
     ]);
     expect(new File(backupData.imported[0]!.uri).exists).toBe(false);
   });

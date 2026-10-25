@@ -2,6 +2,8 @@
  * `expo-file-system` (File / Directory / Paths API) on `node:fs` (unit tests only; aliased in vitest.config.mts).
  * Only the subset the app uses. URIs are `file://` + absolute path; directory URIs end with `/` like on device.
  * `Paths.document` / `Paths.cache` live under the per-worker sandbox shared with the `expo-sqlite` stub.
+ * Like expo-modules-core's `FilePermissionService`, the app may only write inside `files/` and `cache/` of its
+ * sandbox (e.g. `no_backup/` is rejected on device with "Missing 'WRITE' permission").
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +23,13 @@ function joinParts(parts: readonly UriPart[]): string {
 
 function fail(message: string): never {
   throw new Error(message);
+}
+
+function checkWritable(p: string, fn: string): void {
+  const inside = (dir: string) => p === dir || p.startsWith(`${dir}/`);
+  if (!inside(testSandboxRoot)) return;
+  if (inside(`${testSandboxRoot}/files`) || inside(`${testSandboxRoot}/cache`)) return;
+  fail(`Call to function '${fn}' has been rejected.\n→ Caused by: Missing 'WRITE' permission for accessing the file.`);
 }
 
 abstract class FileSystemEntry {
@@ -69,6 +78,7 @@ export class File extends FileSystemEntry {
   }
 
   create(options: { intermediates?: boolean; overwrite?: boolean } = {}): void {
+    checkWritable(this.path, 'FileSystemFile.create');
     if (this.exists && !options.overwrite) fail(`Unable to create file '${this.uri}': it already exists`);
     if (options.intermediates) fs.mkdirSync(path.posix.dirname(this.path), { recursive: true });
     else if (!fs.existsSync(path.posix.dirname(this.path))) {
@@ -82,6 +92,7 @@ export class File extends FileSystemEntry {
   }
 
   writeSync(content: string | Uint8Array, options: { append?: boolean } = {}): void {
+    checkWritable(this.path, 'FileSystemFile.write');
     if (options.append) fs.appendFileSync(this.path, content);
     else fs.writeFileSync(this.path, content);
   }
@@ -142,6 +153,7 @@ export class Directory extends FileSystemEntry {
   }
 
   create(options: { intermediates?: boolean; overwrite?: boolean; idempotent?: boolean } = {}): void {
+    checkWritable(this.path, 'FileSystemDirectory.create');
     if (this.exists) {
       if (options.idempotent) return;
       if (!options.overwrite) fail(`Unable to create directory '${this.uri}': it already exists`);
