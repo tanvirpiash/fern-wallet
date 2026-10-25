@@ -127,7 +127,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
             canEditOrDelete ? (
               <>
                 <IconButton icon={Icons.Edit} label={t('edit')} onPress={showEdit} />
-                <IconButton icon={Icons.Delete} label={t('delete')} onPress={s.showDelete} />
+                <IconButton icon={Icons.Delete} label={t('delete')} onPress={() => void s.showDelete()} />
               </>
             ) : undefined
           }

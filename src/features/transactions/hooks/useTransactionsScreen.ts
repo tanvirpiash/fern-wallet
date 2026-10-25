@@ -192,11 +192,15 @@ export function useTransactionsScreen(target: TransactionsTarget) {
       setDeleteVisible(true);
     },
     deleteVisible,
-    showDelete: () => {
+    /** an account's delete waits for its loan count (if still loading), then goes on */
+    showDelete: async () => {
       if (accountId != null) {
-        // still loading: whether there are loans to move isn't known yet
-        if (loanMove.data == null) return;
-        if (loanMove.data.loanCount > 0) {
+        const options = loanMove.data ?? (await loanMove.refetch()).data;
+        if (options == null) {
+          showToast(t('account_delete_failed'));
+          return;
+        }
+        if (options.loanCount > 0) {
           setMoveLoansVisible(true);
           return;
         }

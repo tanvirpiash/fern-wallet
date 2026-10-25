@@ -12,6 +12,16 @@
  * has no exchange rate keeps `convertedAmount` null (Kotlin stored the amount 1:1; the loan's numbers now convert it
  * when read, or leave it out), and a converted amount is rounded HALF_EVEN to the loan currency's decimals
  * (3.3000000000000003 → 3.3; a JPY loan has none: 10.56 → 11).
+ *
+ * Snapshot change 2026-10-25 (coordinator: stale converted amounts): when the loan's currency changes (editing its
+ * account, its main transaction's account, or moving the loans of a deleted account), every record in another
+ * currency is converted afresh into the new loan currency (`calculateLoanRecords`). Kotlin kept the old converted
+ * amount of a record whose own currency didn't change — a figure in the old loan currency, read in the new one. In
+ * these data sets that shows only where the loan moves onto the blank-currency account ("… → blankCur" in
+ * `recalculateLoanRecords`) or its main transaction onto the ' gbp ' account (`updateAssociatedLoanData`, "lt1 /
+ * lt4 variant 1 true"): rec1 (50 USD, converted 45.45) and rec6 (7 EUR, converted 7.7) now store null (no rate to
+ * those stored codes: converted when read, or left out) instead of keeping the old figure; every other case is
+ * unchanged (rows added to the snapshots, none removed).
  */
 import { Instant, LocalDateTime, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

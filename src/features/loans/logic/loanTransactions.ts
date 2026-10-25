@@ -242,8 +242,21 @@ async function deleteAssociatedTransactions(loanId: string | null, loanRecordId:
   });
 }
 
-/** Kotlin `LTLoanMapper.calculateLoanRecords`: the loan's records with their amounts converted for `newAccountId`. */
-async function calculateLoanRecords(newAccountId: string | null, loanId: string, db: Db): Promise<LoanRecord[]> {
+/**
+ * Kotlin `LTLoanMapper.calculateLoanRecords`: the loan's records with their amounts converted for `newAccountId`.
+ * When the loan's currency changes (`oldAccountId` → `newAccountId`), every record in another currency is converted
+ * afresh into the new one (Kotlin kept the old converted amount of a record whose own currency didn't change — a
+ * figure in the old loan currency, now read in the new one).
+ */
+async function calculateLoanRecords(
+  oldAccountId: string | null,
+  newAccountId: string | null,
+  loanId: string,
+  db: Db,
+): Promise<LoanRecord[]> {
+  const accounts = await fetchAccounts(db);
+  const loanCurrencyChanged =
+    (await currencyOf(oldAccountId, accounts, db)) !== (await currencyOf(newAccountId, accounts, db));
   const result: LoanRecord[] = [];
   for (const loanRecord of await loanRecords.findAllByLoanId(loanId, db)) {
     const convertedAmount = await computeConvertedAmount(
@@ -253,8 +266,8 @@ async function calculateLoanRecords(newAccountId: string | null, loanId: string,
       loanRecord.accountId,
       loanRecord.amount,
       newAccountId,
-      await fetchAccounts(db),
-      false,
+      accounts,
+      loanCurrencyChanged,
       db,
     );
     result.push({ ...loanRecord, convertedAmount });
@@ -333,7 +346,7 @@ export async function recalculateLoanRecords(
   ) {
     return;
   }
-  await loanRecords.saveMany(await calculateLoanRecords(newLoanAccountId, loanId, db), db);
+  await loanRecords.saveMany(await calculateLoanRecords(oldLoanAccountId, newLoanAccountId, loanId, db), db);
 }
 
 /**
@@ -351,7 +364,9 @@ async function updateAssociatedLoan(
     onBackgroundProcessingStart();
     const loan = await loans.findById(loanId);
     if (loan != null) {
-      const newLoanRecords = accountsChanged ? await calculateLoanRecords(t.accountId, loanId, appDb) : null;
+      const newLoanRecords = accountsChanged
+        ? await calculateLoanRecords(loan.accountId, t.accountId, loanId, appDb)
+        : null;
       const modifiedLoan: Loan = {
         ...loan,
         amount: t.amount,

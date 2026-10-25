@@ -562,6 +562,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
     },
   },
+  "l1 eur → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
+    },
+  },
   "l1 eur → usd": {
     "changes": {
       "loan_records": {
@@ -573,6 +585,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         "removed": [
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
+    },
+  },
+  "l1 none → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
       },
@@ -594,6 +618,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
     },
   },
+  "l1 null → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
+    },
+  },
   "l1 null → usd": {
     "changes": {
       "loan_records": {
@@ -605,6 +641,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         "removed": [
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
+    },
+  },
+  "l1 usd → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
       },
@@ -635,6 +683,54 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
     },
   },
   "l2 blankCur → null": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
+    },
+  },
+  "l2 eur → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
+    },
+  },
+  "l2 none → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
+    },
+  },
+  "l2 null → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
+    },
+  },
+  "l2 usd → blankCur": {
     "changes": {
       "loan_records": {
         "added": [
@@ -1239,6 +1335,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
   },
   "lt1 variant 1 true": {
     "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
       "loans": {
         "added": [
           "{"name":"Edited","amount":999,"type":"BORROW","color":-15584170,"icon":null,"orderNum":0,"accountId":"gbp","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l1"}",
@@ -1457,6 +1561,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
   },
   "lt4 variant 1 true": {
     "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
       "loans": {
         "added": [
           "{"name":"Edited","amount":999,"type":"BORROW","color":-15584170,"icon":null,"orderNum":1,"accountId":"gbp","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l2"}",
@@ -2081,6 +2193,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
       },
     },
   },
+  "l1 eur → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
+    },
+  },
   "l1 eur → usd": {
     "changes": {
       "loan_records": {
@@ -2092,6 +2216,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         "removed": [
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
+    },
+  },
+  "l1 none → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
       },
@@ -2113,6 +2249,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
       },
     },
   },
+  "l1 null → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
+    },
+  },
   "l1 null → usd": {
     "changes": {
       "loan_records": {
@@ -2124,6 +2272,18 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         "removed": [
           "{"loanId":"l1","amount":3,"note":null,"dateTime":1643709600000,"interest":0,"accountId":null,"convertedAmount":null,"loanRecordType":"INCREASE","isSynced":0,"isDeleted":0,"id":"rec4"}",
           "{"loanId":"l1","amount":5,"note":"same currency","dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec2"}",
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
+    },
+  },
+  "l1 usd → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
           "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
         ],
       },
@@ -2154,6 +2314,54 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     },
   },
   "l2 blankCur → null": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
+    },
+  },
+  "l2 eur → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
+    },
+  },
+  "l2 none → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
+    },
+  },
+  "l2 null → blankCur": {
+    "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
+    },
+  },
+  "l2 usd → blankCur": {
     "changes": {
       "loan_records": {
         "added": [
@@ -2608,6 +2816,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
   },
   "lt1 variant 1 true": {
     "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+        "removed": [
+          "{"loanId":"l1","amount":50,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"usd","convertedAmount":45.45,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec1"}",
+        ],
+      },
       "loans": {
         "added": [
           "{"name":"Edited","amount":999,"type":"BORROW","color":-15584170,"icon":null,"orderNum":0,"accountId":"gbp","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l1"}",
@@ -2826,6 +3042,14 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
   },
   "lt4 variant 1 true": {
     "changes": {
+      "loan_records": {
+        "added": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":null,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+        "removed": [
+          "{"loanId":"l2","amount":7,"note":null,"dateTime":1643709600000,"interest":0,"accountId":"eur","convertedAmount":7.7,"loanRecordType":"DECREASE","isSynced":0,"isDeleted":0,"id":"rec6"}",
+        ],
+      },
       "loans": {
         "added": [
           "{"name":"Edited","amount":999,"type":"BORROW","color":-15584170,"icon":null,"orderNum":1,"accountId":"gbp","note":null,"isSynced":0,"isDeleted":0,"dateTime":1641031200000,"id":"l2"}",

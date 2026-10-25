@@ -17,6 +17,29 @@ import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import type { TransactionsTarget } from '../logic/loadTransactionsScreen';
 import { useTransactionsScreen } from './useTransactionsScreen';
 
+/** Holds `loanMoveOptions` until opened (the loan count still loading when Delete is tapped). */
+const loanCountGate = vi.hoisted(() => {
+  let open: () => void = () => undefined;
+  const state = { promise: Promise.resolve() as Promise<void> };
+  return {
+    state,
+    close(): void {
+      state.promise = new Promise<void>((resolve) => (open = resolve));
+    },
+    open: (): void => open(),
+  };
+});
+vi.mock('../logic/transactionsActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../logic/transactionsActions')>();
+  return {
+    ...actual,
+    loanMoveOptions: async (accountId: string) => {
+      await loanCountGate.state.promise;
+      return actual.loanMoveOptions(accountId);
+    },
+  };
+});
+
 type Screen = ReturnType<typeof useTransactionsScreen>;
 
 const GONE = '0a000000-0000-0000-0000-0000000000ff';
@@ -33,7 +56,7 @@ const target = (accountId: string): TransactionsTarget => ({
   transactions: [],
 });
 
-async function render(accountId: string): Promise<{ current: () => Screen }> {
+async function render(accountId: string, waitForLoans = true): Promise<{ current: () => Screen }> {
   let latest!: Screen;
   const screenTarget = target(accountId);
   function Probe({ onRender }: { onRender: (state: Screen) => void }): null {
@@ -48,7 +71,7 @@ async function render(accountId: string): Promise<{ current: () => Screen }> {
     );
   });
   await vi.waitFor(() => expect(latest.account).not.toBeNull());
-  await vi.waitFor(() => expect(latest.loanMove).not.toBeNull());
+  if (waitForLoans) await vi.waitFor(() => expect(latest.loanMove).not.toBeNull());
   return { current: () => latest };
 }
 
@@ -81,6 +104,7 @@ async function confirmByName(screen: { current: () => Screen }): Promise<void> {
 
 describe('useTransactionsScreen: deleting an account with loans', () => {
   beforeEach(async () => {
+    loanCountGate.state.promise = Promise.resolve();
     routerStub.reset();
     queryClient.clear();
     await seedWallet();
@@ -144,6 +168,42 @@ describe('useTransactionsScreen: deleting an account with loans', () => {
     await act(async () => screen.current().continueToDelete());
     expect(screen.current().deleteVisible).toBe(false);
     expect(await queryAll('SELECT id FROM accounts')).toEqual([{ id: GONE }]);
+  });
+
+  it('Delete tapped while the loan count is still loading waits for it, then asks where the loans move', async () => {
+    loanCountGate.close();
+    const screen = await render(GONE, false);
+    expect(screen.current().loanMove).toBeNull();
+    let tapped!: Promise<void>;
+    await act(async () => {
+      tapped = screen.current().showDelete();
+    });
+    // nothing shown yet, and nothing lost: the tap is still waiting
+    expect(screen.current().moveLoansVisible).toBe(false);
+    expect(screen.current().deleteVisible).toBe(false);
+    await act(async () => {
+      loanCountGate.open();
+      await tapped;
+    });
+    expect(screen.current().moveLoansVisible).toBe(true);
+    expect(screen.current().deleteVisible).toBe(false);
+    expect(screen.current().loanMove?.loanCount).toBe(1);
+  });
+
+  it('… and without loans goes on to the confirmation', async () => {
+    loanCountGate.close();
+    const screen = await render(USD_ACCOUNT, false);
+    let tapped!: Promise<void>;
+    await act(async () => {
+      tapped = screen.current().showDelete();
+    });
+    expect(screen.current().deleteVisible).toBe(false);
+    await act(async () => {
+      loanCountGate.open();
+      await tapped;
+    });
+    expect(screen.current().deleteVisible).toBe(true);
+    expect(screen.current().moveLoansVisible).toBe(false);
   });
 
   it('an account without loans goes straight to the confirmation', async () => {
