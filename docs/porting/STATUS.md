@@ -8,6 +8,9 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **User icons = Lucide (user, 2026-10-25):** the 80 Ivy category/account icon names are drawn with matching
+  Lucide glyphs (stored names unchanged, Ivy-compatible), plus extra Lucide icons stored as `lucide:<name>` (Kotlin
+  Ivy shows its fallback for those — accepted). Fixes the uneven icon sizes of the Kotlin artwork.
 - **Emulator walk = release gate (user, 2026-10-25):** runs on `v*` tags (GitHub Release only after a green walk)
   and on manual "Run workflow" (`e2e` input); branch pushes build the APK without a walk.
 - **UI consistency decisions (user, 2026-10-25):** form field labels in normal case everywhere (uppercase only for
