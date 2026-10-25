@@ -518,11 +518,11 @@ Progress log:
   shows "Fern Wallet couldn't start" + **Try again** (root layout `StartFailed`, system theme; `useAppStarted` returns
   `starting | started | failed{error, retry}`, test `src/core/startup.test.tsx`) instead of an endless splash;
   `expo-store-review` removed; `UI_CONTRACTS.md` → `archive/` (ViewModel-era); DESIGN.md / COMPONENTS.md describe
-  hooks + current types. expo-doctor 19/20: SDK 58 **patch** updates released since 2026-10-20 (`bunx expo install
-  --fix`, needs a new dev client) — not done yet, not checked in CI.
+  hooks + current types. SDK 58 patch updates applied (`bunx expo install --fix`, 18 packages incl. expo 58.0.19,
+  expo-router 58.0.26, expo-sqlite 58.0.14; `expo-status-bar` config plugin added by it) → expo-doctor 20/20; needs
+  a new dev client.
 1. Push → CI walk on the follow-ups; then **release v1.0.1** (v1.0.0 crashed at start, R8 — fixed in `d077d3d`).
-2. Optional: apply the SDK 58 patch updates before the release.
-3. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
+2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
    OAuth client for `com.fernwallet.app` (release SHA-1) if Drive should work in CI/release APKs.
 
 ## Next steps — Iteration 7 (done/superseded — kept for reference)

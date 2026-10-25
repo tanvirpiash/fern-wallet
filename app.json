@@ -77,7 +77,8 @@
       "@react-native-community/datetimepicker",
       "@react-native-google-signin/google-signin",
       "./plugins/withFernAndroid.js",
-      "expo-router"
+      "expo-router",
+      "expo-status-bar"
     ]
   }
 }
