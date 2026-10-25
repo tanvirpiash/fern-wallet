@@ -2,7 +2,7 @@
  * "Import from another app" (Kotlin `ImportViewModel.uploadFile`): a `.csv` file goes through the CSV importer with
  * the app's mapping; anything else is an Ivy backup (zip / JSON) (`features/backup`).
  */
-import { File } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import { importBackup } from '@ivy/features/backup/logic/backup';
 import type { ImportResult } from '@ivy/features/backup/logic/importResult';
 import { decodeText, type Charset } from '@ivy/features/backup/logic/textEncoding';
@@ -28,6 +28,7 @@ export async function importCsvFile(
   onProgress: ProgressListener,
 ): Promise<ImportResult> {
   const rawCsv = readTextFile(uri, importType === ImportType.IVY ? 'UTF-16' : 'UTF-8');
+  discardPickedCopy(uri);
   if (rawCsv == null || isBlank(rawCsv)) return EMPTY_IMPORT_RESULT;
 
   const normalizedCsv = normalizeCsv(rawCsv, importType);
@@ -42,19 +43,37 @@ export async function importCsvFile(
   }
 }
 
+/**
+ * Deletes the file picker's copy of a picked file (`pickFile` copies it into the cache folder) once it was read: it
+ * holds the user's financial data and nothing else ever removed it (only a backup import empties the cache). Files
+ * outside the cache folder are never touched.
+ */
+export function discardPickedCopy(uri: string): void {
+  try {
+    if (!uri.startsWith(Paths.cache.uri)) return;
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // ignored
+  }
+}
+
 function hasCsvExtension(uri: string): boolean {
   return fileName(uri)?.toLowerCase().endsWith('.csv') ?? false;
 }
 
 /**
  * The file's text, its lines joined with `\n` (also after the last line, like Kotlin's `readLine()` loop); null
- * when it can't be read.
+ * when it can't be read. A leading byte order mark is dropped (spreadsheet apps write UTF-8 CSVs with one; it
+ * would stick to the first column's name).
  */
 export function readTextFile(uri: string, charset: Charset): string | null {
   try {
     const file = new File(uri);
     if (!file.exists) return null;
-    const lines = decodeText(file.bytesSync(), charset).split(/\r\n|\r|\n/);
+    const lines = decodeText(file.bytesSync(), charset)
+      .replace(/^\uFEFF/, '')
+      .split(/\r\n|\r|\n/);
     if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
     return lines.map((line) => `${line}\n`).join('');
   } catch {

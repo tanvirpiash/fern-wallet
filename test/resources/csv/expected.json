@@ -1646,7 +1646,7 @@
         },
         {
           "type": "TRANSFER",
-          "amount": 85.5,
+          "amount": 100,
           "toAmount": 85.5,
           "title": "Transfer",
           "description": null,

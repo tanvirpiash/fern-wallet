@@ -13,6 +13,9 @@
  * Re-recorded 2026-10-25 (decimal separators, `normalizeNumberText`): `wallet-budgetbakers.csv`'s "-12,50" row
  * (normalized to "-12 50") now imports as 12.5 — Kotlin skipped it silently; its category is now created first
  * (Groceries / Salary swap colors and orderNum). Nothing else changed.
+ *
+ * Changed 2026-10-25 (deliberate departure): a manually mapped transfer sends its "Amount" (Kotlin used "To Amount"
+ * for both sides) — `manual.csv#monthFirst`'s transfer amount 85.5 → 100.
  */
 import fs from 'node:fs';
 import os from 'node:os';

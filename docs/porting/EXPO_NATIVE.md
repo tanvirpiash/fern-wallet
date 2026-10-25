@@ -13,6 +13,8 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
 - **Database:** `@ivy/core/db/database` — `queryAll` / `queryFirst` / `queryScalar` / `queryColumn` for reads,
   `execute` / `executeMany` / `clearTables` / `transaction` for writes (serialized; they announce the changed table).
   SQL is the Kotlin `@Query` text **verbatim** with `:name` params (lists expand). Never open another connection.
+  A flow that writes more than one row / table (delete with its dependents, loan + its transaction, an import) runs
+  in one `transaction(async () => …)`: all or nothing, and its tables are announced once, after COMMIT / ROLLBACK.
 - **Settings:** `@ivy/core/storage/prefs` (`prefs.getBoolean(PrefKey.x, false)`) and
   `@ivy/core/storage/jsonStore` (`appDataStore`) — same keys/format as before (existing installs).
 - **Screen state:** one `useXxxScreen()` hook per screen (`src/features/<f>/hooks/`):

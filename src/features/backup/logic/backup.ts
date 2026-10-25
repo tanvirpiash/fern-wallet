@@ -3,13 +3,15 @@
  * (one `data<n>.json` in UTF-16 with a big-endian BOM), import a backup zip or a bare backup JSON file.
  *
  * Import merges into the existing data: backup accounts / categories whose name matches exactly one existing
- * account / category take its id (no duplicates); every row is upserted by id; the settings row is replaced; the
- * notification, app lock, hide balance and transfers-as-income/expense settings are restored. Accounts go through
+ * account / category take its id (no duplicates); every row is upserted by id (all in one database transaction);
+ * the settings row is replaced and the notification, app lock, hide balance and transfers-as-income/expense settings
+ * are restored when the backup has them. Accounts go through
  * the Kotlin domain mapping (deleted ones and blank names are dropped, name / currency / icon normalized, marked
  * synced). Every write announces its table, so queries and the legacy repositories' caches refresh on their own.
  */
 import { unzipSync, zipSync } from 'fflate';
 import { Directory, File, Paths } from 'expo-file-system';
+import { transaction } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import * as accountsTable from '@ivy/features/accounts/data/accounts';
 import type { Account } from '@ivy/features/accounts/data/accounts';
@@ -150,24 +152,35 @@ function readBackupZip(bytes: Uint8Array, onProgress: BackupProgress): string | 
  */
 export async function importBackup(fileUri: string, onProgress: BackupProgress = noProgress): Promise<ImportResult> {
   try {
-    let bytes: Uint8Array | null = null;
-    const readBytes = (): Uint8Array => (bytes ??= new File(fileUri).bytesSync());
-    let json: string | null;
-    try {
-      json = readBackupZip(readBytes(), onProgress);
-    } catch {
-      try {
-        json = decodeBackupText(readBytes());
-      } catch {
-        json = null;
-      }
-    }
-    const result = await importBackupJson(json ?? '', onProgress);
-    clearCacheDir();
-    return result;
+    return await importBackupOrThrow(fileUri, onProgress);
   } catch (e) {
     console.error(`Import error: ${String(e)}`);
     return EMPTY_IMPORT_RESULT;
+  }
+}
+
+/** [importBackup], but a file that can't be read or isn't a valid backup throws (nothing is imported then). */
+export async function importBackupOrThrow(
+  fileUri: string,
+  onProgress: BackupProgress = noProgress,
+): Promise<ImportResult> {
+  let bytes: Uint8Array | null = null;
+  const readBytes = (): Uint8Array => (bytes ??= new File(fileUri).bytesSync());
+  let json: string | null;
+  try {
+    json = readBackupZip(readBytes(), onProgress);
+  } catch {
+    try {
+      json = decodeBackupText(readBytes());
+    } catch {
+      json = null;
+    }
+  }
+  try {
+    return await importBackupJson(json ?? '', onProgress);
+  } finally {
+    // also after a failed import: the picked file's copy in the cache must not stay behind
+    clearCacheDir();
   }
 }
 
@@ -233,39 +246,50 @@ async function saveImportedAccounts(backupAccounts: readonly Account[]): Promise
 
 const toBoolean = (text: string): boolean => text.toLowerCase() === 'true';
 
-/** Kotlin `insertDataToDb` (same steps and progress). */
+/** The app settings a backup carries (`sharedPrefs`). */
+const RESTORED_PREFS = [
+  PrefKey.showNotifications,
+  PrefKey.lockApp,
+  PrefKey.hideCurrentBalance,
+  PrefKey.transfersAsIncomeExpense,
+] as const;
+
+/**
+ * Kotlin `insertDataToDb` (same steps and progress), in one database transaction: a failing write leaves the data as
+ * it was (Kotlin could stop half way, with the import reported as failed). Departing from Kotlin, the settings row
+ * is only replaced when the backup has one (an empty settings table breaks every screen that reads the base currency)
+ * and only the app settings the backup has are restored (Kotlin reset the missing ones, e.g. turned the app lock off).
+ */
 async function insertData(data: BackupData, onProgress: BackupProgress): Promise<void> {
-  await transactionsTable.saveMany(data.transactions);
-  onProgress(0.6);
+  await transaction(async () => {
+    await transactionsTable.saveMany(data.transactions);
+    onProgress(0.6);
 
-  await Promise.all([
-    saveImportedAccounts(data.accounts),
-    budgetsTable.saveMany(data.budgets),
-    categoriesTable.saveMany(data.categories),
-  ]);
-  onProgress(0.7);
+    await Promise.all([
+      saveImportedAccounts(data.accounts),
+      budgetsTable.saveMany(data.budgets),
+      categoriesTable.saveMany(data.categories),
+    ]);
+    onProgress(0.7);
 
-  await Promise.all([loansTable.saveMany(data.loans), loanRecordsTable.saveMany(data.loanRecords)]);
-  onProgress(0.8);
+    await Promise.all([loansTable.saveMany(data.loans), loanRecordsTable.saveMany(data.loanRecords)]);
+    onProgress(0.8);
 
-  const pending = Promise.all([
-    plannedTable.saveMany(data.plannedPaymentRules),
-    (async () => {
-      await settingsTable.deleteAll();
-      await settingsTable.saveMany(data.settings);
-    })(),
-    tagsTable.saveMany(data.tags),
-    tagsTable.saveAssociations(data.tagAssociations),
-  ]);
-  const sharedPrefs = data.sharedPrefs;
-  prefs.setBoolean(PrefKey.showNotifications, toBoolean(sharedPrefs[PrefKey.showNotifications] ?? 'true'));
-  prefs.setBoolean(PrefKey.lockApp, toBoolean(sharedPrefs[PrefKey.lockApp] ?? 'false'));
-  prefs.setBoolean(PrefKey.hideCurrentBalance, toBoolean(sharedPrefs[PrefKey.hideCurrentBalance] ?? 'false'));
-  prefs.setBoolean(
-    PrefKey.transfersAsIncomeExpense,
-    toBoolean(sharedPrefs[PrefKey.transfersAsIncomeExpense] ?? 'false'),
-  );
-  await pending;
+    await Promise.all([
+      plannedTable.saveMany(data.plannedPaymentRules),
+      (async () => {
+        if (data.settings.length === 0) return;
+        await settingsTable.deleteAll();
+        await settingsTable.saveMany(data.settings);
+      })(),
+      tagsTable.saveMany(data.tags),
+      tagsTable.saveAssociations(data.tagAssociations),
+    ]);
+  });
+  for (const key of RESTORED_PREFS) {
+    const value = data.sharedPrefs[key];
+    if (value != null) prefs.setBoolean(key, toBoolean(value));
+  }
   onProgress(0.9);
 }
 

@@ -2,7 +2,9 @@
  * Fixed data and cases for the backup / CSV export golden tests (`src/features/backup/logic/*.golden.test.ts`). The
  * golden files in `test/resources/backups/golden/` and `test/resources/csv/export-golden*.csv` were produced by the
  * Kotlin-shaped implementation (`BackupDataUseCase` / `ExportCsvUseCase`, removed in the domain pass) from exactly
- * these inputs; the Expo-native modules must reproduce them byte for byte.
+ * these inputs; the Expo-native modules must reproduce them byte for byte. Deliberate departures (2026-10-25): a
+ * backup without a settings row / without some `sharedPrefs` keys keeps the existing row / settings (Kotlin emptied
+ * the settings table and reset the missing settings), so those import goldens were regenerated.
  */
 import fs from 'node:fs';
 import path from 'node:path';

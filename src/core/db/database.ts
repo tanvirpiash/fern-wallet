@@ -281,7 +281,8 @@ export async function clearTables(tables: readonly string[]): Promise<void> {
 /**
  * Runs `fn` in one transaction, after earlier writes; its writes are committed (or rolled back) together. The tables
  * it wrote are announced once it ended: announced right away, the queries re-read rows that weren't committed yet
- * (same connection) — and kept showing them when the transaction was rolled back.
+ * (same connection) — and kept showing them when the transaction was rolled back — and refetched once per row
+ * (thousands of refetches during a CSV import).
  */
 export function transaction<T>(fn: () => Promise<T>): Promise<T> {
   if (transactionDepth > 0) return fn();

@@ -269,6 +269,6 @@
     "lock_app": false,
     "onboarding_completed": true,
     "show_notifications": true,
-    "transfers_as_inc_exp": false
+    "transfers_as_inc_exp": true
   }
 }

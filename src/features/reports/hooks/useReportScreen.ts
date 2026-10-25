@@ -10,6 +10,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { createFile, shareFile } from '@ivy/core/files';
 import { t } from '@ivy/core/i18n';
+import { showToast } from '@ivy/core/toast';
 import { useAppContext } from '@ivy/core/appContext';
 import { appDataStore } from '@ivy/core/storage/jsonStore';
 import type { Category } from '@ivy/features/categories/data/categories';
@@ -210,7 +211,10 @@ export function useReportScreen() {
           unspecifiedCategoryId: unspecified.id,
           range,
         });
-        await exportCsvToFile(fileUri, rows);
+        if (!(await exportCsvToFile(fileUri, rows))) {
+          showToast(t('export_failed', t('export_write_failed')));
+          return;
+        }
         await shareFile(fileUri, 'text/csv');
       } catch (e) {
         logFailure('export')(e);
