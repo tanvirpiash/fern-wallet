@@ -44,7 +44,7 @@ import { formatAmount, formatDigits } from '@ivy/core/money/format';
 
 export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType }): ReactNode {
   const state = useLoanDetailsScreen(screen.loanId);
-  const { space } = useFern();
+  const { radius, space } = useFern();
   const loan = state.loan;
 
   const header =
@@ -63,10 +63,10 @@ export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType })
         <SectionHeader title="Records" />
       </View>
     ) : (
-      <View style={{ gap: space.m }}>
-        <Skeleton height={260} radius={20} />
-        <Skeleton height={88} radius={20} />
-        <Skeleton height={88} radius={20} />
+      <View style={{ gap: space.s }}>
+        <Skeleton height={260} radius={radius.l} />
+        <Skeleton height={88} radius={radius.l} />
+        <Skeleton height={88} radius={radius.l} />
       </View>
     );
 
@@ -250,7 +250,7 @@ function LoanHeaderCard({
             {`${formatAmount(amountPaid, currency)} / ${formatAmount(loanTotalAmount, currency)}`}
           </FText>
         </View>
-        <ProgressBar progress={Math.min(1, percentPaid)} tone="income" height={10} />
+        <ProgressBar progress={Math.min(1, percentPaid)} tone="income" />
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}>
           <FText variant="amountM">{`${formatDigits(percentPaid * 100, 2)}%`}</FText>
           <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
@@ -264,7 +264,7 @@ function LoanHeaderCard({
           <FText variant="label" color="textMuted">
             {t('loan_interest')}
           </FText>
-          <ProgressBar progress={Math.min(1, interestPercent)} tone="accent" height={10} />
+          <ProgressBar progress={Math.min(1, interestPercent)} tone="accent" />
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}>
             <FText variant="amountM">{`${formatDigits(interestPercent * 100, 2)}%`}</FText>
             <FText variant="caption" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
@@ -345,7 +345,7 @@ function LoanRecordRow({
     <Card onPress={onPress} accessibilityLabel={note ?? 'Loan record'} style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <KindTile kind={kind} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="bodyStrong" numberOfLines={2}>
             {note ?? (kind === 'income' ? 'Money in' : 'Money out')}
           </FText>
@@ -353,7 +353,7 @@ function LoanRecordRow({
             {formatInstant(r.dateTime, { weekDay: true, time: true })}
           </FText>
         </View>
-        <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        <View style={{ alignItems: 'flex-end', gap: space.xxs }}>
           <MoneyText amount={r.amount} currency={record.loanRecordCurrencyCode} kind={kind} align="right" />
           {r.convertedAmount != null && (
             <FText variant="amountS" color="textMuted">
@@ -386,8 +386,8 @@ function InitialRecordRow({ loan, currency }: { loan: Loan; currency: string }):
   return (
     <Card tone="alt" style={{ gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <ItemIcon iconName={loan.icon ?? 'loan'} color={loan.color} size="s" style={{ margin: 4 }} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <ItemIcon iconName={loan.icon ?? 'loan'} color={loan.color} size="s" style={{ margin: space.xs }} />
+        <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="overline" color="textMuted">
             {t('initial_loan_record')}
           </FText>

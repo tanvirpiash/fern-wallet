@@ -48,7 +48,7 @@ const TITLE_FOCUS_DELAY_MS = 380;
  */
 export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs }): ReactNode {
   const state = useEditPlannedScreen(screen);
-  const { space } = useFern();
+  const { colors, radius, space } = useFern();
 
   const title = state.title ?? '';
   const titleRef = useRef<TextInputInstance>(null);
@@ -72,7 +72,12 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
           backIcon={Icons.Close}
           actions={
             editMode ? (
-              <IconButton icon={Icons.Delete} label={t('delete')} onPress={() => state.setDeleteDialogVisible(true)} />
+              <IconButton
+                icon={Icons.Delete}
+                label={t('delete')}
+                color={colors.danger}
+                onPress={() => state.setDeleteDialogVisible(true)}
+              />
             ) : undefined
           }
         />
@@ -101,7 +106,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
             onPress={() => state.setAmountSheetVisible(true)}
             scale={false}
             accessibilityLabel="Amount"
-            style={{ gap: space.xs }}
+            style={{ gap: space.xs, borderRadius: radius.m }}
           >
             <MoneyText
               amount={state.amount}
@@ -142,7 +147,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
         />
 
         {/* Details */}
-        <ListGroup inset={space.l}>
+        <ListGroup>
           <ListRow
             leading={
               <ItemIcon
@@ -150,6 +155,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
                 color={state.account?.color ?? null}
                 size="s"
                 fallback={Icons.Wallet}
+                style={{ margin: space.xs }}
               />
             }
             title={state.account?.name ?? t('account')}
@@ -161,7 +167,12 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
             <ListRow
               leading={
                 state.category != null ? (
-                  <ItemIcon iconName={state.category.icon ?? null} color={state.category.color} size="s" />
+                  <ItemIcon
+                    iconName={state.category.icon ?? null}
+                    color={state.category.color}
+                    size="s"
+                    style={{ margin: space.xs }}
+                  />
                 ) : undefined
               }
               icon={state.category == null ? Icons.Categories : undefined}

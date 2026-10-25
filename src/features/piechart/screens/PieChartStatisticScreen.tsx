@@ -146,7 +146,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
       <View style={{ alignItems: 'center' }}>
         <Donut segments={segments} size={256} thickness={32} selectedKey={selectedKey} onSelect={onSegment}>
           {selectedAmount != null ? (
-            <View style={{ alignItems: 'center', gap: 2 }}>
+            <View style={{ alignItems: 'center', gap: space.xxs }}>
               <FText variant="label" color="textMuted" numberOfLines={1} align="center">
                 {selectedAmount.category?.name ?? t('unspecified')}
               </FText>
@@ -160,7 +160,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
               style={{
                 width: 72,
                 height: 72,
-                borderRadius: 36,
+                borderRadius: radius.pill,
                 backgroundColor: isExpense ? colors.expenseSoft : colors.incomeSoft,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -207,7 +207,11 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
           baseCurrency={state.baseCurrency}
           onPress={(t) => openTransaction(t)}
           groupPosition={item.pos}
-          style={{ marginLeft: space.xl }}
+          // the expanded group ends with the list gap before the next category card
+          style={{
+            marginLeft: space.xl,
+            marginBottom: item.pos === 'last' || item.pos === 'single' ? space.s : 0,
+          }}
         />
       );
     }
@@ -248,9 +252,17 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
             <View
-              style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt, overflow: 'hidden' }}
+              style={{
+                flex: 1,
+                height: 6,
+                borderRadius: radius.pill,
+                backgroundColor: colors.surfaceAlt,
+                overflow: 'hidden',
+              }}
             >
-              <View style={{ width: `${share * 100}%`, height: 6, borderRadius: 3, backgroundColor: color }} />
+              <View
+                style={{ width: `${share * 100}%`, height: 6, borderRadius: radius.pill, backgroundColor: color }}
+              />
             </View>
             <FText variant="amountS" color="textMuted" style={{ minWidth: 56, textAlign: 'right' }}>
               {percentOf(ca.amount, state.totalAmount)}
