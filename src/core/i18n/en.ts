@@ -302,6 +302,8 @@ export const en = {
   transfer: 'Transfer',
   selected_text: 'Selected',
   search_currency: 'Search (USD, EUR, GBP, BTC, etc.)',
+  search_icons: 'Search icons',
+  no_icon_matches: 'No icon matches “%1$s”',
   pre_selected: 'Pre-selected',
   crypto: 'Crypto',
   exchange_rate: 'Exchange rate',

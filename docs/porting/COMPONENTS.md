@@ -9,7 +9,8 @@ the API summary.
 - Every sheet takes `visible` + `onDismiss`, and resets its form to the props each time it opens (`useOpenSession`).
 - Picker sheets close themselves after a selection. Edit sheets call `onDismiss` after save.
 - Keep sheets mounted and drive them with `visible`.
-- Ids are plain `string`s, colors are signed ARGB `number`s (`Color.toArgb()`), icons are `string | null` names.
+- Ids are plain `string`s, colors are signed ARGB `number`s (`Color.toArgb()`), icons are `string | null`
+  values (a Kotlin icon name or `lucide:<glyph>`, see Pickers).
 
 ## Transactions (`transactions.tsx`)
 ```ts
@@ -83,7 +84,7 @@ interface LoanCardProps { data: DisplayLoan; account?: Account|null; onPress?; o
 ```ts
 CurrencyPicker { visible; onDismiss; selected: string|null; onSelect: (code: string, currency: CurrencyInfo) => void; title? }
 CurrencyList   { selected; onSelect(code, currency); searchable?: boolean; ListHeaderComponent?: ReactElement; style?; contentContainerStyle? }  // embeddable (flex:1 container); one card group (GroupedRow) per letter
-IconPicker     { visible; onDismiss; selected: string|null; color: number|null /*ARGB*/; onSelect: (icon: string) => void }
+IconPicker     { visible; onDismiss; selected: string|null; color: number|null /*ARGB*/; onSelect: (icon: string) => void }  // search + grid
 ColorPicker    { visible; onDismiss; selected: number|null; onSelect: (argb: number) => void }   // signed ARGB like Color.toArgb()
 ColorSwatches  { selected: number|null; onSelect(argb); layout?: 'row'|'grid' /* default 'row' */; style? }   // inline palette
 AccountPicker<A extends Account> { visible; onDismiss; accounts: readonly A[]; baseCurrency: string; selectedId?: string|null;
@@ -92,8 +93,24 @@ CategoryPicker { visible; onDismiss; categories: readonly Category[]; selectedId
   onSelect: (c: Category) => void; onClear?: () => void; onAddNew?: () => void; onEdit?: (c) => void /* long-press */; title? }
 ```
 Prop types are exported as `XxxProps` (`AccountPickerProps<A>` etc.). `CategoryPicker` shows a search field above 8 categories.
-Data: `ICON_SECTIONS: readonly IconSection[]` (Kotlin `ivyIcons()`), `COLOR_SECTIONS: readonly ColorSection[]`,
+Data: `ICON_SECTIONS: readonly IconSection[]`, `COLOR_SECTIONS: readonly ColorSection[]`,
 `ALL_ITEM_COLORS`, `DEFAULT_ITEM_COLOR`, `sameArgb(a, b)` (ignores signed/unsigned).
+
+Icons (`data/icons.ts` + `@ivy/fern/ui` `itemIcons.ts`): every icon is a Lucide glyph drawn by `ItemIcon` (one glyph
+size per tile size). `IconPicker` has a search field (`searchIconSections(query)`: every word must match the label,
+the value, the glyph name, a keyword or the section title) over `ICON_SECTIONS`, in this order:
+- the Kotlin picker's sections (`ivyIcons()`): "Ivy" (the 74 `ic_custom_*` names, unchanged), then the `ic_vue_*`
+  sections without Brands and Crypto (no logos in Lucide) and without entries whose glyph is already shown;
+- Fern's extra sections (Food & drink, Shopping & personal care, Transport & vehicles, Home & utilities, Bills &
+  subscriptions, Health & medical, Family & kids, Pets & animals, Education & work, Finance & currencies, Travel &
+  places, Leisure & hobbies, Sports & fitness, Tech & devices, Celebrations & giving, Nature & weather, Symbols) with
+  `lucide:<glyph>` values.
+
+The picked value is stored as is (`iconAsset` keeps `lucide:*`). Kotlin names keep drawing for stored data
+(`IVY_ICON_GLYPHS`: the 80 `ic_custom_*` names incl. ada/btc/doge/eth/xrp/transfer; `IVY_VUE_ICON_GLYPHS`: all 305
+`ic_vue_*` names, brands/crypto → generic glyphs); unknown values draw the `fallback`. `iconLabel(value)` is the
+readable name (a11y label of a picker tile: `Order food 2`, `Shopping cart`). `itemGlyphName(value)` /
+`itemIconGlyph(value)` resolve a value (Kotlin normalization: spaces removed, lower case).
 
 ## PeriodChooser (`period.tsx`)
 ```ts
@@ -182,7 +199,7 @@ body by `data.id`, e.g. `LoanEditSheet`). Time/money/text formatting comes from 
 `rippleOnPrimary` / `knob`. Rules in DESIGN.md §2 (radius by role, sizes, icons, Android rendering rules).
 
 ## Known `@ivy/fern/ui` gaps
-No reorderable list primitive (lives in ReorderSheet); `ItemIcon` always tints drawables (import-source logos render
-untinted through a plain RN `Image`, `features/import/screens/AppLogo.tsx`). Closed in the Fern polish pass: `Keypad`
+No reorderable list primitive (lives in ReorderSheet); `ItemIcon` only draws Lucide glyphs (import-source logos
+render untinted through a plain RN `Image`, `features/import/screens/AppLogo.tsx`). Closed in the Fern polish pass: `Keypad`
 ± key (`signKey`), `ListRow selected`, `SkeletonRow` variants + `SkeletonList`, `Legend` 2-decimal shares
 (`percentOf`), `BottomNav` center swipe shortcuts (Main: up → expense, up-left → income, up-right → transfer).

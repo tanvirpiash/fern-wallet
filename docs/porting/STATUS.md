@@ -8,9 +8,9 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
-- **User icons = Lucide (user, 2026-10-25):** the 80 Ivy category/account icon names are drawn with matching
-  Lucide glyphs (stored names unchanged, Ivy-compatible), plus extra Lucide icons stored as `lucide:<name>` (Kotlin
-  Ivy shows its fallback for those — accepted). Fixes the uneven icon sizes of the Kotlin artwork.
+- **Item icons = Lucide for all + more (user, 2026-10-25):** every category/account/loan icon is drawn as a Lucide
+  glyph (one size per tile; the Kotlin vector artwork had different margins). Stored values unchanged (Kotlin names
+  map to glyphs); ~240 extra icons stored as `lucide:<glyph>` (Kotlin Ivy shows its fallback for them — accepted).
 - **Emulator walk = release gate (user, 2026-10-25):** runs on `v*` tags (GitHub Release only after a green walk)
   and on manual "Run workflow" (`e2e` input); branch pushes build the APK without a walk.
 - **UI consistency decisions (user, 2026-10-25):** form field labels in normal case everywhere (uppercase only for
@@ -570,6 +570,11 @@ Progress log:
   `Screen` forms (Edit transaction) resize edge-to-edge. The walk now taps a text field in New account / Create
   category / Create budget / New loan / Edit transaction and fails when the focused field, the title or the
   Add/Save button is off screen or under the keyboard (IME position from `dumpsys window`; undetected → warning).
+- 2026-10-25 **Item icons → Lucide** (user: icons in the icon picker render bigger/smaller): `ItemIcon` draws Lucide
+  glyphs (`src/fern/ui/itemIcons.ts`: 80 `ic_custom_*` + 305 `ic_vue_*` names → glyphs, `lucide:<glyph>` extras);
+  `IconPicker` got a search field and 17 extra sections; the generated `drawables.ts` (794 KB of SVG strings, all
+  vector drawables) and the 8 bitmaps only it referenced are gone; `gen-resources.mjs` only copies the bitmaps `src/`
+  requires. Picker drops the Brands/Crypto sections and duplicate glyphs (stored values still draw).
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
