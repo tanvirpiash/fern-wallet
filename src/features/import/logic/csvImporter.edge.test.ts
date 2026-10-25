@@ -118,6 +118,13 @@ describe('CSV import edge cases', () => {
     expect(readTextFile(uri, 'UTF-8')).toBe('Date,Amount\n');
   });
 
+  it('a file with a UTF-16 BOM is read as UTF-16 when UTF-8 is asked for (the manual import of a Fern export)', () => {
+    const utf16be = new Uint8Array([0xfe, 0xff, 0, 0x44, 0, 0x61, 0, 0x74, 0, 0x65, 0, 0x0a]);
+    const utf16le = new Uint8Array([0xff, 0xfe, 0x44, 0, 0x61, 0, 0x74, 0, 0x65, 0, 0x0a, 0]);
+    expect(readTextFile(tempFile('be.csv', utf16be), 'UTF-8')).toBe('Date\n');
+    expect(readTextFile(tempFile('le.csv', utf16le), 'UTF-8')).toBe('Date\n');
+  });
+
   it('a ;-separated file with decimal commas is read as columns (amounts keep their decimals)', async () => {
     const uri = tempFile('semi.csv', 'Date;Account;Type;Amount\n15/01/2023 10:00;Cash;Expense;12,50\n');
     filePicked(uri);

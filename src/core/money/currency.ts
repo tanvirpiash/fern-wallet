@@ -272,13 +272,18 @@ export function defaultCurrency(): CurrencyInfo {
   return fiat(defaultFiatCurrencyCode());
 }
 
+/** Whether `code` (normalized: " btc " = BTC) is one of the app's crypto currencies. */
+export function isCryptoCurrency(code: string): boolean {
+  const normalized = currencyCode(code) ?? '';
+  return CRYPTO.some((it) => it.code === normalized);
+}
+
 /**
  * The currency's decimals (Kotlin `IvyCurrency.getDecimalPlaces(code)`: 18 for a crypto currency, else 2): crypto 18,
  * an ISO currency its minor units (JPY 0, EUR 2, KWD 3), anything else 2. The code is normalized first (" jpy " =
  * JPY: legacy rows may hold such codes).
  */
 export function decimalPlaces(code: string): number {
-  const normalized = currencyCode(code) ?? '';
-  if (CRYPTO.some((it) => it.code === normalized)) return CRYPTO_DECIMAL;
-  return ISO_DECIMALS[normalized] ?? FIAT_DECIMAL;
+  if (isCryptoCurrency(code)) return CRYPTO_DECIMAL;
+  return ISO_DECIMALS[currencyCode(code) ?? ''] ?? FIAT_DECIMAL;
 }

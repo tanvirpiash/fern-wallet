@@ -6,7 +6,13 @@ import { transaction } from '@ivy/core/db/database';
 import { t } from '@ivy/core/i18n';
 import { findById as findAccountRow, type Account } from '@ivy/features/accounts/data/accounts';
 import { editAccount as editAccountWithBalance } from '@ivy/features/accounts/logic/accountCreator';
-import { deleteAccount as deleteAccountRow } from '@ivy/features/accounts/logic/accounts';
+import {
+  deleteAccount as deleteAccountRow,
+  findAllAccounts,
+  type ValidAccount,
+} from '@ivy/features/accounts/logic/accounts';
+import { countByAccountId as countLoansOfAccount } from '@ivy/features/loans/data/loans';
+import { moveLoansOfAccount } from '@ivy/features/loans/logic/loanWrites';
 import { deleteCategory as deleteCategoryRow, type Category } from '@ivy/features/categories/logic/categories';
 import { editCategory as saveEditedCategory } from '@ivy/features/categories/logic/categoryCreator';
 import { payOrGet as payOrGetPlanned, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
@@ -17,15 +23,39 @@ import {
 } from '@ivy/features/transactions/data/transactions';
 import { transactionOfItem, type TransactionItem } from './transactionItem';
 
+/** What deleting an account that has loans asks first: where to move them. */
+export interface LoanMoveOptions {
+  /** the loans on the account or with a record on it (0 = nothing to move) */
+  readonly loanCount: number;
+  /** the account's currency (null when it doesn't exist) */
+  readonly currency: string | null;
+  /** the other accounts: those in the account's currency first, then the others (each group in the accounts' order) */
+  readonly accounts: readonly ValidAccount[];
+}
+
+export async function loanMoveOptions(accountId: string): Promise<LoanMoveOptions> {
+  const [loanCount, all] = await Promise.all([countLoansOfAccount(accountId), findAllAccounts()]);
+  const currency = all.find((it) => it.id === accountId)?.currency ?? null;
+  const others = all.filter((it) => it.id !== accountId);
+  return {
+    loanCount,
+    currency,
+    accounts: [...others.filter((it) => it.currency === currency), ...others.filter((it) => it.currency !== currency)],
+  };
+}
+
 /**
  * Kotlin `deleteAccount`: its transactions, its planned payment rules (soft delete), then the account — in one
  * database transaction (Kotlin's three writes could stop half way, leaving the account without its transactions).
- * Departing from Kotlin (user decision 2026-10-25): its transfers with other accounts first become the other
- * account's expense (money left it) / income (money arrived on it), so the other account's balance and history stay
- * as they were (Kotlin deleted the transfers from it and kept the ones to it, which then counted nowhere).
+ * Departing from Kotlin (user decisions 2026-10-25): its loans and the loan records on it first move to
+ * `moveLoansTo` (`moveLoansOfAccount`; an account with loans needs one, else `AccountHasLoansError` and nothing is
+ * deleted), and its transfers with other accounts become the other account's expense (money left it) / income (money
+ * arrived on it), so the other account's balance and history stay as they were (Kotlin deleted the transfers from it
+ * and kept the ones to it, which then counted nowhere).
  */
-export async function deleteAccount(accountId: string): Promise<void> {
+export async function deleteAccount(accountId: string, moveLoansTo: string | null = null): Promise<void> {
   await transaction(async (tx) => {
+    await moveLoansOfAccount(accountId, moveLoansTo, tx);
     // the history of the other account keeps saying where the money went / came from
     const name = (await findAccountRow(accountId, tx))?.name.trim() ?? '';
     await detachTransfersOfAccount(

@@ -37,10 +37,13 @@ function decodeUtf16(bytes: Uint8Array, start: number, littleEndian: boolean): s
 
 /**
  * Java's `String(bytes, charset)`: UTF-16 honours a BOM (big-endian without one, a dangling byte → U+FFFD); UTF-8
- * replaces malformed sequences with U+FFFD.
+ * replaces malformed sequences with U+FFFD. Bytes that start with a UTF-16 BOM are UTF-16 whatever is asked for (FE /
+ * FF never occur in UTF-8): the manual CSV import reads UTF-8 first and would get garbage from a Fern / Ivy export.
  */
 export function decodeText(bytes: Uint8Array, charset: Charset): string {
-  if (charset === 'UTF-16') {
+  const utf16Bom =
+    bytes.length >= 2 && ((bytes[0] === 0xfe && bytes[1] === 0xff) || (bytes[0] === 0xff && bytes[1] === 0xfe));
+  if (charset === 'UTF-16' || utf16Bom) {
     if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return decodeUtf16(bytes, 2, false);
     if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return decodeUtf16(bytes, 2, true);
     return decodeUtf16(bytes, 0, false);

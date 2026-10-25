@@ -4,7 +4,9 @@
  * Kotlin-shaped implementation (`BackupDataUseCase` / `ExportCsvUseCase`, removed in the domain pass) from exactly
  * these inputs; the Expo-native modules must reproduce them byte for byte. Deliberate departures (2026-10-25): a
  * backup without a settings row / without some `sharedPrefs` keys keeps the existing row / settings (Kotlin emptied
- * the settings table and reset the missing settings), so those import goldens were regenerated.
+ * the settings table and reset the missing settings), so those import goldens were regenerated; the CSV export writes
+ * each currency's own decimals (JPY / KWD / BTC accounts added to `seedCsvData`, `export-golden.csv` regenerated —
+ * the rows of the 2-decimal currencies are unchanged).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -400,6 +402,10 @@ export async function seedCsvData(): Promise<void> {
     account(4, '   '),
     account(5, 'Deleted', { isDeleted: true }),
     account(6, 'Blank currency', { currency: '  ' }),
+    // each currency's own decimals (user decision 2026-10-25)
+    account(7, 'Yen', { currency: 'JPY' }),
+    account(8, 'Dinar', { currency: 'KWD' }),
+    account(9, 'Bitcoin', { currency: 'BTC' }),
   ]);
   await saveCategories([
     category(1, 'Food'),
@@ -466,6 +472,30 @@ export async function seedCsvData(): Promise<void> {
     transaction(21, { amount: 1000, categoryId: uuid('c', 99) }),
     transaction(22, { amount: 999.995, toAccountId: uuid('a', 2), toAmount: 5 }),
     transaction(23, { amount: 0.125, description: '  trimmed  ' }),
+    // each currency's own decimals (user decision 2026-10-25): JPY 0, KWD 3, crypto without trailing zeros
+    transaction(24, { accountId: uuid('a', 7), amount: 1234.5, dateTime: at('2024-02-01T10:00:00Z') }),
+    transaction(25, {
+      type: TransactionType.INCOME,
+      accountId: uuid('a', 8),
+      amount: 1.2345,
+      dateTime: at('2024-02-01T09:00:00Z'),
+    }),
+    transaction(26, { accountId: uuid('a', 9), amount: 0.00012345, dateTime: at('2024-02-01T08:00:00Z') }),
+    transaction(27, {
+      type: TransactionType.TRANSFER,
+      accountId: uuid('a', 7),
+      toAccountId: uuid('a', 9),
+      amount: 1500,
+      toAmount: 0.0015,
+      dateTime: at('2024-02-01T07:00:00Z'),
+    }),
+    transaction(28, {
+      type: TransactionType.TRANSFER,
+      toAccountId: uuid('a', 8),
+      amount: 10,
+      toAmount: 3.07,
+      dateTime: at('2024-02-01T06:00:00Z'),
+    }),
   ]);
 }
 

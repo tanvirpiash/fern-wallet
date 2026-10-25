@@ -392,6 +392,7 @@ export async function convertedAmountForEditedRecord(
   newLoanRecord: LoanRecord,
   oldLoanRecord: LoanRecord,
   reCalculateLoanAmount: boolean,
+  db: Db = appDb,
 ): Promise<number | null> {
   return computeConvertedAmount(
     oldLoanRecord.accountId,
@@ -400,8 +401,9 @@ export async function convertedAmountForEditedRecord(
     newLoanRecord.accountId,
     newLoanRecord.amount,
     loanAccountId,
-    await fetchAccounts(),
+    await fetchAccounts(db),
     reCalculateLoanAmount,
+    db,
   );
 }
 

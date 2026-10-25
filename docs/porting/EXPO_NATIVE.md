@@ -53,8 +53,10 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   (`loans.dateTime`) is a wall clock (read / written / shown as is, `toUTC` only to hand it to a picker). Pickers
   exchange calendar values only (UTC-encoded day / time); callers combine the picked day + time with `toUTC`. CSV
   dates are wall clocks in the app zone (a timestamp with an offset is that moment; `features/import/logic/csvDates`).
-  Accepted format limit: the CSV export writes wall clocks without an offset, so on a fall-back day an exported
-  01:30 of the second (standard-time) hour re-imports as the first 01:30, one hour earlier. Planned payments are
+  The CSV export writes ISO wall clocks ("2024-11-03T04:00:00"); only a wall clock that occurs twice in the app zone
+  (the repeated hour of a fall-back day) gets its UTC offset appended ("2024-11-03T01:30:00-07:00" / "…-08:00", zero
+  = "+00:00"; user decision 2026-10-25), so both Fern importers read each 01:30 back to its own moment while other
+  apps still read every other date. Planned payments are
   upcoming from today 00:00, overdue before it, on every screen (`isDueUpcoming` / `isDueOverdue`). A setting change refetches every query (`@ivy/core/query`), moves a
   current-month selection (`updateTimeZone` in `appContext`) and reschedules the reminders. Tests pin the zone with
   `setClock({ zone })` or `test/timeZoneScenarios.ts` (incl. setting ≠ device). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
@@ -79,10 +81,21 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
     `formatAmount` shows them (HALF_EVEN; stored values never change: 1,234.5 JPY shows "1,234"), the keypad accepts
     them (no decimal key for 0), converted amounts are rounded HALF_EVEN to the target currency's decimals when saved
     (transfer `toAmount`, loan record `convertedAmount`). Codes are normalized first (" jpy " = JPY).
-  - **CSV export keeps 2 decimals** for every currency (Ivy CSV format compatibility; user decision 2026-10-25).
+  - **CSV export decimals (user decision 2026-10-25):** amounts (Amount, Transfer Amount, Receive Amount) are written
+    in their account's currency decimals (`formatCsvNumber(x, code)`): fiat exactly its `decimalPlaces` (JPY "1,500",
+    USD "1,500.00", KWD "1.234"), crypto up to 18 without trailing zeros ("0.00012345", "1,500"); HALF_EVEN, `,`
+    grouping, `.` decimal — everything else in the format (UTF-16 + BOM, columns, quoting) is unchanged. Both importers
+    read these back exactly (a single `.` is decimal, `,` + 3 digits groups); the manual import reads a UTF-16 file
+    by its BOM (`decodeText`).
   - **Keypad rounding (user decision 2026-10-25):** a typed / calculated result rounds HALF_UP to the currency's
     decimals (0.25 ÷ 2 = 0.13); an amount handed in to edit and every conversion stay HALF_EVEN. After "=" a digit or
     the decimal key starts a new number, an operator continues from the result (`pressCalcKey`).
+- **Deleting an account with loans (user decision 2026-10-25):** the user first picks another account
+  (`MoveLoansSheet`: same currency first; another currency only notes that amounts aren't converted); `deleteAccount(id,
+  moveLoansTo)` moves the loans on it and the loan records on it there (`moveLoansOfAccount`: like editing the loan's /
+  record's account — main and record transactions move along, converted record amounts are recalculated) in the
+  delete's own transaction; with loans and no valid target it throws `AccountHasLoansError` and deletes nothing.
+  Without another account the flow stops at the sheet.
 - **IDs:** UUID strings (`Crypto.randomUUID()` from expo-crypto for new ids).
 
 ## Layout

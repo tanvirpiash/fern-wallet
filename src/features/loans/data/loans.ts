@@ -106,6 +106,26 @@ export async function findById(id: string, db: Db = appDb): Promise<Loan | null>
   return row == null ? null : toLoan(row);
 }
 
+/** The (not deleted) loans on `accountId` (Fern: moved to another account before that one is deleted). */
+export async function findAllByAccountId(accountId: string, db: Db = appDb): Promise<Loan[]> {
+  const rows = await db.queryAll<LoanRow>(
+    'SELECT * FROM loans WHERE accountId = :accountId AND isDeleted = 0 ORDER BY orderNum ASC',
+    { accountId },
+  );
+  return rows.map(toLoan);
+}
+
+/** How many (not deleted) loans are on `accountId` or have a (not deleted) record on it. */
+export async function countByAccountId(accountId: string, db: Db = appDb): Promise<number> {
+  return (
+    (await db.queryScalar<number>(
+      `SELECT COUNT(*) FROM loans WHERE isDeleted = 0 AND (accountId = :accountId OR id IN
+         (SELECT loanId FROM loan_records WHERE accountId = :accountId AND isDeleted = 0))`,
+      { accountId },
+    )) ?? 0
+  );
+}
+
 export async function findMaxOrderNum(db: Db = appDb): Promise<number | null> {
   return db.queryScalar<number>('SELECT MAX(orderNum) FROM loans');
 }

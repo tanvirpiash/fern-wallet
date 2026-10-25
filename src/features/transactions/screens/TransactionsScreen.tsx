@@ -25,6 +25,7 @@ import { Dialog, IconButton, Icons, Screen, TextField, TopBar, useFern } from '@
 import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
 import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@ivy/navigation/Screens';
 import { useTransactionsScreen } from '../hooks/useTransactionsScreen';
+import { MoveLoansSheet } from './MoveLoansSheet';
 import { ItemHeader } from './TransactionsHeader';
 import {
   type HistoryItem,
@@ -165,13 +166,27 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         loading={s.loading}
       />
 
+      {/* Delete, an account with loans: step 0 (where the loans move) */}
+      <MoveLoansSheet
+        visible={s.moveLoansVisible}
+        onDismiss={s.closeDelete}
+        options={s.loanMove}
+        selected={s.moveLoansTo}
+        onSelect={s.setMoveLoansTo}
+        otherCurrency={s.moveLoansOtherCurrency}
+        onContinue={s.continueToDelete}
+      />
+
       {/* Delete: step 1 (Kotlin DeleteModal) */}
       <Dialog
         visible={s.deleteVisible && !s.confirmNameVisible}
         onDismiss={s.closeDelete}
         title={t('confirm_deletion')}
         message={
-          account != null ? t('account_confirm_deletion_description') : t('category_confirm_deletion_description')
+          account != null
+            ? t('account_confirm_deletion_description') +
+              (s.moveLoansTo != null ? `\n\n${t('loans_move_to_account', s.moveLoansTo.name)}` : '')
+            : t('category_confirm_deletion_description')
         }
         confirmLabel={t('delete')}
         destructive

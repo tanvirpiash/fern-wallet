@@ -1,7 +1,9 @@
-import { LocalDateTime } from '@js-joda/core';
+import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
+import * as loanRecords from './loanRecords';
+import { LoanRecordType } from './loanRecords';
 import * as loans from './loans';
 import { LoanType, type Loan } from './loans';
 
@@ -58,6 +60,41 @@ describe('loans data', () => {
     expect((await loans.findAll()).map((it) => it.id)).toEqual(['b', 'a']);
     expect((await loans.findByIsSyncedAndIsDeleted(true)).map((it) => it.id)).toEqual(['a']);
     expect((await loans.findByIsSyncedAndIsDeleted(false, true)).map((it) => it.id)).toEqual(['c']);
+  });
+
+  it('findAllByAccountId / countByAccountId: the loans on an account or with a record on it (not deleted)', async () => {
+    await loans.saveMany([
+      loan({ id: 'a', orderNum: 2, accountId: 'acc' }),
+      loan({ id: 'b', orderNum: 1, accountId: 'acc' }),
+      loan({ id: 'c', accountId: 'acc', isDeleted: true }),
+      loan({ id: 'd', accountId: 'other' }),
+      loan({ id: 'e', accountId: 'other' }),
+      loan({ id: 'f', accountId: null }),
+    ]);
+    const record = (id: string, loanId: string, accountId: string, isDeleted = false) => ({
+      loanId,
+      amount: 1,
+      note: null,
+      dateTime: Instant.ofEpochMilli(0),
+      interest: false,
+      accountId,
+      convertedAmount: null,
+      loanRecordType: LoanRecordType.DECREASE,
+      isSynced: false,
+      isDeleted,
+      id,
+    });
+    await loanRecords.saveMany([
+      record('r1', 'a', 'acc'), // its loan counts once
+      record('r2', 'd', 'acc'), // a loan on another account with a record here
+      record('r3', 'e', 'acc', true), // deleted record
+      record('r4', 'c', 'acc'), // deleted loan
+      record('r5', 'f', 'other'),
+    ]);
+    expect((await loans.findAllByAccountId('acc')).map((it) => it.id)).toEqual(['b', 'a']);
+    expect(await loans.countByAccountId('acc')).toBe(3);
+    expect(await loans.countByAccountId('other')).toBe(3);
+    expect(await loans.countByAccountId('none')).toBe(0);
   });
 
   it('finds the max orderNum, upserts and deletes', async () => {

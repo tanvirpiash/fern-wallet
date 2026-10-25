@@ -11,6 +11,11 @@ import type { Category } from '@ivy/features/categories/data/categories';
 import type { TimePeriod } from '@ivy/core/time/period';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
+import type { ValidAccount } from '@ivy/features/accounts/logic/accounts';
+import { LOAN_RECORDS_TABLE } from '@ivy/features/loans/data/loanRecords';
+import { LOANS_TABLE } from '@ivy/features/loans/data/loans';
+import { t } from '@ivy/core/i18n';
+import { showToast } from '@ivy/core/toast';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { PLANNED_PAYMENT_RULES_TABLE } from '@ivy/features/planned/data/plannedPaymentRules';
@@ -24,6 +29,7 @@ import {
   deletionConfirmed,
   editAccount,
   editCategory,
+  loanMoveOptions,
   payOrGet,
   skipTransaction,
   skipTransactions,
@@ -104,12 +110,21 @@ export function useTransactionsScreen(target: TransactionsTarget) {
   const data = query.data;
   const account: Account | null = data?.account ?? null;
   const category: Category | null = data?.category ?? null;
+  // deleting an account that has loans asks first where they move (user decision 2026-10-25)
+  const loanMove = useQuery({
+    queryKey: ['loanMoveOptions', accountId],
+    meta: { tables: [ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE, SETTINGS_TABLE] },
+    queryFn: () => loanMoveOptions(accountId!),
+    enabled: accountId != null,
+  });
 
   const [upcomingExpanded, setUpcomingExpanded] = useState(false);
   const [overdueExpanded, setOverdueExpanded] = useState(true);
   const [skipAllVisible, setSkipAllVisible] = useState(false);
   const [periodChooserVisible, setPeriodChooserVisible] = useState(false);
-  // delete: step 1 (confirm) → step 2 (type the name)
+  // delete: (an account with loans: step 0, where they move) → step 1 (confirm) → step 2 (type the name)
+  const [moveLoansVisible, setMoveLoansVisible] = useState(false);
+  const [moveLoansTo, setMoveLoansTo] = useState<ValidAccount | null>(null);
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [confirmNameVisible, setConfirmNameVisible] = useState(false);
   const [confirmText, setConfirmText] = useState('');
@@ -123,6 +138,8 @@ export function useTransactionsScreen(target: TransactionsTarget) {
     setConfirmText('');
     setConfirmNameVisible(false);
     setDeleteVisible(false);
+    setMoveLoansVisible(false);
+    setMoveLoansTo(null);
   };
 
   return {
@@ -160,8 +177,32 @@ export function useTransactionsScreen(target: TransactionsTarget) {
     editAccount: (acc: Account, newBalance: number) => editAccount(acc, newBalance),
     editCategory: (updatedCategory: Category) => editCategory(updatedCategory),
 
+    /** where an account's loans can move (null for a category / while loading) */
+    loanMove: loanMove.data ?? null,
+    /** step 0 of deleting an account with loans: pick the account they move to */
+    moveLoansVisible,
+    moveLoansTo,
+    setMoveLoansTo,
+    /** the picked account has another currency: the loans' amounts aren't converted */
+    moveLoansOtherCurrency: moveLoansTo != null && moveLoansTo.currency !== loanMove.data?.currency,
+    /** on to the confirmation once an account is picked */
+    continueToDelete: () => {
+      if (moveLoansTo == null) return;
+      setMoveLoansVisible(false);
+      setDeleteVisible(true);
+    },
     deleteVisible,
-    showDelete: () => setDeleteVisible(true),
+    showDelete: () => {
+      if (accountId != null) {
+        // still loading: whether there are loans to move isn't known yet
+        if (loanMove.data == null) return;
+        if (loanMove.data.loanCount > 0) {
+          setMoveLoansVisible(true);
+          return;
+        }
+      }
+      setDeleteVisible(true);
+    },
     confirmNameVisible,
     showConfirmName: () => setConfirmNameVisible(true),
     confirmText,
@@ -169,12 +210,23 @@ export function useTransactionsScreen(target: TransactionsTarget) {
     /** Delete stays disabled until the typed name matches */
     deleteEnabled: deletionConfirmed(account, category, confirmText),
     closeDelete,
-    /** deletes the account (with its transactions and planned payments) or the category, then goes back */
+    /**
+     * deletes the account (with its transactions and planned payments; its loans move to `moveLoansTo`) or the
+     * category, then goes back
+     */
     delete: async () => {
       if (!deletionConfirmed(account, category, confirmText)) return;
       closeDelete();
-      if (accountId != null) await deleteAccount(accountId);
-      else if (categoryId != null) await deleteCategory(categoryId);
+      if (accountId != null) {
+        try {
+          await deleteAccount(accountId, moveLoansTo?.id ?? null);
+        } catch (e) {
+          // e.g. a loan added meanwhile (nowhere to move it): nothing was deleted
+          console.error(e);
+          showToast(t('account_delete_failed'));
+          return;
+        }
+      } else if (categoryId != null) await deleteCategory(categoryId);
       else return;
       router.back();
     },

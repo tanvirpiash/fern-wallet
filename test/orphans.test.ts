@@ -1,6 +1,7 @@
 /**
- * Deleting things: an account with transactions / transfers / loans / planned payments, a category used by budgets
- * and transactions, "delete all data". Afterwards every screen loader must still work on the orphaned rows.
+ * Deleting things: an account with transactions / transfers / loans (moved to another account first) / planned
+ * payments, a category used by budgets and transactions, "delete all data". Afterwards every screen loader must still
+ * work on the orphaned rows.
  */
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -8,7 +9,11 @@ import { getDb, queryAll } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { currentMonthPeriod, toRange, TimePeriod } from '@ivy/core/time/period';
 import { loadAccountsTab } from '@ivy/features/accounts/logic/accountsTab';
-import { findAll as findAllAccounts, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
+import {
+  deleteById as deleteAccountRow,
+  findAll as findAllAccounts,
+  saveMany as saveAccounts,
+} from '@ivy/features/accounts/data/accounts';
 import { exportCsv } from '@ivy/features/backup/logic/csvExport';
 import { generateBackupJson } from '@ivy/features/backup/logic/backup';
 import { loadBalance } from '@ivy/features/balance/logic/balance';
@@ -187,7 +192,7 @@ describe('deleting accounts / categories / everything', () => {
   });
 
   it('deleting an account removes its transactions and planned rules; screens still load', async () => {
-    await deleteAccount(GONE);
+    await deleteAccount(GONE, USD_ACCOUNT);
     expect(await queryAll('SELECT id FROM accounts WHERE id = :id', { id: GONE })).toEqual([]);
     expect(await queryAll('SELECT id FROM transactions WHERE accountId = :id', { id: GONE })).toEqual([]);
     await loadEveryScreen();
@@ -201,7 +206,7 @@ describe('deleting accounts / categories / everything', () => {
   it('deleting an account is atomic: a failing step deletes nothing', async () => {
     const before = await queryAll('SELECT id FROM transactions ORDER BY id');
     getDb().execSync("CREATE TRIGGER fail BEFORE DELETE ON accounts BEGIN SELECT RAISE(ABORT, 'disk I/O error'); END");
-    await expect(deleteAccount(GONE)).rejects.toThrow('disk I/O error');
+    await expect(deleteAccount(GONE, USD_ACCOUNT)).rejects.toThrow('disk I/O error');
     expect(await queryAll('SELECT id FROM transactions ORDER BY id')).toEqual(before);
     expect(await queryAll('SELECT isDeleted FROM planned_payment_rules')).toEqual([{ isDeleted: 0 }]);
   });
@@ -220,7 +225,7 @@ describe('deleting accounts / categories / everything', () => {
   });
 
   it('deleting both, then every screen', async () => {
-    await deleteAccount(GONE);
+    await deleteAccount(GONE, USD_ACCOUNT);
     await deleteCategory(CAR);
     await deleteCategory(FOOD);
     await loadEveryScreen();
@@ -251,7 +256,7 @@ describe('balances after deleting an account with transfers', () => {
     // other account's balance jumped by +25)
     const { accountBalance } = await import('@ivy/features/accounts/logic/balance');
     const before = (await accountBalance(USD_ACCOUNT)).toNumber();
-    await deleteAccount(GONE);
+    await deleteAccount(GONE, USD_ACCOUNT);
     expect((await accountBalance(USD_ACCOUNT)).toNumber()).toBe(before);
     expect(
       await queryAll(
@@ -277,8 +282,9 @@ describe('balances after deleting an account with transfers', () => {
     ).toEqual([]);
   });
 
-  it('a loan and its records on the deleted account still show (no account) and every loan action works', async () => {
-    await deleteAccount(GONE);
+  it('a loan and its records left on a deleted account still show (no account) and every loan action works', async () => {
+    // Fern moves the loans before deleting an account; data from Ivy Wallet (a backup) can still have such loans
+    await deleteAccountRow(GONE);
     const details = await loadLoanDetails(LOAN);
     expect(details.loan?.accountId).toBe(GONE);
     expect(details.selectedLoanAccount).toBeNull();

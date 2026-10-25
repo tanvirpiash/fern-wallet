@@ -123,6 +123,20 @@ export async function findAllByLoanId(loanId: string, db: Db = appDb): Promise<L
   );
 }
 
+/**
+ * The (not deleted) records on `accountId` of (not deleted) loans (Fern: moved to another account before that one is
+ * deleted).
+ */
+export async function findAllByAccountId(accountId: string, db: Db = appDb): Promise<LoanRecord[]> {
+  return toLoanRecords(
+    await db.queryAll<LoanRecordRow>(
+      `SELECT * FROM loan_records WHERE accountId = :accountId AND isDeleted = 0
+         AND loanId IN (SELECT id FROM loans WHERE isDeleted = 0) ORDER BY dateTime DESC`,
+      { accountId },
+    ),
+  );
+}
+
 // ---------------------------------------------------------------- writes (WriteLoanRecordDao)
 
 const UPSERT = upsertSql(LOAN_RECORDS_TABLE, COLUMNS, ['id']);

@@ -116,8 +116,8 @@ describe('CSV export', () => {
   });
   afterEach(() => closeInMemoryDatabase());
 
-  it('formats amounts like DecimalFormat("#,##0.00") (HALF_EVEN)', () => {
-    expect([0, 0.005, 0.015, 2.675, 1234567.891, 999.995, 1e21, -1.5].map(formatCsvNumber)).toEqual([
+  it('formats 2-decimal currencies like DecimalFormat("#,##0.00") (HALF_EVEN)', () => {
+    expect([0, 0.005, 0.015, 2.675, 1234567.891, 999.995, 1e21, -1.5].map((it) => formatCsvNumber(it, 'USD'))).toEqual([
       '0.00',
       '0.00',
       '0.02',
@@ -126,6 +126,45 @@ describe('CSV export', () => {
       '1,000.00',
       '1,000,000,000,000,000,000,000.00',
       '-1.50',
+    ]);
+  });
+
+  it('formats each currency with its own decimals (user decision 2026-10-25; Kotlin wrote 2 for every currency)', () => {
+    // fiat: exactly its ISO decimals (HALF_EVEN); crypto: up to 18, trailing zeros dropped
+    expect(
+      [
+        [1500, 'JPY'],
+        [1234.5, 'JPY'],
+        [1235.5, 'JPY'],
+        [0, 'JPY'],
+        [1.234, 'KWD'],
+        [1.2345, 'KWD'],
+        [1234.5, 'KWD'],
+        [0, 'KWD'],
+        [0.00012345, 'BTC'],
+        [1234.5, 'BTC'],
+        [1500, 'BTC'],
+        [0, 'BTC'],
+        [1e-18, 'ETH'],
+        [12.5, ' eur '],
+        [12.5, 'XYZ'],
+      ].map(([value, code]) => formatCsvNumber(value as number, code as string)),
+    ).toEqual([
+      '1,500',
+      '1,234',
+      '1,236',
+      '0',
+      '1.234',
+      '1.234',
+      '1,234.500',
+      '0.000',
+      '0.00012345',
+      '1,234.5',
+      '1,500',
+      '0',
+      '0.000000000000000001',
+      '12.50',
+      '12.50',
     ]);
   });
 

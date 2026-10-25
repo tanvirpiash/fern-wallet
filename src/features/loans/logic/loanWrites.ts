@@ -3,12 +3,16 @@
  * flow keeps the loan's / record's associated transaction in sync (`loanTransactions`, Kotlin
  * `LoanTransactionsLogic`). Like Kotlin, a failing write is logged and swallowed. Departing from Kotlin, each flow
  * runs in one database transaction (a loan never stays without its transaction, or the other way round) and removing
- * a loan also removes its records (they stayed in the database and in every backup).
+ * a loan also removes its records (they stayed in the database and in every backup). Deleting an account first moves
+ * its loans to another account (`moveLoansOfAccount`; Kotlin left them pointing at the deleted account).
  */
 import * as Crypto from 'expo-crypto';
 import { appDb, type Db, transaction } from '@ivy/core/db/database';
 import type { LocalDateTime, Instant } from '@js-joda/core';
 import type { Account } from '@ivy/features/accounts/data/accounts';
+import { findAccount } from '@ivy/features/accounts/logic/accounts';
+import * as transactions from '@ivy/features/transactions/data/transactions';
+import { findLoanTransaction } from '@ivy/features/transactions/logic/transactionRules';
 import * as loans from '../data/loans';
 import type { Loan, LoanType } from '../data/loans';
 import * as loanRecords from '../data/loanRecords';
@@ -228,5 +232,54 @@ export async function removeLoanRecord(loanRecord: LoanRecord): Promise<void> {
   await transaction(async (tx) => {
     await deleteLoanRecord(loanRecord, tx);
     await loanSync.deleteAssociatedLoanRecordTransaction(loanRecord.id, tx);
+  });
+}
+
+// ---------------------------------------------------------------- deleting an account (user decision 2026-10-25)
+
+/** Deleting an account that has loans needs another existing account to move them to (`moveLoansOfAccount`). */
+export class AccountHasLoansError extends Error {
+  constructor(accountId: string) {
+    super(`Account ${accountId} has loans: pick another account to move them to`);
+    this.name = 'AccountHasLoansError';
+  }
+}
+
+/**
+ * Before `fromAccountId` is deleted: its loans and the loan records on it move to `toAccountId`, like editing their
+ * account does (`editLoan` / `editLoanRecord`): the loan's main transaction and the record's transaction move along
+ * (and are kept in sync with the loan / record as those edits do), converted record amounts are recalculated for the
+ * new currencies; the amounts themselves are not converted. Runs on `db` (the delete's transaction) or in its own.
+ * Throws `AccountHasLoansError` when there is something to move and `toAccountId` isn't another existing account.
+ */
+export async function moveLoansOfAccount(
+  fromAccountId: string,
+  toAccountId: string | null,
+  db: Db = appDb,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    const loansOnAccount = await loans.findAllByAccountId(fromAccountId, tx);
+    const recordsOnAccount = await loanRecords.findAllByAccountId(fromAccountId, tx);
+    if (loansOnAccount.length === 0 && recordsOnAccount.length === 0) return;
+    const target = toAccountId != null && toAccountId !== fromAccountId ? await findAccount(toAccountId, tx) : null;
+    if (target == null) throw new AccountHasLoansError(fromAccountId);
+
+    for (const loan of loansOnAccount) {
+      const moved: Loan = { ...loan, accountId: target.id, isSynced: false };
+      const hasMainTransaction = (await findLoanTransaction(loan.id, tx)) != null;
+      await loanSync.recalculateLoanRecords(fromAccountId, target.id, loan.id, tx);
+      await loanSync.editAssociatedLoanTransaction(moved, hasMainTransaction, tx);
+      await loans.save(moved, tx);
+    }
+    for (const { id, loanId } of recordsOnAccount) {
+      // read again: moving its loan may have recalculated its converted amount
+      const record = (await loanRecords.findById(id, tx))!;
+      const loan = (await loans.findById(loanId, tx))!;
+      const moved: LoanRecord = { ...record, accountId: target.id, isSynced: false };
+      const hasTransaction = (await transactions.findLoanRecordTransaction(id, tx)) != null;
+      const convertedAmount = await loanSync.convertedAmountForEditedRecord(loan.accountId, moved, record, false, tx);
+      await loanSync.editAssociatedLoanRecordTransaction(loan, moved, hasTransaction, tx);
+      await loanRecords.save({ ...moved, convertedAmount }, tx);
+    }
   });
 }

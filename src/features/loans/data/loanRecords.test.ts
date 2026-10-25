@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryFirst } from '@ivy/core/db/database';
 import * as loanRecords from './loanRecords';
+import * as loans from './loans';
+import { LoanType } from './loans';
 import { LoanRecordType, type LoanRecord } from './loanRecords';
 
 const at = (ms: number) => Instant.ofEpochMilli(ms);
@@ -63,6 +65,33 @@ describe('loanRecords data', () => {
     ]);
     expect((await loanRecords.findAll()).map((it) => it.id)).toEqual(['b', 'c', 'a']);
     expect((await loanRecords.findAllByLoanId('loan')).map((it) => it.id)).toEqual(['b', 'a']);
+  });
+
+  it('findAllByAccountId: the (not deleted) records on an account of (not deleted) loans', async () => {
+    const loan = (id: string, isDeleted = false) => ({
+      name: id,
+      amount: 1,
+      type: LoanType.LEND,
+      color: 0,
+      icon: null,
+      orderNum: 0,
+      accountId: null,
+      note: null,
+      isSynced: false,
+      isDeleted,
+      dateTime: null,
+      id,
+    });
+    await loans.saveMany([loan('loan'), loan('gone', true)]);
+    await loanRecords.saveMany([
+      record({ id: 'a', accountId: 'acc', dateTime: at(1000) }),
+      record({ id: 'b', accountId: 'acc', dateTime: at(3000) }),
+      record({ id: 'c', accountId: 'other' }),
+      record({ id: 'd', accountId: 'acc', isDeleted: true }),
+      record({ id: 'e', accountId: 'acc', loanId: 'gone' }),
+      record({ id: 'f', accountId: 'acc', loanId: 'missing' }),
+    ]);
+    expect((await loanRecords.findAllByAccountId('acc')).map((it) => it.id)).toEqual(['b', 'a']);
   });
 
   it('findByIsSyncedAndIsDeleted filters both flags', async () => {

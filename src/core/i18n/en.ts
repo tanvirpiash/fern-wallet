@@ -597,6 +597,16 @@ export const en = {
   time_zone_all: 'All time zones',
   time_zone_search: 'Search city, region or GMT offset',
   time_zone_no_results: 'No time zone matches "%1$s"',
+  move_loan_to: 'Move 1 loan to',
+  move_loans_to: 'Move %1$d loans to',
+  move_loans_description:
+    'This account has loans. Pick the account they move to, with their records and transactions, before it is deleted.',
+  move_loans_no_other_account_title: 'Add another account first',
+  move_loans_no_other_account: 'Loans need an account. Add another account to move them to, then delete this one.',
+  move_loans_other_currency_title: 'Amounts are not converted',
+  move_loans_other_currency: 'The loans keep their amounts, which will then count in %1$s instead of %2$s.',
+  loans_move_to_account: 'Its loans move to %1$s.',
+  account_delete_failed: "The account couldn't be deleted",
 } as const;
 
 export type StringKey = keyof typeof en;

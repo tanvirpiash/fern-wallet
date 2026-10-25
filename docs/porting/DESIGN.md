@@ -167,6 +167,10 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   Planned, which are screens). The save button sits in the sheet `footer`. Destructive actions go behind a `Dialog`.
 - **Pickers** (account, category, currency, color, icon, period, date): a `Sheet` with a list or grid; long ones
   (currency, icon, categories above 8) get a `SearchField` on top.
+  A pick that leads into a destructive flow (where an account's loans move before it is deleted: `MoveLoansSheet`)
+  doesn't close on tap: rows show `selected`, a caveat about the pick is a warning `Banner` under the list, and a
+  footer `Button` ("Next", disabled until something is picked) continues to the confirmation `Dialog`; with nothing
+  to pick the sheet explains why (warning `Banner`) and the button stays disabled.
   Date and time use the native Android picker through `ivyWalletCtx().datePicker(…)` / `timePicker(…)` (wired by the app shell to `DateTimePickerAndroid`), not a custom one.
 - **Lists**: group with `SectionHeader`. Rows are `ListRow` or a domain row built from it (TransactionRow,
   AccountRow). Use `FlatList` for long lists (transactions), not `ScrollView`. Card groups: `ListGroup` for a fixed

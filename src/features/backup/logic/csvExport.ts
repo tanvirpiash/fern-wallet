@@ -1,7 +1,9 @@
 /**
  * The Ivy CSV export (Kotlin `ExportCsvUseCase`): one row per transaction with the columns of `CSV_COLUMNS`, values
- * escaped like Apache Commons `escapeCsv` (minus backslashes), amounts as `#,##0.00` (HALF_EVEN, English symbols),
- * dates as ISO local date-times in the app zone (`zone()` of `@ivy/core/time/clock`), `\n` line ends; the file is UTF-16 with a BOM.
+ * escaped like Apache Commons `escapeCsv` (minus backslashes), amounts grouped with English symbols in the
+ * currency's own decimals (`formatCsvNumber`), dates as ISO local date-times in the app zone (`zone()` of
+ * `@ivy/core/time/clock`; a wall clock that occurs twice there gets its offset: `formatDate`), `\n` line ends; the
+ * file is UTF-16 with a BOM.
  *
  * Transactions are taken like the Kotlin domain mapping did (`TransactionMapper.toDomain`, i.e.
  * `transactionRules.toRepositoryForm`): a transaction is left out when it has no date, its amount isn't > 0, its
@@ -19,6 +21,7 @@ import {
 } from '@js-joda/core';
 import { Decimal } from 'decimal.js';
 import { File } from 'expo-file-system';
+import { decimalPlaces, isCryptoCurrency } from '@ivy/core/money/currency';
 import { zone as appZone } from '@ivy/core/time/clock';
 import { validAccountsById, type ValidAccount } from '@ivy/features/accounts/logic/accounts';
 import { findAllCategories } from '@ivy/features/categories/logic/categories';
@@ -48,15 +51,23 @@ export const CSV_COLUMNS: readonly string[] = [
 const CSV_SEPARATOR = ',';
 const NEWLINE = '\n';
 
-/** `DecimalFormat("#,##0.00")` with English symbols (HALF_EVEN on the double's shortest decimal form). */
-export function formatCsvNumber(value: number): string {
+/**
+ * An amount in `currency`'s own decimals (`decimalPlaces`; user decision 2026-10-25 — Kotlin wrote `#,##0.00` for
+ * every currency): grouped with English symbols, HALF_EVEN on the double's shortest decimal form. A fiat currency
+ * keeps exactly its decimals (JPY "1,500", USD "1,500.00", KWD "1.234"); crypto drops trailing zeros ("0.00012345",
+ * "1,500").
+ */
+export function formatCsvNumber(value: number, currency: string): string {
   if (Number.isNaN(value)) return 'NaN';
   if (!Number.isFinite(value)) return (value < 0 ? '-' : '') + '∞';
+  const decimals = decimalPlaces(currency);
   const decimal = new Decimal(value);
-  const [intPart, fracPart] = decimal.abs().toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN).toFixed(2).split('.');
+  const fixed = decimal.abs().toDecimalPlaces(decimals, Decimal.ROUND_HALF_EVEN).toFixed(decimals);
+  const [intPart, fracPart = ''] = fixed.split('.');
+  const fraction = isCryptoCurrency(currency) ? fracPart.replace(/0+$/, '') : fracPart;
   const digits = intPart.replace(/^0+/, '') || '0';
   const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${decimal.isNegative() ? '-' : ''}${grouped}.${fracPart}`;
+  return `${decimal.isNegative() ? '-' : ''}${grouped}${fraction !== '' ? `.${fraction}` : ''}`;
 }
 
 /** Kotlin `INSTANT_MAX_SAFE` / `INSTANT_MIN_SAFE`: the JS `Date` range minus 10 years (`StandardTimeConverter`). */
@@ -64,18 +75,28 @@ const SAFE_OFFSET_SECONDS = 365 * 10 * 24 * 60 * 60;
 const INSTANT_MAX_SAFE = Instant.ofEpochMilli(8_640_000_000_000_000).minusSeconds(SAFE_OFFSET_SECONDS);
 const INSTANT_MIN_SAFE = Instant.ofEpochMilli(-8_640_000_000_000_000).plusSeconds(SAFE_OFFSET_SECONDS);
 
-/** `timeConverter.toLocalDateTime(instant).format(ISO_LOCAL_DATE_TIME)` */
+/**
+ * `timeConverter.toLocalDateTime(instant).format(ISO_LOCAL_DATE_TIME)`. A wall clock that occurs twice in `zone`
+ * (the repeated hour when clocks go back) gets its UTC offset appended ("2024-11-03T01:30:00-07:00" /
+ * "…-08:00"; user decision 2026-10-25 — without it the second 01:30 re-imported as the first), so the Fern importers
+ * read it back as that moment; every other date stays a plain wall clock that other apps read too.
+ */
 function formatDate(instant: Instant, zone: ZoneId): string {
   let local: LocalDateTime;
+  let offset: ZoneOffset | null = null;
   try {
-    local = instant.atZone(zone).toLocalDateTime();
+    const zoned = instant.atZone(zone);
+    local = zoned.toLocalDateTime();
+    if (zone.rules().validOffsets(local).length > 1) offset = zoned.offset();
   } catch (e) {
     if (!(e instanceof DateTimeException)) throw e;
     local = (instant.compareTo(Instant.EPOCH) > 0 ? INSTANT_MAX_SAFE : INSTANT_MIN_SAFE)
       .atZone(ZoneOffset.UTC)
       .toLocalDateTime();
   }
-  return local.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+  const text = local.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+  if (offset == null) return text;
+  return text + (offset.totalSeconds() === 0 ? '+00:00' : offset.id());
 }
 
 /** Apache Commons `StringEscapeUtils.escapeCsv`, then every backslash removed. */
@@ -108,7 +129,7 @@ function csvValues(
         row.title,
         category,
         account.name,
-        formatCsvNumber(row.amount),
+        formatCsvNumber(row.amount, account.currency),
         account.currency,
         row.type,
         null,
@@ -127,13 +148,13 @@ function csvValues(
         row.title,
         category,
         account.name,
-        formatCsvNumber(0),
+        formatCsvNumber(0, account.currency),
         account.currency,
         row.type,
-        formatCsvNumber(row.amount),
+        formatCsvNumber(row.amount, account.currency),
         account.currency,
         toAccount.name,
-        formatCsvNumber(row.toAmount!),
+        formatCsvNumber(row.toAmount!, toAccount.currency),
         toAccount.currency,
         row.description,
         dueDate,
