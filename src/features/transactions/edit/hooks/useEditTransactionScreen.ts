@@ -1,7 +1,9 @@
 /**
  * Create / edit transaction state (Kotlin `EditTransactionViewModel`): the transaction being edited, what the screen
- * shows, and the actions. In edit mode every change saves right away (without closing, Kotlin `saveIfEditMode()`);
- * Add / Save validate, save and close. Back with unsaved changes asks "Discard changes?" (user decision 2026-10-25).
+ * shows, and the actions. Changes (tags included) stay in the form until Add / Save (user decision 2026-10-25:
+ * explicit save, no Kotlin `saveIfEditMode()` auto-save); back with unsaved changes asks "Discard changes?", and
+ * discarding leaves the stored transaction as it was. Add / Save validate, save and close (Save on a planned
+ * payment stays, so it can be paid next).
  *
  * The VM's mutable fields that async actions read (the loaded transaction, the trimmed-later title, the paid-for date,
  * "accounts changed", the base currency) live in a ref; what the screen renders lives in state mirrored by a ref, so
@@ -28,7 +30,6 @@ import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates'
 import { updateAssociatedLoanData } from '@ivy/features/loans/logic/loanTransactions';
 import { payOrGet } from '@ivy/features/planned/logic/plannedPayments';
 import {
-  associateTag,
   associatedTagIds,
   createTag,
   defaultAccountId,
@@ -45,13 +46,12 @@ import {
   nextExchangeRate,
   NO_EXCHANGE_RATE,
   NO_LOAN,
-  removeTagAssociation,
   saveTag,
   searchTags,
   transactionToSave,
   TransactionType,
   validateTransaction,
-  writeTransaction,
+  writeTransactionWithTags,
   type Account,
   type Category,
   type ExchangeRateState,
@@ -87,6 +87,7 @@ export interface EditTransactionState {
   readonly toAccount: Account | null;
   readonly category: Category | null;
   readonly amount: number;
+  /** the form differs from what is stored (a new transaction: from its defaults) */
   readonly hasChanges: boolean;
   readonly displayLoanHelper: LoanDisplay;
   /** loan data is recalculated in the background (the screen is blocked) */
@@ -128,11 +129,8 @@ interface Fields {
 
 const text = (value: string | null): string | null => value?.trim() || null;
 
-/**
- * What saving would store (blank texts = none; `tags` only for a new transaction, an existing one stores them when
- * picked): the same key as what is stored / the new transaction's defaults = nothing to lose.
- */
-function savedKey(s: EditTransactionState, title: string | null, tags: boolean): string {
+/** What saving would store (blank texts = none): the same key as what is stored = nothing to lose. */
+function savedKey(s: EditTransactionState, title: string | null): string {
   return JSON.stringify([
     s.transactionType,
     text(title),
@@ -144,7 +142,7 @@ function savedKey(s: EditTransactionState, title: string | null, tags: boolean):
     s.category?.id ?? null,
     s.amount,
     s.customExchangeRateState.convertedAmount,
-    tags ? [...s.transactionAssociatedTags].sort() : null,
+    [...s.transactionAssociatedTags].sort(),
   ]);
 }
 
@@ -185,10 +183,6 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
 
   const [state, setState] = useState(INITIAL);
   const stateRef = useRef(state);
-  const set = (patch: Partial<EditTransactionState>): void => {
-    stateRef.current = { ...stateRef.current, ...patch };
-    setState(stateRef.current);
-  };
   const fields = useRef<Fields>({
     loaded: null,
     title: null,
@@ -198,8 +192,16 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     tagSearch: 0,
   });
   const tagSearchTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
-  // What is stored (edit mode: after each save) or the new transaction's defaults; null until loaded.
-  const savedForm = useRef<string | null>(null);
+  // What is stored (after loading / each save) or the new transaction's defaults; null until loaded.
+  const saved = useRef<{ state: EditTransactionState; title: string | null } | null>(null);
+  const differsFromSaved = (s: EditTransactionState): boolean =>
+    saved.current != null && savedKey(s, fields.current.title) !== savedKey(saved.current.state, saved.current.title);
+  /** Updates what the screen shows (and whether it differs from what is stored). */
+  const set = (patch: Partial<EditTransactionState>): void => {
+    const next = { ...stateRef.current, ...patch };
+    stateRef.current = { ...next, hasChanges: differsFromSaved(next) };
+    setState(stateRef.current);
+  };
   const [discardDialogVisible, setDiscardDialogVisible] = useState(false);
   // An action that closes the screen runs (Add / Save / Pay / Duplicate / Delete). A second tap while the first write
   // ran or the screen animated out paid / duplicated again and closed the screen below this one too (the screen
@@ -280,7 +282,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         customExchangeRateState: loadedExchangeRate(loaded, all, account, currency),
         displayLoanHelper,
       });
-      if (active) savedForm.current = savedKey(stateRef.current, f.title, !editMode);
+      if (active) saved.current = { state: stateRef.current, title: f.title };
     };
     launch(start());
     return () => {
@@ -288,7 +290,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       timers.forEach(clearTimeout);
       timers.clear();
     };
-  }, [screen, editMode]);
+  }, [screen]);
 
   // ---------------------------------------------------------------- helpers
 
@@ -301,72 +303,66 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     fields.current.loaded = { ...loadedTransaction(), ...patch };
   };
 
-  const saveInternal = async (close: boolean): Promise<void> => {
-    try {
-      const s = stateRef.current;
-      const f = fields.current;
-      const saving = savedKey(s, f.title, !editMode);
-      f.loaded = transactionToSave(
-        loadedTransaction(),
-        {
-          account: s.account,
-          toAccount: s.toAccount,
-          convertedAmount: s.customExchangeRateState.convertedAmount,
-          title: f.title,
-          description: s.description,
-          amount: s.amount,
-          type: s.transactionType,
-          dueDate: s.dueDate,
-          paidFor: f.paidHistory,
-          categoryId: s.category?.id ?? null,
-        },
-        nowInstant(),
+  /** Writes the form (loan data, the transaction and its tags); what is stored is the form afterwards. */
+  const persist = async (): Promise<void> => {
+    const s = stateRef.current;
+    const f = fields.current;
+    const title = f.title;
+    f.loaded = transactionToSave(
+      loadedTransaction(),
+      {
+        account: s.account,
+        toAccount: s.toAccount,
+        convertedAmount: s.customExchangeRateState.convertedAmount,
+        title,
+        description: s.description,
+        amount: s.amount,
+        type: s.transactionType,
+        dueDate: s.dueDate,
+        paidFor: f.paidHistory,
+        categoryId: s.category?.id ?? null,
+      },
+      nowInstant(),
+    );
+
+    if (f.loaded.loanId != null) {
+      await updateAssociatedLoanData(
+        { ...f.loaded },
+        () => set({ backgroundProcessingStarted: true }),
+        () => set({ backgroundProcessingStarted: false }),
+        f.accountsChanged,
       );
-
-      if (f.loaded.loanId != null) {
-        await updateAssociatedLoanData(
-          { ...f.loaded },
-          () => set({ backgroundProcessingStarted: true }),
-          () => set({ backgroundProcessingStarted: false }),
-          f.accountsChanged,
-        );
-        // Reset Counter
-        f.accountsChanged = false;
-      }
-
-      await writeTransaction(loadedTransaction());
-      savedForm.current = saving;
-
-      if (close) closeScreen();
-    } catch (e) {
-      console.error(e); // e.printStackTrace()
-      if (close) stopClosing();
+      // Reset Counter
+      f.accountsChanged = false;
     }
+
+    await writeTransactionWithTags(loadedTransaction(), s.transactionAssociatedTags);
+    saved.current = { state: s, title };
+    set({});
   };
 
-  /**
-   * Kotlin `save(closeScreen)`: transfer problems → toast; a zero amount is silently not saved. A closing save runs
-   * once (`closingStarted`: the caller already holds the closing guard).
-   */
-  const save = (close: boolean = true, closingStarted: boolean = false): void => {
+  /** Kotlin `save` validation: transfer problems → toast; a zero amount is silently not saved. */
+  const validate = (): boolean => {
     const s = stateRef.current;
     const validation = validateTransaction(s.transactionType, s.account, s.toAccount, s.amount);
-    if (validation !== 'ok') {
-      if (validation !== 'zeroAmount') showToast(t(validation));
-      if (closingStarted) stopClosing();
-      return;
-    }
-    if (close && !closingStarted && !startClosing()) return;
-    void saveInternal(close);
+    if (validation === 'ok') return true;
+    if (validation !== 'zeroAmount') showToast(t(validation));
+    return false;
   };
 
-  const saveIfEditMode = (close: boolean = false, closingStarted: boolean = false): void => {
-    if (editMode) {
-      set({ hasChanges: true });
-      save(close, closingStarted);
-    } else if (closingStarted) {
-      stopClosing();
-    }
+  /** Add / Save: validates, saves and (`close`) closes the screen, once; failures are only logged. */
+  const save = (close: boolean = true): void => {
+    if (!validate()) return;
+    if (close && !startClosing()) return;
+    void (async () => {
+      try {
+        await persist();
+        if (close) closeScreen();
+      } catch (e) {
+        console.error(e); // e.printStackTrace()
+        if (close) stopClosing();
+      }
+    })();
   };
 
   /** Runs an action that ends by closing the screen, once; a failure lets the user try again. */
@@ -407,7 +403,6 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       convertAmount,
     );
     set({ customExchangeRateState: next.state });
-    if (next.save) saveIfEditMode();
   };
 
   const updateTitleSuggestions = (title: string | null = loadedTransaction().title): void => {
@@ -423,17 +418,15 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     const newDateTimeUtc = toUTC(newDateTime);
     updateLoaded({ dateTime: newDateTimeUtc });
     set({ dateTime: newDateTimeUtc });
-    saveIfEditMode();
   };
 
-  const refreshAssociatedTags = async (transactionId: string): Promise<void> => {
-    set({ transactionAssociatedTags: await associatedTagIds(transactionId) });
-  };
+  /** The form drops a picked tag. */
+  const unpick = (tagId: string): void =>
+    set({ transactionAssociatedTags: stateRef.current.transactionAssociatedTags.filter((it) => it !== tagId) });
 
   const onCategoryChanged = (newCategory: Category | null): void => {
     updateLoaded({ categoryId: newCategory?.id ?? null });
     set({ category: newCategory });
-    saveIfEditMode();
     updateTitleSuggestions();
   };
 
@@ -441,18 +434,23 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     const newDueDateUtc = newDueDate != null ? toUTC(newDueDate) : null;
     updateLoaded({ dueDate: newDueDateUtc });
     set({ dueDate: newDueDateUtc });
-    saveIfEditMode();
   };
 
-  /** The form differs from what is stored (a new one: from its defaults). */
-  const hasUnsavedChanges = (): boolean =>
-    savedForm.current != null && savedKey(stateRef.current, fields.current.title, !editMode) !== savedForm.current;
+  /** The form differs from what is stored (a new one: from its defaults); read at call time. */
+  const hasUnsavedChanges = (): boolean => differsFromSaved(stateRef.current);
 
-  /** Back (hardware or the top bar's close): `true` = handled — the screen is closing, or the discard question. */
+  /**
+   * Back (hardware or the top bar's close): `true` = handled — the screen is closing, the discard question, or
+   * nothing below this screen (opened from a shortcut / deep link: Main instead of leaving the app).
+   */
   const onBack = (): boolean => {
     if (closingRef.current) return true;
-    if (!hasUnsavedChanges()) return false;
-    setDiscardDialogVisible(true);
+    if (hasUnsavedChanges()) {
+      setDiscardDialogVisible(true);
+      return true;
+    }
+    if (router.canGoBack()) return false;
+    closeScreen();
     return true;
   };
   useBackHandler(onBack);
@@ -485,21 +483,19 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
           updateLoaded({ amount: newAmount });
           set({ amount: newAmount });
           await updateCustomExchangeRateState({ amount: newAmount });
-          saveIfEditMode();
         })(),
       ),
 
     onTitleChanged: (newTitle: string | null): void => {
       updateLoaded({ title: newTitle });
       fields.current.title = newTitle;
-      saveIfEditMode();
+      set({});
       updateTitleSuggestions(newTitle);
     },
 
     onDescriptionChanged: (newDescription: string | null): void => {
       updateLoaded({ description: newDescription });
       set({ description: newDescription });
-      saveIfEditMode();
     },
 
     onAccountChanged: (newAccount: Account): void =>
@@ -516,7 +512,6 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
           fields.current.accountsChanged = true;
           // update last selected account
           prefs.setString(PrefKey.lastSelectedAccountId, newAccount.id);
-          saveIfEditMode();
           updateTitleSuggestions();
         })(),
       ),
@@ -527,7 +522,6 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
           updateLoaded({ toAccountId: newAccount.id });
           set({ toAccount: newAccount });
           await updateCustomExchangeRateState({ toAccount: newAccount });
-          saveIfEditMode();
         })(),
       ),
 
@@ -579,11 +573,15 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     onSetTransactionType: (newTransactionType: TransactionType): void => {
       updateLoaded({ type: newTransactionType });
       set({ transactionType: newTransactionType });
-      saveIfEditMode();
     },
 
+    /** Pays / gets the planned payment now with the form's values (edits included), saves and closes. */
     onPayPlannedPayment: (): void =>
       closingAction(async () => {
+        if (!validate()) {
+          stopClosing();
+          return;
+        }
         const paid = await payOrGet(loadedTransaction());
         if (paid == null) {
           stopClosing();
@@ -592,7 +590,8 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         fields.current.loaded = paid;
         fields.current.paidHistory = paid.paidForDateTime;
         set({ dueDate: paid.dueDate, dateTime: paid.dateTime });
-        saveIfEditMode(true, true);
+        await persist();
+        closeScreen();
       }),
 
     delete: (): void =>
@@ -602,8 +601,16 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         closeScreen();
       }),
 
+    /** Saves pending edits first (an invalid form: nothing happens), then copies the transaction (dated now). */
     duplicate: (): void =>
       closingAction(async () => {
+        if (hasUnsavedChanges()) {
+          if (!validate()) {
+            stopClosing();
+            return;
+          }
+          await persist();
+        }
         await duplicateTransaction(loadedTransaction(), stateRef.current.transactionAssociatedTags, nowInstant());
         closeScreen();
       }),
@@ -623,8 +630,6 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
 
     save,
 
-    setHasChanges: (hasChanges: boolean): void => set({ hasChanges }),
-
     /** null = reset to the current rate */
     updateExchangeRate: (exRate: number | null): void =>
       launch(updateCustomExchangeRateState({ exchangeRate: exRate, resetRate: exRate == null })),
@@ -635,27 +640,16 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       launch(
         (async () => {
           if (await createTag(name, toLowerCaseLocal)) set({ tags: await findAllTags() });
-          saveIfEditMode();
         })(),
       ),
 
-    selectTag: (selectedTag: Tag): void =>
-      launch(
-        (async () => {
-          const id = loadedTransaction().id;
-          await associateTag(id, selectedTag.id);
-          await refreshAssociatedTags(id);
-        })(),
-      ),
+    /** Picks the tag in the form (linked when the transaction is saved). */
+    selectTag: (selectedTag: Tag): void => {
+      const picked = stateRef.current.transactionAssociatedTags;
+      if (!picked.includes(selectedTag.id)) set({ transactionAssociatedTags: [...picked, selectedTag.id] });
+    },
 
-    deselectTag: (selectedTag: Tag): void =>
-      launch(
-        (async () => {
-          const id = loadedTransaction().id;
-          await removeTagAssociation(id, selectedTag.id);
-          await refreshAssociatedTags(id);
-        })(),
-      ),
+    deselectTag: (selectedTag: Tag): void => unpick(selectedTag.id),
 
     /**
      * Kotlin `searchTag`: each query searches after 500 ms; a newer search cancels the one still running (the
@@ -679,7 +673,14 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     deleteTag: (selectedTag: Tag): void =>
       launch(
         (async () => {
+          // deleting a tag removes its stored links too: what is stored no longer has it either
           await deleteTag(selectedTag.id);
+          const stored = saved.current;
+          if (stored != null) {
+            const tagIds = stored.state.transactionAssociatedTags.filter((it) => it !== selectedTag.id);
+            saved.current = { ...stored, state: { ...stored.state, transactionAssociatedTags: tagIds } };
+          }
+          unpick(selectedTag.id);
           set({ tags: await findAllTags() });
         })(),
       ),

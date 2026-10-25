@@ -194,26 +194,20 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
         ? t('expense_title')
         : t('transfer_title');
 
-  // Kotlin `EditBottomSheet.ActionButton`
-  let primary: { label: string; icon: FernIcon; onPress: () => void };
+  // Kotlin `EditBottomSheet.ActionButton`. Edit mode saves explicitly: Save only does something with changes
+  // (disabled without); a planned payment shows Save while edited (it stays open, Pay comes next), else Pay / Get.
+  let primary: { label: string; icon: FernIcon; onPress: () => void; disabled?: boolean };
   if (editMode) {
     if (state.dueDate != null) {
       primary = state.hasChanges
-        ? {
-            label: t('save'),
-            icon: Icons.Check,
-            onPress: () => {
-              save(false);
-              state.setHasChanges(false);
-            },
-          }
+        ? { label: t('save'), icon: Icons.Check, onPress: () => save(false) }
         : {
             label: type === TransactionType.EXPENSE ? t('pay') : t('get'),
             icon: Icons.Success,
             onPress: state.onPayPlannedPayment,
           };
     } else {
-      primary = { label: t('save'), icon: Icons.Check, onPress: () => save(true) };
+      primary = { label: t('save'), icon: Icons.Check, onPress: () => save(true), disabled: !state.hasChanges };
     }
   } else {
     primary = { label: t('add'), icon: Icons.Add, onPress: () => save(true) };
@@ -253,7 +247,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
           icon={primary.icon}
           onPress={primary.onPress}
           loading={busy}
-          disabled={actionsDisabled}
+          disabled={actionsDisabled || primary.disabled === true}
           size="l"
           fullWidth
         />
