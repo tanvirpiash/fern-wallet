@@ -59,3 +59,29 @@ describe('useAppStarted', () => {
     expect(scheduledStub.size).toBe(0);
   });
 });
+
+describe('app start: notification permission', () => {
+  it('asks a user who finished onboarding without being asked (Kotlin upgrade) once, after unlocking', async () => {
+    vi.resetModules(); // a new app process: `startApp` runs again
+    const { PrefKey, prefs } = await import('@ivy/core/storage/prefs');
+    const { permissionStub } = await import('../../test/stubs/expo-notifications');
+    prefs.clear();
+    prefs.setBoolean(PrefKey.onboardingCompleted, true);
+    prefs.setBoolean(PrefKey.lockApp, true);
+    permissionStub.reset();
+    permissionStub.status = 'undetermined';
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { unlockApp, useAppLock } = await import('@ivy/features/app-lock/appLock');
+    const fresh = await import('./startup');
+    expect(useAppLock.getState().locked).toBe(true);
+
+    await fresh.startApp();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(permissionStub.requests).toEqual([]); // not over the lock screen
+
+    unlockApp();
+    await vi.waitFor(() => expect(permissionStub.requests).toHaveLength(1));
+    expect(prefs.getBoolean(PrefKey.notificationPermissionAsked, false)).toBe(true);
+    warn.mockRestore();
+  });
+});

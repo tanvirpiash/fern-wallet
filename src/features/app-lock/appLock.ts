@@ -51,6 +51,30 @@ export async function authenticateToUnlock(): Promise<void> {
   if (result.success) unlockApp();
 }
 
+let unlockPrompt: Promise<void> | null = null;
+
+/**
+ * The lock screen's prompt, one at a time (a second call while one is open joins it): a device without a lock
+ * screen (no PIN, pattern or biometrics) can't authenticate, so it just unlocks (Kotlin `osAuthentication`).
+ */
+export function promptUnlock(): Promise<void> {
+  unlockPrompt ??= (async () => {
+    try {
+      const level = await LocalAuthentication.getEnrolledLevelAsync().catch(() => null);
+      if (level === LocalAuthentication.SecurityLevel.NONE) unlockApp();
+      else await authenticateToUnlock();
+    } finally {
+      unlockPrompt = null;
+    }
+  })();
+  return unlockPrompt;
+}
+
+/** A prompt is open (the device-credential screen is another activity: the app is in the background meanwhile). */
+export function isUnlockPromptOpen(): boolean {
+  return unlockPrompt != null;
+}
+
 export type EnableLockResult = 'confirmed' | 'cancelled' | 'no-device-lock';
 
 /**

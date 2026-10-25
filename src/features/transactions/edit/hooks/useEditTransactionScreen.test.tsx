@@ -1,7 +1,7 @@
 /**
  * The edit-transaction screen state end to end (Kotlin `EditTransactionViewModel` flows) on an in-memory database:
  * start (new / existing / no accounts), create + save, edit mode auto-save, transfer validation toasts, exchange-rate
- * card, pay planned payment, tags, delete.
+ * card, pay planned payment, tags, delete, back with unsaved changes ("Discard changes?").
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Instant, LocalDate, LocalTime, ZoneId } from '@js-joda/core';
@@ -14,6 +14,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { account, category, transaction } from '../../../../../test/featureFixtures';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../../test/stubs/expo-router';
+import { backHandlerStub } from '../../../../../test/stubs/react-native';
 import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
 import { prefs, PrefKey } from '@ivy/core/storage/prefs';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -455,5 +456,79 @@ describe('useEditTransactionScreen', () => {
     await settle();
     expect(screen.current().category?.name).toBe('Rent');
     expect(screen.current().categories.map((it) => it.name)).toContain('Rent');
+  });
+
+  /** A hardware back press; `true` = the screen handled it (no pop). */
+  async function pressBack(): Promise<boolean> {
+    let handled = false;
+    await act(async () => {
+      handled = backHandlerStub.press();
+    });
+    return handled;
+  }
+
+  it('back on an untouched new transaction closes right away (hardware back and the close button)', async () => {
+    const screen = await render(newScreen(EXPENSE, { accountId: USD, categoryId: FOOD }));
+    expect(await pressBack()).toBe(false); // not handled: Expo Router pops the screen
+    await act(async () => screen.current().close());
+    expect(screen.current().discardDialogVisible).toBe(false);
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('back on a changed new transaction asks "Discard changes?": Keep editing stays, Discard closes unsaved', async () => {
+    const before = (await transactions.findAll()).length;
+    const screen = await render(newScreen(EXPENSE, { accountId: USD }));
+    // a change undone is no change
+    await act(async () => screen.current().onTitleChanged('Taxi'));
+    await act(async () => screen.current().onTitleChanged(''));
+    expect(await pressBack()).toBe(false);
+
+    await act(async () => screen.current().onAmountChanged(7));
+    await settle();
+    expect(await pressBack()).toBe(true);
+    expect(screen.current().discardDialogVisible).toBe(true);
+    await act(async () => screen.current().keepEditing());
+    expect(screen.current().discardDialogVisible).toBe(false);
+    expect(screen.current().amount).toBe(7);
+    expect(routerStub.calls).toEqual([]);
+
+    await act(async () => screen.current().close());
+    expect(screen.current().discardDialogVisible).toBe(true);
+    await act(async () => {
+      screen.current().discard();
+      screen.current().discard();
+    });
+    expect(routerStub.calls).toEqual(['back']);
+    expect(await transactions.findAll()).toHaveLength(before);
+  });
+
+  it('a tag picked on a new transaction is a change too', async () => {
+    const screen = await render(newScreen(EXPENSE, { accountId: USD }));
+    await act(async () => screen.current().createTag('Work'));
+    await settle();
+    expect(await pressBack()).toBe(false);
+    await act(async () => screen.current().selectTag(screen.current().tags.find((it) => it.name === 'work')!));
+    await settle();
+    expect(await pressBack()).toBe(true);
+    expect(screen.current().discardDialogVisible).toBe(true);
+  });
+
+  it('edit mode: saved changes close right away; a change that could not be saved asks first', async () => {
+    const t = transaction(EXPENSE, USD, 9, null, { title: 'Lunch', dateTime: T2020 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    await act(async () => screen.current().onTitleChanged('Dinner'));
+    await settle();
+    expect((await transactions.findById(t.id))?.title).toBe('Dinner');
+    expect(await pressBack()).toBe(false);
+
+    // a zero amount is silently not saved
+    await act(async () => screen.current().onAmountChanged(0));
+    await settle();
+    expect(await pressBack()).toBe(true);
+    expect(screen.current().discardDialogVisible).toBe(true);
+    await act(async () => screen.current().discard());
+    expect(routerStub.calls).toEqual(['back']);
+    expect(await transactions.findById(t.id)).toMatchObject({ title: 'Dinner', amount: 9 });
   });
 });

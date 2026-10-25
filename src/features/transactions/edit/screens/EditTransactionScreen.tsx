@@ -229,7 +229,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
       topBar={
         <TopBar
           title={editMode ? 'Edit transaction' : 'New transaction'}
-          onBack={() => router.back()}
+          onBack={state.close}
           backIcon={Icons.Close}
           actions={
             editMode ? (
@@ -641,6 +641,16 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
           if (pendingAccount != null) state.onAccountChanged(pendingAccount);
           setPendingAccount(null);
         }}
+      />
+
+      <Dialog
+        visible={state.discardDialogVisible}
+        onDismiss={state.keepEditing}
+        title={t('discard_changes_title')}
+        confirmLabel={t('discard')}
+        cancelLabel={t('keep_editing')}
+        destructive
+        onConfirm={state.discard}
       />
 
       {/* Kotlin `ProgressModal`: loan data is recalculated in the background */}
