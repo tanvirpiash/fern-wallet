@@ -142,6 +142,7 @@ describe('useOnboardingScreen', () => {
       accountsImported: 0,
       categoriesImported: 0,
       failedRows: [],
+      duplicateRows: [],
     };
     // an empty backup: stay on the Drive screen
     await act(async () => restoredFromOnboarding(nothing));

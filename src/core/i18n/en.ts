@@ -76,6 +76,7 @@ export const en = {
   categories_imported: '%1$d categories',
   failed: 'Failed',
   rows_from_csv_not_recognized: '%1$d rows from the CSV file were not recognized',
+  rows_already_imported: '%1$d rows were already imported and were skipped',
   finish: 'Finish',
   add_description: 'Add description',
   description: 'Description',

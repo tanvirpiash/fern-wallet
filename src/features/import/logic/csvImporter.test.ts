@@ -155,6 +155,35 @@ describe('CSV importer', () => {
     expect(result.failedRows.map((it) => it.index)).toEqual([6, 7, 11]);
   });
 
+  it('an Ivy / Fern CSV keeps its transaction ids; importing it again skips those rows as duplicates', async () => {
+    const csv = readCsvResource('ivy-v2.csv');
+    const mapping = sourceMapping(ImportType.IVY, csv.split('\n')[0] ?? null);
+    await importSourceCsv(csv, mapping, noProgress);
+    const ids = (await queryAll<{ id: string }>('SELECT id FROM transactions')).map((it) => it.id);
+    expect(ids).toEqual(
+      expect.arrayContaining(['1b2c3d4e-0000-0000-0000-000000000001', '1b2c3d4e-0000-0000-0000-000000000002']),
+    );
+    const before = (await dumpWallet()) as { transactions: unknown[] };
+
+    const again = await importSourceCsv(csv, mapping, noProgress);
+    expect((again.duplicateRows ?? []).map((it) => it.index)).toEqual([2, 3]);
+    expect(again.failedRows).toEqual([]);
+    // the 4 rows without an id can't be told apart from new ones: they are imported again
+    expect(again.transactionsImported).toBe(4);
+    expect((await dumpWallet()).transactions).toHaveLength(before.transactions.length + 4);
+  });
+
+  it('a row repeated within the file (same id) is imported once', async () => {
+    const header = readCsvResource('ivy-v2.csv').split('\n')[0];
+    const row = readCsvResource('ivy-v2.csv').split('\n')[1];
+    const result = await importSourceCsv(
+      `${header}\n${row}\n${row}\n`,
+      sourceMapping(ImportType.IVY, header ?? null),
+      noProgress,
+    );
+    expect([result.transactionsImported, (result.duplicateRows ?? []).map((it) => it.index)]).toEqual([1, [3]]);
+  });
+
   it('reports progress: mapping is the first half, saving the second', async () => {
     const progress: number[] = [];
     const csv = readCsvResource('ktw-money-manager.csv');

@@ -23,7 +23,7 @@ import {
   parseMoment,
 } from './csvDates';
 import * as Crypto from 'expo-crypto';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
+import { findAllIds as findAllTransactionIds, TransactionType } from '@ivy/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@ivy/core/colors';
 import { Money } from '@ivy/core/money/decimal';
@@ -112,6 +112,8 @@ interface ImportRowsOptions<Row> {
   readonly content: (row: Row) => readonly string[];
   readonly join?: (transactions: readonly ImportedTransaction[]) => JoinResult;
   readonly onProgress: ProgressListener;
+  /** the row's transaction id (Ivy / Fern exports), null when it has none: a row whose id exists is a duplicate */
+  readonly idOf?: (row: Row) => string | null;
 }
 
 /**
@@ -130,10 +132,23 @@ async function importRowsNow<Row>(rows: readonly Row[], options: ImportRowsOptio
   const initialCategoriesCount = context.categoriesCount();
 
   const failedRows: FailedRow[] = [];
+  const duplicateRows: FailedRow[] = [];
   const mapped: ImportedTransaction[] = [];
+  // ids already in the wallet (deleted rows too) and those seen earlier in the file
+  const knownIds = options.idOf != null ? new Set(await findAllTransactionIds()) : new Set<string>();
   for (const [index, row] of rows.entries()) {
     const progressPercent = rowsCount > 0 ? index / rowsCount : 0.0;
     options.onProgress(progressPercent / 2);
+
+    const id = options.idOf?.(row) ?? null;
+    if (id != null) {
+      if (knownIds.has(id)) {
+        // already imported (NOTE: Kotlin ignored the id column, so importing a file again duplicated every row)
+        duplicateRows.push({ index: index + 2, content: options.content(row) });
+        continue;
+      }
+      knownIds.add(id);
+    }
 
     const transaction = await options.mapRow(row, context);
     if (transaction == null) {
@@ -152,11 +167,12 @@ async function importRowsNow<Row>(rows: readonly Row[], options: ImportRowsOptio
   }
 
   return {
-    rowsFound: rowsCount - mergedCount,
+    rowsFound: rowsCount - mergedCount - duplicateRows.length,
     transactionsImported: transactions.length,
     accountsImported: context.accountsCount() - initialAccountsCount,
     categoriesImported: context.categoriesCount() - initialCategoriesCount,
     failedRows,
+    duplicateRows,
   };
 }
 
@@ -269,7 +285,16 @@ export async function importSourceCsv(
     content: (row) => row,
     join: rowMapping.joinTransactions,
     onProgress,
+    idOf: (row) => csvTransactionId(row, rowMapping),
   });
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The row's transaction id (Ivy / Fern exports: the "ID" column), when it is a UUID. */
+function csvTransactionId(row: readonly string[], m: RowMapping): string | null {
+  const id = extract(row, m.id)?.trim() ?? null;
+  return id != null && UUID.test(id) ? id.toLowerCase() : null;
 }
 
 async function mapSourceRow(
@@ -335,7 +360,8 @@ async function mapSourceRow(
   checkDecimal(toAmount ?? amount);
   return m.transformTransaction(
     {
-      id: newTransactionId(),
+      // the export's id keeps a re-import from duplicating it (NOTE: Kotlin always made a new one)
+      id: csvTransactionId(row, m) ?? newTransactionId(),
       type,
       amount,
       accountId,

@@ -76,10 +76,33 @@ describe('onboarding / import screens render', () => {
             accountsImported: 1,
             categoriesImported: 0,
             failedRows: [{ index: 3, content: ['x', 'y'] }],
+            duplicateRows: [],
           },
         },
       }),
     );
     expect(texts(r)).toContain('#3');
+
+    // importing the same file again: every row already there → not a failure, the skipped rows are named
+    await act(async () =>
+      useCsvImport.setState({
+        status: {
+          _tag: 'Result',
+          importResult: {
+            rowsFound: 0,
+            transactionsImported: 0,
+            accountsImported: 0,
+            categoriesImported: 0,
+            failedRows: [],
+            duplicateRows: [
+              { index: 2, content: ['a'] },
+              { index: 3, content: ['b'] },
+            ],
+          },
+        },
+      }),
+    );
+    expect(texts(r)).toContain('2 rows were already imported and were skipped');
+    expect(texts(r)).toContain('Success');
   });
 });

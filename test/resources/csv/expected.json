@@ -51,7 +51,8 @@
             ""
           ]
         }
-      ]
+      ],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -273,7 +274,8 @@
       "transactionsImported": 6,
       "accountsImported": 3,
       "categoriesImported": 3,
-      "failedRows": []
+      "failedRows": [],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -509,7 +511,8 @@
             "5"
           ]
         }
-      ]
+      ],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -600,7 +603,8 @@
       "transactionsImported": 3,
       "accountsImported": 2,
       "categoriesImported": 2,
-      "failedRows": []
+      "failedRows": [],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -743,7 +747,8 @@
             "me"
           ]
         }
-      ]
+      ],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -861,7 +866,8 @@
       "transactionsImported": 4,
       "accountsImported": 1,
       "categoriesImported": 2,
-      "failedRows": []
+      "failedRows": [],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -1014,7 +1020,8 @@
             ""
           ]
         }
-      ]
+      ],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -1124,7 +1131,8 @@
             ""
           ]
         }
-      ]
+      ],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -1233,7 +1241,8 @@
       "transactionsImported": 3,
       "accountsImported": 1,
       "categoriesImported": 1,
-      "failedRows": []
+      "failedRows": [],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -1355,7 +1364,8 @@
             "Free"
           ]
         }
-      ]
+      ],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -1473,7 +1483,8 @@
       "transactionsImported": 4,
       "accountsImported": 2,
       "categoriesImported": 1,
-      "failedRows": []
+      "failedRows": [],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -1693,7 +1704,8 @@
             ""
           ]
         }
-      ]
+      ],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [
@@ -1894,7 +1906,8 @@
             ""
           ]
         }
-      ]
+      ],
+      "duplicateRows": []
     },
     "wallet": {
       "accounts": [

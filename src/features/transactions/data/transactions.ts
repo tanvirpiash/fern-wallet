@@ -349,6 +349,11 @@ export async function findAllSkippedPlanned(): Promise<Transaction[]> {
   );
 }
 
+/** Every transaction id, deleted rows included (the CSV import's duplicate check). */
+export async function findAllIds(): Promise<string[]> {
+  return (await queryAll<{ id: string }>('SELECT id FROM transactions')).map((it) => it.id);
+}
+
 export async function findById(id: string): Promise<Transaction | null> {
   return findOne('SELECT * FROM transactions WHERE id = :id', { id });
 }
