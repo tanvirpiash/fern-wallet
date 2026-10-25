@@ -33,7 +33,7 @@ export function LoanCard({ data, account, onPress, onLongPress, style }: LoanCar
     <Card onPress={onPress} onLongPress={onLongPress} accessibilityLabel={loan.name} style={[{ gap: space.m }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <ItemIcon iconName={loan.icon ?? 'loan'} color={loan.color} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="h3" numberOfLines={1}>
             {loan.name}
           </FText>

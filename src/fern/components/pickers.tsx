@@ -16,6 +16,8 @@ import {
   Button,
   Divider,
   EmptyState,
+  GroupedRow,
+  groupPosition,
   Icon,
   Icons,
   ItemIcon,
@@ -26,6 +28,7 @@ import {
   Sheet,
   Tappable,
   useFern,
+  type GroupPosition,
 } from '@ivy/fern/ui';
 import { toLowerCaseLocal, isBlank } from '@ivy/core/text';
 import { AccountRow } from './accounts';
@@ -45,7 +48,7 @@ function useListHeight(fraction = 0.62): number {
 
 type CurrencyItem =
   | { readonly kind: 'letter'; readonly key: string; readonly letter: string }
-  | { readonly kind: 'currency'; readonly key: string; readonly currency: CurrencyInfo };
+  | { readonly kind: 'currency'; readonly key: string; readonly currency: CurrencyInfo; readonly pos: GroupPosition };
 
 /** Kotlin `CurrencyList`: filter by code/name prefix, sort by code, crypto last, letter dividers. */
 function currencyItems(all: readonly CurrencyInfo[], query: string): CurrencyItem[] {
@@ -54,17 +57,26 @@ function currencyItems(all: readonly CurrencyInfo[], query: string): CurrencyIte
     .filter((it) => isBlank(q) || toLowerCaseLocal(it.code).startsWith(q) || toLowerCaseLocal(it.name).startsWith(q))
     .sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))
     .sort((a, b) => Number(a.isCrypto) - Number(b.isCrypto));
-  const out: CurrencyItem[] = [];
-  let last: string | null = null;
+  // one card group per letter (`GroupedRow` positions)
+  const groups: { letter: string; currencies: CurrencyInfo[] }[] = [];
   for (const c of filtered) {
     const letter = c.isCrypto ? t('crypto') : (Array.from(c.code)[0] ?? '');
-    if (letter !== last) {
-      out.push({ kind: 'letter', key: `l:${letter}`, letter });
-      last = letter;
-    }
-    out.push({ kind: 'currency', key: `c:${c.code}:${String(c.isCrypto)}`, currency: c });
+    const lastGroup = groups.at(-1);
+    if (lastGroup?.letter === letter) lastGroup.currencies.push(c);
+    else groups.push({ letter, currencies: [c] });
   }
-  return out;
+  return groups.flatMap(({ letter, currencies }) => [
+    { kind: 'letter', key: `l:${letter}`, letter } as const,
+    ...currencies.map(
+      (c, i) =>
+        ({
+          kind: 'currency',
+          key: `c:${c.code}:${String(c.isCrypto)}`,
+          currency: c,
+          pos: groupPosition(i, currencies.length),
+        }) as const,
+    ),
+  ]);
 }
 
 export interface CurrencyListProps {
@@ -103,15 +115,16 @@ export function CurrencyList({
         initialNumToRender={20}
         renderItem={({ item }) =>
           item.kind === 'letter' ? (
-            <SectionHeader title={item.letter} style={{ paddingTop: space.m, paddingBottom: 0, minHeight: 32 }} />
+            <SectionHeader title={item.letter} style={{ paddingTop: space.l, paddingBottom: space.s, minHeight: 32 }} />
           ) : (
-            <ListRow
-              title={item.currency.code}
-              subtitle={item.currency.name}
-              selected={item.currency.code === selected}
-              onPress={() => onSelect(item.currency.code, item.currency)}
-              style={{ paddingHorizontal: space.s, minHeight: 56, paddingVertical: space.s }}
-            />
+            <GroupedRow position={item.pos} dividerInset={space.l}>
+              <ListRow
+                title={item.currency.code}
+                subtitle={item.currency.name}
+                selected={item.currency.code === selected}
+                onPress={() => onSelect(item.currency.code, item.currency)}
+              />
+            </GroupedRow>
           )
         }
         ListEmptyComponent={
@@ -244,18 +257,19 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
 // ---------------------------------------------------------------- colors
 
 function Swatch({ color, selected, onPress }: { color: number; selected: boolean; onPress: () => void }): ReactNode {
-  const { colors } = useFern();
+  const { colors, radius, touch } = useFern();
   const hex = argbToHex(color).slice(0, 7);
   return (
     <Tappable
       onPress={onPress}
       borderless
+      hitSlop={(touch - 44) / 2}
       accessibilityLabel={`Color ${hex}`}
       accessibilityState={{ selected }}
       style={{
         width: 44,
         height: 44,
-        borderRadius: 22,
+        borderRadius: radius.pill,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 2,
@@ -266,7 +280,7 @@ function Swatch({ color, selected, onPress }: { color: number; selected: boolean
         style={{
           width: 34,
           height: 34,
-          borderRadius: 17,
+          borderRadius: radius.pill,
           backgroundColor: hex,
           alignItems: 'center',
           justifyContent: 'center',

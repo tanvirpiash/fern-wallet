@@ -1,5 +1,5 @@
 /**
- * Fern selection controls: Chip, Segmented, Switch, Checkbox, Radio, RadioRow.
+ * Fern selection controls: Chip, Segmented, Switch, Checkbox, Radio, RadioRow, SwitchRow.
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
@@ -22,31 +22,49 @@ export interface ChipProps {
   leading?: ReactNode;
   /** small × to remove (filter chips) */
   onRemove?: () => void;
+  /** screen-reader label when it differs from the visible `label` (default: `label`) */
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-/** 36 dp tall; the touch target is 48 dp (vertical hit slop). */
-export function Chip({ label, selected, onPress, onLongPress, icon, leading, onRemove, style }: ChipProps): ReactNode {
-  const { colors, radius } = useFern();
+const CHIP_HEIGHT = 36;
+
+/** 36 dp tall pill; the touch target is 48 dp (vertical hit slop). */
+export function Chip({
+  label,
+  selected,
+  onPress,
+  onLongPress,
+  icon,
+  leading,
+  onRemove,
+  accessibilityLabel,
+  style,
+}: ChipProps): ReactNode {
+  const { colors, radius, space, touch } = useFern();
   const fg = selected ? colors.onPrimarySoft : colors.text;
+  const slop = (touch - CHIP_HEIGHT) / 2;
+  // the × is 14 dp + padding: its touch target is 48 dp tall too
+  const removeSlop = (touch - (14 + space.xs * 2)) / 2;
   return (
     <Tappable
       onPress={onPress}
       onLongPress={onLongPress}
       disabled={!onPress && !onLongPress}
-      hitSlop={{ top: 6, bottom: 6 }}
-      accessibilityLabel={label}
+      hitSlop={{ top: slop, bottom: slop }}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       style={[
         {
-          height: 36,
-          paddingLeft: icon || leading ? 10 : 14,
-          paddingRight: onRemove ? 6 : 14,
+          height: CHIP_HEIGHT,
+          paddingLeft: icon || leading ? space.m : space.l,
+          paddingRight: onRemove ? space.xs : space.l,
           borderRadius: radius.pill,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 6,
+          justifyContent: 'center',
+          gap: space.s,
           backgroundColor: selected ? colors.primarySoft : colors.surface,
           borderWidth: 1,
           borderColor: selected ? colors.primarySoft : colors.border,
@@ -63,9 +81,9 @@ export function Chip({ label, selected, onPress, onLongPress, icon, leading, onR
         <Tappable
           onPress={onRemove}
           borderless
-          hitSlop={8}
+          hitSlop={{ top: removeSlop, bottom: removeSlop, left: space.xs, right: space.m }}
           accessibilityLabel={`Remove ${label}`}
-          style={{ padding: 4 }}
+          style={{ padding: space.xs }}
         >
           <Icon icon={Icons.Close} size={14} color={fg} />
         </Tappable>
@@ -96,13 +114,13 @@ export function Segmented<T extends string>({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
-  const { colors, radius, motion, elevation } = useFern();
+  const { colors, radius, space, motion, touch } = useFern();
   const [width, setWidth] = useState(0);
   const index = Math.max(
     0,
     options.findIndex((o) => o.value === value),
   );
-  const pad = 4;
+  const pad = space.xs;
   const segW = width > 0 ? (width - pad * 2) / options.length : 0;
   const x = useSharedValue(0);
   useEffect(() => {
@@ -116,7 +134,7 @@ export function Segmented<T extends string>({
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={[
         {
-          height: 44,
+          height: touch,
           borderRadius: radius.pill,
           backgroundColor: colors.surfaceAlt,
           padding: pad,
@@ -136,10 +154,10 @@ export function Segmented<T extends string>({
               bottom: pad,
               width: segW,
               borderRadius: radius.pill,
+              // flat with a hairline (no shadow: only floating things cast one)
               backgroundColor: colors.surface,
-              ...elevation.float,
-              elevation: 2,
-              shadowOpacity: 0.08,
+              borderWidth: 1,
+              borderColor: colors.border,
             },
             thumb,
           ]}
@@ -154,11 +172,12 @@ export function Segmented<T extends string>({
             onPress={() => onChange(o.value)}
             disabled={disabled}
             scale={false}
+            hitSlop={{ top: pad, bottom: pad }}
             rippleColor="transparent"
             accessibilityRole="tab"
             accessibilityLabel={o.label}
             accessibilityState={{ selected: active }}
-            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s }}
           >
             {o.icon && <Icon icon={o.icon} size={16} color={fg} />}
             <FText variant="label" color={fg} numberOfLines={1}>
@@ -185,7 +204,7 @@ export function Switch({
   /** accessibility label */
   label?: string;
 }): ReactNode {
-  const { colors, motion } = useFern();
+  const { colors, motion, radius } = useFern();
   const p = useSharedValue(value ? 1 : 0);
   useEffect(() => {
     p.set(withSpring(value ? 1 : 0, motion.spring.snappy));
@@ -200,28 +219,15 @@ export function Switch({
       disabled={disabled}
       scale={false}
       borderless
-      hitSlop={8}
+      hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
       style={{ opacity: disabled ? 0.4 : 1 }}
     >
-      <Animated.View style={[{ width: 48, height: 28, borderRadius: 14, justifyContent: 'center' }, track]}>
+      <Animated.View style={[{ width: 48, height: 28, borderRadius: radius.pill, justifyContent: 'center' }, track]}>
         <Animated.View
-          style={[
-            {
-              width: 24,
-              height: 24,
-              borderRadius: 12,
-              backgroundColor: '#FFFFFF',
-              elevation: 2,
-              shadowColor: '#000',
-              shadowOpacity: 0.15,
-              shadowRadius: 2,
-              shadowOffset: { width: 0, height: 1 },
-            },
-            thumb,
-          ]}
+          style={[{ width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.knob }, thumb]}
         />
       </Animated.View>
     </Tappable>
@@ -242,11 +248,11 @@ export function Checkbox({
   label?: string;
   disabled?: boolean;
 }): ReactNode {
-  const { colors } = useFern();
+  const { colors, radius } = useFern();
   const box: ViewStyle = {
     width: 24,
     height: 24,
-    borderRadius: 7,
+    borderRadius: radius.xs,
     borderWidth: checked ? 0 : 2,
     borderColor: colors.borderStrong,
     backgroundColor: checked ? colors.primary : 'transparent',
@@ -257,7 +263,7 @@ export function Checkbox({
   const check = checked && <Icon icon={Icons.Check} size={16} color={colors.onPrimary} strokeWidth={3} />;
   if (!onChange) {
     return (
-      <View style={box} importantForAccessibility="no-hide-descendants">
+      <View collapsable={false} style={box} importantForAccessibility="no-hide-descendants">
         {check}
       </View>
     );
@@ -288,20 +294,22 @@ export function Radio({
   onPress?: () => void;
   label?: string;
 }): ReactNode {
-  const { colors } = useFern();
+  const { colors, radius } = useFern();
   const ring: ViewStyle = {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: radius.pill,
     borderWidth: 2,
     borderColor: selected ? colors.primary : colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   };
-  const dot = selected && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary }} />;
+  const dot = selected && (
+    <View style={{ width: 12, height: 12, borderRadius: radius.pill, backgroundColor: colors.primary }} />
+  );
   if (!onPress) {
     return (
-      <View style={ring} importantForAccessibility="no-hide-descendants">
+      <View collapsable={false} style={ring} importantForAccessibility="no-hide-descendants">
         {dot}
       </View>
     );
@@ -355,6 +363,51 @@ export function RadioRow({
       disabled={disabled}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
+      style={style}
+    />
+  );
+}
+
+// ---------------------------------------------------------------- SwitchRow
+
+/**
+ * An on/off option row: icon tile (or `leading`), a title that may wrap (`titleLines`, default 2), subtitle and a
+ * `Switch` on the right. The whole row toggles (a11y role `switch`, `checked`). Same paddings as `ListRow`.
+ */
+export function SwitchRow({
+  title,
+  subtitle,
+  icon,
+  leading,
+  value,
+  onChange,
+  disabled,
+  titleLines = 2,
+  style,
+}: {
+  title: string;
+  subtitle?: string | null;
+  /** a plain icon in a neutral tile */
+  icon?: FernIcon;
+  leading?: ReactNode;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+  titleLines?: number;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  return (
+    <ListRow
+      title={title}
+      titleLines={titleLines}
+      subtitle={subtitle}
+      icon={icon}
+      leading={leading}
+      trailing={<Switch value={value} onChange={onChange} disabled={disabled} label={title} />}
+      onPress={() => onChange(!value)}
+      disabled={disabled}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
       style={style}
     />
   );

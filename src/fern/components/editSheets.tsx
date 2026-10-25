@@ -10,7 +10,7 @@
 import { useState, type ReactNode } from 'react';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
 import type { Category } from '@ivy/features/categories/data/categories';
-import { Button, Card, Icons, ListRow, Sheet, Switch, useFern } from '@ivy/fern/ui';
+import { Button, Icons, ListGroup, ListRow, Sheet, Switch, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { isNotNullOrBlank } from '@ivy/core/text';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
@@ -152,7 +152,7 @@ function AccountEditSheetBody({
           onPress={() => setAmountOpen(true)}
         />
 
-        <Card padding={0} style={{ marginTop: space.m }}>
+        <ListGroup style={{ marginTop: space.m }}>
           <ListRow
             title={t('choose_currency')}
             icon={Icons.Coins}
@@ -166,7 +166,7 @@ function AccountEditSheetBody({
             trailing={<Switch value={includeInBalance} onChange={setIncludeInBalance} label={t('include_account')} />}
             onPress={() => setIncludeInBalance(!includeInBalance)}
           />
-        </Card>
+        </ListGroup>
       </Sheet>
 
       <IconPicker

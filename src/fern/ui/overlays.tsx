@@ -171,14 +171,14 @@ export function Sheet({
                   alignSelf: 'center',
                   width: 40,
                   height: 4,
-                  borderRadius: 2,
+                  borderRadius: radius.pill,
                   backgroundColor: colors.borderStrong,
                   marginBottom: space.m,
                 }}
               />
               {(title != null || headerAction) && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingBottom: space.m }}>
-                  <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flex: 1, gap: space.xxs }}>
                     {title != null && <FText variant="h2">{title}</FText>}
                     {subtitle != null && (
                       <FText variant="body" color="textMuted">

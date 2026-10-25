@@ -3,16 +3,28 @@
  * (`ListGroup` for static cards of rows, `GroupedRow` + `groupPosition` for card groups rendered row by row in a
  * FlatList).
  */
-import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { Image, View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
+import { Children, Fragment, isValidElement, use, type ReactNode } from 'react';
+import { Image, PixelRatio, View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { formatAmount, shortenAmount, shouldShortAmount } from '@ivy/core/money/format';
 import { drawables } from './drawables';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
-import { argbToHex, Card, Divider, FText, Icon, onColor, resolveColor, Tappable, type ColorRef } from './primitives';
+import {
+  argbToHex,
+  Card,
+  CardContext,
+  Divider,
+  FText,
+  Icon,
+  IconTile,
+  onColor,
+  resolveColor,
+  Tappable,
+  type ColorRef,
+} from './primitives';
 import { useFern } from './theme/FernTheme';
-import type { FernType } from './theme/tokens';
+import { tileRadius, type FernType } from './theme/tokens';
 
 // ---------------------------------------------------------------- ItemIcon
 
@@ -72,7 +84,8 @@ function DrawableGlyph({ name, size, tint }: { name: string; size: number; tint:
 /**
  * A user's category/account icon in a rounded tile tinted with the item's color.
  * `color` is the stored ARGB int (null → brand tint). `fallback` is shown when the icon name is unknown.
- * `neutral` draws a plain `surfaceAlt` tile with `tint` ink instead (no user color: "Unspecified", form fields).
+ * `neutral` draws a plain `surfaceAlt` tile with `tint` ink instead (no user color: "Unspecified", form fields);
+ * `background` changes that neutral fill (e.g. `incomeSoft` behind a transaction-type glyph). Radius: `tileRadius`.
  */
 export function ItemIcon({
   iconName,
@@ -81,6 +94,7 @@ export function ItemIcon({
   fallback = Icons.Categories,
   neutral,
   tint = 'text',
+  background,
   style,
 }: {
   iconName: string | null;
@@ -91,10 +105,13 @@ export function ItemIcon({
   neutral?: boolean;
   /** ink of a neutral tile (default `text`); a token name or `#RRGGBB` */
   tint?: ColorRef;
+  /** fill of a neutral tile (default `surfaceAlt`) */
+  background?: ColorRef;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
-  const { colors, radius } = useFern();
-  const bg = neutral ? colors.surfaceAlt : color != null ? argbToHex(color).slice(0, 7) : colors.primarySoft;
+  const { colors } = useFern();
+  const neutralBg = background != null ? resolveColor(colors, background) : colors.surfaceAlt;
+  const bg = neutral ? neutralBg : color != null ? argbToHex(color).slice(0, 7) : colors.primarySoft;
   const fg = neutral ? resolveColor(colors, tint) : color != null ? onColor(bg) : colors.onPrimarySoft;
   const drawable = customIconDrawable(iconName, size === 'l' ? 'l' : size === 'm' ? 'm' : 's');
   const tile = TILE[size];
@@ -104,7 +121,7 @@ export function ItemIcon({
         {
           width: tile,
           height: tile,
-          borderRadius: size === 'l' ? radius.l : size === 'm' ? radius.m : radius.s,
+          borderRadius: tileRadius(tile),
           backgroundColor: bg,
           alignItems: 'center',
           justifyContent: 'center',
@@ -196,10 +213,12 @@ export function MoneyText({
 
 export interface ListRowProps {
   title: string;
+  /** max lines of the title (default 1; long option / switch labels wrap) */
+  titleLines?: number;
   subtitle?: string | null;
   /** an `ItemIcon`, `Icon` tile, avatar, checkbox… */
   leading?: ReactNode;
-  /** a plain icon in a neutral tile (settings-style rows) */
+  /** a plain icon in a neutral `IconTile` (40 dp, settings-style rows; `destructive` tints it `danger`) */
   icon?: FernIcon;
   /** right side: `MoneyText`, `Switch`, value text… */
   trailing?: ReactNode;
@@ -209,7 +228,8 @@ export interface ListRowProps {
   destructive?: boolean;
   /**
    * Picker state. `true`: tinted `primarySoft` background + a check after the trailing content; a11y `selected`.
-   * Leave undefined on rows that aren't choices.
+   * Leave undefined on rows that aren't choices. On its own the row is rounded `l` (tint and ripple); inside a card
+   * (`Card`, `ListGroup`, `GroupedRow`) it is full-bleed and the card clips the corners.
    */
   selected?: boolean;
   onPress?: () => void;
@@ -223,6 +243,7 @@ export interface ListRowProps {
 
 export function ListRow({
   title,
+  titleLines = 1,
   subtitle,
   leading,
   icon,
@@ -239,25 +260,15 @@ export function ListRow({
   style,
 }: ListRowProps): ReactNode {
   const { colors, radius, space } = useFern();
+  // In a card the row is full-bleed (the card clips its corners); on its own it is rounded like a card, so the pressed
+  // ripple and the `selected` tint never paint square corners.
+  const inCard = use(CardContext);
   const body = (
     <>
       {leading}
-      {icon && !leading && (
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: radius.s,
-            backgroundColor: destructive ? colors.dangerSoft : colors.surfaceAlt,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon icon={icon} size={20} color={destructive ? 'danger' : 'text'} />
-        </View>
-      )}
-      <View style={{ flex: 1, gap: 2 }}>
-        <FText variant="bodyStrong" color={destructive ? 'danger' : 'text'} numberOfLines={1}>
+      {icon && !leading && <IconTile icon={icon} tone={destructive ? 'danger' : 'neutral'} />}
+      <View style={{ flex: 1, gap: space.xxs }}>
+        <FText variant="bodyStrong" color={destructive ? 'danger' : 'text'} numberOfLines={titleLines}>
           {title}
         </FText>
         {subtitle ? (
@@ -284,9 +295,10 @@ export function ListRow({
       flexDirection: 'row',
       alignItems: 'center',
       gap: space.m,
+      borderRadius: inCard ? 0 : radius.l,
       opacity: disabled ? 0.45 : 1,
     },
-    selected && { backgroundColor: colors.primarySoft, borderRadius: radius.l },
+    selected && { backgroundColor: colors.primarySoft },
     style,
   ];
   const a11yState = selected != null ? { selected, ...accessibilityState } : accessibilityState;
@@ -306,7 +318,13 @@ export function ListRow({
       </Tappable>
     );
   }
-  return <View style={rowStyle}>{body}</View>;
+  // never flattened: the `selected` tint arrives later on a view that started without a background (Android dropped
+  // the rounded corners of such views → square highlight)
+  return (
+    <View collapsable={false} style={rowStyle}>
+      {body}
+    </View>
+  );
 }
 
 // ---------------------------------------------------------------- SectionHeader
@@ -345,7 +363,13 @@ export function SectionHeader({
       </FText>
       {trailing}
       {action && onAction && (
-        <Tappable onPress={onAction} borderless hitSlop={10} scale={false} accessibilityLabel={action}>
+        <Tappable
+          onPress={onAction}
+          borderless
+          hitSlop={{ top: 15, bottom: 15, left: 10, right: 10 }}
+          scale={false}
+          accessibilityLabel={action}
+        >
           <FText variant="label" color="primary">
             {action}
           </FText>
@@ -390,8 +414,14 @@ export function GroupedRow({
   const bottom = position === 'single' || position === 'last';
   return (
     <View
+      collapsable={false}
       style={[
         {
+          // Rows of one card are separate views. A row is rarely a whole number of physical pixels tall (64 dp + 1 dp
+          // hairline = 170.6 px at 2.625x), so two rows met at an anti-aliased edge: a light seam that also cut the side
+          // borders, and every row looked like its own square card. Each row after the first overlaps the previous one
+          // by one physical pixel, so the backgrounds and borders cover each other instead of meeting at a blended edge.
+          marginTop: top ? 0 : -1 / PixelRatio.get(),
           backgroundColor: colors.surface,
           borderColor: colors.border,
           borderLeftWidth: 1,
@@ -408,7 +438,7 @@ export function GroupedRow({
       ]}
     >
       {!top && <Divider inset={dividerInset} />}
-      {children}
+      <CardContext value>{children}</CardContext>
     </View>
   );
 }
@@ -431,7 +461,7 @@ export function ListGroup({
 }): ReactNode {
   const rows = Children.toArray(children).filter(isValidElement);
   return (
-    <Card padding={0} tone={tone} style={[{ overflow: 'hidden' }, style]}>
+    <Card padding={0} tone={tone} style={style}>
       {rows.map((row, i) => (
         <Fragment key={row.key ?? i}>
           {i > 0 && <Divider inset={inset} />}

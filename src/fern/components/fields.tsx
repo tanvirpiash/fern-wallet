@@ -11,7 +11,20 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { FText, Icon, Icons, ItemIcon, MoneyText, Tappable, TextField, useFern, type FernIcon } from '@ivy/fern/ui';
+import {
+  fieldHeight,
+  FText,
+  Icon,
+  Icons,
+  IconTile,
+  ItemIcon,
+  MoneyText,
+  Tappable,
+  TextField,
+  tileRadius,
+  useFern,
+  type FernIcon,
+} from '@ivy/fern/ui';
 import type { LocalDateTime } from '@js-joda/core';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { t } from '@ivy/core/i18n';
@@ -55,19 +68,28 @@ export function IconNameField({
   autoFocus,
   onPickIcon,
 }: IconNameFieldProps): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { colors, radius, space, touch } = useFern();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-      <Tappable onPress={onPickIcon} accessibilityLabel={t('choose_icon')} style={{ borderRadius: radius.m }}>
-        <ItemIcon iconName={icon ?? defaultIcon} color={color} />
+      {/* the pencil badge sits outside the tile (not clipped by its rounded corners, which clip the ripple) */}
+      <View>
+        <Tappable
+          onPress={onPickIcon}
+          accessibilityLabel={t('choose_icon')}
+          hitSlop={(touch - 44) / 2}
+          style={{ borderRadius: tileRadius(44) }}
+        >
+          <ItemIcon iconName={icon ?? defaultIcon} color={color} />
+        </Tappable>
         <View
+          pointerEvents="none"
           style={{
             position: 'absolute',
             right: -2,
             bottom: -2,
             width: 18,
             height: 18,
-            borderRadius: 9,
+            borderRadius: radius.pill,
             backgroundColor: colors.surfaceRaised,
             alignItems: 'center',
             justifyContent: 'center',
@@ -75,7 +97,7 @@ export function IconNameField({
         >
           <Icon icon={Icons.Edit} size={11} color="textMuted" />
         </View>
-      </Tappable>
+      </View>
       <TextField
         value={name}
         onChangeText={onName}
@@ -108,10 +130,11 @@ export function AmountField({
       onPress={onPress}
       accessibilityLabel={label}
       style={{
-        borderRadius: radius.l,
+        minHeight: fieldHeight,
+        borderRadius: radius.m,
         backgroundColor: colors.surfaceAlt,
         paddingHorizontal: space.l,
-        paddingVertical: space.l,
+        paddingVertical: space.m,
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.m,
@@ -133,7 +156,7 @@ export function AccountField({ account, onPress }: { account: Account | null; on
       onPress={onPress}
       accessibilityLabel={account != null ? `${t('account')} ${account.name}` : 'Choose account'}
       style={{
-        minHeight: 60,
+        minHeight: fieldHeight,
         borderRadius: radius.m,
         backgroundColor: colors.surfaceAlt,
         paddingHorizontal: space.l,
@@ -159,20 +182,7 @@ export function AccountField({ account, onPress }: { account: Account | null; on
         </>
       ) : (
         <>
-          <View
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: radius.s,
-              borderWidth: 1,
-              borderStyle: 'dashed',
-              borderColor: colors.borderStrong,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon icon={Icons.Wallet} size={16} color="textMuted" />
-          </View>
+          <IconTile icon={Icons.Wallet} size="s" background="surface" iconColor="textMuted" />
           <FText variant="bodyStrong" color="textMuted" style={{ flex: 1 }}>
             Choose account
           </FText>
@@ -203,7 +213,7 @@ function FieldTile({
       accessibilityLabel={accessibilityLabel}
       style={{
         flex: 1,
-        minHeight: 52,
+        minHeight: fieldHeight,
         borderRadius: radius.m,
         backgroundColor: colors.surfaceAlt,
         paddingHorizontal: space.l,

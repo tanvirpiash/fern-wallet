@@ -23,6 +23,7 @@ import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { Category } from '@ivy/features/categories/data/categories';
 import {
   Button,
+  Card,
   ColorDot,
   EmptyState,
   FText,
@@ -115,24 +116,25 @@ const TYPE_ICON: Record<TransactionType, FernIcon> = {
   [TransactionType.TRANSFER]: Icons.Transfer,
 };
 
-/** A neutral tile with the transaction-type glyph (no category). */
+const TYPE_SOFT = {
+  income: 'incomeSoft',
+  expense: 'expenseSoft',
+  transfer: 'transferSoft',
+  neutral: 'surfaceAlt',
+} as const;
+
+/** The transaction-type glyph in an item tile tinted by type (no category): same tile as the category `ItemIcon`. */
 function TypeTile({ type }: { type: TransactionType }): ReactNode {
-  const { colors, radius } = useFern();
   const kind = typeKind(type);
-  const bg = kind === 'income' ? colors.incomeSoft : kind === 'expense' ? colors.expenseSoft : colors.transferSoft;
   return (
-    <View
-      style={{
-        width: 44,
-        height: 44,
-        borderRadius: radius.m,
-        backgroundColor: bg,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Icon icon={TYPE_ICON[type]} size={22} color={kind} />
-    </View>
+    <ItemIcon
+      iconName={null}
+      color={null}
+      neutral
+      tint={kind}
+      background={TYPE_SOFT[kind]}
+      fallback={TYPE_ICON[type]}
+    />
   );
 }
 
@@ -231,7 +233,7 @@ export function TransactionRow({
           ) : (
             <TypeTile type={trn.type} />
           )}
-          <View style={{ flex: 1, gap: 2, minHeight: 44, justifyContent: 'center' }}>
+          <View style={{ flex: 1, gap: space.xxs, minHeight: 44, justifyContent: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.s }}>
               <FText variant="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>
                 {title}
@@ -405,21 +407,19 @@ export function DueSectionHeader({
   onSkipAll,
   style,
 }: DueSectionHeaderProps): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const upcoming = kind === 'upcoming';
   const title = upcoming ? t('upcoming') : t('overdue');
   return (
     <View style={[{ gap: space.s, paddingTop: space.s }, style]}>
-      <Tappable
+      <Card
+        tone={upcoming ? 'accent' : 'danger'}
         onPress={() => onExpandedChange(!expanded)}
         scale={false}
         accessibilityLabel={`${title}, ${count}`}
         accessibilityState={{ selected: expanded }}
         style={{
           minHeight: 56,
-          borderRadius: radius.l,
-          backgroundColor: upcoming ? colors.accentSoft : colors.dangerSoft,
-          paddingHorizontal: space.l,
           paddingVertical: space.m,
           flexDirection: 'row',
           alignItems: 'center',
@@ -441,7 +441,7 @@ export function DueSectionHeader({
           size={18}
           color={upcoming ? 'onAccentSoft' : 'danger'}
         />
-      </Tappable>
+      </Card>
       {expanded && onSkipAll && (
         <Button
           label={t('skip_all')}
@@ -547,7 +547,7 @@ export interface TransactionHistoryListProps {
   emptyIcon?: FernIcon;
   /** nothing loaded yet: skeleton rows instead of the empty state */
   loading?: boolean;
-  /** space below the last item (default 120: clears a FAB / bottom bar) */
+  /** space below the last item (default `space.fabClearance`: clears a FAB / bottom bar) */
   bottomInset?: number;
   listRef?: Ref<FlatList<HistoryListItem>>;
   /** any other FlatList prop (onScroll, refreshControl, contentContainerStyle…) */
@@ -582,7 +582,7 @@ export function TransactionHistoryList({
   emptyMessage,
   emptyIcon = Icons.Receipt,
   loading = false,
-  bottomInset = 120,
+  bottomInset,
   listRef,
   flatListProps,
 }: TransactionHistoryListProps): ReactNode {
@@ -657,7 +657,7 @@ export function TransactionHistoryList({
       keyboardShouldPersistTaps="handled"
       {...flatListProps}
       contentContainerStyle={[
-        { paddingHorizontal: space.gutter, paddingBottom: bottomInset },
+        { paddingHorizontal: space.gutter, paddingBottom: bottomInset ?? space.fabClearance },
         flatListProps?.contentContainerStyle,
       ]}
     />

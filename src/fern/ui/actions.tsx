@@ -35,7 +35,7 @@ function variantColors(colors: FernColors, v: ButtonVariant): VariantColors {
 }
 
 const HEIGHT: Record<ButtonSize, number> = { s: 36, m: 48, l: 56 };
-const PAD: Record<ButtonSize, number> = { s: 14, m: 20, l: 24 };
+const PAD: Record<ButtonSize, 'l' | 'xl' | 'xxl'> = { s: 'l', m: 'xl', l: 'xxl' };
 const ICON: Record<ButtonSize, number> = { s: 16, m: 18, l: 20 };
 
 export interface ButtonProps {
@@ -63,19 +63,22 @@ export function Button({
   fullWidth,
   style,
 }: ButtonProps): ReactNode {
-  const { colors, radius } = useFern();
+  const { colors, radius, space, touch } = useFern();
   const c = variantColors(colors, variant);
   const inactive = disabled || loading;
+  // a small button is 36 dp tall: the touch target grows to 48 dp through vertical hit slop
+  const slop = Math.max(0, (touch - HEIGHT[size]) / 2);
   return (
     <Tappable
       onPress={onPress}
       disabled={inactive}
       accessibilityLabel={label}
-      rippleColor={variant === 'primary' || variant === 'danger' ? 'rgba(255,255,255,0.18)' : undefined}
+      hitSlop={slop > 0 ? { top: slop, bottom: slop } : undefined}
+      rippleColor={variant === 'primary' || variant === 'danger' ? colors.rippleOnPrimary : undefined}
       style={[
         {
           height: HEIGHT[size],
-          paddingHorizontal: PAD[size],
+          paddingHorizontal: space[PAD[size]],
           borderRadius: radius.pill,
           backgroundColor: c.bg,
           borderWidth: c.border ? 1 : 0,
@@ -83,7 +86,7 @@ export function Button({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 8,
+          gap: space.s,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
           opacity: disabled ? 0.45 : 1,
         },
@@ -94,11 +97,11 @@ export function Button({
         <ActivityIndicator size="small" color={c.fg} />
       ) : (
         <>
-          {icon && <Icon icon={icon} size={ICON[size]} color={c.fg} strokeWidth={2.2} />}
+          {icon && <Icon icon={icon} size={ICON[size]} color={c.fg} />}
           <FText variant={size === 's' ? 'label' : 'bodyStrong'} color={c.fg} numberOfLines={1}>
             {label}
           </FText>
-          {iconRight && <Icon icon={iconRight} size={ICON[size]} color={c.fg} strokeWidth={2.2} />}
+          {iconRight && <Icon icon={iconRight} size={ICON[size]} color={c.fg} />}
         </>
       )}
     </Tappable>
@@ -131,10 +134,10 @@ export function IconButton({
   disabled,
   style,
 }: IconButtonProps): ReactNode {
-  const { colors } = useFern();
+  const { colors, touch } = useFern();
   const bg = variant === 'tonal' ? colors.surfaceAlt : variant === 'filled' ? colors.primary : 'transparent';
   const fg = color ?? (variant === 'filled' ? colors.onPrimary : colors.text);
-  const slop = Math.max(0, (48 - size) / 2);
+  const slop = Math.max(0, (touch - size) / 2);
   return (
     <Tappable
       onPress={onPress}
@@ -175,27 +178,30 @@ export interface FabProps {
 }
 
 export function Fab({ icon, label, onPress, onLongPress, extended, style }: FabProps): ReactNode {
-  const { colors, radius, elevation } = useFern();
+  const { colors, radius, space, elevation } = useFern();
+  // The shadow sits on the filled pill itself: its outline (rounded background) shapes the shadow, and it scales with
+  // the press. The outer view only takes the caller's layout `style`.
   return (
-    <View style={[{ borderRadius: radius.pill, ...elevation.float }, style]}>
+    <View style={style}>
       <Tappable
         onPress={onPress}
         onLongPress={onLongPress}
         accessibilityLabel={label}
-        rippleColor="rgba(255,255,255,0.2)"
+        rippleColor={colors.rippleOnPrimary}
         style={{
           height: 60,
           minWidth: 60,
-          paddingHorizontal: extended ? 22 : 0,
+          paddingHorizontal: extended ? space.xl : 0,
           borderRadius: radius.pill,
           backgroundColor: colors.primary,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 10,
+          gap: space.s,
+          ...elevation.float,
         }}
       >
-        <Icon icon={icon} size={26} color={colors.onPrimary} strokeWidth={2.4} />
+        <Icon icon={icon} size={24} color={colors.onPrimary} strokeWidth={2.4} />
         {extended && (
           <FText variant="bodyStrong" color={colors.onPrimary}>
             {label}

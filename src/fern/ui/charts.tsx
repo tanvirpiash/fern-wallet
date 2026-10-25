@@ -160,7 +160,7 @@ export function Legend({
   selectedKey?: string | null;
   onSelect?: (key: string | null) => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { colors, radius, space, touch } = useFern();
   const total = totalProp ?? segments.reduce((s, x) => s + Math.max(0, x.value), 0);
   return (
     <View style={{ gap: space.xs }}>
@@ -178,8 +178,9 @@ export function Legend({
               flexDirection: 'row',
               alignItems: 'center',
               gap: space.m,
+              minHeight: touch,
               paddingHorizontal: space.m,
-              paddingVertical: space.s + 2,
+              paddingVertical: space.s,
               borderRadius: radius.m,
               backgroundColor: selected ? colors.surfaceAlt : 'transparent',
             }}

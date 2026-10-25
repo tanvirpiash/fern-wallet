@@ -1,7 +1,7 @@
 /**
  * Fern primitives: text, icons, layout helpers, pressables, cards and user-color helpers.
  */
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode } from 'react';
 import {
   Pressable,
   Text,
@@ -16,7 +16,7 @@ import {
 import { createAnimatedComponent, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import type { FernIcon } from './icons';
 import { useFern } from './theme/FernTheme';
-import type { FernColors, FernType, space as spaceScale } from './theme/tokens';
+import { tileRadius, type FernColors, type FernType, type space as spaceScale } from './theme/tokens';
 
 // ---------------------------------------------------------------- colors
 
@@ -131,7 +131,7 @@ export function Icon({
 
 // ---------------------------------------------------------------- layout
 
-type SpaceKey = Exclude<keyof typeof spaceScale, 'gutter'>;
+type SpaceKey = Exclude<keyof typeof spaceScale, 'gutter' | 'fabClearance'>;
 type GapRef = SpaceKey | number;
 
 function gapValue(space: typeof spaceScale, g: GapRef | undefined): number | undefined {
@@ -213,7 +213,7 @@ export interface TappableProps {
   hitSlop?: number | Insets;
   accessibilityLabel?: string;
   accessibilityRole?: AccessibilityRole;
-  accessibilityState?: { selected?: boolean; checked?: boolean; disabled?: boolean };
+  accessibilityState?: { selected?: boolean; checked?: boolean; disabled?: boolean; expanded?: boolean };
   children?: ReactNode;
 }
 
@@ -262,54 +262,193 @@ export function Tappable({
 
 // ---------------------------------------------------------------- card
 
-export type CardTone = 'surface' | 'alt' | 'soft' | 'primary' | 'outline';
+/**
+ * True inside a card surface (`Card`, `ListGroup`, `GroupedRow`). Rows in a card go full-bleed (square pressed ripple and
+ * `selected` tint; the card clips its own rounded corners); rows outside a card are rounded on their own.
+ */
+export const CardContext = createContext(false);
+
+export type CardTone =
+  | 'surface'
+  | 'alt'
+  | 'soft'
+  | 'primary'
+  | 'outline'
+  | 'income'
+  | 'expense'
+  | 'transfer'
+  | 'accent'
+  | 'danger';
 
 export interface CardProps {
+  /**
+   * `surface` (default: white card + hairline), `alt` (sunken), `soft` (brand tint), `primary` (filled brand), `outline`,
+   * or a soft status tint: `income` / `expense` / `transfer` / `accent` (upcoming, warnings) / `danger` (overdue, errors)
+   */
   tone?: CardTone;
   padding?: GapRef;
   radius?: 'm' | 'l' | 'xl';
   onPress?: () => void;
   onLongPress?: () => void;
+  /** press-scale of a tappable card (default true) */
+  scale?: boolean;
+  /** a static card read as one element by screen readers (with `accessibilityLabel`); tappable cards always are */
+  accessible?: boolean;
   accessibilityLabel?: string;
+  accessibilityState?: { selected?: boolean; checked?: boolean; expanded?: boolean };
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }
 
+function cardToneStyle(colors: FernColors, tone: CardTone): ViewStyle {
+  switch (tone) {
+    case 'surface':
+      return { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border };
+    case 'alt':
+      return { backgroundColor: colors.surfaceAlt };
+    case 'soft':
+      return { backgroundColor: colors.primarySoft };
+    case 'primary':
+      return { backgroundColor: colors.primary };
+    case 'outline':
+      return { borderWidth: 1, borderColor: colors.borderStrong };
+    case 'income':
+      return { backgroundColor: colors.incomeSoft };
+    case 'expense':
+      return { backgroundColor: colors.expenseSoft };
+    case 'transfer':
+      return { backgroundColor: colors.transferSoft };
+    case 'accent':
+      return { backgroundColor: colors.accentSoft };
+    case 'danger':
+      return { backgroundColor: colors.dangerSoft };
+  }
+}
+
+/**
+ * The card surface (radius `l`, padding `l`). It always clips its children to its rounded corners (`overflow: hidden`),
+ * so full-bleed rows, ripples and images never paint square corners.
+ */
 export function Card({
   tone = 'surface',
   padding = 'l',
   radius: r = 'l',
   onPress,
   onLongPress,
+  scale,
+  accessible,
   accessibilityLabel,
+  accessibilityState,
   style,
   children,
 }: CardProps): ReactNode {
   const { colors, radius, space } = useFern();
-  const toneStyle: ViewStyle =
-    tone === 'surface'
-      ? { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }
-      : tone === 'alt'
-        ? { backgroundColor: colors.surfaceAlt }
-        : tone === 'soft'
-          ? { backgroundColor: colors.primarySoft }
-          : tone === 'primary'
-            ? { backgroundColor: colors.primary }
-            : { borderWidth: 1, borderColor: colors.borderStrong };
-  const base: ViewStyle = { borderRadius: radius[r], padding: gapValue(space, padding), ...toneStyle };
+  const base: ViewStyle = {
+    borderRadius: radius[r],
+    padding: gapValue(space, padding),
+    overflow: 'hidden',
+    ...cardToneStyle(colors, tone),
+  };
+  const body = <CardContext value>{children}</CardContext>;
   if (onPress || onLongPress) {
     return (
       <Tappable
         onPress={onPress}
         onLongPress={onLongPress}
+        scale={scale}
         accessibilityLabel={accessibilityLabel}
+        accessibilityState={accessibilityState}
         style={[base, style]}
       >
-        {children}
+        {body}
       </Tappable>
     );
   }
-  return <View style={[base, style]}>{children}</View>;
+  // never flattened (a flattened view that later gets a background loses its rounded corners on Android)
+  return (
+    <View
+      collapsable={false}
+      accessible={accessible}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={accessibilityState}
+      style={[base, style]}
+    >
+      {body}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- icon tile
+
+export type IconTileTone = 'neutral' | 'primary' | 'accent' | 'income' | 'expense' | 'transfer' | 'danger';
+export type IconTileSize = 's' | 'm' | 'l';
+
+/** Tile and glyph size per `IconTile` size (dp). The radius follows `tileRadius(size)`. */
+const ICON_TILE: Record<IconTileSize, { readonly tile: number; readonly glyph: number }> = {
+  s: { tile: 32, glyph: 16 },
+  m: { tile: 40, glyph: 20 },
+  l: { tile: 52, glyph: 24 },
+};
+
+/**
+ * An app icon (not a user category/account icon: that is `ItemIcon`) in a tinted tile: settings rows, info cards,
+ * action grids. `size` s 32 / m 40 (the `ListRow` icon tile) / l 52; one radius per size (`tileRadius`), or a circle
+ * with `round`. `filled` uses the solid tone color with readable ink instead of the soft tint.
+ */
+export function IconTile({
+  icon,
+  tone = 'neutral',
+  size = 'm',
+  filled,
+  round,
+  background,
+  iconColor,
+  style,
+}: {
+  icon: FernIcon;
+  tone?: IconTileTone;
+  size?: IconTileSize;
+  /** solid tone color (`primary`, `income`…) with `onColor` ink */
+  filled?: boolean;
+  /** a circle instead of the rounded square */
+  round?: boolean;
+  /** overrides the tile fill (token name or color), e.g. `surface` on a sunken card */
+  background?: ColorRef;
+  /** overrides the glyph ink */
+  iconColor?: ColorRef;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const { colors } = useFern();
+  const soft: Record<IconTileTone, { bg: string; fg: ColorRef }> = {
+    neutral: { bg: colors.surfaceAlt, fg: 'text' },
+    primary: { bg: colors.primarySoft, fg: 'onPrimarySoft' },
+    accent: { bg: colors.accentSoft, fg: 'onAccentSoft' },
+    income: { bg: colors.incomeSoft, fg: 'income' },
+    expense: { bg: colors.expenseSoft, fg: 'expense' },
+    transfer: { bg: colors.transferSoft, fg: 'transfer' },
+    danger: { bg: colors.dangerSoft, fg: 'danger' },
+  };
+  const solid = tone === 'neutral' ? colors.text : colors[tone];
+  const bg = background != null ? resolveColor(colors, background) : filled ? solid : soft[tone].bg;
+  const fg = iconColor ?? (filled ? onColor(solid) : soft[tone].fg);
+  const { tile, glyph } = ICON_TILE[size];
+  return (
+    <View
+      style={[
+        {
+          width: tile,
+          height: tile,
+          borderRadius: round ? tile / 2 : tileRadius(tile),
+          backgroundColor: bg,
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        style,
+      ]}
+    >
+      <Icon icon={icon} size={glyph} color={fg} strokeWidth={filled ? 2.4 : 2} />
+    </View>
+  );
 }
 
 // ---------------------------------------------------------------- user color
