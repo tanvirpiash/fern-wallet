@@ -73,6 +73,14 @@ describe('fern amount calculator — edge cases', () => {
     expect(type(nines.concat(['9']))).toBe('999999999999');
   });
 
+  it('backspace and long-press clear', () => {
+    expect(type(['1', '2', 'clear'])).toBe('');
+    expect(type(['5', 'plus', 'back'])).toBe('5');
+    expect(type(['dot', 'back', 'back'])).toBe('');
+    expect(type(['back'])).toBe('');
+    expect(type(['1', 'dot', '5', 'back', 'back', '2'])).toBe('12');
+  });
+
   it('decimal-exact arithmetic (no binary floating-point residue)', () => {
     expect(evaluate('0.1×3')).toBe(0.3);
     expect(evaluate('1.1+2.2')).toBe(3.3);

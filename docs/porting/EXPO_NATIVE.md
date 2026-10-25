@@ -41,7 +41,11 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   current-month selection (`updateTimeZone` in `appContext`) and reschedules the reminders. Tests pin the zone with
   `setClock({ zone })` or `test/timeZoneScenarios.ts` (incl. setting ≠ device). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
   with `BigDecimal` use `Money` (`@ivy/core/money/decimal`: value + scale, HALF_EVEN division); amount texts:
-  `@ivy/core/money/format` (`formatAmount(x, code)`), currencies: `@ivy/core/money/currency`.
+  `@ivy/core/money/format` (`formatAmount(x, code)`), currencies: `@ivy/core/money/currency`. Money rules beyond Kotlin
+  (2026-10-25): conversions divide with `Money.divPrecise` (34 digits; Kotlin's `/` kept the dividend's scale), sums
+  of user amounts that decide a state (exceeded, paid off, remaining) use `exactSum` (no 0.30000000000000004), a state
+  like "exceeded" needs at least one displayed cent (`displaysAsZero`), amount texts never show "-0.00", the keypad
+  computes in decimal and confirms the value rounded HALF_EVEN to the allowed decimals.
 - **IDs:** UUID strings (`Crypto.randomUUID()` from expo-crypto for new ids).
 
 ## Layout
