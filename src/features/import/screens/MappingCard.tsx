@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Badge, Button, Chip, FText, Icons, Segmented, TextField, useFern } from '@ivy/fern/ui';
+import { Badge, Button, Card, Chip, FText, Icons, Segmented, TextField, useFern } from '@ivy/fern/ui';
 import {
   DateMetadata,
   type ColumnMapping,
@@ -28,16 +28,15 @@ export function MappingCard<M>({
   /** metadata editor */
   children?: ReactNode;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { colors, space } = useFern();
   const failing = mapping.required && !status.success;
   const ring = failing ? colors.danger : status.success ? colors.primary : colors.border;
   return (
-    <View
+    <Card
+      padding={0}
       style={{
-        borderRadius: radius.l,
         borderWidth: failing || status.success ? 1.5 : 1,
         borderColor: ring,
-        backgroundColor: colors.surface,
         paddingVertical: space.l,
         gap: space.m,
       }}
@@ -87,28 +86,20 @@ export function MappingCard<M>({
             horizontal
             showsHorizontalScrollIndicator={false}
             nestedScrollEnabled
-            contentContainerStyle={{ paddingHorizontal: space.l, gap: space.xs }}
+            contentContainerStyle={{ paddingHorizontal: space.l, gap: space.s }}
           >
             {status.sampleValues.map((v, i) => (
-              <View
+              <Badge
                 key={i}
-                style={{
-                  paddingHorizontal: space.s,
-                  paddingVertical: space.xs,
-                  borderRadius: radius.xs,
-                  backgroundColor: status.success ? colors.primarySoft : colors.surfaceAlt,
-                  maxWidth: 160,
-                }}
-              >
-                <FText variant="caption" color={status.success ? 'onPrimarySoft' : 'textMuted'} numberOfLines={1}>
-                  {v === '' ? '—' : v}
-                </FText>
-              </View>
+                label={v === '' ? '—' : v}
+                tone={status.success ? 'primary' : 'neutral'}
+                style={{ maxWidth: 160 }}
+              />
             ))}
           </ScrollView>
         </View>
       )}
-    </View>
+    </Card>
   );
 }
 

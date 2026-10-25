@@ -8,12 +8,12 @@ import { CurrencyPicker, useOpenSession } from '@ivy/fern/components';
 import {
   AmountDisplay,
   Button,
-  Card,
   formatExpression,
   fromNumber,
   FText,
   Icons,
   Keypad,
+  ListGroup,
   ListRow,
   Sheet,
   useAmountInput,
@@ -73,7 +73,7 @@ function AddRateSheetBody({ visible, onDismiss, baseCurrency, onAdd }: AddRateSh
           />
         }
       >
-        <Card tone="alt" padding={0} style={{ overflow: 'hidden' }}>
+        <ListGroup tone="alt">
           <ListRow icon={Icons.Banknote} title={baseCurrency} subtitle="From · base currency" />
           <ListRow
             icon={Icons.ArrowRight}
@@ -82,7 +82,7 @@ function AddRateSheetBody({ visible, onDismiss, baseCurrency, onAdd }: AddRateSh
             onPress={() => setPickerOpen(true)}
             chevron
           />
-        </Card>
+        </ListGroup>
         <View style={{ marginTop: space.l }}>
           <FText variant="label" color="textMuted" align="center">
             {`1 ${baseCurrency} =`}

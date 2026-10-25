@@ -3,7 +3,7 @@
 // translate").
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Card, Checkbox, Divider, FText, Icons, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
+import { Button, Checkbox, FText, Icons, ListGroup, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
 import { useDisclaimerScreen } from '../hooks/useDisclaimerScreen';
 
 export function DisclaimerScreen(): ReactNode {
@@ -38,29 +38,28 @@ export function DisclaimerScreen(): ReactNode {
         Please read and agree to the following terms before using the app:
       </FText>
 
-      <Card padding={0}>
+      {/* ListGroup clips the rows' ripples to the card's rounded corners */}
+      <ListGroup inset={space.l}>
         {checkboxes.map((item, index) => (
-          <View key={index}>
-            {index > 0 && <Divider inset={space.l} />}
-            <Tappable
-              onPress={() => toggle(index)}
-              scale={false}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: item.checked }}
-              accessibilityLabel={item.text}
-              style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m, padding: space.l }}
-            >
-              <View style={{ paddingTop: 1 }}>
-                {/* display-only: the whole row is the checkbox (one tap target, one TalkBack node) */}
-                <Checkbox checked={item.checked} />
-              </View>
-              <FText variant="body" color={item.checked ? 'text' : 'textMuted'} style={{ flex: 1 }}>
-                {item.text}
-              </FText>
-            </Tappable>
-          </View>
+          <Tappable
+            key={index}
+            onPress={() => toggle(index)}
+            scale={false}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: item.checked }}
+            accessibilityLabel={item.text}
+            style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m, padding: space.l }}
+          >
+            <View style={{ paddingTop: space.xxs }}>
+              {/* display-only: the whole row is the checkbox (one tap target, one TalkBack node) */}
+              <Checkbox checked={item.checked} />
+            </View>
+            <FText variant="body" color={item.checked ? 'text' : 'textMuted'} style={{ flex: 1 }}>
+              {item.text}
+            </FText>
+          </Tappable>
         ))}
-      </Card>
+      </ListGroup>
     </Screen>
   );
 }

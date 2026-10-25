@@ -65,19 +65,26 @@ function PathCard({
   const { colors, radius, space } = useFern();
   const soft = tone === 'soft';
   return (
-    <Card tone={tone} onPress={onPress} accessibilityLabel={title} padding="xl">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
+    <Card
+      tone={tone}
+      onPress={onPress}
+      accessibilityLabel={title}
+      // same 1px edge as the surface card, so both cards line up
+      style={soft ? { borderWidth: 1, borderColor: colors.primarySoft } : undefined}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+        {/* the ItemIcon "m" tile (44, radius m); the recommended path is on the brand color */}
         <View
           style={{
-            width: 52,
-            height: 52,
+            width: 44,
+            height: 44,
             borderRadius: radius.m,
             backgroundColor: soft ? colors.primary : colors.surfaceAlt,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Icon icon={icon} size={26} color={soft ? colors.onPrimary : colors.text} />
+          <Icon icon={icon} size={22} color={soft ? 'onPrimary' : 'text'} />
         </View>
         <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="h3" color={soft ? 'onPrimarySoft' : 'text'}>
@@ -87,7 +94,7 @@ function PathCard({
             {subtitle}
           </FText>
         </View>
-        <Icon icon={Icons.ChevronRight} size={20} color={soft ? 'onPrimarySoft' : 'textSubtle'} />
+        <Icon icon={Icons.ChevronRight} size={18} color={soft ? 'onPrimarySoft' : 'textSubtle'} />
       </View>
     </Card>
   );

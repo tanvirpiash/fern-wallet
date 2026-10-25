@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Card, Divider, FText, Icon, Icons, ListRow, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
+import { Card, FText, Icon, Icons, ItemIcon, ListGroup, ListRow, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import { IMPORT_TYPES, importTypeListName, importTypeLogo, type ImportType } from '../logic/importType';
 import { Routes } from '@ivy/navigation/Screens';
 import { FlowTopBar, StepHeading } from '@ivy/features/onboarding/screens/components';
@@ -23,7 +23,7 @@ export function ImportFromStep({
   onSkip: () => void;
   onImportFrom: (type: ImportType) => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
 
   return (
     <Screen scroll topBar={<FlowTopBar onBack={onBack} hasSkip={hasSkip} onSkip={onSkip} />}>
@@ -33,24 +33,12 @@ export function ImportFromStep({
       />
 
       <Card
-        tone="outline"
         onPress={() => router.push(Routes.csv.href({ launchedFromOnboarding }))}
         accessibilityLabel={t('manual_csv_import')}
         style={{ marginTop: space.xxl }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: radius.m,
-              backgroundColor: colors.primarySoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon icon={Icons.Spreadsheet} size={22} color="onPrimarySoft" />
-          </View>
+          <ItemIcon iconName={null} color={null} fallback={Icons.Spreadsheet} />
           <View style={{ flex: 1, gap: space.xxs }}>
             <FText variant="bodyStrong">{t('manual_csv_import')}</FText>
             <FText variant="caption" color="textMuted">
@@ -62,19 +50,17 @@ export function ImportFromStep({
       </Card>
 
       <SectionHeader title="Apps" />
-      <Card padding={0}>
-        {IMPORT_TYPES.map((type, i) => (
-          <View key={type}>
-            {i > 0 && <Divider inset={space.l + 44 + space.m} />}
-            <ListRow
-              leading={<AppLogo source={importTypeLogo(type)} />}
-              title={importTypeListName(type)}
-              chevron
-              onPress={() => onImportFrom(type)}
-            />
-          </View>
+      <ListGroup inset={space.l + 44 + space.m}>
+        {IMPORT_TYPES.map((type) => (
+          <ListRow
+            key={type}
+            leading={<AppLogo source={importTypeLogo(type)} />}
+            title={importTypeListName(type)}
+            chevron
+            onPress={() => onImportFrom(type)}
+          />
         ))}
-      </Card>
+      </ListGroup>
     </Screen>
   );
 }
