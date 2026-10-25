@@ -1,29 +1,39 @@
-import * as LocalAuthentication from 'expo-local-authentication';
 import { useCallback, useEffect, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { t } from '@ivy/core/i18n';
 import { Button, FText, Icon, Icons, Screen, useFern } from '@ivy/fern/ui';
-import { authenticateToUnlock, unlockApp } from './appLock';
+import { isUnlockPromptOpen, promptUnlock } from './appLock';
 
 /**
- * The lock screen: prompts right away and on "Unlock". A device without a lock screen (no PIN, pattern or
- * biometrics) can't authenticate, so it just unlocks (Kotlin `osAuthentication`).
+ * The lock screen: prompts when shown, each time the app comes back to the foreground while locked (the lock can
+ * happen while it's away, or the prompt was cancelled before), and on "Unlock". A return from the prompt's own
+ * device-credential screen (PIN / pattern: another activity) doesn't prompt again: a cancel never loops.
  */
 export function AppLockedScreen(): ReactNode {
   const { colors, radius, space } = useFern();
 
   const authenticate = useCallback(() => {
-    void (async () => {
-      const level = await LocalAuthentication.getEnrolledLevelAsync().catch(() => null);
-      if (level === LocalAuthentication.SecurityLevel.NONE) unlockApp();
-      else await authenticateToUnlock();
-    })().catch((e: unknown) => {
+    promptUnlock().catch((e: unknown) => {
       // the prompt couldn't open (no activity, internal error): stays locked, "Unlock" tries again
       console.warn('[app-lock] authentication failed', e);
     });
   }, []);
 
-  useEffect(authenticate, [authenticate]);
+  useEffect(() => {
+    // in the background (e.g. started by a deep link), the prompt waits for the app to come to the foreground
+    if (AppState.currentState !== 'background') authenticate();
+    let last = AppState.currentState as string | null | undefined;
+    let leftDuringPrompt = false;
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next !== 'active' && last === 'active') leftDuringPrompt = isUnlockPromptOpen();
+      if (next === 'active' && last !== 'active') {
+        if (!leftDuringPrompt) authenticate();
+        leftDuringPrompt = false;
+      }
+      last = next;
+    });
+    return () => sub.remove();
+  }, [authenticate]);
 
   return (
     <Screen footer={<Button label={t('unlock')} icon={Icons.Fingerprint} onPress={authenticate} size="l" fullWidth />}>

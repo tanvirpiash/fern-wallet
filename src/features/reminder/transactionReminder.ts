@@ -65,7 +65,19 @@ export async function requestNotificationPermission(): Promise<boolean> {
   if (current.granted) return true;
   if (!current.canAskAgain) return false;
   await createChannel();
-  return (await Notifications.requestPermissionsAsync()).granted;
+  const granted = (await Notifications.requestPermissionsAsync()).granted;
+  prefs.setBoolean(PrefKey.notificationPermissionAsked, true);
+  return granted;
+}
+
+/**
+ * App start, onboarding done: users upgrading from Kotlin (onboarded there, never asked) get the prompt once while
+ * notifications are on. Not again after any prompt (here, at the end of onboarding or from Settings).
+ */
+export async function requestNotificationPermissionOnce(): Promise<void> {
+  if (prefs.getBoolean(PrefKey.notificationPermissionAsked, false)) return;
+  if (!prefs.getBoolean(PrefKey.showNotifications, true)) return;
+  await requestNotificationPermission();
 }
 
 // One rebuild / cancel at a time, in call order: interleaved runs could leave reminders scheduled after a later run

@@ -1,7 +1,7 @@
 /**
  * Edit planned payment state (Kotlin `EditPlannedViewModel` + the `onScreenStart` of `EditPlannedScreen`): the rule as
  * a form draft, the sheets / dialogs, and the actions. In edit mode every change saves right away (without closing);
- * Save validates, saves and closes.
+ * Save validates, saves and closes. Back with unsaved changes asks "Discard changes?" (user decision 2026-10-25).
  */
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -11,6 +11,7 @@ import { findAllCategories, type Category } from '@ivy/features/categories/logic
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import * as settings from '@ivy/features/settings/data/settings';
+import { useBackHandler } from '@ivy/navigation/routing';
 import { mandatoryFilled, type EditPlannedScreen } from '@ivy/navigation/Screens';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
@@ -57,6 +58,24 @@ function emptyForm(screen: EditPlannedScreen): FormFields {
     category: null,
     amount: 0.0,
   };
+}
+
+const text = (value: string | null): string | null => value?.trim() || null;
+
+/** What saving the form would store (blank texts = none): two forms with the same key need no save. */
+function savedKey(f: FormFields): string {
+  return JSON.stringify([
+    f.type,
+    f.startDate?.toString() ?? null,
+    f.intervalN,
+    f.intervalType,
+    f.oneTime,
+    text(f.title),
+    text(f.description),
+    f.account?.id ?? null,
+    f.category?.id ?? null,
+    f.amount,
+  ]);
 }
 
 const ruleDraft = (f: FormFields): RecurringRuleDraft => ({
@@ -109,6 +128,9 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
   const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
   const [categoryEdit, setCategoryEdit] = useState<CategoryEditDraft | null>(null);
   const [accountEditVisible, setAccountEditVisible] = useState(false);
+  const [discardDialogVisible, setDiscardDialogVisible] = useState(false);
+  // What is stored (edit mode, after each save) or the new form's defaults; the form differs = unsaved changes.
+  const [savedForm, setSavedForm] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -123,12 +145,17 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
       if (active) {
         formRef.current = loaded;
         setFormState(loaded);
+        // a new payment's defaults: its type and account; values handed over (Edit transaction → "add planned
+        // date") are the user's input
+        setSavedForm(
+          savedKey(editMode ? loaded : { ...loaded, amount: 0.0, category: null, title: null, description: null }),
+        );
       }
     })().catch((e: unknown) => console.error(e));
     return () => {
       active = false;
     };
-  }, [screen]);
+  }, [screen, editMode]);
 
   // Save / Delete close the screen once: a second tap while the first write ran (or the screen animated out)
   // regenerated the planned payments again and closed the screen below this one too. Failures reopen them.
@@ -151,6 +178,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     if (closeScreen && !startClosing()) return;
     try {
       await savePlannedRule(plannedRuleToSave(current));
+      setSavedForm(savedKey(current));
       if (closeScreen) router.back();
     } catch (e) {
       console.error(e); // e.printStackTrace()
@@ -169,6 +197,17 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
 
   const shown: FormFields = form ?? emptyForm(screen);
   const currency = shown.account != null ? (shown.account.currency ?? baseCurrency ?? '') : '';
+
+  /** The form differs from what is stored (a new one: from its defaults). */
+  const unsavedChanges = form != null && savedForm != null && savedKey(form) !== savedForm;
+  /** Back (hardware or the top bar's close): `true` = handled — the screen is closing, or the discard question. */
+  const onBack = (): boolean => {
+    if (closingRef.current) return true;
+    if (!unsavedChanges) return false;
+    setDiscardDialogVisible(true);
+    return true;
+  };
+  useBackHandler(onBack);
 
   return {
     editMode,
@@ -206,6 +245,18 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     },
     /** Save / Delete is closing the screen (their buttons are disabled) */
     closing,
+    unsavedChanges,
+    /** the top bar's close: like back */
+    close: () => {
+      if (!onBack()) router.back();
+    },
+    discardDialogVisible,
+    keepEditing: () => setDiscardDialogVisible(false),
+    /** "Discard": closes without saving (what is stored stays) */
+    discard: () => {
+      setDiscardDialogVisible(false);
+      if (startClosing()) router.back();
+    },
     createCategory: async (data: CreateCategoryData) => {
       const created = await createCategory(data);
       if (created != null) update({ category: created });

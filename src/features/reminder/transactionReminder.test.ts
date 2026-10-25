@@ -12,6 +12,7 @@ import {
   cancelTransactionReminders,
   followTransactionReminders,
   requestNotificationPermission,
+  requestNotificationPermissionOnce,
   scheduleTransactionReminders,
 } from './transactionReminder';
 
@@ -158,5 +159,34 @@ describe('transaction reminder', () => {
     expect(permissionStub.requests).toHaveLength(1);
     await scheduleTransactionReminders(NOW);
     expect(scheduledStub.size).toBe(14);
+  });
+
+  it('asks once at app start (upgraded from Kotlin, never asked): a dismissed prompt is not shown again', async () => {
+    permissionStub.status = 'undetermined';
+    permissionStub.answer = 'undetermined'; // dismissed: the system could still ask
+    await requestNotificationPermissionOnce();
+    expect(permissionStub.requests).toEqual([['transaction_reminder']]);
+    expect(prefs.getBoolean(PrefKey.notificationPermissionAsked, false)).toBe(true);
+    await requestNotificationPermissionOnce();
+    expect(permissionStub.requests).toHaveLength(1);
+  });
+
+  it('no prompt at app start when granted, when the system cannot ask, when notifications are off or asked before', async () => {
+    await requestNotificationPermissionOnce(); // granted
+    permissionStub.status = 'denied';
+    permissionStub.canAskAgain = false;
+    await requestNotificationPermissionOnce();
+    permissionStub.reset();
+    permissionStub.status = 'undetermined';
+    prefs.setBoolean(PrefKey.showNotifications, false);
+    await requestNotificationPermissionOnce();
+    expect(permissionStub.requests).toEqual([]);
+
+    // asked before (end of onboarding / Settings): not again at start
+    prefs.setBoolean(PrefKey.showNotifications, true);
+    permissionStub.answer = 'undetermined';
+    await requestNotificationPermission();
+    await requestNotificationPermissionOnce();
+    expect(permissionStub.requests).toHaveLength(1);
   });
 });

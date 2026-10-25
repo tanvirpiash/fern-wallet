@@ -1,4 +1,4 @@
-/** Edit planned payment: Save / Delete close the screen once (double tap). */
+/** Edit planned payment: Save / Delete close the screen once (double tap); back with unsaved changes asks first. */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { LocalDateTime } from '@js-joda/core';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { account } from '../../../../test/featureFixtures';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
+import { backHandlerStub } from '../../../../test/stubs/react-native';
 import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
 import * as accounts from '@ivy/features/accounts/data/accounts';
 import * as settings from '@ivy/features/settings/data/settings';
@@ -100,5 +101,91 @@ describe('useEditPlannedScreen', () => {
     await settle();
     expect(await rules.findById(rule!.id)).toBeNull();
     expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('back on an untouched new payment closes right away (hardware back and the close button)', async () => {
+    const state = await render(EditPlannedScreen({ plannedPaymentRuleId: null, type: TransactionType.EXPENSE }));
+    expect(state().unsavedChanges).toBe(false);
+    expect(backHandlerStub.press()).toBe(false); // not handled: Expo Router pops the screen
+    await act(async () => state().close());
+    expect(state().discardDialogVisible).toBe(false);
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('back on a changed new payment asks "Discard changes?": Keep editing stays, Discard closes without saving', async () => {
+    const before = (await rules.findAll()).length;
+    const state = await render(EditPlannedScreen({ plannedPaymentRuleId: null, type: TransactionType.EXPENSE }));
+    // a change undone is no change
+    await act(async () => state().updateTitle('Gym'));
+    await act(async () => state().updateTitle('  '));
+    expect(state().unsavedChanges).toBe(false);
+
+    await act(async () => state().updateAmount(30));
+    expect(state().unsavedChanges).toBe(true);
+    let handled = false;
+    await act(async () => {
+      handled = backHandlerStub.press();
+    });
+    expect(handled).toBe(true);
+    expect(state().discardDialogVisible).toBe(true);
+    await act(async () => state().keepEditing());
+    expect(state().discardDialogVisible).toBe(false);
+    expect(state().amount).toBe(30);
+    expect(routerStub.calls).toEqual([]);
+
+    await act(async () => state().close());
+    expect(state().discardDialogVisible).toBe(true);
+    await act(async () => {
+      state().discard();
+      state().discard();
+    });
+    expect(routerStub.calls).toEqual(['back']);
+    expect(await rules.findAll()).toHaveLength(before);
+  });
+
+  it('values handed over from Edit transaction ("add planned date") count as changes', async () => {
+    const state = await render(
+      EditPlannedScreen({ plannedPaymentRuleId: null, type: TransactionType.EXPENSE, amount: 12, accountId: USD }),
+    );
+    expect(state().unsavedChanges).toBe(true);
+    await act(async () => state().close());
+    expect(state().discardDialogVisible).toBe(true);
+    expect(routerStub.calls).toEqual([]);
+  });
+
+  it('edit mode: saved changes close right away; a change that could not be saved asks first', async () => {
+    const state0 = await render(
+      EditPlannedScreen({ plannedPaymentRuleId: null, type: TransactionType.EXPENSE, amount: 20, accountId: USD }),
+    );
+    await act(async () => {
+      state0().updateRule(LocalDateTime.parse('2030-02-01T10:00'), false, 1, IntervalType.MONTH);
+      state0().updateTitle('Phone');
+    });
+    await act(async () => state0().save());
+    await settle();
+    const [rule] = (await rules.findAll()).filter((it) => it.title === 'Phone');
+    await act(async () => renderer?.unmount());
+    routerStub.reset();
+    routerStub.stack = ['/main', '/planned-payments', '/edit-planned'];
+
+    const state = await render(EditPlannedScreen({ plannedPaymentRuleId: rule!.id, type: TransactionType.EXPENSE }));
+    expect(state().unsavedChanges).toBe(false);
+    await act(async () => state().updateTitle('Phone bill'));
+    await settle();
+    expect((await rules.findById(rule!.id))?.title).toBe('Phone bill');
+    expect(state().unsavedChanges).toBe(false);
+    expect(backHandlerStub.press()).toBe(false);
+
+    // amount 0 is invalid: not saved
+    await act(async () => state().updateAmount(0));
+    await settle();
+    expect(state().unsavedChanges).toBe(true);
+    await act(async () => {
+      backHandlerStub.press();
+    });
+    expect(state().discardDialogVisible).toBe(true);
+    await act(async () => state().discard());
+    expect(routerStub.calls).toEqual(['back']);
+    expect((await rules.findById(rule!.id))?.amount).toBe(20);
   });
 });

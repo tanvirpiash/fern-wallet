@@ -5,6 +5,7 @@ import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { AppLockGate } from './AppLockGate';
 import { AppLockedScreen } from './AppLockedScreen';
 import { unlockApp, useAppLock } from './appLock';
+import { appStateStub } from '../../../test/stubs/react-native';
 
 // By default a device with a fingerprint whose prompt is cancelled: the lock screen stays.
 const auth = vi.hoisted(() => ({
@@ -42,6 +43,7 @@ async function unmountGate(): Promise<void> {
 
 describe('AppLockGate', () => {
   beforeEach(() => {
+    appStateStub.emit('change', 'active');
     prefs.clear();
     useAppLock.setState({ locked: false });
     auth.level = () => Promise.resolve(3);
@@ -108,5 +110,64 @@ describe('AppLockGate', () => {
     expect(useAppLock.getState().locked).toBe(true);
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('coming back to the locked app prompts again (once); cancelling never loops', async () => {
+    prefs.setBoolean(PrefKey.lockApp, true);
+    await mountGate();
+    expect(auth.authenticate).toHaveBeenCalledTimes(1); // cancelled
+
+    await act(async () => {
+      appStateStub.emit('change', 'background');
+      appStateStub.emit('change', 'active');
+    });
+    expect(auth.authenticate).toHaveBeenCalledTimes(2); // cancelled again: no new prompt by itself
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(auth.authenticate).toHaveBeenCalledTimes(2);
+    expect(useAppLock.getState().locked).toBe(true);
+  });
+
+  it("the prompt's PIN / pattern screen (the app goes to the background) does not prompt again on return", async () => {
+    prefs.setBoolean(PrefKey.lockApp, true);
+    let answer!: (result: { success: boolean; error?: string }) => void;
+    auth.authenticate.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    await mountGate();
+    expect(auth.authenticate).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      appStateStub.emit('change', 'background'); // the device-credential activity
+      appStateStub.emit('change', 'active'); // back from it (cancelled)
+    });
+    await act(async () => answer({ success: false, error: 'user_cancel' }));
+    expect(auth.authenticate).toHaveBeenCalledTimes(1);
+    // "Unlock" while a prompt is open joins it
+    auth.authenticate.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    await act(async () => {
+      renderer!.root.findByProps({ label: 'Unlock' }).props.onPress();
+      renderer!.root.findByProps({ label: 'Unlock' }).props.onPress();
+    });
+    expect(auth.authenticate).toHaveBeenCalledTimes(2);
+    await act(async () => answer({ success: true }));
+    expect(useAppLock.getState().locked).toBe(false);
+  });
+
+  it('locked while away: the prompt shows when the app is back in the foreground, once', async () => {
+    prefs.setBoolean(PrefKey.lockApp, true);
+    appStateStub.emit('change', 'background');
+    await mountGate(); // started in the background (e.g. by a deep link)
+    expect(auth.authenticate).not.toHaveBeenCalled();
+    await act(async () => appStateStub.emit('change', 'active'));
+    expect(auth.authenticate).toHaveBeenCalledTimes(1);
+    await unmountGate();
+
+    // unlocked app, locked by the inactivity rule as it comes back (`followAppLock`): one prompt
+    await mountGate();
+    await act(async () => unlockApp());
+    auth.authenticate.mockClear();
+    await act(async () => {
+      appStateStub.emit('change', 'background');
+      useAppLock.setState({ locked: true });
+      appStateStub.emit('change', 'active');
+    });
+    expect(auth.authenticate).toHaveBeenCalledTimes(1);
   });
 });

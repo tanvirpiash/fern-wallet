@@ -1,7 +1,7 @@
 /**
  * Create / edit transaction state (Kotlin `EditTransactionViewModel`): the transaction being edited, what the screen
  * shows, and the actions. In edit mode every change saves right away (without closing, Kotlin `saveIfEditMode()`);
- * Add / Save validate, save and close.
+ * Add / Save validate, save and close. Back with unsaved changes asks "Discard changes?" (user decision 2026-10-25).
  *
  * The VM's mutable fields that async actions read (the loaded transaction, the trimmed-later title, the paid-for date,
  * "accounts changed", the base currency) live in a ref; what the screen renders lives in state mirrored by a ref, so
@@ -20,7 +20,7 @@ import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
 import { useFeature } from '@ivy/features/feature-flags/hooks/useFeature';
 import * as settings from '@ivy/features/settings/data/settings';
 import { toLowerCaseLocal } from '@ivy/core/text';
-import { resetTo } from '@ivy/navigation/routing';
+import { resetTo, useBackHandler } from '@ivy/navigation/routing';
 import { Routes, type EditTransactionScreen } from '@ivy/navigation/Screens';
 import { createAccount, type CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { createCategory, editCategory, type CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
@@ -126,6 +126,28 @@ interface Fields {
   tagSearch: number;
 }
 
+const text = (value: string | null): string | null => value?.trim() || null;
+
+/**
+ * What saving would store (blank texts = none; `tags` only for a new transaction, an existing one stores them when
+ * picked): the same key as what is stored / the new transaction's defaults = nothing to lose.
+ */
+function savedKey(s: EditTransactionState, title: string | null, tags: boolean): string {
+  return JSON.stringify([
+    s.transactionType,
+    text(title),
+    text(s.description),
+    s.dateTime?.toEpochMilli() ?? null,
+    s.dueDate?.toEpochMilli() ?? null,
+    s.account?.id ?? null,
+    s.toAccount?.id ?? null,
+    s.category?.id ?? null,
+    s.amount,
+    s.customExchangeRateState.convertedAmount,
+    tags ? [...s.transactionAssociatedTags].sort() : null,
+  ]);
+}
+
 /** Kotlin `closeScreen()`: back, or Main when there's nothing to go back to (opened from a launcher shortcut). */
 function closeScreen(): void {
   if (!router.canGoBack()) {
@@ -176,6 +198,9 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     tagSearch: 0,
   });
   const tagSearchTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  // What is stored (edit mode: after each save) or the new transaction's defaults; null until loaded.
+  const savedForm = useRef<string | null>(null);
+  const [discardDialogVisible, setDiscardDialogVisible] = useState(false);
   // An action that closes the screen runs (Add / Save / Pay / Duplicate / Delete). A second tap while the first write
   // ran or the screen animated out paid / duplicated again and closed the screen below this one too (the screen
   // under it, or Main's back exits the app). Only failures reopen the actions.
@@ -255,6 +280,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         customExchangeRateState: loadedExchangeRate(loaded, all, account, currency),
         displayLoanHelper,
       });
+      if (active) savedForm.current = savedKey(stateRef.current, f.title, !editMode);
     };
     launch(start());
     return () => {
@@ -262,7 +288,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       timers.forEach(clearTimeout);
       timers.clear();
     };
-  }, [screen]);
+  }, [screen, editMode]);
 
   // ---------------------------------------------------------------- helpers
 
@@ -279,6 +305,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     try {
       const s = stateRef.current;
       const f = fields.current;
+      const saving = savedKey(s, f.title, !editMode);
       f.loaded = transactionToSave(
         loadedTransaction(),
         {
@@ -308,6 +335,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       }
 
       await writeTransaction(loadedTransaction());
+      savedForm.current = saving;
 
       if (close) closeScreen();
     } catch (e) {
@@ -416,6 +444,19 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     saveIfEditMode();
   };
 
+  /** The form differs from what is stored (a new one: from its defaults). */
+  const hasUnsavedChanges = (): boolean =>
+    savedForm.current != null && savedKey(stateRef.current, fields.current.title, !editMode) !== savedForm.current;
+
+  /** Back (hardware or the top bar's close): `true` = handled — the screen is closing, or the discard question. */
+  const onBack = (): boolean => {
+    if (closingRef.current) return true;
+    if (!hasUnsavedChanges()) return false;
+    setDiscardDialogVisible(true);
+    return true;
+  };
+  useBackHandler(onBack);
+
   // ---------------------------------------------------------------- actions
 
   return {
@@ -423,6 +464,17 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     ...state,
     /** an action that closes the screen is running (its buttons are disabled) */
     closing,
+    /** the top bar's close: like back */
+    close: (): void => {
+      if (!onBack()) closeScreen();
+    },
+    discardDialogVisible,
+    keepEditing: (): void => setDiscardDialogVisible(false),
+    /** "Discard": closes without saving (what is stored stays) */
+    discard: (): void => {
+      setDiscardDialogVisible(false);
+      if (startClosing()) closeScreen();
+    },
     titleSuggestions: showTitleSuggestions ? state.titleSuggestions : [],
     accounts: accountList,
     categories,

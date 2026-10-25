@@ -31,6 +31,10 @@ export const PrefKey = {
   dataBackupCompleted: 'data_backup_completed',
   /** Fern only: the app's time zone (IANA id, e.g. `Asia/Dhaka`); absent = follow the device (`@ivy/core/time/clock`) */
   timeZone: 'time_zone',
+  /** Fern only: the onboarding step of a fresh setup in progress (`OnboardingStep`), resumed after a restart */
+  onboardingStep: 'onboarding_step',
+  /** Fern only: the notification permission prompt was shown once (`requestNotificationPermission`) */
+  notificationPermissionAsked: 'notification_permission_asked',
 } as const;
 
 export class PrefTypeError extends Error {
