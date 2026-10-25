@@ -559,6 +559,14 @@ Progress log:
   every state like Import; restore-only: no auto backup / "back up now", so an empty wallet's backup can't push a
   real one out of the 10 kept) → a restore with data hands back like a file import (`importFinished(true)` →
   currency step, which completes onboarding for a wallet with accounts) and closes; an empty backup keeps the screen.
+- 2026-10-25 **Keyboard over sheets** (user: does the keyboard push edit sheets out of view?): `Sheet` sat on the
+  keyboard (`bottom: keyboard`) but kept `maxHeight: 92%` of the window → tall sheets (New loan, budgets, accounts)
+  were pushed off the top. Now max height = window − keyboard − top inset. RN's Modal window is edge-to-edge
+  (`navigationBarTranslucent` → decorFitsSystemWindows false), so Android doesn't also resize it (no double offset).
+  Unverified until the walk: whether `keyboardDidShow` fires for a keyboard over a Modal window, and whether
+  `Screen` forms (Edit transaction) resize edge-to-edge. The walk now taps a text field in New account / Create
+  category / Create budget / New loan / Edit transaction and fails when the focused field, the title or the
+  Add/Save button is off screen or under the keyboard (IME position from `dumpsys window`; undetected → warning).
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive

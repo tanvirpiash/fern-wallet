@@ -55,10 +55,14 @@ function parseNodes(xml) {
       text: (a.text ?? '').trim(),
       desc: (a['content-desc'] ?? '').trim(),
       pkg: a.package,
+      cls: a.class ?? '',
+      focused: a.focused === 'true',
       checkable: a.checkable === 'true',
       checked: a.checked === 'true',
       clickable: a.clickable === 'true',
       enabled: a.enabled !== 'false',
+      top: y1,
+      bottom: y2,
       x: Math.round((x1 + x2) / 2),
       y: Math.round((y1 + y2) / 2),
       w: x2 - x1,
@@ -195,6 +199,61 @@ async function home() {
   if (await visible('Home', 3000)) await tap('Home', 2000);
 }
 
+// ---- Keyboard over sheets / forms -------------------------------------------------------------------------------
+
+// Top edge (px) of the visible soft keyboard, or null when it isn't shown / can't be read: the IME insets source
+// (`InsetsSource … type=ime frame=[…] visible=true`, Android 11+), else the InputMethod window's frame.
+function keyboardTop() {
+  const read = (...args) => {
+    try {
+      return adb('shell', 'dumpsys', ...args);
+    } catch {
+      return '';
+    }
+  };
+  const ime = [...read('window').matchAll(/type=ime[^\n]*?frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\][^\n]*?visible=true/g)]
+    .map((m) => Number(m[2]))
+    .filter((y) => y > 0);
+  if (ime.length > 0) return Math.min(...ime);
+  const dump = read('window', 'InputMethod');
+  if (!/isVisible=true|isOnScreen=true|mViewVisibility=0x0\b/.test(dump)) return null;
+  const tops = [...dump.matchAll(/(?:mFrame|frame)=\[(\d+),(\d+)\]\[(\d+),(\d+)\]/g)]
+    .map((m) => Number(m[2]))
+    .filter((y) => y > 0);
+  return tops.length > 0 ? Math.max(...tops) : null;
+}
+
+// Taps the first text field on screen, then checks that the keyboard didn't push the form out of view: the focused
+// field, the title and the action button (`buttons`) must be on screen and above the keyboard. Leaves the keyboard
+// closed again (back).
+async function checkKeyboard({ title, buttons = /^(Add|Save|Create)$/ }) {
+  const field = (await nodes()).find((n) => /EditText/.test(n.cls) && n.w > 0 && n.h > 0);
+  if (!field) throw new Error('no text field on screen');
+  adb('shell', 'input', 'tap', String(field.x), String(field.y));
+  await sleep(2000);
+  const kbTop = keyboardTop();
+  const list = await nodes();
+  const screenH = Math.max(...list.map((n) => n.bottom));
+  const limit = kbTop ?? screenH;
+  const problems = [];
+  // can't read the keyboard's position: check against the screen only, and say so in the report
+  if (kbTop == null) (report.warnings ??= []).push(`${title ?? 'form'}: keyboard position not detected`);
+  const focused = list.find((n) => n.focused && /EditText/.test(n.cls));
+  if (!focused) problems.push('focused field not found');
+  else if (focused.bottom > limit)
+    problems.push(`focused field under the keyboard (bottom ${focused.bottom} > ${limit})`);
+  const titleNode = title ? list.find((n) => matches(n, title)) : null;
+  if (title && !titleNode) problems.push(`title "${title}" not on screen`);
+  else if (titleNode && titleNode.top < 0) problems.push(`title pushed off the top (top ${titleNode.top})`);
+  const button = list.find((n) => matches(n, buttons) && n.w > 0 && n.h > 0);
+  if (!button) problems.push('action button not on screen');
+  else if (button.bottom > limit)
+    problems.push(`action button under the keyboard (bottom ${button.bottom} > ${limit})`);
+  await shot('keyboard');
+  await back(); // close the keyboard
+  if (problems.length > 0) throw new Error(problems.join('; '));
+}
+
 // Ticks every unchecked checkbox one at a time (re-reading the screen after each tap, so a tap can't be undone by a
 // nested or re-laid-out checkbox), then accepts.
 async function acceptDisclaimer() {
@@ -252,6 +311,7 @@ async function main() {
 
   await step('accounts-tab', () => tap('Accounts'));
   await step('add-account-sheet', () => tap('Add account'));
+  await step('keyboard-new-account', () => checkKeyboard({ title: 'New account' }));
   await home();
 
   await step('add-transaction-sheet', () => tap('Add transaction'));
@@ -267,12 +327,26 @@ async function main() {
     ['reports', 'Reports'],
     ['exchange-rates', 'Exchange rates'],
   ];
+  // screens with a create sheet that has a text field: the keyboard must not push the sheet out of view
+  const keyboardSheets = {
+    categories: ['Add category', 'Create category'],
+    budgets: ['Add budget', 'Create budget'],
+    loans: ['Add loan', 'New loan'],
+  };
   for (const [name, label] of moreItems) {
     await step(`more-${name}`, async () => {
       await tap('More');
       await tap(label);
       await sleep(1500);
     });
+    const sheet = keyboardSheets[name];
+    if (sheet) {
+      await step(`keyboard-${name}`, async () => {
+        await tap(sheet[0]);
+        await sleep(1200);
+        await checkKeyboard({ title: sheet[1] });
+      });
+    }
     await home();
   }
 
@@ -296,6 +370,12 @@ async function main() {
     // a new expense opens with the amount keypad on top ("Set")
     if (!(await find(/^(Add|Save|Set)$|Expense/, 15000)))
       throw new Error('no edit-transaction screen after the deep link');
+  });
+  // Edit transaction (a screen, not a sheet): close the amount keypad, then type in the title field
+  await step('keyboard-edit-transaction', async () => {
+    if (await visible('Set', 2000)) await back();
+    await sleep(800);
+    await checkKeyboard({ buttons: /^(Add|Save)$/ });
   });
   await home();
 

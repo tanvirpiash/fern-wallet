@@ -97,9 +97,14 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   const { mounted, progress } = usePresence(visible, motion.slow);
   const [height, setHeight] = useState(Dimensions.get('window').height);
+  // the Modal window's height (edge-to-edge: the whole screen; RN's Modal window doesn't resize for the IME)
+  const [areaHeight, setAreaHeight] = useState(Dimensions.get('window').height);
   const drag = useSharedValue(0);
-  // NOTE: verify on device that the Modal window doesn't also resize for the IME (would double the offset).
   const keyboard = useKeyboardHeight(mounted);
+  // The sheet sits on the keyboard, so it may only be as tall as the space above it, below the status bar: a
+  // window-relative 92% pushed the title and the first fields of tall sheets off the top of the screen.
+  const maxHeight =
+    keyboard > 0 ? Math.max(0, areaHeight - keyboard - insets.top - space.s) : Math.round(areaHeight * 0.92);
 
   useEffect(() => {
     if (visible) drag.set(0);
@@ -139,7 +144,10 @@ export function Sheet({
         if (dismissible) onDismiss();
       }}
     >
-      <GestureHandlerRootView style={StyleSheet.absoluteFill}>
+      <GestureHandlerRootView
+        style={StyleSheet.absoluteFill}
+        onLayout={(e) => setAreaHeight(e.nativeEvent.layout.height)}
+      >
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
           <Pressable
             style={StyleSheet.absoluteFill}
@@ -155,7 +163,7 @@ export function Sheet({
               left: 0,
               right: 0,
               bottom: keyboard,
-              maxHeight: '92%',
+              maxHeight,
               backgroundColor: colors.surfaceRaised,
               borderTopLeftRadius: radius.xl,
               borderTopRightRadius: radius.xl,
