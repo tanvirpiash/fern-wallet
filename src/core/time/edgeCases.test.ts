@@ -4,13 +4,15 @@
  * instants, relative day texts at 00:00 / 23:59 and the picker encodings.
  */
 import { Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@js-joda/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { initSelectedPeriod, resetAppContext, setSelectedPeriod, updateTimeZone, useAppContext } from '../appContext';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import {
   INSTANT_MAX_SAFE,
   INSTANT_MIN_SAFE,
   resetClock,
   setClock,
+  setPinnedZoneId,
   toLocalDate,
   toLocalDateTime,
   toUTC,
@@ -245,5 +247,52 @@ describe('12 / 24 h', () => {
     setUses24HourClock(true);
     expect(formatDateTime(LocalDateTime.of(2024, 6, 1, 0, 0), { weekDay: false, time: true })).toBe('Jun 1 00:00');
     expect(zone()).toEqual(ZoneOffset.UTC);
+  });
+});
+
+describe('switching the time zone setting', () => {
+  afterEach(() => {
+    setPinnedZoneId(null);
+    resetAppContext();
+    vi.restoreAllMocks();
+  });
+
+  it('a current-month selection follows "today" into the new zone (LA Mar 31 14:00 → Dhaka Apr 1 03:00)', () => {
+    vi.spyOn(ZoneId, 'systemDefault').mockReturnValue(LA);
+    setClock({ now: Instant.parse('2024-03-31T21:00:00Z') });
+    expect(initSelectedPeriod(1).month?.monthValue).toBe(3);
+    updateTimeZone('Asia/Dhaka');
+    expect(zone().id()).toBe('Asia/Dhaka');
+    const { selectedPeriod } = useAppContext.getState();
+    expect([selectedPeriod.month?.monthValue, selectedPeriod.year]).toEqual([4, 2024]);
+    // and back to the device: March again
+    updateTimeZone(null);
+    expect(useAppContext.getState().selectedPeriod.month?.monthValue).toBe(3);
+  });
+
+  it('an older month or a custom range stays selected; an unknown id follows the device', () => {
+    vi.spyOn(ZoneId, 'systemDefault').mockReturnValue(LA);
+    setClock({ now: Instant.parse('2024-12-31T21:00:00Z') });
+    initSelectedPeriod(1);
+    const older = TimePeriod({ month: Month.fromMonthValue(11), year: 2024 });
+    setSelectedPeriod(older);
+    updateTimeZone('Pacific/Kiritimati');
+    expect(useAppContext.getState().selectedPeriod).toBe(older);
+    const custom = TimePeriod({ fromToRange: FromToTimeRange({ from: Instant.EPOCH, to: null }) });
+    setSelectedPeriod(custom);
+    updateTimeZone('Not/AZone');
+    expect(zone()).toBe(LA);
+    expect(useAppContext.getState().selectedPeriod).toBe(custom);
+  });
+
+  it('the same transaction moves to another day in another zone, its stored instant does not', () => {
+    const instant = Instant.parse('2024-03-31T21:00:00Z');
+    vi.spyOn(ZoneId, 'systemDefault').mockReturnValue(LA);
+    setClock({ now: instant });
+    expect(toLocalDateTime(instant).toString()).toBe('2024-03-31T14:00');
+    setPinnedZoneId('Asia/Kathmandu');
+    expect(toLocalDateTime(instant).toString()).toBe('2024-04-01T02:45');
+    setPinnedZoneId('Australia/Eucla');
+    expect(toLocalDateTime(instant).toString()).toBe('2024-04-01T05:45');
   });
 });
