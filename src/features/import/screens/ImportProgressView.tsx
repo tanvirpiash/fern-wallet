@@ -7,7 +7,7 @@ import { FText, Icon, Icons, ProgressBar, Screen, useFern } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 
 export function ImportProgressView({ progressPercent }: { progressPercent: number }): ReactNode {
-  const { colors, space } = useFern();
+  const { colors, radius, space } = useFern();
   const percent = Math.max(0, Math.min(100, Math.round(progressPercent)));
   return (
     <Screen>
@@ -17,7 +17,7 @@ export function ImportProgressView({ progressPercent }: { progressPercent: numbe
             style={{
               width: 88,
               height: 88,
-              borderRadius: 44,
+              borderRadius: radius.pill,
               backgroundColor: colors.primarySoft,
               alignItems: 'center',
               justifyContent: 'center',

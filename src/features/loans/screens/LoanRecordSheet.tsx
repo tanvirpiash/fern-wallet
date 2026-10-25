@@ -23,14 +23,25 @@ import {
   FormLabel,
   useStickyValue,
 } from '@ivy/fern/components';
-import { Button, Dialog, IconButton, Icons, ListGroup, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
+import {
+  Button,
+  Dialog,
+  IconButton,
+  Icons,
+  ListGroup,
+  Segmented,
+  Sheet,
+  SwitchRow,
+  TextField,
+  useFern,
+} from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import type { LoanRecordEdit, NewLoanRecordData } from '../logic/loanWrites';
 import type { LoanRecordModalData } from '../logic/modals';
-import { notBlankTrimmed, ToggleRow } from './shared';
+import { notBlankTrimmed } from './shared';
 import { toLocalDateTime } from '@ivy/core/time/clock';
 import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
 
@@ -206,14 +217,14 @@ function LoanRecordSheetBody({
         <AccountField account={selectedAcc} onPress={() => setAccountPickerOpen(true)} />
 
         <ListGroup style={{ marginTop: space.m }}>
-          <ToggleRow
+          <SwitchRow
             icon={Icons.Receipt}
             title={t('create_main_transaction')}
             value={createTrans}
             onChange={setCreateTrans}
           />
           {recordType === LoanRecordType.DECREASE && (
-            <ToggleRow
+            <SwitchRow
               icon={Icons.Percent}
               title={t('mark_as_interest')}
               value={loanInterest}
@@ -221,7 +232,7 @@ function LoanRecordSheetBody({
             />
           )}
           {reCalculateVisible && (
-            <ToggleRow
+            <SwitchRow
               icon={Icons.Refresh}
               title={t('recalculate_amount_with_today_exchange_rates')}
               value={reCalculate}

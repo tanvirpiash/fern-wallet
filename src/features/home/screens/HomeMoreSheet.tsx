@@ -9,9 +9,11 @@ import { View } from 'react-native';
 import { Theme } from '@ivy/features/settings/data/settings';
 import {
   Card,
+  fieldHeight,
   FText,
   Icon,
   Icons,
+  IconTile,
   MoneyText,
   ProgressBar,
   SectionHeader,
@@ -60,25 +62,14 @@ function QuickTile({
   onPress: () => void;
   highlighted?: boolean;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { radius, space } = useFern();
   return (
     <Tappable
       onPress={onPress}
       accessibilityLabel={label}
       style={{ width: '33.333%', alignItems: 'center', gap: space.s, paddingVertical: space.s, borderRadius: radius.m }}
     >
-      <View
-        style={{
-          width: 52,
-          height: 52,
-          borderRadius: radius.m,
-          backgroundColor: highlighted ? colors.primarySoft : colors.surfaceAlt,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon icon={icon} size={22} color={highlighted ? 'onPrimarySoft' : 'text'} />
-      </View>
+      <IconTile icon={icon} tone={highlighted ? 'primary' : 'neutral'} size="l" />
       <FText variant="caption" align="center" numberOfLines={2} style={{ paddingHorizontal: space.xs }}>
         {label}
       </FText>
@@ -174,8 +165,9 @@ export function HomeMoreSheet({
           scale={false}
           accessibilityLabel={t('search_transactions')}
           style={{
-            height: 48,
-            borderRadius: radius.pill,
+            // looks like the app's `SearchField` (opens the search screen)
+            height: fieldHeight,
+            borderRadius: radius.m,
             backgroundColor: colors.surfaceAlt,
             flexDirection: 'row',
             alignItems: 'center',

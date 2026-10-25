@@ -10,22 +10,22 @@ import { PeriodChooser } from '@ivy/fern/components';
 import {
   Card,
   FText,
-  Icon,
   Icons,
+  IconTile,
   MoneyText,
-  onColor,
   PeriodSelector,
   Screen,
   TopBar,
   useFern,
   type FernIcon,
+  type IconTileTone,
 } from '@ivy/fern/ui';
 import { toDisplayShort } from '@ivy/core/time/period';
 import { useBalanceScreen } from '../hooks/useBalanceScreen';
 
 export function BalanceScreen(): ReactNode {
   const state = useBalanceScreen();
-  const { colors, space } = useFern();
+  const { space } = useFern();
   const [periodOpen, setPeriodOpen] = useState(false);
   const periodLabel = toDisplayShort(state.period, state.startDayOfMonth);
   const currency = state.baseCurrencyCode;
@@ -53,17 +53,10 @@ export function BalanceScreen(): ReactNode {
 
       {/* now → planned → after */}
       <Card>
-        <FlowStep icon={Icons.Wallet} tint={colors.primarySoft} ink="onPrimarySoft" label="Now" connector>
+        <FlowStep icon={Icons.Wallet} tone="primary" label="Now" connector>
           <MoneyText amount={state.currentBalance} currency={currency} size="M" />
         </FlowStep>
-        <FlowStep
-          icon={Icons.Planned}
-          tint={colors.accentSoft}
-          ink="onAccentSoft"
-          label="Planned payments"
-          caption={periodLabel}
-          connector
-        >
+        <FlowStep icon={Icons.Planned} tone="accent" label="Planned payments" caption={periodLabel} connector>
           <MoneyText
             amount={planned}
             currency={currency}
@@ -71,13 +64,7 @@ export function BalanceScreen(): ReactNode {
             kind={planned > 0 ? 'income' : planned < 0 ? 'expense' : 'neutral'}
           />
         </FlowStep>
-        <FlowStep
-          icon={Icons.ArrowRight}
-          tint={colors.accent}
-          ink={onColor(colors.accent)}
-          label={t('balance_after_payments')}
-          emphasis
-        >
+        <FlowStep icon={Icons.ArrowRight} tone="accent" filled label={t('balance_after_payments')} emphasis>
           <MoneyText amount={state.balanceAfterPlannedPayments} currency={currency} size="L" />
         </FlowStep>
       </Card>
@@ -103,8 +90,8 @@ export function BalanceScreen(): ReactNode {
 /** One step of the vertical "now → planned → after" timeline. */
 function FlowStep({
   icon,
-  tint,
-  ink,
+  tone,
+  filled,
   label,
   caption,
   connector,
@@ -112,8 +99,9 @@ function FlowStep({
   children,
 }: {
   icon: FernIcon;
-  tint: string;
-  ink: string;
+  tone: IconTileTone;
+  /** solid tile (the result step) */
+  filled?: boolean;
   label: string;
   caption?: string;
   /** draw the line down to the next step */
@@ -121,22 +109,11 @@ function FlowStep({
   emphasis?: boolean;
   children: ReactNode;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { colors, space } = useFern();
   return (
     <View style={{ flexDirection: 'row', gap: space.m }}>
-      <View style={{ alignItems: 'center', width: 36 }}>
-        <View
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: radius.s,
-            backgroundColor: tint,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon icon={icon} size={18} color={ink} />
-        </View>
+      <View style={{ alignItems: 'center' }}>
+        <IconTile icon={icon} tone={tone} filled={filled} />
         {connector && <View style={{ flex: 1, width: 2, backgroundColor: colors.border, marginVertical: space.xs }} />}
       </View>
       <View style={{ flex: 1, gap: space.xxs, paddingBottom: connector ? space.xl : 0, paddingTop: space.xxs }}>

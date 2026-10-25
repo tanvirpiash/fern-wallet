@@ -18,7 +18,7 @@ import {
   ProgressDialog,
   Screen,
   SectionHeader,
-  Switch,
+  SwitchRow,
   Tappable,
   TopBar,
   useFern,
@@ -51,14 +51,7 @@ export function SettingsScreen(): ReactNode {
     onChange: (v: boolean) => void,
     subtitle?: string,
   ): ReactNode => (
-    <ListRow
-      key={key}
-      icon={icon}
-      title={title}
-      subtitle={subtitle}
-      onPress={() => onChange(!value)}
-      trailing={<Switch value={value} onChange={onChange} label={title} />}
-    />
+    <SwitchRow key={key} icon={icon} title={title} subtitle={subtitle} value={value} onChange={onChange} />
   );
 
   return (

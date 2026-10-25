@@ -8,12 +8,13 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { t } from '@ivy/core/i18n';
-import { AmountSheet, useOpenSession } from '@ivy/fern/components';
+import { AmountSheet, FormLabel, useOpenSession } from '@ivy/fern/components';
 import {
   Button,
   Chip,
   ColorDot,
   Dialog,
+  fieldHeight,
   FText,
   IconButton,
   Icons,
@@ -113,7 +114,7 @@ function BudgetEditSheetBody({
           <Button label={initialBudget != null ? t('save') : t('add')} onPress={save} disabled={!canSave} fullWidth />
         }
       >
-        <View style={{ gap: space.xl }}>
+        <View>
           <TextField
             value={name}
             onChangeText={setName}
@@ -122,56 +123,48 @@ function BudgetEditSheetBody({
             autoCapitalize="sentences"
           />
 
-          <View style={{ gap: space.s }}>
-            <FText variant="overline" color="textMuted">
-              {t('budget_amount_uppercase')}
-            </FText>
-            <Tappable
-              onPress={() => setAmountVisible(true)}
-              accessibilityRole="button"
-              accessibilityLabel={t('budget_amount_uppercase')}
-              style={{
-                minHeight: 64,
-                paddingHorizontal: space.l,
-                borderRadius: radius.m,
-                backgroundColor: colors.surfaceAlt,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space.m,
-              }}
-            >
-              <View style={{ flex: 1 }}>
-                {amount > 0 ? (
-                  <MoneyText amount={amount} currency={currency} size="L" />
-                ) : (
-                  <FText variant="body" color="primary">
-                    {`${t('set')} · ${currency}`}
-                  </FText>
-                )}
-              </View>
-              <IconButton icon={Icons.Edit} label={t('set')} onPress={() => setAmountVisible(true)} />
-            </Tappable>
-          </View>
-
-          <View style={{ gap: space.s }}>
-            <FText variant="overline" color="textMuted">
-              {determineBudgetType(categoryIds.length)}
-            </FText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-              {(modal?.categories ?? []).map((category) => {
-                const id = category.id;
-                const selected = categoryIds.includes(id);
-                return (
-                  <Chip
-                    key={id}
-                    label={category.name}
-                    selected={selected}
-                    leading={<ColorDot color={category.color} />}
-                    onPress={() => toggle(id)}
-                  />
-                );
-              })}
+          <FormLabel>{t('budget_amount_uppercase')}</FormLabel>
+          <Tappable
+            onPress={() => setAmountVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('budget_amount_uppercase')}
+            style={{
+              minHeight: fieldHeight,
+              paddingHorizontal: space.l,
+              borderRadius: radius.m,
+              backgroundColor: colors.surfaceAlt,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.m,
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              {amount > 0 ? (
+                <MoneyText amount={amount} currency={currency} size="L" />
+              ) : (
+                <FText variant="body" color="primary">
+                  {`${t('set')} · ${currency}`}
+                </FText>
+              )}
             </View>
+            <IconButton icon={Icons.Edit} label={t('set')} onPress={() => setAmountVisible(true)} />
+          </Tappable>
+
+          <FormLabel>{determineBudgetType(categoryIds.length)}</FormLabel>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+            {(modal?.categories ?? []).map((category) => {
+              const id = category.id;
+              const selected = categoryIds.includes(id);
+              return (
+                <Chip
+                  key={id}
+                  label={category.name}
+                  selected={selected}
+                  leading={<ColorDot color={category.color} />}
+                  onPress={() => toggle(id)}
+                />
+              );
+            })}
           </View>
         </View>
       </Sheet>

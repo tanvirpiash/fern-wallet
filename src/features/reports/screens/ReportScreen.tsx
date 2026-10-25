@@ -21,11 +21,12 @@ import {
   Icon,
   IconButton,
   Icons,
+  IconTile,
   MoneyText,
   ProgressDialog,
   Screen,
   SectionHeader,
-  Switch,
+  SwitchRow,
   TopBar,
   useFern,
 } from '@ivy/fern/ui';
@@ -62,7 +63,7 @@ export function ReportScreen(): ReactNode {
       }
       fab={
         filter != null ? (
-          <Fab icon={Icons.Filter} label={t('filter')} onPress={() => state.setFilterVisible(true)} />
+          <Fab icon={Icons.Filter} label={t('filter')} extended onPress={() => state.setFilterVisible(true)} />
         ) : undefined
       }
     >
@@ -120,7 +121,7 @@ export function ReportScreen(): ReactNode {
 }
 
 function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilter: () => void }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const filter = state.filter;
 
   const trns = state.history.filter(isTransaction);
@@ -201,39 +202,13 @@ function ReportSummary({ state, onEditFilter }: { state: ReportState; onEditFilt
       </View>
 
       {state.showTransfersAsIncExpSwitch && (
-        // laid out like the app's other switch rows (ListRow metrics); the title may wrap
         <Card padding={0}>
-          <View
-            style={{
-              minHeight: 60,
-              paddingHorizontal: space.l,
-              paddingVertical: space.m,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: space.m,
-            }}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: radius.s,
-                backgroundColor: colors.transferSoft,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon icon={Icons.Transfer} size={20} color="transfer" />
-            </View>
-            <FText variant="bodyStrong" style={{ flex: 1 }}>
-              {t('transfers_as_income_expense')}
-            </FText>
-            <Switch
-              value={state.transfersAsIncExp}
-              onChange={state.setTransfersAsIncExp}
-              label={t('transfers_as_income_expense')}
-            />
-          </View>
+          <SwitchRow
+            title={t('transfers_as_income_expense')}
+            leading={<IconTile icon={Icons.Transfer} tone="transfer" />}
+            value={state.transfersAsIncExp}
+            onChange={state.setTransfersAsIncExp}
+          />
         </Card>
       )}
 
@@ -257,23 +232,12 @@ function StatCard({
   kind: 'income' | 'expense';
   onPress?: () => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const average = count > 0 ? amount / count : 0;
   return (
     <Card onPress={onPress} accessibilityLabel={`${label} breakdown`} style={{ flex: 1, gap: space.xs }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        <View
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: radius.s,
-            backgroundColor: kind === 'income' ? colors.incomeSoft : colors.expenseSoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon icon={kind === 'income' ? Icons.Income : Icons.Expense} size={16} color={kind} />
-        </View>
+        <IconTile icon={kind === 'income' ? Icons.Income : Icons.Expense} tone={kind} size="s" />
         <FText variant="label" color="textMuted" style={{ flex: 1 }} numberOfLines={1}>
           {label}
         </FText>

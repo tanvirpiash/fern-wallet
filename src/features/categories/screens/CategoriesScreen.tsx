@@ -100,7 +100,7 @@ export function CategoriesScreen(): ReactNode {
         keyExtractor={(item) => item.category.id}
         renderItem={renderItem}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: 120, flexGrow: 1 }}
+        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.fabClearance, flexGrow: 1 }}
         ListHeaderComponent={
           screen.showCategorySearchBar ? (
             <SearchField value={query} onChangeText={screen.setSearchQuery} style={{ marginBottom: space.l }} />

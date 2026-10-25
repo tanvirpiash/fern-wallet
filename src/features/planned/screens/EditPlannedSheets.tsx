@@ -5,14 +5,13 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { useOpenSession } from '@ivy/fern/components';
+import { FormLabel, useOpenSession } from '@ivy/fern/components';
 import {
   Button,
-  Divider,
   FText,
-  Icon,
   IconButton,
   Icons,
+  IconTile,
   ListRow,
   Segmented,
   Sheet,
@@ -45,7 +44,7 @@ export function PaymentTypeSheet({
   selected: TransactionType;
   onSelect: (type: TransactionType) => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   return (
     <Sheet visible={visible} onDismiss={onDismiss} title={t('set_payment_type')}>
       <View style={{ gap: space.xxs }}>
@@ -55,20 +54,7 @@ export function PaymentTypeSheet({
             <ListRow
               key={type}
               title={typeLabel(type)}
-              leading={
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: radius.s,
-                    backgroundColor: income ? colors.incomeSoft : colors.expenseSoft,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon icon={income ? Icons.Income : Icons.Expense} size={20} color={income ? 'income' : 'expense'} />
-                </View>
-              }
+              leading={<IconTile icon={income ? Icons.Income : Icons.Expense} tone={income ? 'income' : 'expense'} />}
               selected={type === selected}
               onPress={() => onSelect(type)}
               accessibilityRole="radio"
@@ -135,7 +121,7 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
         />
       }
     >
-      <View style={{ gap: space.l }}>
+      <View>
         <Segmented
           options={[
             { value: 'one', label: t('one_time') },
@@ -145,20 +131,13 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
           onChange={(v) => setOneTime(v === 'one')}
         />
 
-        <View style={{ gap: space.s }}>
-          <FText variant="overline" color="textMuted">
-            {t(oneTime ? 'planned_for' : 'starts_on')}
-          </FText>
-          <DateRow date={startDate} onPick={() => void pickDate()} />
-        </View>
+        <FormLabel>{t(oneTime ? 'planned_for' : 'starts_on')}</FormLabel>
+        <DateRow date={startDate} onPick={() => void pickDate()} />
 
         {!oneTime && (
           <>
-            <Divider />
+            <FormLabel>{t('repeats_every_text')}</FormLabel>
             <View style={{ gap: space.s }}>
-              <FText variant="overline" color="textMuted">
-                {t('repeats_every_text')}
-              </FText>
               <TextField
                 value={intervalText}
                 onChangeText={(text) => {
@@ -241,7 +220,7 @@ function DescriptionSheetBody({
   description: string | null;
   onDescriptionChanged: (description: string | null) => void;
 }): ReactNode {
-  const { space } = useFern();
+  const { colors } = useFern();
   const [text, setText] = useState(description ?? '');
   const hadDescription = isNotNullOrBlank(description);
   return (
@@ -249,29 +228,28 @@ function DescriptionSheetBody({
       visible={visible}
       onDismiss={onDismiss}
       title={t('description')}
-      footer={
-        <View style={{ flexDirection: 'row', gap: space.s }}>
-          {hadDescription && (
-            <Button
-              label={t('delete')}
-              variant="ghost"
-              icon={Icons.Delete}
-              onPress={() => {
-                onDescriptionChanged(null);
-                onDismiss();
-              }}
-            />
-          )}
-          <Button
-            label={t('save')}
-            fullWidth
-            style={{ flex: 1 }}
+      headerAction={
+        hadDescription ? (
+          <IconButton
+            icon={Icons.Delete}
+            label={t('delete')}
+            color={colors.danger}
             onPress={() => {
-              onDescriptionChanged(text);
+              onDescriptionChanged(null);
               onDismiss();
             }}
           />
-        </View>
+        ) : undefined
+      }
+      footer={
+        <Button
+          label={t('save')}
+          fullWidth
+          onPress={() => {
+            onDescriptionChanged(text);
+            onDismiss();
+          }}
+        />
       }
     >
       <TextField

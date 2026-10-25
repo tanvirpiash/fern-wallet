@@ -21,6 +21,7 @@ import {
   MoneyText,
   percentOf,
   PeriodSelector,
+  ProgressBar,
   Screen,
   SectionHeader,
   Skeleton,
@@ -251,19 +252,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
             <MoneyText amount={ca.amount} currency={state.baseCurrency} size="M" align="right" />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-            <View
-              style={{
-                flex: 1,
-                height: 6,
-                borderRadius: radius.pill,
-                backgroundColor: colors.surfaceAlt,
-                overflow: 'hidden',
-              }}
-            >
-              <View
-                style={{ width: `${share * 100}%`, height: 6, borderRadius: radius.pill, backgroundColor: color }}
-              />
-            </View>
+            <ProgressBar progress={share} color={color} height={6} style={{ flex: 1 }} />
             <FText variant="amountS" color="textMuted" style={{ minWidth: 56, textAlign: 'right' }}>
               {percentOf(ca.amount, state.totalAmount)}
             </FText>
@@ -311,7 +300,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
         renderItem={renderItem}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
-        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.fabClearance }}
       />
 
       <PeriodChooser

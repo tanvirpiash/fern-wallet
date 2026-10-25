@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { FText, Icon, Icons, ListGroup, ListRow, onColor, Sheet, Tappable, useFern, type FernIcon } from '@ivy/fern/ui';
+import { Card, FText, Icons, IconTile, ListGroup, ListRow, Sheet, useFern, type FernIcon } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 
 type Kind = 'income' | 'expense' | 'transfer';
@@ -20,39 +20,20 @@ function TypeTile({
   label: string;
   onPress: () => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
-  const soft = kind === 'income' ? colors.incomeSoft : kind === 'expense' ? colors.expenseSoft : colors.transferSoft;
+  const { space } = useFern();
   return (
-    <Tappable
+    <Card
+      tone={kind}
+      padding="m"
       onPress={onPress}
       accessibilityLabel={label}
-      style={{
-        flex: 1,
-        minHeight: 112,
-        borderRadius: radius.l,
-        backgroundColor: soft,
-        padding: space.m,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: space.s,
-      }}
+      style={{ flex: 1, minHeight: 112, alignItems: 'center', justifyContent: 'center', gap: space.s }}
     >
-      <View
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: radius.pill,
-          backgroundColor: colors[kind],
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon icon={icon} size={24} color={onColor(colors[kind])} strokeWidth={2.4} />
-      </View>
+      <IconTile icon={icon} tone={kind} size="l" round filled />
       <FText variant="label" align="center" numberOfLines={2}>
         {label}
       </FText>
-    </Tappable>
+    </Card>
   );
 }
 
@@ -71,7 +52,7 @@ export function AddTransactionSheet({
   onAddTransfer: () => void;
   onAddPlannedPayment: () => void;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const pick = (action: () => void) => () => {
     onDismiss();
     action();
@@ -86,20 +67,7 @@ export function AddTransactionSheet({
         </View>
         <ListGroup>
           <ListRow
-            leading={
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: radius.s,
-                  backgroundColor: colors.accentSoft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon icon={Icons.Planned} size={20} color="onAccentSoft" />
-              </View>
-            }
+            leading={<IconTile icon={Icons.Planned} tone="accent" />}
             title={t('add_planned_payment')}
             subtitle="Recurring or one-time, paid later"
             chevron

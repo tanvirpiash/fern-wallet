@@ -14,13 +14,14 @@ import {
   Icon,
   IconButton,
   Icons,
+  IconTile,
   ListGroup,
   ListRow,
   Screen,
   SectionHeader,
   SkeletonList,
   Spinner,
-  Switch,
+  SwitchRow,
   TopBar,
   useFern,
   type FernIcon,
@@ -159,23 +160,10 @@ function CardHeader({
   tone: 'neutral' | 'primary' | 'danger';
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
-  const bg = tone === 'primary' ? colors.primarySoft : tone === 'danger' ? colors.dangerSoft : colors.surfaceAlt;
-  const fg = tone === 'primary' ? 'onPrimarySoft' : tone === 'danger' ? 'danger' : 'text';
+  const { space } = useFern();
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.m }, style]}>
-      <View
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: radius.m,
-          backgroundColor: bg,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon icon={icon} size={22} color={fg} />
-      </View>
+      <IconTile icon={icon} tone={tone} />
       <FText variant="bodyStrong" style={{ flex: 1 }} numberOfLines={2}>
         {title}
       </FText>
@@ -189,13 +177,13 @@ function BackupCard({ screen }: { screen: ScreenState }): ReactNode {
   const { space } = useFern();
   const title = t('drive_backup_auto_title');
   return (
-    <Card padding={0} style={{ marginTop: space.m, overflow: 'hidden' }}>
-      <ListRow
+    <Card padding={0} style={{ marginTop: space.m }}>
+      <SwitchRow
         icon={Icons.Recurring}
         title={title}
         subtitle={t('drive_backup_auto_description', screen.maxBackups)}
-        onPress={() => screen.setAutoBackup(!screen.autoBackupEnabled)}
-        trailing={<Switch value={screen.autoBackupEnabled} onChange={screen.setAutoBackup} label={title} />}
+        value={screen.autoBackupEnabled}
+        onChange={screen.setAutoBackup}
       />
       <Divider inset={space.l} />
       <View style={{ padding: space.l, gap: space.m }}>

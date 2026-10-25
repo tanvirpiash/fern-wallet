@@ -14,10 +14,12 @@ import {
   Dialog,
   EmptyState,
   Fab,
+  fieldHeight,
   FText,
   Icon,
   IconButton,
   Icons,
+  IconTile,
   ItemIcon,
   MoneyText,
   ProgressBar,
@@ -111,7 +113,11 @@ export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType })
         keyExtractor={(it) => it.loanRecord.id}
         ListHeaderComponent={header}
         ListFooterComponent={footer ?? undefined}
-        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingTop: space.s, paddingBottom: 120 }}
+        contentContainerStyle={{
+          paddingHorizontal: space.gutter,
+          paddingTop: space.s,
+          paddingBottom: space.fabClearance,
+        }}
         ItemSeparatorComponent={() => <View style={{ height: space.s }} />}
         renderItem={({ item }) =>
           loan != null ? (
@@ -282,7 +288,7 @@ function LoanHeaderCard({
             flexDirection: 'row',
             alignItems: 'center',
             gap: space.m,
-            minHeight: 52,
+            minHeight: fieldHeight,
             paddingHorizontal: space.m,
             borderRadius: radius.m,
             backgroundColor: colors.surfaceAlt,
@@ -307,22 +313,8 @@ function LoanHeaderCard({
 // ---------------------------------------------------------------- records
 
 function KindTile({ kind }: { kind: 'income' | 'expense' | 'transfer' | 'neutral' }): ReactNode {
-  const { colors, radius } = useFern();
   const income = kind === 'income';
-  return (
-    <View
-      style={{
-        width: 40,
-        height: 40,
-        borderRadius: radius.s,
-        backgroundColor: income ? colors.incomeSoft : colors.expenseSoft,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Icon icon={income ? Icons.Income : Icons.Expense} size={20} color={income ? 'income' : 'expense'} />
-    </View>
-  );
+  return <IconTile icon={income ? Icons.Income : Icons.Expense} tone={income ? 'income' : 'expense'} />;
 }
 
 function LoanRecordRow({

@@ -1,10 +1,9 @@
 /**
  * Area-local building blocks shared by the onboarding, import and CSV screens.
  */
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { Button, Chip, ColorDot, FText, Icon, Icons, TopBar, useFern, type FernIcon } from '@ivy/fern/ui';
+import { Button, Chip, ColorDot, FText, Icon, Icons, ProgressBar, TopBar, useFern, type FernIcon } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 
 // ---------------------------------------------------------------- text helpers
@@ -44,17 +43,7 @@ export function BrandMark({ size = 96 }: { size?: number }): ReactNode {
 // ---------------------------------------------------------------- step progress
 
 function StepSegment({ state }: { state: 'done' | 'current' | 'todo' }): ReactNode {
-  const { colors, motion } = useFern();
-  const fill = useSharedValue(state === 'todo' ? 0 : 1);
-  useEffect(() => {
-    fill.set(withSpring(state === 'todo' ? 0 : 1, motion.spring.gentle));
-  }, [state, fill, motion.spring.gentle]);
-  const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
-  return (
-    <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.surfaceAlt, overflow: 'hidden' }}>
-      <Animated.View style={[{ height: 4, borderRadius: 2, backgroundColor: colors.primary }, fillStyle]} />
-    </View>
-  );
+  return <ProgressBar progress={state === 'todo' ? 0 : 1} height={4} style={{ flex: 1 }} />;
 }
 
 /** Segmented progress across the onboarding steps (`step` is 1-based). */

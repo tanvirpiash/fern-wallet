@@ -28,16 +28,18 @@ const EMPTY: PlannedPayments = {
 };
 
 export function usePlannedPaymentsScreen() {
-  const data =
-    useQuery({
-      queryKey: ['planned', 'plannedPayments'],
-      meta: { tables: PLANNED_PAYMENTS_TABLES },
-      queryFn: loadPlannedPayments,
-    }).data ?? EMPTY;
+  const query = useQuery({
+    queryKey: ['planned', 'plannedPayments'],
+    meta: { tables: PLANNED_PAYMENTS_TABLES },
+    queryFn: loadPlannedPayments,
+  });
+  const data = query.data ?? EMPTY;
   const { oneTimeExpanded, recurringExpanded } = useSections();
 
   return {
     ...data,
+    /** true until the first load finished (the list shows skeletons) */
+    loading: query.isPending,
     oneTimeExpanded,
     recurringExpanded,
     setOneTimeExpanded: (expanded: boolean) => useSections.setState({ oneTimeExpanded: expanded }),

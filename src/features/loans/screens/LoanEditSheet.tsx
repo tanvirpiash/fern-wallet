@@ -27,14 +27,14 @@ import {
   IconPicker,
   useStickyValue,
 } from '@ivy/fern/components';
-import { Button, Dialog, Icons, ListGroup, Segmented, Sheet, TextField, useFern } from '@ivy/fern/ui';
+import { Button, Dialog, Icons, ListGroup, Segmented, Sheet, SwitchRow, TextField, useFern } from '@ivy/fern/ui';
 import { t } from '@ivy/core/i18n';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
 import { LoanType, type Loan } from '../data/loans';
 import type { NewLoanData } from '../logic/loanWrites';
 import type { LoanModalData } from '../logic/modals';
-import { notBlankTrimmed, ToggleRow } from './shared';
+import { notBlankTrimmed } from './shared';
 import { toLocalDateTime } from '@ivy/core/time/clock';
 import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
 
@@ -186,7 +186,7 @@ function LoanEditSheetBody({
         <AccountField account={selectedAcc} onPress={() => setAccountPickerOpen(true)} />
 
         <ListGroup style={{ marginTop: space.m }}>
-          <ToggleRow
+          <SwitchRow
             icon={Icons.Receipt}
             title={t('create_main_transaction')}
             value={createLoanTrans}
