@@ -150,8 +150,10 @@ and let compaction happen; resume from "Next steps".
   (non-sensitive), **In production** (no verification needed; branding unverified = optional), home page + privacy
   policy on GitHub Pages (public repo `tanvirahmed-apex/fern-wallet-site`, local `../fern-wallet-site`, authorised domain
   `tanvirahmed-apex.github.io`); test user tanvir.apexdmit@gmail.com; ONE Android client `com.fernwallet.app.expo` + debug SHA-1
-  `96:27:…:96:99`. **No client for `com.fernwallet.app`** → CI/release APKs get `DEVELOPER_ERROR` on Drive sign-in
-  until a client with the release (or debug) SHA-1 is added. Original setup notes:
+  `96:27:…:96:99`. **2026-10-25: Android client `com.fernwallet.app` + release SHA-1
+  `87:D0:BF:D7:7F:C5:EE:BC:49:FB:D3:97:BD:A2:93:20:E2:CB:15:C5`** ("Fern Wallet release (com.fernwallet.app)", client id
+  `991081994812-v525k0lqnb08t5fjsul2n4jmgh2o049r…`; Google: up to a few hours to take effect) → release-signed APKs
+  (v1.1.0+) can sign in to Drive; debug-key pre-release builds still can't (no client for debug.jks SHA-1). Original setup notes:
 - ~~OAuth for Drive (C8, user action needed before Drive works):~~ Google Cloud project → enable Drive API, consent
   screen with scope `drive.appdata`; Android OAuth clients for `com.fernwallet.app` (release + Play signing SHA-1) and
   debug `com.fernwallet.app.expo` (+ `.debug` if used) with the debug keystore SHA-1. No webClientId. app.json plugin
