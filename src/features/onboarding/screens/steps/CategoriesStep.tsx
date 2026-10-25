@@ -1,10 +1,9 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingCategories`: created categories (tap → edit), suggestions (tap → create
 // it, filtered by name), "Add new" (→ create sheet), Finish when there are categories, Skip when there are none.
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { CategoryEditSheet, CategoryRow } from '@ivy/fern/components';
-import { Button, Card, Divider, FText, Icons, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
+import { Button, FText, Icons, ListGroup, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import { toLowerCaseLocal } from '@ivy/core/text';
 import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../components';
@@ -66,14 +65,11 @@ export function CategoriesStep({
         />
 
         {!empty && (
-          <Card padding={0} style={{ marginTop: space.xxl }}>
-            {categories.map((c, i) => (
-              <View key={c.id}>
-                {i > 0 && <Divider inset={space.l + 44 + space.m} />}
-                <CategoryRow category={c} onPress={() => open(c)} />
-              </View>
+          <ListGroup inset={space.l + 44 + space.m} style={{ marginTop: space.xxl }}>
+            {categories.map((c) => (
+              <CategoryRow key={c.id} category={c} onPress={() => open(c)} />
             ))}
-          </Card>
+          </ListGroup>
         )}
 
         <SectionHeader title={t('suggestions')} style={{ marginTop: space.l }} />

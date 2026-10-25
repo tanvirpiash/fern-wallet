@@ -6,7 +6,19 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ImportResult } from '@ivy/features/backup/logic/importResult';
-import { Button, Card, Divider, FText, Icon, Icons, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
+import {
+  Button,
+  Card,
+  Divider,
+  FText,
+  Icon,
+  Icons,
+  ListGroup,
+  Screen,
+  SectionHeader,
+  TopBar,
+  useFern,
+} from '@ivy/fern/ui';
 import { Routes } from '@ivy/navigation/Screens';
 import { t } from '@ivy/core/i18n';
 
@@ -113,23 +125,21 @@ export function ImportResultView({
             }
             onAction={() => setShowAllFailed(!showAllFailed)}
           />
-          <Card padding={0}>
+          <ListGroup inset={space.l}>
             {failedRows.map((row, i) => (
-              <View key={`${row.index}:${i}`}>
-                {i > 0 && <Divider inset={space.l} />}
-                <View
-                  style={{ flexDirection: 'row', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.m }}
-                >
-                  <FText variant="amountS" color="textSubtle" style={{ minWidth: 40 }}>
-                    {`#${row.index}`}
-                  </FText>
-                  <FText variant="caption" color="textMuted" numberOfLines={2} style={{ flex: 1 }}>
-                    {row.content.join(', ')}
-                  </FText>
-                </View>
+              <View
+                key={`${row.index}:${i}`}
+                style={{ flexDirection: 'row', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.m }}
+              >
+                <FText variant="amountS" color="textSubtle" style={{ minWidth: 40 }}>
+                  {`#${row.index}`}
+                </FText>
+                <FText variant="caption" color="textMuted" numberOfLines={2} style={{ flex: 1 }}>
+                  {row.content.join(', ')}
+                </FText>
               </View>
             ))}
-          </Card>
+          </ListGroup>
         </>
       )}
 

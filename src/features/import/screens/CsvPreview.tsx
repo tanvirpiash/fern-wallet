@@ -25,7 +25,13 @@ export function CsvPreview({ csv }: { csv: readonly CsvRow[] }): ReactNode {
       <ScrollView horizontal showsHorizontalScrollIndicator nestedScrollEnabled>
         <View>
           {rows.map((row, index) => (
-            <CsvRowView key={index} values={row.values} header={index === 0} striped={index % 2 === 0} />
+            <CsvRowView
+              key={index}
+              values={row.values}
+              header={index === 0}
+              striped={index % 2 === 0}
+              last={index === rows.length - 1}
+            />
           ))}
         </View>
       </ScrollView>
@@ -33,15 +39,17 @@ export function CsvPreview({ csv }: { csv: readonly CsvRow[] }): ReactNode {
   );
 }
 
-/** One row of cells (also used for a mapping's sample values). */
+/** One row of cells. The card's own border closes the table, so the last row/cell draw no hairline of their own. */
 export function CsvRowView({
   values,
   header,
   striped,
+  last,
 }: {
   values: readonly string[];
   header?: boolean;
   striped?: boolean;
+  last?: boolean;
 }): ReactNode {
   const { colors, space } = useFern();
   return (
@@ -49,7 +57,7 @@ export function CsvRowView({
       style={{
         flexDirection: 'row',
         backgroundColor: header ? colors.surfaceAlt : striped ? colors.bg : colors.surface,
-        borderBottomWidth: 1,
+        borderBottomWidth: last ? 0 : 1,
         borderBottomColor: colors.border,
       }}
     >
@@ -60,7 +68,7 @@ export function CsvRowView({
             width: CELL_WIDTH,
             paddingHorizontal: space.s,
             paddingVertical: space.s,
-            borderRightWidth: 1,
+            borderRightWidth: i === values.length - 1 ? 0 : 1,
             borderRightColor: colors.border,
           }}
         >

@@ -34,7 +34,7 @@ export function InstructionsStep({
       <Card
         onPress={() => openGooglePlayAppPage(importTypeAppId(importType))}
         accessibilityLabel={importTypeAppName(importType)}
-        style={{ marginTop: space.xl }}
+        style={{ marginTop: space.xxl }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           <AppLogo source={importTypeLogo(importType)} size={56} />
@@ -48,7 +48,7 @@ export function InstructionsStep({
         </View>
       </Card>
 
-      <SectionHeader title={t('steps')} style={{ marginTop: space.s }} />
+      <SectionHeader title={t('steps')} />
       <View>
         {steps.map((step, i) => (
           <StepItem
@@ -100,7 +100,7 @@ function StepItem({
         {!last && <View style={{ flex: 1, width: 2, backgroundColor: colors.border, marginVertical: space.xs }} />}
       </View>
 
-      <View style={{ flex: 1, gap: space.s, paddingTop: 3, paddingBottom: last ? 0 : space.xxl }}>
+      <View style={{ flex: 1, gap: space.s, paddingTop: space.xxs, paddingBottom: last ? 0 : space.xxl }}>
         <FText variant="bodyStrong">{step.title}</FText>
         {step.kind === 'text' && step.description != null && (
           <FText variant="caption" color="textMuted">
@@ -142,7 +142,7 @@ function LinkCard({ link, onPress }: { link: InstructionLink; onPress: () => voi
         alignItems: 'center',
         gap: space.m,
         padding: space.m,
-        borderRadius: radius.m,
+        borderRadius: radius.l, // a card (radius by role)
         backgroundColor: colors.surfaceAlt,
       }}
     >

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { t } from '@ivy/core/i18n';
 import { trimIndent } from '@ivy/features/onboarding/screens/components';
-import { Banner, Button, Card, FText, Icon, Icons, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
+import { Banner, Button, Card, FText, Icons, ItemIcon, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
 import { type MappingStatuses, useCsvScreen } from '../hooks/useCsvScreen';
 import type { ColumnMappings, CsvRow } from '../logic/columnMapping';
 import { CsvPreview } from './CsvPreview';
@@ -45,7 +45,7 @@ function ImportUI({
   screen: CsvScreenState;
   launchedFromOnboarding: boolean;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { space } = useFern();
   const { csv, columns, statuses, mappings } = screen;
 
   return (
@@ -66,18 +66,7 @@ function ImportUI({
       {/* file */}
       <Card style={{ marginTop: space.l, gap: space.l }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: radius.m,
-              backgroundColor: colors.primarySoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon icon={Icons.Spreadsheet} size={22} color="onPrimarySoft" />
-          </View>
+          <ItemIcon iconName={null} color={null} fallback={Icons.Spreadsheet} />
           <View style={{ flex: 1, gap: space.xxs }}>
             <FText variant="bodyStrong">{csv != null ? 'CSV file loaded' : t('import_csv_file')}</FText>
             <FText variant="caption" color="textMuted">

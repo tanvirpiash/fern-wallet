@@ -9,7 +9,6 @@ import { t } from '@ivy/core/i18n';
 import { CurrencyPicker } from '@ivy/fern/components';
 import {
   Avatar,
-  Card,
   Dialog,
   FText,
   Icon,
@@ -249,10 +248,10 @@ function ProfileCard({
   onEditCurrency: () => void;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
-  const { colors, space } = useFern();
+  const { space } = useFern();
   const displayName = name.trim() !== '' ? name : t('anonymous');
   return (
-    <Card padding={0} style={[{ overflow: 'hidden' }, style]}>
+    <ListGroup style={style}>
       <Tappable
         onPress={onEditName}
         scale={false}
@@ -260,7 +259,7 @@ function ProfileCard({
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.l, padding: space.l }}
       >
         <Avatar name={name} icon={Icons.User} size={56} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="overline" color="textMuted">
             {t('account_uppercase')}
           </FText>
@@ -270,9 +269,8 @@ function ProfileCard({
         </View>
         <Icon icon={Icons.Edit} size={18} color="textSubtle" />
       </Tappable>
-      <View style={{ height: 1, backgroundColor: colors.border }} />
       <ListRow icon={Icons.Banknote} title={t('set_currency')} value={currencyCode} onPress={onEditCurrency} chevron />
-    </Card>
+    </ListGroup>
   );
 }
 

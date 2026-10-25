@@ -188,7 +188,7 @@ function RateRow({
         scale={false}
         accessibilityLabel={`1 ${rate.from} = ${rateText} ${rate.to}`}
         style={{
-          minHeight: 64,
+          minHeight: 60, // = ListRow
           flexDirection: 'row',
           alignItems: 'center',
           gap: space.m,
@@ -197,7 +197,7 @@ function RateRow({
           paddingVertical: space.m,
         }}
       >
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: space.xxs }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
             <FText variant="bodyStrong">{rate.from}</FText>
             <Icon icon={Icons.ArrowRight} size={14} color="textSubtle" />

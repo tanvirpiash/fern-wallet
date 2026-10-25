@@ -1,9 +1,8 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingAccounts`: created accounts (tap → edit), suggestions (tap → create it,
 // filtered by name), "Add new" (→ create sheet), Next when there are accounts, Skip when there are none.
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
 import { AccountEditSheet, AccountRow } from '@ivy/fern/components';
-import { Button, Card, Divider, FText, Icons, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
+import { Button, FText, Icons, ListGroup, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { toLowerCaseLocal } from '@ivy/core/text';
 import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
@@ -77,19 +76,17 @@ export function AccountsStep({
         />
 
         {!empty && (
-          <Card padding={0} style={{ marginTop: space.xxl }}>
-            {accounts.map((ab, i) => (
-              <View key={ab.account.id}>
-                {i > 0 && <Divider inset={space.l + 44 + space.m} />}
-                <AccountRow
-                  account={ab.account}
-                  balance={ab.balance}
-                  baseCurrency={baseCurrency}
-                  onPress={() => open({ account: ab.account, balance: ab.balance, autoFocus: false })}
-                />
-              </View>
+          <ListGroup inset={space.l + 44 + space.m} style={{ marginTop: space.xxl }}>
+            {accounts.map((ab) => (
+              <AccountRow
+                key={ab.account.id}
+                account={ab.account}
+                balance={ab.balance}
+                baseCurrency={baseCurrency}
+                onPress={() => open({ account: ab.account, balance: ab.balance, autoFocus: false })}
+              />
             ))}
-          </Card>
+          </ListGroup>
         )}
 
         <SectionHeader title={t('suggestions')} style={{ marginTop: space.l }} />
