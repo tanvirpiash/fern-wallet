@@ -14,7 +14,7 @@
 import { appDb, type Db } from '@ivy/core/db/database';
 import { Money } from '@ivy/core/money/decimal';
 import { currencyCode } from '@ivy/core/money/currency';
-import { exchange, exchangeOrZero } from '@ivy/core/money/exchange';
+import { exchange, exchangeOrZero, recordMissingRate, type MissingRates } from '@ivy/core/money/exchange';
 import { allTimeRange, type ClosedTimeRange } from '@ivy/core/time/period';
 import { notBlankTrimmed } from '@ivy/core/values';
 import type { IncomeExpensePair } from '@ivy/features/transactions/logic/incomeExpense';
@@ -101,20 +101,26 @@ export interface AccountData {
   readonly monthlyExpenses: number;
 }
 
-/** Kotlin `AccountDataAct`: the numbers of each account, in the order given. */
+/**
+ * Kotlin `AccountDataAct`: the numbers of each account, in the order given; an account balance that can't be converted
+ * puts its currency into `missing`.
+ */
 export async function accountsData(
   accounts: readonly ValidAccount[],
   baseCurrency: string,
   range: ClosedTimeRange,
   includeTransfersInCalc = false,
+  missing?: MissingRates,
 ): Promise<AccountData[]> {
   const result: AccountData[] = [];
   for (const account of accounts) {
     const balance = await accountBalance(account.id);
-    const balanceBaseCurrency =
-      account.currency !== baseCurrency
-        ? await exchange({ baseCurrency, fromCurrency: account.currency }, balance)
-        : null;
+    let balanceBaseCurrency: Money | null = null;
+    if (account.currency !== baseCurrency) {
+      const data = { baseCurrency, fromCurrency: account.currency };
+      balanceBaseCurrency = await exchange(data, balance);
+      if (balanceBaseCurrency == null) await recordMissingRate(missing, data, balance);
+    }
     const { income, expense } = await accountIncomeExpense(account.id, range, includeTransfersInCalc);
     result.push({
       account,
@@ -135,9 +141,14 @@ export interface WalletBalanceInput {
   readonly range?: ClosedTimeRange | null;
   /** also count the accounts excluded from the balance */
   readonly withExcluded?: boolean;
+  /** collects the currencies left out (no exchange rate) */
+  readonly missing?: MissingRates;
 }
 
-/** Kotlin `CalcWalletBalanceAct`: the sum of the accounts' balances in `balanceCurrency` (unconvertible = 0). */
+/**
+ * Kotlin `CalcWalletBalanceAct`: the sum of the accounts' balances in `balanceCurrency`; a balance that can't be
+ * converted is left out (its currency goes into `input.missing`).
+ */
 export async function walletBalance(input: WalletBalanceInput): Promise<Money> {
   const { baseCurrency, range = null, withExcluded = false } = input;
   const balanceCurrency = input.balanceCurrency ?? baseCurrency;
@@ -149,7 +160,7 @@ export async function walletBalance(input: WalletBalanceInput): Promise<Money> {
     if (asset == null) throw new Error('account currency cannot be blank');
     const balance = await accountBalance(account.id, range);
     total = total.plus(
-      await exchangeOrZero({ baseCurrency, fromCurrency: asset, toCurrency: balanceCurrency }, balance),
+      await exchangeOrZero({ baseCurrency, fromCurrency: asset, toCurrency: balanceCurrency }, balance, input.missing),
     );
   }
   return total;
@@ -157,12 +168,13 @@ export async function walletBalance(input: WalletBalanceInput): Promise<Money> {
 
 /**
  * Kotlin `CalcIncomeExpenseAct`: the income and expenses in `range` of the accounts included in the balance, each
- * account's sums converted to the base currency (unconvertible = 0).
+ * account's sums converted to the base currency (unconvertible = left out, its currency goes into `missing`).
  */
 export async function walletIncomeExpense(
   accounts: readonly Account[],
   baseCurrency: string,
   range: ClosedTimeRange,
+  missing?: MissingRates,
 ): Promise<IncomeExpensePair> {
   let income = Money.ZERO;
   let expense = Money.ZERO;
@@ -172,8 +184,8 @@ export async function walletIncomeExpense(
     const accIncome = Money.sum(transactions, (t) => (own(t, TransactionType.INCOME) ? trnValue(t) : Money.ZERO));
     const accExpense = Money.sum(transactions, (t) => (own(t, TransactionType.EXPENSE) ? trnValue(t) : Money.ZERO));
     const fromCurrency = account.currency ?? baseCurrency;
-    income = income.plus(await exchangeOrZero({ baseCurrency, fromCurrency }, accIncome));
-    expense = expense.plus(await exchangeOrZero({ baseCurrency, fromCurrency }, accExpense));
+    income = income.plus(await exchangeOrZero({ baseCurrency, fromCurrency }, accIncome, missing));
+    expense = expense.plus(await exchangeOrZero({ baseCurrency, fromCurrency }, accExpense, missing));
   }
   return { income, expense };
 }

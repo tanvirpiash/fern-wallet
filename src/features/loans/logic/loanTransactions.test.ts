@@ -7,6 +7,11 @@
  * Equivalence evidence: in commit 3be4b8c ("D3 (1/2)") this file ran the old units (real app runtime, through the
  * old bridges) and the new functions on identical copies of both data sets and compared returned values, callbacks
  * and every table row exactly — all equal; the snapshots were recorded from the unchanged new functions right after.
+ *
+ * Snapshot change 2026-10-25 (user decisions "missing exchange rate" + "currency decimals"): a record whose currency
+ * has no exchange rate keeps `convertedAmount` null (Kotlin stored the amount 1:1; the loan's numbers now convert it
+ * when read, or leave it out), and a converted amount is rounded HALF_EVEN to the loan currency's decimals
+ * (3.3000000000000003 → 3.3; a JPY loan has none: 10.56 → 11).
  */
 import { Instant, LocalDateTime, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -190,7 +195,7 @@ describe.each([SET, NO_LOAN_CATEGORY])('loan transactions (Kotlin LoanTransactio
               values.push(await sync.convertedAmountForEditedRecord(loanAccountId, edited, original, recalc));
             }
           }
-          lines.push(`edit ${original.id} ${loanAccountId} ${accountId}: ${values.join(' ')}`);
+          lines.push(`edit ${original.id} ${loanAccountId} ${accountId}: ${values.map(String).join(' ')}`);
         }
       }
     }

@@ -71,6 +71,8 @@ export function useCategoriesScreen() {
     /** null while loading */
     baseCurrency: data?.baseCurrency ?? null,
     loading: data == null,
+    /** currencies left out of this month's numbers (no exchange rate) */
+    missingCurrencies: data?.missingCurrencies ?? [],
     categories,
     searchQuery,
     setSearchQuery,

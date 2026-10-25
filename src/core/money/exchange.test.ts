@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
 import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { Money } from './decimal';
-import { exchange, exchangeOrZero } from './exchange';
+import { exchange, exchangeOrZero, missingCurrencies, type MissingRates } from './exchange';
 
 const to2 = (m: Money | null): string | null => (m == null ? null : m.toNumber().toFixed(2));
 
@@ -50,6 +50,22 @@ describe('exchange edge cases', () => {
     expect(await exchange({ baseCurrency: 'USD', fromCurrency: ' ' }, Money.of(10))).toBeNull();
     expect((await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'CHF' }, Money.of(10))).toNumber()).toBe(0);
     expect(await exchange({ baseCurrency: 'USD', fromCurrency: 'CHF' }, Money.ZERO)).toBe(Money.ZERO);
+  });
+
+  it('missing rate: left out of a total (0, never 1:1) and the currency is reported', async () => {
+    const missing: MissingRates = new Set();
+    const chf = await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'CHF' }, Money.of(10), missing);
+    expect(chf.toNumber()).toBe(0);
+    // base → a currency without a rate, and a chain where only the target lacks a rate
+    await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'USD', toCurrency: 'SEK' }, Money.of(1), missing);
+    await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'EUR', toCurrency: 'AUD' }, Money.of(1), missing);
+    // converted amounts and zero amounts leave nothing out; a blank code has no rate to add
+    await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'JPY' }, Money.of(10), missing);
+    await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'NOK' }, Money.of(0), missing);
+    await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'NOK' }, Money.parse('0.00'), missing);
+    await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: ' ' }, Money.of(5), missing);
+    await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: null }, Money.of(5), missing);
+    expect(missingCurrencies(missing)).toEqual(['AUD', 'CHF', 'SEK']);
   });
 
   it('a zero or negative stored rate is no rate', async () => {

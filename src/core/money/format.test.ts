@@ -15,6 +15,7 @@ import {
   shortenAmount,
   shouldShortAmount,
 } from './format';
+import { decimalPlaces } from './currency';
 
 const US = Locale.US;
 afterEach(() => Locale.setDefault(Locale.US));
@@ -75,6 +76,43 @@ describe('amounts', () => {
   });
 });
 
+describe('currency decimals (ISO 4217 minor units)', () => {
+  it('0-decimal currencies show no decimals; data with decimals shows rounded HALF_EVEN', () => {
+    expect(formatAmount(1234.5, 'JPY')).toBe('1,234');
+    expect(formatAmount(1235.5, 'JPY')).toBe('1,236');
+    expect(formatAmount(0.4, 'KRW')).toBe('0');
+    expect(formatAmount(-0.4, 'VND')).toBe('0');
+    expect(formatAmount(-1500.7, 'JPY')).toBe('-1,501');
+    expect(displaysAsZero(0.4, 'JPY')).toBe(true);
+    expect(displaysAsZero(0.004, 'KWD')).toBe(false);
+  });
+
+  it('3-decimal currencies, 2 for the rest, crypto unchanged', () => {
+    expect(formatAmount(1234.5, 'KWD')).toBe('1,234.500');
+    expect(formatAmount(0.0005, 'BHD')).toBe('0.000');
+    expect(formatAmount(12.3456, 'TND')).toBe('12.346');
+    expect(formatAmount(1234.5, 'EUR')).toBe('1,234.50');
+    expect(formatAmount(0.00012, 'BTC')).toBe('0.00012');
+    Locale.setDefault(new Locale('de', 'DE'));
+    expect(formatAmount(1234.5, 'KWD')).toBe('1.234,500');
+    expect(formatAmount(1234.5, 'JPY')).toBe('1.234');
+  });
+
+  it('decimalPlaces: the table, crypto 18, unknown 2', () => {
+    expect(['JPY', 'KRW', 'VND', 'ISK', 'CLP'].map(decimalPlaces)).toEqual([0, 0, 0, 0, 0]);
+    expect(['KWD', 'BHD', 'JOD', 'OMR', 'TND', 'LYD', 'IQD'].map(decimalPlaces)).toEqual([3, 3, 3, 3, 3, 3, 3]);
+    expect(['USD', 'EUR', 'BGN'].map(decimalPlaces)).toEqual([2, 2, 2]);
+    expect(decimalPlaces('BTC')).toBe(18);
+    expect(decimalPlaces('')).toBe(2);
+    // codes are normalized (legacy rows: lower-case / padded)
+    expect(decimalPlaces('jpy')).toBe(0);
+    expect(decimalPlaces(' kwd ')).toBe(3);
+    expect(decimalPlaces('btc')).toBe(18);
+    expect(formatAmount(1234.5, ' jpy ')).toBe('1,234');
+    expect(formatAmount(0.00012, 'btc')).toBe('0.00012');
+  });
+});
+
 describe('amount edge cases', () => {
   it('no negative zero: -0 and tiny negatives that round to zero show as 0 (fiat, crypto, %.2f)', () => {
     expect(formatAmount(-0, 'USD')).toBe('0.00');
@@ -107,8 +145,9 @@ describe('amount edge cases', () => {
     expect(formatAmount(Number.MAX_SAFE_INTEGER, 'USD')).toBe('9,007,199,254,740,991.00');
     expect(formatAmount(1e-7, 'BTC')).toBe('0.0000001');
     expect(formatAmount(0.12345678, 'BTC')).toBe('0.12345678');
-    expect(formatAmount(1500, 'JPY')).toBe('1,500.00');
-    expect(formatAmount(1.2345, 'KWD')).toBe('1.23');
+    // each currency's own decimals (user decision 2026-10-25; Kotlin printed "1,500.00" / "1.23")
+    expect(formatAmount(1500, 'JPY')).toBe('1,500');
+    expect(formatAmount(1.2345, 'KWD')).toBe('1.234');
     expect(formatAmount(5, 'NOT_A_CODE')).toBe('5.00');
   });
 

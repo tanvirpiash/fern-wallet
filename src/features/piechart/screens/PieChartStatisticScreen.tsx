@@ -6,7 +6,7 @@ import { FlatList, View } from 'react-native';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import type { Category } from '@ivy/features/categories/data/categories';
-import { openTransaction, PeriodChooser, TransactionRow } from '@ivy/fern/components';
+import { MissingRatesBanner, openTransaction, PeriodChooser, TransactionRow } from '@ivy/fern/components';
 import {
   argbToHex,
   Button,
@@ -125,6 +125,8 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
           onPress={() => state.showPeriodModal(state.period)}
         />
       )}
+
+      <MissingRatesBanner currencies={state.missingCurrencies} />
 
       <View style={{ alignItems: 'center', gap: space.xs }}>
         <FText variant="overline" color="textMuted">

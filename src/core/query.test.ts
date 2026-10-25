@@ -1,13 +1,13 @@
 import { QueryObserver } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../test/db/inMemoryDb';
-import { execute, queryColumn, transaction } from './db/database';
+import { appDb, type Db, queryColumn, transaction } from './db/database';
 import { connectQueryInvalidation, queryClient } from './query';
 import { appDataStore } from './storage/jsonStore';
 import { PrefKey, prefs } from './storage/prefs';
 
-const insertCategory = (id: string) =>
-  execute(
+const insertCategory = (id: string, db: Db = appDb) =>
+  db.execute(
     "INSERT INTO categories (name, color, icon, orderNum, isSynced, isDeleted, id) VALUES ('c', 0, NULL, 0, 0, 0, :id)",
     { id },
   );
@@ -47,8 +47,8 @@ describe('query invalidation (@ivy/core/query)', () => {
     const ids = observe('ids', { tables: ['categories'] }, () => queryColumn<string>('SELECT id FROM categories'));
     await vi.waitFor(() => expect(ids.data()).toEqual([]));
     await expect(
-      transaction(async () => {
-        await insertCategory('phantom');
+      transaction(async (tx) => {
+        await insertCategory('phantom', tx);
         await new Promise((resolve) => setTimeout(resolve, 20));
         throw new Error('second step failed');
       }),
@@ -63,9 +63,9 @@ describe('query invalidation (@ivy/core/query)', () => {
   it('a committed transaction refetches every table it wrote', async () => {
     const ids = observe('ids', { tables: ['categories'] }, () => queryColumn<string>('SELECT id FROM categories'));
     await vi.waitFor(() => expect(ids.data()).toEqual([]));
-    await transaction(async () => {
-      await insertCategory('a');
-      await insertCategory('b');
+    await transaction(async (tx) => {
+      await insertCategory('a', tx);
+      await insertCategory('b', tx);
     });
     await vi.waitFor(() => expect(ids.data()).toEqual(['a', 'b']));
     ids.unsubscribe();

@@ -13,7 +13,15 @@ import { decimalSeparator, groupingSeparator } from '@ivy/core/money/format';
 import { Icons } from '../icons';
 import { FText, Icon, Tappable } from '../primitives';
 import { useFern } from '../theme/FernTheme';
-import { evaluate, formatExpression, fromNumber, hasOperator, pressKey, type AmountKey } from './calc';
+import {
+  evaluate,
+  formatExpression,
+  fromNumber,
+  hasOperator,
+  pressCalcKey,
+  type AmountKey,
+  type CalcState,
+} from './calc';
 
 export interface AmountInput {
   /** canonical expression ('.' decimal point) */
@@ -32,9 +40,13 @@ export function useAmountInput({
   initial = null,
   decimals = 2,
 }: { initial?: number | null; decimals?: number } = {}): AmountInput {
-  const [expression, setExpression] = useState(() => fromNumber(initial, decimals));
-  const press = useCallback((key: AmountKey) => setExpression((e) => pressKey(e, key, decimals)), [decimals]);
-  const set = useCallback((amount: number | null) => setExpression(fromNumber(amount, decimals)), [decimals]);
+  const [state, setState] = useState<CalcState>(() => ({ expr: fromNumber(initial, decimals), result: false }));
+  const expression = state.expr;
+  const press = useCallback((key: AmountKey) => setState((s) => pressCalcKey(s, key, decimals)), [decimals]);
+  const set = useCallback(
+    (amount: number | null) => setState({ expr: fromNumber(amount, decimals), result: false }),
+    [decimals],
+  );
   return useMemo(() => {
     const dec = decimalSeparator();
     const group = groupingSeparator();
@@ -100,10 +112,12 @@ const ROWS: readonly (readonly KeyDef[])[] = [
 /**
  * Calculator keypad. Backspace long-press clears. `signKey` adds a full-width ± row on top (key `'sign'`): opt in only
  * where the Kotlin app allowed negative amounts (`AmountModal(showPlusMinus = true)`: the account balance).
+ * `decimalKey={false}` leaves the decimal key's slot empty (a currency without decimals: JPY, KRW…).
  */
 export function Keypad({
   onKey,
   operators = true,
+  decimalKey = true,
   signKey = false,
   signDisabled = false,
   style,
@@ -111,6 +125,8 @@ export function Keypad({
   onKey: (key: AmountKey) => void;
   /** show the calculator column (+ − × ÷) */
   operators?: boolean;
+  /** show the decimal separator key (false: the currency has no decimals) */
+  decimalKey?: boolean;
   /** show the ± (sign toggle) key */
   signKey?: boolean;
   /** e.g. while the amount is empty (Kotlin's ± did nothing then) */
@@ -147,32 +163,36 @@ export function Keypad({
         <View key={i} style={{ flexDirection: 'row', gap: space.s }}>
           {row
             .filter((k) => operators || !k.op)
-            .map((k) => (
-              <Tappable
-                key={k.key}
-                onPress={() => tap(k.key)}
-                onLongPress={k.key === 'back' ? () => tap('clear') : undefined}
-                accessibilityLabel={
-                  k.key === 'back' ? 'Delete' : k.key === 'dot' ? 'Decimal separator' : (k.label ?? k.key)
-                }
-                style={{
-                  flex: 1,
-                  height: 56,
-                  borderRadius: radius.m,
-                  backgroundColor: k.op ? colors.primarySoft : colors.surfaceAlt,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {k.key === 'back' ? (
-                  <Icon icon={Icons.Backspace} size={22} color="text" />
-                ) : (
-                  <FText variant="h2" color={k.op ? 'onPrimarySoft' : 'text'} tabular>
-                    {k.key === 'dot' ? decimalSeparator() : (k.label ?? k.key)}
-                  </FText>
-                )}
-              </Tappable>
-            ))}
+            .map((k) =>
+              k.key === 'dot' && !decimalKey ? (
+                <View key={k.key} style={{ flex: 1, height: 56 }} />
+              ) : (
+                <Tappable
+                  key={k.key}
+                  onPress={() => tap(k.key)}
+                  onLongPress={k.key === 'back' ? () => tap('clear') : undefined}
+                  accessibilityLabel={
+                    k.key === 'back' ? 'Delete' : k.key === 'dot' ? 'Decimal separator' : (k.label ?? k.key)
+                  }
+                  style={{
+                    flex: 1,
+                    height: 56,
+                    borderRadius: radius.m,
+                    backgroundColor: k.op ? colors.primarySoft : colors.surfaceAlt,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {k.key === 'back' ? (
+                    <Icon icon={Icons.Backspace} size={22} color="text" />
+                  ) : (
+                    <FText variant="h2" color={k.op ? 'onPrimarySoft' : 'text'} tabular>
+                      {k.key === 'dot' ? decimalSeparator() : (k.label ?? k.key)}
+                    </FText>
+                  )}
+                </Tappable>
+              ),
+            )}
         </View>
       ))}
     </View>

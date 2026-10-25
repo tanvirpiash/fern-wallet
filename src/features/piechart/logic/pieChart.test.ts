@@ -20,6 +20,7 @@ const day = (d: string) => Instant.parse(`${d}T12:00:00Z`);
 const USD_ACC = id(1);
 const EUR_ACC = id(2);
 const HIDDEN_ACC = id(3);
+const GBP_ACC = id(4);
 const FOOD = id(11);
 const SALARY = id(12);
 const T = (n: number) => id(100 + n);
@@ -100,6 +101,10 @@ const input = (p: Partial<PieChartInput>): PieChartInput => ({
   ...p,
 });
 
+/** The slices' shares as the screen shows them (`amount / total`), summed in percent. */
+const shareSum = (chart: PieChart) =>
+  Math.round(chart.categoryAmounts.reduce((sum, it) => sum + it.amount / chart.totalAmount, 0) * 100);
+
 const summary = (chart: PieChart) =>
   chart.categoryAmounts.map((it) => [it.category?.name ?? null, it.amount, it.isCategoryUnspecified] as const);
 
@@ -135,10 +140,51 @@ describe('loadPieChart', () => {
     expect(transfers.category).toBe(getAccountTransfersCategory());
     expect(transfers.associatedTransactions.map((it) => it.id)).toEqual([T(6)]);
 
-    const withoutTotal = await loadPieChart(
-      input({ accountIdFilterList: [USD_ACC], showAccountTransfersCategory: true }),
+    expect(shareSum(chart)).toBe(100);
+  });
+
+  it('"transfers as income/expense" off: no "Account transfers" slice, the shares add up to 100%', async () => {
+    // Kotlin showed a 40 slice next to a total of 50 (80% + 60% + 40% = 180%)
+    const chart = await loadPieChart(input({ accountIdFilterList: [USD_ACC], showAccountTransfersCategory: true }));
+    expect(chart.totalAmount).toBe(50);
+    expect(summary(chart)).toEqual([
+      [null, 30, true],
+      ['Food', 20, false],
+    ]);
+    expect(shareSum(chart)).toBe(100);
+  });
+
+  it('income with transfers in: the slice is the transfers counted in the total', async () => {
+    const chart = await loadPieChart(
+      input({
+        type: INCOME,
+        accountIdFilterList: [EUR_ACC],
+        showAccountTransfersCategory: true,
+        treatTransferAsIncExp: true,
+      }),
     );
-    expect(withoutTotal.totalAmount).toBe(50);
+    // the 20 EUR transfer into the EUR account (= 40 USD) is the only income
+    expect(summary(chart)).toEqual([['Account Transfers', 40, true]]);
+    expect(chart.totalAmount).toBe(40);
+    expect(shareSum(chart)).toBe(100);
+  });
+
+  it('missing exchange rate: amounts that cannot be converted are left out and reported', async () => {
+    await accounts.save(account(GBP_ACC, 'GBP', true));
+    await transactions.save(
+      trn(8, { accountId: GBP_ACC, amount: 1000, categoryId: FOOD, dateTime: day('2024-01-10') }),
+    );
+    const chart = await loadPieChart(input({}));
+    expect(chart.totalAmount).toBe(70);
+    expect(summary(chart)).toEqual([
+      ['Food', 40, false],
+      [null, 30, true],
+    ]);
+    expect(chart.missingCurrencies).toEqual(['GBP']);
+    // the income chart doesn't contain the GBP expense: nothing left out there
+    expect((await loadPieChart(input({ type: INCOME }))).missingCurrencies).toEqual([]);
+    await transactions.deleteById(T(8));
+    await accounts.deleteById(GBP_ACC);
   });
 
   it('charts given transactions and lists them per category', async () => {

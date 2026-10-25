@@ -146,6 +146,15 @@ function savedKey(s: EditTransactionState, title: string | null): string {
   ]);
 }
 
+/** A transfer between two currencies without an exchange rate yet (no stored rate): it can't be saved. */
+function needsExchangeRate(s: EditTransactionState): boolean {
+  return (
+    s.transactionType === TransactionType.TRANSFER &&
+    s.customExchangeRateState.showCard &&
+    s.customExchangeRateState.exchangeRate == null
+  );
+}
+
 /** Kotlin `closeScreen()`: back, or Main when there's nothing to go back to (opened from a launcher shortcut). */
 function closeScreen(): void {
   if (!router.canGoBack()) {
@@ -345,9 +354,15 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
   const validate = (): boolean => {
     const s = stateRef.current;
     const validation = validateTransaction(s.transactionType, s.account, s.toAccount, s.amount);
-    if (validation === 'ok') return true;
-    if (validation !== 'zeroAmount') showToast(t(validation));
-    return false;
+    if (validation !== 'ok') {
+      if (validation !== 'zeroAmount') showToast(t(validation));
+      return false;
+    }
+    if (needsExchangeRate(s)) {
+      showToast(t('exchange_rate_required'));
+      return false;
+    }
+    return true;
   };
 
   /** Add / Save: validates, saves and (`close`) closes the screen, once; failures are only logged. */
@@ -462,6 +477,8 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     ...state,
     /** an action that closes the screen is running (its buttons are disabled) */
     closing,
+    /** a transfer needs an exchange rate before it can be saved (Save disabled, the rate row says so) */
+    exchangeRateMissing: needsExchangeRate(state),
     /** the top bar's close: like back */
     close: (): void => {
       if (!onBack()) closeScreen();

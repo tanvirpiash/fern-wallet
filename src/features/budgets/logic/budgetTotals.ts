@@ -20,22 +20,42 @@ export interface BudgetTransaction {
   readonly categoryId: string | null;
   /** an expense's amount in the base currency (null when it can't be exchanged); unused for the other types */
   readonly baseAmount: number | null;
+  /** the currency without an exchange rate when an expense's `baseAmount` is null for that reason */
+  readonly missingRateCurrency?: string | null;
+}
+
+/** Whether the budget counts the transaction: in its accounts and categories (no filter = all). */
+export function budgetIncludes(budget: Budget, it: BudgetTransaction): boolean {
+  const accountsFilter = parseAccountIds(budget);
+  const categoryFilter = parseCategoryIds(budget);
+  if (accountsFilter.length !== 0 && !accountsFilter.includes(it.accountId)) return false;
+  return categoryFilter.length === 0 || (it.categoryId != null && categoryFilter.includes(it.categoryId));
 }
 
 /**
  * The budget's spending: its expenses (in the base currency) in its accounts and categories (no filter = all).
- * Income and transfers are ignored; an expense that can't be exchanged counts 0.
+ * Income and transfers are ignored; an expense that can't be exchanged is left out (counts 0).
  */
 export function calculateSpentAmount(budget: Budget, transactions: readonly BudgetTransaction[]): number {
-  const accountsFilter = parseAccountIds(budget);
-  const categoryFilter = parseCategoryIds(budget);
   const amounts: number[] = [];
   for (const it of transactions) {
-    if (accountsFilter.length !== 0 && !accountsFilter.includes(it.accountId)) continue;
-    if (categoryFilter.length !== 0 && (it.categoryId == null || !categoryFilter.includes(it.categoryId))) continue;
+    if (!budgetIncludes(budget, it)) continue;
     amounts.push(it.type === 'Expense' ? (it.baseAmount ?? 0.0) : 0.0);
   }
   return exactSum(amounts);
+}
+
+/** The currencies of expenses that some budget would count but couldn't (no exchange rate), sorted. */
+export function budgetsMissingCurrencies(
+  budgets: readonly Budget[],
+  transactions: readonly BudgetTransaction[],
+): string[] {
+  const missing = new Set<string>();
+  for (const it of transactions) {
+    if (it.type !== 'Expense' || it.missingRateCurrency == null) continue;
+    if (budgets.some((budget) => budgetIncludes(budget, it))) missing.add(it.missingRateCurrency);
+  }
+  return [...missing].sort();
 }
 
 /** The biggest app (no categories) budget, 0 when there's none. */

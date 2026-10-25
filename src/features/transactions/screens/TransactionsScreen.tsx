@@ -8,18 +8,20 @@
  */
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
 import {
   AccountEditSheet,
   CategoryEditSheet,
+  MissingRatesBanner,
   openAccountTransactions,
   openCategoryTransactions,
   openTransaction,
   PeriodChooser,
   TransactionHistoryList,
 } from '@ivy/fern/components';
-import { Dialog, IconButton, Icons, Screen, TextField, TopBar } from '@ivy/fern/ui';
+import { Dialog, IconButton, Icons, Screen, TextField, TopBar, useFern } from '@ivy/fern/ui';
 import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
 import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@ivy/navigation/Screens';
 import { useTransactionsScreen } from '../hooks/useTransactionsScreen';
@@ -34,6 +36,7 @@ type AccountSheet = { readonly adjustBalance: boolean } | null;
 
 export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs }): ReactNode {
   const s = useTransactionsScreen(screen);
+  const { space } = useFern();
   const { account, category, data } = s;
 
   // the edit sheets (Kotlin kept their data in local `remember { mutableStateOf<…ModalData?>(null) }`)
@@ -85,29 +88,32 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
   };
 
   const header = (
-    <ItemHeader
-      account={account}
-      category={category}
-      unspecified={screen.unspecifiedCategory === true}
-      currency={currency}
-      baseCurrency={baseCurrency}
-      balance={data?.balance ?? 0}
-      balanceBaseCurrency={data?.balanceBaseCurrency ?? null}
-      income={data?.income ?? 0}
-      expenses={data?.expenses ?? 0}
-      incomeCount={countOf(history, TransactionType.INCOME)}
-      expenseCount={countOf(history, TransactionType.EXPENSE)}
-      periodLabel={periodLabel}
-      periodLocked={data?.initWithTransactions ?? false}
-      onEditItem={showEdit}
-      onBalancePress={account != null ? () => setAccountSheet({ adjustBalance: true }) : undefined}
-      onIncomePress={account != null ? () => openPieChart(TransactionType.INCOME) : undefined}
-      onExpensePress={account != null ? () => openPieChart(TransactionType.EXPENSE) : undefined}
-      onAddTransaction={onAddTransaction}
-      onPreviousPeriod={s.previousMonth}
-      onNextPeriod={s.nextMonth}
-      onChoosePeriod={() => s.setPeriodChooserVisible(true)}
-    />
+    <View>
+      <ItemHeader
+        account={account}
+        category={category}
+        unspecified={screen.unspecifiedCategory === true}
+        currency={currency}
+        baseCurrency={baseCurrency}
+        balance={data?.balance ?? 0}
+        balanceBaseCurrency={data?.balanceBaseCurrency ?? null}
+        income={data?.income ?? 0}
+        expenses={data?.expenses ?? 0}
+        incomeCount={countOf(history, TransactionType.INCOME)}
+        expenseCount={countOf(history, TransactionType.EXPENSE)}
+        periodLabel={periodLabel}
+        periodLocked={data?.initWithTransactions ?? false}
+        onEditItem={showEdit}
+        onBalancePress={account != null ? () => setAccountSheet({ adjustBalance: true }) : undefined}
+        onIncomePress={account != null ? () => openPieChart(TransactionType.INCOME) : undefined}
+        onExpensePress={account != null ? () => openPieChart(TransactionType.EXPENSE) : undefined}
+        onAddTransaction={onAddTransaction}
+        onPreviousPeriod={s.previousMonth}
+        onNextPeriod={s.nextMonth}
+        onChoosePeriod={() => s.setPeriodChooserVisible(true)}
+      />
+      <MissingRatesBanner currencies={data?.missingCurrencies} style={{ marginBottom: space.xl }} />
+    </View>
   );
 
   return (

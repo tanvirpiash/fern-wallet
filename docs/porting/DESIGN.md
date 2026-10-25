@@ -146,7 +146,7 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
 | | `RadioRow` (`title`, `subtitle`, `icon`/`leading`, `selected`, `onPress`) | single-choice lists (sort orders, options); whole row selects |
 | | `SwitchRow` (`title` (wraps, `titleLines` default 2), `subtitle`, `icon`/`leading`, `value`, `onChange`, `disabled`) | on/off options; whole row toggles (role `switch`) |
 | Inputs | `TextField` (label, hint, error, leading/trailing, multiline), `SearchField` | |
-| | `AmountDisplay`, `Keypad`, `useAmountInput` (calculator: `+ − × ÷ =`, backspace (long-press clears), locale decimal; `signKey` adds a full-width ± row, key `'sign'`, `signDisabled`) | amount entry sheets; ± only where Kotlin allowed negatives (`AmountModal(showPlusMinus)`: the account balance) |
+| | `AmountDisplay`, `Keypad`, `useAmountInput` (calculator: `+ − × ÷ =`, backspace (long-press clears), locale decimal; `decimals` = the currency's (`decimalPlaces`), `decimalKey={false}` leaves the decimal slot empty for a 0-decimal currency; results round HALF_UP; after "=" a digit starts a new number, an operator continues; `signKey` adds a full-width ± row, key `'sign'`, `signDisabled`) | amount entry sheets (`AmountSheet` sets decimals and the decimal key from its `currency`); ± only where Kotlin allowed negatives (`AmountModal(showPlusMinus)`: the account balance) |
 | Lists | `ListRow` (leading/icon (40 dp `IconTile`)/title (`titleLines`, default 1)/subtitle/value/trailing/chevron, `accessibilityRole`/`State`; `selected` = picker state: `primarySoft` background, check after the trailing content, a11y `selected`; rounded `l` on its own, full-bleed inside a `Card`/`ListGroup`/`GroupedRow`), `SectionHeader` (overline + action), `MoneyText` (`compact` shortens ≥ 100k to `350k`/`1.25m`, Kotlin `shortenBigNumbers`) | pickers use `selected`, never a hand-made tint |
 | | `ListGroup` (`inset` 68 default / 72 for 44 dp tiles / 16 for text rows, `tone`) | a static card of rows with hairlines; falsy children skipped |
 | | `GroupedRow` (`position`, `dividerInset`) + `groupPosition(index, count)` + `GroupPosition` | card groups rendered row by row in a `FlatList` (one item per row) |
@@ -172,7 +172,13 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   AccountRow). Use `FlatList` for long lists (transactions), not `ScrollView`. Card groups: `ListGroup` for a fixed
   set of rows, `GroupedRow` + `groupPosition` when a FlatList renders the group row by row. Never re-create the
   rounded-ends border math in a screen.
-- **Amounts**: always `MoneyText` (sign, color by type, hidden balance `••••`, currency code after the number).
+- **Amounts**: always `MoneyText` (sign, color by type, hidden balance `••••`, currency code after the number), with
+  the currency's own decimals (JPY "1,500", EUR "1,500.00", KWD "1,500.000"; crypto up to 9).
+- **Missing exchange rates**: a screen whose totals are in the base currency shows `MissingRatesBanner
+  currencies={data.missingCurrencies}` (warning `Banner`: "No exchange rate for JPY — totals leave it out", action →
+  Exchange rates) near those totals; it renders nothing when no currency is missing. A transfer between currencies
+  without a stored rate shows its rate row as a placeholder ("Set the rate: 1 USD = ? JPY") and keeps Save disabled
+  until a rate is set.
 - **Empty and loading**: every list has an `EmptyState`. A list that is the screen's content (Loans, Budgets,
   Categories, Planned payments, Accounts, Reports) centers it in the space under its header (`EmptyState fill` +
   `contentContainerStyle={{ flexGrow: 1 }}`); lists under a big header (history) and lists in sheets keep it at the
@@ -194,8 +200,8 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   a picker section (`src/fern/components/data/icons.ts`); a glyph appears once in the picker.
 - **Hardware back**: `Sheet` and `Dialog` close themselves. Screens rely on the shell (`navigation.onBackPressed()`).
 - **Accessibility**: icon-only buttons need `label`. Amounts read as text. Every text token (`textSubtle` included: it carries readable captions and values) has at least 4.5:1 on each background it is drawn on (surfaces, soft tints, filled controls) in light, dark and AMOLED; `src/fern/ui/theme/contrast.test.ts` checks every pair — add new pairs there.
-- **Domain components** (TransactionRow, AccountCard, CategoryRow, BudgetCard, LoanCard, IconPicker, ColorPicker,
-  CurrencyPicker) live in `src/fern/components/**` and are built from the primitives above. The first iteration-4
+- **Domain components** (TransactionRow, AccountCard, CategoryRow, BudgetCard, LoanCard (never a negative "left":
+  0 left + "Overpaid by …"), MissingRatesBanner, IconPicker, ColorPicker, CurrencyPicker) live in `src/fern/components/**` and are built from the primitives above. The first iteration-4
   agent builds them before the screen agents start.
 
 ## 4. Widgets

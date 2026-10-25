@@ -97,6 +97,8 @@ export function useLoanDetailsScreen(loanId: string) {
     loanTotalAmount: data?.loanTotalAmount ?? 0.0,
     amountPaid: data?.amountPaid ?? 0.0,
     loanAmountPaid: data?.loanAmountPaid ?? 0.0,
+    /** currencies of records left out of the amounts (no exchange rate) */
+    missingCurrencies: data?.missingCurrencies ?? [],
     accounts: data?.accounts ?? [],
     selectedLoanAccount,
     loanModalData,

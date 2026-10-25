@@ -8,7 +8,7 @@
  */
 import type { Instant } from '@js-joda/core';
 import { Money } from '@ivy/core/money/decimal';
-import { exchangeOrZero } from '@ivy/core/money/exchange';
+import { exchange, missingCurrencies, recordMissingRate, type MissingRates } from '@ivy/core/money/exchange';
 import type { Account } from '@ivy/features/accounts/data/accounts';
 import { findByAllAssociatedIdForTagId } from '@ivy/features/tags/data/tags';
 import {
@@ -62,6 +62,8 @@ export interface Report {
   /** the filter's accounts (Kotlin replaces the screen's account list with them) */
   readonly accounts: readonly Account[];
   readonly accountIdFilters: readonly string[];
+  /** currencies left out of the totals (no exchange rate), sorted */
+  readonly missingCurrencies: readonly string[];
 }
 
 /** The report of nothing (Kotlin `OnFilter(null)`): zero totals, no transactions. */
@@ -98,7 +100,7 @@ interface Matching {
   readonly tagIds: ReadonlyMap<string, readonly string[]>;
 }
 
-async function matchingTransactions(query: ReportQuery): Promise<Matching> {
+async function matchingTransactions(query: ReportQuery, missing?: MissingRates): Promise<Matching> {
   const { filter, baseCurrency, accounts, unspecifiedCategoryId, range } = query;
 
   const accountIds = new Set(filter.accounts.map((it) => it.id));
@@ -131,21 +133,24 @@ async function matchingTransactions(query: ReportQuery): Promise<Matching> {
       (categoryIds.has(it.categoryId) || it.type === TransactionType.TRANSFER),
   );
 
-  // amount, converted to the base currency (no amount limits → nothing to convert)
+  // amount, converted to the base currency (no amount limits → nothing to convert); an amount that can't be
+  // converted (no exchange rate) can't be compared: the transaction is left out of the report and its currency noted
+  // (Kotlin compared it as 0)
   let byAmount = candidates;
   if (filter.minAmount != null || filter.maxAmount != null) {
     byAmount = [];
     for (const it of candidates) {
-      const amount = (
-        await exchangeOrZero(
-          {
-            baseCurrency,
-            // Kotlin `trnCurrency`: the account's currency, else the base currency
-            fromCurrency: accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
-          },
-          Money.of(it.amount),
-        )
-      ).toNumber();
+      const data = {
+        baseCurrency,
+        // Kotlin `trnCurrency`: the account's currency, else the base currency
+        fromCurrency: accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
+      };
+      const exchanged = it.amount === 0 ? Money.ZERO : await exchange(data, Money.of(it.amount));
+      if (exchanged == null) {
+        await recordMissingRate(missing, data, it.amount);
+        continue;
+      }
+      const amount = exchanged.toNumber();
       if (
         (filter.minAmount == null || amount >= filter.minAmount) &&
         (filter.maxAmount == null || amount <= filter.maxAmount)
@@ -181,11 +186,12 @@ const byTime = (a: Transaction, b: Transaction): number => timeOf(a).compareTo(t
 export async function buildReport(query: ReportQuery, now: Instant = nowInstant()): Promise<Report> {
   const { filter, baseCurrency } = query;
   const accounts = filter.accounts;
-  const { transactions, tagIds } = await matchingTransactions({ ...query, accounts });
+  const missing: MissingRates = new Set();
+  const { transactions, tagIds } = await matchingTransactions({ ...query, accounts }, missing);
   const history = [...transactions].sort((a, b) => byTime(b, a));
 
-  const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds);
-  const totals = await calcTrnsIncomeExpense(history, accounts, baseCurrency);
+  const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds, missing);
+  const totals = await calcTrnsIncomeExpense(history, accounts, baseCurrency, missing);
 
   // by day like every screen (`isDueUpcoming`): due today or later / before today. NOTE: Kotlin split at the moment
   // now (comparing the device-local due time with the UTC wall clock), so a payment due earlier today was overdue here
@@ -202,12 +208,14 @@ export async function buildReport(query: ReportQuery, now: Instant = nowInstant(
     incomeExpense: totals,
     balance: totals.income.plus(totals.transferIncome).minus(totals.expense).minus(totals.transferExpense).toNumber(),
     upcoming: items(upcoming),
-    upcomingIncomeExpense: await calcTrnsIncomeExpense(upcoming, accounts, baseCurrency),
+    // the sections show income / expenses only: their transfers without a rate aren't reported
+    upcomingIncomeExpense: await calcTrnsIncomeExpense(upcoming, accounts, baseCurrency, missing, undefined),
     overdue: items(overdue),
-    overdueIncomeExpense: await calcTrnsIncomeExpense(overdue, accounts, baseCurrency),
+    overdueIncomeExpense: await calcTrnsIncomeExpense(overdue, accounts, baseCurrency, missing, undefined),
     transactions: items(transactions),
     accounts,
     accountIdFilters: accounts.map((it) => it.id),
+    missingCurrencies: missingCurrencies(missing),
   };
 }
 

@@ -25,6 +25,7 @@ const EMPTY: PlannedPayments = {
   recurring: [],
   recurringIncome: 0,
   recurringExpenses: 0,
+  missingCurrencies: [],
 };
 
 export function usePlannedPaymentsScreen() {

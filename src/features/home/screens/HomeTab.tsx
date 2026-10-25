@@ -8,6 +8,7 @@ import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-n
 import { t } from '@ivy/core/i18n';
 import {
   AmountSheet,
+  MissingRatesBanner,
   openAccountTransactions,
   openCategoryTransactions,
   openTransaction,
@@ -60,6 +61,7 @@ export function HomeTab(): ReactNode {
         onNextPeriod={s.nextMonth}
         onChoosePeriod={() => s.setPeriodChooserVisible(true)}
       />
+      <MissingRatesBanner currencies={data?.missingCurrencies} style={{ marginBottom: space.xl }} />
       {cards.length > 0 && (
         <View style={{ paddingBottom: space.xl }}>
           <CustomerJourneyCards cards={cards} onAction={s.onCardAction} onDismiss={s.dismissCard} />

@@ -1,6 +1,9 @@
 /**
  * Characterization of the exchange helper (Kotlin `ExchangeRatesLogic`) on the repository data sets: currency pairs
- * (codes as stored: lower-case / padded / unknown ones convert 1:1), every row's amount in the base currency, sums.
+ * (codes as stored), every row's amount in the base currency, sums.
+ *
+ * Snapshot change 2026-10-25 (user decision "missing exchange rate"): a pair without a stored rate (lower-case /
+ * padded / unknown codes, or no row) used to convert 1:1; now it's null (no conversion) and the sum leaves it out.
  *
  * Equivalence evidence: in commit 3be4b8c ("D3 (1/2)") this file compared every pair of 10 codes × 11 base
  * currencies, every row × 3 bases and the sums with the old `ExchangeRatesLogic` (real app runtime) on the same 5
@@ -33,9 +36,9 @@ describe('exchange rates (Kotlin ExchangeRatesLogic)', () => {
       for (const base of [(await findFirstOrNull())?.currency ?? 'EUR', 'USD']) {
         for (const from of CODES) {
           lines.push(`${base} ← ${from}: ${await amountInBaseCurrency(12.34, from, base)}`);
-          const converted: number[] = [];
+          const converted: (number | null)[] = [];
           for (const to of CODES) converted.push(await convertAmount(base, 7.77, from, to));
-          lines.push(`${base}: ${from} → [${CODES.join(',')}]: ${converted.join(' ')}`);
+          lines.push(`${base}: ${from} → [${CODES.join(',')}]: ${converted.map(String).join(' ')}`);
         }
       }
       expect(lines).toMatchSnapshot();
@@ -46,11 +49,11 @@ describe('exchange rates (Kotlin ExchangeRatesLogic)', () => {
       const currencies = await accountCurrencies();
       const lines: string[] = [];
       for (const row of rows) {
-        const values: number[] = [];
+        const values: (number | null)[] = [];
         for (const base of ['EUR', 'USD', ' bgn ']) {
           values.push(await accountAmountInBaseCurrency(row.amount, row.accountId, base, currencies));
         }
-        lines.push(`${row.id}: ${values.join(' ')}`);
+        lines.push(`${row.id}: ${values.map(String).join(' ')}`);
       }
       const sum = await sumInBaseCurrency(rows).then(String, (e: unknown) => `error: ${String(e)}`);
       expect({ lines, sum }).toMatchSnapshot();

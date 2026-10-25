@@ -61,7 +61,26 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   (2026-10-25): conversions divide with `Money.divPrecise` (34 digits; Kotlin's `/` kept the dividend's scale), sums
   of user amounts that decide a state (exceeded, paid off, remaining) use `exactSum` (no 0.30000000000000004), a state
   like "exceeded" needs at least one displayed cent (`displaysAsZero`), amount texts never show "-0.00", the keypad
-  computes in decimal and confirms the value rounded HALF_EVEN to the allowed decimals.
+  computes in decimal.
+  - **Missing exchange rate (user decision 2026-10-25):** an amount that can't be converted to the base currency is
+    LEFT OUT of every total, never counted 1:1 — `exchangeOrZero` (`@ivy/core/money/exchange`) and the deprecated
+    helpers (`exchange-rates/logic/exchangeRates`: `amountInBaseCurrency` / `convertAmount` return null) agree. Totals
+    take an optional `missing: MissingRates` set and note the currency (`recordMissingRate` / `noteMissingRate`; a zero
+    amount or a blank code notes nothing); every screen loader returns `missingCurrencies` (sorted) — only from the
+    numbers the screen shows (e.g. no transfers for Categories / a report's upcoming & overdue, the chart's own type
+    for the pie chart) — and the screen shows `MissingRatesBanner` (→ Exchange rates). A loan record in another
+    currency without a stored conversion is converted when read (or left out). A report amount filter leaves out the
+    transactions it can't convert (and reports them). A transfer between two currencies with no stored rate starts
+    with an empty rate: Save is disabled (toast if forced) until the user sets one.
+  - **Currency decimals (user decision 2026-10-25):** `decimalPlaces(code)` = the ISO 4217 minor units (table in
+    `@ivy/core/money/currency`: JPY/KRW/VND… 0, most 2, KWD/BHD/JOD/OMR/TND/LYD/IQD 3; crypto 18, unknown 2).
+    `formatAmount` shows them (HALF_EVEN; stored values never change: 1,234.5 JPY shows "1,234"), the keypad accepts
+    them (no decimal key for 0), converted amounts are rounded HALF_EVEN to the target currency's decimals when saved
+    (transfer `toAmount`, loan record `convertedAmount`). Codes are normalized first (" jpy " = JPY).
+  - **CSV export keeps 2 decimals** for every currency (Ivy CSV format compatibility; user decision 2026-10-25).
+  - **Keypad rounding (user decision 2026-10-25):** a typed / calculated result rounds HALF_UP to the currency's
+    decimals (0.25 ÷ 2 = 0.13); an amount handed in to edit and every conversion stay HALF_EVEN. After "=" a digit or
+    the decimal key starts a new number, an operator continues from the result (`pressCalcKey`).
 - **IDs:** UUID strings (`Crypto.randomUUID()` from expo-crypto for new ids).
 
 ## Layout

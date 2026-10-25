@@ -48,7 +48,20 @@ describe('loadBalance', () => {
       currentBalance: 1000,
       plannedPaymentsAmount: -250,
       balanceAfterPlannedPayments: 750,
+      missingCurrencies: [],
     });
+  });
+
+  it('missing exchange rate: an account that cannot be converted is left out of the balance and reported', async () => {
+    await legacyAnswers(1000, 0);
+    await accounts.saveMany([account('jpy', 'JPY', 1)]);
+    await saveTransactions([
+      transaction(TransactionType.INCOME, 'jpy', 5000, null, {
+        id: 'jpy-income',
+        dateTime: Instant.parse('2020-01-01T00:00:00Z'),
+      }),
+    ]);
+    expect(await loadBalance(TimePeriod(), 1)).toMatchObject({ currentBalance: 1000, missingCurrencies: ['JPY'] });
   });
 
   it('multiplies the planned payments by the months ahead (a negative count counts once)', async () => {

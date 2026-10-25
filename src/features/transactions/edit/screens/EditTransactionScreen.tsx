@@ -213,6 +213,9 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
     primary = { label: t('add'), icon: Icons.Add, onPress: () => save(true) };
   }
 
+  // a transfer without an exchange rate can't be saved until the user sets one (the rate row says so)
+  if (state.exchangeRateMissing) primary = { ...primary, disabled: true };
+
   const busy = state.backgroundProcessingStarted;
   // the screen's actions (Add / Save / Pay, Duplicate, Delete) run once: disabled while one closes the screen
   const actionsDisabled = busy || state.closing;
@@ -362,7 +365,12 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
           <ListGroup inset={72}>
             <FieldRow
               label={t('exchange_rate')}
-              value={`1 ${state.currency} = ${formatRate(exchange.exchangeRate)} ${exchangeToCurrency}`}
+              value={
+                exchange.exchangeRate != null
+                  ? `1 ${state.currency} = ${formatRate(exchange.exchangeRate)} ${exchangeToCurrency}`
+                  : t('exchange_rate_needed', state.currency, exchangeToCurrency)
+              }
+              placeholder={exchange.exchangeRate == null}
               leading={<ItemIcon iconName={null} color={null} neutral fallback={Icons.Coins} />}
               onPress={() => setOpen('exchangeRate')}
               disabled={busy}

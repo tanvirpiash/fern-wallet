@@ -7,6 +7,9 @@
  * functions on identical copies of the same 5 data sets and compared values and every table row exactly — all
  * equal, except the one intended difference noted below; the snapshots were recorded from the unchanged new
  * functions right after.
+ *
+ * Snapshot change 2026-10-25 (user decision "missing exchange rate"): an amount whose currency has no exchange rate
+ * (or whose code is written differently from the stored rate's) is left out of the totals instead of counted 1:1.
  */
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

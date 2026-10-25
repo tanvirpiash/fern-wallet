@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { t } from '@ivy/core/i18n';
-import { ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
+import { MissingRatesBanner, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
 import {
   Card,
   EmptyState,
@@ -175,6 +175,7 @@ function BudgetHeader({
           )}
         </Card>
       )}
+      <MissingRatesBanner currencies={overview.missingCurrencies} />
     </View>
   );
 }

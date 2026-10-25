@@ -19,6 +19,8 @@
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
 import { appDb, type Db, transaction } from '@ivy/core/db/database';
+import { decimalPlaces } from '@ivy/core/money/currency';
+import { Money } from '@ivy/core/money/decimal';
 import { nowInstant, toUTC } from '@ivy/core/time/clock';
 import { findAll as findAllAccountRows, type Account } from '@ivy/features/accounts/data/accounts';
 import { findAllCategories, saveCategory } from '@ivy/features/categories/logic/categories';
@@ -58,10 +60,15 @@ async function currencyOf(accountId: string | null, accounts: readonly Account[]
   return account?.currency ?? (await baseCurrency(db));
 }
 
+/** A converted amount rounded HALF_EVEN to the currency's decimals (JPY 0, EUR 2, KWD 3; Kotlin stored it as is). */
+const roundedTo = (amount: number, currency: string): number =>
+  Number.isFinite(amount) ? Money.of(amount).setScale(decimalPlaces(currency)).toNumber() : amount;
+
 /**
  * Kotlin `computeConvertedAmount`: a record's amount in the loan account's currency — null when the record's currency
  * is the loan's, a fresh conversion when asked to / the record's currency changed / there was none, else the old
- * converted amount scaled to the new amount.
+ * converted amount scaled to the new amount; rounded to the loan currency's decimals. Without an exchange rate it's
+ * null too (no conversion stored; the loan's numbers convert the record when they're read, or leave it out).
  */
 async function computeConvertedAmount(
   oldLoanRecordAccountId: string | null,
@@ -82,10 +89,18 @@ async function computeConvertedAmount(
 
   if (newLoanRecordCurrency === loanCurrency) return null;
   if (reCalculateLoanAmount || loanRecordCurrenciesChanged || oldLoanRecordConvertedAmount == null) {
-    return convertAmount(await baseCurrency(db), newLoanRecordAmount, newLoanRecordCurrency, loanCurrency, db);
+    const converted = await convertAmount(
+      await baseCurrency(db),
+      newLoanRecordAmount,
+      newLoanRecordCurrency,
+      loanCurrency,
+      undefined,
+      db,
+    );
+    return converted != null ? roundedTo(converted, loanCurrency) : null;
   }
   if (oldLoanRecordAmount !== newLoanRecordAmount) {
-    return newLoanRecordAmount * (oldLoanRecordConvertedAmount / oldLoanRecordAmount);
+    return roundedTo(newLoanRecordAmount * (oldLoanRecordConvertedAmount / oldLoanRecordAmount), loanCurrency);
   }
   return oldLoanRecordConvertedAmount;
 }

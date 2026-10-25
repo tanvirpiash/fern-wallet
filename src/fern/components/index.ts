@@ -17,6 +17,7 @@ export {
   useStickyValue,
 } from './internal';
 export * from './loans';
+export * from './missingRates';
 export * from './period';
 export * from './pickers';
 export * from './reorder';

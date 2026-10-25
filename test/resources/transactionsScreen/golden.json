@@ -259,7 +259,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account eur / allTime": {
   "baseCurrency": "EUR",
@@ -549,7 +550,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account eur / future": {
   "baseCurrency": "EUR",
@@ -726,7 +728,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account eur / past": {
   "baseCurrency": "EUR",
@@ -943,7 +946,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account usd / around": {
   "baseCurrency": "EUR",
@@ -1294,7 +1298,8 @@
    ],
    "income": 0,
    "expenses": 60
-  }
+  },
+  "missingCurrencies": []
  },
  "account usd / allTime": {
   "baseCurrency": "EUR",
@@ -1701,7 +1706,8 @@
    ],
    "income": 0,
    "expenses": 60
-  }
+  },
+  "missingCurrencies": []
  },
  "account usd / future": {
   "baseCurrency": "EUR",
@@ -1878,7 +1884,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account usd / past": {
   "baseCurrency": "EUR",
@@ -2190,7 +2197,8 @@
    ],
    "income": 0,
    "expenses": 60
-  }
+  },
+  "missingCurrencies": []
  },
  "account gbp / around": {
   "baseCurrency": "EUR",
@@ -2396,7 +2404,10 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": [
+   "GBP"
+  ]
  },
  "account gbp / allTime": {
   "baseCurrency": "EUR",
@@ -2602,7 +2613,10 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": [
+   "GBP"
+  ]
  },
  "account gbp / future": {
   "baseCurrency": "EUR",
@@ -2757,7 +2771,10 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": [
+   "GBP"
+  ]
  },
  "account gbp / past": {
   "baseCurrency": "EUR",
@@ -2940,7 +2957,10 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": [
+   "GBP"
+  ]
  },
  "account none / around": {
   "baseCurrency": "EUR",
@@ -3124,7 +3144,8 @@
    ],
    "income": 0,
    "expenses": 15
-  }
+  },
+  "missingCurrencies": []
  },
  "account none / allTime": {
   "baseCurrency": "EUR",
@@ -3308,7 +3329,8 @@
    ],
    "income": 0,
    "expenses": 15
-  }
+  },
+  "missingCurrencies": []
  },
  "account none / future": {
   "baseCurrency": "EUR",
@@ -3440,7 +3462,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account none / past": {
   "baseCurrency": "EUR",
@@ -3624,7 +3647,8 @@
    ],
    "income": 0,
    "expenses": 15
-  }
+  },
+  "missingCurrencies": []
  },
  "account blankCur / around": {
   "baseCurrency": "EUR",
@@ -3785,7 +3809,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account blankCur / allTime": {
   "baseCurrency": "EUR",
@@ -3946,7 +3971,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account blankCur / future": {
   "baseCurrency": "EUR",
@@ -4078,7 +4104,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account blankCur / past": {
   "baseCurrency": "EUR",
@@ -4239,7 +4266,8 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": []
  },
  "account jpy / around": {
   "baseCurrency": "EUR",
@@ -4423,7 +4451,10 @@
    ],
    "income": 0,
    "expenses": 6
-  }
+  },
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "account jpy / allTime": {
   "baseCurrency": "EUR",
@@ -4607,7 +4638,10 @@
    ],
    "income": 0,
    "expenses": 6
-  }
+  },
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "account jpy / future": {
   "baseCurrency": "EUR",
@@ -4739,7 +4773,10 @@
    "trns": [],
    "income": 0,
    "expenses": 0
-  }
+  },
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "account jpy / past": {
   "baseCurrency": "EUR",
@@ -4923,7 +4960,10 @@
    ],
    "income": 0,
    "expenses": 6
-  }
+  },
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "account blankName / around": {
   "error": "Error: account not found"
@@ -5061,17 +5101,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 979.9727272727273,
+  "balance": 992.0727272727273,
   "balanceBaseCurrency": null,
   "income": 1003.3,
-  "expenses": 23.327272727272728,
+  "expenses": 11.227272727272727,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 5
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -5121,7 +5161,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -5316,9 +5356,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "category food / allTime": {
   "baseCurrency": "EUR",
@@ -5432,17 +5476,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 979.9727272727273,
+  "balance": 992.0727272727273,
   "balanceBaseCurrency": null,
   "income": 1003.3,
-  "expenses": 23.327272727272728,
+  "expenses": 11.227272727272727,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 5
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -5492,7 +5536,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -5715,9 +5759,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "category food / future": {
   "baseCurrency": "EUR",
@@ -5914,7 +5962,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "category food / past": {
   "baseCurrency": "EUR",
@@ -6028,17 +6077,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 979.9727272727273,
+  "balance": 992.0727272727273,
   "balanceBaseCurrency": null,
   "income": 1003.3,
-  "expenses": 23.327272727272728,
+  "expenses": 11.227272727272727,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 5
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -6088,7 +6137,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -6216,9 +6265,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "category loans / around": {
   "baseCurrency": "EUR",
@@ -6348,7 +6401,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "category loans / allTime": {
   "baseCurrency": "EUR",
@@ -6478,7 +6532,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "category loans / future": {
   "baseCurrency": "EUR",
@@ -6608,7 +6663,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "category loans / past": {
   "baseCurrency": "EUR",
@@ -6738,7 +6794,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "category car / around": {
   "error": "Error: category not found"
@@ -7031,9 +7088,12 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "category food [usd] / allTime": {
   "baseCurrency": "EUR",
@@ -7302,9 +7362,12 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "category food [usd] / future": {
   "baseCurrency": "EUR",
@@ -7501,7 +7564,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "category food [usd] / past": {
   "baseCurrency": "EUR",
@@ -7703,9 +7767,12 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "category food [eur, gbp] / around": {
   "baseCurrency": "EUR",
@@ -7819,17 +7886,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 992.9,
+  "balance": 1000,
   "balanceBaseCurrency": null,
   "income": 1000,
-  "expenses": 7.1,
+  "expenses": 0,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 7.1
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -8002,9 +8069,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "category food [eur, gbp] / allTime": {
   "baseCurrency": "EUR",
@@ -8118,17 +8189,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 992.9,
+  "balance": 1000,
   "balanceBaseCurrency": null,
   "income": 1000,
-  "expenses": 7.1,
+  "expenses": 0,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 7.1
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -8329,9 +8400,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "category food [eur, gbp] / future": {
   "baseCurrency": "EUR",
@@ -8528,7 +8603,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "category food [eur, gbp] / past": {
   "baseCurrency": "EUR",
@@ -8642,17 +8718,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 992.9,
+  "balance": 1000,
   "balanceBaseCurrency": null,
   "income": 1000,
-  "expenses": 7.1,
+  "expenses": 0,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 7.1
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -8758,9 +8834,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "report list food / around": {
   "baseCurrency": "EUR",
@@ -8874,17 +8954,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 1100.2454545454545,
+  "balance": 1118.3454545454547,
   "balanceBaseCurrency": null,
   "income": 1193.1181818181817,
-  "expenses": 92.87272727272726,
+  "expenses": 74.77272727272727,
   "initWithTransactions": true,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 13.181818181818182
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -8956,7 +9036,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -9151,9 +9231,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "report list food / allTime": {
   "baseCurrency": "EUR",
@@ -9267,17 +9351,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 1100.2454545454545,
+  "balance": 1118.3454545454547,
   "balanceBaseCurrency": null,
   "income": 1193.1181818181817,
-  "expenses": 92.87272727272726,
+  "expenses": 74.77272727272727,
   "initWithTransactions": true,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 13.181818181818182
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -9349,7 +9433,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -9544,9 +9628,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "report list food / future": {
   "baseCurrency": "EUR",
@@ -9660,17 +9748,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 1100.2454545454545,
+  "balance": 1118.3454545454547,
   "balanceBaseCurrency": null,
   "income": 1193.1181818181817,
-  "expenses": 92.87272727272726,
+  "expenses": 74.77272727272727,
   "initWithTransactions": true,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 13.181818181818182
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -9742,7 +9830,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -9894,7 +9982,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "report list food / past": {
   "baseCurrency": "EUR",
@@ -10008,17 +10100,17 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 1100.2454545454545,
+  "balance": 1118.3454545454547,
   "balanceBaseCurrency": null,
   "income": 1193.1181818181817,
-  "expenses": 92.87272727272726,
+  "expenses": 74.77272727272727,
   "initWithTransactions": true,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 13.181818181818182
+    "expenses": 8.181818181818182
    },
    {
     "_tag": "Transaction",
@@ -10090,7 +10182,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -10218,9 +10310,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "report list food [usd] / around": {
   "baseCurrency": "EUR",
@@ -10489,9 +10585,12 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "report list food [usd] / allTime": {
   "baseCurrency": "EUR",
@@ -10760,9 +10859,12 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "report list food [usd] / future": {
   "baseCurrency": "EUR",
@@ -10988,7 +11090,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "report list food [usd] / past": {
   "baseCurrency": "EUR",
@@ -11190,9 +11293,12 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "JPY"
+  ]
  },
  "report list without food / around": {
   "baseCurrency": "EUR",
@@ -11306,7 +11412,7 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 979.9727272727273,
+  "balance": 992.0727272727273,
   "balanceBaseCurrency": null,
   "income": 0,
   "expenses": 0,
@@ -11316,7 +11422,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 5
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -11366,7 +11472,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -11561,9 +11667,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "report list without food / allTime": {
   "baseCurrency": "EUR",
@@ -11677,7 +11787,7 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 979.9727272727273,
+  "balance": 992.0727272727273,
   "balanceBaseCurrency": null,
   "income": 0,
   "expenses": 0,
@@ -11687,7 +11797,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 5
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -11737,7 +11847,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -11960,9 +12070,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "report list without food / future": {
   "baseCurrency": "EUR",
@@ -12159,7 +12273,8 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": []
  },
  "report list without food / past": {
   "baseCurrency": "EUR",
@@ -12273,7 +12388,7 @@
    "isDeleted": false,
    "id": "food"
   },
-  "balance": 979.9727272727273,
+  "balance": 992.0727272727273,
   "balanceBaseCurrency": null,
   "income": 0,
   "expenses": 0,
@@ -12283,7 +12398,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 3.3,
-    "expenses": 5
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -12333,7 +12448,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 18.327272727272728
+    "expenses": 11.227272727272727
    },
    {
     "_tag": "Transaction",
@@ -12461,9 +12576,13 @@
     }
    ],
    "income": 0,
-   "expenses": 33.272727272727266
+   "expenses": 27.27272727272727
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "account transfers [usd] / around": {
   "baseCurrency": "EUR",
@@ -12950,7 +13069,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "account transfers [usd] / allTime": {
   "baseCurrency": "EUR",
@@ -13437,7 +13560,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "account transfers [usd] / future": {
   "baseCurrency": "EUR",
@@ -13924,7 +14051,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "account transfers [usd] / past": {
   "baseCurrency": "EUR",
@@ -14411,7 +14542,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "account transfers [eur, gbp] / around": {
   "baseCurrency": "EUR",
@@ -14898,7 +15033,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "account transfers [eur, gbp] / allTime": {
   "baseCurrency": "EUR",
@@ -15385,7 +15524,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "account transfers [eur, gbp] / future": {
   "baseCurrency": "EUR",
@@ -15872,7 +16015,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "account transfers [eur, gbp] / past": {
   "baseCurrency": "EUR",
@@ -16359,7 +16506,11 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "unspecified / around": {
   "baseCurrency": "EUR",
@@ -16465,17 +16616,17 @@
   "treatTransfersAsIncomeExpense": false,
   "account": null,
   "category": null,
-  "balance": 379.6090909090909,
+  "balance": 379.9090909090909,
   "balanceBaseCurrency": null,
   "income": 500,
-  "expenses": 120.39090909090908,
+  "expenses": 120.0909090909091,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 0,
-    "expenses": 0.30000000000000004
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -16703,7 +16854,7 @@
      "tags": []
     }
    ],
-   "income": 45.5,
+   "income": 0,
    "expenses": 2.0454545454545454
   },
   "overdue": {
@@ -16756,7 +16907,11 @@
    "income": 0,
    "expenses": 42.272727272727266
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "unspecified / allTime": {
   "baseCurrency": "EUR",
@@ -16862,17 +17017,17 @@
   "treatTransfersAsIncomeExpense": false,
   "account": null,
   "category": null,
-  "balance": 397.79090909090905,
+  "balance": 398.090909090909,
   "balanceBaseCurrency": null,
   "income": 518.1818181818181,
-  "expenses": 120.39090909090908,
+  "expenses": 120.0909090909091,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 0,
-    "expenses": 0.30000000000000004
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -17128,7 +17283,7 @@
      "tags": []
     }
    ],
-   "income": 45.5,
+   "income": 0,
    "expenses": 2.0454545454545454
   },
   "overdue": {
@@ -17181,7 +17336,11 @@
    "income": 0,
    "expenses": 42.272727272727266
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP",
+   "JPY"
+  ]
  },
  "unspecified / future": {
   "baseCurrency": "EUR",
@@ -17340,7 +17499,7 @@
      "tags": []
     }
    ],
-   "income": 45.5,
+   "income": 0,
    "expenses": 0
   },
   "overdue": {
@@ -17348,7 +17507,10 @@
    "income": 0,
    "expenses": 0
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "GBP"
+  ]
  },
  "unspecified / past": {
   "baseCurrency": "EUR",
@@ -17454,17 +17616,17 @@
   "treatTransfersAsIncomeExpense": false,
   "account": null,
   "category": null,
-  "balance": 397.79090909090905,
+  "balance": 398.090909090909,
   "balanceBaseCurrency": null,
   "income": 518.1818181818181,
-  "expenses": 120.39090909090908,
+  "expenses": 120.0909090909091,
   "initWithTransactions": false,
   "history": [
    {
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-19",
     "income": 0,
-    "expenses": 0.30000000000000004
+    "expenses": 0
    },
    {
     "_tag": "Transaction",
@@ -17706,6 +17868,9 @@
    "income": 0,
    "expenses": 42.272727272727266
   },
-  "currency": "EUR"
+  "currency": "EUR",
+  "missingCurrencies": [
+   "JPY"
+  ]
  }
 }

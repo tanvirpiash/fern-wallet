@@ -6,7 +6,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { t } from '@ivy/core/i18n';
-import { openAccountTransactions, openCategoryTransactions } from '@ivy/fern/components';
+import { MissingRatesBanner, openAccountTransactions, openCategoryTransactions } from '@ivy/fern/components';
 import {
   EmptyState,
   Fab,
@@ -95,6 +95,11 @@ export function PlannedPaymentsScreen(): ReactNode {
         keyExtractor={(it) => it.key}
         renderItem={renderItem}
         ItemSeparatorComponent={() => <View style={{ height: space.s }} />}
+        ListHeaderComponent={
+          state.missingCurrencies.length > 0 ? (
+            <MissingRatesBanner currencies={state.missingCurrencies} style={{ marginBottom: space.l }} />
+          ) : undefined
+        }
         ListEmptyComponent={
           state.loading ? (
             <SkeletonList count={3} variant="card" />

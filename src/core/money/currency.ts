@@ -4,7 +4,7 @@
  *
  *   currencyInfo('EUR')        // { code: 'EUR', name: 'Euro', isCrypto: false }; null for a blank / unknown code
  *   defaultCurrency()          // the device region's currency (USD when the region has none)
- *   decimalPlaces('BTC')       // 18 (crypto) / 2 (fiat)
+ *   decimalPlaces('JPY')       // 0 — the currency's minor-unit decimals (ISO 4217; KWD 3, most 2; crypto 18)
  */
 import { Locale } from '@ivy/core/i18n/locale';
 
@@ -67,6 +67,39 @@ const CRYPTO: readonly CurrencyInfo[] = [
 
 const CRYPTO_DECIMAL = 18;
 const FIAT_DECIMAL = 2;
+
+/**
+ * ISO 4217 minor units of the currencies that don't have 2 (user decision 2026-10-25: each currency shows and accepts
+ * its own decimals; Kotlin used 2 for every fiat currency). Codes not listed (and unknown ones) have 2.
+ */
+const ISO_DECIMALS: Readonly<Record<string, number>> = {
+  BIF: 0,
+  CLP: 0,
+  DJF: 0,
+  GNF: 0,
+  ISK: 0,
+  JPY: 0,
+  KMF: 0,
+  KRW: 0,
+  PYG: 0,
+  RWF: 0,
+  UGX: 0,
+  UYI: 0,
+  VND: 0,
+  VUV: 0,
+  XAF: 0,
+  XOF: 0,
+  XPF: 0,
+  BHD: 3,
+  IQD: 3,
+  JOD: 3,
+  KWD: 3,
+  LYD: 3,
+  OMR: 3,
+  TND: 3,
+  CLF: 4,
+  UYW: 4,
+};
 
 /** The currency of a device region (Android `Currency.getInstance(locale)`); regions not listed have none. */
 const REGION_CURRENCY: Record<string, string> = {
@@ -239,7 +272,13 @@ export function defaultCurrency(): CurrencyInfo {
   return fiat(defaultFiatCurrencyCode());
 }
 
-/** Kotlin `IvyCurrency.getDecimalPlaces(code)`: 18 for a crypto currency, else 2. */
+/**
+ * The currency's decimals (Kotlin `IvyCurrency.getDecimalPlaces(code)`: 18 for a crypto currency, else 2): crypto 18,
+ * an ISO currency its minor units (JPY 0, EUR 2, KWD 3), anything else 2. The code is normalized first (" jpy " =
+ * JPY: legacy rows may hold such codes).
+ */
 export function decimalPlaces(code: string): number {
-  return currencyInfo(code)?.isCrypto === true ? CRYPTO_DECIMAL : FIAT_DECIMAL;
+  const normalized = currencyCode(code) ?? '';
+  if (CRYPTO.some((it) => it.code === normalized)) return CRYPTO_DECIMAL;
+  return ISO_DECIMALS[normalized] ?? FIAT_DECIMAL;
 }

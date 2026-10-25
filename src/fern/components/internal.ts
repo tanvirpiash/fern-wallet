@@ -48,6 +48,11 @@ export function openAccountTransactions(accountId: string): void {
   router.push(Routes.transactions.href({ accountId, categoryId: null }));
 }
 
+/** The Exchange rates screen (where a missing rate is added). */
+export function openExchangeRates(): void {
+  router.push(Routes.exchangeRates);
+}
+
 /** Kotlin category badge tap: the category's transactions. */
 export function openCategoryTransactions(categoryId: string): void {
   router.push(Routes.transactions.href({ accountId: null, categoryId }));

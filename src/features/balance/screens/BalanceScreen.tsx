@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { t } from '@ivy/core/i18n';
-import { PeriodChooser } from '@ivy/fern/components';
+import { MissingRatesBanner, PeriodChooser } from '@ivy/fern/components';
 import {
   Card,
   FText,
@@ -42,6 +42,8 @@ export function BalanceScreen(): ReactNode {
         onPress={() => setPeriodOpen(true)}
         style={{ marginTop: space.s }}
       />
+
+      <MissingRatesBanner currencies={state.missingCurrencies} style={{ marginTop: space.l }} />
 
       {/* now */}
       <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.xxxl, paddingBottom: space.xxl }}>

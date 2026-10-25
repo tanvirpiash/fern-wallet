@@ -7,6 +7,7 @@
  */
 import type { Instant } from '@js-joda/core';
 import type { Money } from '@ivy/core/money/decimal';
+import type { MissingRates } from '@ivy/core/money/exchange';
 import { INSTANT_MIN_SAFE } from '@ivy/core/time/clock';
 import { type ClosedTimeRange, isDueOverdue, isDueUpcoming } from '@ivy/core/time/period';
 import { baseCurrencyExchanger, sumInBaseCurrency } from '@ivy/features/transactions/logic/incomeExpense';
@@ -25,10 +26,11 @@ async function dueTransactions(
   range: ClosedTimeRange,
   baseCurrency: string,
   dueFilter: (due: Instant) => boolean,
+  missing?: MissingRates,
 ): Promise<DueTransactions> {
   const all = await findDueBetween(range.from, range.to);
   const trns = all.filter((it) => dueFilter(dueTime(it)));
-  const exchangeToBase = baseCurrencyExchanger(baseCurrency);
+  const exchangeToBase = baseCurrencyExchanger(baseCurrency, missing);
   return {
     trns,
     income: await sumInBaseCurrency(
@@ -43,11 +45,19 @@ async function dueTransactions(
 }
 
 /** Kotlin `UpcomingAct`: due in `range`, today or later. */
-export function upcomingTransactions(range: ClosedTimeRange, baseCurrency: string): Promise<DueTransactions> {
-  return dueTransactions(range, baseCurrency, (due) => isDueUpcoming(due));
+export function upcomingTransactions(
+  range: ClosedTimeRange,
+  baseCurrency: string,
+  missing?: MissingRates,
+): Promise<DueTransactions> {
+  return dueTransactions(range, baseCurrency, (due) => isDueUpcoming(due), missing);
 }
 
 /** Kotlin `OverdueAct`: due up to `to`, before today. */
-export function overdueTransactions(to: Instant, baseCurrency: string): Promise<DueTransactions> {
-  return dueTransactions({ from: INSTANT_MIN_SAFE, to }, baseCurrency, (due) => isDueOverdue(due));
+export function overdueTransactions(
+  to: Instant,
+  baseCurrency: string,
+  missing?: MissingRates,
+): Promise<DueTransactions> {
+  return dueTransactions({ from: INSTANT_MIN_SAFE, to }, baseCurrency, (due) => isDueOverdue(due), missing);
 }

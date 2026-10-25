@@ -430,10 +430,10 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
   "oneTimeIncome": "0",
   "plannedPaymentsAmountFor": [
     "0",
-    "-10",
     "0",
     "0",
-    "-10",
+    "0",
+    "0",
     "0",
   ],
   "recurringExpenses": "0",
@@ -560,12 +560,12 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
   "oneTimeExpenses": "0",
   "oneTimeIncome": "0",
   "plannedPaymentsAmountFor": [
-    "-88.51162790697674",
-    "-47.51162790697674",
     "-46.51162790697674",
-    "-1",
+    "-5.5116279069767415",
     "-46.51162790697674",
-    "-1",
+    "41",
+    "-46.51162790697674",
+    "41",
   ],
   "recurringExpenses": "0",
   "recurringIncome": "0",
@@ -1316,18 +1316,18 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
 
 exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > planned and loans > totals: one-time / recurring income and expenses, planned amount of ranges 1`] = `
 {
-  "oneTimeExpenses": "19",
+  "oneTimeExpenses": "15",
   "oneTimeIncome": "181.8181818181818",
   "plannedPaymentsAmountFor": [
-    "120.95454545454547",
-    "120.95454545454547",
-    "209.54545454545453",
-    "-86.54545454545453",
-    "180.22727272727272",
-    "-68.86363636363635",
+    "81.45454545454547",
+    "81.45454545454547",
+    "164.04545454545453",
+    "-80.54545454545453",
+    "134.72727272727272",
+    "-108.36363636363635",
   ],
-  "recurringExpenses": "68.70960227272727",
-  "recurringIncome": "208.72251420454546",
+  "recurringExpenses": "59.70960227272727",
+  "recurringIncome": "105.45454545454545",
 }
 `;
 

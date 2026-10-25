@@ -312,6 +312,30 @@ describe('edit transaction logic', () => {
       expect(await at(0.35, 0.5)).toBe(0.18);
       // crypto keeps its decimals
       expect(await at(100, 0.0000094339, account(BLANK, 'BTC', 5))).toBe(0.00094339);
+      // the destination currency's own decimals (user decision 2026-10-25; was 2 for every fiat currency)
+      expect(await at(10, 150.25, account(BLANK, 'JPY', 5))).toBe(1502);
+      expect(await at(10, 150.35, account(BLANK, 'JPY', 5))).toBe(1504);
+      expect(await at(10, 0.30755, account(BLANK, 'KWD', 5))).toBe(3.076);
+    });
+
+    it('no stored rate: the card starts empty (no 1:1 converted amount) until the user sets a rate', async () => {
+      const noRate = async () => null;
+      const empty = await nextExchangeRate(base, noRate);
+      expect(empty).toEqual({
+        state: {
+          showCard: true,
+          toCurrencyCode: 'EUR',
+          fromCurrencyCode: 'USD',
+          exchangeRate: null,
+          convertedAmount: null,
+        },
+        save: true,
+      });
+      // a changed amount keeps it empty; a set rate converts
+      expect((await nextExchangeRate({ ...base, current: empty.state, amount: 20 }, noRate)).state.exchangeRate).toBe(
+        null,
+      );
+      expect((await nextExchangeRate({ ...base, exchangeRate: 0.9 }, noRate)).state.convertedAmount).toBe(9);
     });
 
     it('convertAmount (Kotlin ExchangeRatesLogic)', async () => {

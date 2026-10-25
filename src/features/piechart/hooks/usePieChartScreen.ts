@@ -7,7 +7,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { Category } from '@ivy/features/categories/data/categories';
 import { setSelectedPeriod, stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
@@ -50,10 +49,9 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
       settings: true,
     },
     queryFn: async () => {
-      const treatTransferAsIncExp =
-        prefs.getBoolean(PrefKey.transfersAsIncomeExpense, false) &&
-        accountIdFilterList.length !== 0 &&
-        screen.treatTransfersAsIncomeExpense;
+      // the opening screen's own "transfers as income / expense" (the account screen: the setting; the report: its
+      // switch), so the chart's total matches the totals there (Kotlin also required the setting)
+      const treatTransferAsIncExp = accountIdFilterList.length !== 0 && screen.treatTransfersAsIncomeExpense;
       const result = await loadPieChart({
         baseCurrency: baseCurrency!,
         range: toRange(period, startDayOfMonth),
@@ -91,6 +89,8 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
     baseCurrency: baseCurrency ?? '',
     loading: baseCurrency == null || chart == null,
     totalAmount: chart?.totalAmount ?? 0,
+    /** currencies left out of the chart (no exchange rate) */
+    missingCurrencies: chart?.missingCurrencies ?? [],
     categoryAmounts: ordered(chart?.categoryAmounts ?? [], selected),
     selectedCategory: selected,
     accountIdFilterList,
