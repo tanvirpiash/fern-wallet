@@ -6,7 +6,8 @@
  *   otherwise walks `migrations` by `PRAGMA user_version`, then checks the tables against the schema. It also keeps
  *   Room's `room_master_table` identity hash, so the Kotlin build can still open the file.
  * - Queries keep the Kotlin app's SQL with `:name` parameters (a list argument expands to `(:ids_0, :ids_1, …)`).
- * - Writes are serialized and announce the tables they touch (`onTablesChanged`), which drives screen refreshes.
+ * - Writes are serialized and announce the tables they touch (`onTablesChanged`), which drives screen refreshes;
+ *   a `transaction` announces its tables once it committed / rolled back.
  *   NOTE: expo-sqlite's `addDatabaseChangeListener` isn't used: it fires once per row (floods during a backup
  *   import) and SQLite's update hook skips `DELETE FROM t` without a WHERE clause.
  */
