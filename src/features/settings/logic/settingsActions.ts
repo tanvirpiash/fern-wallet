@@ -5,8 +5,11 @@
 import { DateTimeFormatter, LocalDateTime } from '@js-joda/core';
 import { setDataBackupCompleted, setTheme, updateStartDayOfMonth } from '@ivy/core/appContext';
 import { createFile, shareFile } from '@ivy/core/files';
+import { t } from '@ivy/core/i18n';
 import { currencyCode } from '@ivy/core/money/currency';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { showToast } from '@ivy/core/toast';
+import { confirmEnableAppLock } from '@ivy/features/app-lock/appLock';
 import { exportBackup } from '@ivy/features/backup/logic/backup';
 import { exportCsvToFile } from '@ivy/features/backup/logic/csvExport';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
@@ -90,6 +93,28 @@ export function readToggles(): SettingsToggles {
 /** The app lock and the transaction reminder follow these settings on their own. */
 export function setToggle(toggle: keyof SettingsToggles, value: boolean): void {
   prefs.setBoolean(TOGGLE_KEYS[toggle], value);
+}
+
+let confirmingLock = false;
+
+/**
+ * "Lock app": turning it on needs the fingerprint / device credential first (stays off when cancelled; a device
+ * without a screen lock gets a hint instead). Turning it off doesn't ask.
+ */
+export async function setLockApp(enabled: boolean): Promise<void> {
+  if (!enabled) {
+    setToggle('lockApp', false);
+    return;
+  }
+  if (confirmingLock) return;
+  confirmingLock = true;
+  try {
+    const result = await confirmEnableAppLock();
+    if (result === 'confirmed') setToggle('lockApp', true);
+    else if (result === 'no-device-lock') showToast(t('lock_app_needs_device_lock'));
+  } finally {
+    confirmingLock = false;
+  }
 }
 
 /** `yyyyMMdd-HHmm`, local time (Kotlin `timeNowUTC().getISOFormattedDateTime()`). */

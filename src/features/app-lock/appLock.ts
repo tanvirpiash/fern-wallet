@@ -43,6 +43,25 @@ export async function authenticateToUnlock(): Promise<void> {
   if (result.success) unlockApp();
 }
 
+export type EnableLockResult = 'confirmed' | 'cancelled' | 'no-device-lock';
+
+/**
+ * Turning the lock on asks for the fingerprint (or the device PIN / pattern) first (user decision 2026-10-25; Kotlin
+ * just saved the setting). A device without any screen lock can't lock the app: the lock screen would let everyone in.
+ */
+export async function confirmEnableAppLock(): Promise<EnableLockResult> {
+  const level = await LocalAuthentication.getEnrolledLevelAsync().catch(() => null);
+  if (level == null || level === LocalAuthentication.SecurityLevel.NONE) return 'no-device-lock';
+  const result = await LocalAuthentication.authenticateAsync({
+    promptMessage: t('lock_app_confirm_title'),
+    promptSubtitle: t('lock_app_confirm_description'),
+    biometricsSecurityLevel: 'weak',
+    disableDeviceFallback: false,
+    requireConfirmation: false,
+  });
+  return result.success ? 'confirmed' : 'cancelled';
+}
+
 let following = false;
 
 /** Locks after inactivity and guards the window while the app is in the background (once). */

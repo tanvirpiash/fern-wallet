@@ -562,6 +562,9 @@ export const en = {
   start_failed_title: "Fern Wallet couldn't start",
   start_failed_message: 'The app data could not be opened (%1$s).',
   start_failed_retry: 'Try again',
+  lock_app_confirm_title: 'Turn on app lock',
+  lock_app_confirm_description: 'Confirm with your fingerprint or screen lock',
+  lock_app_needs_device_lock: 'Set up a fingerprint, PIN or pattern on this device first',
 } as const;
 
 export type StringKey = keyof typeof en;

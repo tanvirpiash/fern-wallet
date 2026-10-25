@@ -17,6 +17,12 @@ const backupModule = vi.hoisted(() => ({ exportBackup: vi.fn(async (_uri: string
 const csvModule = vi.hoisted(() => ({ exportCsvToFile: vi.fn(async (_uri: string) => true) }));
 vi.mock('@ivy/features/backup/logic/backup', () => backupModule);
 vi.mock('@ivy/features/backup/logic/csvExport', () => csvModule);
+const appLockModule = vi.hoisted(() => ({
+  confirmEnableAppLock: vi.fn(async (): Promise<'confirmed' | 'cancelled' | 'no-device-lock'> => 'confirmed'),
+}));
+const toastModule = vi.hoisted(() => ({ showToast: vi.fn((_message: string) => undefined) }));
+vi.mock('@ivy/features/app-lock/appLock', () => appLockModule);
+vi.mock('@ivy/core/toast', () => toastModule);
 
 const {
   backupData,
@@ -25,6 +31,7 @@ const {
   nextTheme,
   readToggles,
   setCurrency,
+  setLockApp,
   setName,
   setToggle,
   switchTheme,
@@ -128,6 +135,27 @@ describe('settings actions', () => {
       hideIncome: true,
       treatTransfersAsIncomeExpense: true,
     });
+  });
+
+  it('lock app: turning it on needs the fingerprint / screen lock; turning it off does not ask', async () => {
+    appLockModule.confirmEnableAppLock.mockResolvedValueOnce('cancelled');
+    await setLockApp(true);
+    expect(readToggles().lockApp).toBe(false);
+    expect(toastModule.showToast).not.toHaveBeenCalled();
+
+    appLockModule.confirmEnableAppLock.mockResolvedValueOnce('no-device-lock');
+    await setLockApp(true);
+    expect(readToggles().lockApp).toBe(false);
+    expect(toastModule.showToast).toHaveBeenCalledWith('Set up a fingerprint, PIN or pattern on this device first');
+
+    appLockModule.confirmEnableAppLock.mockResolvedValueOnce('confirmed');
+    await setLockApp(true);
+    expect(readToggles().lockApp).toBe(true);
+    expect(appLockModule.confirmEnableAppLock).toHaveBeenCalledTimes(3);
+
+    await setLockApp(false);
+    expect(readToggles().lockApp).toBe(false);
+    expect(appLockModule.confirmEnableAppLock).toHaveBeenCalledTimes(3);
   });
 
   it('backup: creates the zip, exports with progress, marks the backup done, shares it', async () => {

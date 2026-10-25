@@ -14,6 +14,7 @@ import {
   readToggles,
   setCurrency,
   setName,
+  setLockApp,
   setStartDayOfMonth,
   setToggle,
   switchTheme,
@@ -60,7 +61,8 @@ export function useSettingsScreen() {
     setName: (newName: string) => void setName(newName).catch(logFailure('set name')),
     switchTheme: () => void switchTheme().catch(logFailure('switch theme')),
     setStartDayOfMonth: (day: number) => setStartDayOfMonth(day),
-    setToggle: (toggle: keyof SettingsToggles, value: boolean) => setToggle(toggle, value),
+    setToggle: (toggle: keyof SettingsToggles, value: boolean) =>
+      toggle === 'lockApp' ? void setLockApp(value).catch(logFailure('lock app')) : setToggle(toggle, value),
     exportToCsv: () => void exportToCsv().catch(logFailure('CSV export')),
     backupData: () => void backupData(setExporting).catch(logFailure('backup')),
     deleteAllUserData: () => void deleteAllUserData().catch(logFailure('delete all data')),
