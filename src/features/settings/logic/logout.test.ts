@@ -7,7 +7,9 @@
  * are the old unit's result.
  */
 import Storage from 'expo-sqlite/kv-store';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { registeredTasksStub } from '../../../../test/stubs/expo-background-task';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { at, link, plannedAndLoans, seed, tag } from '../../../../test/repositoryDataSets';
 import { APP_TABLES, dumpTables } from '../../../../test/tableDump';
@@ -17,6 +19,10 @@ import { currentMonthPeriod, incrementMonthPeriod } from '@ivy/core/time/period'
 import { appDataStore } from '@ivy/core/storage/jsonStore';
 import { PrefKey, prefs, prefsFile } from '@ivy/core/storage/prefs';
 import { saveMany as saveBudgets } from '@ivy/features/budgets/data/budgets';
+import { DRIVE_AUTO_BACKUP_TASK } from '@ivy/features/drive-backup/background/autoBackupTask';
+import { readDriveBackupSettings, setConnected } from '@ivy/features/drive-backup/data/driveBackupPrefs';
+import { DRIVE_APPDATA_SCOPE } from '@ivy/features/drive-backup/data/googleAuth';
+import { setAutoBackupEnabled } from '@ivy/features/drive-backup/logic/driveBackup';
 import { logout, USER_DATA_TABLES } from './logout';
 
 const SET = { ...plannedAndLoans(at('2022-05-20T12:00:00Z')), tags: [tag('t1')], associations: [link('t1', 's1')] };
@@ -74,6 +80,54 @@ describe('delete all data (Kotlin LogoutLogic)', () => {
     });
     expect(appDataStore.snapshot()).toEqual({});
     expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(false);
+  });
+
+  it('disconnects Google Drive: no more auto-backups, the account signed out, its access revoked', async () => {
+    // before, the auto-backup task stayed registered and the Google account signed in after "delete all data"
+    await seedEverything();
+    setConnected('me@example.com');
+    setAutoBackupEnabled(true);
+    expect(registeredTasksStub.has(DRIVE_AUTO_BACKUP_TASK)).toBe(true);
+    vi.spyOn(GoogleSignin, 'signInSilently').mockResolvedValue({
+      type: 'success',
+      data: { scopes: [DRIVE_APPDATA_SCOPE] } as never,
+    });
+    vi.spyOn(GoogleSignin, 'getTokens').mockResolvedValue({ accessToken: 'token-1', idToken: '' });
+    const clearToken = vi.spyOn(GoogleSignin, 'clearCachedAccessToken');
+    const signOut = vi.spyOn(GoogleSignin, 'signOut');
+    const fetch = vi.fn(async () => new Response(null, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    try {
+      await logout();
+      expect(registeredTasksStub.has(DRIVE_AUTO_BACKUP_TASK)).toBe(false);
+      expect(clearToken).toHaveBeenCalledWith('token-1');
+      expect(signOut).toHaveBeenCalled();
+      expect(readDriveBackupSettings()).toMatchObject({
+        connected: false,
+        accountEmail: null,
+        autoBackupEnabled: false,
+      });
+      await vi.waitFor(() =>
+        expect(fetch).toHaveBeenCalledWith('https://oauth2.googleapis.com/revoke', expect.anything()),
+      );
+    } finally {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('deletes the data offline too (revoking Drive access fails quietly)', async () => {
+    await seedEverything();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(GoogleSignin, 'signInSilently').mockRejectedValue(new Error('network'));
+    const signOut = vi.spyOn(GoogleSignin, 'signOut');
+    try {
+      await logout();
+      expect(Object.values(await dumpTables()).every((rows) => rows.length === 0)).toBe(true);
+      expect(signOut).toHaveBeenCalled(); // the local sign-out still happens
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('the session starts over too: current month, start day 1, no "backup done" (no restart needed)', async () => {

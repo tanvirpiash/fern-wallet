@@ -267,20 +267,31 @@ export function setAutoBackupEnabled(enabled: boolean): void {
 
 /**
  * Revokes the app's Drive access and forgets the account. Backups already in Drive are kept so the user can restore
- * them after reconnecting.
+ * them after reconnecting. Each step is best effort, and the local ones always happen: the auto-backup task is
+ * unregistered, the token dropped from Google Play services' cache, the account signed out, the Drive settings
+ * forgotten (before, a failing revoke — e.g. offline — skipped the sign-out). Revoking is a network call: with
+ * `waitForRevoke: false` ("delete all data") it finishes in the background (the user can also remove the access in
+ * their Google Account settings).
  */
-export async function disconnect(): Promise<void> {
-  cancelAutoBackup();
+export async function disconnect({ waitForRevoke = true }: { waitForRevoke?: boolean } = {}): Promise<void> {
+  await cancelDriveAutoBackup().catch((e: unknown) => console.warn('[drive] cancelling auto-backup failed', e));
+  let token: string | null = null;
   try {
-    const token = await authorize();
-    if (token != null) {
-      await driveApi.revoke(token);
-      await invalidate(token);
-    }
+    token = await authorize();
+  } catch (e) {
+    console.warn('[drive] No Google Drive token to revoke', e);
+  }
+  if (token != null) await invalidate(token);
+  try {
     await signOut();
   } catch (e) {
-    // Best-effort: the user can also remove access from their Google Account settings
-    console.warn('[drive] Failed to revoke Google Drive access', e);
+    console.warn('[drive] Google sign-out failed', e);
   }
   clearDriveBackupPrefs();
+  if (token != null) {
+    const revoking = driveApi
+      .revoke(token)
+      .catch((e: unknown) => console.warn('[drive] Failed to revoke Google Drive access', e));
+    if (waitForRevoke) await revoking;
+  }
 }

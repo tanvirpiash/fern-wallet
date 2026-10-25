@@ -2,7 +2,10 @@
  * "Delete all data" (Kotlin `LogoutLogic.logout()`): every table's rows (one database transaction, Kotlin's order),
  * then the DataStore settings (feature flags, legal acceptance, Drive backup state) and the SharedPreferences
  * (onboarding flag, app settings). Clearing the onboarding flag sends the root layout's guards back to the start.
- * The in-memory session (selected period, start day, backup flag) starts over too.
+ * The in-memory session (selected period, start day, backup flag) starts over too. Google Drive is disconnected
+ * (departing from Kotlin, which kept the account signed in and the daily auto-backup running, so the next wallet was
+ * backed up into the old account): the auto-backup task is unregistered, the account signed out, its access revoked
+ * in the background.
  */
 import { resetSession } from '@ivy/core/appContext';
 import { clearTables } from '@ivy/core/db/database';
@@ -11,6 +14,7 @@ import { appDataStore } from '@ivy/core/storage/jsonStore';
 import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
 import { BUDGETS_TABLE } from '@ivy/features/budgets/data/budgets';
 import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
+import { disconnect as disconnectDrive } from '@ivy/features/drive-backup/logic/driveBackup';
 import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
 import { LOAN_RECORDS_TABLE } from '@ivy/features/loans/data/loanRecords';
 import { LOANS_TABLE } from '@ivy/features/loans/data/loans';
@@ -38,6 +42,7 @@ export const USER_DATA_TABLES = [
 
 export async function logout(): Promise<void> {
   await clearTables(USER_DATA_TABLES);
+  await disconnectDrive({ waitForRevoke: false });
   appDataStore.replace({});
   prefs.clear();
   resetSession();
