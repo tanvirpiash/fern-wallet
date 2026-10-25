@@ -8,6 +8,10 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **Former "known limits" (user, 2026-10-25):** CSV export writes each currency's own decimals (KWD 3, crypto
+  many, JPY 0); a time that occurs twice (DST fall-back hour) is exported with its UTC offset (only those rows, so
+  other apps can still read every other date); deleting an account that has loans first asks which account to move
+  the loans (and their records) to.
 - **Explicit Save in edit mode (user, 2026-10-25):** editing an existing transaction / planned payment no longer
   auto-saves each change (Kotlin did); edits stay in the form until Save, and "Discard changes?" restores the original.
 - **Edge-case product choices (user, 2026-10-25):** amounts with no exchange rate are left out of totals + a
@@ -618,8 +622,8 @@ Progress log:
   once, lock prompt on return, transaction handle `tx` + fail-fast misuse/watchdog, deleted-account transfers →
   income/expense, case-insensitive backup merge, size-scaled Drive timeouts, Delete all data disconnects Drive,
   "Already up to date" imports). v1.3.0 walk (run 40): 26/26 incl. 5 keyboard checks. 118 files / 1508 tests.
-  Known limits: CSV export keeps 2 decimals + can't mark the DST fall-back 01:30 (format); a loan whose account was
-  deleted displays in the base currency (loans have no currency column). The walk's 11 new UI checks haven't run yet.
+  Former known limits (CSV decimals, DST fall-back hour in CSV, loans on a deleted account) → user decisions, see
+  "User decisions". The walk's 11 new UI checks haven't run yet.
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
