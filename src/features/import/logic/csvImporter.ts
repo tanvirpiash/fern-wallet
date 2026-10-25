@@ -27,7 +27,7 @@ import { findAllIds as findAllTransactionIds, TransactionType } from '@ivy/featu
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@ivy/core/colors';
 import { Money } from '@ivy/core/money/decimal';
-import { parseCsv } from '@ivy/core/csv/opencsv';
+import { detectCsvSeparator, parseCsv } from '@ivy/core/csv/opencsv';
 import { transaction } from '@ivy/core/db/database';
 import type { ColumnMappings, CsvRow } from './columnMapping';
 import {
@@ -275,7 +275,8 @@ export async function importSourceCsv(
   rowMapping: RowMapping,
   onProgress: ProgressListener,
 ): Promise<ImportResult> {
-  const rows = parseCsv(csv, 1);
+  // `,`, `;` or tab (NOTE: Kotlin read only `,`)
+  const rows = parseCsv(csv, 1, detectCsvSeparator(csv));
   // one day / month order for the whole file: from its dates, else the device locale's
   const order = fileDayMonthOrder(
     rows.flatMap((row) => [extract(row, rowMapping.date), extract(row, rowMapping.dueDate)]),

@@ -4,7 +4,7 @@
  * and the mappings (finishing an import clears the file; the mappings stay).
  */
 import { create } from 'zustand';
-import { parseCsv } from '@ivy/core/csv/opencsv';
+import { detectCsvSeparator, parseCsv } from '@ivy/core/csv/opencsv';
 import { EMPTY_IMPORT_RESULT, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import type { Charset } from '@ivy/features/backup/logic/textEncoding';
 import { DateMetadata, INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
@@ -36,7 +36,8 @@ export const useCsvImport = create<CsvImportState>(() => ({
 }));
 
 /**
- * Reads the picked file. A file with fewer than 3 columns is read again as `;`-separated (`,` → space, `;` → `,`).
+ * Reads the picked file (tab-separated files with tabs). A file with fewer than 3 columns is read again as
+ * `;`-separated (`,` → space, `;` → `,`).
  * Values are trimmed.
  */
 export function filePicked(uri: string): void {
@@ -65,7 +66,9 @@ function processFile(uri: string, normalizeCsv: boolean, charset: Charset = 'UTF
     const fileContent = readTextFile(uri, charset);
     if (fileContent == null) return null;
     const finalCsv = normalizeCsv ? fileContent.replaceAll(',', ' ').replaceAll(';', ',') : fileContent;
-    const parsed = parseCsv(finalCsv).map((values) => ({ values }));
+    // a tab-separated file is read with tabs (NOTE: Kotlin only knew `,` and the `;` rewrite above)
+    const separator = !normalizeCsv && detectCsvSeparator(fileContent) === '\t' ? '\t' : ',';
+    const parsed = parseCsv(finalCsv, 0, separator).map((values) => ({ values }));
     return parsed.length > 0 ? parsed : null;
   } catch {
     return charset !== 'UTF-16' ? processFile(uri, normalizeCsv, 'UTF-16') : null;

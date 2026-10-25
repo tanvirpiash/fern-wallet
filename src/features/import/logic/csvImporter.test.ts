@@ -173,6 +173,24 @@ describe('CSV importer', () => {
     expect((await dumpWallet()).transactions).toHaveLength(before.transactions.length + 4);
   });
 
+  it('an app export saved with tabs or semicolons imports like the comma one', async () => {
+    const csv = readCsvResource('ktw-money-manager.csv');
+    await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
+    const commas = await dumpWallet();
+    for (const separator of ['\t', ';']) {
+      closeInMemoryDatabase();
+      await freshWallet();
+      const rows = parseCsv(csv).map((values) => values.join(separator));
+      const result = await importSourceCsv(
+        rows.join('\n'),
+        sourceMapping(ImportType.KTW_MONEY_MANAGER, null),
+        noProgress,
+      );
+      expect(result.failedRows).toEqual([]);
+      expect(await dumpWallet()).toEqual(commas);
+    }
+  });
+
   it('a row repeated within the file (same id) is imported once', async () => {
     const header = readCsvResource('ivy-v2.csv').split('\n')[0];
     const row = readCsvResource('ivy-v2.csv').split('\n')[1];

@@ -80,6 +80,13 @@ describe('useCsvScreen', () => {
     expect(screen.current().csv?.[1].values).toEqual(['15/01/2023', '1 5', 'Cash']);
   });
 
+  it('a tab-separated file is read with tabs (commas in values kept)', async () => {
+    const screen = await render(false);
+    await pick(screen, 'date\tamount\taccount\tnote\n15/01/2023\t1,5\tCash\tmilk, eggs\n');
+    expect(screen.current().columns?.values).toEqual(['date', 'amount', 'account', 'note']);
+    expect(screen.current().csv?.[1].values).toEqual(['15/01/2023', '1,5', 'Cash', 'milk, eggs']);
+  });
+
   it('mapping columns updates their status; continue needs account, amount, type and date', async () => {
     const screen = await render(false);
     await pick(screen, readCsvResource('manual.csv'));
