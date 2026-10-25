@@ -277,7 +277,11 @@ export async function clearTables(tables: readonly string[]): Promise<void> {
   notifyTablesChanged(tables);
 }
 
-/** Runs `fn` in one transaction, after earlier writes; its writes are committed (or rolled back) together. */
+/**
+ * Runs `fn` in one transaction, after earlier writes; its writes are committed (or rolled back) together. The tables
+ * it wrote are announced once it ended: announced right away, the queries re-read rows that weren't committed yet
+ * (same connection) — and kept showing them when the transaction was rolled back.
+ */
 export function transaction<T>(fn: () => Promise<T>): Promise<T> {
   if (transactionDepth > 0) return fn();
   return serialized(async () => {
@@ -293,6 +297,8 @@ export function transaction<T>(fn: () => Promise<T>): Promise<T> {
       transactionDepth--;
       await db.execAsync('ROLLBACK');
       throw e;
+    } finally {
+      announcePending();
     }
   });
 }
@@ -308,8 +314,22 @@ export function onTablesChanged(listener: TablesListener): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Tables written inside the running `transaction`, announced when it ends. */
+const pendingTables = new Set<string>();
+
 export function notifyTablesChanged(tables: Iterable<string>): void {
   const set = new Set(Array.from(tables, (t) => t.toLowerCase()));
   if (set.size === 0) return;
+  if (transactionDepth > 0) {
+    for (const t of set) pendingTables.add(t);
+    return;
+  }
   for (const l of listeners) l(set);
+}
+
+function announcePending(): void {
+  if (pendingTables.size === 0) return;
+  const tables = new Set(pendingTables);
+  pendingTables.clear();
+  for (const l of listeners) l(tables);
 }
