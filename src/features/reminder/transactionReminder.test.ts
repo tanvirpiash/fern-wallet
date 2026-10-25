@@ -1,11 +1,13 @@
 import { LocalDateTime, ZoneId } from '@js-joda/core';
 import Storage from 'expo-sqlite/kv-store';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AppState } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetClock, setClock } from '@ivy/core/time/clock';
 import { execute } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
 import { scheduledStub } from '../../../test/stubs/expo-notifications';
-import { scheduleTransactionReminders } from './transactionReminder';
+import { followTransactionReminders, scheduleTransactionReminders } from './transactionReminder';
 
 const NOW = LocalDateTime.of(2026, 10, 20, 10, 0);
 const millis = (t: LocalDateTime) => t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
@@ -44,6 +46,37 @@ describe('transaction reminder', () => {
     await scheduleTransactionReminders(LocalDateTime.of(2026, 10, 21, 21, 0));
     expect(scheduledStub.has('transaction-reminder-2026-10-21')).toBe(false);
     expect(scheduledStub.has('transaction-reminder-2026-10-22')).toBe(true);
+  });
+
+  it('reschedules when the app comes to the foreground: the 14-day window moves on, a new device zone is used', async () => {
+    let onChange: ((state: string) => void) | null = null;
+    vi.spyOn(AppState, 'addEventListener').mockImplementation((_type, handler) => {
+      onChange = handler as (state: string) => void;
+      return { remove: () => undefined } as never;
+    });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      followTransactionReminders(() => true);
+      expect(onChange).not.toBeNull();
+
+      // 20 days later, the device now in Dhaka
+      setClock({ now: LocalDateTime.of(2026, 11, 9, 10, 0).atZone(ZoneId.of('Asia/Dhaka')).toInstant() });
+      vi.spyOn(ZoneId, 'systemDefault').mockReturnValue(ZoneId.of('Asia/Dhaka'));
+      onChange!('background');
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(scheduledStub.size).toBe(0);
+      onChange!('active');
+      await vi.advanceTimersByTimeAsync(1500);
+      vi.useRealTimers();
+      await vi.waitFor(() => expect(scheduledStub.size).toBe(14));
+      expect(scheduledStub.get('transaction-reminder-2026-11-09')?.trigger).toMatchObject({
+        date: LocalDateTime.of(2026, 11, 9, 20, 0).atZone(ZoneId.of('Asia/Dhaka')).toInstant().toEpochMilli(),
+      });
+    } finally {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+      resetClock();
+    }
   });
 
   it('schedules nothing when notifications are off (and cancels earlier ones)', async () => {
