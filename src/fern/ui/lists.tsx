@@ -147,7 +147,15 @@ export function MoneyText({
         style,
       ]}
     >
-      <FText variant={MONEY_VARIANT[size]} color={ink} numberOfLines={1} style={{ flexShrink: 1 }}>
+      {/* one line, never cut: a narrow row or a big font scale shrinks the digits instead ("1,234,5…" misread) */}
+      <FText
+        variant={MONEY_VARIANT[size]}
+        color={ink}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.5}
+        style={{ flexShrink: 1 }}
+      >
         {value}
       </FText>
       <FText variant={CURRENCY_VARIANT[size]} color={colored && kind !== 'neutral' ? ink : 'textMuted'}>

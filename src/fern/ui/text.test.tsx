@@ -1,0 +1,111 @@
+/**
+ * Text layout decisions for long names (100+ characters, no spaces), emoji and large font scales (Android 1.3–2.0):
+ * labels end in "…" inside their control instead of running off it, controls with text grow instead of clipping it,
+ * amounts shrink instead of being cut.
+ */
+import type { ReactElement } from 'react';
+import { StyleSheet } from 'react-native';
+import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Button } from './actions';
+import { EmptyState } from './feedback';
+import { Icons } from './icons';
+import { MoneyText } from './lists';
+import { TopBar } from './navigation';
+import { Avatar, Badge, firstGrapheme } from './primitives';
+import { Chip, Segmented } from './selection';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let renderer: ReactTestRenderer | null = null;
+afterEach(async () => {
+  await act(async () => renderer?.unmount());
+  renderer = null;
+});
+
+async function render(node: ReactElement): Promise<ReactTestRenderer> {
+  await act(async () => {
+    renderer = create(node);
+  });
+  return renderer!;
+}
+
+const LONG = 'X'.repeat(120);
+const is = (node: ReactTestInstance, name: string): boolean => (node.type as unknown) === name;
+const style = (node: ReactTestInstance): Record<string, unknown> => StyleSheet.flatten(node.props.style);
+/** the host Text whose content is `text` */
+const textNode = (r: ReactTestRenderer, text: string): ReactTestInstance =>
+  r.root.find((n) => is(n, 'Text') && n.props.children === text);
+/** the pressable (host Pressable) holding the control */
+const pressable = (r: ReactTestRenderer): ReactTestInstance => r.root.findAll((n) => is(n, 'Pressable'))[0]!;
+
+describe('long labels stay inside their control', () => {
+  it('Chip: never wider than its row, the label ends in "…", grows with the font', async () => {
+    const r = await render(<Chip label={`#${LONG}`} icon={Icons.Tag} onPress={() => undefined} />);
+    expect(style(pressable(r))).toMatchObject({ maxWidth: '100%', minHeight: 36 });
+    expect(style(pressable(r)).height).toBeUndefined();
+    const label = textNode(r, `#${LONG}`);
+    expect(label.props.numberOfLines).toBe(1);
+    expect(style(label).flexShrink).toBe(1);
+  });
+
+  it('Badge (tag names on a transaction): same', async () => {
+    const r = await render(<Badge label={LONG} tone="accent" />);
+    const box = r.root.findAll((n) => is(n, 'View'))[0]!;
+    expect(style(box)).toMatchObject({ maxWidth: '100%', minHeight: 26 });
+    expect(style(textNode(r, LONG)).flexShrink).toBe(1);
+  });
+
+  it('Button: label shrinks, height is a minimum', async () => {
+    const r = await render(<Button label={LONG} onPress={() => undefined} fullWidth />);
+    expect(style(pressable(r))).toMatchObject({ minHeight: 48 });
+    expect(style(pressable(r)).height).toBeUndefined();
+    expect(style(textNode(r, LONG))).toMatchObject({ flexShrink: 1 });
+  });
+
+  it('Segmented: option labels shrink', async () => {
+    const r = await render(
+      <Segmented
+        value="a"
+        onChange={() => undefined}
+        options={[
+          { value: 'a', label: 'Expense', icon: Icons.Expense },
+          { value: 'b', label: 'Transfer', icon: Icons.Transfer },
+        ]}
+      />,
+    );
+    expect(style(textNode(r, 'Transfer')).flexShrink).toBe(1);
+  });
+
+  it('TopBar: title on one line, the bar grows with the font (title + subtitle)', async () => {
+    const r = await render(<TopBar title={LONG} subtitle="Base currency USD" onBack={() => undefined} />);
+    expect(textNode(r, LONG).props.numberOfLines).toBe(1);
+    const bar = r.root.find((n) => is(n, 'View') && style(n).minHeight === 56);
+    expect(style(bar).height).toBeUndefined();
+  });
+});
+
+describe('amounts', () => {
+  it('one line, shrink to fit instead of "1,234,5…"', async () => {
+    const r = await render(<MoneyText amount={123456789012.34} currency="USD" size="XL" />);
+    const value = r.root.find((n) => is(n, 'Text') && String(n.props.children).startsWith('123'));
+    expect(value.props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5 });
+  });
+});
+
+describe('emoji', () => {
+  it('Avatar shows the whole first emoji, not half a surrogate pair', async () => {
+    expect(firstGrapheme('🦊 Fox')).toBe('🦊');
+    expect(firstGrapheme('👩‍💻 Dev')).toBe('👩‍💻');
+    expect(firstGrapheme('🇧🇩')).toBe('🇧🇩');
+    expect(firstGrapheme('éva')).toBe('é');
+    const r = await render(<Avatar name=" 🦊 Fox" icon={Icons.User} />);
+    expect(r.root.find((n) => is(n, 'Text')).props.children).toBe('🦊');
+  });
+});
+
+describe('empty states', () => {
+  it('fill: centered in the space under the list header', async () => {
+    const r = await render(<EmptyState title="No loans" fill />);
+    expect(style(r.root.findAll((n) => is(n, 'View'))[0]!)).toMatchObject({ flex: 1, justifyContent: 'center' });
+  });
+});

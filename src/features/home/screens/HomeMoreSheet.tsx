@@ -172,7 +172,7 @@ export function HomeMoreSheet({
           }}
         >
           <Icon icon={Icons.Search} size={20} color="textSubtle" />
-          <FText variant="body" color="textMuted">
+          <FText variant="body" color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>
             {t('search_transactions')}
           </FText>
         </Tappable>

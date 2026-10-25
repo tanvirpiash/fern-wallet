@@ -152,6 +152,13 @@ async function shot(name) {
   return base;
 }
 
+// A step whose screen isn't reachable in this run (e.g. nothing to open yet): recorded as skipped, not failed. Only
+// for "couldn't get there"; a layout problem on a screen that was reached always fails.
+class Skip extends Error {}
+const skipUnless = async (m, what, timeoutMs = 3000) => {
+  if (!(await visible(m, timeoutMs))) throw new Skip(`${what} not reachable`);
+};
+
 async function step(name, fn) {
   const t0 = Date.now();
   const entry = { name, ok: true, ms: 0 };
@@ -159,8 +166,11 @@ async function step(name, fn) {
   try {
     await fn();
   } catch (e) {
-    entry.ok = false;
-    entry.error = String(e?.message ?? e);
+    if (e instanceof Skip) entry.skipped = e.message;
+    else {
+      entry.ok = false;
+      entry.error = String(e?.message ?? e);
+    }
   }
   if (appAnrInStep != null) {
     entry.ok = false;
@@ -176,9 +186,9 @@ async function step(name, fn) {
   }
   entry.ms = Date.now() - t0;
   report.steps.push(entry);
-  console.log(
-    `${entry.ok ? 'PASS' : 'FAIL'} ${name}${entry.error ? ` — ${entry.error}` : ''}${entry.running ? '' : ' (app not running)'}`,
-  );
+  const status = entry.skipped && entry.ok ? 'SKIP' : entry.ok ? 'PASS' : 'FAIL';
+  const detail = entry.error ?? entry.skipped;
+  console.log(`${status} ${name}${detail ? ` — ${detail}` : ''}${entry.running ? '' : ' (app not running)'}`);
   // A crash (process gone) or a back press that left the app (launcher on top): start it again for the next step.
   if (!entry.running || !entry.foreground) await launch();
   return entry.ok;
@@ -224,9 +234,11 @@ function keyboardTop() {
 }
 
 // Taps the first text field on screen, then checks that the keyboard didn't push the form out of view: the focused
-// field, the title and the action button (`buttons`) must be on screen and above the keyboard. Leaves the keyboard
-// closed again (back).
-async function checkKeyboard({ title, buttons = /^(Add|Save|Create)$/ }) {
+// field, the title and the action button (`buttons`; null = the screen has none, e.g. a search) must be on screen and
+// above the keyboard. `contentAbove`: nothing tappable of the window may reach under the keyboard (a picker's list must
+// end above it, or its last items can't be scrolled into view); full-window layers (scrim, screen root) don't count.
+// Leaves the keyboard closed again (back).
+async function checkKeyboard({ title, buttons = /^(Add|Save|Create)$/, contentAbove = false }) {
   const field = (await nodes()).find((n) => /EditText/.test(n.cls) && n.w > 0 && n.h > 0);
   if (!field) throw new Error('no text field on screen');
   adb('shell', 'input', 'tap', String(field.x), String(field.y));
@@ -245,10 +257,21 @@ async function checkKeyboard({ title, buttons = /^(Add|Save|Create)$/ }) {
   const titleNode = title ? list.find((n) => matches(n, title)) : null;
   if (title && !titleNode) problems.push(`title "${title}" not on screen`);
   else if (titleNode && titleNode.top < 0) problems.push(`title pushed off the top (top ${titleNode.top})`);
-  const button = list.find((n) => matches(n, buttons) && n.w > 0 && n.h > 0);
-  if (!button) problems.push('action button not on screen');
-  else if (button.bottom > limit)
-    problems.push(`action button under the keyboard (bottom ${button.bottom} > ${limit})`);
+  if (buttons != null) {
+    const button = list.find((n) => matches(n, buttons) && n.w > 0 && n.h > 0);
+    if (!button) problems.push('action button not on screen');
+    else if (button.bottom > limit)
+      problems.push(`action button under the keyboard (bottom ${button.bottom} > ${limit})`);
+  }
+  if (contentAbove && kbTop != null) {
+    const under = list.filter(
+      (n) => n.pkg === APP_ID && n.clickable && n.w > 0 && n.h > 0 && n.h < screenH * 0.8 && n.bottom > kbTop + 4,
+    );
+    if (under.length > 0)
+      problems.push(
+        `${under.length} item(s) under the keyboard (e.g. "${under[0].text || under[0].desc}" bottom ${under[0].bottom} > ${kbTop})`,
+      );
+  }
   await shot('keyboard');
   await back(); // close the keyboard
   if (problems.length > 0) throw new Error(problems.join('; '));
@@ -312,6 +335,13 @@ async function main() {
   await step('accounts-tab', () => tap('Accounts'));
   await step('add-account-sheet', () => tap('Add account'));
   await step('keyboard-new-account', () => checkKeyboard({ title: 'New account' }));
+  // a sheet opened from a sheet: the currency picker's search, its list must end above the keyboard
+  await step('keyboard-currency-picker', async () => {
+    await skipUnless('Select currency', 'currency row');
+    await tap('Select currency');
+    await sleep(1000);
+    await checkKeyboard({ title: 'Select currency', buttons: null, contentAbove: true });
+  });
   await home();
 
   await step('add-transaction-sheet', () => tap('Add transaction'));
@@ -333,6 +363,45 @@ async function main() {
     budgets: ['Add budget', 'Create budget'],
     loans: ['Add loan', 'New loan'],
   };
+  // more text fields per screen: [step name, run]; each starts on the screen (see the loop)
+  const keyboardSteps = {
+    settings: [
+      [
+        'keyboard-settings-name',
+        async () => {
+          await skipUnless(/^Edit name/, 'name row');
+          await tap(/^Edit name/);
+          await sleep(1000);
+          await checkKeyboard({ title: 'Edit name', buttons: 'Save' });
+        },
+      ],
+      [
+        'keyboard-time-zone-search',
+        async () => {
+          await skipUnless('Time zone', 'time zone row');
+          await tap('Time zone');
+          await sleep(1000);
+          await checkKeyboard({ title: 'Time zone', buttons: null, contentAbove: true });
+        },
+      ],
+    ],
+    'planned-payments': [
+      [
+        'keyboard-edit-planned',
+        async () => {
+          await skipUnless('Add payment', 'add planned payment');
+          await tap('Add payment');
+          await sleep(1200);
+          // a new planned payment opens with the payment type sheet (picking a type opens the amount keypad): close it
+          if (await visible('Choose payment type', 2000)) await back();
+          await checkKeyboard({ title: 'Add planned payment', buttons: 'Save' });
+        },
+      ],
+    ],
+    'exchange-rates': [
+      ['keyboard-exchange-rates-search', () => checkKeyboard({ title: 'Exchange rates', buttons: null })],
+    ],
+  };
   for (const [name, label] of moreItems) {
     await step(`more-${name}`, async () => {
       await tap('More');
@@ -347,6 +416,11 @@ async function main() {
         await checkKeyboard({ title: sheet[1] });
       });
     }
+    for (const [stepName, run] of keyboardSteps[name] ?? []) {
+      // back on the screen first (a previous step leaves its sheet open; only the sheet's window is dumped then)
+      for (let i = 0; i < 3 && !(await visible(label, 1000)); i++) await back();
+      await step(stepName, run);
+    }
     await home();
   }
 
@@ -355,6 +429,8 @@ async function main() {
     await tap(/^Search/);
     await sleep(1000);
   });
+  // the search field sits in the top bar; the results list must shrink above the keyboard
+  await step('keyboard-search', () => checkKeyboard({ buttons: null }));
   await home();
 
   await step('deeplink-add-expense', async () => {
@@ -376,6 +452,65 @@ async function main() {
     if (await visible('Set', 2000)) await back();
     await sleep(800);
     await checkKeyboard({ buttons: /^(Add|Save)$/ });
+  });
+  // the description sheet (multiline field) and the tags sheet + "New tag" (a sheet over a sheet)
+  await step('keyboard-description-sheet', async () => {
+    await skipUnless(/^Description:/, 'description row');
+    await tap(/^Description:/);
+    await sleep(1000);
+    await checkKeyboard({ title: 'Description', buttons: 'Save' });
+    await back(); // close the sheet
+  });
+  await step('keyboard-tags-sheet', async () => {
+    await skipUnless(/^Tags:/, 'tags row');
+    await tap(/^Tags:/);
+    await sleep(1000);
+    await checkKeyboard({ title: 'Tags', buttons: 'Done' });
+  });
+  await step('keyboard-new-tag-sheet', async () => {
+    await skipUnless('New tag', 'tags sheet');
+    await tap('New tag');
+    await sleep(1000);
+    await checkKeyboard({ title: 'Tag Name', buttons: 'Done' });
+  });
+  await home();
+
+  // the type-the-name delete dialog (a Dialog with a text field): Delete must stay above the keyboard. Nothing is
+  // deleted: Delete stays disabled until the name is typed, and the walk backs out.
+  await step('keyboard-delete-account-dialog', async () => {
+    await tap('Accounts');
+    await skipUnless('Cash', 'an account');
+    await tap('Cash');
+    await sleep(1500);
+    await tap('Delete'); // top bar
+    await sleep(800);
+    await tap('Delete'); // first confirmation
+    await sleep(1200);
+    await checkKeyboard({ title: 'Confirm deletion', buttons: 'Delete' });
+  });
+  await home();
+
+  // a deep link while a sheet is open: the new screen comes up without the old screen's sheet on top of it (a sheet
+  // is a window of its own; it used to stay over the edit-transaction screen)
+  await step('deeplink-over-open-sheet', async () => {
+    await tap('Accounts');
+    await tap('Add account');
+    await sleep(1200);
+    await skipUnless('New account', 'the account sheet');
+    if (keyboardTop() != null) await back(); // the name field's keyboard (back again would close the sheet)
+    adb(
+      'shell',
+      'am',
+      'start',
+      '-a',
+      'android.intent.action.VIEW',
+      '-d',
+      'fernwallet://add-transaction?add_transaction_type_extra=EXPENSE',
+    );
+    if (await visible('Set', 8000)) await back(); // the amount keypad of a new expense
+    await sleep(800);
+    if (await visible('New account', 1500)) throw new Error('the "New account" sheet stayed on top of the new screen');
+    if (!(await visible(/^(Add|Save)$/, 5000))) throw new Error('no edit-transaction screen after the deep link');
   });
   await home();
 

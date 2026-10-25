@@ -77,6 +77,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
                 label={t('delete')}
                 color={colors.danger}
                 onPress={() => state.setDeleteDialogVisible(true)}
+                disabled={state.closing}
               />
             ) : undefined
           }
@@ -89,7 +90,13 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
               Set an amount and a planned date to save.
             </FText>
           )}
-          <Button label={t('save')} size="l" fullWidth disabled={!canSave} onPress={() => void state.save()} />
+          <Button
+            label={t('save')}
+            size="l"
+            fullWidth
+            disabled={!canSave || state.closing}
+            onPress={() => void state.save()}
+          />
         </View>
       }
     >

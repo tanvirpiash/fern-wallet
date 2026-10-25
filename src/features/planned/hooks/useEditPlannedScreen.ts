@@ -130,14 +130,31 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     };
   }, [screen]);
 
+  // Save / Delete close the screen once: a second tap while the first write ran (or the screen animated out)
+  // regenerated the planned payments again and closed the screen below this one too. Failures reopen them.
+  const closingRef = useRef(false);
+  const [closing, setClosing] = useState(false);
+  const startClosing = (): boolean => {
+    if (closingRef.current) return false;
+    closingRef.current = true;
+    setClosing(true);
+    return true;
+  };
+  const stopClosing = (): void => {
+    closingRef.current = false;
+    setClosing(false);
+  };
+
   /** Kotlin `save(closeScreen)`: a silent no-op while invalid; failures are only logged. */
   const save = async (current: PlannedForm | null, closeScreen: boolean): Promise<void> => {
     if (current == null || !validatePlannedForm(current)) return;
+    if (closeScreen && !startClosing()) return;
     try {
       await savePlannedRule(plannedRuleToSave(current));
       if (closeScreen) router.back();
     } catch (e) {
       console.error(e); // e.printStackTrace()
+      if (closeScreen) stopClosing();
     }
   };
 
@@ -177,10 +194,18 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     save: () => save(formRef.current, true),
     delete: async () => {
       setDeleteDialogVisible(false);
-      const rule = formRef.current?.rule;
-      if (rule != null) await deletePlannedRule(rule.id);
-      router.back();
+      if (!startClosing()) return;
+      try {
+        const rule = formRef.current?.rule;
+        if (rule != null) await deletePlannedRule(rule.id);
+        router.back();
+      } catch (e) {
+        stopClosing();
+        throw e;
+      }
     },
+    /** Save / Delete is closing the screen (their buttons are disabled) */
+    closing,
     createCategory: async (data: CreateCategoryData) => {
       const created = await createCategory(data);
       if (created != null) update({ category: created });

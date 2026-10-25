@@ -74,7 +74,8 @@ export function ReportScreen(): ReactNode {
           message={t('invalid_filter_warning')}
           action={t('set_filter')}
           onAction={() => state.setFilterVisible(true)}
-          style={{ flex: 1, justifyContent: 'center', paddingHorizontal: space.gutter }}
+          fill
+          style={{ paddingHorizontal: space.gutter }}
         />
       ) : (
         <TransactionHistoryList
