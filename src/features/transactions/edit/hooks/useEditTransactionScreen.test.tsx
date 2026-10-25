@@ -4,8 +4,11 @@
  * card, pay planned payment, tags, delete.
  */
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Instant } from '@js-joda/core';
+import { Instant, LocalDate, LocalTime, ZoneId } from '@js-joda/core';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { resetClock, setClock } from '@ivy/core/time/clock';
+import { encodeDay, encodeTime } from '@ivy/core/time/pickers';
 import { ToastAndroid } from 'react-native';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { account, category, transaction } from '../../../../../test/featureFixtures';
@@ -95,6 +98,7 @@ describe('useEditTransactionScreen', () => {
     renderer = null;
     queryClient.clear();
     vi.restoreAllMocks();
+    resetClock();
   });
 
   it('no accounts: closes the screen; opened from a shortcut (nothing below) → Main', async () => {
@@ -237,6 +241,49 @@ describe('useEditTransactionScreen', () => {
     expect(paid).toMatchObject({ dueDate: null, paidForDateTime: T2030 });
     expect(paid?.dateTime).not.toBeNull();
     expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('planned payment: cancelling the due-date dialog changes nothing; a picked day is due at noon', async () => {
+    setClock({ zone: ZoneId.of('Asia/Dhaka') });
+    const due = Instant.parse('2030-01-01T03:37:00Z'); // 09:37 in Dhaka (a rule started "now")
+    const t = transaction(EXPENSE, USD, 3, null, { dateTime: null, dueDate: due });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    let answer: LocalDate | null = null;
+    vi.spyOn(DateTimePickerAndroid, 'open').mockImplementation((props) => {
+      if (answer == null) props.onDismiss?.();
+      else props.onValueChange?.({ nativeEvent: { timestamp: 0, utcOffset: 0 } } as never, encodeDay(answer));
+    });
+    await act(async () => screen.current().onChangeDueDate());
+    await settle();
+    expect(screen.current().dueDate).toEqual(due);
+    expect((await transactions.findById(t.id))?.dueDate).toEqual(due);
+
+    answer = LocalDate.of(2030, 1, 5);
+    await act(async () => screen.current().onChangeDueDate());
+    await settle();
+    expect(screen.current().dueDate?.toString()).toBe('2030-01-05T06:00:00Z');
+  });
+
+  it('date then time: the picked day keeps the picked time; a time in the DST gap moves forward', async () => {
+    setClock({ now: Instant.parse('2024-03-12T20:00:00Z'), zone: ZoneId.of('America/Los_Angeles') });
+    const t = transaction(EXPENSE, USD, 4, null, { dateTime: Instant.parse('2024-03-12T20:00:00Z') });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    let answer: LocalDate | LocalTime = LocalDate.of(2024, 3, 10);
+    vi.spyOn(DateTimePickerAndroid, 'open').mockImplementation((props) => {
+      const value = answer instanceof LocalDate ? encodeDay(answer) : encodeTime(answer);
+      props.onValueChange?.({ nativeEvent: { timestamp: 0, utcOffset: 0 } } as never, value);
+    });
+    await act(async () => screen.current().onChangeDate());
+    await settle();
+    // 13:00 PDT on Mar 10
+    expect(screen.current().dateTime?.toString()).toBe('2024-03-10T20:00:00Z');
+    answer = LocalTime.of(2, 30);
+    await act(async () => screen.current().onChangeTime());
+    await settle();
+    // 02:30 doesn't exist on Mar 10 in Los Angeles: 03:30 PDT, still Mar 10
+    expect(screen.current().dateTime?.toString()).toBe('2024-03-10T10:30:00Z');
   });
 
   it('tags: create, select / deselect on the transaction, debounced search; duplicate copies them', async () => {

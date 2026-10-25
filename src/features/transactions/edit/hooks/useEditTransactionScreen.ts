@@ -69,7 +69,7 @@ import {
   toUTC,
   today,
 } from '@ivy/core/time/clock';
-import { pickDate, pickDateOfInstant, pickTime } from '@ivy/core/time/pickers';
+import { pickDateOfInstant, pickTime } from '@ivy/core/time/pickers';
 
 /** Kotlin `tagSearchDebounceTimeInMills` */
 const TAG_SEARCH_DEBOUNCE_MS = 500;
@@ -474,15 +474,15 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       ),
 
     /**
-     * The planned-for date picker; the new due date is at noon (cancelling sets the shown day at noon too: the Kotlin
-     * cancel listener reports the initial day).
+     * The planned-for date picker; the new due date is at noon. Cancelling changes nothing (NOTE: Kotlin's cancel
+     * listener reported the initial day, which moved the due time to noon).
      */
     onChangeDueDate: (): void => {
       const dueDate = stateRef.current.dueDate;
       if (dueDate == null) return;
       launch(
         (async () => {
-          const date = await pickDate({ initial: toLocalDate(dueDate) });
+          const date = await pickDateOfInstant(dueDate);
           if (date != null) onDueDateChanged(date.atTime(12, 0));
         })(),
       );

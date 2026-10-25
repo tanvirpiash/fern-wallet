@@ -104,13 +104,10 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   const setTo = (to: LocalDate | null): void => {
     setDraft(TimePeriod({ fromToRange: rangeWithToDay(range, to) }));
   };
-  // cancelling reports `initial ?? max ?? min` like the Kotlin cancel listeners (see `pickDate`)
+  // cancelling changes nothing (NOTE: Kotlin set the day before "to" / after "from" when a new end was cancelled)
   const pickDate = async (border: 'from' | 'to'): Promise<void> => {
     const current = border === 'from' ? fromLocal : toLocal;
-    const other = border === 'from' ? toLocal : fromLocal;
-    const min: LocalDate | null = border === 'to' ? (other?.toLocalDate().plusDays(1) ?? null) : null;
-    const max: LocalDate | null = border === 'from' ? (other?.toLocalDate().minusDays(1) ?? null) : null;
-    const date = await pickDay({ initial: current?.toLocalDate() ?? null, min, max });
+    const date = await pickDay({ initial: current?.toLocalDate() ?? null });
     if (date != null) (border === 'from' ? setFrom : setTo)(date);
   };
 

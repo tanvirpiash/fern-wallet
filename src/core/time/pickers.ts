@@ -43,9 +43,6 @@ export function decodeTime(value: Date): LocalTime {
 export interface PickDateOptions {
   /** the preselected day (default: today) */
   readonly initial?: LocalDate | null;
-  /** see `pickDate` — like the Kotlin app, they don't limit the dialog */
-  readonly min?: LocalDate | null;
-  readonly max?: LocalDate | null;
 }
 
 function open(props: Parameters<typeof DateTimePickerAndroid.open>[0]): void {
@@ -56,14 +53,14 @@ function open(props: Parameters<typeof DateTimePickerAndroid.open>[0]): void {
   }
 }
 
-function openDay(name: string, initial: LocalDate, cancelled: LocalDate | null): Promise<LocalDate | null> {
+function openDay(name: string, initial: LocalDate): Promise<LocalDate | null> {
   return new Promise((resolve) => {
     open({
       mode: 'date',
       timeZoneName: 'UTC',
       value: encodeDay(initial),
       onValueChange: (_event, date) => resolve(decodeDay(date)),
-      onDismiss: () => resolve(cancelled),
+      onDismiss: () => resolve(null),
       onError: (e) => {
         console.warn(`[${name}] failed`, e);
         resolve(null);
@@ -73,12 +70,12 @@ function openDay(name: string, initial: LocalDate, cancelled: LocalDate | null):
 }
 
 /**
- * The day picker (Kotlin `ivyContext.datePicker`). Resolves the picked day; when the dialog is cancelled it resolves
- * what the Kotlin cancel listeners last reported — `initial`, else `max`, else `min` — or null when none is given.
+ * The day picker (Kotlin `ivyContext.datePicker`). Resolves the picked day, or null when the dialog is cancelled.
+ * NOTE: Kotlin's cancel listeners reported the initial day (else the other end of a range ± 1 day), so cancelling
+ * moved a due date to noon or set a range end the user never picked.
  */
 export function pickDate(options: PickDateOptions = {}): Promise<LocalDate | null> {
-  const initial = options.initial ?? null;
-  return openDay('pickDate', initial ?? today(), initial ?? options.max ?? options.min ?? null);
+  return openDay('pickDate', options.initial ?? today());
 }
 
 /**
@@ -86,7 +83,7 @@ export function pickDate(options: PickDateOptions = {}): Promise<LocalDate | nul
  * instant's day in the app zone (default: today) and resolves the picked day. Cancelled: null.
  */
 export function pickDateOfInstant(initial: Instant | null): Promise<LocalDate | null> {
-  return openDay('pickDateOfInstant', toLocalDate(initial ?? nowInstant()), null);
+  return openDay('pickDateOfInstant', toLocalDate(initial ?? nowInstant()));
 }
 
 export interface PickTimeOptions {

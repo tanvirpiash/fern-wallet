@@ -97,7 +97,7 @@ function RecurringRuleSheetBody({ modal, onDismiss, onRuleChanged }: RecurringRu
   // Kotlin `validate(oneTime, intervalN, intervalType)`
   const valid = oneTime || intervalN > 0;
 
-  // cancelling keeps the day but moves the time to noon, like Kotlin (its cancel listener reports the initial day)
+  // a picked day starts at noon; cancelling changes nothing (NOTE: Kotlin moved the time to noon on cancel too)
   const pickDate = async (): Promise<void> => {
     const date = await pickDay({ initial: startDate.toLocalDate() });
     if (date != null) setStartDate(date.atTime(12, 0));
