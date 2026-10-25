@@ -101,6 +101,21 @@ the `ListRow` check; 3 for check marks inside filled controls (Checkbox, color s
 - A shadow is drawn from the view's background outline: put `elevation` on the filled, rounded view itself (`Fab`).
 - Rows of one card rendered as separate FlatList items overlap by one physical pixel (`GroupedRow`), otherwise
   fractional row heights leave an anti-aliased seam between them.
+- **Keyboard.** The app window and every RN `Modal` window are edge-to-edge, so Android never resizes them for the
+  keyboard. `Screen`, `Sheet` and `Dialog` make room themselves (`useKeyboardInset`: keyboard height + nav bar): the
+  screen pads its bottom (footer above the keyboard, the scroll view shrinks and Android scrolls the focused field into
+  view), the sheet sits on the keyboard and fits under the status bar, the dialog centers above it. Never add a
+  second keyboard offset inside them. A fixed-height body in a `scroll={false}` sheet (picker lists) needs
+  `flexShrink: 1`, or its end stays under the keyboard.
+- **Overlays are windows.** A `Sheet` / `Dialog` / `ProgressDialog` (RN `Modal`) is drawn above the whole app: the
+  root wraps every screen and the app lock in an `OverlayGate`, which hides them while their screen is covered (a
+  deep link pushed a screen) or the app is locked, and shows them again afterwards. While one animates out it takes
+  no touches and ignores back.
+- **Text that must fit.** A one-line label in a row (`numberOfLines={1}`) needs `flexShrink: 1` to end in "…"
+  instead of running past its container; a pill/chip/badge also gets `maxWidth: '100%'` (100-character names without
+  spaces exist). Controls that hold text use `minHeight`, not `height` (font scale up to 2.0 on Android); fixed
+  heights are for icon-only things. Amounts never wrap or cut: `MoneyText` shrinks the digits
+  (`adjustsFontSizeToFit`). The first letter of a name is `firstGrapheme(name)` (an emoji stays whole).
 
 **Motion.** `motion.fast 140 / base 220 / slow 320`, springs `snappy` (UI feedback), `gentle` (sheets, layout), `bouncy`
 (celebrations only). `motion.pressScale` 0.97.
@@ -134,13 +149,14 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
 | Lists | `ListRow` (leading/icon (40 dp `IconTile`)/title (`titleLines`, default 1)/subtitle/value/trailing/chevron, `accessibilityRole`/`State`; `selected` = picker state: `primarySoft` background, check after the trailing content, a11y `selected`; rounded `l` on its own, full-bleed inside a `Card`/`ListGroup`/`GroupedRow`), `SectionHeader` (overline + action), `MoneyText` (`compact` shortens ≥ 100k to `350k`/`1.25m`, Kotlin `shortenBigNumbers`) | pickers use `selected`, never a hand-made tint |
 | | `ListGroup` (`inset` 68 default / 72 for 44 dp tiles / 16 for text rows, `tone`) | a static card of rows with hairlines; falsy children skipped |
 | | `GroupedRow` (`position`, `dividerInset`) + `groupPosition(index, count)` + `GroupPosition` | card groups rendered row by row in a `FlatList` (one item per row) |
-| Feedback | `EmptyState`, `Banner` (info/success/warning/danger), `Skeleton`, `Spinner`, `ProgressBar` (budgets: over 100% turns `danger`; `tone`, or `color` for a user color, `height`, `animateIn={false}` to start at the value instead of growing from 0) | every share/progress bar |
+| Feedback | `EmptyState` (`fill` = centered, for a full-screen list), `Banner` (info/success/warning/danger), `Skeleton`, `Spinner`, `ProgressBar` (budgets: over 100% turns `danger`; `tone`, or `color` for a user color, `height`, `animateIn={false}` to start at the value instead of growing from 0) | every share/progress bar |
 | | `SkeletonRow` (`variant` `row`/`card`, `leading` `icon`/`avatar`/`none`, `trailing` `amount`/`stacked`/`none`, `progress` share bar, `stats` card body) + `SkeletonList` (`count`, `grouped` = rows in one card with hairlines) | loading in the list's shape; one "Loading" element for screen readers |
 | Navigation | `Screen` (safe areas, bg, keyboard), `TopBar` (back, title, actions; `large`; `content` replaces the title area, e.g. a `SearchField`; `bottom` adds a row under the bar, e.g. step progress), `BottomNav` (tabs + center action; `centerAction.onSwipeUp/UpLeft/UpRight` = Kotlin FAB drag shortcuts, fired once per drag past 40/60 px; tap stays `onPress`) | |
 | | `PeriodSelector` (‹ label › pill; `showArrows={false}` = label only) | month/period screens |
 | Overlays | `Sheet` (bottom sheet: drag to dismiss, back closes, keyboard aware, `title`, `footer`) | all pickers and edit forms |
 | | `Dialog` (title, message, confirm/cancel, `destructive`, `confirmDisabled`, `children`) | confirmations only |
 | | `ProgressDialog` (`title`, `message`, `onRequestClose`) | blocking non-cancellable work (Kotlin `ProgressModal`): no buttons, back ignored unless `onRequestClose` |
+| | `OverlayGate` (`hidden`) | hides every overlay below it (root stack: screen not focused; app lock: locked) |
 | Charts | `Donut` (segments, selection, `onLongPress(key)`, center label; a11y: one image with a "label n%" summary + a select action per segment), `Legend` (`total` optional), `percentOf(amount, total)` (Kotlin `PercentText`: 2 decimals via `R.string.percent`, `0%` for a 0 total; used by Legend, Donut summary and the reports) | pie/report |
 
 ### Patterns iteration 4 must follow
@@ -156,8 +172,15 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   set of rows, `GroupedRow` + `groupPosition` when a FlatList renders the group row by row. Never re-create the
   rounded-ends border math in a screen.
 - **Amounts**: always `MoneyText` (sign, color by type, hidden balance `••••`, currency code after the number).
-- **Empty and loading**: every list has an `EmptyState`. Loading uses `Skeleton` rows in the list's shape. Spinners are
+- **Empty and loading**: every list has an `EmptyState`. A list that is the screen's content (Loans, Budgets,
+  Categories, Planned payments, Accounts, Reports) centers it in the space under its header (`EmptyState fill` +
+  `contentContainerStyle={{ flexGrow: 1 }}`); lists under a big header (history) and lists in sheets keep it at the
+  top. Loading uses `Skeleton` rows in the list's shape. Spinners are
   only for blocking actions, and a blocking action that must not be interrupted uses `ProgressDialog`.
+- **Actions run once**: an action that writes and closes (sheet Save / Add, Dialog confirm, a form screen's Save /
+  Delete / Duplicate / Pay) must not run twice on a double tap. Sheets and dialogs block touches while closing; a
+  screen hook that closes its screen after an `await` holds a "closing" guard and disables its buttons
+  (`useEditTransactionScreen`, `useEditPlannedScreen`).
 - **Icons**: only from `Icons` (`src/fern/ui/icons.ts`). Need a new glyph? Add it there (deep import
   `lucide-react-native/icons/<name>`, check that `node_modules/lucide-react-native/dist/esm/icons/<name>.mjs` exists:
   some `.d.ts` names are stale aliases) with a semantic name. No deep imports in screens.

@@ -60,7 +60,8 @@ export function HomeTopBar({
       >
         <View
           style={{
-            height: 56,
+            // min: the balance (amount + padding) is taller than 56 dp at a large font scale
+            minHeight: 56,
             flexDirection: 'row',
             alignItems: 'center',
             paddingLeft: space.gutter,

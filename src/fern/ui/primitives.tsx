@@ -555,6 +555,18 @@ export function Badge({
 // ---------------------------------------------------------------- avatar
 
 /**
+ * The first character a person sees in `s`: a whole emoji (`👩‍💻`, `🇧🇩`, `👍🏽`) or accented letter. `charAt(0)` took
+ * half of an emoji's surrogate pair and drew a broken glyph. Without `Intl.Segmenter`: the first code point.
+ */
+export function firstGrapheme(s: string): string {
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)) return segment;
+    return '';
+  }
+  return Array.from(s)[0] ?? '';
+}
+
+/**
  * A round avatar: the first letter of `name`, or `icon` when there is no name (profile, people).
  * Brand-soft tint; `size` in dp (default 48).
  */
@@ -571,7 +583,7 @@ export function Avatar({
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors } = useFern();
-  const initial = name != null && name.trim() !== '' ? name.trim().charAt(0).toUpperCase() : null;
+  const initial = name != null && name.trim() !== '' ? firstGrapheme(name.trim()).toUpperCase() : null;
   return (
     <View
       style={[
