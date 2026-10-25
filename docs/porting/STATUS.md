@@ -630,6 +630,9 @@ Progress log:
   ("Skip output … may contain secret": the artifact name contains the signing alias "fern"). Fixed in `c3a0060`: the
   walk and release jobs download `fern-wallet-release-*-<sha>` by pattern. Tag runs can't restore other tags' caches,
   so each release rebuilds the AVD snapshot (~2 min) — optional: create it on master.
+- **NEXT WORK ITEM (user starts 2026-10-26): Fern everywhere — remove every "Ivy" name** (code, import alias,
+  file/folder names, stored keys with migration, exported file names, texts, docs, project folder). Plan, decisions
+  and done-criteria: `docs/work-items/fern-naming.md`.
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
