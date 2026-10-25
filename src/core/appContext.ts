@@ -42,6 +42,16 @@ export function resetAppContext(): void {
   useAppContext.setState(initialState(), true);
 }
 
+/**
+ * "Delete all data": the session starts over like a new install — the selected period goes back to the current month
+ * on the next Home start, the start day to 1, "backup done" off — without restarting the app (Kotlin kept them until
+ * the process died). The running theme stays until the new settings row is read.
+ */
+export function resetSession(): void {
+  const { theme } = useAppContext.getState();
+  useAppContext.setState({ ...initialState(), theme }, true);
+}
+
 export function setSelectedPeriod(period: TimePeriod): void {
   useAppContext.setState({ selectedPeriod: period });
 }

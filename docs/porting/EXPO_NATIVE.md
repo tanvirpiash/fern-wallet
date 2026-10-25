@@ -7,7 +7,9 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
 ## Stack
 - **No Effect, no DI:** `async`/`await`, `try`/`catch`, plain functions and ES modules (the Effect/Hilt runtime is gone
   since phase C). **App start:** `src/app/_layout.tsx` + `@ivy/core/startup` (`startApp()`: followers, database open,
-  reminders; `useAppTheme()`); headless background tasks open what they need themselves.
+  reminders; `useAppTheme()`); headless background tasks open what they need themselves (`openAppDatabase()` is
+  idempotent). Background tasks (`expo-background-task`, defined at module scope via `index.ts`): Drive auto-backup
+  and the daily reminder refresh (the reminder schedule covers 14 evenings; the task keeps it rolling).
 - **Database:** `@ivy/core/db/database` — `queryAll` / `queryFirst` / `queryScalar` / `queryColumn` for reads,
   `execute` / `executeMany` / `clearTables` / `transaction` for writes (serialized; they announce the changed table).
   SQL is the Kotlin `@Query` text **verbatim** with `:name` params (lists expand). Never open another connection.

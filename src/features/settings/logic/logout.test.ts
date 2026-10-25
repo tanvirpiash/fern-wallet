@@ -11,7 +11,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { at, link, plannedAndLoans, seed, tag } from '../../../../test/repositoryDataSets';
 import { APP_TABLES, dumpTables } from '../../../../test/tableDump';
+import { initSelectedPeriod, setDataBackupCompleted, setSelectedPeriod, useAppContext } from '@ivy/core/appContext';
 import { execute } from '@ivy/core/db/database';
+import { currentMonthPeriod, incrementMonthPeriod } from '@ivy/core/time/period';
 import { appDataStore } from '@ivy/core/storage/jsonStore';
 import { PrefKey, prefs, prefsFile } from '@ivy/core/storage/prefs';
 import { saveMany as saveBudgets } from '@ivy/features/budgets/data/budgets';
@@ -72,5 +74,20 @@ describe('delete all data (Kotlin LogoutLogic)', () => {
     });
     expect(appDataStore.snapshot()).toEqual({});
     expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(false);
+  });
+
+  it('the session starts over too: current month, start day 1, no "backup done" (no restart needed)', async () => {
+    await seedEverything();
+    useAppContext.setState({ startDayOfMonth: 5 });
+    initSelectedPeriod(5);
+    setSelectedPeriod(incrementMonthPeriod(currentMonthPeriod(5).month!, -7, 2025));
+    setDataBackupCompleted(true);
+
+    await logout();
+    const state = useAppContext.getState();
+    expect(state.startDayOfMonth).toBe(1);
+    expect(state.dataBackupCompleted).toBe(false);
+    // the next Home start (after onboarding) opens the current month again
+    expect(initSelectedPeriod(1)).toEqual(currentMonthPeriod(1));
   });
 });

@@ -176,7 +176,6 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     tagSearch: 0,
   });
   const tagSearchTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
-
   // An action that closes the screen runs (Add / Save / Pay / Duplicate / Delete). A second tap while the first write
   // ran or the screen animated out paid / duplicated again and closed the screen below this one too (the screen
   // under it, or Main's back exits the app). Only failures reopen the actions.

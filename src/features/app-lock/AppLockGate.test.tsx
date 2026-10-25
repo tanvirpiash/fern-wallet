@@ -3,15 +3,22 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { AppLockGate } from './AppLockGate';
+import { AppLockedScreen } from './AppLockedScreen';
 import { unlockApp, useAppLock } from './appLock';
 
-// A device with a fingerprint whose prompt is cancelled: the lock screen stays.
+// By default a device with a fingerprint whose prompt is cancelled: the lock screen stays.
+const auth = vi.hoisted(() => ({
+  level: (): Promise<number> => Promise.resolve(3),
+  authenticate: vi.fn((): Promise<{ success: boolean; error?: string }> =>
+    Promise.resolve({ success: false, error: 'user_cancel' }),
+  ),
+}));
 vi.mock('expo-local-authentication', async (importOriginal) => {
   const original = await importOriginal<typeof import('expo-local-authentication')>();
   return {
     ...original,
-    getEnrolledLevelAsync: () => Promise.resolve(original.SecurityLevel.BIOMETRIC_STRONG),
-    authenticateAsync: () => Promise.resolve({ success: false, error: 'user_cancel' }),
+    getEnrolledLevelAsync: () => auth.level(),
+    authenticateAsync: () => auth.authenticate(),
   };
 });
 
@@ -37,6 +44,8 @@ describe('AppLockGate', () => {
   beforeEach(() => {
     prefs.clear();
     useAppLock.setState({ locked: false });
+    auth.level = () => Promise.resolve(3);
+    auth.authenticate.mockClear();
   });
   afterEach(unmountGate);
 
@@ -56,5 +65,48 @@ describe('AppLockGate', () => {
   it('stays unlocked when the lock is off', async () => {
     await mountGate();
     expect(useAppLock.getState().locked).toBe(false);
+  });
+
+  it('covers the screens while locked: a deep link opens its screen underneath, hidden', async () => {
+    prefs.setBoolean(PrefKey.lockApp, true);
+    await mountGate();
+    expect(renderer!.root.findAllByType(AppLockedScreen)).toHaveLength(1);
+    const content = renderer!.root.findByProps({ children: 'content' }).parent!.parent!;
+    expect(content.props.importantForAccessibility).toBe('no-hide-descendants');
+    await act(async () =>
+      renderer!.update(
+        <AppLockGate>
+          <Text>deep link screen</Text>
+        </AppLockGate>,
+      ),
+    );
+    expect(useAppLock.getState().locked).toBe(true);
+    expect(renderer!.root.findAllByType(AppLockedScreen)).toHaveLength(1);
+  });
+
+  it('prompts once when shown; a device without a screen lock just unlocks', async () => {
+    prefs.setBoolean(PrefKey.lockApp, true);
+    await mountGate();
+    expect(auth.authenticate).toHaveBeenCalledTimes(1);
+    await unmountGate();
+
+    auth.level = () => Promise.resolve(0);
+    await mountGate();
+    expect(useAppLock.getState().locked).toBe(false);
+  });
+
+  it('a prompt that fails to open (no activity yet, internal error) keeps the lock screen, no crash', async () => {
+    prefs.setBoolean(PrefKey.lockApp, true);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    auth.authenticate.mockRejectedValueOnce(new Error('Current activity is no longer available'));
+    await mountGate();
+    expect(useAppLock.getState().locked).toBe(true);
+
+    auth.level = () => Promise.reject(new Error('module unavailable'));
+    auth.authenticate.mockRejectedValueOnce(new Error('Canceled authentication due to an internal error'));
+    await act(async () => renderer!.root.findByProps({ label: 'Unlock' }).props.onPress());
+    expect(useAppLock.getState().locked).toBe(true);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

@@ -4,10 +4,11 @@
  *    rescheduling;
  *  - one-time cleanup of the old WorkManager emulation's native registrations (background, failures only logged);
  *  - the database: opened (created / migrated) before anything reads it;
- *  - reminders scheduled (once onboarding is done).
+ *  - reminders scheduled (once onboarding is done) and their daily background refresh registered.
  *
  * Headless starts (background tasks, `index.ts` imports) don't run this: each task opens what it needs itself
- * (Drive auto-backup: `openAppDatabase()` in `runDriveAutoBackup`).
+ * (Drive auto-backup: `openAppDatabase()` in `runDriveAutoBackup`; reminder refresh: `reminderRefreshTask`). Opening is
+ * idempotent per JS runtime: a task that already opened the database leaves nothing to do here.
  */
 import { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
@@ -19,6 +20,7 @@ import { openAppDatabase, queryScalar } from '@ivy/core/db/database';
 import { connectQueryInvalidation } from '@ivy/core/query';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { followAppLock } from '@ivy/features/app-lock/appLock';
+import { registerReminderRefresh } from '@ivy/features/reminder/reminderRefreshTask';
 import { followTransactionReminders, scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
 
 let starting: Promise<void> | null = null;
@@ -43,6 +45,8 @@ async function runStart(): Promise<void> {
   if (remindersEnabled()) {
     scheduleTransactionReminders().catch((e: unknown) => console.warn('[startup] reminder scheduling failed', e));
   }
+  // also before onboarding: the task does nothing until it's done
+  registerReminderRefresh().catch((e: unknown) => console.warn('[startup] reminder refresh registration failed', e));
 }
 
 export type AppStart =

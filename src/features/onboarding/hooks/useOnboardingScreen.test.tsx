@@ -182,4 +182,30 @@ describe('useOnboardingScreen', () => {
     await vi.waitFor(async () => expect((await findCategories()).length).toBeGreaterThan(5));
     expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(true);
   });
+
+  it('a double tap on Skip / Finish / a currency does not create the defaults twice', async () => {
+    const screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    const usd = currencyInfo('USD')!;
+    await act(async () => {
+      screen.current().setBaseCurrency(usd);
+      screen.current().setBaseCurrency(usd);
+    });
+    await untilStep(screen, OnboardingStep.ACCOUNTS);
+    await act(async () => {
+      screen.current().onAddAccountsSkip();
+      screen.current().onAddAccountsSkip();
+    });
+    await untilStep(screen, OnboardingStep.CATEGORIES);
+    await vi.waitFor(async () => expect((await findAccounts()).map((it) => it.name)).toEqual(['Cash', 'Bank']));
+    await act(async () => {
+      screen.current().onAddCategoriesSkip();
+      screen.current().onAddCategoriesSkip();
+    });
+    await vi.waitFor(async () => expect((await findCategories()).length).toBeGreaterThan(5));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const names = (await findCategories()).map((it) => it.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect((await findAccounts()).map((it) => it.name)).toEqual(['Cash', 'Bank']);
+  });
 });

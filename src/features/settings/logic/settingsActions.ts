@@ -13,6 +13,7 @@ import { confirmEnableAppLock } from '@ivy/features/app-lock/appLock';
 import { exportBackup } from '@ivy/features/backup/logic/backup';
 import { exportCsvToFile } from '@ivy/features/backup/logic/csvExport';
 import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
+import { requestNotificationPermission } from '@ivy/features/reminder/transactionReminder';
 import { findFirst, save, Theme } from '../data/settings';
 import { logout } from './logout';
 
@@ -90,9 +91,15 @@ export function readToggles(): SettingsToggles {
   };
 }
 
-/** The app lock and the transaction reminder follow these settings on their own. */
+/**
+ * The app lock and the transaction reminder follow these settings on their own. Turning notifications on asks for
+ * the notification permission when it isn't granted yet (Android 13+).
+ */
 export function setToggle(toggle: keyof SettingsToggles, value: boolean): void {
   prefs.setBoolean(TOGGLE_KEYS[toggle], value);
+  if (toggle === 'showNotifications' && value) {
+    requestNotificationPermission().catch((e: unknown) => console.warn('[settings] permission request failed', e));
+  }
 }
 
 let confirmingLock = false;

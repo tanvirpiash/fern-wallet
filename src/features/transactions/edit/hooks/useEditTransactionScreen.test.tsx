@@ -152,6 +152,55 @@ describe('useEditTransactionScreen', () => {
     expect(routerStub.calls).toEqual(['back']);
   });
 
+  it('a double tap on Add saves one transaction and closes only this screen', async () => {
+    await transactions.deleteAll();
+    await accounts.saveMany([account(USD, 'USD', 0)]);
+    routerStub.stack = ['/main', '/transactions', '/edit-transaction'];
+    const screen = await render(newScreen(EXPENSE));
+    await act(async () => screen.current().onAmountChanged(3));
+    await settle();
+    const before = (await transactions.findAll()).length;
+    await act(async () => {
+      screen.current().save();
+      screen.current().save();
+    });
+    await settle();
+    expect((await transactions.findAll()).length).toBe(before + 1);
+    expect(routerStub.calls).toEqual(['back']);
+    expect(routerStub.stack).toEqual(['/main', '/transactions']);
+  });
+
+  it('a double tap on Duplicate / Delete / Pay acts once and closes only this screen', async () => {
+    await transactions.deleteAll();
+    await accounts.saveMany([account(USD, 'USD', 0)]);
+    const t = transaction(EXPENSE, USD, 6, null, { title: 'Hotel', dateTime: T2020 });
+    await transactions.save(t);
+    const twice = async (action: () => void) => {
+      routerStub.reset();
+      routerStub.stack = ['/main', '/transactions', '/edit-transaction'];
+      await act(async () => {
+        action();
+        action();
+      });
+      await settle();
+      expect(routerStub.calls).toEqual(['back']);
+    };
+
+    let screen = await render(editScreen(t.id));
+    await twice(() => screen.current().duplicate());
+    expect((await transactions.findAll()).filter((it) => it.title === 'Hotel')).toHaveLength(2);
+    await act(async () => renderer?.unmount());
+
+    const planned = transaction(EXPENSE, USD, 3, null, { dateTime: null, dueDate: T2030 });
+    await transactions.save(planned);
+    screen = await render(editScreen(planned.id));
+    await twice(() => screen.current().onPayPlannedPayment());
+    await act(async () => renderer?.unmount());
+
+    screen = await render(editScreen(t.id));
+    await twice(() => screen.current().delete());
+  });
+
   it('edit mode: every change saves right away (no navigation); hasChanges', async () => {
     const t = transaction(EXPENSE, USD, 5, null, { title: 'Bus', dateTime: T2020 });
     await transactions.save(t);

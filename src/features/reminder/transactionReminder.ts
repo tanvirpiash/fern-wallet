@@ -42,7 +42,41 @@ function randomText(): string {
   return texts[Math.floor(Math.random() * texts.length)] ?? texts[0];
 }
 
-export async function cancelTransactionReminders(): Promise<void> {
+async function createChannel(): Promise<void> {
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: 'Transaction reminder',
+    description: 'Reminding you to record your transactions on a daily basis.',
+    importance: Notifications.AndroidImportance.HIGH,
+    bypassDnd: false,
+    lightColor: '#14CC9E',
+  });
+}
+
+/**
+ * Asks for the notification permission (Android 13+: apps start without it, and the system never asks on its own)
+ * unless it's granted or the system won't show the prompt again (denied twice). The channel is created first: Android
+ * shows no prompt to an app without a channel. Returns whether notifications may be shown. Departs from Kotlin, which
+ * only declared POST_NOTIFICATIONS — its reminders never showed on Android 13+.
+ */
+export async function requestNotificationPermission(): Promise<boolean> {
+  const current = await Notifications.getPermissionsAsync();
+  if (current.granted) return true;
+  if (!current.canAskAgain) return false;
+  await createChannel();
+  return (await Notifications.requestPermissionsAsync()).granted;
+}
+
+// One rebuild / cancel at a time, in call order: interleaved runs could leave reminders scheduled after a later run
+// cancelled them (notifications switched off) or keep today's after a transaction for today was recorded.
+let queue: Promise<unknown> = Promise.resolve();
+
+function serialized(run: () => Promise<void>): Promise<void> {
+  const result = queue.then(run, run);
+  queue = result.catch(() => undefined);
+  return result;
+}
+
+async function cancelAll(): Promise<void> {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
@@ -51,18 +85,20 @@ export async function cancelTransactionReminders(): Promise<void> {
   );
 }
 
+export function cancelTransactionReminders(): Promise<void> {
+  return serialized(cancelAll);
+}
+
 /** Rebuilds the reminder schedule (none when notifications are off). */
-export async function scheduleTransactionReminders(now: LocalDateTime = nowLocal()): Promise<void> {
-  await cancelTransactionReminders();
+export function scheduleTransactionReminders(now?: LocalDateTime): Promise<void> {
+  return serialized(() => rebuild(now ?? nowLocal()));
+}
+
+async function rebuild(now: LocalDateTime): Promise<void> {
+  await cancelAll();
   if (!prefs.getBoolean(PrefKey.showNotifications, true)) return;
 
-  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Transaction reminder',
-    description: 'Reminding you to record your transactions on a daily basis.',
-    importance: Notifications.AndroidImportance.HIGH,
-    bypassDnd: false,
-    lightColor: '#14CC9E',
-  });
+  await createChannel();
   const today = now.toLocalDate();
   const recordedToday = (await countTransactionsOn(today)) >= MINIMUM_TRANSACTIONS_PER_DAY;
   for (let i = 0; i < DAYS_AHEAD; i++) {

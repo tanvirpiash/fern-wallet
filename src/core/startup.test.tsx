@@ -1,7 +1,10 @@
 import { act, create } from 'react-test-renderer';
 import { describe, expect, it, vi } from 'vitest';
 import { openAppDatabase } from '@ivy/core/db/database';
-import { type AppStart, useAppStarted } from './startup';
+import { REMINDER_REFRESH_TASK } from '@ivy/features/reminder/reminderRefreshTask';
+import { registeredTasksStub } from '../../test/stubs/expo-background-task';
+import { scheduledStub } from '../../test/stubs/expo-notifications';
+import { type AppStart, startApp, useAppStarted } from './startup';
 
 vi.mock('@ivy/core/db/database', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@ivy/core/db/database')>()),
@@ -38,5 +41,21 @@ describe('useAppStarted', () => {
 
     expect(start.current().status).toBe('started');
     expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts once however often it is asked (UI mounted again after Recents): no second database open', async () => {
+    const open = vi.mocked(openAppDatabase);
+    await startApp();
+    const calls = open.mock.calls.length;
+    await Promise.all([startApp(), startApp()]);
+    const start = await render();
+    expect(start.current().status).toBe('started');
+    expect(open).toHaveBeenCalledTimes(calls);
+  });
+
+  it('registers the daily reminder refresh (also before onboarding, reminders not scheduled yet)', async () => {
+    await startApp();
+    await vi.waitFor(() => expect(registeredTasksStub.has(REMINDER_REFRESH_TASK)).toBe(true));
+    expect(scheduledStub.size).toBe(0);
   });
 });
