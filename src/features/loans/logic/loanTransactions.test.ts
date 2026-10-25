@@ -95,6 +95,43 @@ describe.each([SET, NO_LOAN_CATEGORY])('loan transactions (Kotlin LoanTransactio
     expect(await record(cases)).toMatchSnapshot();
   });
 
+  it("the loan's own transaction is dated at the loan's date (app zone), on create and when the date is edited", async () => {
+    await seed(set);
+    const data: NewLoanData = {
+      name: 'Dated',
+      amount: 10,
+      type: LoanType.BORROW,
+      color: 0,
+      icon: null,
+      account: account('usd'),
+      note: null,
+      createLoanTransaction: true,
+      dateTime: LocalDateTime.of(2022, 3, 1, 9, 30),
+    };
+    await sync.createAssociatedLoanTransaction(data, 'datedLoan');
+    const main = async () =>
+      (await findAllTransactionRows()).find((it) => it.loanId === 'datedLoan' && it.loanRecordId == null);
+    // 09:30 at UTC+3
+    expect((await main())?.dateTime?.toString()).toBe('2022-03-01T06:30:00Z');
+
+    const edited: Loan = {
+      name: 'Dated',
+      amount: 10,
+      type: LoanType.BORROW,
+      color: 0,
+      icon: null,
+      orderNum: 0,
+      accountId: 'usd',
+      note: null,
+      isSynced: false,
+      isDeleted: false,
+      dateTime: LocalDateTime.of(2022, 4, 2, 18, 0),
+      id: 'datedLoan',
+    };
+    await sync.editAssociatedLoanTransaction(edited, true);
+    expect((await main())?.dateTime?.toString()).toBe('2022-04-02T15:00:00Z');
+  });
+
   it('editAssociatedLoanTransaction / deleteAssociatedLoanTransactions of every loan', async () => {
     const cases: Record<string, () => Promise<unknown>> = {};
     for (const loan of loans) {
