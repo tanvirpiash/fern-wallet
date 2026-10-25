@@ -8,6 +8,8 @@ Kotlin source: `/home/tanvir/ivy-wallet` (read-only reference) · Expo app: **`/
 Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` · Work units: `docs/porting/units/*.tsv`
 
 ## User decisions (fixed)
+- **Explicit Save in edit mode (user, 2026-10-25):** editing an existing transaction / planned payment no longer
+  auto-saves each change (Kotlin did); edits stay in the form until Save, and "Discard changes?" restores the original.
 - **Edge-case product choices (user, 2026-10-25):** amounts with no exchange rate are left out of totals + a
   warning with a link to Exchange rates (never counted 1:1); each currency shows/enters its own decimals (JPY 0,
   KWD 3; crypto keeps its decimals); the calculator keypad rounds half up (0.25 ÷ 2 = 0.13; conversions stay

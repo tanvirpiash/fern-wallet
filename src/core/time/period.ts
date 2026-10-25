@@ -10,7 +10,17 @@
 import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, nowInstant, nowLocal, startOfToday, today, toUTC, zone } from './clock';
+import {
+  INSTANT_MAX_SAFE,
+  INSTANT_MIN_SAFE,
+  nowInstant,
+  nowLocal,
+  startOfToday,
+  today,
+  toLocalDate,
+  toUTC,
+  zone,
+} from './clock';
 import { formatInstant } from './format';
 
 // ---------------------------------------------------------------- intervals
@@ -146,6 +156,24 @@ export function toClosedRange(range: FromToTimeRange): ClosedTimeRange {
 /** Kotlin `FromToTimeRange.includes(dateTime)`: strictly between the (safe) ends. */
 export function rangeIncludes(range: FromToTimeRange, dateTime: Instant): boolean {
   return dateTime.isAfter(rangeFrom(range)) && dateTime.isBefore(rangeTo(range));
+}
+
+/**
+ * The one rule for planned payments on every screen (Home, account, category, report): due today (app zone) or later
+ * = upcoming, due before today 00:00 = overdue. A payment due earlier today is still upcoming.
+ */
+export function isDueUpcoming(dueDate: Instant, now: Instant = nowInstant()): boolean {
+  return !dueDate.isBefore(startOfDay(now));
+}
+
+/** Due before today 00:00 (app zone) — see `isDueUpcoming`. */
+export function isDueOverdue(dueDate: Instant, now: Instant = nowInstant()): boolean {
+  return dueDate.isBefore(startOfDay(now));
+}
+
+/** 00:00 of the instant's day in the app zone. */
+function startOfDay(instant: Instant): Instant {
+  return toUTC(toLocalDate(instant).atStartOfDay());
 }
 
 /** Within the (safe) ends, both included — like the database reads (`dateTime >= from AND dateTime <= to`). */
@@ -297,7 +325,8 @@ export function toRange(period: TimePeriod, startDayOfMonth: number): FromToTime
     return FromToTimeRange({ from, to });
   }
   if (fromToRange != null) return fromToRange;
-  if (lastNRange != null) return FromToTimeRange({ from: lastNFrom(lastNRange), to: nowInstant() });
+  // "the last N …" includes the rest of today (NOTE: Kotlin ended at now, leaving out entries later today)
+  if (lastNRange != null) return FromToTimeRange({ from: lastNFrom(lastNRange), to: toUTC(atEndOfDay(today())) });
   const date = today();
   return FromToTimeRange({ from: startOfMonth(date), to: endOfMonth(date) });
 }

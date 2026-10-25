@@ -16,6 +16,10 @@
  *
  * Changed 2026-10-25 (deliberate departure): a manually mapped transfer sends its "Amount" (Kotlin used "To Amount"
  * for both sides) — `manual.csv#monthFirst`'s transfer amount 85.5 → 100.
+ *
+ * Re-recorded 2026-10-25 (CSV dates, `./csvDates`): app imports list their failed rows (Kotlin's list was always
+ * empty); one day / month order per file — Fortune City mixes both, so its ambiguous "1/5/2023 3:04 PM" follows the
+ * locale (tests: en-US, January 5; was May 1); the manual import's date-only rows are at 12:00 (were 00:00).
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -144,11 +148,58 @@ describe('CSV importer', () => {
     });
   });
 
-  it('app exports never list failed rows (Kotlin quirk)', async () => {
+  it('app exports list the rows that failed (Kotlin never did)', async () => {
     const csv = readCsvResource('ivy-v1.csv');
     const result = await importSourceCsv(csv, sourceMapping(ImportType.IVY, csv.split('\n')[0]), noProgress);
     expect(result.rowsFound - result.transactionsImported).toBe(3);
-    expect(result.failedRows).toEqual([]);
+    expect(result.failedRows.map((it) => it.index)).toEqual([6, 7, 11]);
+  });
+
+  it('an Ivy / Fern CSV keeps its transaction ids; importing it again skips those rows as duplicates', async () => {
+    const csv = readCsvResource('ivy-v2.csv');
+    const mapping = sourceMapping(ImportType.IVY, csv.split('\n')[0] ?? null);
+    await importSourceCsv(csv, mapping, noProgress);
+    const ids = (await queryAll<{ id: string }>('SELECT id FROM transactions')).map((it) => it.id);
+    expect(ids).toEqual(
+      expect.arrayContaining(['1b2c3d4e-0000-0000-0000-000000000001', '1b2c3d4e-0000-0000-0000-000000000002']),
+    );
+    const before = (await dumpWallet()) as { transactions: unknown[] };
+
+    const again = await importSourceCsv(csv, mapping, noProgress);
+    expect((again.duplicateRows ?? []).map((it) => it.index)).toEqual([2, 3]);
+    expect(again.failedRows).toEqual([]);
+    // the 4 rows without an id can't be told apart from new ones: they are imported again
+    expect(again.transactionsImported).toBe(4);
+    expect((await dumpWallet()).transactions).toHaveLength(before.transactions.length + 4);
+  });
+
+  it('an app export saved with tabs or semicolons imports like the comma one', async () => {
+    const csv = readCsvResource('ktw-money-manager.csv');
+    await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
+    const commas = await dumpWallet();
+    for (const separator of ['\t', ';']) {
+      closeInMemoryDatabase();
+      await freshWallet();
+      const rows = parseCsv(csv).map((values) => values.join(separator));
+      const result = await importSourceCsv(
+        rows.join('\n'),
+        sourceMapping(ImportType.KTW_MONEY_MANAGER, null),
+        noProgress,
+      );
+      expect(result.failedRows).toEqual([]);
+      expect(await dumpWallet()).toEqual(commas);
+    }
+  });
+
+  it('a row repeated within the file (same id) is imported once', async () => {
+    const header = readCsvResource('ivy-v2.csv').split('\n')[0];
+    const row = readCsvResource('ivy-v2.csv').split('\n')[1];
+    const result = await importSourceCsv(
+      `${header}\n${row}\n${row}\n`,
+      sourceMapping(ImportType.IVY, header ?? null),
+      noProgress,
+    );
+    expect([result.transactionsImported, (result.duplicateRows ?? []).map((it) => it.index)]).toEqual([1, [3]]);
   });
 
   it('reports progress: mapping is the first half, saving the second', async () => {
@@ -158,12 +209,11 @@ describe('CSV importer', () => {
     expect(progress).toEqual([0, 1 / 6, 2 / 6, 0.5, 0.5 + 1 / 6, 0.5 + 2 / 6]);
   });
 
-  it('dates no pattern parses fall back to one year before now', async () => {
+  it('a date no pattern parses fails the row (Kotlin dated it one year before now)', async () => {
     const csv = 'Date,Type,Category,Amount,Currency,Note,Wallet\nyesterday-ish,Expense,Food,1,USD,,Cash\n';
-    await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
-    const [row] = await queryAll<{ dateTime: number }>('SELECT dateTime FROM transactions');
-    // now = 2026-10-20T06:00 at UTC+6 → 2025-10-20T06:00 there (Kotlin: the UTC wall clock read at UTC+6)
-    expect(row.dateTime).toBe(Date.parse('2025-10-20T06:00:00+06:00'));
+    const result = await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), noProgress);
+    expect(result.failedRows.map((it) => it.index)).toEqual([2]);
+    expect(await queryAll('SELECT dateTime FROM transactions')).toEqual([]);
   });
 
   it('an amount that is no decimal (NaN) fails the whole import before any transaction is saved', async () => {

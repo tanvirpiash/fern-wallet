@@ -118,8 +118,9 @@ export async function findTransaction(id: string): Promise<Transaction | null> {
   return mapRow(await transactions.findById(id));
 }
 
+/** The transactions with these ids, deleted rows (skipped planned payments) left out. */
 export async function findTransactionsByIds(ids: readonly string[]): Promise<Transaction[]> {
-  return mapRows(await transactions.findByIds(ids));
+  return mapRows((await transactions.findByIds(ids)).filter((it) => !it.isDeleted));
 }
 
 export async function findIncomeByAccount(accountId: string): Promise<Transaction[]> {

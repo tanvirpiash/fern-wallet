@@ -43,7 +43,8 @@ import {
 import { capitalizeLocal, isNotNullOrBlank } from '@ivy/core/text';
 import type { LocalDate } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
-import { nowInstant, toLocalDateTime, today } from '@ivy/core/time/clock';
+import { toLocalDateTime, today } from '@ivy/core/time/clock';
+import { isDueOverdue, isDueUpcoming } from '@ivy/core/time/period';
 import { formatInstant, formatDate } from '@ivy/core/time/format';
 import {
   isDateDivider,
@@ -202,13 +203,11 @@ export function TransactionRow({
   const isExpense = trn.type === TransactionType.EXPENSE;
   const kind = typeKind(trn.type);
 
-  // Kotlin TypeAmountCurrency: upcoming / overdue expense styles. NOTE: due after now / before today, both in the app
-  // zone (Kotlin compared the device-local due time with the UTC wall clock and the UTC date)
-  const now = nowInstant();
-  const dueLocal = trn.dueDate != null ? toLocalDateTime(trn.dueDate) : null;
-  const upcomingExpense = isExpense && trn.dueDate != null && trn.dueDate.isAfter(now);
-  const overdueExpense = isExpense && dueLocal != null && dueLocal.isBefore(today().atStartOfDay());
-  const dueInFuture = trn.dueDate != null && trn.dueDate.isAfter(now);
+  // Kotlin TypeAmountCurrency: upcoming / overdue expense styles, by day like the lists (`isDueUpcoming`: due today or
+  // later / before today, app zone). NOTE: Kotlin styled a payment due earlier today as overdue in the "due on" text
+  const upcomingExpense = isExpense && trn.dueDate != null && isDueUpcoming(trn.dueDate);
+  const overdueExpense = isExpense && trn.dueDate != null && isDueOverdue(trn.dueDate);
+  const dueUpcoming = trn.dueDate != null && isDueUpcoming(trn.dueDate);
   const planned = trn.dueDate != null && trn.dateTime == null;
 
   const hasTitle = isNotNullOrBlank(trn.title);
@@ -283,7 +282,7 @@ export function TransactionRow({
               )}
             </View>
             {trn.dueDate != null && (
-              <FText variant="label" color={dueInFuture ? 'accent' : 'danger'} numberOfLines={1}>
+              <FText variant="label" color={dueUpcoming ? 'accent' : 'danger'} numberOfLines={1}>
                 {t('due_on', formatInstant(trn.dueDate, { weekDay: true }))}
               </FText>
             )}

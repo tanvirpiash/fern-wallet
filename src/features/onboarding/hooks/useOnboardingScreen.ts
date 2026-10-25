@@ -34,13 +34,16 @@ import {
   type CreateCategoryData,
 } from '../logic/onboarding';
 import {
+  freshSetupStep,
   onboardingBack,
   OnboardingStep,
   resetOnboardingFlow,
+  setFreshSetupStep,
   setOnboardingStep,
   useOnboardingFlow,
 } from '../logic/onboardingFlow';
-import { type CurrencyInfo, defaultCurrency } from '@ivy/core/money/currency';
+import { type CurrencyInfo, currencyInfo, defaultCurrency } from '@ivy/core/money/currency';
+import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
 
 const SPLASH_MS = 1000;
 
@@ -102,17 +105,42 @@ export function useOnboardingScreen() {
   const accounts = useQuery({ ...ACCOUNTS_QUERY, enabled: step === OnboardingStep.ACCOUNTS }).data ?? [];
   const categories = useQuery({ ...CATEGORIES_QUERY, enabled: step === OnboardingStep.CATEGORIES }).data ?? [];
 
-  /** Kotlin `start`: the settings row (first start), then the splash for a second. */
+  /** The accounts step's data: the accounts (loaded first, like Kotlin) and the suggestions. */
+  const loadAccountsStep = useCallback(
+    async (baseCurrency: string): Promise<void> => {
+      await queryClient.fetchQuery(ACCOUNTS_QUERY);
+      setAccountSuggestions(await accountSuggestions(baseCurrency));
+    },
+    [queryClient],
+  );
+
+  const loadCategoriesStep = useCallback(async (): Promise<void> => {
+    await queryClient.fetchQuery(CATEGORIES_QUERY);
+    setCategorySuggestions(await categorySuggestions());
+  }, [queryClient]);
+
+  /**
+   * Kotlin `start`: the settings row (first start), then the splash for a second; then login, or the step of a fresh
+   * setup that a restart interrupted (with the base currency it chose).
+   */
   const start = useCallback(async (): Promise<void> => {
     const currency = defaultCurrency();
     useOnboardingFlow.setState({ currency });
     await initSettings(darkMode.current, currency.code);
     backHandling.current = true;
-    if (useOnboardingFlow.getState().step === OnboardingStep.SPLASH) {
-      await sleep(SPLASH_MS);
+    if (useOnboardingFlow.getState().step !== OnboardingStep.SPLASH) return;
+    await sleep(SPLASH_MS);
+    const resume = freshSetupStep();
+    if (resume == null) {
       setOnboardingStep(OnboardingStep.LOGIN);
+      return;
     }
-  }, []);
+    const chosen = currencyInfo((await findSettings()).currency) ?? currency;
+    useOnboardingFlow.setState({ currency: chosen, isLogin: false });
+    if (resume === OnboardingStep.ACCOUNTS) await loadAccountsStep(chosen.code);
+    if (resume === OnboardingStep.CATEGORIES) await loadCategoriesStep();
+    setOnboardingStep(resume);
+  }, [loadAccountsStep, loadCategoriesStep]);
 
   // Kotlin "on screen start": each time the screen is shown (also when coming back from Import)
   useFocusEffect(
@@ -137,24 +165,26 @@ export function useOnboardingScreen() {
 
   const finish = async (baseCurrency: string | null): Promise<void> => {
     await completeOnboarding(baseCurrency);
+    setFreshSetupStep(null);
     setOnboardingStep(OnboardingStep.SPLASH);
   };
 
   const routeToCategories = async (): Promise<void> => {
-    await queryClient.fetchQuery(CATEGORIES_QUERY);
-    setCategorySuggestions(await categorySuggestions());
-    setOnboardingStep(OnboardingStep.CATEGORIES);
+    await loadCategoriesStep();
+    setFreshSetupStep(OnboardingStep.CATEGORIES);
   };
 
   const setBaseCurrency = async (baseCurrency: CurrencyInfo): Promise<void> => {
     await updateBaseCurrency(baseCurrency.code);
     useOnboardingFlow.setState({ currency: baseCurrency });
-    // route to the accounts (loaded first, like Kotlin)
-    await queryClient.fetchQuery(ACCOUNTS_QUERY);
-    setAccountSuggestions(await accountSuggestions(baseCurrency.code));
-    setOnboardingStep(OnboardingStep.ACCOUNTS);
+    // route to the accounts
+    await loadAccountsStep(baseCurrency.code);
+    // "logged in" = an imported / restored wallet; the accounts of a fresh setup (made before a restart, or before
+    // going back to this step) don't count
+    const isLogin = freshSetupStep() == null && (await hasAccounts());
+    if (isLogin) setOnboardingStep(OnboardingStep.ACCOUNTS);
+    else setFreshSetupStep(OnboardingStep.ACCOUNTS);
 
-    const isLogin = await hasAccounts();
     useOnboardingFlow.setState({ isLogin });
     if (isLogin) await finish(baseCurrency.code);
   };
@@ -174,7 +204,7 @@ export function useOnboardingScreen() {
     loginOfflineAccount: () => setOnboardingStep(OnboardingStep.CHOOSE_PATH),
     startImport: () => router.push(Routes.import.href({ launchedFromOnboarding: true })),
     startDriveRestore: () => router.push(Routes.driveBackup.href({ launchedFromOnboarding: true })),
-    startFresh: () => setOnboardingStep(OnboardingStep.CURRENCY),
+    startFresh: () => setFreshSetupStep(OnboardingStep.CURRENCY),
     setBaseCurrency: (baseCurrency: CurrencyInfo) => stepAction('set currency', () => setBaseCurrency(baseCurrency)),
 
     createAccount: (data: CreateAccountData) => void createAccount(data).catch(logFailure('create account')),

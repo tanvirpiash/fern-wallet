@@ -45,8 +45,13 @@ export function ImportResultView({
   const { colors, radius, space } = useFern();
   const [showAllFailed, setShowAllFailed] = useState(false);
 
-  const importSuccess = result.transactionsImported > 0 && result.transactionsImported > result.rowsFound / 2;
-  const successPercent = result.rowsFound > 0 ? (result.transactionsImported / result.rowsFound) * 100 : 0;
+  const duplicates = result.duplicateRows?.length ?? 0;
+  // a file imported again (every row already there) isn't a failure
+  const importSuccess =
+    (result.transactionsImported > 0 && result.transactionsImported > result.rowsFound / 2) ||
+    (result.rowsFound === 0 && duplicates > 0);
+  const successPercent =
+    result.rowsFound > 0 ? (result.transactionsImported / result.rowsFound) * 100 : duplicates > 0 ? 100 : 0;
   const notRecognized = result.rowsFound - result.transactionsImported;
   const failedRows = showAllFailed ? result.failedRows : result.failedRows.slice(0, FAILED_ROWS_PREVIEW);
 
@@ -115,6 +120,14 @@ export function ImportResultView({
           {t('rows_from_csv_not_recognized', notRecognized)}
         </FText>
       </Card>
+
+      {duplicates > 0 && (
+        <Card style={{ gap: space.s, marginTop: space.m }}>
+          <FText variant="body" color="textMuted">
+            {t('rows_already_imported', duplicates)}
+          </FText>
+        </Card>
+      )}
 
       {result.failedRows.length > 0 && (
         <>

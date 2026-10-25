@@ -233,7 +233,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"eur","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"eur","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -249,7 +249,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"eur","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"eur","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -265,7 +265,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"gbp","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"gbp","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -281,7 +281,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"gbp","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"gbp","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -297,7 +297,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"none","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"none","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -313,7 +313,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"none","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"none","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -329,7 +329,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"usd","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -345,7 +345,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -397,7 +397,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"eur","type":"INCOME","amount":500,"toAccountId":null,"toAmount":null,"title":"Car loan","description":null,"dateTime":1650456000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt1"}",
+          "{"accountId":"eur","type":"INCOME","amount":500,"toAccountId":null,"toAmount":null,"title":"Car loan","description":null,"dateTime":1641020400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt1"}",
         ],
         "removed": [
           "{"accountId":"eur","type":"INCOME","amount":500,"toAccountId":null,"toAmount":null,"title":"Borrowed","description":null,"dateTime":1650456000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"lt1"}",
@@ -425,7 +425,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1650456000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt1"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1641020400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt1"}",
         ],
         "removed": [
           "{"accountId":"eur","type":"INCOME","amount":500,"toAccountId":null,"toAmount":null,"title":"Borrowed","description":null,"dateTime":1650456000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"lt1"}",
@@ -463,7 +463,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":70,"toAccountId":null,"toAmount":null,"title":"Lent","description":null,"dateTime":1650888000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt4"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":70,"toAccountId":null,"toAmount":null,"title":"Lent","description":null,"dateTime":1641020400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt4"}",
         ],
         "removed": [
           "{"accountId":"usd","type":"EXPENSE","amount":70,"toAccountId":null,"toAmount":null,"title":"  ","description":null,"dateTime":1650888000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"lt4"}",
@@ -491,7 +491,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1650888000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt4"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1641020400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt4"}",
         ],
         "removed": [
           "{"accountId":"usd","type":"EXPENSE","amount":70,"toAccountId":null,"toAmount":null,"title":"  ","description":null,"dateTime":1650888000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"lt4"}",
@@ -519,7 +519,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l3","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1641020400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l3","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -535,7 +535,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
       },
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1653048000000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l4","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1641020400000,"categoryId":"00000000-0000-4000-8000-000000000001","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l4","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000002"}",
         ],
         "removed": [],
       },
@@ -1830,7 +1830,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"eur","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"eur","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -1840,7 +1840,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"eur","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"eur","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -1850,7 +1850,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"gbp","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"gbp","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -1860,7 +1860,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"gbp","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"gbp","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -1870,7 +1870,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"none","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"none","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -1880,7 +1880,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"none","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"none","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -1890,7 +1890,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"usd","type":"INCOME","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -1900,7 +1900,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":123.45,"toAccountId":null,"toAmount":null,"title":"New loan","description":null,"dateTime":1651388400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"newLoan","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -1946,7 +1946,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"eur","type":"INCOME","amount":500,"toAccountId":null,"toAmount":null,"title":"Car loan","description":null,"dateTime":1650456000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt1"}",
+          "{"accountId":"eur","type":"INCOME","amount":500,"toAccountId":null,"toAmount":null,"title":"Car loan","description":null,"dateTime":1641020400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt1"}",
         ],
         "removed": [
           "{"accountId":"eur","type":"INCOME","amount":500,"toAccountId":null,"toAmount":null,"title":"Borrowed","description":null,"dateTime":1650456000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"lt1"}",
@@ -1968,7 +1968,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1650456000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt1"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1641020400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt1"}",
         ],
         "removed": [
           "{"accountId":"eur","type":"INCOME","amount":500,"toAccountId":null,"toAmount":null,"title":"Borrowed","description":null,"dateTime":1650456000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l1","loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"lt1"}",
@@ -2000,7 +2000,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":70,"toAccountId":null,"toAmount":null,"title":"Lent","description":null,"dateTime":1650888000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt4"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":70,"toAccountId":null,"toAmount":null,"title":"Lent","description":null,"dateTime":1641020400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt4"}",
         ],
         "removed": [
           "{"accountId":"usd","type":"EXPENSE","amount":70,"toAccountId":null,"toAmount":null,"title":"  ","description":null,"dateTime":1650888000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"lt4"}",
@@ -2022,7 +2022,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1650888000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt4"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1641020400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"lt4"}",
         ],
         "removed": [
           "{"accountId":"usd","type":"EXPENSE","amount":70,"toAccountId":null,"toAmount":null,"title":"  ","description":null,"dateTime":1650888000000,"categoryId":null,"dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l2","loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"lt4"}",
@@ -2044,7 +2044,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l3","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1641020400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l3","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },
@@ -2054,7 +2054,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
     "changes": {
       "transactions": {
         "added": [
-          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1653048000000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l4","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
+          "{"accountId":"usd","type":"EXPENSE","amount":42,"toAccountId":null,"toAmount":null,"title":"Renamed","description":null,"dateTime":1641020400000,"categoryId":"loans","dueDate":null,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":"l4","loanRecordId":null,"isSynced":1,"isDeleted":0,"id":"00000000-0000-4000-8000-000000000001"}",
         ],
         "removed": [],
       },

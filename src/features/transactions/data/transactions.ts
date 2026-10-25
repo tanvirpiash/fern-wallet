@@ -2,6 +2,10 @@
  * The `transactions` table (Kotlin `TransactionDao` + `WriteTransactionDao`). `dateTime` (when it happened; null for
  * a planned payment), `dueDate` and `paidForDateTime` are `Instant` columns (epoch millis). `isSynced`/`isDeleted` are
  * obsolete cloud-sync columns (`isDeleted` still filters the reads). Every DAO query is here with its SQL verbatim.
+ *
+ * Fern keeps a skipped occurrence of a recurring planned payment as a deleted row (`isDeleted = 1`, `dateTime` null,
+ * its `dueDate` and `recurringRuleId` kept) so regenerating the rule doesn't bring it back (`findSkippedByRecurringRuleId`).
+ * Every read but those below leaves deleted rows out; the backup carries them (Kotlin's reads skip them too).
  */
 import type { Instant } from '@js-joda/core';
 import { execute, executeMany, queryAll, queryFirst, queryScalar, type Params } from '@ivy/core/db/database';
@@ -330,6 +334,26 @@ export async function findAllBetweenAndRecurringRuleId(
   );
 }
 
+/** The skipped occurrences of a recurring rule (deleted planned rows, see the header). */
+export async function findSkippedByRecurringRuleId(recurringRuleId: string): Promise<Transaction[]> {
+  return findMany(
+    'SELECT * FROM transactions WHERE isDeleted = 1 AND recurringRuleId = :recurringRuleId AND dateTime IS NULL',
+    { recurringRuleId },
+  );
+}
+
+/** Every skipped occurrence of a recurring rule (for the backup). */
+export async function findAllSkippedPlanned(): Promise<Transaction[]> {
+  return findMany(
+    'SELECT * FROM transactions WHERE isDeleted = 1 AND recurringRuleId IS NOT NULL AND dateTime IS NULL AND dueDate IS NOT NULL',
+  );
+}
+
+/** Every transaction id, deleted rows included (the CSV import's duplicate check). */
+export async function findAllIds(): Promise<string[]> {
+  return (await queryAll<{ id: string }>('SELECT id FROM transactions')).map((it) => it.id);
+}
+
 export async function findById(id: string): Promise<Transaction | null> {
   return findOne('SELECT * FROM transactions WHERE id = :id', { id });
 }
@@ -418,11 +442,19 @@ export async function saveMany(values: readonly Transaction[]): Promise<void> {
   );
 }
 
-/** Deletes the planned (not yet paid: no `dateTime`) transactions of a recurring rule. */
+/** Deletes the planned (not yet paid: no `dateTime`) transactions of a recurring rule, skipped ones included. */
 export async function deletedByRecurringRuleIdAndNoDateTime(recurringRuleId: string): Promise<void> {
   await execute('DELETE FROM transactions WHERE recurringRuleId = :recurringRuleId AND dateTime IS NULL', {
     recurringRuleId,
   });
+}
+
+/** Deletes the planned (not yet paid) transactions of a recurring rule, keeping the skipped ones (regeneration). */
+export async function deleteUnskippedPlannedByRecurringRuleId(recurringRuleId: string): Promise<void> {
+  await execute(
+    'DELETE FROM transactions WHERE recurringRuleId = :recurringRuleId AND dateTime IS NULL AND isDeleted = 0',
+    { recurringRuleId },
+  );
 }
 
 export async function deleteById(id: string): Promise<void> {

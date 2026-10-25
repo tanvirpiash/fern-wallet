@@ -8,8 +8,15 @@
  * and its currency goes into `missing`). An empty `accountFilterSet` means every account.
  */
 import type { MissingRates } from '@ivy/core/money/exchange';
-import { startOfToday } from '@ivy/core/time/clock';
-import { type FromToTimeRange, rangeFrom, overdueTo, rangeTo, upcomingFrom } from '@ivy/core/time/period';
+import {
+  type FromToTimeRange,
+  isDueOverdue,
+  isDueUpcoming,
+  rangeFrom,
+  overdueTo,
+  rangeTo,
+  upcomingFrom,
+} from '@ivy/core/time/period';
 import {
   accountAmountInBaseCurrency,
   accountCurrencies,
@@ -163,14 +170,12 @@ export interface CategoryDue {
  * now and was exclusive, so a payment due at 00:00 was overdue or in neither list.
  */
 function upcomingOnly(list: readonly Transaction[]): Transaction[] {
-  const threshold = startOfToday();
-  return list.filter((it) => it.dueDate != null && !it.dueDate.isBefore(threshold));
+  return list.filter((it) => it.dueDate != null && isDueUpcoming(it.dueDate));
 }
 
 /** Kotlin `filterOverdueLegacy`: due before today 00:00 (app zone) — the past ones. */
 function overdueOnly(list: readonly Transaction[]): Transaction[] {
-  const threshold = startOfToday();
-  return list.filter((it) => it.dueDate != null && it.dueDate.isBefore(threshold));
+  return list.filter((it) => it.dueDate != null && isDueOverdue(it.dueDate));
 }
 
 async function due(trns: Transaction[], missing?: MissingRates): Promise<CategoryDue> {

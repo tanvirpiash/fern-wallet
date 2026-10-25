@@ -1,14 +1,18 @@
 import { LocalDateTime, ZoneId } from '@js-joda/core';
 import Storage from 'expo-sqlite/kv-store';
 import * as Notifications from 'expo-notifications';
+import { AppState } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetClock, setClock } from '@ivy/core/time/clock';
 import { execute } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
 import { channelsStub, permissionStub, scheduledStub } from '../../../test/stubs/expo-notifications';
 import {
   cancelTransactionReminders,
+  followTransactionReminders,
   requestNotificationPermission,
+  requestNotificationPermissionOnce,
   scheduleTransactionReminders,
 } from './transactionReminder';
 
@@ -54,6 +58,37 @@ describe('transaction reminder', () => {
     await scheduleTransactionReminders(LocalDateTime.of(2026, 10, 21, 21, 0));
     expect(scheduledStub.has('transaction-reminder-2026-10-21')).toBe(false);
     expect(scheduledStub.has('transaction-reminder-2026-10-22')).toBe(true);
+  });
+
+  it('reschedules when the app comes to the foreground: the 14-day window moves on, a new device zone is used', async () => {
+    let onChange: ((state: string) => void) | null = null;
+    vi.spyOn(AppState, 'addEventListener').mockImplementation((_type, handler) => {
+      onChange = handler as (state: string) => void;
+      return { remove: () => undefined } as never;
+    });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      followTransactionReminders(() => true);
+      expect(onChange).not.toBeNull();
+
+      // 20 days later, the device now in Dhaka
+      setClock({ now: LocalDateTime.of(2026, 11, 9, 10, 0).atZone(ZoneId.of('Asia/Dhaka')).toInstant() });
+      vi.spyOn(ZoneId, 'systemDefault').mockReturnValue(ZoneId.of('Asia/Dhaka'));
+      onChange!('background');
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(scheduledStub.size).toBe(0);
+      onChange!('active');
+      await vi.advanceTimersByTimeAsync(1500);
+      vi.useRealTimers();
+      await vi.waitFor(() => expect(scheduledStub.size).toBe(14));
+      expect(scheduledStub.get('transaction-reminder-2026-11-09')?.trigger).toMatchObject({
+        date: LocalDateTime.of(2026, 11, 9, 20, 0).atZone(ZoneId.of('Asia/Dhaka')).toInstant().toEpochMilli(),
+      });
+    } finally {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+      resetClock();
+    }
   });
 
   it('schedules nothing when notifications are off (and cancels earlier ones)', async () => {
@@ -124,5 +159,34 @@ describe('transaction reminder', () => {
     expect(permissionStub.requests).toHaveLength(1);
     await scheduleTransactionReminders(NOW);
     expect(scheduledStub.size).toBe(14);
+  });
+
+  it('asks once at app start (upgraded from Kotlin, never asked): a dismissed prompt is not shown again', async () => {
+    permissionStub.status = 'undetermined';
+    permissionStub.answer = 'undetermined'; // dismissed: the system could still ask
+    await requestNotificationPermissionOnce();
+    expect(permissionStub.requests).toEqual([['transaction_reminder']]);
+    expect(prefs.getBoolean(PrefKey.notificationPermissionAsked, false)).toBe(true);
+    await requestNotificationPermissionOnce();
+    expect(permissionStub.requests).toHaveLength(1);
+  });
+
+  it('no prompt at app start when granted, when the system cannot ask, when notifications are off or asked before', async () => {
+    await requestNotificationPermissionOnce(); // granted
+    permissionStub.status = 'denied';
+    permissionStub.canAskAgain = false;
+    await requestNotificationPermissionOnce();
+    permissionStub.reset();
+    permissionStub.status = 'undetermined';
+    prefs.setBoolean(PrefKey.showNotifications, false);
+    await requestNotificationPermissionOnce();
+    expect(permissionStub.requests).toEqual([]);
+
+    // asked before (end of onboarding / Settings): not again at start
+    prefs.setBoolean(PrefKey.showNotifications, true);
+    permissionStub.answer = 'undetermined';
+    await requestNotificationPermission();
+    await requestNotificationPermissionOnce();
+    expect(permissionStub.requests).toHaveLength(1);
   });
 });

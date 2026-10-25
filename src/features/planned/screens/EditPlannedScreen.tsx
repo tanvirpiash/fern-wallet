@@ -1,6 +1,5 @@
 // UI: Fresh UI (Fern). Kotlin `EditPlannedScreen` — the same create flow (Type → Amount → Category → Recurring rule
 // → Title), events and modals; a new full-screen form layout with the pickers in sheets. State: `useEditPlannedScreen`.
-import { router } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
 import { View, type TextInputInstance } from 'react-native';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
@@ -68,7 +67,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
       topBar={
         <TopBar
           title={editMode ? 'Planned payment' : t('add_planned_payment')}
-          onBack={() => router.back()}
+          onBack={state.close}
           backIcon={Icons.Close}
           actions={
             editMode ? (
@@ -94,7 +93,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
             label={t('save')}
             size="l"
             fullWidth
-            disabled={!canSave || state.closing}
+            disabled={!state.saveEnabled || state.closing}
             onPress={() => void state.save()}
           />
         </View>
@@ -338,6 +337,16 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
         confirmLabel={t('delete')}
         destructive
         onConfirm={() => void state.delete()}
+      />
+
+      <Dialog
+        visible={state.discardDialogVisible}
+        onDismiss={state.keepEditing}
+        title={t('discard_changes_title')}
+        confirmLabel={t('discard')}
+        cancelLabel={t('keep_editing')}
+        destructive
+        onConfirm={state.discard}
       />
     </Screen>
   );

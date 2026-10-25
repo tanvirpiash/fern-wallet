@@ -4,10 +4,11 @@
  * and the mappings (finishing an import clears the file; the mappings stay).
  */
 import { create } from 'zustand';
-import { parseCsv } from '@ivy/core/csv/opencsv';
+import { detectCsvSeparator, parseCsv } from '@ivy/core/csv/opencsv';
 import { EMPTY_IMPORT_RESULT, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import type { Charset } from '@ivy/features/backup/logic/textEncoding';
-import { INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
+import { DateMetadata, INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
+import { fileDayMonthOrder } from './csvDates';
 import { importMappedCsv } from './csvImporter';
 import { discardPickedCopy, readTextFile } from './importFile';
 
@@ -35,7 +36,8 @@ export const useCsvImport = create<CsvImportState>(() => ({
 }));
 
 /**
- * Reads the picked file. A file with fewer than 3 columns is read again as `;`-separated (`,` → space, `;` → `,`).
+ * Reads the picked file (tab-separated files with tabs). A file with fewer than 3 columns is read again as
+ * `;`-separated (`,` → space, `;` → `,`).
  * Values are trimmed.
  */
 export function filePicked(uri: string): void {
@@ -64,16 +66,27 @@ function processFile(uri: string, normalizeCsv: boolean, charset: Charset = 'UTF
     const fileContent = readTextFile(uri, charset);
     if (fileContent == null) return null;
     const finalCsv = normalizeCsv ? fileContent.replaceAll(',', ' ').replaceAll(';', ',') : fileContent;
-    const parsed = parseCsv(finalCsv).map((values) => ({ values }));
+    // a tab-separated file is read with tabs (NOTE: Kotlin only knew `,` and the `;` rewrite above)
+    const separator = !normalizeCsv && detectCsvSeparator(fileContent) === '\t' ? '\t' : ',';
+    const parsed = parseCsv(finalCsv, 0, separator).map((values) => ({ values }));
     return parsed.length > 0 ? parsed : null;
   } catch {
     return charset !== 'UTF-16' ? processFile(uri, normalizeCsv, 'UTF-16') : null;
   }
 }
 
-/** Maps `field` to the CSV column `index` (header `name`). */
+/**
+ * Maps `field` to the CSV column `index` (header `name`). Mapping the date column also picks its day / month order
+ * from the column's values (else the device locale's); the user can still change it.
+ */
 export function mapColumn(field: MappingField, index: number, name: string): void {
-  const { mappings } = useCsvImport.getState();
+  const { mappings, csv } = useCsvImport.getState();
+  if (field === 'date') {
+    const order = fileDayMonthOrder((csv ?? []).slice(1).map((row) => row.values[index] ?? null));
+    const metadata = order === 'monthFirst' ? DateMetadata.MonthFirst : DateMetadata.DateFirst;
+    useCsvImport.setState({ mappings: { ...mappings, date: { ...mappings.date, index, name, metadata } } });
+    return;
+  }
   useCsvImport.setState({ mappings: { ...mappings, [field]: { ...mappings[field], index, name } } });
 }
 

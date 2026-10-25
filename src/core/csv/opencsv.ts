@@ -5,7 +5,7 @@
  *   ->
  *   new CSVReaderBuilder(new StringReader(csv)).withSkipLines(1).withLineValidator(…).withRowValidator(…).build().readAll()
  *
- * `CSVReader` always uses the default `CSVParser` (separator `,`, quote `"`, escape `\`, `strictQuotes = false`,
+ * `CSVReader` uses the default `CSVParser` (separator `,` unless `withSeparator`, quote `"`, escape `\`, `strictQuotes = false`,
  * `ignoreLeadingWhiteSpace = true`, `ignoreQuotations = false`, `NullFieldIndicator.NEITHER`).
  * Lines are read like `BufferedReader.readLine()` (terminated by `\n`, `\r` or `\r\n`); a quoted field spanning
  * several lines is joined with `\n`.
@@ -18,8 +18,37 @@
  * (skipped lines aren't parsed, so a multi-line header field isn't joined). Throws `CsvMalformedLineException` on an
  * unterminated quoted field at the end.
  */
-export function parseCsv(csv: string, skipLines = 0): string[][] {
-  return new CSVReaderBuilder(new StringReader(csv)).withSkipLines(skipLines).build().readAll();
+export function parseCsv(csv: string, skipLines = 0, separator: CsvSeparator = ','): string[][] {
+  return new CSVReaderBuilder(new StringReader(csv))
+    .withSkipLines(skipLines)
+    .withSeparator(separator)
+    .build()
+    .readAll();
+}
+
+export type CsvSeparator = ',' | ';' | '\t';
+
+/**
+ * The separator of a CSV / TSV text: the one of `,`, `;` and tab that splits its first line into the most fields
+ * (a tie: `,`). NOTE: Kotlin read only `,` (the manual import retried `;` by rewriting the text).
+ */
+export function detectCsvSeparator(csv: string): CsvSeparator {
+  const firstLine = csv.split(/\r\n|\r|\n/, 1)[0] ?? '';
+  let best: CsvSeparator = ',';
+  let bestCount = 0;
+  for (const separator of [',', ';', '\t'] as const) {
+    let count: number;
+    try {
+      count = parseCsv(firstLine, 0, separator)[0]?.length ?? 0;
+    } catch {
+      count = 0;
+    }
+    if (count > bestCount) {
+      best = separator;
+      bestCount = count;
+    }
+  }
+  return best;
 }
 
 // ---------------------------------------------------------------- java.io.StringReader
@@ -72,6 +101,7 @@ export class CsvMalformedLineException extends Error {
 /** `com.opencsv.CSVReaderBuilder` */
 export class CSVReaderBuilder {
   private skipLines = 0;
+  private separator = ',';
   private readonly lineValidators: LineValidator[] = [];
   private readonly rowValidators: RowValidator[] = [];
 
@@ -79,6 +109,12 @@ export class CSVReaderBuilder {
 
   withSkipLines(skipLines: number): CSVReaderBuilder {
     this.skipLines = Math.max(skipLines, 0);
+    return this;
+  }
+
+  /** `CSVParserBuilder.withSeparator` */
+  withSeparator(separator: string): CSVReaderBuilder {
+    this.separator = separator;
     return this;
   }
 
@@ -98,7 +134,7 @@ export class CSVReaderBuilder {
       this.skipLines,
       [...this.lineValidators],
       [...this.rowValidators],
-      new CSVParser(),
+      new CSVParser(this.separator),
     );
   }
 }
@@ -183,7 +219,8 @@ export class CSVReader {
 
 /** `com.opencsv.CSVParser` with the default settings (see the file header). */
 export class CSVParser {
-  private readonly separator = ',';
+  constructor(private readonly separator: string = ',') {}
+
   private readonly quotechar = '"';
   private readonly escape = '\\';
   private readonly strictQuotes = false;

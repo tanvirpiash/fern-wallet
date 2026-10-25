@@ -6,12 +6,14 @@
 import { Instant, LocalDateTime, ZoneId } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryAll } from '@ivy/core/db/database';
+import { Locale } from '@ivy/core/i18n/locale';
 import { resetClock, setClock } from '@ivy/core/time/clock';
 import { FromToTimeRange, Month, TimePeriod, toRange } from '@ivy/core/time/period';
 import { accountOverdue, accountUpcoming } from '@ivy/features/accounts/logic/walletAccount';
 import { overdueByCategory, upcomingByCategory } from '@ivy/features/categories/logic/categoryLogic';
 import { overdueTransactions, upcomingTransactions } from '@ivy/features/home/logic/dueTransactions';
-import { importSourceCsv } from '@ivy/features/import/logic/csvImporter';
+import { DateMetadata, INITIAL_MAPPINGS, type ColumnMappings } from '@ivy/features/import/logic/columnMapping';
+import { importMappedCsv, importSourceCsv } from '@ivy/features/import/logic/csvImporter';
 import { ImportType } from '@ivy/features/import/logic/importType';
 import { sourceMapping } from '@ivy/features/import/logic/sourceMappings';
 import { IntervalType, type PlannedPaymentRule } from '@ivy/features/planned/data/plannedPaymentRules';
@@ -252,10 +254,15 @@ describe('report period boundaries', () => {
     expect(titles(home)).toEqual(['end', 'start']);
   });
 
-  it('a planned payment due exactly now is upcoming in the report (not lost between upcoming and overdue)', async () => {
+  it('report upcoming / overdue split by day like Home: due earlier today or now = upcoming', async () => {
     at(LocalDateTime.of(2024, 3, 15, 12, 0), DHAKA);
     const now = inZone(LocalDateTime.of(2024, 3, 15, 12, 0), DHAKA);
-    await transactions.saveMany([trn({ dueDate: now, title: 'now' })]);
+    await transactions.saveMany([
+      trn({ dueDate: now, title: 'now' }),
+      trn({ dueDate: inZone(LocalDateTime.of(2024, 3, 15, 0, 0), DHAKA), title: 'today 00:00' }),
+      trn({ dueDate: inZone(LocalDateTime.of(2024, 3, 15, 9, 0), DHAKA), title: 'today 09:00' }),
+      trn({ dueDate: inZone(LocalDateTime.of(2024, 3, 14, 23, 59), DHAKA), title: 'yesterday' }),
+    ]);
     const account = (await accounts.findAll())[0]!;
     const march = toRange(TimePeriod({ month: Month.fromMonthValue(3), year: 2024 }), 1);
     const report = await buildReport(
@@ -284,7 +291,8 @@ describe('report period boundaries', () => {
       },
       now,
     );
-    expect([report.upcoming.length, report.overdue.length]).toEqual([1, 0]);
+    expect(titles(report.upcoming)).toEqual(['now', 'today 00:00', 'today 09:00']);
+    expect(titles(report.overdue)).toEqual(['yesterday']);
   });
 });
 
@@ -388,12 +396,81 @@ describe('CSV import dates', () => {
     expect(await importedDates(csv, ImportType.MONEFY)).toEqual(['2023-12-31T06:00:00Z', '2024-02-29T06:00:00Z']);
   });
 
-  it("an impossible day (Feb 29 2023, Apr 31) is read as the month's last day (java.time SMART resolving)", async () => {
+  it('an impossible day (Feb 29 2023, Apr 31) is a failed row, not moved to the month end', async () => {
     at(LocalDateTime.of(2026, 10, 25, 12, 0), DHAKA);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const csv =
       'date,account,category,amount,currency,converted amount,currency,description\n' +
       '29/02/2023,Cash,Food,-12.5,USD,-12.5,USD,a\n' +
-      '31/04/2024,Cash,Food,-12.5,USD,-12.5,USD,b\n';
-    expect(await importedDates(csv, ImportType.MONEFY)).toEqual(['2023-02-28T06:00:00Z', '2024-04-30T06:00:00Z']);
+      '31/04/2024,Cash,Food,-12.5,USD,-12.5,USD,b\n' +
+      '30/04/2024,Cash,Food,-12.5,USD,-12.5,USD,c\n';
+    const result = await importSourceCsv(csv, sourceMapping(ImportType.MONEFY, null), () => undefined);
+    expect(result.failedRows.map((it) => it.index)).toEqual([2, 3]);
+    const rows = await queryAll<{ dateTime: number }>('SELECT dateTime FROM transactions');
+    expect(rows.map((it) => Instant.ofEpochMilli(it.dateTime).toString())).toEqual(['2024-04-30T06:00:00Z']);
+  });
+
+  it('one day / month order per file, read from the data (date-time and date-only rows alike)', async () => {
+    at(LocalDateTime.of(2026, 10, 25, 12, 0), DHAKA);
+    const header = 'Date,Type,Category,Amount,Currency,Note,Wallet\n';
+    // "15/04" tells day first: "03/04" is April 3 in both rows
+    const dayFirst =
+      header +
+      '03/04/2024 10:00,Expense,Food,1,USD,a,Cash\n03/04/2024,Expense,Food,1,USD,b,Cash\n' +
+      '15/04/2024,Expense,Food,1,USD,c,Cash\n';
+    expect(await importedDates(dayFirst, ImportType.KTW_MONEY_MANAGER)).toEqual([
+      '2024-04-03T04:00:00Z',
+      '2024-04-03T06:00:00Z',
+      '2024-04-15T06:00:00Z',
+    ]);
+  });
+
+  it('a month-first file; an ambiguous one follows the device locale (en-US: month first, en-GB: day first)', async () => {
+    at(LocalDateTime.of(2026, 10, 25, 12, 0), DHAKA);
+    const header = 'Date,Type,Category,Amount,Currency,Note,Wallet\n';
+    const monthFirst = header + '03/04/2024 10:00,Expense,Food,1,USD,a,Cash\n04/15/2024,Expense,Food,1,USD,b,Cash\n';
+    expect(await importedDates(monthFirst, ImportType.KTW_MONEY_MANAGER)).toEqual([
+      '2024-03-04T04:00:00Z',
+      '2024-04-15T06:00:00Z',
+    ]);
+    const ambiguous = header + '03/04/2024 10:00,Expense,Food,1,USD,a,Cash\n03/04/2024,Expense,Food,1,USD,b,Cash\n';
+    const locale = Locale.getDefault();
+    try {
+      for (const [tag, day] of [
+        [new Locale('en', 'US'), '03-04'],
+        [new Locale('en', 'GB'), '04-03'],
+      ] as const) {
+        Locale.setDefault(tag);
+        closeInMemoryDatabase();
+        await freshWallet();
+        const dates = await importedDates(ambiguous, ImportType.KTW_MONEY_MANAGER);
+        expect(dates.map((it) => it.substring(5, 10))).toEqual([day, day]);
+      }
+    } finally {
+      Locale.setDefault(locale);
+    }
+  });
+
+  it('manual import: ISO timestamps (with / without offset), single-digit day / month, date-only at noon', async () => {
+    at(LocalDateTime.of(2026, 10, 25, 12, 0), DHAKA);
+    const values = ['2023-01-15T10:00:00', '2023-01-15T10:00:00+01:00', '1/2/2024', '1/2/2024 9:05', '15/01/2023'];
+    const rows = [{ values: ['Date', 'Account', 'Amount'] }, ...values.map((v) => ({ values: [v, 'Cash', '-5'] }))];
+    const mappings: ColumnMappings = {
+      ...INITIAL_MAPPINGS,
+      date: { ...INITIAL_MAPPINGS.date, index: 0, name: 'Date', metadata: DateMetadata.DateFirst },
+      account: { ...INITIAL_MAPPINGS.account, index: 1, name: 'Account' },
+      type: { ...INITIAL_MAPPINGS.type, index: 2, name: 'Amount' },
+      amount: { ...INITIAL_MAPPINGS.amount, index: 2, name: 'Amount' },
+    };
+    const result = await importMappedCsv(rows, mappings, () => undefined);
+    expect(result.failedRows).toEqual([]);
+    const stored = await queryAll<{ dateTime: number }>('SELECT dateTime FROM transactions ORDER BY dateTime');
+    expect(stored.map((it) => Instant.ofEpochMilli(it.dateTime).toString())).toEqual([
+      '2023-01-15T04:00:00Z',
+      '2023-01-15T06:00:00Z',
+      '2023-01-15T09:00:00Z',
+      '2024-02-01T03:05:00Z',
+      '2024-02-01T06:00:00Z',
+    ]);
   });
 });

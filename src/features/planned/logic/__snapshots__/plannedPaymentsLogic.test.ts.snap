@@ -635,7 +635,9 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
   "d1 skip=true": {
     "changes": {
       "transactions": {
-        "added": [],
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":1,"id":"d1"}",
+        ],
         "removed": [
           "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d1"}",
         ],
@@ -874,7 +876,9 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
   "d2 skip=true": {
     "changes": {
       "transactions": {
-        "added": [],
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":1,"id":"d2"}",
+        ],
         "removed": [
           "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d2"}",
         ],
@@ -936,7 +940,9 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
   "d3 skip=true": {
     "changes": {
       "transactions": {
-        "added": [],
+        "added": [
+          "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":1,"id":"d3"}",
+        ],
         "removed": [
           "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d3"}",
         ],
@@ -998,7 +1004,9 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
   "d4 skip=true": {
     "changes": {
       "transactions": {
-        "added": [],
+        "added": [
+          "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653220800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":1,"id":"d4"}",
+        ],
         "removed": [
           "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653220800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d4"}",
         ],
@@ -1281,7 +1289,12 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
       ],
     },
     "transactions": {
-      "added": [],
+      "added": [
+        "{"accountId":"gbp","type":"INCOME","amount":45.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653220800000,"recurringRuleId":"r2","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":1,"id":"d4"}",
+        "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1652961600000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":1,"id":"d2"}",
+        "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1653134400000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":1,"id":"d3"}",
+        "{"accountId":"usd","type":"EXPENSE","amount":30,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1652184000000,"recurringRuleId":"r1","paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":1,"id":"d1"}",
+      ],
       "removed": [
         "{"accountId":"blankName","type":"INCOME","amount":1.5,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":null,"dueDate":1653134400000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d12"}",
         "{"accountId":"eur","type":"INCOME","amount":8,"toAccountId":null,"toAmount":null,"title":null,"description":null,"dateTime":null,"categoryId":"food","dueDate":1654776000000,"recurringRuleId":null,"paidForDateTime":null,"attachmentUrl":null,"loanId":null,"loanRecordId":null,"isSynced":0,"isDeleted":0,"id":"d7"}",

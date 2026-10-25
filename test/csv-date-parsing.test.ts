@@ -10,15 +10,20 @@
  *
  * Expectations follow java.time with `Locale.getDefault()` = en-US (`test/stubs/expo-localization.ts`):
  * `ofPattern` formatters parse strictly and case-sensitively with `ResolverStyle.SMART`.
+ *
+ * Fern changes to the manual mapping (`./csvDates`, 2026-10-25): a date without time is 12:00 (Kotlin: 00:00), ISO
+ * timestamps parse (with an offset: that moment; the app zone is pinned to UTC here), single-digit days / months
+ * parse, impossible days don't (STRICT).
  */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { resetClock, setClock } from '@ivy/core/time/clock';
 import { parseCsv } from '@ivy/core/csv/opencsv';
 import { DateMetadata, type ColumnMapping, type CsvRow } from '@ivy/features/import/logic/columnMapping';
-import { extractValue, parseDate } from '@ivy/features/import/logic/parseFields';
+import { extractValue, parseDateLocal as parseDate } from '@ivy/features/import/logic/parseFields';
 import { parseStatus } from '@ivy/features/import/logic/parseStatus';
 import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
 import { Locale } from '@ivy/core/i18n/locale';
-import { DateTimeParseException, LocalDate, LocalDateTime } from '@js-joda/core';
+import { DateTimeParseException, LocalDate, LocalDateTime, ZoneOffset } from '@js-joda/core';
 
 /** CSVImporterV2 `possibleDateFormats(DateMetadata.DateFirst)` */
 const V2_DATE_FIRST = [
@@ -140,6 +145,11 @@ function expectedFor(pattern: string): LocalDateTime {
   return SOURCE.toLocalDate().atStartOfDay();
 }
 
+/** The manual mapping's reading: a date without time is 12:00. */
+function manualExpectedFor(pattern: string): LocalDateTime {
+  return /[Hh]/.test(pattern) ? expectedFor(pattern) : SOURCE.toLocalDate().atTime(12, 0);
+}
+
 /** Legacy `parseDateTime` without `convertLocalToUTC` (device-zone dependent, not under test). */
 function legacyParseDateTime(text: string, pattern: string): LocalDateTime {
   return LocalDateTime.parse(text, DateTimeFormatter.ofPattern(pattern).toJoda());
@@ -227,6 +237,9 @@ describe('DateTimeFormatter parses localized text (en-US default locale)', () =>
 });
 
 describe('manual mapping parseDate (Kotlin CSVImporterV2)', () => {
+  beforeAll(() => setClock({ zone: ZoneOffset.UTC }));
+  afterAll(() => resetClock());
+
   describe.each([
     [DateMetadata.DateFirst, V2_DATE_FIRST],
     [DateMetadata.MonthFirst, V2_MONTH_FIRST],
@@ -239,28 +252,35 @@ describe('manual mapping parseDate (Kotlin CSVImporterV2)', () => {
       const parsed = parseDate(sample, metadata);
 
       // then
-      expect(parsed).toEqual(expectedFor(pattern));
+      expect(parsed).toEqual(manualExpectedFor(pattern));
     });
   });
 
   it.each([
-    ['15 Jan 2023', DateMetadata.DateFirst, LocalDateTime.of(2023, 1, 15, 0, 0)],
+    ['15 Jan 2023', DateMetadata.DateFirst, LocalDateTime.of(2023, 1, 15, 12, 0)],
     ['5 Jan 2023 15:04', DateMetadata.DateFirst, LocalDateTime.of(2023, 1, 5, 15, 4)],
     ['05 Jan 2023 15:04:09', DateMetadata.DateFirst, LocalDateTime.of(2023, 1, 5, 15, 4, 9)],
-    ['2023 5 Sep', DateMetadata.DateFirst, LocalDateTime.of(2023, 9, 5, 0, 0)],
-    ['Jan 5, 2023', DateMetadata.MonthFirst, LocalDateTime.of(2023, 1, 5, 0, 0)], // ',' is cleaned away
-    ['Jan 05 2023', DateMetadata.MonthFirst, LocalDateTime.of(2023, 1, 5, 0, 0)],
+    ['2023 5 Sep', DateMetadata.DateFirst, LocalDateTime.of(2023, 9, 5, 12, 0)],
+    ['Jan 5, 2023', DateMetadata.MonthFirst, LocalDateTime.of(2023, 1, 5, 12, 0)], // ',' is cleaned away
+    ['Jan 05 2023', DateMetadata.MonthFirst, LocalDateTime.of(2023, 1, 5, 12, 0)],
     ['Dec 31 2021 23:59', DateMetadata.MonthFirst, LocalDateTime.of(2021, 12, 31, 23, 59)],
     ['2023 Mar 7 8:30', DateMetadata.MonthFirst, LocalDateTime.of(2023, 3, 7, 8, 30)],
     // ambiguous numeric dates follow the metadata
     ['2023-01-05 15:04:00', DateMetadata.MonthFirst, LocalDateTime.of(2023, 1, 5, 15, 4)],
     ['2023-01-05 15:04:00', DateMetadata.DateFirst, LocalDateTime.of(2023, 5, 1, 15, 4)],
-    ['05/01/2023', DateMetadata.DateFirst, LocalDateTime.of(2023, 1, 5, 0, 0)],
-    ['05/01/2023', DateMetadata.MonthFirst, LocalDateTime.of(2023, 5, 1, 0, 0)],
-    // no V2 pattern matches these (Kotlin returns null too)
+    ['05/01/2023', DateMetadata.DateFirst, LocalDateTime.of(2023, 1, 5, 12, 0)],
+    ['05/01/2023', DateMetadata.MonthFirst, LocalDateTime.of(2023, 5, 1, 12, 0)],
+    // single digits, ISO timestamps (Kotlin: null)
+    ['5/1/2023 9:05', DateMetadata.DateFirst, LocalDateTime.of(2023, 1, 5, 9, 5)],
+    ['2023-01-05T15:04:00Z', DateMetadata.MonthFirst, LocalDateTime.of(2023, 1, 5, 15, 4)],
+    ['2023-01-05T15:04:00', DateMetadata.MonthFirst, LocalDateTime.of(2023, 1, 5, 15, 4)],
+    ['2023-01-05T15:04:00+02:00', DateMetadata.DateFirst, LocalDateTime.of(2023, 1, 5, 13, 4)],
+    // impossible days (Kotlin: the month's last day)
+    ['31/04/2024', DateMetadata.DateFirst, null],
+    ['02/29/2023', DateMetadata.MonthFirst, null],
+    // no pattern matches these
     ['Jan 5, 2023 3:04 PM', DateMetadata.MonthFirst, null],
     ['05-Jan-2023', DateMetadata.DateFirst, null],
-    ['2023-01-05T15:04:00Z', DateMetadata.MonthFirst, null],
     ['5 jan 2023', DateMetadata.DateFirst, null], // case-sensitive month names
   ])('"%s" (%s) → %s', (value, metadata, expected) => {
     expect(parseDate(value, metadata)).toEqual(expected);
@@ -291,13 +311,13 @@ describe('manual mapping parseDate (Kotlin CSVImporterV2)', () => {
 
     // then
     expect(dates).toEqual([
-      LocalDateTime.of(2023, 1, 15, 0, 0),
+      LocalDateTime.of(2023, 1, 15, 12, 0),
       LocalDateTime.of(2023, 2, 3, 14, 5),
-      LocalDateTime.of(2023, 3, 7, 0, 0),
+      LocalDateTime.of(2023, 3, 7, 12, 0),
       null,
     ]);
     expect(status.success).toBe(true);
-    expect(status.sampleValues).toEqual(['2023-01-15T00:00', '2023-02-03T14:05', '2023-03-07T00:00']);
+    expect(status.sampleValues).toEqual(['2023-01-15T12:00', '2023-02-03T14:05', '2023-03-07T12:00']);
   });
 });
 

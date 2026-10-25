@@ -102,9 +102,27 @@ export const appStateStub = {
   },
 };
 
+const backHandlers: (() => boolean | null | undefined)[] = [];
+
 export const BackHandler = {
-  addEventListener: (_type: 'hardwareBackPress', _handler: () => boolean | null | undefined) => subscription(),
+  addEventListener: (_type: 'hardwareBackPress', handler: () => boolean | null | undefined) => {
+    backHandlers.push(handler);
+    return {
+      remove: () => {
+        const i = backHandlers.lastIndexOf(handler);
+        if (i >= 0) backHandlers.splice(i, 1);
+      },
+    };
+  },
   exitApp: () => {},
+};
+
+/** Tests: a hardware back press like the native module (newest handler first); `true` = a handler consumed it. */
+export const backHandlerStub = {
+  press(): boolean {
+    for (const handler of backHandlers.toReversed()) if (handler()) return true;
+    return false;
+  },
 };
 
 export const Keyboard = {

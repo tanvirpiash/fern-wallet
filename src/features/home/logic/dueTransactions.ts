@@ -5,11 +5,11 @@
  *
  * Kotlin quirk kept: a due transaction whose account doesn't exist adds 0 to the totals.
  */
-import type { Instant, LocalDate } from '@js-joda/core';
+import type { Instant } from '@js-joda/core';
 import type { Money } from '@ivy/core/money/decimal';
 import type { MissingRates } from '@ivy/core/money/exchange';
-import { INSTANT_MIN_SAFE, today, zone } from '@ivy/core/time/clock';
-import type { ClosedTimeRange } from '@ivy/core/time/period';
+import { INSTANT_MIN_SAFE } from '@ivy/core/time/clock';
+import { type ClosedTimeRange, isDueOverdue, isDueUpcoming } from '@ivy/core/time/period';
 import { baseCurrencyExchanger, sumInBaseCurrency } from '@ivy/features/transactions/logic/incomeExpense';
 import { findDueBetween, TransactionType, type Transaction } from '@ivy/features/transactions/logic/transactionRules';
 
@@ -19,18 +19,17 @@ export interface DueTransactions {
   readonly expense: Money;
 }
 
-const dueDay = (t: Transaction): LocalDate => (t.dateTime ?? t.dueDate)!.atZone(zone()).toLocalDate();
+const dueTime = (t: Transaction): Instant => (t.dateTime ?? t.dueDate)!;
 
 /** Kotlin `DueTrnsInfoAct`: the due transactions of `range` that pass `dueFilter`, and their totals. */
 async function dueTransactions(
   range: ClosedTimeRange,
   baseCurrency: string,
-  dueFilter: (dueDay: LocalDate, dateNow: LocalDate) => boolean,
+  dueFilter: (due: Instant) => boolean,
   missing?: MissingRates,
 ): Promise<DueTransactions> {
   const all = await findDueBetween(range.from, range.to);
-  const dateNow = today();
-  const trns = all.filter((it) => dueFilter(dueDay(it), dateNow));
+  const trns = all.filter((it) => dueFilter(dueTime(it)));
   const exchangeToBase = baseCurrencyExchanger(baseCurrency, missing);
   return {
     trns,
@@ -51,7 +50,7 @@ export function upcomingTransactions(
   baseCurrency: string,
   missing?: MissingRates,
 ): Promise<DueTransactions> {
-  return dueTransactions(range, baseCurrency, (day, dateNow) => dateNow.isBefore(day) || dateNow.isEqual(day), missing);
+  return dueTransactions(range, baseCurrency, (due) => isDueUpcoming(due), missing);
 }
 
 /** Kotlin `OverdueAct`: due up to `to`, before today. */
@@ -60,5 +59,5 @@ export function overdueTransactions(
   baseCurrency: string,
   missing?: MissingRates,
 ): Promise<DueTransactions> {
-  return dueTransactions({ from: INSTANT_MIN_SAFE, to }, baseCurrency, (day, dateNow) => dateNow.isAfter(day), missing);
+  return dueTransactions({ from: INSTANT_MIN_SAFE, to }, baseCurrency, (due) => isDueOverdue(due), missing);
 }

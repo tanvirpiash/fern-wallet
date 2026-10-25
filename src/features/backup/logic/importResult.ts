@@ -12,6 +12,8 @@ export interface ImportResult {
   readonly accountsImported: number;
   readonly categoriesImported: number;
   readonly failedRows: readonly FailedRow[];
+  /** CSV imports: rows skipped because their transaction is already in the wallet (or earlier in the file) */
+  readonly duplicateRows?: readonly FailedRow[];
 }
 
 /** Nothing imported (unreadable or invalid file). */

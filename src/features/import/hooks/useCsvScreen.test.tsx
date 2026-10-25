@@ -8,7 +8,7 @@ import { OnboardingStep, useOnboardingFlow } from '@ivy/features/onboarding/logi
 import { freshWallet, readCsvResource } from '../../../../test/csvImportFixture';
 import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
-import { INITIAL_MAPPINGS } from '../logic/columnMapping';
+import { DateMetadata, INITIAL_MAPPINGS } from '../logic/columnMapping';
 import { useCsvImport } from '../logic/csvImportStore';
 import { useCsvScreen } from './useCsvScreen';
 
@@ -80,6 +80,13 @@ describe('useCsvScreen', () => {
     expect(screen.current().csv?.[1].values).toEqual(['15/01/2023', '1 5', 'Cash']);
   });
 
+  it('a tab-separated file is read with tabs (commas in values kept)', async () => {
+    const screen = await render(false);
+    await pick(screen, 'date\tamount\taccount\tnote\n15/01/2023\t1,5\tCash\tmilk, eggs\n');
+    expect(screen.current().columns?.values).toEqual(['date', 'amount', 'account', 'note']);
+    expect(screen.current().csv?.[1].values).toEqual(['15/01/2023', '1,5', 'Cash', 'milk, eggs']);
+  });
+
   it('mapping columns updates their status; continue needs account, amount, type and date', async () => {
     const screen = await render(false);
     await pick(screen, readCsvResource('manual.csv'));
@@ -98,6 +105,16 @@ describe('useCsvScreen', () => {
     await act(async () => screen.current().setMetadata('type', { income: 'Got', expense: 'Spent', transfer: null }));
     await act(async () => screen.current().mapColumn('date', 0, 'When'));
     expect(screen.current().continueEnabled).toBe(true);
+  });
+
+  it("mapping the date column picks the day / month order from its values (else the locale's)", async () => {
+    const screen = await render(false);
+    await pick(screen, 'When,Wallet,Value\n03/04/2024,Cash,1\n04/15/2024,Cash,2\n');
+    await act(async () => screen.current().mapColumn('date', 0, 'When'));
+    expect(screen.current().mappings.date.metadata).toBe(DateMetadata.MonthFirst);
+    await pick(screen, 'When,Wallet,Value\n03/04/2024,Cash,1\n15/04/2024,Cash,2\n');
+    await act(async () => screen.current().mapColumn('date', 0, 'When'));
+    expect(screen.current().mappings.date.metadata).toBe(DateMetadata.DateFirst);
   });
 
   it('imports, shows the result; back returns to the mapping; finish from onboarding hands back', async () => {
