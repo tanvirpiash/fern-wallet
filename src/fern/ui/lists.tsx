@@ -4,12 +4,11 @@
  * FlatList).
  */
 import { Children, Fragment, isValidElement, use, type ReactNode } from 'react';
-import { Image, PixelRatio, View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
-import { SvgXml } from 'react-native-svg';
+import { PixelRatio, View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
 import { formatAmount, shortenAmount, shouldShortAmount } from '@ivy/core/money/format';
-import { drawables } from './drawables';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
+import { itemIconGlyph } from './itemIcons';
 import {
   argbToHex,
   Card,
@@ -30,59 +29,12 @@ import { tileRadius, type FernType } from './theme/tokens';
 
 export type ItemIconSize = 's' | 'm' | 'l';
 const TILE: Record<ItemIconSize, number> = { s: 32, m: 44, l: 64 };
-const GLYPH: Record<ItemIconSize, number> = { s: 24, m: 32, l: 48 };
+/** One glyph size per tile (half the tile, like `IconTile`), whatever the icon: s 16 / m 22 / l 32. */
+const GLYPH: Record<ItemIconSize, number> = { s: 16, m: 22, l: 32 };
 
 /**
- * Resolves a stored category/account icon name to a drawable, like the Kotlin app: `ic_custom_<name>_<size>`, then the
- * "new format" (the name itself). Null when the app has no such icon.
- */
-export function customIconDrawable(iconName: string | null, size: ItemIconSize): string | null {
-  if (iconName == null) return null;
-  const normalized = iconName.replaceAll(' ', '').trim().toLowerCase();
-  const name = `ic_custom_${normalized}_${size}`;
-  return drawables[name] != null ? name : drawables[normalized] != null ? normalized : null;
-}
-
-/** Kotlin Compose SrcIn tint of a vector: every painted color becomes `hex` (per-element opacity kept). */
-const tintCache = new Map<string, string>();
-function tintSvg(svg: string, hex: string): string {
-  const key = `${hex}|${svg}`;
-  let out = tintCache.get(key);
-  if (out === undefined) {
-    out = svg
-      .replace(/(fill|stroke)="(?!none)[^"]*"/g, `$1="${hex}"`)
-      .replace(/stop-color="[^"]*"/g, `stop-color="${hex}"`);
-    tintCache.set(key, out);
-  }
-  return out;
-}
-
-/** A drawable of `drawables` as a `size` × `size` glyph tinted `#RRGGBB` (other XML drawables draw nothing). */
-function DrawableGlyph({ name, size, tint }: { name: string; size: number; tint: string }): ReactNode {
-  const entry = drawables[name];
-  const hex = tint.slice(0, 7).toUpperCase();
-  if (entry?.kind === 'vector') {
-    return (
-      <View style={{ width: size, height: size }} pointerEvents="none">
-        <SvgXml xml={tintSvg(entry.svg, hex)} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
-      </View>
-    );
-  }
-  if (entry?.kind === 'bitmap') {
-    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
-    return (
-      <Image
-        source={entry.source}
-        resizeMode="contain"
-        style={{ width: size, height: size, tintColor: `rgb(${rgb})` }}
-      />
-    );
-  }
-  return null;
-}
-
-/**
- * A user's category/account icon in a rounded tile tinted with the item's color.
+ * A user's category/account icon in a rounded tile tinted with the item's color. `iconName` is the stored value (an
+ * Ivy name or `lucide:<glyph>`, see `itemIcons.ts`), drawn as a Lucide glyph of one size per tile size.
  * `color` is the stored ARGB int (null → brand tint). `fallback` is shown when the icon name is unknown.
  * `neutral` draws a plain `surfaceAlt` tile with `tint` ink instead (no user color: "Unspecified", form fields);
  * `background` changes that neutral fill (e.g. `incomeSoft` behind a transaction-type glyph). Radius: `tileRadius`.
@@ -113,7 +65,7 @@ export function ItemIcon({
   const neutralBg = background != null ? resolveColor(colors, background) : colors.surfaceAlt;
   const bg = neutral ? neutralBg : color != null ? argbToHex(color).slice(0, 7) : colors.primarySoft;
   const fg = neutral ? resolveColor(colors, tint) : color != null ? onColor(bg) : colors.onPrimarySoft;
-  const drawable = customIconDrawable(iconName, size === 'l' ? 'l' : size === 'm' ? 'm' : 's');
+  const glyph = itemIconGlyph(iconName) ?? fallback;
   const tile = TILE[size];
   return (
     <View
@@ -129,11 +81,7 @@ export function ItemIcon({
         style,
       ]}
     >
-      {drawable ? (
-        <DrawableGlyph name={drawable} size={GLYPH[size]} tint={fg} />
-      ) : (
-        <Icon icon={fallback} size={Math.round(tile * 0.5)} color={fg} />
-      )}
+      <Icon icon={glyph} size={GLYPH[size]} color={fg} />
     </View>
   );
 }

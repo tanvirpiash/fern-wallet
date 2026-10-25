@@ -27,7 +27,7 @@
       }
     ]
   },
-  "ignorePatterns": ["src/fern/ui/drawables.ts", "android/**", "ios/**", "node_modules/**", "dist/**"],
+  "ignorePatterns": ["android/**", "ios/**", "node_modules/**", "dist/**"],
   "overrides": [
     {
       "files": ["src/compose/**", "src/legacy/utils/ComposeExt.tsx"],

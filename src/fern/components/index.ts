@@ -6,7 +6,7 @@ export * from './accounts';
 export * from './amount';
 export * from './categories';
 export { ALL_ITEM_COLORS, COLOR_SECTIONS, DEFAULT_ITEM_COLOR, sameArgb, type ColorSection } from './data/colors';
-export { ICON_SECTIONS, type IconSection } from './data/icons';
+export { ICON_SECTIONS, iconLabel, searchIconSections, type IconSection } from './data/icons';
 export * from './editSheets';
 export * from './fields';
 export {

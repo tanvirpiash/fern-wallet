@@ -77,12 +77,12 @@ container next to rounded siblings without giving it its role's radius.
 
 **Sizes.** Every single-line form field is `fieldHeight` (52) tall: `TextField`, `SearchField`, `AccountField`, date/time
 tiles. Buttons `s 36 / m 48 / l 56`, chips 36, `Segmented` 48, `ListRow` at least 60, keypad keys 56, FAB 60. Icon
-tiles: `IconTile` s 32 / m 40 / l 52, `ItemIcon` s 32 / m 44 / l 64.
+tiles: `IconTile` s 32 / m 40 / l 52, `ItemIcon` s 32 / m 44 / l 64 (glyph s 16 / m 22 / l 32).
 
 **Icons.** Sizes per context: 12 badge glyphs and meta arrows; 16 small buttons, chips, `Segmented`, `IconTile s`; 18
 `m` buttons, chevrons, field icons (date/time, amount, account), dismiss/clear ×; 20 `l` buttons, `IconButton` (40 dp),
-`IconTile m` (the `ListRow` tile), input and banner icons; 22 `IconButton` (48 dp), bottom nav, `ItemIcon m` fallback;
-24 FAB and `IconTile l`.
+`IconTile m` (the `ListRow` tile), input and banner icons; 22 `IconButton` (48 dp), bottom nav, `ItemIcon m` glyph;
+24 FAB and `IconTile l`. `ItemIcon` draws every user icon (and its fallback) at one size per tile: s 16 / m 22 / l 32.
 Stroke 2 by default; 2.4 for filled emphasis (FAB, active tab, filled `IconTile`); 2.6 for tiny glyphs (badge icons) and
 the `ListRow` check; 3 for check marks inside filled controls (Checkbox, color swatch).
 
@@ -115,7 +115,7 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
 | Foundation | `FernRoot`, `FernThemeProvider`, `useFern`, `fernModeOf` | root wrapper (app shell renders it once) |
 | | `FText` | all text: `variant`, `color` (token name or raw), `tabular`, `align`, `numberOfLines` |
 | | `Icon`, `Icons` | Lucide icons (curated set in `icons.ts`, deep-imported). `<Icon icon={Icons.Back} />` |
-| | `ItemIcon` | user category/account icon in a tinted tile (`iconName`, `color` ARGB int, `size` s/m/l, `fallback` glyph); `neutral` = plain `surfaceAlt` tile with `tint` ink (no user color: "Unspecified", form fields), `background` changes that fill (transaction-type tiles) |
+| | `ItemIcon` | user category/account icon in a tinted tile (`iconName` = the stored icon value, drawn as its Lucide glyph from `itemIcons.ts`; `color` ARGB int, `size` s/m/l, `fallback` glyph for null/unknown values); `neutral` = plain `surfaceAlt` tile with `tint` ink (no user color: "Unspecified", form fields), `background` changes that fill (transaction-type tiles) |
 | | `IconTile` | an app icon (not a user icon) in a tinted tile: `icon`, `tone` neutral/primary/accent/income/expense/transfer/danger, `size` s 32 / m 40 / l 52 (one radius per size, `tileRadius`), `round`, `filled` (solid tone + readable ink), `background` / `iconColor` overrides — settings rows, info cards, action grids. Never hand-roll a tile |
 | | `tileRadius(size)`, `fieldHeight` | the tile radius rule and the form-field height (for the rare custom tile/field) |
 | | `ColorDot`, `argbToHex`, `onColor` | user colors |
@@ -148,7 +148,8 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   Primary action sits bottom-right as a `Fab`, or as a full-width `Button` in a bottom bar for forms.
 - **Editing**: create and edit forms open in a `Sheet`, never in a new full screen (except Edit Transaction and Edit
   Planned, which are screens). The save button sits in the sheet `footer`. Destructive actions go behind a `Dialog`.
-- **Pickers** (account, category, currency, color, icon, period, date): a `Sheet` with a list or grid.
+- **Pickers** (account, category, currency, color, icon, period, date): a `Sheet` with a list or grid; long ones
+  (currency, icon, categories above 8) get a `SearchField` on top.
   Date and time use the native Android picker through `ivyWalletCtx().datePicker(…)` / `timePicker(…)` (wired by the app shell to `DateTimePickerAndroid`), not a custom one.
 - **Lists**: group with `SectionHeader`. Rows are `ListRow` or a domain row built from it (TransactionRow,
   AccountRow). Use `FlatList` for long lists (transactions), not `ScrollView`. Card groups: `ListGroup` for a fixed
@@ -160,6 +161,13 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
 - **Icons**: only from `Icons` (`src/fern/ui/icons.ts`). Need a new glyph? Add it there (deep import
   `lucide-react-native/icons/<name>`, check that `node_modules/lucide-react-native/dist/esm/icons/<name>.mjs` exists:
   some `.d.ts` names are stale aliases) with a semantic name. No deep imports in screens.
+- **User item icons** (account/category/loan `icon`): always through `ItemIcon` / `IconPicker`, never drawn by hand.
+  They are Lucide glyphs too (`src/fern/ui/itemIcons.ts`, same deep-import rule), one glyph size per tile, stroke 2,
+  tinted like any icon. The stored value never changes: Kotlin icon names stay as they are (`food2`, `bank`,
+  `ic_vue_money_wallet`, … map to the closest glyph in `IVY_ICON_GLYPHS` / `IVY_VUE_ICON_GLYPHS`), and Fern's extra
+  icons are stored as `lucide:<glyph>` (e.g. `lucide:shopping-cart`; Ivy names never contain `:`, Kotlin Ivy Wallet
+  shows its fallback icon for them). A new extra icon = import its glyph into `ITEM_GLYPHS` and add `lucide:<glyph>` to
+  a picker section (`src/fern/components/data/icons.ts`); a glyph appears once in the picker.
 - **Hardware back**: `Sheet` and `Dialog` close themselves. Screens rely on the shell (`navigation.onBackPressed()`).
 - **Accessibility**: icon-only buttons need `label`. Amounts read as text. Contrast is at least 4.5:1 for text (tokens are tuned for it).
 - **Domain components** (TransactionRow, AccountCard, CategoryRow, BudgetCard, LoanCard, IconPicker, ColorPicker,

@@ -43,7 +43,7 @@ src/features/<feature>/
   screens/   the Fern screens (moved from src/fern/screens/**), components local to the feature
 src/core/    db, storage, i18n, query, appGate, appContext, startup, toast, money, time, csv, files, background,
              text / values (Kotlin string + value rules), colors (stored ARGB colors)
-src/fern/    the Fresh UI (ui/ design system incl. generated drawables, components/, showcase/)
+src/fern/    the Fresh UI (ui/ design system incl. the item icon glyphs, components/, showcase/)
 ```
 History / planned-payment / report list items are `TransactionItem` (`features/transactions/logic/transactionItem`:
 the row + its tags, `toAmount` defaulted to `amount` like Kotlin's legacy model).

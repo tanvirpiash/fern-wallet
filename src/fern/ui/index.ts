@@ -8,6 +8,7 @@ export * from './charts';
 export * from './feedback';
 export { FernRoot } from './FernRoot';
 export { Icons, type FernIcon, type IconName } from './icons';
+export { itemGlyphName, itemIconGlyph, LUCIDE_ICON_PREFIX, type ItemGlyphName } from './itemIcons';
 export * from './inputs';
 export * from './lists';
 export * from './navigation';

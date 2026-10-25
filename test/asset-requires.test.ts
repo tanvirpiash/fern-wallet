@@ -1,15 +1,17 @@
 /**
- * Smoke test (no Kotlin counterpart): the Metro asset `require`s of the generated resources resolve on Node (vite
- * plugin `nativeAssets`).
+ * Smoke test (no Kotlin counterpart): the Metro asset `require`s of the bitmaps copied by scripts/gen-resources.mjs
+ * resolve on Node (vite plugin `nativeAssets`).
  */
 import { describe, expect, it } from 'vitest';
-import { drawables } from '@ivy/fern/ui/drawables';
+import { IMPORT_TYPES, ImportType, importTypeLogo } from '@ivy/features/import/logic/importType';
 
 describe('Metro asset requires', () => {
-  it('generated bitmaps resolve to file URIs', () => {
-    expect(drawables['bluecoins']).toEqual({
-      kind: 'bitmap',
-      source: { uri: expect.stringMatching(/^file:\/\/.*\/assets\/drawable\/bluecoins\.png$/) },
+  it('import-source logos resolve to file URIs', () => {
+    expect(importTypeLogo(ImportType.BLUE_COINS)).toEqual({
+      uri: expect.stringMatching(/^file:\/\/.*\/assets\/drawable\/bluecoins\.png$/),
     });
+    for (const type of IMPORT_TYPES) {
+      expect(importTypeLogo(type)).toEqual({ uri: expect.stringMatching(/\/assets\/drawable\/\w+\.png$/) });
+    }
   });
 });

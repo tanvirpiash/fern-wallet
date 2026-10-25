@@ -34,7 +34,7 @@ import { toLowerCaseLocal, isBlank } from '@ivy/core/text';
 import { AccountRow } from './accounts';
 import { CategoryRow } from './categories';
 import { COLOR_SECTIONS, sameArgb } from './data/colors';
-import { ICON_SECTIONS } from './data/icons';
+import { ICON_SECTIONS, iconLabel, searchIconSections, type IconSection } from './data/icons';
 import { t } from '@ivy/core/i18n';
 import { type CurrencyInfo, availableCurrencies } from '@ivy/core/money/currency';
 
@@ -182,18 +182,22 @@ type IconItem =
   | { readonly kind: 'title'; readonly key: string; readonly title: string }
   | { readonly kind: 'row'; readonly key: string; readonly icons: readonly string[] };
 
-const ICON_ITEMS: readonly IconItem[] = ICON_SECTIONS.flatMap((s) => {
-  const rows: IconItem[] = [{ kind: 'title', key: `t:${s.title}`, title: s.title }];
-  for (let i = 0; i < s.icons.length; i += ICONS_PER_ROW) {
-    rows.push({ kind: 'row', key: `r:${s.title}:${i}`, icons: s.icons.slice(i, i + ICONS_PER_ROW) });
-  }
-  return rows;
-});
+function iconItems(sections: readonly IconSection[]): IconItem[] {
+  return sections.flatMap((s) => {
+    const rows: IconItem[] = [{ kind: 'title', key: `t:${s.title}`, title: s.title }];
+    for (let i = 0; i < s.icons.length; i += ICONS_PER_ROW) {
+      rows.push({ kind: 'row', key: `r:${s.title}:${i}`, icons: s.icons.slice(i, i + ICONS_PER_ROW) });
+    }
+    return rows;
+  });
+}
+
+const ALL_ICON_ITEMS: readonly IconItem[] = iconItems(ICON_SECTIONS);
 
 export interface IconPickerProps {
   visible: boolean;
   onDismiss: () => void;
-  /** selected icon name (`Account.icon`, `Category.icon`) */
+  /** selected icon value (`Account.icon`, `Category.icon`): an Ivy name or `lucide:<glyph>` */
   selected: string | null;
   /** the item's color (ARGB) — the selected tile is drawn in it */
   color: number | null;
@@ -201,55 +205,77 @@ export interface IconPickerProps {
   onSelect: (icon: string) => void;
 }
 
-/** Grid of the app's custom item icons, grouped like the Kotlin picker. */
+/**
+ * Grid of the item icons (all Lucide glyphs, `ICON_SECTIONS`): the Kotlin picker's sections first, then Fern's extra
+ * sections. A search field filters by name, keywords and section title.
+ */
 export function IconPicker({ visible, onDismiss, selected, color, onSelect }: IconPickerProps): ReactNode {
   const { colors, radius, space } = useFern();
   const height = useListHeight(0.7);
+  const [query, setQuery] = useState('');
+  const items = useMemo(() => (isBlank(query) ? ALL_ICON_ITEMS : iconItems(searchIconSections(query))), [query]);
+  // each opening starts with an empty search (state adjusted during render, like `useOpenSession`)
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) setQuery('');
+  }
   return (
     <Sheet visible={visible} onDismiss={onDismiss} title={t('choose_icon')} scroll={false}>
-      <FlatList
-        style={{ height }}
-        data={ICON_ITEMS}
-        keyExtractor={(it) => it.key}
-        initialNumToRender={12}
-        renderItem={({ item }) =>
-          item.kind === 'title' ? (
-            <SectionHeader title={item.title} style={{ paddingTop: space.m, minHeight: 32 }} />
-          ) : (
-            <View style={{ flexDirection: 'row', gap: space.s, marginBottom: space.s }}>
-              {item.icons.map((name) => {
-                const on = name === selected;
-                return (
-                  <Tappable
-                    key={name}
-                    onPress={() => {
-                      onSelect(name);
-                      onDismiss();
-                    }}
-                    accessibilityLabel={name}
-                    accessibilityState={{ selected: on }}
-                    style={{
-                      flex: 1,
-                      aspectRatio: 1,
-                      maxWidth: 72,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: radius.m,
-                      borderWidth: 2,
-                      borderColor: on ? colors.primary : 'transparent',
-                    }}
-                  >
-                    <ItemIcon iconName={name} color={on ? color : null} neutral={!on || color == null} />
-                  </Tappable>
-                );
-              })}
-              {Array.from({ length: ICONS_PER_ROW - item.icons.length }, (_, i) => (
-                <View key={`pad${i}`} style={{ flex: 1, maxWidth: 72 }} />
-              ))}
-            </View>
-          )
-        }
-      />
+      <View style={{ height, gap: space.s }}>
+        <SearchField value={query} onChangeText={setQuery} placeholder={t('search_icons')} />
+        <FlatList
+          style={{ flex: 1 }}
+          data={items}
+          keyExtractor={(it) => it.key}
+          keyboardShouldPersistTaps="handled"
+          initialNumToRender={12}
+          ListEmptyComponent={
+            <EmptyState
+              icon={Icons.Search}
+              title={t('no_icon_matches', query.trim())}
+              style={{ paddingVertical: space.xxl }}
+            />
+          }
+          renderItem={({ item }) =>
+            item.kind === 'title' ? (
+              <SectionHeader title={item.title} style={{ paddingTop: space.m, minHeight: 32 }} />
+            ) : (
+              <View style={{ flexDirection: 'row', gap: space.s, marginBottom: space.s }}>
+                {item.icons.map((name) => {
+                  const on = name === selected;
+                  return (
+                    <Tappable
+                      key={name}
+                      onPress={() => {
+                        onSelect(name);
+                        onDismiss();
+                      }}
+                      accessibilityLabel={iconLabel(name)}
+                      accessibilityState={{ selected: on }}
+                      style={{
+                        flex: 1,
+                        aspectRatio: 1,
+                        maxWidth: 72,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: radius.m,
+                        borderWidth: 2,
+                        borderColor: on ? colors.primary : 'transparent',
+                      }}
+                    >
+                      <ItemIcon iconName={name} color={on ? color : null} neutral={!on || color == null} />
+                    </Tappable>
+                  );
+                })}
+                {Array.from({ length: ICONS_PER_ROW - item.icons.length }, (_, i) => (
+                  <View key={`pad${i}`} style={{ flex: 1, maxWidth: 72 }} />
+                ))}
+              </View>
+            )
+          }
+        />
+      </View>
     </Sheet>
   );
 }

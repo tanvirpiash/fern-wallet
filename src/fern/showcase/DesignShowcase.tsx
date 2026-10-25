@@ -94,6 +94,9 @@ const CATEGORY_DEMO = [
   { key: 'pet', label: 'Pets', icon: 'pet', color: 0xffcf5c8e, value: 58 },
 ] as const;
 
+/** An Ivy name, a Kotlin "new format" name, `lucide:*` extras and an unknown value (fallback). */
+const ITEM_ICON_DEMO = ['food2', 'bank', 'ic_vue_money_wallet_cards', 'lucide:pizza', 'lucide:dog', 'nope'];
+
 function hex(argb: number): string {
   return `#${(argb & 0xffffff).toString(16).padStart(6, '0')}`;
 }
@@ -436,6 +439,14 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
             <Avatar icon={Icons.User} />
             <Avatar name="Fern" icon={Icons.User} size={56} />
           </Row>
+          {/* ItemIcon: Ivy names, Kotlin "new format" names and lucide:* extras, one glyph size per tile s / m / l */}
+          {(['s', 'm', 'l'] as const).map((size) => (
+            <Row key={size} gap="s" wrap>
+              {ITEM_ICON_DEMO.map((icon) => (
+                <ItemIcon key={icon} iconName={icon} color={0xff5b6ee1} size={size} />
+              ))}
+            </Row>
+          ))}
           {/* IconTile: app icons in tinted tiles, s 32 / m 40 / l 52, one radius per size */}
           <Row gap="s" wrap>
             <IconTile icon={Icons.Settings} size="s" />

@@ -53,8 +53,9 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
   (`src/navigation/Screens.ts`); screens use the imperative `router` (`router.push(Routes.settings)`,
   `router.push(Routes.editTransaction.href({ … }))`). Deep links are mapped to routes in `src/app/+native-intent.tsx`.
 - Android only; Hermes (V1) engine.
-- Generated from the Kotlin project: icon drawables `src/fern/ui/drawables.ts` (`bun scripts/gen-resources.mjs ../`)
-  and Room schemas `src/core/db/schema/` (`bun scripts/gen-room-schema.mjs ../`); then `bun run format`.
+- Generated from the Kotlin project: the bitmaps `src/` requires in `assets/drawable/` (import-source logos;
+  `bun scripts/gen-resources.mjs ../`) and Room schemas `src/core/db/schema/` (`bun scripts/gen-room-schema.mjs ../`);
+  then `bun run format`. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
 - Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`); characterization snapshots / golden files
   (`test/readActs.test.ts`, `test/resources/**`, `src/features/*/logic/__snapshots__/`) pin the Kotlin behaviour —
   a change there needs a reason. Dead code: `bun scripts/dead-files.mjs "$PWD"` (0 dead, 0 test-only).
