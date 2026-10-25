@@ -252,10 +252,15 @@ describe('report period boundaries', () => {
     expect(titles(home)).toEqual(['end', 'start']);
   });
 
-  it('a planned payment due exactly now is upcoming in the report (not lost between upcoming and overdue)', async () => {
+  it('report upcoming / overdue split by day like Home: due earlier today or now = upcoming', async () => {
     at(LocalDateTime.of(2024, 3, 15, 12, 0), DHAKA);
     const now = inZone(LocalDateTime.of(2024, 3, 15, 12, 0), DHAKA);
-    await transactions.saveMany([trn({ dueDate: now, title: 'now' })]);
+    await transactions.saveMany([
+      trn({ dueDate: now, title: 'now' }),
+      trn({ dueDate: inZone(LocalDateTime.of(2024, 3, 15, 0, 0), DHAKA), title: 'today 00:00' }),
+      trn({ dueDate: inZone(LocalDateTime.of(2024, 3, 15, 9, 0), DHAKA), title: 'today 09:00' }),
+      trn({ dueDate: inZone(LocalDateTime.of(2024, 3, 14, 23, 59), DHAKA), title: 'yesterday' }),
+    ]);
     const account = (await accounts.findAll())[0]!;
     const march = toRange(TimePeriod({ month: Month.fromMonthValue(3), year: 2024 }), 1);
     const report = await buildReport(
@@ -284,7 +289,8 @@ describe('report period boundaries', () => {
       },
       now,
     );
-    expect([report.upcoming.length, report.overdue.length]).toEqual([1, 0]);
+    expect(titles(report.upcoming)).toEqual(['now', 'today 00:00', 'today 09:00']);
+    expect(titles(report.overdue)).toEqual(['yesterday']);
   });
 });
 

@@ -4,8 +4,16 @@
  */
 import * as Crypto from 'expo-crypto';
 import { currencyCode } from '@ivy/core/money/currency';
-import { nowInstant, startOfToday } from '@ivy/core/time/clock';
-import { type FromToTimeRange, rangeFrom, overdueTo, rangeTo, upcomingFrom } from '@ivy/core/time/period';
+import { nowInstant } from '@ivy/core/time/clock';
+import {
+  type FromToTimeRange,
+  isDueOverdue,
+  isDueUpcoming,
+  rangeFrom,
+  overdueTo,
+  rangeTo,
+  upcomingFrom,
+} from '@ivy/core/time/period';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
 import {
@@ -116,10 +124,8 @@ function totals(trns: readonly Transaction[]): DueTransactions {
  */
 export async function accountUpcoming(accountId: string, range: FromToTimeRange): Promise<DueTransactions> {
   const rows = await findDueBetweenByAccount(upcomingFrom(range), rangeTo(range), accountId);
-  // Kotlin `filterUpcoming` threshold; NOTE: today 00:00 in the app zone, included (Kotlin: 00:00 UTC, excluded)
-  const threshold = startOfToday();
-  // make sure that it's today or in the future
-  return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && !it.dueDate.isBefore(threshold)));
+  // Kotlin `filterUpcoming`; NOTE: today 00:00 in the app zone, included (Kotlin: 00:00 UTC, excluded)
+  return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && isDueUpcoming(it.dueDate)));
 }
 
 /**
@@ -128,8 +134,6 @@ export async function accountUpcoming(accountId: string, range: FromToTimeRange)
  */
 export async function accountOverdue(accountId: string, range: FromToTimeRange): Promise<DueTransactions> {
   const rows = await findDueBetweenByAccount(rangeFrom(range), overdueTo(range), accountId);
-  // Kotlin `filterOverdue` threshold; NOTE: today 00:00 in the app zone (Kotlin: 00:00 UTC)
-  const threshold = startOfToday();
-  // make sure that it's in the past
-  return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && it.dueDate.isBefore(threshold)));
+  // Kotlin `filterOverdue`; NOTE: before today 00:00 in the app zone (Kotlin: 00:00 UTC)
+  return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && isDueOverdue(it.dueDate)));
 }
