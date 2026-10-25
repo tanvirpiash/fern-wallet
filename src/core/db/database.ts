@@ -257,16 +257,12 @@ async function rawClearTables(tables: readonly string[]): Promise<void> {
 
 type Readers = Pick<Db, 'queryAll' | 'queryFirst' | 'queryScalar' | 'queryColumn'>;
 
-/** The reads of a handle; each one first awaits `before()`. */
-function readers(before: () => Promise<void>): Readers {
-  const queryAll = async <T = Row>(sql: string, params: Params = {}): Promise<T[]> => {
-    await before();
-    return rawQueryAll<T>(sql, params);
-  };
-  const queryFirst = async <T = Row>(sql: string, params: Params = {}): Promise<T | null> => {
-    await before();
-    return rawQueryFirst<T>(sql, params);
-  };
+/** The reads of a handle; each one runs through `around` (a check, or waiting for its turn). */
+function readers(around: <T>(read: () => Promise<T>) => Promise<T>): Readers {
+  const queryAll = <T = Row>(sql: string, params: Params = {}): Promise<T[]> =>
+    around(() => rawQueryAll<T>(sql, params));
+  const queryFirst = <T = Row>(sql: string, params: Params = {}): Promise<T | null> =>
+    around(() => rawQueryFirst<T>(sql, params));
   return {
     queryAll,
     queryFirst,
@@ -284,14 +280,13 @@ function readers(before: () => Promise<void>): Readers {
 // ---------------------------------------------------------------- transactions
 
 interface RunningTransaction {
-  /**
-   * Legacy (a function without the `tx` parameter — the CSV importer): every `appDb` read / write joins it, also
-   * unrelated ones, like before the handle existed.
-   */
-  readonly shared: boolean;
   /** resolves once it committed / rolled back */
   readonly ended: Promise<void>;
   readonly handle: Db;
+  /** true while `fn` runs its synchronous part (up to its first `await`) */
+  inSyncPart: boolean;
+  /** when it last ran a statement (`Date.now()`): a transaction waiting on itself makes no progress */
+  lastActivity: number;
 }
 
 /** The transaction that runs now (at most one: transactions and `appDb` writes are serialized). */
@@ -300,50 +295,164 @@ let running: RunningTransaction | null = null;
 /** Write queue: one write (statement or transaction) at a time. */
 let writeQueue: Promise<unknown> = Promise.resolve();
 
+/**
+ * An `appDb` call that waited this long on a transaction that ran no statement meanwhile fails (a deadlock: the
+ * call was made inside the transaction's function instead of through its `tx`).
+ */
+let transactionWaitLimitMs = 10_000;
+
+/** Dev / tests: V8's async stack traces show whether a call comes from inside the transaction's function. */
+let detectByStack =
+  (globalThis as { __DEV__?: boolean }).__DEV__ === true ||
+  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITEST != null;
+
+/** Tests: a shorter wait limit (`test/db/inMemoryDb.ts`), the stack check off (to test the wait limit). */
+export function configureTransactionChecks(options: { waitLimitMs?: number; detectByStack?: boolean }): void {
+  if (options.waitLimitMs != null) transactionWaitLimitMs = options.waitLimitMs;
+  if (options.detectByStack != null) detectByStack = options.detectByStack;
+}
+
+/** An `appDb` call made inside a transaction's own function: it would wait for that transaction forever. */
+export class TransactionMisuseError extends Error {
+  override readonly name = 'TransactionMisuseError';
+}
+
+const MISUSE =
+  'a module-level database call (appDb / queryAll / execute / a data function without `tx`) inside ' +
+  '`transaction(async (tx) => …)` waits for that transaction to end — pass `tx` down instead';
+
+function misuse(detail: string): TransactionMisuseError {
+  const e = new TransactionMisuseError(`${detail}: ${MISUSE}`);
+  console.error(e);
+  return e;
+}
+
+/** Named frame that marks a transaction's function in a stack trace. */
+async function fernDbTransactionScope<T>(fn: (tx: Db) => Promise<T>, handle: Db): Promise<T> {
+  return await fn(handle);
+}
+
+/** Fails fast when an `appDb` call obviously comes from inside the running transaction's function. */
+function assertOutsideTransaction(): void {
+  const tx = running;
+  if (tx == null) return;
+  if (tx.inSyncPart) throw misuse('Called while the transaction function started');
+  if (!detectByStack) return;
+  const errorType = Error as { stackTraceLimit?: number };
+  const limit = errorType.stackTraceLimit;
+  errorType.stackTraceLimit = Infinity;
+  const stack = new Error('probe').stack ?? '';
+  errorType.stackTraceLimit = limit;
+  if (stack.includes(fernDbTransactionScope.name)) throw misuse('Called from inside the transaction function');
+}
+
+/**
+ * `work` (an `appDb` call that waits for its turn); it fails with a [TransactionMisuseError] when it is still waiting
+ * after `transactionWaitLimitMs` of a transaction running no statement — instead of hanging forever.
+ */
+function watched<T>(work: (isAbandoned: () => boolean, started: () => void) => Promise<T>): Promise<T> {
+  if (running == null)
+    return work(
+      () => false,
+      () => undefined,
+    );
+  let abandoned = false;
+  let begun = false;
+  const result = work(
+    () => abandoned,
+    () => {
+      begun = true;
+    },
+  );
+  return new Promise<T>((resolve, reject) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = (ms: number) => {
+      timer = setTimeout(() => {
+        const tx = running;
+        if (begun || tx == null) return;
+        const idle = Date.now() - tx.lastActivity;
+        if (idle < transactionWaitLimitMs) return arm(transactionWaitLimitMs - idle);
+        abandoned = true;
+        reject(misuse(`Waited ${transactionWaitLimitMs} ms for a transaction that made no progress`));
+      }, ms);
+    };
+    arm(transactionWaitLimitMs);
+    result.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (e: unknown) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    );
+  });
+}
+
+const ABANDONED = 'abandoned (waited too long for a transaction)';
+
+/** Runs `fn` after every earlier write (one write at a time); fails instead of hanging on a stuck transaction. */
 function serialized<T>(fn: () => Promise<T>): Promise<T> {
-  const result = writeQueue.then(fn, fn);
-  writeQueue = result.catch(() => undefined);
-  return result;
+  return watched((isAbandoned, started) => {
+    const run = async () => {
+      if (isAbandoned()) throw new Error(ABANDONED);
+      started();
+      return fn();
+    };
+    const result = writeQueue.then(run, run);
+    writeQueue = result.catch(() => undefined);
+    return result;
+  });
 }
 
-/** The running legacy transaction, which `appDb` calls join. */
-function sharedTransaction(): RunningTransaction | null {
-  return running?.shared === true ? running : null;
-}
-
-/** Waits until no (handle-based) transaction runs: its rows are only visible to its own handle once committed. */
-async function outsideTransactions(): Promise<void> {
-  for (let tx = running; tx != null && !tx.shared; tx = running) await tx.ended;
+/** A read after the running transaction (its rows are only visible to its own handle until committed). */
+function afterTransactions<T>(read: () => Promise<T>): Promise<T> {
+  assertOutsideTransaction();
+  return watched(async (isAbandoned, started) => {
+    for (let tx = running; tx != null; tx = running) await tx.ended;
+    if (isAbandoned()) throw new Error(ABANDONED);
+    started();
+    return read();
+  });
 }
 
 /** The `tx` of one transaction: its statements run inside it; using it after the transaction ended throws. */
-function transactionHandle(state: { open: boolean; readonly tables: Set<string> }): Db {
-  const assertOpen = async () => {
+function transactionHandle(state: { open: boolean; readonly tables: Set<string> }, tx: () => RunningTransaction): Db {
+  const assertOpen = () => {
     if (!state.open) throw new Error('The transaction of this handle has ended (a write that was not awaited?).');
+  };
+  /** runs a statement of the transaction (keeps the watchdog quiet while it makes progress) */
+  const step = async <T>(statement: () => Promise<T>): Promise<T> => {
+    assertOpen();
+    tx().lastActivity = Date.now();
+    try {
+      return await statement();
+    } finally {
+      tx().lastActivity = Date.now();
+    }
   };
   const wrote = (tables: Iterable<string>) => {
     for (const t of tables) state.tables.add(t.toLowerCase());
   };
   const handle: Db = {
-    ...readers(assertOpen),
+    ...readers(step),
     async execute(sql, params = {}) {
-      await assertOpen();
-      const table = await rawExecute(sql, params);
+      const table = await step(() => rawExecute(sql, params));
       if (table != null) wrote([table]);
     },
     async executeMany(table, sql, rows) {
-      await assertOpen();
+      assertOpen();
       if (rows.length === 0) return;
-      await rawExecuteMany(sql, rows);
+      await step(() => rawExecuteMany(sql, rows));
       wrote([table]);
     },
     async clearTables(tables) {
-      await assertOpen();
-      await rawClearTables(tables);
+      await step(() => rawClearTables(tables));
       wrote(tables);
     },
     async transaction(fn) {
-      await assertOpen();
+      assertOpen();
       return fn(handle);
     },
   };
@@ -355,19 +464,32 @@ function transactionHandle(state: { open: boolean; readonly tables: Set<string> 
  * ended: announced right away, the queries re-read rows that weren't committed yet — and kept showing them when the
  * transaction was rolled back — and refetched once per row (thousands of refetches during an import).
  */
-function runTransaction<T>(fn: (tx: Db) => Promise<T>, shared: boolean): Promise<T> {
+function runTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
   return serialized(async () => {
     const state = { open: true, tables: new Set<string>() };
     let end: () => void = () => undefined;
     const ended = new Promise<void>((resolve) => {
       end = resolve;
     });
-    const tx: RunningTransaction = { shared, ended, handle: transactionHandle(state) };
+    const tx: RunningTransaction = {
+      ended,
+      handle: transactionHandle(state, () => tx),
+      inSyncPart: false,
+      lastActivity: Date.now(),
+    };
     running = tx;
     try {
       await getDb().execAsync('BEGIN');
+      tx.lastActivity = Date.now();
       try {
-        const result = await fn(tx.handle);
+        let work: Promise<T>;
+        tx.inSyncPart = true;
+        try {
+          work = fernDbTransactionScope(fn, tx.handle);
+        } finally {
+          tx.inSyncPart = false;
+        }
+        const result = await work;
         state.open = false;
         await getDb().execAsync('COMMIT');
         return result;
@@ -396,14 +518,15 @@ function runTransaction<T>(fn: (tx: Db) => Promise<T>, shared: boolean): Promise
  * be rolled back.
  *
  * A function inside `transaction(async (tx) => …)` must read and write through `tx` (pass it down: the data / logic
- * functions take an optional `db: Db = appDb` last): an `appDb` call there would wait for its own transaction to end
- * (deadlock).
+ * functions take an optional `db: Db = appDb` last): an `appDb` call there would wait for its own transaction to end.
+ * Such a call fails with a [TransactionMisuseError] instead of hanging: at once when it is made in the function's
+ * synchronous part (or, in dev / tests, anywhere inside it: async stack traces), else once it has waited
+ * `transactionWaitLimitMs` on a transaction that ran no statement meanwhile.
  */
 export const appDb: Db = {
-  ...readers(outsideTransactions),
+  ...readers(afterTransactions),
   async execute(sql, params = {}) {
-    const shared = sharedTransaction();
-    if (shared != null) return shared.handle.execute(sql, params);
+    assertOutsideTransaction();
     const table = await serialized(() => rawExecute(sql, params));
     if (table != null) announce([table]);
   },
@@ -414,15 +537,10 @@ export const appDb: Db = {
   async clearTables(tables) {
     await appDb.transaction((tx) => tx.clearTables(tables));
   },
-  /**
-   * Runs `fn(tx)` in one transaction (all or nothing), after earlier writes; its tables are announced once it ended.
-   * NOTE: a `fn` that declares no parameter is a legacy shared transaction (`RunningTransaction.shared`): only the
-   * CSV importer still does that (tested in `database.test.ts`).
-   */
-  transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
-    const shared = sharedTransaction();
-    if (shared != null) return fn(shared.handle);
-    return runTransaction(fn, fn.length === 0);
+  /** Runs `fn(tx)` in one transaction (all or nothing), after earlier writes; its tables are announced once it ended. */
+  async transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
+    assertOutsideTransaction();
+    return runTransaction(fn);
   },
 };
 

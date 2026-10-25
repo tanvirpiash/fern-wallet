@@ -50,7 +50,10 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   fields. Stored values never shift: `Instant` columns are absolute; the one legacy `LocalDateTime` column
   (`loans.dateTime`) is a wall clock (read / written / shown as is, `toUTC` only to hand it to a picker). Pickers
   exchange calendar values only (UTC-encoded day / time); callers combine the picked day + time with `toUTC`. CSV
-  dates are wall clocks in the app zone. A setting change refetches every query (`@ivy/core/query`), moves a
+  dates are wall clocks in the app zone (a timestamp with an offset is that moment; `features/import/logic/csvDates`).
+  Accepted format limit: the CSV export writes wall clocks without an offset, so on a fall-back day an exported
+  01:30 of the second (standard-time) hour re-imports as the first 01:30, one hour earlier. Planned payments are
+  upcoming from today 00:00, overdue before it, on every screen (`isDueUpcoming` / `isDueOverdue`). A setting change refetches every query (`@ivy/core/query`), moves a
   current-month selection (`updateTimeZone` in `appContext`) and reschedules the reminders. Tests pin the zone with
   `setClock({ zone })` or `test/timeZoneScenarios.ts` (incl. setting ≠ device). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
   with `BigDecimal` use `Money` (`@ivy/core/money/decimal`: value + scale, HALF_EVEN division); amount texts:

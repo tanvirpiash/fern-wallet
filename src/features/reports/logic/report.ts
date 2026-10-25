@@ -33,7 +33,7 @@ import {
 import { toLowerCaseLocal } from '@ivy/core/text';
 import type { ReportFilter } from './reportFilter';
 import { nowInstant } from '@ivy/core/time/clock';
-import { type FromToTimeRange, rangeContains } from '@ivy/core/time/period';
+import { type FromToTimeRange, isDueOverdue, isDueUpcoming, rangeContains } from '@ivy/core/time/period';
 
 export type { IncomeExpenseTransferPair };
 
@@ -187,11 +187,14 @@ export async function buildReport(query: ReportQuery, now: Instant = nowInstant(
   const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds);
   const totals = await calcTrnsIncomeExpense(history, accounts, baseCurrency);
 
-  // NOTE: due from now on / before now (Kotlin compared the device-local due time with the UTC wall clock of now, and
-  // a payment due exactly now was in neither list)
+  // by day like every screen (`isDueUpcoming`): due today or later / before today. NOTE: Kotlin split at the moment
+  // now (comparing the device-local due time with the UTC wall clock), so a payment due earlier today was overdue here
+  // but upcoming on Home
   const settled = (it: Transaction) => it.dateTime != null;
-  const upcoming = transactions.filter((it) => !settled(it) && !timeOf(it).isBefore(now)).sort(byTime);
-  const overdue = transactions.filter((it) => !settled(it) && timeOf(it).isBefore(now)).sort((a, b) => byTime(b, a));
+  const upcoming = transactions.filter((it) => !settled(it) && isDueUpcoming(timeOf(it), now)).sort(byTime);
+  const overdue = transactions
+    .filter((it) => !settled(it) && isDueOverdue(timeOf(it), now))
+    .sort((a, b) => byTime(b, a));
 
   const items = (list: readonly Transaction[]) => list.map((it) => transactionItem(it));
   return {

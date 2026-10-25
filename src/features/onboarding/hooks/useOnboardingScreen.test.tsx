@@ -10,7 +10,7 @@ import { findAll as findSettings } from '@ivy/features/settings/data/settings';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
 import { restoredFromOnboarding } from '@ivy/features/drive-backup/hooks/useDriveBackupScreen';
-import { importSkip, OnboardingStep, useOnboardingFlow } from '../logic/onboardingFlow';
+import { importFinished, importSkip, OnboardingStep, useOnboardingFlow } from '../logic/onboardingFlow';
 import { useOnboardingScreen } from './useOnboardingScreen';
 import { currencyInfo, defaultCurrency } from '@ivy/core/money/currency';
 
@@ -142,6 +142,7 @@ describe('useOnboardingScreen', () => {
       accountsImported: 0,
       categoriesImported: 0,
       failedRows: [],
+      duplicateRows: [],
     };
     // an empty backup: stay on the Drive screen
     await act(async () => restoredFromOnboarding(nothing));
@@ -170,6 +171,89 @@ describe('useOnboardingScreen', () => {
     await act(async () => screen.current().setBaseCurrency(currencyInfo('USD')!));
     await vi.waitFor(() => expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(true));
     expect(useOnboardingFlow.getState().isLogin).toBe(true);
+  });
+
+  /** The app is killed and started again: a new onboarding screen on the same data and settings. */
+  async function restart(): Promise<{ current: () => Screen }> {
+    await act(async () => renderer?.unmount());
+    queryClient.clear();
+    return render();
+  }
+
+  it('a fresh setup interrupted on the accounts step resumes there after a restart (categories not skipped)', async () => {
+    let screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
+    await run(screen, () => screen.current().startFresh(), OnboardingStep.CURRENCY);
+    await run(screen, () => screen.current().setBaseCurrency(currencyInfo('EUR')!), OnboardingStep.ACCOUNTS);
+    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]));
+    await vi.waitFor(async () => expect((await findAccounts()).map((it) => it.name)).toEqual(['Cash']));
+
+    screen = await restart();
+    await untilStep(screen, OnboardingStep.ACCOUNTS);
+    expect(screen.current().currency.code).toBe('EUR');
+    expect(screen.current().accounts.map((it) => it.account.name)).toEqual(['Cash']);
+    expect(screen.current().accountSuggestions.map((it) => it.currency)).toEqual(['EUR', 'EUR', 'EUR']);
+    expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(false);
+
+    await run(screen, () => screen.current().onAddAccountsDone(), OnboardingStep.CATEGORIES);
+    // interrupted again on the categories step
+    screen = await restart();
+    await untilStep(screen, OnboardingStep.CATEGORIES);
+    expect(screen.current().categorySuggestions.length).toBeGreaterThan(5);
+    await act(async () => screen.current().onAddCategoriesDone());
+    await vi.waitFor(() => expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(true));
+    expect(prefs.has(PrefKey.onboardingStep)).toBe(false);
+  });
+
+  it('a fresh setup going back to the currency step with accounts made: the next currency goes on to accounts', async () => {
+    const screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
+    await run(screen, () => screen.current().startFresh(), OnboardingStep.CURRENCY);
+    await run(screen, () => screen.current().setBaseCurrency(currencyInfo('USD')!), OnboardingStep.ACCOUNTS);
+    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]));
+    await vi.waitFor(async () => expect(await findAccounts()).toHaveLength(1));
+    await run(screen, () => screen.current().back(), OnboardingStep.CURRENCY);
+    await run(screen, () => screen.current().setBaseCurrency(currencyInfo('EUR')!), OnboardingStep.ACCOUNTS);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.current().step).toBe(OnboardingStep.ACCOUNTS);
+    expect(useOnboardingFlow.getState().isLogin).toBe(false);
+    expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(false);
+  });
+
+  it('left the fresh setup for an import: the imported wallet completes onboarding at the currency step', async () => {
+    const screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
+    await run(screen, () => screen.current().startFresh(), OnboardingStep.CURRENCY);
+    await run(screen, () => screen.current().back(), OnboardingStep.CHOOSE_PATH);
+    await act(async () => screen.current().startImport());
+    await saveAccounts([
+      {
+        name: 'Imported',
+        currency: 'USD',
+        color: 0,
+        icon: null,
+        orderNum: 0,
+        includeInBalance: true,
+        isSynced: false,
+        isDeleted: false,
+        id: '0a000000-0000-0000-0000-000000000002',
+      },
+    ]);
+    await run(screen, () => importFinished(true), OnboardingStep.CURRENCY);
+    await act(async () => screen.current().setBaseCurrency(currencyInfo('USD')!));
+    await vi.waitFor(() => expect(prefs.getBoolean(PrefKey.onboardingCompleted, false)).toBe(true));
+    expect(useOnboardingFlow.getState().isLogin).toBe(true);
+  });
+
+  it('a restart before choosing a path starts at login', async () => {
+    let screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
+    screen = await restart();
+    await untilStep(screen, OnboardingStep.LOGIN);
   });
 
   it('skipping accounts and categories preloads the defaults', async () => {

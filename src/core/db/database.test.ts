@@ -1,9 +1,17 @@
 /** Write serialization, transactions and change notifications of the app database. */
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
-import { appDb, type Db, executeMany, onTablesChanged, queryAll, queryColumn, transaction } from './database';
+import {
+  appDb,
+  configureTransactionChecks,
+  type Db,
+  executeMany,
+  onTablesChanged,
+  queryAll,
+  queryColumn,
+  transaction,
+  TransactionMisuseError,
+} from './database';
 
 const insertTag = (id: string, db: Db = appDb) =>
   db.execute(
@@ -166,32 +174,48 @@ describe('database writes', () => {
     expect(await tagIds()).toEqual(['a']);
   });
 
-  it('legacy: a transaction function without the handle joins every write (CSV importer)', async () => {
-    // NOTE: the CSV importer (src/features/import) still writes through the module-level functions inside its
-    // transaction; a function that takes no `tx` keeps the old shared transaction for it
+  it('a module-level call inside a transaction fails fast instead of hanging (sync part, then after an await)', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    // its synchronous part: at once, on every engine
+    await expect(transaction(async () => insertTag('a'))).rejects.toThrow(TransactionMisuseError);
+    // after an await (dev / tests: async stack trace)
+    const started = Date.now();
     await expect(
-      transaction(async () => {
-        await insertTag('a');
-        expect(await tagCount()).toBe(1);
-        await transaction(async (tx) => insertTag('b', tx)); // a write helper's own transaction joins it
-        throw new Error('undo');
+      transaction(async (tx) => {
+        await insertTag('a', tx);
+        await tagCount(); // mistake: not through `tx`
       }),
-    ).rejects.toThrow('undo');
-    expect(await tagCount()).toBe(0);
+    ).rejects.toThrow(/inside the transaction function.*pass `tx` down/);
+    expect(Date.now() - started).toBeLessThan(500);
+    expect(errors).toHaveBeenCalled();
+    expect(await tagCount()).toBe(0); // rolled back; the database is usable afterwards
+    errors.mockRestore();
   });
 
-  it('only the CSV importer uses a transaction without the handle', () => {
-    const offenders: string[] = [];
-    const walk = (dir: string) => {
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        const path = join(dir, entry.name);
-        if (entry.isDirectory()) walk(path);
-        else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
-          if (/\btransaction\(\s*(async\s*)?\(\s*\)\s*=>/.test(readFileSync(path, 'utf8'))) offenders.push(path);
+  it('without the stack check (Hermes) the wait limit ends such a call instead of hanging', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    configureTransactionChecks({ waitLimitMs: 100, detectByStack: false });
+    try {
+      await expect(
+        transaction(async (tx) => {
+          await insertTag('a', tx);
+          await insertTag('b'); // mistake: waits for this transaction
+        }),
+      ).rejects.toThrow(/Waited 100 ms for a transaction that made no progress/);
+      expect(await tagCount()).toBe(0);
+      // a long transaction that keeps running statements doesn't fail a call waiting for it
+      const long = transaction(async (tx) => {
+        for (let i = 0; i < 6; i++) {
+          await insertTag(`t${i}`, tx);
+          await delay(40);
         }
-      }
-    };
-    walk(join(import.meta.dirname, '../..'));
-    expect(offenders.map((p) => p.replace(/^.*\/src\//, 'src/'))).toEqual(['src/features/import/logic/csvImporter.ts']);
+      });
+      await delay(5);
+      expect(await tagCount()).toBe(6); // waited ~240 ms, more than the limit
+      await long;
+    } finally {
+      configureTransactionChecks({ waitLimitMs: 1_500, detectByStack: true });
+      errors.mockRestore();
+    }
   });
 });

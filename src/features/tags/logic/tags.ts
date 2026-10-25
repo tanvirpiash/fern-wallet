@@ -8,7 +8,7 @@
  * gave it on every read after the first.
  */
 import * as Crypto from 'expo-crypto';
-import { transaction } from '@ivy/core/db/database';
+import { appDb, type Db, transaction } from '@ivy/core/db/database';
 import { Instant } from '@js-joda/core';
 import { nowInstant } from '@ivy/core/time/clock';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
@@ -53,9 +53,9 @@ export async function findTag(id: string): Promise<Tag | null> {
 }
 
 /** Kotlin `TagRepository.findByIds(ids)`: the valid tags of `ids`, in `ids` order (missing ones left out). */
-export async function findTagsByIds(ids: readonly string[]): Promise<Tag[]> {
+export async function findTagsByIds(ids: readonly string[], db: Db = appDb): Promise<Tag[]> {
   if (ids.length === 0) return [];
-  const found = new Map(validTags(await tags.findByIds(ids)).map((it) => [it.id, it]));
+  const found = new Map(validTags(await tags.findByIds(ids, db)).map((it) => [it.id, it]));
   return ids.flatMap((id) => found.get(id) ?? []);
 }
 
@@ -65,8 +65,8 @@ export async function findTagsByText(text: string): Promise<Tag[]> {
 }
 
 /** Kotlin `TagRepository.findByAssociatedId(id)`: the valid tags of one transaction. */
-export async function findTagsOf(associatedId: string): Promise<Tag[]> {
-  return validTags(await tags.findTagsByAssociatedId(associatedId));
+export async function findTagsOf(associatedId: string, db: Db = appDb): Promise<Tag[]> {
+  return validTags(await tags.findTagsByAssociatedId(associatedId, db));
 }
 
 /**
@@ -135,11 +135,11 @@ export async function deleteAllTags(): Promise<void> {
 }
 
 /** Kotlin `TagRepository.associateTagToEntity(associationId, tagId)` */
-export async function associateTag(associatedId: string, tagId: string): Promise<void> {
-  await tags.saveAssociation({ tagId, associatedId, lastSyncedTime: Instant.EPOCH, isDeleted: false });
+export async function associateTag(associatedId: string, tagId: string, db: Db = appDb): Promise<void> {
+  await tags.saveAssociation({ tagId, associatedId, lastSyncedTime: Instant.EPOCH, isDeleted: false }, db);
 }
 
 /** Kotlin `TagRepository.removeTagAssociation(associationId, tagId)` */
-export async function removeTagAssociation(associatedId: string, tagId: string): Promise<void> {
-  await tags.deleteAssociation(tagId, associatedId);
+export async function removeTagAssociation(associatedId: string, tagId: string, db: Db = appDb): Promise<void> {
+  await tags.deleteAssociation(tagId, associatedId, db);
 }

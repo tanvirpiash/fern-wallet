@@ -43,6 +43,8 @@ export interface RowMapping {
 
   readonly title: number | null;
   readonly description: number | null;
+  /** the transaction id column (Ivy / Fern exports) */
+  readonly id: number | null;
 
   /**
    * @param transaction - the mapped transaction
@@ -84,13 +86,15 @@ function rowMapping(p: Pick<RowMapping, RequiredKeys> & Partial<Omit<RowMapping,
     categoryColor: null,
     categoryIcon: null,
     description: null,
+    id: null,
     transformTransaction: (transaction) => transaction,
     joinTransactions: (transactions) => ({ transactions, mergedCount: 0 }),
     ...p,
   };
 }
 
-// NOTE: Kotlin's `id` column is never mapped ("it fcks up the sync"), so imported transactions always get new ids.
+// NOTE: Kotlin never mapped the `id` column ("it fcks up the sync"), so importing a file again duplicated every row.
+// Fern has no sync: an Ivy / Fern export's id is kept, and a row whose id exists is skipped as a duplicate.
 
 /** The mapping for `type`'s export; an Ivy Wallet CSV with a "Currency" header is the newer (V2) format. */
 export function sourceMapping(type: ImportType, headerRow: string | null): RowMapping {
@@ -155,7 +159,7 @@ function ivyMappingV2(): RowMapping {
     // skip "Receive Currency"
     description: 12,
     dueDate: 13,
-    // 14 = id (not mapped)
+    id: 14,
     accountColor: 15,
     accountOrderNum: 16,
     accountIcon: 21,

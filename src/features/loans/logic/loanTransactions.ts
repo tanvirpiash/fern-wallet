@@ -19,7 +19,7 @@
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
 import { appDb, type Db, transaction } from '@ivy/core/db/database';
-import { nowInstant } from '@ivy/core/time/clock';
+import { nowInstant, toUTC } from '@ivy/core/time/clock';
 import { findAll as findAllAccountRows, type Account } from '@ivy/features/accounts/data/accounts';
 import { findAllCategories, saveCategory } from '@ivy/features/categories/logic/categories';
 import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
@@ -264,7 +264,8 @@ export async function createAssociatedLoanTransaction(
       loanType: data.type,
       selectedAccountId: data.account?.id ?? null,
       title: data.name,
-      time: null,
+      // the picked loan date, a wall clock in the app zone (NOTE: Kotlin dated it now)
+      time: data.dateTime != null ? toUTC(data.dateTime) : null,
       isLoanRecord: false,
       transaction: null,
       loanRecordType: LoanRecordType.DECREASE,
@@ -289,7 +290,8 @@ export async function editAssociatedLoanTransaction(
       loanType: loan.type,
       selectedAccountId: loan.accountId,
       title: loan.name,
-      time: associated?.dateTime ?? null,
+      // the loan's date (NOTE: Kotlin kept the transaction's time, or now)
+      time: loan.dateTime != null ? toUTC(loan.dateTime) : (associated?.dateTime ?? null),
       isLoanRecord: false,
       transaction: associated,
       loanRecordType: LoanRecordType.DECREASE,

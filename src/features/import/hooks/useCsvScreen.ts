@@ -23,7 +23,7 @@ import {
   parseAccountCurrency,
   parseAmount,
   parseCategory,
-  parseDate,
+  parseDateLocal,
   parseDescription,
   parseTitle,
   parseToAccount,
@@ -46,7 +46,7 @@ function useStatus<M>(
 function useStatuses(sample: readonly CsvRow[] | null, m: ColumnMappings): MappingStatuses | null {
   const amount = useStatus(sample, m.amount, parseAmount);
   const type = useStatus(sample, m.type, parseTransactionType);
-  const date = useStatus(sample, m.date, parseDate);
+  const date = useStatus(sample, m.date, parseDateLocal);
   const account = useStatus(sample, m.account, parseAccount);
   const accountCurrency = useStatus(sample, m.accountCurrency, parseAccountCurrency);
   const toAccount = useStatus(sample, m.toAccount, parseToAccount);

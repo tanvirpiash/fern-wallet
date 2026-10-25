@@ -12,6 +12,7 @@
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
+import { appDb, type Db, transaction } from '@ivy/core/db/database';
 import { t } from '@ivy/core/i18n';
 import { notBlankTrimmed } from '@ivy/core/values';
 import type * as accounts from '@ivy/features/accounts/data/accounts';
@@ -19,6 +20,7 @@ import { findAllCategories, findCategory, type Category } from '@ivy/features/ca
 import * as loans from '@ivy/features/loans/data/loans';
 import {
   associateTag,
+  removeTagAssociation,
   findAllTags,
   findTagsByIds,
   findTagsByText,
@@ -335,9 +337,27 @@ export async function duplicateTransaction(
 
 // ---------------------------------------------------------------- tag associations
 
+/**
+ * Saves the transaction with the tags picked in the form, in one database transaction: the form keeps its tags
+ * until then, so closing it without saving leaves the stored links (none for a new one) as they were. Links to tags
+ * no longer picked are removed; tags deleted meanwhile are skipped; a transaction that isn't stored (invalid) gets
+ * none.
+ */
+export async function writeTransactionWithTags(t: Transaction, tagIds: readonly string[]): Promise<void> {
+  await transaction(async (tx) => {
+    const row = await repositoryForm(t, tx);
+    if (row == null) return;
+    await transactions.save(row, tx);
+    const stored = new Set(await associatedTagIds(row.id, tx));
+    const wanted = (await findTagsByIds(tagIds, tx)).map((tag) => tag.id);
+    for (const id of stored) if (!wanted.includes(id)) await removeTagAssociation(row.id, id, tx);
+    for (const id of wanted) if (!stored.has(id)) await associateTag(row.id, id, tx);
+  });
+}
+
 /** Kotlin `tagRepository.findByAssociatedId(id).map { it.id }` */
-export async function associatedTagIds(transactionId: string): Promise<string[]> {
-  return (await findTagsOf(transactionId)).map((tag) => tag.id);
+export async function associatedTagIds(transactionId: string, db: Db = appDb): Promise<string[]> {
+  return (await findTagsOf(transactionId, db)).map((tag) => tag.id);
 }
 
 /** Kotlin `onTagSearch` body: tags whose name contains the lower-cased, trimmed query; every tag when blank. */

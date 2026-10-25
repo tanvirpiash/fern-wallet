@@ -6,7 +6,7 @@
  * Kotlin quirks kept: the totals read the raw tables (`*Dao`, not the repository rules) and convert with the
  * deprecated exchange helper (`sumInBaseCurrency`: codes compared as stored, missing rate = 1:1).
  */
-import { transaction } from '@ivy/core/db/database';
+import { type Db, transaction } from '@ivy/core/db/database';
 import { nowInstant } from '@ivy/core/time/clock';
 import { type FromToTimeRange, rangeFrom, rangeTo } from '@ivy/core/time/period';
 import * as accounts from '@ivy/features/accounts/data/accounts';
@@ -169,6 +169,19 @@ async function amountForMonthInBaseCurrency(
 // ---------------------------------------------------------------- pay / skip (Kotlin payOrGetLegacy)
 
 /**
+ * Skips a planned transaction: an occurrence of a recurring rule is kept as a deleted row (so regenerating the rule
+ * doesn't bring it back, see `plannedPaymentsGenerator`), anything else is deleted. NOTE: Kotlin deleted it, and the
+ * next save of the rule regenerated it.
+ */
+async function skipPlanned(t: Transaction, rule: PlannedPaymentRule | null, tx: Db): Promise<void> {
+  if (rule != null && !rule.oneTime) {
+    await transactions.save({ ...t, dateTime: null, isDeleted: true, isSynced: false }, tx);
+  } else {
+    await transactions.deleteById(t.id, tx);
+  }
+}
+
+/**
  * Kotlin `payOrGetLegacy(transaction, skipTransaction)`: pays (expense) / gets (income) a planned transaction now —
  * `paidFor` = its due date, no due date, `dateTime` = now — or, with `skip`, deletes it. A paid one-time rule is
  * deleted. Returns the paid transaction, or null when `transaction` isn't a planned one (nothing happens).
@@ -189,7 +202,7 @@ export async function payOrGet(t: Transaction, skip: boolean = false): Promise<T
 
   await transaction(async (tx) => {
     if (skip) {
-      await transactions.deleteById(paidTransaction.id, tx);
+      await skipPlanned(t, plannedPaymentRule, tx);
     } else {
       await writeTransaction(paidTransaction, tx);
     }
@@ -216,7 +229,7 @@ export async function skipPlannedPayments(list: readonly Transaction[]): Promise
   }
 
   await transaction(async (tx) => {
-    for (const it of planned) await transactions.deleteById(it.id, tx);
+    for (const [i, it] of planned.entries()) await skipPlanned(it, plannedPaymentRules[i] ?? null, tx);
 
     for (const plannedPaymentRule of plannedPaymentRules) {
       if (plannedPaymentRule != null && plannedPaymentRule.oneTime) {

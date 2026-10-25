@@ -5,6 +5,7 @@
  * `transactionRules.writeTransaction`). Plain table reads use the data modules.
  */
 import * as Crypto from 'expo-crypto';
+import type { Db } from '@ivy/core/db/database';
 import { currencyCode } from '@ivy/core/money/currency';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
 import { findAll as findAllAccounts, findMaxOrderNum } from '@ivy/features/accounts/data/accounts';
@@ -21,17 +22,17 @@ export interface NamedItem {
 }
 
 /** The accounts (not deleted), by order number. */
-export async function loadAccounts(): Promise<NamedItem[]> {
-  return (await findAllAccounts()).map((it) => ({ id: it.id, name: it.name }));
+export async function loadAccounts(db: Db): Promise<NamedItem[]> {
+  return (await findAllAccounts(false, db)).map((it) => ({ id: it.id, name: it.name }));
 }
 
 /** The valid categories (`CategoryRepository.findAll`), by order number. */
-export async function loadCategories(): Promise<NamedItem[]> {
-  return (await findAllCategories()).map((it) => ({ id: it.id, name: it.name }));
+export async function loadCategories(db: Db): Promise<NamedItem[]> {
+  return (await findAllCategories(db)).map((it) => ({ id: it.id, name: it.name }));
 }
 
-export async function loadBaseCurrency(): Promise<string> {
-  return (await findSettings()).currency;
+export async function loadBaseCurrency(db: Db): Promise<string> {
+  return (await findSettings(db)).currency;
 }
 
 export interface NewAccount {
@@ -50,23 +51,26 @@ const nextOrderNum = (max: number | null): number => (max != null ? max + 1 : 0.
  * Saves a new account (Kotlin legacy `Account.toDomainAccount` → `AccountRepository.save`); resolves its id, or null
  * when it isn't a valid account (blank name, blank currency code).
  */
-export async function createAccount(data: NewAccount): Promise<string | null> {
-  const orderNum = data.orderNum ?? nextOrderNum(await findMaxOrderNum());
+export async function createAccount(data: NewAccount, db: Db): Promise<string | null> {
+  const orderNum = data.orderNum ?? nextOrderNum(await findMaxOrderNum(db));
   const name = notBlankTrimmed(data.name);
   const currency = currencyCode(data.currency);
   if (name == null || currency == null) return null;
   const id = Crypto.randomUUID();
-  await saveAccount({
-    name,
-    currency,
-    color: data.color,
-    icon: iconAsset(data.icon),
-    orderNum,
-    includeInBalance: true,
-    isSynced: true,
-    isDeleted: false,
-    id,
-  });
+  await saveAccount(
+    {
+      name,
+      currency,
+      color: data.color,
+      icon: iconAsset(data.icon),
+      orderNum,
+      includeInBalance: true,
+      isSynced: true,
+      isDeleted: false,
+      id,
+    },
+    db,
+  );
   return id;
 }
 
@@ -82,19 +86,22 @@ export interface NewCategory {
  * Saves a new category; resolves it (trimmed name), or null when the name is blank. Without an `orderNum` it goes
  * after the highest one (Kotlin quirk kept: `findMaxOrderNum()` is 0 without categories, so the first gets 1).
  */
-export async function createCategory(data: NewCategory): Promise<NamedItem | null> {
+export async function createCategory(data: NewCategory, db: Db): Promise<NamedItem | null> {
   const name = notBlankTrimmed(data.name);
   if (name == null) return null;
   const id = Crypto.randomUUID();
-  await saveCategory({
-    name,
-    color: data.color,
-    icon: iconAsset(data.icon),
-    orderNum: data.orderNum ?? nextOrderNum(await findMaxCategoryOrderNum()),
-    isSynced: true,
-    isDeleted: false,
-    id,
-  });
+  await saveCategory(
+    {
+      name,
+      color: data.color,
+      icon: iconAsset(data.icon),
+      orderNum: data.orderNum ?? nextOrderNum(await findMaxCategoryOrderNum(db)),
+      isSynced: true,
+      isDeleted: false,
+      id,
+    },
+    db,
+  );
   return { id, name };
 }
 
@@ -102,25 +109,28 @@ export async function createCategory(data: NewCategory): Promise<NamedItem | nul
  * Saves an imported transaction like the Kotlin importers (legacy transaction → entity → domain → repository):
  * one the domain rejects (e.g. a transfer to the same account) is skipped silently.
  */
-export async function saveTransaction(transaction: ImportedTransaction): Promise<void> {
-  await writeTransaction({
-    accountId: transaction.accountId,
-    type: transaction.type,
-    amount: transaction.amount,
-    toAccountId: transaction.toAccountId,
-    toAmount: transaction.toAmount,
-    title: transaction.title,
-    description: transaction.description,
-    dateTime: transaction.dateTime,
-    categoryId: transaction.categoryId,
-    dueDate: transaction.dueDate,
-    recurringRuleId: null,
-    paidForDateTime: null,
-    attachmentUrl: null,
-    loanId: null,
-    loanRecordId: null,
-    isSynced: false,
-    isDeleted: false,
-    id: transaction.id,
-  });
+export async function saveTransaction(transaction: ImportedTransaction, db: Db): Promise<void> {
+  await writeTransaction(
+    {
+      accountId: transaction.accountId,
+      type: transaction.type,
+      amount: transaction.amount,
+      toAccountId: transaction.toAccountId,
+      toAmount: transaction.toAmount,
+      title: transaction.title,
+      description: transaction.description,
+      dateTime: transaction.dateTime,
+      categoryId: transaction.categoryId,
+      dueDate: transaction.dueDate,
+      recurringRuleId: null,
+      paidForDateTime: null,
+      attachmentUrl: null,
+      loanId: null,
+      loanRecordId: null,
+      isSynced: false,
+      isDeleted: false,
+      id: transaction.id,
+    },
+    db,
+  );
 }

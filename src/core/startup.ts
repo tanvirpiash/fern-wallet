@@ -4,7 +4,8 @@
  *    rescheduling;
  *  - one-time cleanup of the old WorkManager emulation's native registrations (background, failures only logged);
  *  - the database: opened (created / migrated) before anything reads it;
- *  - reminders scheduled (once onboarding is done) and their daily background refresh registered.
+ *  - reminders scheduled (once onboarding is done) and their daily background refresh registered; the notification
+ *    permission asked once for users who finished onboarding without being asked (Kotlin upgraders), after unlocking.
  *
  * Headless starts (background tasks, `index.ts` imports) don't run this: each task opens what it needs itself
  * (Drive auto-backup: `openAppDatabase()` in `runDriveAutoBackup`; reminder refresh: `reminderRefreshTask`). Opening is
@@ -19,9 +20,13 @@ import { cleanUpLegacyWork } from '@ivy/core/background/legacyWorkCleanup';
 import { openAppDatabase, queryScalar } from '@ivy/core/db/database';
 import { connectQueryInvalidation } from '@ivy/core/query';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { followAppLock } from '@ivy/features/app-lock/appLock';
+import { followAppLock, useAppLock } from '@ivy/features/app-lock/appLock';
 import { registerReminderRefresh } from '@ivy/features/reminder/reminderRefreshTask';
-import { followTransactionReminders, scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
+import {
+  followTransactionReminders,
+  requestNotificationPermissionOnce,
+  scheduleTransactionReminders,
+} from '@ivy/features/reminder/transactionReminder';
 
 let starting: Promise<void> | null = null;
 
@@ -44,9 +49,27 @@ async function runStart(): Promise<void> {
   await openAppDatabase();
   if (remindersEnabled()) {
     scheduleTransactionReminders().catch((e: unknown) => console.warn('[startup] reminder scheduling failed', e));
+    whenUnlocked(() =>
+      requestNotificationPermissionOnce().catch((e: unknown) =>
+        console.warn('[startup] notification permission request failed', e),
+      ),
+    );
   }
   // also before onboarding: the task does nothing until it's done
   registerReminderRefresh().catch((e: unknown) => console.warn('[startup] reminder refresh registration failed', e));
+}
+
+/** Runs `work` now, or once the app is unlocked: no permission prompt over the lock screen / its system prompt. */
+function whenUnlocked(work: () => void): void {
+  if (!useAppLock.getState().locked) {
+    work();
+    return;
+  }
+  const off = useAppLock.subscribe((s) => {
+    if (s.locked) return;
+    off();
+    work();
+  });
 }
 
 export type AppStart =

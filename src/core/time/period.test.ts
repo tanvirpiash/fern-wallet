@@ -97,13 +97,14 @@ describe('period', () => {
       expect(toRange(month(3, null), 1).from).toEqual(local(2024, 3, 1));
     });
 
-    it('a from/to range is itself; last N runs from now − N to now; nothing is the current month', () => {
+    it('a from/to range is itself; last N runs from now − N to the end of today; nothing is the current month', () => {
       const range = FromToTimeRange({ from: local(2024, 1, 1), to: null });
       expect(toRange(TimePeriod({ fromToRange: range }), 5)).toBe(range);
+      // a transaction later today is in "the last 2 weeks" (Kotlin ended at now)
       expect(
         toRange(TimePeriod({ lastNRange: LastNTimeRange({ periodN: 2, periodType: IntervalType.WEEK }) }), 1),
       ).toEqual(
-        FromToTimeRange({ from: Instant.parse('2024-10-27T12:00:00Z'), to: Instant.parse('2024-11-10T12:00:00Z') }),
+        FromToTimeRange({ from: Instant.parse('2024-10-27T12:00:00Z'), to: local(2024, 11, 11).minusNanos(1) }),
       );
       expect(toRange(TimePeriod(), 1).from).toEqual(local(2024, 11, 1));
     });

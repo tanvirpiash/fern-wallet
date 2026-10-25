@@ -12,15 +12,23 @@
  */
 import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
 import { toLowerCaseLocal, isBlank, isNotBlank, toDoubleOrNull, toIntOrNull } from '@ivy/core/text';
-import { Instant, LocalDate, LocalDateTime, ZonedDateTime } from '@js-joda/core';
-import { nowLocal, today, toUTC } from '@ivy/core/time/clock';
+import { type Instant, LocalDateTime } from '@js-joda/core';
+import { toUTC } from '@ivy/core/time/clock';
+import {
+  type DayMonthOrder,
+  fileDayMonthOrder,
+  inferDayMonthOrder,
+  orderedPatterns,
+  parseCsvDate,
+  parseMoment,
+} from './csvDates';
 import * as Crypto from 'expo-crypto';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
+import { findAllIds as findAllTransactionIds, TransactionType } from '@ivy/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@ivy/core/colors';
 import { Money } from '@ivy/core/money/decimal';
-import { parseCsv } from '@ivy/core/csv/opencsv';
-import { transaction } from '@ivy/core/db/database';
+import { detectCsvSeparator, parseCsv } from '@ivy/core/csv/opencsv';
+import { type Db, transaction } from '@ivy/core/db/database';
 import type { ColumnMappings, CsvRow } from './columnMapping';
 import {
   createAccount,
@@ -104,6 +112,8 @@ interface ImportRowsOptions<Row> {
   readonly content: (row: Row) => readonly string[];
   readonly join?: (transactions: readonly ImportedTransaction[]) => JoinResult;
   readonly onProgress: ProgressListener;
+  /** the row's transaction id (Ivy / Fern exports), null when it has none: a row whose id exists is a duplicate */
+  readonly idOf?: (row: Row) => string | null;
 }
 
 /**
@@ -112,20 +122,37 @@ interface ImportRowsOptions<Row> {
  * once at the end instead of once per row.
  */
 export function importRows<Row>(rows: readonly Row[], options: ImportRowsOptions<Row>): Promise<ImportResult> {
-  return transaction(() => importRowsNow(rows, options));
+  return transaction((tx) => importRowsNow(rows, options, tx));
 }
 
-async function importRowsNow<Row>(rows: readonly Row[], options: ImportRowsOptions<Row>): Promise<ImportResult> {
+async function importRowsNow<Row>(
+  rows: readonly Row[],
+  options: ImportRowsOptions<Row>,
+  tx: Db,
+): Promise<ImportResult> {
   const rowsCount = rows.length;
-  const context = await createImportContext();
+  const context = await createImportContext(tx);
   const initialAccountsCount = context.accountsCount();
   const initialCategoriesCount = context.categoriesCount();
 
   const failedRows: FailedRow[] = [];
+  const duplicateRows: FailedRow[] = [];
   const mapped: ImportedTransaction[] = [];
+  // ids already in the wallet (deleted rows too) and those seen earlier in the file
+  const knownIds = options.idOf != null ? new Set(await findAllTransactionIds(tx)) : new Set<string>();
   for (const [index, row] of rows.entries()) {
     const progressPercent = rowsCount > 0 ? index / rowsCount : 0.0;
     options.onProgress(progressPercent / 2);
+
+    const id = options.idOf?.(row) ?? null;
+    if (id != null) {
+      if (knownIds.has(id)) {
+        // already imported (NOTE: Kotlin ignored the id column, so importing a file again duplicated every row)
+        duplicateRows.push({ index: index + 2, content: options.content(row) });
+        continue;
+      }
+      knownIds.add(id);
+    }
 
     const transaction = await options.mapRow(row, context);
     if (transaction == null) {
@@ -140,22 +167,25 @@ async function importRowsNow<Row>(rows: readonly Row[], options: ImportRowsOptio
   for (const [index, transaction] of transactions.entries()) {
     const progressPercent = rowsCount > 0 ? index / transactions.length : 0.0;
     options.onProgress(0.5 + progressPercent / 2);
-    await saveTransaction(transaction);
+    await saveTransaction(transaction, tx);
   }
 
   return {
-    rowsFound: rowsCount - mergedCount,
+    rowsFound: rowsCount - mergedCount - duplicateRows.length,
     transactionsImported: transactions.length,
     accountsImported: context.accountsCount() - initialAccountsCount,
     categoriesImported: context.categoriesCount() - initialCategoriesCount,
     failedRows,
+    duplicateRows,
   };
 }
 
-async function createImportContext(): Promise<ImportContext & { accountsCount(): number; categoriesCount(): number }> {
-  let accounts = await loadAccounts();
-  let categories = await loadCategories();
-  const baseCurrency = await loadBaseCurrency();
+async function createImportContext(
+  tx: Db,
+): Promise<ImportContext & { accountsCount(): number; categoriesCount(): number }> {
+  let accounts = await loadAccounts(tx);
+  let categories = await loadCategories(tx);
+  const baseCurrency = await loadBaseCurrency(tx);
   let newAccountColorIndex = 0;
   let newCategoryColorIndex = 0;
 
@@ -189,15 +219,12 @@ async function createImportContext(): Promise<ImportContext & { accountsCount():
       else if (toLowerCaseLocal(name).includes('revolut')) colorArgb = ARGB_IVY_DARK;
       else colorArgb = nextAccountColor();
 
-      const id = await createAccount({
-        name,
-        currency: accountCurrency(baseCurrency, currency),
-        color: colorArgb,
-        icon,
-        orderNum,
-      });
+      const id = await createAccount(
+        { name, currency: accountCurrency(baseCurrency, currency), color: colorArgb, icon, orderNum },
+        tx,
+      );
       if (id == null) return null;
-      accounts = await loadAccounts();
+      accounts = await loadAccounts(tx);
       return id;
     },
 
@@ -206,8 +233,8 @@ async function createImportContext(): Promise<ImportContext & { accountsCount():
       const existing = categories.find((it) => toLowerCaseLocal(name) === toLowerCaseLocal(it.name));
       if (existing != null) return existing;
 
-      const category = await createCategory({ name, color: color ?? nextCategoryColor(), icon, orderNum });
-      if (category != null) categories = await loadCategories();
+      const category = await createCategory({ name, color: color ?? nextCategoryColor(), icon, orderNum }, tx);
+      if (category != null) categories = await loadCategories(tx);
       return category;
     },
   };
@@ -240,45 +267,44 @@ function toInstant(dateTime: LocalDateTime): Instant {
   return toUTC(dateTime);
 }
 
-/**
- * A CSV timestamp with an offset or zone ("2023-01-15T14:30:00+01:00", "…Z", RFC 1123) is that moment; null when the
- * text has none. NOTE: Kotlin dropped the offset and read the wall clock in the device zone.
- */
-function parseMoment(text: string): Instant | null {
-  for (const format of [DateTimeFormatter.ISO_DATE_TIME, DateTimeFormatter.RFC_1123_DATE_TIME]) {
-    try {
-      return ZonedDateTime.parse(text, format).toInstant();
-    } catch {
-      // no offset / zone, or another format
-    }
-  }
-  return null;
-}
-
 // ---------------------------------------------------------------- import from another app (Kotlin `CSVImporter`)
 
 /**
- * Imports `csv` (an app's export, normalized) with that app's mapping. NOTE: like Kotlin (`failedRows.add` on a
- * persistent list), the result never lists failed rows here.
+ * Imports `csv` (an app's export, normalized) with that app's mapping. The rows that couldn't be imported are listed
+ * (NOTE: Kotlin's list was always empty here, `failedRows.add` on a persistent list).
  */
 export async function importSourceCsv(
   csv: string,
   rowMapping: RowMapping,
   onProgress: ProgressListener,
 ): Promise<ImportResult> {
-  const rows = parseCsv(csv, 1);
-  const result = await importRows(rows, {
-    mapRow: (row, context) => mapSourceRow(row, rowMapping, context),
+  // `,`, `;` or tab (NOTE: Kotlin read only `,`)
+  const rows = parseCsv(csv, 1, detectCsvSeparator(csv));
+  // one day / month order for the whole file: from its dates, else the device locale's
+  const order = fileDayMonthOrder(
+    rows.flatMap((row) => [extract(row, rowMapping.date), extract(row, rowMapping.dueDate)]),
+  );
+  return importRows(rows, {
+    mapRow: (row, context) => mapSourceRow(row, rowMapping, order, context),
     content: (row) => row,
     join: rowMapping.joinTransactions,
     onProgress,
+    idOf: (row) => csvTransactionId(row, rowMapping),
   });
-  return { ...result, failedRows: [] };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The row's transaction id (Ivy / Fern exports: the "ID" column), when it is a UUID. */
+function csvTransactionId(row: readonly string[], m: RowMapping): string | null {
+  const id = extract(row, m.id)?.trim() ?? null;
+  return id != null && UUID.test(id) ? id.toLowerCase() : null;
 }
 
 async function mapSourceRow(
   row: readonly string[],
   m: RowMapping,
+  order: DayMonthOrder,
   context: ImportContext,
 ): Promise<ImportedTransaction | null> {
   const type = mapType(row, m);
@@ -310,8 +336,11 @@ async function mapSourceRow(
       ? // date and time are separate columns: join them with a space
         `${extract(row, m.date)} ${extract(row, m.timeOnly)}`
       : extract(row, m.date),
+    order,
   );
-  const dueDate = mapDate(m, extract(row, m.dueDate));
+  const dueDate = mapDate(m, extract(row, m.dueDate), order);
+  // a date that doesn't parse (or an impossible day: 31/04) fails the row
+  if (dateTime === INVALID_DATE || dueDate === INVALID_DATE) return null;
   // Cannot save transactions without any date
   if (dateTime == null && dueDate == null) return null;
 
@@ -335,7 +364,8 @@ async function mapSourceRow(
   checkDecimal(toAmount ?? amount);
   return m.transformTransaction(
     {
-      id: newTransactionId(),
+      // the export's id keeps a re-import from duplicating it (NOTE: Kotlin always made a new one)
+      id: csvTransactionId(row, m) ?? newTransactionId(),
       type,
       amount,
       accountId,
@@ -434,7 +464,7 @@ const SUPPORTED_DATE_TIME_PATTERNS = [
   'MM-dd-yy HH:mm',
 ];
 
-const SUPPORTED_DATE_ONLY_PATTERNS = ['MM/dd/yyyy', 'yyyy-MM-dd', 'yyyy/MM/dd', 'dd/MM/yyyy'];
+const SUPPORTED_DATE_ONLY_PATTERNS = ['M/d/yyyy', 'yyyy-MM-dd', 'yyyy/MM/dd', 'd/M/yyyy', 'M-d-yyyy', 'd-M-yyyy'];
 
 const ISO_FORMATS = [
   DateTimeFormatter.ISO_DATE_TIME,
@@ -445,41 +475,29 @@ const ISO_FORMATS = [
   DateTimeFormatter.RFC_1123_DATE_TIME,
 ];
 
-/** The row's date: the mapping's formats first, then the supported patterns, then ISO; else one year ago. */
-function mapDate(m: RowMapping, dateString: string | null): Instant | null {
+const INVALID_DATE = 'invalid';
+
+/**
+ * The row's date: the mapping's formats first, then the supported patterns of the file's day / month order (a value
+ * that only reads the other way — a field above 12 — that way), then timestamps with an offset, then ISO. Null when there is no date, `INVALID_DATE` when it doesn't parse. NOTE: Kotlin
+ * tried day-first date-times but month-first dates (one file read both ways), resolved impossible days to the month's
+ * end and dated an unparseable value one year ago.
+ */
+function mapDate(m: RowMapping, dateString: string | null, order: DayMonthOrder): Instant | null | typeof INVALID_DATE {
   if (dateString == null || isBlank(dateString)) return null;
-  const local = mapLocalDate(m, dateString);
-  return local instanceof Instant ? local : toInstant(local);
-}
-
-function mapLocalDate(m: RowMapping, dateString: string): LocalDateTime | Instant {
-  if (m.dateOnlyFormat != null) {
+  const formats = [m.dateOnlyFormat, m.dateTimeFormat].flatMap((it) => (it != null ? [it] : []));
+  // a value that can only be read the other way ("15/1/2023" in a month-first file) is read that way
+  const ownOrder = inferDayMonthOrder([dateString]);
+  const orders = ownOrder != null && ownOrder !== order ? [order, ownOrder] : [order];
+  for (const pattern of [
+    ...formats,
+    ...orders.flatMap((it) => [
+      ...orderedPatterns(SUPPORTED_DATE_TIME_PATTERNS, it),
+      ...orderedPatterns(SUPPORTED_DATE_ONLY_PATTERNS, it),
+    ]),
+  ]) {
     try {
-      return parseDateOnly(dateString, m.dateOnlyFormat);
-    } catch (e) {
-      console.error(e); // e.printStackTrace()
-    }
-  }
-
-  if (m.dateTimeFormat != null) {
-    try {
-      return parseDateTime(dateString, m.dateTimeFormat);
-    } catch (e) {
-      console.error(e); // e.printStackTrace()
-    }
-  }
-
-  for (const pattern of SUPPORTED_DATE_TIME_PATTERNS) {
-    try {
-      return parseDateTime(dateString, pattern);
-    } catch {
-      // try the next one
-    }
-  }
-
-  for (const pattern of SUPPORTED_DATE_ONLY_PATTERNS) {
-    try {
-      return parseDateOnly(dateString, pattern);
+      return toInstant(parseCsvDate(dateString, pattern));
     } catch {
       // try the next one
     }
@@ -490,15 +508,14 @@ function mapLocalDate(m: RowMapping, dateString: string): LocalDateTime | Instan
 
   for (const format of ISO_FORMATS) {
     try {
-      return LocalDateTime.parse(dateString, format);
+      return toInstant(LocalDateTime.parse(dateString, format));
     } catch {
       // try the next one
     }
   }
 
   console.error(`Import: Cannot parse ${dateString}`);
-  // As a fallback set all transactions 1 year before now
-  return nowLocal().minusYears(1);
+  return INVALID_DATE;
 }
 
 /*
@@ -506,22 +523,6 @@ function mapLocalDate(m: RowMapping, dateString: string): LocalDateTime | Instan
  * shifted it by the device zone's offset (`convertLocalToUTC`, the offset *now*) and then converted it with the
  * device zone again, so an import landed one offset early (Dhaka: 6 hours) and an export → import didn't round-trip.
  */
-function parseDateOnly(text: string, dateFormat: string): LocalDateTime {
-  return LocalDate.parse(text, DateTimeFormatter.ofPattern(dateFormat).toJoda()).atTime(12, 0);
-}
-
-function parseDateTime(text: string, dateTimeFormat: string): LocalDateTime {
-  const parsed = LocalDateTime.parse(text, DateTimeFormatter.ofPattern(dateTimeFormat).toJoda());
-  return /(^|[^y])yy([^y]|$)/.test(dateTimeFormat) ? nearestCentury(parsed) : parsed;
-}
-
-/**
- * A 2-digit year ("yy", read as 2000–2099) in the century that puts it at most 20 years ahead of today, like
- * `SimpleDateFormat`: "99" → 1999, "24" → 2024. NOTE: Kotlin's `yy` read "99" as 2099.
- */
-function nearestCentury(dateTime: LocalDateTime): LocalDateTime {
-  return dateTime.year() > today().year() + 20 ? dateTime.minusYears(100) : dateTime;
-}
 
 /** `List<String>.extract(index)`: null for an unmapped or missing column. */
 function extract(row: readonly string[], index: number | null): string | null {
@@ -611,7 +612,7 @@ async function mapMappedRow(
     accountId,
     toAccountId,
     toAmount: toAmount ?? amount,
-    dateTime: toInstant(dateTime),
+    dateTime,
     dueDate: null,
     categoryId: category?.id ?? null,
     title: parseTitle(extractValue(row, f.title), f.title.metadata),
