@@ -2,7 +2,7 @@
  * The `accounts` table (Kotlin `AccountDao` + `WriteAccountDao`). `isSynced`/`isDeleted` are obsolete cloud-sync
  * columns kept for backwards compatibility.
  */
-import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 
 export const ACCOUNTS_TABLE = 'accounts';
@@ -68,20 +68,23 @@ export function toAccountRow(value: Account): AccountRow {
 
 // ---------------------------------------------------------------- reads (AccountDao)
 
-export async function findAll(deleted = false): Promise<Account[]> {
-  const rows = await queryAll<AccountRow>('SELECT * FROM accounts WHERE isDeleted = :deleted ORDER BY orderNum ASC', {
-    deleted,
-  });
+export async function findAll(deleted = false, db: Db = appDb): Promise<Account[]> {
+  const rows = await db.queryAll<AccountRow>(
+    'SELECT * FROM accounts WHERE isDeleted = :deleted ORDER BY orderNum ASC',
+    {
+      deleted,
+    },
+  );
   return rows.map(toAccount);
 }
 
-export async function findById(id: string): Promise<Account | null> {
-  const row = await queryFirst<AccountRow>('SELECT * FROM accounts WHERE id = :id', { id });
+export async function findById(id: string, db: Db = appDb): Promise<Account | null> {
+  const row = await db.queryFirst<AccountRow>('SELECT * FROM accounts WHERE id = :id', { id });
   return row == null ? null : toAccount(row);
 }
 
-export async function findMaxOrderNum(): Promise<number | null> {
-  return queryScalar<number>('SELECT MAX(orderNum) FROM accounts');
+export async function findMaxOrderNum(db: Db = appDb): Promise<number | null> {
+  return db.queryScalar<number>('SELECT MAX(orderNum) FROM accounts');
 }
 
 // ---------------------------------------------------------------- writes (WriteAccountDao)
@@ -89,13 +92,13 @@ export async function findMaxOrderNum(): Promise<number | null> {
 const UPSERT = upsertSql(ACCOUNTS_TABLE, COLUMNS, ['id']);
 
 /** `@Upsert` */
-export async function save(value: Account): Promise<void> {
-  await saveMany([value]);
+export async function save(value: Account, db: Db = appDb): Promise<void> {
+  await saveMany([value], db);
 }
 
 /** `@Upsert` (one transaction) */
-export async function saveMany(values: readonly Account[]): Promise<void> {
-  await executeMany(
+export async function saveMany(values: readonly Account[], db: Db = appDb): Promise<void> {
+  await db.executeMany(
     ACCOUNTS_TABLE,
     UPSERT,
     values.map((v) => {
@@ -105,10 +108,10 @@ export async function saveMany(values: readonly Account[]): Promise<void> {
   );
 }
 
-export async function deleteById(id: string): Promise<void> {
-  await execute('DELETE FROM accounts WHERE id = :id', { id });
+export async function deleteById(id: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM accounts WHERE id = :id', { id });
 }
 
-export async function deleteAll(): Promise<void> {
-  await execute('DELETE FROM accounts');
+export async function deleteAll(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM accounts');
 }

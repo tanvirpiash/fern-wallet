@@ -21,6 +21,9 @@ import {
   type NewLoanRecordData,
 } from './loanWrites';
 
+/** the handle of the flow's database transaction (its sync calls run inside it) */
+const TX = expect.objectContaining({ execute: expect.any(Function), transaction: expect.any(Function) });
+
 // The loan ↔ transaction sync has its own tests (`loanTransactions.test.ts`); here only the calls are checked.
 vi.mock('./loanTransactions', () => ({
   createAssociatedLoanTransaction: vi.fn(async () => undefined),
@@ -139,7 +142,7 @@ describe('loan writes', () => {
     const data = newLoan();
     await addLoan(data);
     const [saved] = await loans.findAll();
-    expect(loanSync.createAssociatedLoanTransaction).toHaveBeenCalledWith(data, saved?.id);
+    expect(loanSync.createAssociatedLoanTransaction).toHaveBeenCalledWith(data, saved?.id, TX);
 
     await addLoan(newLoan({ amount: -1 }));
     expect(loanSync.createAssociatedLoanTransaction).toHaveBeenCalledTimes(1);
@@ -157,8 +160,8 @@ describe('loan writes', () => {
     await editLoan(current, edited, true);
 
     expect(order).toEqual(['recalculate', 'transaction']);
-    expect(loanSync.recalculateLoanRecords).toHaveBeenCalledWith('a1', 'a2', 'l1');
-    expect(loanSync.editAssociatedLoanTransaction).toHaveBeenCalledWith(edited, true);
+    expect(loanSync.recalculateLoanRecords).toHaveBeenCalledWith('a1', 'a2', 'l1', TX);
+    expect(loanSync.editAssociatedLoanTransaction).toHaveBeenCalledWith(edited, true, TX);
     expect(await loans.findById('l1')).toEqual({ ...edited, isSynced: false });
   });
 
@@ -172,7 +175,7 @@ describe('loan writes', () => {
   it('removeLoan deletes its transactions and the loan', async () => {
     await loans.save(loan());
     expect(await removeLoan(loan())).toBe(true);
-    expect(loanSync.deleteAssociatedLoanTransactions).toHaveBeenCalledWith('l1');
+    expect(loanSync.deleteAssociatedLoanTransactions).toHaveBeenCalledWith('l1', TX);
     expect(await loans.findById('l1')).toBeNull();
   });
 
@@ -215,10 +218,12 @@ describe('loan writes', () => {
     expect(loanSync.convertedAmountForNewRecord).toHaveBeenCalledWith(data, 'a9');
     const [saved] = await loanRecords.findAllByLoanId('l1');
     expect(saved?.convertedAmount).toBe(42);
-    expect(loanSync.createAssociatedLoanRecordTransaction).toHaveBeenCalledWith(l, saved?.id, {
-      ...data,
-      convertedAmount: 42,
-    });
+    expect(loanSync.createAssociatedLoanRecordTransaction).toHaveBeenCalledWith(
+      l,
+      saved?.id,
+      { ...data, convertedAmount: 42 },
+      TX,
+    );
   });
 
   it('editLoanRecord recomputes the converted amount, syncs the transaction with the edited record, saves', async () => {
@@ -232,7 +237,7 @@ describe('loan writes', () => {
       reCalculateLoanAmount: true,
     });
     expect(loanSync.convertedAmountForEditedRecord).toHaveBeenCalledWith('a9', edited, original, true);
-    expect(loanSync.editAssociatedLoanRecordTransaction).toHaveBeenCalledWith(l, edited, false);
+    expect(loanSync.editAssociatedLoanRecordTransaction).toHaveBeenCalledWith(l, edited, false, TX);
     expect(await loanRecords.findById('r1')).toEqual({ ...edited, convertedAmount: 7, isSynced: false });
   });
 
@@ -240,6 +245,6 @@ describe('loan writes', () => {
     await loanRecords.save(record());
     await removeLoanRecord(record());
     expect(await loanRecords.findById('r1')).toBeNull();
-    expect(loanSync.deleteAssociatedLoanRecordTransaction).toHaveBeenCalledWith('r1');
+    expect(loanSync.deleteAssociatedLoanRecordTransaction).toHaveBeenCalledWith('r1', TX);
   });
 });

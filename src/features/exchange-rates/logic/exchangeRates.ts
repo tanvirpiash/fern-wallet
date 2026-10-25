@@ -7,13 +7,14 @@
  * column are neither trimmed nor upper-cased here, unlike the repository reads), so a differently written code finds
  * no rate and converts 1:1; an account without a currency isn't converted at all.
  */
+import { appDb, type Db } from '@ivy/core/db/database';
 import { findAll as findAllAccountRows } from '@ivy/features/accounts/data/accounts';
 import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
 import { findRate } from '../data/exchangeRates';
 
 /** base = BGN, currency = EUR => rate = 0.51 (Kotlin `exchangeRate`). */
-async function exchangeRate(baseCurrency: string, currency: string): Promise<number> {
-  const rate = await findRate(baseCurrency, currency);
+async function exchangeRate(baseCurrency: string, currency: string, db: Db = appDb): Promise<number> {
+  const rate = await findRate(baseCurrency, currency, db);
   if (rate == null) return 1.0;
   if (rate <= 0) return 1.0;
   return rate;
@@ -39,11 +40,12 @@ export async function convertAmount(
   amount: number,
   fromCurrency: string,
   toCurrency: string,
+  db: Db = appDb,
 ): Promise<number> {
   if (fromCurrency === toCurrency) return amount;
 
-  const amountBaseCurrency = amount / (await exchangeRate(baseCurrency, fromCurrency));
-  return amountBaseCurrency * (await exchangeRate(baseCurrency, toCurrency));
+  const amountBaseCurrency = amount / (await exchangeRate(baseCurrency, fromCurrency, db));
+  return amountBaseCurrency * (await exchangeRate(baseCurrency, toCurrency, db));
 }
 
 /** The stored `currency` of every (not deleted) account by id — Kotlin `accountDao.findAll()` as legacy accounts. */

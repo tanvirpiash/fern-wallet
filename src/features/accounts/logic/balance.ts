@@ -11,6 +11,7 @@
  *   account's normalized currency with the base currency as given;
  * - `walletIncomeExpense` converts with the account's currency as stored.
  */
+import { appDb, type Db } from '@ivy/core/db/database';
 import { Money } from '@ivy/core/money/decimal';
 import { currencyCode } from '@ivy/core/money/currency';
 import { exchange, exchangeOrZero } from '@ivy/core/money/exchange';
@@ -28,10 +29,14 @@ import { findAll, type Account } from '../data/accounts';
 import type { ValidAccount } from './accounts';
 
 /** Kotlin `AccTrnsAct`: the account's transactions dated in `range`, then the ones to it. */
-export async function accountTransactions(accountId: string, range: ClosedTimeRange): Promise<Transaction[]> {
+export async function accountTransactions(
+  accountId: string,
+  range: ClosedTimeRange,
+  db: Db = appDb,
+): Promise<Transaction[]> {
   return [
-    ...(await findByAccountAndBetween(accountId, range.from, range.to)),
-    ...(await findToAccountAndBetween(accountId, range.from, range.to)),
+    ...(await findByAccountAndBetween(accountId, range.from, range.to, db)),
+    ...(await findToAccountAndBetween(accountId, range.from, range.to, db)),
   ];
 }
 
@@ -52,8 +57,12 @@ function balanceValue(t: Transaction, accountId: string): Money {
 }
 
 /** Kotlin `CalcAccBalanceAct`: the balance of the account's transactions in `range` (all time by default). */
-export async function accountBalance(accountId: string, range: ClosedTimeRange | null = null): Promise<Money> {
-  const transactions = await accountTransactions(accountId, range ?? allTimeRange());
+export async function accountBalance(
+  accountId: string,
+  range: ClosedTimeRange | null = null,
+  db: Db = appDb,
+): Promise<Money> {
+  const transactions = await accountTransactions(accountId, range ?? allTimeRange(), db);
   return Money.sum(transactions, (it) => balanceValue(it, accountId));
 }
 

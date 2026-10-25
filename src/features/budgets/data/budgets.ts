@@ -2,7 +2,7 @@
  * The `budgets` table (Kotlin `BudgetDao` + `WriteBudgetDao`). Category/account ids are stored comma-separated in
  * `categoryIdsSerialized`/`accountIdsSerialized`. `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
-import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 
 export const BUDGETS_TABLE = 'budgets';
@@ -59,26 +59,26 @@ export function toBudgetRow(value: Budget): BudgetRow {
 
 // ---------------------------------------------------------------- reads (BudgetDao)
 
-export async function findAll(): Promise<Budget[]> {
-  const rows = await queryAll<BudgetRow>('SELECT * FROM budgets WHERE isDeleted = 0 ORDER BY orderId ASC');
+export async function findAll(db: Db = appDb): Promise<Budget[]> {
+  const rows = await db.queryAll<BudgetRow>('SELECT * FROM budgets WHERE isDeleted = 0 ORDER BY orderId ASC');
   return rows.map(toBudget);
 }
 
-export async function findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Promise<Budget[]> {
-  const rows = await queryAll<BudgetRow>('SELECT * FROM budgets WHERE isSynced = :synced AND isDeleted = :deleted', {
+export async function findByIsSyncedAndIsDeleted(synced: boolean, deleted = false, db: Db = appDb): Promise<Budget[]> {
+  const rows = await db.queryAll<BudgetRow>('SELECT * FROM budgets WHERE isSynced = :synced AND isDeleted = :deleted', {
     synced,
     deleted,
   });
   return rows.map(toBudget);
 }
 
-export async function findById(id: string): Promise<Budget | null> {
-  const row = await queryFirst<BudgetRow>('SELECT * FROM budgets WHERE id = :id', { id });
+export async function findById(id: string, db: Db = appDb): Promise<Budget | null> {
+  const row = await db.queryFirst<BudgetRow>('SELECT * FROM budgets WHERE id = :id', { id });
   return row == null ? null : toBudget(row);
 }
 
-export async function findMaxOrderNum(): Promise<number | null> {
-  return queryScalar<number>('SELECT MAX(orderId) FROM budgets');
+export async function findMaxOrderNum(db: Db = appDb): Promise<number | null> {
+  return db.queryScalar<number>('SELECT MAX(orderId) FROM budgets');
 }
 
 // ---------------------------------------------------------------- writes (WriteBudgetDao)
@@ -86,13 +86,13 @@ export async function findMaxOrderNum(): Promise<number | null> {
 const UPSERT = upsertSql(BUDGETS_TABLE, COLUMNS, ['id']);
 
 /** `@Upsert` */
-export async function save(value: Budget): Promise<void> {
-  await saveMany([value]);
+export async function save(value: Budget, db: Db = appDb): Promise<void> {
+  await saveMany([value], db);
 }
 
 /** `@Upsert` (one transaction) */
-export async function saveMany(values: readonly Budget[]): Promise<void> {
-  await executeMany(
+export async function saveMany(values: readonly Budget[], db: Db = appDb): Promise<void> {
+  await db.executeMany(
     BUDGETS_TABLE,
     UPSERT,
     values.map((v) => {
@@ -102,10 +102,10 @@ export async function saveMany(values: readonly Budget[]): Promise<void> {
   );
 }
 
-export async function deleteById(id: string): Promise<void> {
-  await execute('DELETE FROM budgets WHERE id = :id', { id });
+export async function deleteById(id: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM budgets WHERE id = :id', { id });
 }
 
-export async function deleteAll(): Promise<void> {
-  await execute('DELETE FROM budgets');
+export async function deleteAll(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM budgets');
 }

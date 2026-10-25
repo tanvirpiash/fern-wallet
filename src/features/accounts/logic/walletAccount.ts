@@ -3,6 +3,7 @@
  * it to a new value, and the account's upcoming / overdue planned payments of a period.
  */
 import * as Crypto from 'expo-crypto';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { currencyCode } from '@ivy/core/money/currency';
 import { nowInstant, startOfToday } from '@ivy/core/time/clock';
 import { type FromToTimeRange, rangeFrom, overdueTo, rangeTo, upcomingFrom } from '@ivy/core/time/period';
@@ -22,7 +23,7 @@ import { accountBalance } from './balance';
  * currency — a set currency that isn't a valid code fails the mapping (no base-currency fallback); only a missing one
  * becomes the base currency. Deleted rows aren't rejected. Null = `Either.Left`.
  */
-export async function toDomainAccountStrict(account: Account): Promise<ValidAccount | null> {
+export async function toDomainAccountStrict(account: Account, db: Db = appDb): Promise<ValidAccount | null> {
   const name = notBlankTrimmed(account.name);
   if (name == null) return null;
   let currency: string | null;
@@ -30,7 +31,7 @@ export async function toDomainAccountStrict(account: Account): Promise<ValidAcco
     currency = currencyCode(account.currency);
     if (currency == null) return null;
   } else {
-    currency = await getBaseCurrency();
+    currency = await getBaseCurrency(db);
   }
   return { ...account, name, currency, icon: iconAsset(account.icon) };
 }
@@ -39,11 +40,11 @@ export async function toDomainAccountStrict(account: Account): Promise<ValidAcco
  * Kotlin `calculateAccountBalance(account)`: the account's balance now (all time); 0 when the account doesn't map
  * (blank name, invalid currency).
  */
-export async function calculateAccountBalance(account: Account): Promise<number> {
-  const valid = await toDomainAccountStrict(account);
+export async function calculateAccountBalance(account: Account, db: Db = appDb): Promise<number> {
+  const valid = await toDomainAccountStrict(account, db);
   if (valid == null) return 0.0;
   // Kotlin went through `AccountDataAct`, whose balance is `CalcAccBalanceAct`'s (= `accountBalance`, all time)
-  return (await accountBalance(valid.id)).toNumber();
+  return (await accountBalance(valid.id, null, db)).toNumber();
 }
 
 /**
@@ -55,16 +56,17 @@ export async function adjustBalance(
   actualBalance: number | null,
   newBalance: number,
   adjustTransactionTitle: string = 'Adjust balance',
+  db: Db = appDb,
 ): Promise<void> {
-  const ab = actualBalance ?? (await calculateAccountBalance(account));
+  const ab = actualBalance ?? (await calculateAccountBalance(account, db));
   const diff = ab - newBalance;
 
   if (diff < 0) {
     // add income
-    await writeTransaction(adjustment(TransactionType.INCOME, account.id, Math.abs(diff), adjustTransactionTitle));
+    await writeTransaction(adjustment(TransactionType.INCOME, account.id, Math.abs(diff), adjustTransactionTitle), db);
   } else if (diff > 0) {
     // add expense
-    await writeTransaction(adjustment(TransactionType.EXPENSE, account.id, Math.abs(diff), adjustTransactionTitle));
+    await writeTransaction(adjustment(TransactionType.EXPENSE, account.id, Math.abs(diff), adjustTransactionTitle), db);
   }
 }
 

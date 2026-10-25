@@ -5,6 +5,7 @@
  * trimmed + lower case (null when invalid). Writes store an account the way `toEntity` did (`isSynced = true`,
  * `isDeleted = false`).
  */
+import { appDb, type Db } from '@ivy/core/db/database';
 import { currencyCode } from '@ivy/core/money/currency';
 import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
 import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
@@ -37,38 +38,38 @@ export function accountRow(account: Account): Account {
 }
 
 /** Kotlin `AccountRepository.findAll()`: the valid accounts by `orderNum`. */
-export async function findAllAccounts(): Promise<ValidAccount[]> {
-  const [rows, baseCurrency] = await Promise.all([accounts.findAll(), getBaseCurrency()]);
+export async function findAllAccounts(db: Db = appDb): Promise<ValidAccount[]> {
+  const [rows, baseCurrency] = await Promise.all([accounts.findAll(false, db), getBaseCurrency(db)]);
   return rows.flatMap((row) => toValidAccount(row, baseCurrency) ?? []);
 }
 
 /** The valid accounts by id (what `AccountRepository.findById` finds). */
-export async function validAccountsById(): Promise<Map<string, ValidAccount>> {
-  return new Map((await findAllAccounts()).map((it) => [it.id, it]));
+export async function validAccountsById(db: Db = appDb): Promise<Map<string, ValidAccount>> {
+  return new Map((await findAllAccounts(db)).map((it) => [it.id, it]));
 }
 
 /** Kotlin `AccountRepository.findById(id)` */
-export async function findAccount(id: string): Promise<ValidAccount | null> {
-  const row = await accounts.findById(id);
-  return row != null ? toValidAccount(row, await getBaseCurrency()) : null;
+export async function findAccount(id: string, db: Db = appDb): Promise<ValidAccount | null> {
+  const row = await accounts.findById(id, db);
+  return row != null ? toValidAccount(row, await getBaseCurrency(db)) : null;
 }
 
 /** Kotlin `AccountRepository.save(account)` */
-export async function saveAccount(account: Account): Promise<void> {
-  await accounts.save(accountRow(account));
+export async function saveAccount(account: Account, db: Db = appDb): Promise<void> {
+  await accounts.save(accountRow(account), db);
 }
 
 /** Kotlin `AccountRepository.saveMany(accounts)` */
-export async function saveAccounts(values: readonly Account[]): Promise<void> {
-  await accounts.saveMany(values.map(accountRow));
+export async function saveAccounts(values: readonly Account[], db: Db = appDb): Promise<void> {
+  await accounts.saveMany(values.map(accountRow), db);
 }
 
 /** Kotlin `AccountRepository.deleteById(id)` */
-export async function deleteAccount(id: string): Promise<void> {
-  await accounts.deleteById(id);
+export async function deleteAccount(id: string, db: Db = appDb): Promise<void> {
+  await accounts.deleteById(id, db);
 }
 
 /** Kotlin `AccountRepository.deleteAll()` */
-export async function deleteAllAccounts(): Promise<void> {
-  await accounts.deleteAll();
+export async function deleteAllAccounts(db: Db = appDb): Promise<void> {
+  await accounts.deleteAll(db);
 }

@@ -17,7 +17,7 @@
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
-import { transaction } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { incrementDate } from '@ivy/core/time/period';
 import * as transactions from '@ivy/features/transactions/data/transactions';
 import { findByRecurringRuleId, writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
@@ -34,31 +34,31 @@ function required<T>(value: T | null, name: string): T {
 }
 
 /** Kotlin `generate(rule)` */
-export async function generatePlannedPayments(rule: PlannedPaymentRule): Promise<void> {
-  await transaction(async () => {
+export async function generatePlannedPayments(rule: PlannedPaymentRule, db: Db = appDb): Promise<void> {
+  await db.transaction(async (tx) => {
     // delete all not happened transactions
-    await transactions.deletedByRecurringRuleIdAndNoDateTime(rule.id);
+    await transactions.deletedByRecurringRuleIdAndNoDateTime(rule.id, tx);
 
     if (rule.oneTime) {
-      await generateOneTime(rule);
+      await generateOneTime(rule, tx);
     } else {
-      await generateRecurring(rule);
+      await generateRecurring(rule, tx);
     }
   });
 }
 
-async function generateOneTime(rule: PlannedPaymentRule): Promise<void> {
-  const trns = await findByRecurringRuleId(rule.id);
+async function generateOneTime(rule: PlannedPaymentRule, tx: Db): Promise<void> {
+  const trns = await findByRecurringRuleId(rule.id, tx);
   if (trns.length === 0) {
-    await generateTransaction(rule, required(rule.startDate, 'startDate'));
+    await generateTransaction(rule, required(rule.startDate, 'startDate'), tx);
   }
 }
 
-async function generateRecurring(rule: PlannedPaymentRule): Promise<void> {
+async function generateRecurring(rule: PlannedPaymentRule, tx: Db): Promise<void> {
   const startDate = required(rule.startDate, 'startDate');
   const endDate = startDate.plusSeconds(GENERATION_SECONDS);
 
-  const trns = await findByRecurringRuleId(rule.id);
+  const trns = await findByRecurringRuleId(rule.id, tx);
   let trnsToSkip = trns.length;
 
   let generatedTransactions = 0;
@@ -72,7 +72,7 @@ async function generateRecurring(rule: PlannedPaymentRule): Promise<void> {
       trnsToSkip--;
     } else {
       // generate transaction
-      await generateTransaction(rule, date);
+      await generateTransaction(rule, date, tx);
       generatedTransactions++;
     }
 
@@ -81,25 +81,28 @@ async function generateRecurring(rule: PlannedPaymentRule): Promise<void> {
   }
 }
 
-async function generateTransaction(rule: PlannedPaymentRule, dueDate: Instant): Promise<void> {
-  await writeTransaction({
-    accountId: rule.accountId,
-    type: rule.type,
-    amount: rule.amount,
-    toAccountId: null,
-    toAmount: rule.amount,
-    title: rule.title,
-    description: rule.description,
-    dateTime: null,
-    categoryId: rule.categoryId,
-    dueDate,
-    recurringRuleId: rule.id,
-    paidForDateTime: null,
-    attachmentUrl: null,
-    loanId: null,
-    loanRecordId: null,
-    isSynced: false,
-    isDeleted: false,
-    id: Crypto.randomUUID(),
-  });
+async function generateTransaction(rule: PlannedPaymentRule, dueDate: Instant, tx: Db): Promise<void> {
+  await writeTransaction(
+    {
+      accountId: rule.accountId,
+      type: rule.type,
+      amount: rule.amount,
+      toAccountId: null,
+      toAmount: rule.amount,
+      title: rule.title,
+      description: rule.description,
+      dateTime: null,
+      categoryId: rule.categoryId,
+      dueDate,
+      recurringRuleId: rule.id,
+      paidForDateTime: null,
+      attachmentUrl: null,
+      loanId: null,
+      loanRecordId: null,
+      isSynced: false,
+      isDeleted: false,
+      id: Crypto.randomUUID(),
+    },
+    tx,
+  );
 }

@@ -8,6 +8,9 @@
  * - Queries keep the Kotlin app's SQL with `:name` parameters (a list argument expands to `(:ids_0, :ids_1, …)`).
  * - Writes are serialized and announce the tables they touch (`onTablesChanged`), which drives screen refreshes;
  *   a `transaction` announces its tables once it committed / rolled back.
+ * - `transaction(async (tx) => …)` passes a handle: only what runs through `tx` is part of the transaction. Writes
+ *   and reads through `appDb` (the module-level functions) from elsewhere wait until it ended, so an unrelated write
+ *   is never rolled back with it and no read sees its uncommitted rows (see `appDb`).
  *   NOTE: expo-sqlite's `addDatabaseChangeListener` isn't used: it fires once per row (floods during a backup
  *   import) and SQLite's update hook skips `DELETE FROM t` without a WHERE clause.
  */
@@ -194,116 +197,244 @@ export function bindNamed(sql: string, params: Params): { sql: string; args: Rec
   return { sql: out, args };
 }
 
-// ---------------------------------------------------------------- reads
+// ---------------------------------------------------------------- handles
 
-export async function queryAll<T = Row>(sql: string, params: Params = {}): Promise<T[]> {
+/**
+ * Reads and writes the database: `appDb` (= the module-level `queryAll`, `execute`, … below) or the handle
+ * `transaction` passes to its function (`tx`), whose reads and writes are part of that transaction.
+ */
+export interface Db {
+  queryAll<T = Row>(sql: string, params?: Params): Promise<T[]>;
+  queryFirst<T = Row>(sql: string, params?: Params): Promise<T | null>;
+  /** The first column of the first row (`SELECT COUNT(*) …`, `SELECT MAX(orderNum) …`). */
+  queryScalar<T extends string | number | null>(sql: string, params?: Params): Promise<T | null>;
+  /** The first column of every row (`SELECT id FROM …`). */
+  queryColumn<T>(sql: string, params?: Params): Promise<T[]>;
+  /** One write statement (`INSERT`/`UPDATE`/`DELETE`); announces its table. */
+  execute(sql: string, params?: Params): Promise<void>;
+  /** Runs `sql` once per row of positional `rows`, all or nothing; announces `table`. */
+  executeMany(table: string, sql: string, rows: readonly SQLiteBindValue[][]): Promise<void>;
+  /** Deletes every row of `tables`, all or nothing. */
+  clearTables(tables: readonly string[]): Promise<void>;
+  /** Runs `fn` in one transaction; on a transaction's handle `fn` simply becomes part of that transaction. */
+  transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T>;
+}
+
+// ---------------------------------------------------------------- statements on the connection
+
+async function rawQueryAll<T>(sql: string, params: Params): Promise<T[]> {
   const b = bindNamed(sql, params);
   return getDb().getAllAsync<T>(b.sql, b.args);
 }
 
-export async function queryFirst<T = Row>(sql: string, params: Params = {}): Promise<T | null> {
+async function rawQueryFirst<T>(sql: string, params: Params): Promise<T | null> {
   const b = bindNamed(sql, params);
   return (await getDb().getFirstAsync<T>(b.sql, b.args)) ?? null;
-}
-
-/** The first column of the first row (`SELECT COUNT(*) …`, `SELECT MAX(orderNum) …`). */
-export async function queryScalar<T extends string | number | null>(
-  sql: string,
-  params: Params = {},
-): Promise<T | null> {
-  const row = await queryFirst<Row>(sql, params);
-  return row == null ? null : ((Object.values(row)[0] ?? null) as T | null);
-}
-
-/** The first column of every row (`SELECT id FROM …`). */
-export async function queryColumn<T>(sql: string, params: Params = {}): Promise<T[]> {
-  const rows = await queryAll<Row>(sql, params);
-  return rows.map((r) => Object.values(r)[0] as T);
-}
-
-// ---------------------------------------------------------------- writes
-
-let writeQueue: Promise<unknown> = Promise.resolve();
-/** >0 while a `transaction` runs: its writes don't queue behind it (SQLite has no nested BEGIN). */
-let transactionDepth = 0;
-
-/** Runs `fn` after every earlier write (one write at a time). */
-function serialized<T>(fn: () => Promise<T>): Promise<T> {
-  if (transactionDepth > 0) return fn();
-  const result = writeQueue.then(fn, fn);
-  writeQueue = result.catch(() => undefined);
-  return result;
 }
 
 const WRITE_TABLE_RE =
   /^\s*(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM)\s+[`"]?(\w+)/i;
 
-/** One write statement (`INSERT`/`UPDATE`/`DELETE`); announces its table. */
-export async function execute(sql: string, params: Params = {}): Promise<void> {
+/** Runs one write statement; the table it wrote (null when the statement names none). */
+async function rawExecute(sql: string, params: Params): Promise<string | null> {
   const b = bindNamed(sql, params);
-  await serialized(() => getDb().runAsync(b.sql, b.args));
-  const table = WRITE_TABLE_RE.exec(sql)?.[1];
-  if (table) notifyTablesChanged([table]);
+  await getDb().runAsync(b.sql, b.args);
+  return WRITE_TABLE_RE.exec(sql)?.[1] ?? null;
 }
 
-/** Runs `sql` once per row of positional `rows` in one transaction; announces `table`. */
-export async function executeMany(table: string, sql: string, rows: readonly SQLiteBindValue[][]): Promise<void> {
-  if (rows.length === 0) return;
-  await serialized(async () => {
-    const db = getDb();
-    const stmt = await db.prepareAsync(sql);
-    try {
-      const run = async () => {
-        for (const r of rows) await stmt.executeAsync(r);
-      };
-      if (transactionDepth > 0) await run();
-      else await db.withTransactionAsync(run);
-    } finally {
-      await stmt.finalizeAsync();
-    }
-  });
-  notifyTablesChanged([table]);
+async function rawExecuteMany(sql: string, rows: readonly SQLiteBindValue[][]): Promise<void> {
+  const stmt = await getDb().prepareAsync(sql);
+  try {
+    for (const r of rows) await stmt.executeAsync(r);
+  } finally {
+    await stmt.finalizeAsync();
+  }
 }
 
-/** Deletes every row of `tables` (one transaction). */
-export async function clearTables(tables: readonly string[]): Promise<void> {
-  await serialized(async () => {
-    const db = getDb();
-    const run = async () => {
-      for (const t of tables) await db.execAsync(`DELETE FROM \`${t}\``);
-    };
-    if (transactionDepth > 0) await run();
-    else await db.withTransactionAsync(run);
-  });
-  notifyTablesChanged(tables);
+async function rawClearTables(tables: readonly string[]): Promise<void> {
+  for (const t of tables) await getDb().execAsync(`DELETE FROM \`${t}\``);
+}
+
+type Readers = Pick<Db, 'queryAll' | 'queryFirst' | 'queryScalar' | 'queryColumn'>;
+
+/** The reads of a handle; each one first awaits `before()`. */
+function readers(before: () => Promise<void>): Readers {
+  const queryAll = async <T = Row>(sql: string, params: Params = {}): Promise<T[]> => {
+    await before();
+    return rawQueryAll<T>(sql, params);
+  };
+  const queryFirst = async <T = Row>(sql: string, params: Params = {}): Promise<T | null> => {
+    await before();
+    return rawQueryFirst<T>(sql, params);
+  };
+  return {
+    queryAll,
+    queryFirst,
+    queryScalar: async <T extends string | number | null>(sql: string, params: Params = {}): Promise<T | null> => {
+      const row = await queryFirst<Row>(sql, params);
+      return row == null ? null : ((Object.values(row)[0] ?? null) as T | null);
+    },
+    queryColumn: async <T>(sql: string, params: Params = {}): Promise<T[]> => {
+      const rows = await queryAll<Row>(sql, params);
+      return rows.map((r) => Object.values(r)[0] as T);
+    },
+  };
+}
+
+// ---------------------------------------------------------------- transactions
+
+interface RunningTransaction {
+  /**
+   * Legacy (a function without the `tx` parameter — the CSV importer): every `appDb` read / write joins it, also
+   * unrelated ones, like before the handle existed.
+   */
+  readonly shared: boolean;
+  /** resolves once it committed / rolled back */
+  readonly ended: Promise<void>;
+  readonly handle: Db;
+}
+
+/** The transaction that runs now (at most one: transactions and `appDb` writes are serialized). */
+let running: RunningTransaction | null = null;
+
+/** Write queue: one write (statement or transaction) at a time. */
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function serialized<T>(fn: () => Promise<T>): Promise<T> {
+  const result = writeQueue.then(fn, fn);
+  writeQueue = result.catch(() => undefined);
+  return result;
+}
+
+/** The running legacy transaction, which `appDb` calls join. */
+function sharedTransaction(): RunningTransaction | null {
+  return running?.shared === true ? running : null;
+}
+
+/** Waits until no (handle-based) transaction runs: its rows are only visible to its own handle once committed. */
+async function outsideTransactions(): Promise<void> {
+  for (let tx = running; tx != null && !tx.shared; tx = running) await tx.ended;
+}
+
+/** The `tx` of one transaction: its statements run inside it; using it after the transaction ended throws. */
+function transactionHandle(state: { open: boolean; readonly tables: Set<string> }): Db {
+  const assertOpen = async () => {
+    if (!state.open) throw new Error('The transaction of this handle has ended (a write that was not awaited?).');
+  };
+  const wrote = (tables: Iterable<string>) => {
+    for (const t of tables) state.tables.add(t.toLowerCase());
+  };
+  const handle: Db = {
+    ...readers(assertOpen),
+    async execute(sql, params = {}) {
+      await assertOpen();
+      const table = await rawExecute(sql, params);
+      if (table != null) wrote([table]);
+    },
+    async executeMany(table, sql, rows) {
+      await assertOpen();
+      if (rows.length === 0) return;
+      await rawExecuteMany(sql, rows);
+      wrote([table]);
+    },
+    async clearTables(tables) {
+      await assertOpen();
+      await rawClearTables(tables);
+      wrote(tables);
+    },
+    async transaction(fn) {
+      await assertOpen();
+      return fn(handle);
+    },
+  };
+  return handle;
 }
 
 /**
- * Runs `fn` in one transaction, after earlier writes; its writes are committed (or rolled back) together. The tables
- * it wrote are announced once it ended: announced right away, the queries re-read rows that weren't committed yet
- * (same connection) — and kept showing them when the transaction was rolled back — and refetched once per row
- * (thousands of refetches during a CSV import).
+ * BEGIN … COMMIT (ROLLBACK when `fn` throws) after the earlier writes. The tables it wrote are announced once it
+ * ended: announced right away, the queries re-read rows that weren't committed yet — and kept showing them when the
+ * transaction was rolled back — and refetched once per row (thousands of refetches during an import).
  */
-export function transaction<T>(fn: () => Promise<T>): Promise<T> {
-  if (transactionDepth > 0) return fn();
+function runTransaction<T>(fn: (tx: Db) => Promise<T>, shared: boolean): Promise<T> {
   return serialized(async () => {
-    const db = getDb();
-    await db.execAsync('BEGIN');
-    transactionDepth++;
+    const state = { open: true, tables: new Set<string>() };
+    let end: () => void = () => undefined;
+    const ended = new Promise<void>((resolve) => {
+      end = resolve;
+    });
+    const tx: RunningTransaction = { shared, ended, handle: transactionHandle(state) };
+    running = tx;
     try {
-      const result = await fn();
-      transactionDepth--;
-      await db.execAsync('COMMIT');
-      return result;
-    } catch (e) {
-      transactionDepth--;
-      await db.execAsync('ROLLBACK');
-      throw e;
+      await getDb().execAsync('BEGIN');
+      try {
+        const result = await fn(tx.handle);
+        state.open = false;
+        await getDb().execAsync('COMMIT');
+        return result;
+      } catch (e) {
+        state.open = false;
+        await getDb()
+          .execAsync('ROLLBACK')
+          .catch(() => undefined);
+        throw e;
+      }
     } finally {
-      announcePending();
+      state.open = false;
+      running = null;
+      end();
+      announce(state.tables);
     }
   });
 }
+
+// ---------------------------------------------------------------- the app's handle
+
+/**
+ * The database outside of a transaction. Its writes are serialized (one at a time, after a running transaction) and
+ * announce their tables right away; its reads wait while a transaction runs — on one connection a read would see
+ * that transaction's uncommitted rows (SQLite has no per-statement isolation within a connection), which may still
+ * be rolled back.
+ *
+ * A function inside `transaction(async (tx) => …)` must read and write through `tx` (pass it down: the data / logic
+ * functions take an optional `db: Db = appDb` last): an `appDb` call there would wait for its own transaction to end
+ * (deadlock).
+ */
+export const appDb: Db = {
+  ...readers(outsideTransactions),
+  async execute(sql, params = {}) {
+    const shared = sharedTransaction();
+    if (shared != null) return shared.handle.execute(sql, params);
+    const table = await serialized(() => rawExecute(sql, params));
+    if (table != null) announce([table]);
+  },
+  async executeMany(table, sql, rows) {
+    if (rows.length === 0) return;
+    await appDb.transaction((tx) => tx.executeMany(table, sql, rows));
+  },
+  async clearTables(tables) {
+    await appDb.transaction((tx) => tx.clearTables(tables));
+  },
+  /**
+   * Runs `fn(tx)` in one transaction (all or nothing), after earlier writes; its tables are announced once it ended.
+   * NOTE: a `fn` that declares no parameter is a legacy shared transaction (`RunningTransaction.shared`): only the
+   * CSV importer still does that (tested in `database.test.ts`).
+   */
+  transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
+    const shared = sharedTransaction();
+    if (shared != null) return fn(shared.handle);
+    return runTransaction(fn, fn.length === 0);
+  },
+};
+
+// the module-level functions = `appDb`
+export const queryAll: Db['queryAll'] = appDb.queryAll;
+export const queryFirst: Db['queryFirst'] = appDb.queryFirst;
+export const queryScalar: Db['queryScalar'] = appDb.queryScalar;
+export const queryColumn: Db['queryColumn'] = appDb.queryColumn;
+export const execute: Db['execute'] = appDb.execute;
+export const executeMany: Db['executeMany'] = appDb.executeMany;
+export const clearTables: Db['clearTables'] = appDb.clearTables;
+export const transaction: Db['transaction'] = appDb.transaction;
 
 // ---------------------------------------------------------------- change notifications
 
@@ -316,22 +447,8 @@ export function onTablesChanged(listener: TablesListener): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Tables written inside the running `transaction`, announced when it ends. */
-const pendingTables = new Set<string>();
-
-export function notifyTablesChanged(tables: Iterable<string>): void {
+function announce(tables: Iterable<string>): void {
   const set = new Set(Array.from(tables, (t) => t.toLowerCase()));
   if (set.size === 0) return;
-  if (transactionDepth > 0) {
-    for (const t of set) pendingTables.add(t);
-    return;
-  }
   for (const l of listeners) l(set);
-}
-
-function announcePending(): void {
-  if (pendingTables.size === 0) return;
-  const tables = new Set(pendingTables);
-  pendingTables.clear();
-  for (const l of listeners) l(tables);
 }

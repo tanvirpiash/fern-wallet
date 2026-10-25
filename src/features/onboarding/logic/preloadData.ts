@@ -52,13 +52,13 @@ export async function preloadAccounts(): Promise<void> {
     { name: t('cash'), color: Green, icon: 'cash', orderNum: 0.0 },
     { name: t('bank'), color: IvyDark, icon: 'bank', orderNum: 1.0 },
   ];
-  await transaction(async () => {
+  await transaction(async (tx) => {
     for (const it of defaults) {
       const account = toValidAccount(
         { ...it, currency: null, includeInBalance: true, isSynced: false, isDeleted: false, id: Crypto.randomUUID() },
         baseCurrency,
       );
-      if (account != null) await saveAccount(account);
+      if (account != null) await saveAccount(account, tx);
     }
   });
 }
@@ -99,19 +99,22 @@ function preloadCategoriesCreateData(): CreateCategoryData[] {
 /** Kotlin `preloadCategories()`: the default categories, ordered 0, 1, 2, … */
 export async function preloadCategories(): Promise<void> {
   let categoryOrderNum = 0.0;
-  await transaction(async () => {
+  await transaction(async (tx) => {
     for (const data of preloadCategoriesCreateData()) {
       const name = notBlankTrimmed(data.name);
       if (name == null) continue;
-      await saveCategory({
-        name,
-        color: data.color,
-        icon: iconAsset(data.icon),
-        orderNum: categoryOrderNum++,
-        isSynced: true,
-        isDeleted: false,
-        id: Crypto.randomUUID(),
-      });
+      await saveCategory(
+        {
+          name,
+          color: data.color,
+          icon: iconAsset(data.icon),
+          orderNum: categoryOrderNum++,
+          isSynced: true,
+          isDeleted: false,
+          id: Crypto.randomUUID(),
+        },
+        tx,
+      );
     }
   });
 }

@@ -4,7 +4,7 @@
  * `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
 import type { Instant } from '@js-joda/core';
-import { execute, executeMany, queryAll, queryFirst } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
 
@@ -90,29 +90,33 @@ function toLoanRecords(rows: readonly LoanRecordRow[]): LoanRecord[] {
 
 // ---------------------------------------------------------------- reads (LoanRecordDao)
 
-export async function findAll(): Promise<LoanRecord[]> {
+export async function findAll(db: Db = appDb): Promise<LoanRecord[]> {
   return toLoanRecords(
-    await queryAll<LoanRecordRow>('SELECT * FROM loan_records WHERE isDeleted = 0 ORDER BY dateTime DESC'),
+    await db.queryAll<LoanRecordRow>('SELECT * FROM loan_records WHERE isDeleted = 0 ORDER BY dateTime DESC'),
   );
 }
 
-export async function findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Promise<LoanRecord[]> {
+export async function findByIsSyncedAndIsDeleted(
+  synced: boolean,
+  deleted = false,
+  db: Db = appDb,
+): Promise<LoanRecord[]> {
   return toLoanRecords(
-    await queryAll<LoanRecordRow>('SELECT * FROM loan_records WHERE isSynced = :synced AND isDeleted = :deleted', {
+    await db.queryAll<LoanRecordRow>('SELECT * FROM loan_records WHERE isSynced = :synced AND isDeleted = :deleted', {
       synced,
       deleted,
     }),
   );
 }
 
-export async function findById(id: string): Promise<LoanRecord | null> {
-  const row = await queryFirst<LoanRecordRow>('SELECT * FROM loan_records WHERE id = :id', { id });
+export async function findById(id: string, db: Db = appDb): Promise<LoanRecord | null> {
+  const row = await db.queryFirst<LoanRecordRow>('SELECT * FROM loan_records WHERE id = :id', { id });
   return row == null ? null : toLoanRecord(row);
 }
 
-export async function findAllByLoanId(loanId: string): Promise<LoanRecord[]> {
+export async function findAllByLoanId(loanId: string, db: Db = appDb): Promise<LoanRecord[]> {
   return toLoanRecords(
-    await queryAll<LoanRecordRow>(
+    await db.queryAll<LoanRecordRow>(
       'SELECT * FROM loan_records WHERE loanId = :loanId AND isDeleted = 0 ORDER BY dateTime DESC',
       { loanId },
     ),
@@ -124,13 +128,13 @@ export async function findAllByLoanId(loanId: string): Promise<LoanRecord[]> {
 const UPSERT = upsertSql(LOAN_RECORDS_TABLE, COLUMNS, ['id']);
 
 /** `@Upsert` */
-export async function save(value: LoanRecord): Promise<void> {
-  await saveMany([value]);
+export async function save(value: LoanRecord, db: Db = appDb): Promise<void> {
+  await saveMany([value], db);
 }
 
 /** `@Upsert` (one transaction) */
-export async function saveMany(values: readonly LoanRecord[]): Promise<void> {
-  await executeMany(
+export async function saveMany(values: readonly LoanRecord[], db: Db = appDb): Promise<void> {
+  await db.executeMany(
     LOAN_RECORDS_TABLE,
     UPSERT,
     values.map((v) => {
@@ -140,14 +144,14 @@ export async function saveMany(values: readonly LoanRecord[]): Promise<void> {
   );
 }
 
-export async function deleteById(id: string): Promise<void> {
-  await execute('DELETE FROM loan_records WHERE id = :id', { id });
+export async function deleteById(id: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM loan_records WHERE id = :id', { id });
 }
 
-export async function deleteAll(): Promise<void> {
-  await execute('DELETE FROM loan_records');
+export async function deleteAll(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM loan_records');
 }
 
-export async function deleteAllByLoanId(loanId: string): Promise<void> {
-  await execute('DELETE FROM loan_records WHERE loanId = :loanId', { loanId });
+export async function deleteAllByLoanId(loanId: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM loan_records WHERE loanId = :loanId', { loanId });
 }

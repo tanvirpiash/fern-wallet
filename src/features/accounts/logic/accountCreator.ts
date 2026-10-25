@@ -33,20 +33,20 @@ export async function createAccount(data: CreateAccountData): Promise<void> {
   const currency = currencyCode(data.currency);
   if (currency == null) return;
 
-  await transaction(async () => {
+  await transaction(async (tx) => {
     const account: Account = {
       name,
       currency,
       color: data.color,
       icon: iconAsset(data.icon),
-      orderNum: nextOrderNum(await accounts.findMaxOrderNum()),
+      orderNum: nextOrderNum(await accounts.findMaxOrderNum(tx)),
       includeInBalance: data.includeBalance,
       isSynced: true,
       isDeleted: false,
       id: Crypto.randomUUID(),
     };
-    await saveAccount(account);
-    await adjustBalance(account, 0.0, data.balance);
+    await saveAccount(account, tx);
+    await adjustBalance(account, 0.0, data.balance, undefined, tx);
   });
 }
 
@@ -59,8 +59,8 @@ export async function editAccount(account: Account, newBalance: number): Promise
   const valid = await toDomainAccountStrict(account);
   if (valid == null) return;
 
-  await transaction(async () => {
-    await saveAccount(valid);
-    await adjustBalance(updatedAccount, await calculateAccountBalance(updatedAccount), newBalance);
+  await transaction(async (tx) => {
+    await saveAccount(valid, tx);
+    await adjustBalance(updatedAccount, await calculateAccountBalance(updatedAccount, tx), newBalance, undefined, tx);
   });
 }

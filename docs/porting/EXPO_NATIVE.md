@@ -14,7 +14,16 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   `execute` / `executeMany` / `clearTables` / `transaction` for writes (serialized; they announce the changed table).
   SQL is the Kotlin `@Query` text **verbatim** with `:name` params (lists expand). Never open another connection.
   A flow that writes more than one row / table (delete with its dependents, loan + its transaction, an import) runs
-  in one `transaction(async () => …)`: all or nothing, and its tables are announced once, after COMMIT / ROLLBACK.
+  in one `transaction(async (tx) => …)`: all or nothing, and its tables are announced once, after COMMIT / ROLLBACK.
+  **Only what runs through `tx` is part of it** (`tx` is a `Db`: `queryAll` … `execute` / `executeMany` /
+  `clearTables` / `transaction`): data and logic functions take an optional last `db: Db = appDb` — pass `tx` down
+  (`accounts.save(a, tx)`, `writeTransaction(t, tx)`); a function that may run alone or inside a flow opens its own
+  with `db.transaction((tx) => …)` (on a `tx` it joins). Calls through `appDb` (the module-level functions) from
+  elsewhere wait until the transaction ended — writes are serialized after it, and reads wait too (one connection:
+  SQLite would show them its uncommitted rows) — so an unrelated write is never rolled back with it. Hence an
+  `appDb` call *inside* `fn` deadlocks: never mix them. A `tx` used after its transaction ended throws. Legacy: a
+  `fn` without the parameter (`transaction(async () => …)`) is a shared transaction every `appDb` call joins — only
+  the CSV importer still does that (guarded by `database.test.ts`). Migrations run synchronously at open (unchanged).
 - **Settings:** `@ivy/core/storage/prefs` (`prefs.getBoolean(PrefKey.x, false)`) and
   `@ivy/core/storage/jsonStore` (`appDataStore`) — same keys/format as before (existing installs).
 - **Screen state:** one `useXxxScreen()` hook per screen (`src/features/<f>/hooks/`):

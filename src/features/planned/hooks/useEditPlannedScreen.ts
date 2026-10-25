@@ -80,7 +80,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     useQuery({
       queryKey: ['planned', 'categories'],
       meta: { tables: [CATEGORIES_TABLE] },
-      queryFn: findAllCategories,
+      queryFn: () => findAllCategories(),
     }).data ?? [];
   const baseCurrency = useQuery({
     queryKey: ['planned', 'baseCurrency'],

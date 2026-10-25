@@ -7,12 +7,12 @@
  * locale) instead of the old `java.util.Currency` emulation's region table.
  */
 import { getLocales } from 'expo-localization';
-import { queryFirst } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { currencyCode } from '@ivy/core/money/currency';
 import { FALLBACK_CURRENCY } from '../data/settings';
 
-export async function getBaseCurrency(): Promise<string> {
-  const row = await queryFirst<{ readonly currency: string | null }>('SELECT * FROM settings LIMIT 1');
+export async function getBaseCurrency(db: Db = appDb): Promise<string> {
+  const row = await db.queryFirst<{ readonly currency: string | null }>('SELECT * FROM settings LIMIT 1');
   const code = row?.currency ?? getLocales()[0]?.currencyCode ?? null;
   return (code != null ? currencyCode(code) : null) ?? FALLBACK_CURRENCY;
 }

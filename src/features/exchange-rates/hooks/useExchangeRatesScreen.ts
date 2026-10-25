@@ -20,7 +20,8 @@ export interface RateUi {
 
 export function useBaseCurrency(): string | null {
   return (
-    useQuery({ queryKey: ['baseCurrency'], meta: { tables: [SETTINGS_TABLE] }, queryFn: getBaseCurrency }).data ?? null
+    useQuery({ queryKey: ['baseCurrency'], meta: { tables: [SETTINGS_TABLE] }, queryFn: () => getBaseCurrency() })
+      .data ?? null
   );
 }
 
@@ -42,7 +43,7 @@ export function useExchangeRatesScreen() {
   const rates = useQuery({
     queryKey: ['exchangeRates'],
     meta: { tables: [EXCHANGE_RATES_TABLE] },
-    queryFn: findAllRates,
+    queryFn: () => findAllRates(),
   }).data;
 
   useEffect(() => {

@@ -187,16 +187,16 @@ export async function payOrGet(t: Transaction, skip: boolean = false): Promise<T
   const plannedPaymentRule =
     paidTransaction.recurringRuleId != null ? await rules.findById(paidTransaction.recurringRuleId) : null;
 
-  await transaction(async () => {
+  await transaction(async (tx) => {
     if (skip) {
-      await transactions.deleteById(paidTransaction.id);
+      await transactions.deleteById(paidTransaction.id, tx);
     } else {
-      await writeTransaction(paidTransaction);
+      await writeTransaction(paidTransaction, tx);
     }
 
     if (plannedPaymentRule != null && plannedPaymentRule.oneTime) {
       // delete paid oneTime planned payment rules
-      await rules.deleteById(plannedPaymentRule.id);
+      await rules.deleteById(plannedPaymentRule.id, tx);
     }
   });
   return paidTransaction;
@@ -215,13 +215,13 @@ export async function skipPlannedPayments(list: readonly Transaction[]): Promise
     plannedPaymentRules.push(it.recurringRuleId != null ? await rules.findById(it.recurringRuleId) : null);
   }
 
-  await transaction(async () => {
-    for (const it of planned) await transactions.deleteById(it.id);
+  await transaction(async (tx) => {
+    for (const it of planned) await transactions.deleteById(it.id, tx);
 
     for (const plannedPaymentRule of plannedPaymentRules) {
       if (plannedPaymentRule != null && plannedPaymentRule.oneTime) {
         // delete paid oneTime planned payment rules
-        await rules.deleteById(plannedPaymentRule.id);
+        await rules.deleteById(plannedPaymentRule.id, tx);
       }
     }
   });

@@ -128,17 +128,17 @@ export function plannedRuleToSave(form: PlannedForm): PlannedPaymentRule {
 
 /** Kotlin `save()` body: upsert the rule, then regenerate its not-yet-happened transactions (one transaction). */
 export async function savePlannedRule(rule: PlannedPaymentRule): Promise<void> {
-  await transaction(async () => {
-    await rules.save(rule);
-    await generatePlannedPayments(rule);
+  await transaction(async (tx) => {
+    await rules.save(rule, tx);
+    await generatePlannedPayments(rule, tx);
   });
 }
 
 /** Kotlin `delete()`: the rule and its planned (not-yet-happened) transactions, in one database transaction. */
 export async function deletePlannedRule(ruleId: string): Promise<void> {
-  await transaction(async () => {
-    await rules.deleteById(ruleId);
-    await transactions.deletedByRecurringRuleIdAndNoDateTime(ruleId);
+  await transaction(async (tx) => {
+    await rules.deleteById(ruleId, tx);
+    await transactions.deletedByRecurringRuleIdAndNoDateTime(ruleId, tx);
   });
 }
 

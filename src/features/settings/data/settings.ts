@@ -2,7 +2,7 @@
  * The `settings` table (one row): base currency, theme, buffer, name (Kotlin `SettingsDao` + `WriteSettingsDao`).
  * `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
-import { execute, executeMany, queryAll, queryFirst } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 
 export enum Theme {
@@ -58,8 +58,8 @@ export function toSettingsRow(value: Settings): SettingsRow {
 // ---------------------------------------------------------------- reads (SettingsDao)
 
 /** The settings row; throws when there is none (Room's non-null return type). */
-export async function findFirst(): Promise<Settings> {
-  const settings = await findFirstOrNull();
+export async function findFirst(db: Db = appDb): Promise<Settings> {
+  const settings = await findFirstOrNull(db);
   if (settings == null) {
     throw new Error(
       'The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.',
@@ -68,17 +68,17 @@ export async function findFirst(): Promise<Settings> {
   return settings;
 }
 
-export async function findFirstOrNull(): Promise<Settings | null> {
-  const row = await queryFirst<SettingsRow>('SELECT * FROM settings LIMIT 1');
+export async function findFirstOrNull(db: Db = appDb): Promise<Settings | null> {
+  const row = await db.queryFirst<SettingsRow>('SELECT * FROM settings LIMIT 1');
   return row == null ? null : toSettings(row);
 }
 
-export async function findAll(): Promise<Settings[]> {
-  return (await queryAll<SettingsRow>('SELECT * FROM settings')).map(toSettings);
+export async function findAll(db: Db = appDb): Promise<Settings[]> {
+  return (await db.queryAll<SettingsRow>('SELECT * FROM settings')).map(toSettings);
 }
 
-export async function findById(id: string): Promise<Settings | null> {
-  const row = await queryFirst<SettingsRow>('SELECT * FROM settings WHERE id = :id', { id });
+export async function findById(id: string, db: Db = appDb): Promise<Settings | null> {
+  const row = await db.queryFirst<SettingsRow>('SELECT * FROM settings WHERE id = :id', { id });
   return row == null ? null : toSettings(row);
 }
 
@@ -87,13 +87,13 @@ export async function findById(id: string): Promise<Settings | null> {
 const UPSERT = upsertSql(SETTINGS_TABLE, COLUMNS, ['id']);
 
 /** `@Upsert` */
-export async function save(value: Settings): Promise<void> {
-  await saveMany([value]);
+export async function save(value: Settings, db: Db = appDb): Promise<void> {
+  await saveMany([value], db);
 }
 
 /** `@Upsert` (one transaction) */
-export async function saveMany(values: readonly Settings[]): Promise<void> {
-  await executeMany(
+export async function saveMany(values: readonly Settings[], db: Db = appDb): Promise<void> {
+  await db.executeMany(
     SETTINGS_TABLE,
     UPSERT,
     values.map((v) => {
@@ -103,10 +103,10 @@ export async function saveMany(values: readonly Settings[]): Promise<void> {
   );
 }
 
-export async function deleteById(id: string): Promise<void> {
-  await execute('DELETE FROM settings WHERE id = :id', { id });
+export async function deleteById(id: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM settings WHERE id = :id', { id });
 }
 
-export async function deleteAll(): Promise<void> {
-  await execute('DELETE FROM settings');
+export async function deleteAll(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM settings');
 }

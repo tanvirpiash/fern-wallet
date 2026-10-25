@@ -13,10 +13,12 @@
  * counts as the base currency); the conversion uses the deprecated exchange helper (`convertAmount`).
  * NOTE(port): Kotlin cached the base currency once per process (read in the background when the singleton was
  * built); it's read when needed here — the same unless the base currency changes while the app runs.
+ *
+ * The functions a loan / record flow runs inside its database transaction take its handle (`db`, last).
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
-import { transaction } from '@ivy/core/db/database';
+import { appDb, type Db, transaction } from '@ivy/core/db/database';
 import { nowInstant } from '@ivy/core/time/clock';
 import { findAll as findAllAccountRows, type Account } from '@ivy/features/accounts/data/accounts';
 import { findAllCategories, saveCategory } from '@ivy/features/categories/logic/categories';
@@ -41,19 +43,19 @@ const LOANS_CATEGORY_COLOR = 0xff45e6e6 | 0;
 // ---------------------------------------------------------------- core (Kotlin LoanTransactionsCore)
 
 /** Kotlin `baseCurrency()`: the settings row's currency (throws without a settings row). */
-async function baseCurrency(): Promise<string> {
-  return (await findSettings()).currency;
+async function baseCurrency(db: Db = appDb): Promise<string> {
+  return (await findSettings(db)).currency;
 }
 
 /** Kotlin `fetchAccounts()`: the (not deleted) accounts as stored. */
-function fetchAccounts(): Promise<Account[]> {
-  return findAllAccountRows();
+function fetchAccounts(db: Db = appDb): Promise<Account[]> {
+  return findAllAccountRows(false, db);
 }
 
 /** Kotlin `UUID?.fetchAssociatedCurrencyCode(accounts)`: the account's stored currency, else the base currency. */
-async function currencyOf(accountId: string | null, accounts: readonly Account[]): Promise<string> {
+async function currencyOf(accountId: string | null, accounts: readonly Account[], db: Db = appDb): Promise<string> {
   const account = accountId != null ? (accounts.find((acc) => acc.id === accountId) ?? null) : null;
-  return account?.currency ?? (await baseCurrency());
+  return account?.currency ?? (await baseCurrency(db));
 }
 
 /**
@@ -70,16 +72,17 @@ async function computeConvertedAmount(
   loanAccountId: string | null,
   accounts: readonly Account[],
   reCalculateLoanAmount: boolean = false,
+  db: Db = appDb,
 ): Promise<number | null> {
-  const newLoanRecordCurrency = await currencyOf(newLoanRecordAccountId, accounts);
-  const oldLoanRecordCurrency = await currencyOf(oldLoanRecordAccountId, accounts);
-  const loanCurrency = await currencyOf(loanAccountId, accounts);
+  const newLoanRecordCurrency = await currencyOf(newLoanRecordAccountId, accounts, db);
+  const oldLoanRecordCurrency = await currencyOf(oldLoanRecordAccountId, accounts, db);
+  const loanCurrency = await currencyOf(loanAccountId, accounts, db);
 
   const loanRecordCurrenciesChanged = oldLoanRecordCurrency !== newLoanRecordCurrency;
 
   if (newLoanRecordCurrency === loanCurrency) return null;
   if (reCalculateLoanAmount || loanRecordCurrenciesChanged || oldLoanRecordConvertedAmount == null) {
-    return convertAmount(await baseCurrency(), newLoanRecordAmount, newLoanRecordCurrency, loanCurrency);
+    return convertAmount(await baseCurrency(db), newLoanRecordAmount, newLoanRecordCurrency, loanCurrency, db);
   }
   if (oldLoanRecordAmount !== newLoanRecordAmount) {
     return newLoanRecordAmount * (oldLoanRecordConvertedAmount / oldLoanRecordAmount);
@@ -88,10 +91,10 @@ async function computeConvertedAmount(
 }
 
 /** Kotlin `getCategoryId(existingCategoryId)` */
-async function getCategoryId(existingCategoryId: string | null): Promise<string | null> {
+async function getCategoryId(existingCategoryId: string | null, db: Db): Promise<string | null> {
   if (existingCategoryId != null) return existingCategoryId;
 
-  const categoryList = await findAllCategories();
+  const categoryList = await findAllCategories(db);
   const loanCategory = categoryList.find((category) => category.name.toLowerCase().includes('loan')) ?? null;
   if (loanCategory != null) return loanCategory.id;
 
@@ -104,7 +107,7 @@ async function getCategoryId(existingCategoryId: string | null): Promise<string 
     isDeleted: false,
     id: Crypto.randomUUID(),
   };
-  await saveCategory(created);
+  await saveCategory(created, db);
   return created.id;
 }
 
@@ -128,7 +131,7 @@ interface AssociatedTransaction {
  * Kotlin `updateAssociatedTransaction`: creates / updates the associated transaction when `createTransaction` (title,
  * category and time default to the existing transaction's, the time to now), else deletes the existing one.
  */
-async function updateAssociatedTransaction(p: AssociatedTransaction): Promise<void> {
+async function updateAssociatedTransaction(p: AssociatedTransaction, db: Db): Promise<void> {
   if (p.isLoanRecord && p.loanRecordId == null) return;
 
   if (p.createTransaction && p.transaction != null) {
@@ -137,11 +140,12 @@ async function updateAssociatedTransaction(p: AssociatedTransaction): Promise<vo
       p.title ?? p.transaction.title,
       p.transaction.categoryId,
       p.time ?? p.transaction.dateTime ?? nowInstant(),
+      db,
     );
   } else if (p.createTransaction) {
-    await createMainTransaction(p, p.title, null, p.time ?? nowInstant());
+    await createMainTransaction(p, p.title, null, p.time ?? nowInstant(), db);
   } else {
-    await deleteTransaction(p.transaction);
+    await deleteTransaction(p.transaction, db);
   }
 }
 
@@ -151,6 +155,7 @@ async function createMainTransaction(
   title: string | null,
   categoryId: string | null,
   time: Instant,
+  db: Db,
 ): Promise<void> {
   const selectedAccountId = p.selectedAccountId;
   if (selectedAccountId == null) return;
@@ -164,7 +169,7 @@ async function createMainTransaction(
         ? TransactionType.INCOME
         : TransactionType.EXPENSE;
 
-  const transCategoryId = await getCategoryId(categoryId);
+  const transCategoryId = await getCategoryId(categoryId, db);
 
   const loanRecordId = p.isLoanRecord ? p.loanRecordId : null;
   const modifiedTransaction: Transaction =
@@ -201,31 +206,31 @@ async function createMainTransaction(
           id: Crypto.randomUUID(),
         };
 
-  await writeTransaction(modifiedTransaction);
+  await writeTransaction(modifiedTransaction, db);
 }
 
-async function deleteTransaction(t: Transaction | null): Promise<void> {
-  if (t != null) await transactions.deleteById(t.id);
+async function deleteTransaction(t: Transaction | null, db: Db): Promise<void> {
+  if (t != null) await transactions.deleteById(t.id, db);
 }
 
 /** Kotlin `deleteAssociatedTransactions(loanId, loanRecordId)` */
-async function deleteAssociatedTransactions(loanId: string | null, loanRecordId: string | null): Promise<void> {
+async function deleteAssociatedTransactions(loanId: string | null, loanRecordId: string | null, db: Db): Promise<void> {
   if (loanId == null && loanRecordId == null) return;
 
   const list: readonly (Transaction | null)[] =
     loanId != null
-      ? await transactions.findAllByLoanId(loanId)
-      : [await transactions.findLoanRecordTransaction(loanRecordId!)];
+      ? await transactions.findAllByLoanId(loanId, db)
+      : [await transactions.findLoanRecordTransaction(loanRecordId!, db)];
 
-  await transaction(async () => {
-    for (const trans of list) await deleteTransaction(trans);
+  await db.transaction(async (tx) => {
+    for (const trans of list) await deleteTransaction(trans, tx);
   });
 }
 
 /** Kotlin `LTLoanMapper.calculateLoanRecords`: the loan's records with their amounts converted for `newAccountId`. */
-async function calculateLoanRecords(newAccountId: string | null, loanId: string): Promise<LoanRecord[]> {
+async function calculateLoanRecords(newAccountId: string | null, loanId: string, db: Db): Promise<LoanRecord[]> {
   const result: LoanRecord[] = [];
-  for (const loanRecord of await loanRecords.findAllByLoanId(loanId)) {
+  for (const loanRecord of await loanRecords.findAllByLoanId(loanId, db)) {
     const convertedAmount = await computeConvertedAmount(
       loanRecord.accountId,
       loanRecord.convertedAmount,
@@ -233,7 +238,9 @@ async function calculateLoanRecords(newAccountId: string | null, loanId: string)
       loanRecord.accountId,
       loanRecord.amount,
       newAccountId,
-      await fetchAccounts(),
+      await fetchAccounts(db),
+      false,
+      db,
     );
     result.push({ ...loanRecord, convertedAmount });
   }
@@ -243,42 +250,56 @@ async function calculateLoanRecords(newAccountId: string | null, loanId: string)
 // ---------------------------------------------------------------- loans (Kotlin LTLoanMapper)
 
 /** The loan's own ("main") transaction, if "create main transaction" is on. */
-export async function createAssociatedLoanTransaction(data: NewLoanData, loanId: string): Promise<void> {
-  await updateAssociatedTransaction({
-    createTransaction: data.createLoanTransaction,
-    loanRecordId: null,
-    loanId,
-    amount: data.amount,
-    loanType: data.type,
-    selectedAccountId: data.account?.id ?? null,
-    title: data.name,
-    time: null,
-    isLoanRecord: false,
-    transaction: null,
-    loanRecordType: LoanRecordType.DECREASE,
-  });
+export async function createAssociatedLoanTransaction(
+  data: NewLoanData,
+  loanId: string,
+  db: Db = appDb,
+): Promise<void> {
+  await updateAssociatedTransaction(
+    {
+      createTransaction: data.createLoanTransaction,
+      loanRecordId: null,
+      loanId,
+      amount: data.amount,
+      loanType: data.type,
+      selectedAccountId: data.account?.id ?? null,
+      title: data.name,
+      time: null,
+      isLoanRecord: false,
+      transaction: null,
+      loanRecordType: LoanRecordType.DECREASE,
+    },
+    db,
+  );
 }
 
 /** Creates, updates or deletes the loan's main transaction (`createLoanTransaction`) after an edit. */
-export async function editAssociatedLoanTransaction(loan: Loan, createLoanTransaction: boolean): Promise<void> {
-  const associated = await findLoanTransaction(loan.id);
-  await updateAssociatedTransaction({
-    createTransaction: createLoanTransaction,
-    loanRecordId: null,
-    loanId: loan.id,
-    amount: loan.amount,
-    loanType: loan.type,
-    selectedAccountId: loan.accountId,
-    title: loan.name,
-    time: associated?.dateTime ?? null,
-    isLoanRecord: false,
-    transaction: associated,
-    loanRecordType: LoanRecordType.DECREASE,
-  });
+export async function editAssociatedLoanTransaction(
+  loan: Loan,
+  createLoanTransaction: boolean,
+  db: Db = appDb,
+): Promise<void> {
+  const associated = await findLoanTransaction(loan.id, db);
+  await updateAssociatedTransaction(
+    {
+      createTransaction: createLoanTransaction,
+      loanRecordId: null,
+      loanId: loan.id,
+      amount: loan.amount,
+      loanType: loan.type,
+      selectedAccountId: loan.accountId,
+      title: loan.name,
+      time: associated?.dateTime ?? null,
+      isLoanRecord: false,
+      transaction: associated,
+      loanRecordType: LoanRecordType.DECREASE,
+    },
+    db,
+  );
 }
 
-export function deleteAssociatedLoanTransactions(loanId: string): Promise<void> {
-  return deleteAssociatedTransactions(loanId, null);
+export function deleteAssociatedLoanTransactions(loanId: string, db: Db = appDb): Promise<void> {
+  return deleteAssociatedTransactions(loanId, null, db);
 }
 
 /** Re-converts the records' amounts when the loan moves to an account in another currency. */
@@ -286,15 +307,16 @@ export async function recalculateLoanRecords(
   oldLoanAccountId: string | null,
   newLoanAccountId: string | null,
   loanId: string,
+  db: Db = appDb,
 ): Promise<void> {
-  const accounts = await fetchAccounts();
+  const accounts = await fetchAccounts(db);
   if (
     oldLoanAccountId === newLoanAccountId ||
-    (await currencyOf(oldLoanAccountId, accounts)) === (await currencyOf(newLoanAccountId, accounts))
+    (await currencyOf(oldLoanAccountId, accounts, db)) === (await currencyOf(newLoanAccountId, accounts, db))
   ) {
     return;
   }
-  await loanRecords.saveMany(await calculateLoanRecords(newLoanAccountId, loanId));
+  await loanRecords.saveMany(await calculateLoanRecords(newLoanAccountId, loanId, db), db);
 }
 
 /**
@@ -312,7 +334,7 @@ async function updateAssociatedLoan(
     onBackgroundProcessingStart();
     const loan = await loans.findById(loanId);
     if (loan != null) {
-      const newLoanRecords = accountsChanged ? await calculateLoanRecords(t.accountId, loanId) : null;
+      const newLoanRecords = accountsChanged ? await calculateLoanRecords(t.accountId, loanId, appDb) : null;
       const modifiedLoan: Loan = {
         ...loan,
         amount: t.amount,
@@ -320,9 +342,9 @@ async function updateAssociatedLoan(
         type: t.type === TransactionType.INCOME ? LoanType.BORROW : LoanType.LEND,
         accountId: t.accountId,
       };
-      await transaction(async () => {
-        if (newLoanRecords != null) await loanRecords.saveMany(newLoanRecords);
-        await loans.save(modifiedLoan);
+      await transaction(async (tx) => {
+        if (newLoanRecords != null) await loanRecords.saveMany(newLoanRecords, tx);
+        await loans.save(modifiedLoan, tx);
       });
     }
   }
@@ -370,45 +392,53 @@ export async function createAssociatedLoanRecordTransaction(
   loan: Loan,
   loanRecordId: string,
   data: NewLoanRecordData,
+  db: Db = appDb,
 ): Promise<void> {
-  await updateAssociatedTransaction({
-    createTransaction: data.createLoanRecordTransaction,
-    loanRecordId,
-    loanId: loan.id,
-    amount: data.amount,
-    loanType: loan.type,
-    selectedAccountId: data.account?.id ?? null,
-    title: data.note,
-    time: data.dateTime,
-    isLoanRecord: true,
-    transaction: null,
-    loanRecordType: data.loanRecordType,
-  });
+  await updateAssociatedTransaction(
+    {
+      createTransaction: data.createLoanRecordTransaction,
+      loanRecordId,
+      loanId: loan.id,
+      amount: data.amount,
+      loanType: loan.type,
+      selectedAccountId: data.account?.id ?? null,
+      title: data.note,
+      time: data.dateTime,
+      isLoanRecord: true,
+      transaction: null,
+      loanRecordType: data.loanRecordType,
+    },
+    db,
+  );
 }
 
 export async function editAssociatedLoanRecordTransaction(
   loan: Loan,
   loanRecord: LoanRecord,
   createLoanRecordTransaction: boolean,
+  db: Db = appDb,
 ): Promise<void> {
-  const associated = await transactions.findLoanRecordTransaction(loanRecord.id);
-  await updateAssociatedTransaction({
-    createTransaction: createLoanRecordTransaction,
-    loanRecordId: loanRecord.id,
-    loanId: loan.id,
-    amount: loanRecord.amount,
-    loanType: loan.type,
-    selectedAccountId: loanRecord.accountId,
-    title: loanRecord.note,
-    time: loanRecord.dateTime,
-    isLoanRecord: true,
-    transaction: associated,
-    loanRecordType: loanRecord.loanRecordType,
-  });
+  const associated = await transactions.findLoanRecordTransaction(loanRecord.id, db);
+  await updateAssociatedTransaction(
+    {
+      createTransaction: createLoanRecordTransaction,
+      loanRecordId: loanRecord.id,
+      loanId: loan.id,
+      amount: loanRecord.amount,
+      loanType: loan.type,
+      selectedAccountId: loanRecord.accountId,
+      title: loanRecord.note,
+      time: loanRecord.dateTime,
+      isLoanRecord: true,
+      transaction: associated,
+      loanRecordType: loanRecord.loanRecordType,
+    },
+    db,
+  );
 }
 
-export function deleteAssociatedLoanRecordTransaction(loanRecordId: string): Promise<void> {
-  return deleteAssociatedTransactions(null, loanRecordId);
+export function deleteAssociatedLoanRecordTransaction(loanRecordId: string, db: Db = appDb): Promise<void> {
+  return deleteAssociatedTransactions(null, loanRecordId, db);
 }
 
 /**

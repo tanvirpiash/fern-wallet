@@ -20,7 +20,8 @@ const logFailure =
 export function useMainScreen() {
   const tab = useMainTab((s) => s.tab);
   const currency =
-    useQuery({ queryKey: ['baseCurrency'], meta: { tables: [SETTINGS_TABLE] }, queryFn: getBaseCurrency }).data ?? '';
+    useQuery({ queryKey: ['baseCurrency'], meta: { tables: [SETTINGS_TABLE] }, queryFn: () => getBaseCurrency() })
+      .data ?? '';
 
   const [addMenuVisible, setAddMenuVisible] = useState(false);
   const [accountSheetVisible, setAccountSheetVisible] = useState(false);

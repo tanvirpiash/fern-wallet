@@ -18,10 +18,10 @@ import { transactionOfItem, type TransactionItem } from './transactionItem';
  * database transaction (Kotlin's three writes could stop half way, leaving the account without its transactions).
  */
 export async function deleteAccount(accountId: string): Promise<void> {
-  await transaction(async () => {
-    await deleteTransactionsOfAccount(accountId);
-    await deletePlannedRulesOfAccount(accountId);
-    await deleteAccountRow(accountId);
+  await transaction(async (tx) => {
+    await deleteTransactionsOfAccount(accountId, tx);
+    await deletePlannedRulesOfAccount(accountId, tx);
+    await deleteAccountRow(accountId, tx);
   });
 }
 

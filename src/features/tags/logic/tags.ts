@@ -120,17 +120,17 @@ export async function saveTag(tag: Tag): Promise<void> {
 
 /** Kotlin `TagRepository.deleteById(id)`: the tag's associations, then the tag. */
 export async function deleteTag(id: string): Promise<void> {
-  await transaction(async () => {
-    await tags.deleteAssociationsByTagId(id);
-    await tags.deleteById(id);
+  await transaction(async (tx) => {
+    await tags.deleteAssociationsByTagId(id, tx);
+    await tags.deleteById(id, tx);
   });
 }
 
 /** Kotlin `TagRepository.deleteAll()`: every association, then every tag. */
 export async function deleteAllTags(): Promise<void> {
-  await transaction(async () => {
-    await tags.deleteAllAssociations();
-    await tags.deleteAll();
+  await transaction(async (tx) => {
+    await tags.deleteAllAssociations(tx);
+    await tags.deleteAll(tx);
   });
 }
 

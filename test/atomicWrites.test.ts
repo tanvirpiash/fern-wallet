@@ -6,16 +6,27 @@ import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb, queryAll } from '@ivy/core/db/database';
 import { findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
-import { LoanRecordType, saveMany as saveLoanRecords } from '@ivy/features/loans/data/loanRecords';
+import {
+  findAllByLoanId as findLoanRecords,
+  LoanRecordType,
+  saveMany as saveLoanRecords,
+} from '@ivy/features/loans/data/loanRecords';
 import { LoanType } from '@ivy/features/loans/data/loans';
-import { addLoan, removeLoan } from '@ivy/features/loans/logic/loanWrites';
+import {
+  addLoan,
+  addLoanRecord,
+  editLoan,
+  editLoanRecord,
+  removeLoan,
+  removeLoanRecord,
+} from '@ivy/features/loans/logic/loanWrites';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
 import { deletePlannedRule, savePlannedRule } from '@ivy/features/planned/logic/editPlanned';
 import { saveAssociations, saveMany as saveTags } from '@ivy/features/tags/data/tags';
 import { deleteTag } from '@ivy/features/tags/logic/tags';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
 import { closeInMemoryDatabase } from './db/inMemoryDb';
-import { seedWallet, USD_ACCOUNT } from './featureFixtures';
+import { EUR_ACCOUNT, seedWallet, USD_ACCOUNT } from './featureFixtures';
 
 const failOn = (event: string, table: string) =>
   getDb().execSync(
@@ -91,6 +102,53 @@ describe('atomic multi-row writes', () => {
     expect(await queryAll('SELECT id FROM transactions WHERE loanId = :id', { id: loan!.id })).toEqual([]);
     expect(await count('loans')).toBe(0);
     expect(await count('loan_records')).toBe(0); // no orphan records left in the backups
+  });
+
+  it('the loan record flows run their transaction sync inside the flow (all or nothing)', async () => {
+    await addLoan(await newLoan());
+    const { toLoan } = await import('@ivy/features/loans/data/loans');
+    const loan = toLoan((await queryAll('SELECT * FROM loans'))[0] as never);
+    const eur = (await findAllAccounts()).find((it) => it.id === EUR_ACCOUNT)!;
+    const recordData = {
+      note: 'first',
+      amount: 10,
+      dateTime: Instant.parse('2026-01-02T10:00:00Z'),
+      interest: false,
+      account: eur,
+      createLoanRecordTransaction: true,
+      convertedAmount: null,
+      loanRecordType: LoanRecordType.DECREASE,
+    };
+    const recordTransactions = () => queryAll('SELECT id FROM transactions WHERE loanRecordId IS NOT NULL');
+
+    failOn('INSERT', 'transactions');
+    await expect(addLoanRecord(loan, recordData)).rejects.toThrow('disk I/O error');
+    expect(await count('loan_records')).toBe(0); // the record went with its transaction
+    getDb().execSync('DROP TRIGGER fail_transactions');
+
+    await addLoanRecord(loan, recordData);
+    const [record] = await findLoanRecords(loan.id);
+    expect(record?.convertedAmount).toBe(20); // 10 EUR → USD (1 USD = 0.5 EUR)
+    expect(await recordTransactions()).toHaveLength(1);
+
+    await editLoanRecord(loan, {
+      newLoanRecord: { ...record!, amount: 12, note: 'edited' },
+      originalLoanRecord: record!,
+      createLoanRecordTransaction: true,
+      reCalculateLoanAmount: false,
+    });
+    expect((await findLoanRecords(loan.id))[0]).toMatchObject({ amount: 12, note: 'edited', convertedAmount: 24 });
+
+    // the loan moves to the EUR account: its records' converted amounts are recalculated in the same transaction
+    await editLoan(loan, { ...loan, accountId: EUR_ACCOUNT }, true);
+    expect((await findLoanRecords(loan.id))[0]?.convertedAmount).toBeNull();
+    expect(
+      await queryAll('SELECT accountId FROM transactions WHERE loanId = :id AND loanRecordId IS NULL', { id: loan.id }),
+    ).toEqual([{ accountId: EUR_ACCOUNT }]);
+
+    await removeLoanRecord((await findLoanRecords(loan.id))[0]!);
+    expect(await count('loan_records')).toBe(0);
+    expect(await recordTransactions()).toEqual([]);
   });
 
   it('deleting a planned payment rule removes its planned transactions together', async () => {

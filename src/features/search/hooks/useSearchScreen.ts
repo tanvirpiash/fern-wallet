@@ -46,7 +46,7 @@ export function useSearchScreen() {
   const categories = useQuery({
     queryKey: ['search', 'categories'],
     meta: { tables: [CATEGORIES_TABLE] },
-    queryFn: findAllCategories,
+    queryFn: () => findAllCategories(),
   }).data;
 
   return {

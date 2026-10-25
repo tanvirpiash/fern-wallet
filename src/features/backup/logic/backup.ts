@@ -11,7 +11,7 @@
  */
 import { unzipSync, zipSync } from 'fflate';
 import { Directory, File, Paths } from 'expo-file-system';
-import { transaction } from '@ivy/core/db/database';
+import { type Db, transaction } from '@ivy/core/db/database';
 import { PrefKey, prefs } from '@ivy/core/storage/prefs';
 import * as accountsTable from '@ivy/features/accounts/data/accounts';
 import type { Account } from '@ivy/features/accounts/data/accounts';
@@ -239,9 +239,12 @@ async function mergeExistingAccountsAndCategories(json: string): Promise<string>
  * deleted accounts and blank names are dropped; currency trimmed + upper case (else the base currency); icon
  * normalized; `isSynced = true`, `isDeleted = false`.
  */
-async function saveImportedAccounts(backupAccounts: readonly Account[]): Promise<void> {
-  const baseCurrency = await getBaseCurrency();
-  await saveAccounts(backupAccounts.flatMap((it) => toValidAccount(it, baseCurrency) ?? []));
+async function saveImportedAccounts(backupAccounts: readonly Account[], tx: Db): Promise<void> {
+  const baseCurrency = await getBaseCurrency(tx);
+  await saveAccounts(
+    backupAccounts.flatMap((it) => toValidAccount(it, baseCurrency) ?? []),
+    tx,
+  );
 }
 
 const toBoolean = (text: string): boolean => text.toLowerCase() === 'true';
@@ -261,29 +264,29 @@ const RESTORED_PREFS = [
  * and only the app settings the backup has are restored (Kotlin reset the missing ones, e.g. turned the app lock off).
  */
 async function insertData(data: BackupData, onProgress: BackupProgress): Promise<void> {
-  await transaction(async () => {
-    await transactionsTable.saveMany(data.transactions);
+  await transaction(async (tx) => {
+    await transactionsTable.saveMany(data.transactions, tx);
     onProgress(0.6);
 
     await Promise.all([
-      saveImportedAccounts(data.accounts),
-      budgetsTable.saveMany(data.budgets),
-      categoriesTable.saveMany(data.categories),
+      saveImportedAccounts(data.accounts, tx),
+      budgetsTable.saveMany(data.budgets, tx),
+      categoriesTable.saveMany(data.categories, tx),
     ]);
     onProgress(0.7);
 
-    await Promise.all([loansTable.saveMany(data.loans), loanRecordsTable.saveMany(data.loanRecords)]);
+    await Promise.all([loansTable.saveMany(data.loans, tx), loanRecordsTable.saveMany(data.loanRecords, tx)]);
     onProgress(0.8);
 
     await Promise.all([
-      plannedTable.saveMany(data.plannedPaymentRules),
+      plannedTable.saveMany(data.plannedPaymentRules, tx),
       (async () => {
         if (data.settings.length === 0) return;
-        await settingsTable.deleteAll();
-        await settingsTable.saveMany(data.settings);
+        await settingsTable.deleteAll(tx);
+        await settingsTable.saveMany(data.settings, tx);
       })(),
-      tagsTable.saveMany(data.tags),
-      tagsTable.saveAssociations(data.tagAssociations),
+      tagsTable.saveMany(data.tags, tx),
+      tagsTable.saveAssociations(data.tagAssociations, tx),
     ]);
   });
   for (const key of RESTORED_PREFS) {

@@ -13,6 +13,7 @@
  * transactions are separate lookups (`transactionTagIds`, `allTransactionTagIds`).
  */
 import type { Instant } from '@js-joda/core';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { isPositiveNumber } from '@ivy/core/money/currency';
 import { notBlankTrimmed } from '@ivy/core/values';
 import { findAccount, validAccountsById } from '@ivy/features/accounts/logic/accounts';
@@ -78,23 +79,23 @@ export function toRepositoryForm(t: Transaction, isValidAccount: (id: string) =>
 }
 
 /** `toRepositoryForm` with the accounts looked up in the database (one transaction). */
-export async function repositoryForm(t: Transaction): Promise<Transaction | null> {
+export async function repositoryForm(t: Transaction, db: Db = appDb): Promise<Transaction | null> {
   const valid = new Set<string>();
   for (const id of [t.accountId, t.toAccountId]) {
-    if (id != null && (await findAccount(id)) != null) valid.add(id);
+    if (id != null && (await findAccount(id, db)) != null) valid.add(id);
   }
   return toRepositoryForm(t, (id) => valid.has(id));
 }
 
 /** The repository form of every row that maps, in row order. */
-async function mapRows(rows: readonly Transaction[]): Promise<Transaction[]> {
+async function mapRows(rows: readonly Transaction[], db: Db = appDb): Promise<Transaction[]> {
   if (rows.length === 0) return [];
-  const accounts = await validAccountsById();
+  const accounts = await validAccountsById(db);
   return rows.flatMap((row) => toRepositoryForm(row, (id) => accounts.has(id)) ?? []);
 }
 
-async function mapRow(row: Transaction | null): Promise<Transaction | null> {
-  return row != null ? repositoryForm(row) : null;
+async function mapRow(row: Transaction | null, db: Db = appDb): Promise<Transaction | null> {
+  return row != null ? repositoryForm(row, db) : null;
 }
 
 // ---------------------------------------------------------------- writes
@@ -103,9 +104,9 @@ async function mapRow(row: Transaction | null): Promise<Transaction | null> {
  * Kotlin `transactionRepository.save(mapper.toDomain(entity))`: writes the repository form of `t`; nothing is written
  * when the mapping fails.
  */
-export async function writeTransaction(t: Transaction): Promise<void> {
-  const row = await repositoryForm(t);
-  if (row != null) await transactions.save(row);
+export async function writeTransaction(t: Transaction, db: Db = appDb): Promise<void> {
+  const row = await repositoryForm(t, db);
+  if (row != null) await transactions.save(row, db);
 }
 
 // ---------------------------------------------------------------- reads (TransactionRepository)
@@ -146,16 +147,18 @@ export async function findByAccountAndBetween(
   accountId: string,
   startDate: Instant,
   endDate: Instant,
+  db: Db = appDb,
 ): Promise<Transaction[]> {
-  return mapRows(await transactions.findAllByAccountAndBetween(accountId, startDate, endDate));
+  return mapRows(await transactions.findAllByAccountAndBetween(accountId, startDate, endDate, db), db);
 }
 
 export async function findToAccountAndBetween(
   toAccountId: string,
   startDate: Instant,
   endDate: Instant,
+  db: Db = appDb,
 ): Promise<Transaction[]> {
-  return mapRows(await transactions.findAllToAccountAndBetween(toAccountId, startDate, endDate));
+  return mapRows(await transactions.findAllToAccountAndBetween(toAccountId, startDate, endDate, db), db);
 }
 
 export async function findDueBetween(startDate: Instant, endDate: Instant): Promise<Transaction[]> {
@@ -214,16 +217,16 @@ export async function findByCategoryAndBetween(
   return mapRows(await transactions.findAllByCategoryAndBetween(categoryId, startDate, endDate));
 }
 
-export async function findByRecurringRuleId(recurringRuleId: string): Promise<Transaction[]> {
-  return mapRows(await transactions.findAllByRecurringRuleId(recurringRuleId));
+export async function findByRecurringRuleId(recurringRuleId: string, db: Db = appDb): Promise<Transaction[]> {
+  return mapRows(await transactions.findAllByRecurringRuleId(recurringRuleId, db), db);
 }
 
-export async function findLoanTransaction(loanId: string): Promise<Transaction | null> {
-  return mapRow(await transactions.findLoanTransaction(loanId));
+export async function findLoanTransaction(loanId: string, db: Db = appDb): Promise<Transaction | null> {
+  return mapRow(await transactions.findLoanTransaction(loanId, db), db);
 }
 
-export async function findLoanRecordTransaction(loanRecordId: string): Promise<Transaction | null> {
-  return mapRow(await transactions.findLoanRecordTransaction(loanRecordId));
+export async function findLoanRecordTransaction(loanRecordId: string, db: Db = appDb): Promise<Transaction | null> {
+  return mapRow(await transactions.findLoanRecordTransaction(loanRecordId, db), db);
 }
 
 export async function findAllByLoanId(loanId: string): Promise<Transaction[]> {

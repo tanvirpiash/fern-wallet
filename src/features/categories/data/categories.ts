@@ -2,7 +2,7 @@
  * The `categories` table (Kotlin `CategoryDao` + `WriteCategoryDao`). `isSynced`/`isDeleted` are obsolete cloud-sync
  * columns kept for backwards compatibility.
  */
-import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 
 export const CATEGORIES_TABLE = 'categories';
@@ -47,21 +47,21 @@ export function toCategoryRow(value: Category): CategoryRow {
 
 // ---------------------------------------------------------------- reads (CategoryDao)
 
-export async function findAll(deleted = false): Promise<Category[]> {
-  const rows = await queryAll<CategoryRow>(
+export async function findAll(deleted = false, db: Db = appDb): Promise<Category[]> {
+  const rows = await db.queryAll<CategoryRow>(
     'SELECT * FROM categories WHERE isDeleted = :deleted ORDER BY orderNum ASC',
     { deleted },
   );
   return rows.map(toCategory);
 }
 
-export async function findById(id: string): Promise<Category | null> {
-  const row = await queryFirst<CategoryRow>('SELECT * FROM categories WHERE id = :id', { id });
+export async function findById(id: string, db: Db = appDb): Promise<Category | null> {
+  const row = await db.queryFirst<CategoryRow>('SELECT * FROM categories WHERE id = :id', { id });
   return row == null ? null : toCategory(row);
 }
 
-export async function findMaxOrderNum(): Promise<number | null> {
-  return queryScalar<number>('SELECT MAX(orderNum) FROM categories');
+export async function findMaxOrderNum(db: Db = appDb): Promise<number | null> {
+  return db.queryScalar<number>('SELECT MAX(orderNum) FROM categories');
 }
 
 // ---------------------------------------------------------------- writes (WriteCategoryDao)
@@ -69,13 +69,13 @@ export async function findMaxOrderNum(): Promise<number | null> {
 const UPSERT = upsertSql(CATEGORIES_TABLE, COLUMNS, ['id']);
 
 /** `@Upsert` */
-export async function save(value: Category): Promise<void> {
-  await saveMany([value]);
+export async function save(value: Category, db: Db = appDb): Promise<void> {
+  await saveMany([value], db);
 }
 
 /** `@Upsert` (one transaction) */
-export async function saveMany(values: readonly Category[]): Promise<void> {
-  await executeMany(
+export async function saveMany(values: readonly Category[], db: Db = appDb): Promise<void> {
+  await db.executeMany(
     CATEGORIES_TABLE,
     UPSERT,
     values.map((v) => {
@@ -85,10 +85,10 @@ export async function saveMany(values: readonly Category[]): Promise<void> {
   );
 }
 
-export async function deleteById(id: string): Promise<void> {
-  await execute('DELETE FROM categories WHERE id = :id', { id });
+export async function deleteById(id: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM categories WHERE id = :id', { id });
 }
 
-export async function deleteAll(): Promise<void> {
-  await execute('DELETE FROM categories');
+export async function deleteAll(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM categories');
 }

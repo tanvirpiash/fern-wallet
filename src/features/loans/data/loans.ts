@@ -3,7 +3,7 @@
  * millis): a wall-clock date-time in the app zone, never shifted (`@ivy/core/time/clock`). `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
 import type { LocalDateTime } from '@js-joda/core';
-import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 import { epochMilliToLocalDateTime, localDateTimeToEpochMilli } from '@ivy/core/time/dbTime';
 
@@ -88,26 +88,26 @@ export function toLoanRow(value: Loan): LoanRow {
 
 // ---------------------------------------------------------------- reads (LoanDao)
 
-export async function findAll(): Promise<Loan[]> {
-  const rows = await queryAll<LoanRow>('SELECT * FROM loans WHERE isDeleted = 0 ORDER BY orderNum ASC');
+export async function findAll(db: Db = appDb): Promise<Loan[]> {
+  const rows = await db.queryAll<LoanRow>('SELECT * FROM loans WHERE isDeleted = 0 ORDER BY orderNum ASC');
   return rows.map(toLoan);
 }
 
-export async function findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Promise<Loan[]> {
-  const rows = await queryAll<LoanRow>('SELECT * FROM loans WHERE isSynced = :synced AND isDeleted = :deleted', {
+export async function findByIsSyncedAndIsDeleted(synced: boolean, deleted = false, db: Db = appDb): Promise<Loan[]> {
+  const rows = await db.queryAll<LoanRow>('SELECT * FROM loans WHERE isSynced = :synced AND isDeleted = :deleted', {
     synced,
     deleted,
   });
   return rows.map(toLoan);
 }
 
-export async function findById(id: string): Promise<Loan | null> {
-  const row = await queryFirst<LoanRow>('SELECT * FROM loans WHERE id = :id', { id });
+export async function findById(id: string, db: Db = appDb): Promise<Loan | null> {
+  const row = await db.queryFirst<LoanRow>('SELECT * FROM loans WHERE id = :id', { id });
   return row == null ? null : toLoan(row);
 }
 
-export async function findMaxOrderNum(): Promise<number | null> {
-  return queryScalar<number>('SELECT MAX(orderNum) FROM loans');
+export async function findMaxOrderNum(db: Db = appDb): Promise<number | null> {
+  return db.queryScalar<number>('SELECT MAX(orderNum) FROM loans');
 }
 
 // ---------------------------------------------------------------- writes (WriteLoanDao)
@@ -115,13 +115,13 @@ export async function findMaxOrderNum(): Promise<number | null> {
 const UPSERT = upsertSql(LOANS_TABLE, COLUMNS, ['id']);
 
 /** `@Upsert` */
-export async function save(value: Loan): Promise<void> {
-  await saveMany([value]);
+export async function save(value: Loan, db: Db = appDb): Promise<void> {
+  await saveMany([value], db);
 }
 
 /** `@Upsert` (one transaction) */
-export async function saveMany(values: readonly Loan[]): Promise<void> {
-  await executeMany(
+export async function saveMany(values: readonly Loan[], db: Db = appDb): Promise<void> {
+  await db.executeMany(
     LOANS_TABLE,
     UPSERT,
     values.map((v) => {
@@ -131,10 +131,10 @@ export async function saveMany(values: readonly Loan[]): Promise<void> {
   );
 }
 
-export async function deleteById(id: string): Promise<void> {
-  await execute('DELETE FROM loans WHERE id = :id', { id });
+export async function deleteById(id: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM loans WHERE id = :id', { id });
 }
 
-export async function deleteAll(): Promise<void> {
-  await execute('DELETE FROM loans');
+export async function deleteAll(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM loans');
 }

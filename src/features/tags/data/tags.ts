@@ -7,7 +7,7 @@
  * would collide (`findAllAssociations`, `saveAssociations`, …).
  */
 import type { Instant } from '@js-joda/core';
-import { execute, executeMany, queryAll, queryFirst } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { fromBoolean, insertOrReplaceSql, toBoolean, upsertSql } from '@ivy/core/db/sql';
 import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
 
@@ -122,27 +122,27 @@ function groupBy<R, V>(rows: readonly R[], key: (row: R) => string, value: (row:
 
 // ---------------------------------------------------------------- tag reads (TagDao)
 
-export async function findAll(): Promise<Tag[]> {
-  return (await queryAll<TagRow>('SELECT * FROM tags ORDER BY orderNum ASC')).map(toTag);
+export async function findAll(db: Db = appDb): Promise<Tag[]> {
+  return (await db.queryAll<TagRow>('SELECT * FROM tags ORDER BY orderNum ASC')).map(toTag);
 }
 
 /** Kotlin `findByIds(id: UUID)` (the single-id overload). */
-export async function findById(id: string): Promise<Tag | null> {
-  const row = await queryFirst<TagRow>('SELECT * FROM tags WHERE id = :id', { id });
+export async function findById(id: string, db: Db = appDb): Promise<Tag | null> {
+  const row = await db.queryFirst<TagRow>('SELECT * FROM tags WHERE id = :id', { id });
   return row == null ? null : toTag(row);
 }
 
-export async function findByIds(ids: readonly string[]): Promise<Tag[]> {
-  return (await queryAll<TagRow>('SELECT * FROM tags WHERE id in (:ids)', { ids })).map(toTag);
+export async function findByIds(ids: readonly string[], db: Db = appDb): Promise<Tag[]> {
+  return (await db.queryAll<TagRow>('SELECT * FROM tags WHERE id in (:ids)', { ids })).map(toTag);
 }
 
-export async function findByText(text: string): Promise<Tag[]> {
-  return (await queryAll<TagRow>("SELECT * FROM tags WHERE name LIKE '%' || :text ||'%'", { text })).map(toTag);
+export async function findByText(text: string, db: Db = appDb): Promise<Tag[]> {
+  return (await db.queryAll<TagRow>("SELECT * FROM tags WHERE name LIKE '%' || :text ||'%'", { text })).map(toTag);
 }
 
 /** associated id → its tags (row order). */
-export async function findTagsByAssociatedIds(ids: readonly string[]): Promise<Map<string, Tag[]>> {
-  const rows = await queryAll<TagRow & { readonly associatedId: string }>(
+export async function findTagsByAssociatedIds(ids: readonly string[], db: Db = appDb): Promise<Map<string, Tag[]>> {
+  const rows = await db.queryAll<TagRow & { readonly associatedId: string }>(
     'SELECT tags.*,tags_association.associatedId FROM tags LEFT JOIN tags_association ON tags.id = tags_association.tagId ' +
       'WHERE associatedId IN (:ids)',
     { ids },
@@ -150,8 +150,8 @@ export async function findTagsByAssociatedIds(ids: readonly string[]): Promise<M
   return groupBy(rows, (row) => String(row.associatedId), toTag);
 }
 
-export async function findTagsByAssociatedId(id: string): Promise<Tag[]> {
-  const rows = await queryAll<TagRow>(
+export async function findTagsByAssociatedId(id: string, db: Db = appDb): Promise<Tag[]> {
+  const rows = await db.queryAll<TagRow>(
     'SELECT tags.* FROM tags JOIN tags_association ON tags.id = tags_association.tagId WHERE associatedId = :id',
     { id },
   );
@@ -169,47 +169,56 @@ const tagValues = (tag: Tag) => {
 };
 
 /** `@Upsert` (Kotlin `save(value: TagEntity)`) */
-export async function save(value: Tag): Promise<void> {
-  await executeMany(TAGS_TABLE, TAG_UPSERT, [tagValues(value)]);
+export async function save(value: Tag, db: Db = appDb): Promise<void> {
+  await db.executeMany(TAGS_TABLE, TAG_UPSERT, [tagValues(value)]);
 }
 
 /** `@Insert(onConflict = REPLACE)` (Kotlin `save(value: List<TagEntity>)`, one transaction) */
-export async function saveMany(values: readonly Tag[]): Promise<void> {
-  await executeMany(TAGS_TABLE, TAG_INSERT_OR_REPLACE, values.map(tagValues));
+export async function saveMany(values: readonly Tag[], db: Db = appDb): Promise<void> {
+  await db.executeMany(TAGS_TABLE, TAG_INSERT_OR_REPLACE, values.map(tagValues));
 }
 
-export async function deleteById(id: string): Promise<void> {
-  await execute('DELETE FROM tags WHERE id = :id', { id });
+export async function deleteById(id: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM tags WHERE id = :id', { id });
 }
 
-export async function deleteAll(): Promise<void> {
-  await execute('DELETE FROM tags');
+export async function deleteAll(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM tags');
 }
 
 // ---------------------------------------------------------------- association reads (TagAssociationDao)
 
 /** Kotlin `TagAssociationDao.findAll` */
-export async function findAllAssociations(): Promise<TagAssociation[]> {
-  return (await queryAll<TagAssociationRow>('SELECT * FROM tags_association')).map(toTagAssociation);
+export async function findAllAssociations(db: Db = appDb): Promise<TagAssociation[]> {
+  return (await db.queryAll<TagAssociationRow>('SELECT * FROM tags_association')).map(toTagAssociation);
 }
 
 /** Kotlin `TagAssociationDao.findById` (the first association of the tag) */
-export async function findAssociationById(id: string): Promise<TagAssociation | null> {
-  const row = await queryFirst<TagAssociationRow>('SELECT * FROM tags_association WHERE tagId = :id', { id });
+export async function findAssociationById(id: string, db: Db = appDb): Promise<TagAssociation | null> {
+  const row = await db.queryFirst<TagAssociationRow>('SELECT * FROM tags_association WHERE tagId = :id', { id });
   return row == null ? null : toTagAssociation(row);
 }
 
 /** Kotlin `TagAssociationDao.findByAssociatedId` (the first association of the row) */
-export async function findAssociationByAssociatedId(associatedId: string): Promise<TagAssociation | null> {
-  const row = await queryFirst<TagAssociationRow>('SELECT * FROM tags_association WHERE associatedId = :associatedId', {
-    associatedId,
-  });
+export async function findAssociationByAssociatedId(
+  associatedId: string,
+  db: Db = appDb,
+): Promise<TagAssociation | null> {
+  const row = await db.queryFirst<TagAssociationRow>(
+    'SELECT * FROM tags_association WHERE associatedId = :associatedId',
+    {
+      associatedId,
+    },
+  );
   return row == null ? null : toTagAssociation(row);
 }
 
 /** tag id → its associations (row order). */
-export async function findByAllAssociatedIdForTagId(tagIds: readonly string[]): Promise<Map<string, TagAssociation[]>> {
-  const rows = await queryAll<TagAssociationRow>('SELECT * FROM tags_association WHERE tagId in (:tagIds)', {
+export async function findByAllAssociatedIdForTagId(
+  tagIds: readonly string[],
+  db: Db = appDb,
+): Promise<Map<string, TagAssociation[]>> {
+  const rows = await db.queryAll<TagAssociationRow>('SELECT * FROM tags_association WHERE tagId in (:tagIds)', {
     tagIds,
   });
   return groupBy(rows, (row) => String(row.tagId), toTagAssociation);
@@ -220,13 +229,13 @@ export async function findByAllAssociatedIdForTagId(tagIds: readonly string[]): 
 const ASSOCIATION_INSERT_OR_REPLACE = insertOrReplaceSql(TAGS_ASSOCIATION_TABLE, ASSOCIATION_COLUMNS);
 
 /** `@Insert(onConflict = REPLACE)` (Kotlin `WriteTagAssociationDao.save(value)`) */
-export async function saveAssociation(value: TagAssociation): Promise<void> {
-  await saveAssociations([value]);
+export async function saveAssociation(value: TagAssociation, db: Db = appDb): Promise<void> {
+  await saveAssociations([value], db);
 }
 
 /** `@Insert(onConflict = REPLACE)` (Kotlin `WriteTagAssociationDao.save(values)`, one transaction) */
-export async function saveAssociations(values: readonly TagAssociation[]): Promise<void> {
-  await executeMany(
+export async function saveAssociations(values: readonly TagAssociation[], db: Db = appDb): Promise<void> {
+  await db.executeMany(
     TAGS_ASSOCIATION_TABLE,
     ASSOCIATION_INSERT_OR_REPLACE,
     values.map((v) => {
@@ -237,22 +246,22 @@ export async function saveAssociations(values: readonly TagAssociation[]): Promi
 }
 
 /** Kotlin `WriteTagAssociationDao.deleteAll` */
-export async function deleteAllAssociations(): Promise<void> {
-  await execute('DELETE FROM tags_association');
+export async function deleteAllAssociations(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM tags_association');
 }
 
 /** Kotlin `WriteTagAssociationDao.deleteId` */
-export async function deleteAssociation(tagId: string, associatedId: string): Promise<void> {
-  await execute('DELETE FROM tags_association WHERE tagId = :tagId AND associatedId = :associatedId', {
+export async function deleteAssociation(tagId: string, associatedId: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM tags_association WHERE tagId = :tagId AND associatedId = :associatedId', {
     tagId,
     associatedId,
   });
 }
 
-export async function deleteAssociationsByTagId(tagId: string): Promise<void> {
-  await execute('DELETE FROM tags_association WHERE tagId = :tagId', { tagId });
+export async function deleteAssociationsByTagId(tagId: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM tags_association WHERE tagId = :tagId', { tagId });
 }
 
-export async function deleteAssociationsByAssociateId(associatedId: string): Promise<void> {
-  await execute('DELETE FROM tags_association WHERE associatedId = :associatedId', { associatedId });
+export async function deleteAssociationsByAssociateId(associatedId: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM tags_association WHERE associatedId = :associatedId', { associatedId });
 }

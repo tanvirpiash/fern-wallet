@@ -4,7 +4,7 @@
  * filters the reads, and `deletedByAccountId` soft-deletes).
  */
 import type { Instant } from '@js-joda/core';
-import { execute, executeMany, queryAll, queryFirst, queryScalar } from '@ivy/core/db/database';
+import { appDb, type Db } from '@ivy/core/db/database';
 import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
 import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
 import { TransactionType } from '@ivy/features/transactions/data/transactions';
@@ -103,42 +103,46 @@ function toRules(rows: readonly PlannedPaymentRuleRow[]): PlannedPaymentRule[] {
 
 // ---------------------------------------------------------------- reads (PlannedPaymentRuleDao)
 
-export async function findAll(): Promise<PlannedPaymentRule[]> {
+export async function findAll(db: Db = appDb): Promise<PlannedPaymentRule[]> {
   return toRules(
-    await queryAll<PlannedPaymentRuleRow>(
+    await db.queryAll<PlannedPaymentRuleRow>(
       'SELECT * FROM planned_payment_rules WHERE isDeleted = 0 ORDER BY amount DESC, startDate ASC',
     ),
   );
 }
 
-export async function findByIsSyncedAndIsDeleted(synced: boolean, deleted = false): Promise<PlannedPaymentRule[]> {
+export async function findByIsSyncedAndIsDeleted(
+  synced: boolean,
+  deleted = false,
+  db: Db = appDb,
+): Promise<PlannedPaymentRule[]> {
   return toRules(
-    await queryAll<PlannedPaymentRuleRow>(
+    await db.queryAll<PlannedPaymentRuleRow>(
       'SELECT * FROM planned_payment_rules WHERE isSynced = :synced AND isDeleted = :deleted',
       { synced, deleted },
     ),
   );
 }
 
-export async function findAllByOneTime(oneTime: boolean): Promise<PlannedPaymentRule[]> {
+export async function findAllByOneTime(oneTime: boolean, db: Db = appDb): Promise<PlannedPaymentRule[]> {
   return toRules(
-    await queryAll<PlannedPaymentRuleRow>(
+    await db.queryAll<PlannedPaymentRuleRow>(
       'SELECT * FROM planned_payment_rules WHERE isDeleted = 0 AND oneTime = :oneTime ORDER BY amount DESC, startDate ASC',
       { oneTime },
     ),
   );
 }
 
-export async function findById(id: string): Promise<PlannedPaymentRule | null> {
-  const row = await queryFirst<PlannedPaymentRuleRow>(
+export async function findById(id: string, db: Db = appDb): Promise<PlannedPaymentRule | null> {
+  const row = await db.queryFirst<PlannedPaymentRuleRow>(
     'SELECT * FROM planned_payment_rules WHERE id = :id AND isDeleted = 0',
     { id },
   );
   return row == null ? null : toPlannedPaymentRule(row);
 }
 
-export async function countPlannedPayments(): Promise<number> {
-  return (await queryScalar<number>('SELECT COUNT(*) FROM planned_payment_rules WHERE isDeleted = 0 ')) ?? 0;
+export async function countPlannedPayments(db: Db = appDb): Promise<number> {
+  return (await db.queryScalar<number>('SELECT COUNT(*) FROM planned_payment_rules WHERE isDeleted = 0 ')) ?? 0;
 }
 
 // ---------------------------------------------------------------- writes (WritePlannedPaymentRuleDao)
@@ -146,13 +150,13 @@ export async function countPlannedPayments(): Promise<number> {
 const UPSERT = upsertSql(PLANNED_PAYMENT_RULES_TABLE, COLUMNS, ['id']);
 
 /** `@Upsert` */
-export async function save(value: PlannedPaymentRule): Promise<void> {
-  await saveMany([value]);
+export async function save(value: PlannedPaymentRule, db: Db = appDb): Promise<void> {
+  await saveMany([value], db);
 }
 
 /** `@Upsert` (one transaction) */
-export async function saveMany(values: readonly PlannedPaymentRule[]): Promise<void> {
-  await executeMany(
+export async function saveMany(values: readonly PlannedPaymentRule[], db: Db = appDb): Promise<void> {
+  await db.executeMany(
     PLANNED_PAYMENT_RULES_TABLE,
     UPSERT,
     values.map((v) => {
@@ -163,16 +167,16 @@ export async function saveMany(values: readonly PlannedPaymentRule[]): Promise<v
 }
 
 /** Soft delete: marks the account's rules deleted (and unsynced). */
-export async function deletedByAccountId(accountId: string): Promise<void> {
-  await execute('UPDATE planned_payment_rules SET isDeleted = 1, isSynced = 0 WHERE accountId = :accountId', {
+export async function deletedByAccountId(accountId: string, db: Db = appDb): Promise<void> {
+  await db.execute('UPDATE planned_payment_rules SET isDeleted = 1, isSynced = 0 WHERE accountId = :accountId', {
     accountId,
   });
 }
 
-export async function deleteById(id: string): Promise<void> {
-  await execute('DELETE FROM planned_payment_rules WHERE id = :id', { id });
+export async function deleteById(id: string, db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM planned_payment_rules WHERE id = :id', { id });
 }
 
-export async function deleteAll(): Promise<void> {
-  await execute('DELETE FROM planned_payment_rules');
+export async function deleteAll(db: Db = appDb): Promise<void> {
+  await db.execute('DELETE FROM planned_payment_rules');
 }

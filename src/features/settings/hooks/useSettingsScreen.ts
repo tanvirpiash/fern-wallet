@@ -33,7 +33,11 @@ export function appVersionLabel(): string {
 }
 
 export function useSettingsScreen() {
-  const settings = useQuery({ queryKey: ['settings'], meta: { tables: [SETTINGS_TABLE] }, queryFn: findFirst }).data;
+  const settings = useQuery({
+    queryKey: ['settings'],
+    meta: { tables: [SETTINGS_TABLE] },
+    queryFn: () => findFirst(),
+  }).data;
   const toggles = useQuery({ queryKey: ['settingsToggles'], meta: { settings: true }, queryFn: readToggles }).data;
   const startDateOfMonth = useQuery({
     queryKey: ['startDayOfMonth'],
