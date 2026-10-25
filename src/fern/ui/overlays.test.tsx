@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { Keyboard, StyleSheet, TextInput } from 'react-native';
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Screen } from './navigation';
 import { Dialog, OverlayGate, ProgressDialog, Sheet } from './overlays';
 
 vi.mock('react-native-safe-area-context', async (importOriginal) => ({
@@ -151,5 +152,40 @@ describe('OverlayGate', () => {
     expect(modals(r)).toHaveLength(3);
     await act(async () => r.update(tree(false, true)));
     expect(modals(r)).toHaveLength(0);
+  });
+});
+
+describe('Screen under an overlay', () => {
+  const page = (sheetOpen: boolean, gated = false) => (
+    <OverlayGate hidden={gated}>
+      <Screen footer={<TextInput />}>
+        <TextInput />
+        <Sheet visible={sheetOpen} onDismiss={() => undefined} title="Description">
+          <TextInput />
+        </Sheet>
+      </Screen>
+    </OverlayGate>
+  );
+  /** the Screen's root view (the first view that pads its bottom for the keyboard) */
+  const screenRoot = (r: ReactTestRenderer): ReactTestInstance =>
+    r.root.findAll((n) => is(n, 'View') && style(n).flex === 1 && style(n).paddingBottom != null)[0]!;
+
+  it("makes room for its own keyboard, not for a sheet's (it jumped up behind the scrim)", async () => {
+    const r = await render(page(false));
+    await act(async () => emit('keyboardDidShow', 300));
+    expect(style(screenRoot(r)).paddingBottom).toBe(324);
+    await act(async () => emit('keyboardDidHide', 0));
+
+    await act(async () => r.update(page(true)));
+    await act(async () => emit('keyboardDidShow', 300));
+    expect(style(screenRoot(r)).paddingBottom).toBe(0);
+    expect(style(sheetPanel(r)).bottom).toBe(324); // the sheet sits on it
+    await act(async () => emit('keyboardDidHide', 0));
+
+    // the sheet's window is gone (here: hidden by a gate, which removes it at once): the screen's keyboard again
+    await act(async () => r.update(page(true, true)));
+    expect(modals(r)).toHaveLength(0);
+    await act(async () => emit('keyboardDidShow', 300));
+    expect(style(screenRoot(r)).paddingBottom).toBe(324);
   });
 });

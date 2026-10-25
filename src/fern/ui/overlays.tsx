@@ -9,7 +9,7 @@
  */
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { Dimensions, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useKeyboardInset } from './keyboard';
+import { useKeyboardInset, useRegisterOverlay } from './keyboard';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -145,6 +145,7 @@ export function Sheet({
     transform: [{ translateY: interpolate(progress.value, [0, 1], [height, 0]) + drag.value }],
   }));
 
+  useRegisterOverlay(mounted && !gated);
   if (!mounted || gated) return null;
   return (
     <Modal
@@ -298,6 +299,7 @@ export function Dialog({
     opacity: progress.value,
     transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
   }));
+  useRegisterOverlay(mounted && !gated);
   if (!mounted || gated) return null;
   return (
     <Modal
@@ -389,6 +391,7 @@ export function ProgressDialog({
     opacity: progress.value,
     transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
   }));
+  useRegisterOverlay(mounted && !gated);
   if (!mounted || gated) return null;
   return (
     <Modal

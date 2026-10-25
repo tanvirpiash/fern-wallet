@@ -105,7 +105,8 @@ the `ListRow` check; 3 for check marks inside filled controls (Checkbox, color s
   keyboard. `Screen`, `Sheet` and `Dialog` make room themselves (`useKeyboardInset`: keyboard height + nav bar): the
   screen pads its bottom (footer above the keyboard, the scroll view shrinks and Android scrolls the focused field into
   view), the sheet sits on the keyboard and fits under the status bar, the dialog centers above it. Never add a
-  second keyboard offset inside them. A fixed-height body in a `scroll={false}` sheet (picker lists) needs
+  second keyboard offset inside them. While any overlay window is open the keyboard is that window's: a `Screen`
+  under it doesn't move (`useOverlayOpen`). A fixed-height body in a `scroll={false}` sheet (picker lists) needs
   `flexShrink: 1`, or its end stays under the keyboard.
 - **Overlays are windows.** A `Sheet` / `Dialog` / `ProgressDialog` (RN `Modal`) is drawn above the whole app: the
   root wraps every screen and the app lock in an `OverlayGate`, which hides them while their screen is covered (a
@@ -192,7 +193,7 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   shows its fallback icon for them). A new extra icon = import its glyph into `ITEM_GLYPHS` and add `lucide:<glyph>` to
   a picker section (`src/fern/components/data/icons.ts`); a glyph appears once in the picker.
 - **Hardware back**: `Sheet` and `Dialog` close themselves. Screens rely on the shell (`navigation.onBackPressed()`).
-- **Accessibility**: icon-only buttons need `label`. Amounts read as text. Contrast is at least 4.5:1 for text (tokens are tuned for it).
+- **Accessibility**: icon-only buttons need `label`. Amounts read as text. Every text token (`textSubtle` included: it carries readable captions and values) has at least 4.5:1 on each background it is drawn on (surfaces, soft tints, filled controls) in light, dark and AMOLED; `src/fern/ui/theme/contrast.test.ts` checks every pair — add new pairs there.
 - **Domain components** (TransactionRow, AccountCard, CategoryRow, BudgetCard, LoanCard, IconPicker, ColorPicker,
   CurrencyPicker) live in `src/fern/components/**` and are built from the primitives above. The first iteration-4
   agent builds them before the screen agents start.
