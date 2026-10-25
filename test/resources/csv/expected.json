@@ -518,7 +518,7 @@
   "wallet-budgetbakers.csv": {
     "result": {
       "rowsFound": 3,
-      "transactionsImported": 2,
+      "transactionsImported": 3,
       "accountsImported": 2,
       "categoriesImported": 2,
       "failedRows": []
@@ -567,22 +567,41 @@
         },
         {
           "name": "Groceries",
-          "color": -3977985,
-          "icon": null,
-          "orderNum": 2,
-          "isSynced": 1,
-          "isDeleted": 0
-        },
-        {
-          "name": "Salary",
           "color": -9744897,
           "icon": null,
           "orderNum": 1,
           "isSynced": 1,
           "isDeleted": 0
+        },
+        {
+          "name": "Salary",
+          "color": -3977985,
+          "icon": null,
+          "orderNum": 2,
+          "isSynced": 1,
+          "isDeleted": 0
         }
       ],
       "transactions": [
+        {
+          "type": "EXPENSE",
+          "amount": 12.5,
+          "toAmount": null,
+          "title": "Milk  eggs",
+          "description": null,
+          "dateTime": 1673771400000,
+          "dueDate": null,
+          "recurringRuleId": null,
+          "paidForDateTime": null,
+          "attachmentUrl": null,
+          "loanId": null,
+          "loanRecordId": null,
+          "isSynced": 1,
+          "isDeleted": 0,
+          "account": "Revolut",
+          "toAccount": null,
+          "category": "Groceries"
+        },
         {
           "type": "EXPENSE",
           "amount": 5,

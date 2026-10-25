@@ -7,6 +7,10 @@
  * Re-recorded 2026-10-25 (one-zone rule, `@ivy/core/time/clock`): app-export dates parsed with a pattern are the
  * CSV's wall clock in the app zone; Kotlin's `convertLocalToUTC` stored them one zone offset early (the fixture's
  * UTC+6: −6 h). Only those `dateTime` / `dueDate` values moved (+21600000 ms); nothing else changed.
+ *
+ * Re-recorded 2026-10-25 (decimal separators, `normalizeNumberText`): `wallet-budgetbakers.csv`'s "-12,50" row
+ * (normalized to "-12 50") now imports as 12.5 — Kotlin skipped it silently; its category is now created first
+ * (Groceries / Salary swap colors and orderNum). Nothing else changed.
  */
 import fs from 'node:fs';
 import os from 'node:os';
