@@ -6,9 +6,10 @@
  * A history is a list of date dividers, each followed by that day's transactions (`TransactionItem`: the rows with
  * their tags, as the screens show them). A divider carries the day's income and expenses in the base currency (planned payments included).
  *
+ * Days are sorted newest first. NOTE: Kotlin compared `(seconds of day2 − seconds of day1)` truncated to Int, so days
+ * more than ~68 years apart (e.g. 1950 and 2026, or 2026 and 2100) came out in the wrong order.
+ *
  * Kotlin quirks kept:
- * - days are sorted newest first by `(seconds of day2 − seconds of day1)` truncated to Int (`TreeMap` comparator);
- *   days that compare equal after the truncation (≈ 68 years apart) collapse into one group (the later one's list);
  * - `withDateDividers` groups by the transaction time (date, else due date); `itemsWithDateDividers` by the date
  *   only — transactions without a date are left out;
  * - a transaction whose account doesn't exist adds 0 to its day's totals.
@@ -28,12 +29,13 @@ export type { DateDivider, HistoryItem } from './transactionItem';
 /** The domain `time` of a transaction in repository form: its date, else its due date. */
 export const trnTime = (t: Transaction): Instant => (t.dateTime ?? t.dueDate)!;
 
-/** `groupBy { date }.filterKeys { it != null }.toSortedMap(comparator)` — see the quirks above. */
+/** `groupBy { date }.filterKeys { it != null }`, newest day first. */
 function sortedDateGroups<T>(items: readonly T[], dateOf: (it: T) => LocalDate | null): [LocalDate, T[]][] {
-  const groups = new Map<string, [LocalDate | null, T[]]>();
+  const groups = new Map<string, [LocalDate, T[]]>();
   for (const it of items) {
     const date = dateOf(it);
-    const key = date == null ? 'null' : date.toString();
+    if (date == null) continue;
+    const key = date.toString();
     let group = groups.get(key);
     if (group === undefined) {
       group = [date, []];
@@ -41,30 +43,7 @@ function sortedDateGroups<T>(items: readonly T[], dateOf: (it: T) => LocalDate |
     }
     group[1].push(it);
   }
-  // a sort key of the calendar day (Kotlin `atStartOfDay().toEpochSecond(UTC)`): no zone involved
-  const seconds = (date: LocalDate) => date.toEpochDay() * 86_400;
-  const compare = (date1: LocalDate, date2: LocalDate): number => (seconds(date2) - seconds(date1)) | 0;
-  const sorted: [LocalDate, T[]][] = [];
-  for (const [date, list] of groups.values()) {
-    if (date == null) continue;
-    // TreeMap.put: binary search; an equal key keeps its key and takes the new value
-    let lo = 0;
-    let hi = sorted.length;
-    let replaced = false;
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1;
-      const c = compare(date, sorted[mid][0]);
-      if (c < 0) hi = mid;
-      else if (c > 0) lo = mid + 1;
-      else {
-        sorted[mid] = [sorted[mid][0], list];
-        replaced = true;
-        break;
-      }
-    }
-    if (!replaced) sorted.splice(lo, 0, [date, list]);
-  }
-  return sorted;
+  return [...groups.values()].sort(([a], [b]) => b.compareTo(a));
 }
 
 /**

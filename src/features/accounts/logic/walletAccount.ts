@@ -112,19 +112,19 @@ function totals(trns: readonly Transaction[]): DueTransactions {
 
 /**
  * Kotlin `upcoming(account, range)` + `calculateUpcomingIncome` / `calculateUpcomingExpenses`: the account's planned
- * payments due from now (or the range start) to the range end, after today.
+ * payments due from today 00:00 (or the range start) to the range end.
  */
 export async function accountUpcoming(accountId: string, range: FromToTimeRange): Promise<DueTransactions> {
   const rows = await findDueBetweenByAccount(upcomingFrom(range), rangeTo(range), accountId);
-  // Kotlin `filterUpcoming` threshold; NOTE: today 00:00 in the app zone (Kotlin: 00:00 UTC)
+  // Kotlin `filterUpcoming` threshold; NOTE: today 00:00 in the app zone, included (Kotlin: 00:00 UTC, excluded)
   const threshold = startOfToday();
-  // make sure that it's in the future
-  return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && it.dueDate.isAfter(threshold)));
+  // make sure that it's today or in the future
+  return totals(rows.filter((it) => it.dateTime == null && it.dueDate != null && !it.dueDate.isBefore(threshold)));
 }
 
 /**
  * Kotlin `overdue(account, range)` + `calculateOverdueIncome` / `calculateOverdueExpenses`: the account's planned
- * payments due from the range start to now (or the range end), before today.
+ * payments due from the range start to today 00:00 (or the range end), before today.
  */
 export async function accountOverdue(accountId: string, range: FromToTimeRange): Promise<DueTransactions> {
   const rows = await findDueBetweenByAccount(rangeFrom(range), overdueTo(range), accountId);

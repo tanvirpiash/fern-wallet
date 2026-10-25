@@ -33,7 +33,7 @@ import {
 import { toLowerCaseLocal } from '@ivy/core/text';
 import type { ReportFilter } from './reportFilter';
 import { nowInstant } from '@ivy/core/time/clock';
-import { type FromToTimeRange, rangeIncludes } from '@ivy/core/time/period';
+import { type FromToTimeRange, rangeContains } from '@ivy/core/time/period';
 
 export type { IncomeExpenseTransferPair };
 
@@ -124,7 +124,9 @@ async function matchingTransactions(query: ReportQuery): Promise<Matching> {
       !excludedIds.has(it.id) &&
       filter.trnTypes.includes(it.type) &&
       range != null &&
-      rangeIncludes(range, timeOf(it)) &&
+      // NOTE: both ends included, like Home / the history (Kotlin `includes` left out a transaction exactly at the
+      // period's start, e.g. a CSV date at 00:00 on the 1st)
+      rangeContains(range, timeOf(it)) &&
       trnAccountMatches(it, accountIds) &&
       (categoryIds.has(it.categoryId) || it.type === TransactionType.TRANSFER),
   );
@@ -185,9 +187,10 @@ export async function buildReport(query: ReportQuery, now: Instant = nowInstant(
   const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds);
   const totals = await calcTrnsIncomeExpense(history, accounts, baseCurrency);
 
-  // NOTE: due after / before now (Kotlin compared the device-local due time with the UTC wall clock of now)
+  // NOTE: due from now on / before now (Kotlin compared the device-local due time with the UTC wall clock of now, and
+  // a payment due exactly now was in neither list)
   const settled = (it: Transaction) => it.dateTime != null;
-  const upcoming = transactions.filter((it) => !settled(it) && timeOf(it).isAfter(now)).sort(byTime);
+  const upcoming = transactions.filter((it) => !settled(it) && !timeOf(it).isBefore(now)).sort(byTime);
   const overdue = transactions.filter((it) => !settled(it) && timeOf(it).isBefore(now)).sort((a, b) => byTime(b, a));
 
   const items = (list: readonly Transaction[]) => list.map((it) => transactionItem(it));

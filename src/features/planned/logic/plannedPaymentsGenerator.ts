@@ -9,8 +9,11 @@
  * in one database transaction, so such a failure now leaves the table unchanged (Kotlin kept the deletion and the
  * first transaction). The editor never saves such a rule.
  *
- * The due dates step in calendar units in the app zone (`incrementDate`): a monthly rule on Jan 31 09:00 is due
- * Feb 28 09:00, Mar 28 09:00, … in that zone. NOTE: Kotlin stepped months / years in UTC (one-zone rule).
+ * The due dates are the start date plus 1, 2, 3, … intervals in calendar units in the app zone (`incrementDate`), each
+ * counted from the start: a monthly rule on Jan 31 09:00 is due Feb 29 09:00, Mar 31 09:00, Apr 30 09:00, …; a daily
+ * one at 02:30 is due 03:30 on a spring-forward day and 02:30 again after it. NOTE: Kotlin stepped from the previous
+ * due date (Jan 31 → Feb 29 → Mar 29 → … stuck on the 29th; 02:30 → 03:30 for good after a DST gap) and stepped
+ * months / years in UTC (one-zone rule).
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
@@ -61,7 +64,7 @@ async function generateRecurring(rule: PlannedPaymentRule): Promise<void> {
   let generatedTransactions = 0;
 
   let date = startDate;
-  while (date.isBefore(endDate)) {
+  for (let step = 1; date.isBefore(endDate); step++) {
     if (generatedTransactions >= GENERATED_INSTANCES_LIMIT) break;
 
     if (trnsToSkip > 0) {
@@ -74,7 +77,7 @@ async function generateRecurring(rule: PlannedPaymentRule): Promise<void> {
     }
 
     const intervalN = required(rule.intervalN, 'intervalN');
-    date = incrementDate(required(rule.intervalType, 'intervalType'), date, intervalN);
+    date = incrementDate(required(rule.intervalType, 'intervalType'), startDate, intervalN * step);
   }
 }
 

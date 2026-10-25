@@ -10,7 +10,7 @@
 import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
 import { t } from '@ivy/core/i18n';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, nowInstant, nowLocal, today, toUTC, zone } from './clock';
+import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, nowInstant, nowLocal, startOfToday, today, toUTC, zone } from './clock';
 import { formatInstant } from './format';
 
 // ---------------------------------------------------------------- intervals
@@ -133,21 +133,25 @@ export function rangeIncludes(range: FromToTimeRange, dateTime: Instant): boolea
   return dateTime.isAfter(rangeFrom(range)) && dateTime.isBefore(rangeTo(range));
 }
 
-/** Kotlin `upcomingFrom()`: now when the range includes it, else the range's start. */
+/** Within the (safe) ends, both included — like the database reads (`dateTime >= from AND dateTime <= to`). */
+export function rangeContains(range: FromToTimeRange, dateTime: Instant): boolean {
+  return !dateTime.isBefore(rangeFrom(range)) && !dateTime.isAfter(rangeTo(range));
+}
+
+/**
+ * Kotlin `upcomingFrom()`: where the upcoming planned payments of the range start — today 00:00 (app zone) when the
+ * range includes it, else the range's start. NOTE: Kotlin started at now, so a payment due earlier today was neither
+ * upcoming nor overdue on the account / category screens (Home counts it as upcoming).
+ */
 export function upcomingFrom(range: FromToTimeRange): Instant {
-  const now = nowInstant();
-  return rangeIncludes(range, now) ? now : rangeFrom(range);
+  const start = startOfToday();
+  return rangeIncludes(range, start) ? start : rangeFrom(range);
 }
 
-/** Kotlin `overdueTo()`: now when the range includes it, else the range's end. */
+/** Kotlin `overdueTo()`: where the overdue planned payments of the range end — today 00:00 when the range includes it, else the range's end (see `upcomingFrom`). */
 export function overdueTo(range: FromToTimeRange): Instant {
-  const now = nowInstant();
-  return rangeIncludes(range, now) ? now : rangeTo(range);
-}
-
-/** Kotlin `todayStartOfDayUtc()`: today 00:00:00 in the app zone (the nanoseconds of now kept) as an instant. */
-export function todayStartOfDay(): Instant {
-  return toUTC(nowLocal().withHour(0).withMinute(0).withSecond(0));
+  const start = startOfToday();
+  return rangeIncludes(range, start) ? start : rangeTo(range);
 }
 
 export interface LastNTimeRange {

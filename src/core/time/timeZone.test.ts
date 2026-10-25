@@ -25,15 +25,7 @@ import {
   zone,
 } from './clock';
 import { closeDay, fileTimestampNow, formatInstant } from './format';
-import {
-  currentMonthPeriod,
-  incrementDate,
-  lastNFrom,
-  LastNTimeRange,
-  rangeIncludes,
-  todayStartOfDay,
-  toRange,
-} from './period';
+import { currentMonthPeriod, incrementDate, lastNFrom, LastNTimeRange, rangeIncludes, toRange } from './period';
 
 const LOS_ANGELES = ZoneId.of('America/Los_Angeles');
 
@@ -120,7 +112,6 @@ describe.each(ZONE_SCENARIOS)('days and months in the app zone: %s', (_name, sce
       expect(nowLocalTime()).toEqual(local.toLocalTime());
       expect(toLocalDate(nowInstant())).toEqual(day);
       expect(startOfToday()).toEqual(atStart(day));
-      expect(todayStartOfDay()).toEqual(atStart(day));
       expect(toUTC(local)).toEqual(nowInstant());
     });
 
