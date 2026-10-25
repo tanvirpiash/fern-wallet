@@ -14,6 +14,22 @@ export interface ImportResult {
   readonly failedRows: readonly FailedRow[];
   /** CSV imports: rows skipped because their transaction is already in the wallet (or earlier in the file) */
   readonly duplicateRows?: readonly FailedRow[];
+  /** backup imports: transactions the wallet already had exactly like that (not imported again) */
+  readonly unchangedRows?: number;
+}
+
+/**
+ * Nothing new was imported, but the file had rows — all of them already in the wallet (the same file imported
+ * again): not a failure.
+ */
+export function isAlreadyUpToDate(result: ImportResult): boolean {
+  return (
+    result.transactionsImported === 0 &&
+    result.accountsImported === 0 &&
+    result.categoriesImported === 0 &&
+    result.failedRows.length === 0 &&
+    (result.duplicateRows?.length ?? 0) + (result.unchangedRows ?? 0) > 0
+  );
 }
 
 /** Nothing imported (unreadable or invalid file). */

@@ -3,7 +3,8 @@
  * accounts (with the balance adjustment) / categories, paying / skipping planned payments.
  */
 import { transaction } from '@ivy/core/db/database';
-import type { Account } from '@ivy/features/accounts/data/accounts';
+import { t } from '@ivy/core/i18n';
+import { findById as findAccountRow, type Account } from '@ivy/features/accounts/data/accounts';
 import { editAccount as editAccountWithBalance } from '@ivy/features/accounts/logic/accountCreator';
 import { deleteAccount as deleteAccountRow } from '@ivy/features/accounts/logic/accounts';
 import { deleteCategory as deleteCategoryRow, type Category } from '@ivy/features/categories/logic/categories';
@@ -25,7 +26,13 @@ import { transactionOfItem, type TransactionItem } from './transactionItem';
  */
 export async function deleteAccount(accountId: string): Promise<void> {
   await transaction(async (tx) => {
-    await detachTransfersOfAccount(accountId, tx);
+    // the history of the other account keeps saying where the money went / came from
+    const name = (await findAccountRow(accountId, tx))?.name.trim() ?? '';
+    await detachTransfersOfAccount(
+      accountId,
+      { income: t('transfer_from_account', name), expense: t('transfer_to_account', name) },
+      tx,
+    );
     await deleteTransactionsOfAccount(accountId, tx);
     await deletePlannedRulesOfAccount(accountId, tx);
     await deleteAccountRow(accountId, tx);

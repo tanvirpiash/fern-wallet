@@ -211,6 +211,7 @@ export async function importBackupJson(json: string, onProgress: BackupProgress 
     transactionsImported: counts.transactions,
     accountsImported: counts.accounts,
     categoriesImported: counts.categories,
+    ...(counts.unchangedTransactions > 0 && { unchangedRows: counts.unchangedTransactions }),
     failedRows: [],
   };
 }
@@ -345,11 +346,16 @@ async function insertData(
   merged: MergedBackup,
   onProgress: BackupProgress,
   tx: Db,
-): Promise<{ transactions: number; accounts: number; categories: number }> {
+): Promise<{ transactions: number; accounts: number; categories: number; unchangedTransactions: number }> {
   const accounts = await importedAccounts(data.accounts, merged.accounts, tx);
   const categories = importedCategories(data.categories, merged.categories);
+  const transactionCount = addedOrChanged(data.transactions, await transactionsTable.findAll(tx), toTransactionRow);
+  const liveTransactions = Array.from(new Map(data.transactions.map((it) => [it.id, it])).values()).filter(
+    (it) => !it.isDeleted,
+  ).length;
   const counts = {
-    transactions: addedOrChanged(data.transactions, await transactionsTable.findAll(tx), toTransactionRow),
+    transactions: transactionCount,
+    unchangedTransactions: liveTransactions - transactionCount,
     accounts: addedOrChanged(accounts, await accountsTable.findAll(false, tx), toAccountRow),
     categories: addedOrChanged(categories, await categoriesTable.findAll(false, tx), toCategoryRow),
   };

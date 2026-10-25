@@ -21,9 +21,11 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   with `db.transaction((tx) => …)` (on a `tx` it joins). Calls through `appDb` (the module-level functions) from
   elsewhere wait until the transaction ended — writes are serialized after it, and reads wait too (one connection:
   SQLite would show them its uncommitted rows) — so an unrelated write is never rolled back with it. Hence an
-  `appDb` call *inside* `fn` deadlocks: never mix them. A `tx` used after its transaction ended throws. Legacy: a
-  `fn` without the parameter (`transaction(async () => …)`) is a shared transaction every `appDb` call joins — only
-  the CSV importer still does that (guarded by `database.test.ts`). Migrations run synchronously at open (unchanged).
+  `appDb` call *inside* `fn` would wait for its own transaction: never mix them. Such a call fails with a
+  `TransactionMisuseError` (logged) instead of hanging: at once when made in `fn`'s synchronous part (any engine);
+  in dev / tests (`__DEV__`, vitest) anywhere inside `fn` (V8 async stack traces); otherwise once it has waited 10 s
+  on a transaction that ran no statement meanwhile (a long import that keeps writing never trips it; tests use 1.5 s,
+  `configureTransactionChecks`). A `tx` used after its transaction ended throws. Migrations run synchronously at open.
 - **Settings:** `@ivy/core/storage/prefs` (`prefs.getBoolean(PrefKey.x, false)`) and
   `@ivy/core/storage/jsonStore` (`appDataStore`) — same keys/format as before (existing installs).
 - **Screen state:** one `useXxxScreen()` hook per screen (`src/features/<f>/hooks/`):

@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { t } from '@ivy/core/i18n';
-import type { ImportResult } from '@ivy/features/backup/logic/importResult';
+import { isAlreadyUpToDate, type ImportResult } from '@ivy/features/backup/logic/importResult';
 import { importFinished } from '@ivy/features/onboarding/logic/onboardingFlow';
 import { showToast } from '@ivy/core/toast';
 import { DateTimeFormatter, FormatStyle } from '@ivy/core/time/dateTimeFormatter';
@@ -72,11 +72,12 @@ function handleError(error: DriveBackupError): void {
 }
 
 /**
- * A backup with data: onboarding goes on (to the currency step, which completes it for a restored wallet) and the
- * screen closes. An empty one keeps the screen open, so another backup can be picked.
+ * A backup with data (or whose data the wallet already has): onboarding goes on (to the currency step, which
+ * completes it for a restored wallet) and the screen closes. An empty one keeps the screen open, so another backup
+ * can be picked.
  */
 export function restoredFromOnboarding(r: ImportResult): void {
-  if (r.transactionsImported + r.accountsImported + r.categoriesImported === 0) return;
+  if (r.transactionsImported + r.accountsImported + r.categoriesImported === 0 && !isAlreadyUpToDate(r)) return;
   importFinished(true);
   if (router.canGoBack()) router.back();
 }
@@ -211,7 +212,11 @@ export function useDriveBackupScreen(launchedFromOnboarding = false) {
         if (!result.ok) handleError(result.error);
         else {
           const r = result.value;
-          showToast(t('drive_backup_restored', r.transactionsImported, r.accountsImported, r.categoriesImported));
+          showToast(
+            isAlreadyUpToDate(r)
+              ? t('import_up_to_date')
+              : t('drive_backup_restored', r.transactionsImported, r.accountsImported, r.categoriesImported),
+          );
           if (launchedFromOnboarding) restoredFromOnboarding(r);
         }
       });

@@ -8,6 +8,7 @@ import { TransactionType, type Transaction } from '@ivy/features/transactions/da
 import { resource, tempFile, utf16be, uuid } from '../../../../test/backupGolden';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { importBackup, importBackupJson } from './backup';
+import { isAlreadyUpToDate } from './importResult';
 import { BackupFormatError, decodeBackupJson, encodeBackupJson, normalizeUuid } from './backupFormat';
 import { CSV_COLUMNS, exportCsv, formatCsvNumber } from './csvExport';
 import { decodeBackupText, encodeUtf16 } from './textEncoding';
@@ -92,13 +93,14 @@ describe('backup import / export', () => {
     expect(zip.transactionsImported).toBeGreaterThan(0);
     // the same data as JSON: nothing new
     const json = await importBackup(tempFile('450-150.json', resource('backups/android/450-150.json')));
-    expect(json).toEqual({
+    expect(json).toMatchObject({
       rowsFound: 0,
       transactionsImported: 0,
       accountsImported: 0,
       categoriesImported: 0,
       failedRows: [],
     });
+    expect(isAlreadyUpToDate(json)).toBe(true);
   });
 
   it('returns zero counts for a missing or invalid file and throws from importBackupJson', async () => {

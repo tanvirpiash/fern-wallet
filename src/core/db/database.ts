@@ -10,7 +10,8 @@
  *   a `transaction` announces its tables once it committed / rolled back.
  * - `transaction(async (tx) => …)` passes a handle: only what runs through `tx` is part of the transaction. Writes
  *   and reads through `appDb` (the module-level functions) from elsewhere wait until it ended, so an unrelated write
- *   is never rolled back with it and no read sees its uncommitted rows (see `appDb`).
+ *   is never rolled back with it and no read sees its uncommitted rows (see `appDb`). A module-level call made inside
+ *   a transaction's function fails fast with a `TransactionMisuseError` instead of waiting for it forever.
  *   NOTE: expo-sqlite's `addDatabaseChangeListener` isn't used: it fires once per row (floods during a backup
  *   import) and SQLite's update hook skips `DELETE FROM t` without a WHERE clause.
  */

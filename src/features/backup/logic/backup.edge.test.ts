@@ -122,7 +122,7 @@ describe('backup import edge cases', () => {
     const bytes = new File(file).bytesSync();
     expect(await importBackup(file)).toMatchObject({ transactionsImported: 1, accountsImported: 1 });
     const once = snapshot();
-    expect(await importBackup(tempFile('twice-again.json', bytes))).toEqual(EMPTY);
+    expect(await importBackup(tempFile('twice-again.json', bytes))).toEqual({ ...EMPTY, unchangedRows: 1 });
     expect(snapshot()).toEqual(once);
   });
 

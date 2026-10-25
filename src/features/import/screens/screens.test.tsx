@@ -103,6 +103,27 @@ describe('onboarding / import screens render', () => {
       }),
     );
     expect(texts(r)).toContain('2 rows were already imported and were skipped');
-    expect(texts(r)).toContain('Success');
+    expect(texts(r)).toContain('Already up to date');
+    expect(texts(r)).not.toContain('Failure');
+
+    // a backup imported again: nothing new, its transactions unchanged → the same neutral state (was "Failure")
+    await act(async () =>
+      useCsvImport.setState({
+        status: {
+          _tag: 'Result',
+          importResult: {
+            rowsFound: 0,
+            transactionsImported: 0,
+            accountsImported: 0,
+            categoriesImported: 0,
+            failedRows: [],
+            unchangedRows: 12,
+          },
+        },
+      }),
+    );
+    expect(texts(r)).toContain('Already up to date');
+    expect(texts(r)).toContain('Nothing new to import — everything in this file is already in your wallet.');
+    expect(texts(r)).not.toContain('Failure');
   });
 });

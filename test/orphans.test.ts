@@ -20,6 +20,7 @@ import { LoanRecordType, saveMany as saveLoanRecords } from '@ivy/features/loans
 import { LoanType, saveMany as saveLoans } from '@ivy/features/loans/data/loans';
 import { loadLoanDetails } from '@ivy/features/loans/logic/loanDetails';
 import { loadLoans } from '@ivy/features/loans/logic/loanList';
+import { addLoanRecord, editLoan, editLoanRecord, removeLoan } from '@ivy/features/loans/logic/loanWrites';
 import { loadPieChart } from '@ivy/features/piechart/logic/pieChart';
 import { IntervalType, saveMany as savePlanned } from '@ivy/features/planned/data/plannedPaymentRules';
 import { loadPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
@@ -257,7 +258,15 @@ describe('balances after deleting an account with transfers', () => {
         'SELECT type, accountId, amount, toAccountId, toAmount, title FROM transactions WHERE amount IN (40, 15) ORDER BY amount',
       ),
     ).toEqual([
-      { type: 'INCOME', accountId: USD_ACCOUNT, amount: 15, toAccountId: null, toAmount: null, title: null },
+      // untitled: says where the money came from
+      {
+        type: 'INCOME',
+        accountId: USD_ACCOUNT,
+        amount: 15,
+        toAccountId: null,
+        toAmount: null,
+        title: 'Transfer from Gone',
+      },
       { type: 'EXPENSE', accountId: USD_ACCOUNT, amount: 40, toAccountId: null, toAmount: null, title: 'to gone' },
     ]);
     const screen = await loadTransactionsScreen(target({ accountId: USD_ACCOUNT }), currentMonthPeriod(1), 1);
@@ -266,6 +275,44 @@ describe('balances after deleting an account with transfers', () => {
     expect(
       await queryAll('SELECT id FROM transactions WHERE accountId = :id OR toAccountId = :id', { id: GONE }),
     ).toEqual([]);
+  });
+
+  it('a loan and its records on the deleted account still show (no account) and every loan action works', async () => {
+    await deleteAccount(GONE);
+    const details = await loadLoanDetails(LOAN);
+    expect(details.loan?.accountId).toBe(GONE);
+    expect(details.selectedLoanAccount).toBeNull();
+    expect(details.displayLoanRecords.map((it) => [it.account, it.loanRecordCurrencyCode])).toEqual([[null, 'USD']]);
+    expect(details.amountPaid).toBe(50);
+    expect((await loadLoans()).pendingLoans.map((it) => it.loan.id)).toContain(LOAN);
+
+    const loan = details.loan!;
+    const record = details.displayLoanRecords[0]!.loanRecord;
+    await addLoanRecord(loan, {
+      note: 'more',
+      amount: 5,
+      dateTime: Instant.now(),
+      interest: false,
+      account: null,
+      createLoanRecordTransaction: false,
+      convertedAmount: null,
+      loanRecordType: LoanRecordType.DECREASE,
+    });
+    await editLoanRecord(loan, {
+      newLoanRecord: { ...record, amount: 60 },
+      originalLoanRecord: record,
+      createLoanRecordTransaction: false,
+      reCalculateLoanAmount: false,
+    });
+    expect((await loadLoanDetails(LOAN)).amountPaid).toBe(65);
+    // moved onto an existing account: its main transaction is created there
+    await editLoan(loan, { ...loan, accountId: USD_ACCOUNT }, true);
+    expect((await loadLoanDetails(LOAN)).selectedLoanAccount?.id).toBe(USD_ACCOUNT);
+    expect(await queryAll('SELECT accountId FROM transactions WHERE loanId = :id', { id: LOAN })).toEqual([
+      { accountId: USD_ACCOUNT },
+    ]);
+    expect(await removeLoan((await loadLoanDetails(LOAN)).loan!)).toBe(true);
+    expect(await queryAll('SELECT id FROM loan_records')).toEqual([]);
   });
 
   it("multi-currency transfers keep the amount on the other account's side", async () => {
@@ -285,12 +332,26 @@ describe('balances after deleting an account with transfers', () => {
     expect((await accountBalance(USD_ACCOUNT)).toNumber()).toBe(before);
     expect(
       await queryAll(
-        'SELECT type, accountId, amount, toAccountId, toAmount FROM transactions WHERE accountId = :usd AND amount IN (10, 20) ORDER BY amount',
+        'SELECT type, accountId, amount, toAccountId, toAmount, title FROM transactions WHERE accountId = :usd AND amount IN (10, 20) ORDER BY amount',
         { usd: USD_ACCOUNT },
       ),
     ).toEqual([
-      { type: 'EXPENSE', accountId: USD_ACCOUNT, amount: 10, toAccountId: null, toAmount: null },
-      { type: 'INCOME', accountId: USD_ACCOUNT, amount: 20, toAccountId: null, toAmount: null },
+      {
+        type: 'EXPENSE',
+        accountId: USD_ACCOUNT,
+        amount: 10,
+        toAccountId: null,
+        toAmount: null,
+        title: 'Transfer to Yen',
+      },
+      {
+        type: 'INCOME',
+        accountId: USD_ACCOUNT,
+        amount: 20,
+        toAccountId: null,
+        toAmount: null,
+        title: 'Transfer from Yen',
+      },
     ]);
     const left = 'SELECT id FROM transactions WHERE accountId = :id OR toAccountId = :id';
     expect(await queryAll(left, { id: JPY_GONE })).toEqual([]);

@@ -536,16 +536,20 @@ export async function deleteById(id: string, db: Db = appDb): Promise<void> {
  * Before deleting an account: its transfers with other accounts become the other account's own transaction, with
  * the amount on that account's side — a transfer to the other account an income of `toAmount` (`amount` when that
  * isn't positive, like the repository form), a transfer from it an expense of `amount`. Transfers within the account
- * stay (deleted with it).
+ * stay (deleted with it). One without a title gets `titles.income` / `titles.expense` ("Transfer from / to <name>").
  */
-export async function detachTransfersOfAccount(accountId: string, db: Db = appDb): Promise<void> {
+export async function detachTransfersOfAccount(
+  accountId: string,
+  titles: { readonly income: string; readonly expense: string },
+  db: Db = appDb,
+): Promise<void> {
   await db.execute(
-    "UPDATE transactions SET type = 'INCOME', accountId = toAccountId, amount = CASE WHEN toAmount > 0 THEN toAmount ELSE amount END, toAccountId = NULL, toAmount = NULL, isSynced = 0 WHERE type = 'TRANSFER' AND accountId = :accountId AND toAccountId IS NOT NULL AND toAccountId != :accountId",
-    { accountId },
+    "UPDATE transactions SET type = 'INCOME', accountId = toAccountId, amount = CASE WHEN toAmount > 0 THEN toAmount ELSE amount END, toAccountId = NULL, toAmount = NULL, title = CASE WHEN title IS NULL OR trim(title) = '' THEN :title ELSE title END, isSynced = 0 WHERE type = 'TRANSFER' AND accountId = :accountId AND toAccountId IS NOT NULL AND toAccountId != :accountId",
+    { accountId, title: titles.income },
   );
   await db.execute(
-    "UPDATE transactions SET type = 'EXPENSE', toAccountId = NULL, toAmount = NULL, isSynced = 0 WHERE type = 'TRANSFER' AND toAccountId = :accountId AND accountId != :accountId",
-    { accountId },
+    "UPDATE transactions SET type = 'EXPENSE', toAccountId = NULL, toAmount = NULL, title = CASE WHEN title IS NULL OR trim(title) = '' THEN :title ELSE title END, isSynced = 0 WHERE type = 'TRANSFER' AND toAccountId = :accountId AND accountId != :accountId",
+    { accountId, title: titles.expense },
   );
 }
 
