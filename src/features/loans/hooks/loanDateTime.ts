@@ -1,69 +1,66 @@
 /**
  * Date / time picking for the loan sheets (Kotlin `handleChangeDate` / `handleChangeTime` of the loan view models).
- * The picked value replaces the edited loan's / record's date-time; for a new one the screen keeps it (`dateTime`).
- * Cancelling a dialog changes nothing.
+ * The picked value replaces the edited loan's / record's date-time; for a new one the screen keeps it (`dateTime`,
+ * passed back in as `screenDateTime`). Cancelling a dialog changes nothing.
+ *
+ * `loans.dateTime` is a wall clock (`@ivy/core/time/dbTime`): it is only turned into an instant (`toUTC`) to open the
+ * date dialog on its day. NOTE: for a new loan / record Kotlin started from now each time, so picking the date and
+ * then the time put the date back to today; here both start from the screen's date-time (the last pick, else now).
  */
 import type { Instant, LocalDateTime } from '@js-joda/core';
-import {
-  nowInstant,
-  nowLocalTime,
-  toLocalDate,
-  toLocalDateTime,
-  toLocalTime,
-  toUTC,
-  today,
-} from '@ivy/core/time/clock';
+import { toLocalDate, toLocalDateTime, toLocalTime, toUTC } from '@ivy/core/time/clock';
 import { pickDateOfInstant, pickTime } from '@ivy/core/time/pickers';
 import type { LoanModalData, LoanRecordModalData } from '../logic/modals';
 
-/** Loan sheet "date": starts at the loan's date (else now) and keeps the loan's time (else now). */
+/** The loan's date-time, else the screen's (a new loan, or a legacy loan without a date). */
+function loanDateTime(modal: LoanModalData | null, screenDateTime: Instant): LocalDateTime {
+  return modal?.loan?.dateTime ?? toLocalDateTime(screenDateTime);
+}
+
+/** Loan sheet "date": starts at the loan's date and keeps the loan's time (a new loan: the screen's). */
 export async function pickLoanDate(
   modal: LoanModalData | null,
+  screenDateTime: Instant,
   onPicked: (dateTime: LocalDateTime) => void,
 ): Promise<void> {
-  const loanDateTime = modal?.loan?.dateTime ?? null;
-  const localDate = await pickDateOfInstant(loanDateTime != null ? toUTC(loanDateTime) : nowInstant());
+  const current = loanDateTime(modal, screenDateTime);
+  const localDate = await pickDateOfInstant(toUTC(current));
   if (localDate == null) return;
-  const localTime = loanDateTime?.toLocalTime() ?? nowLocalTime();
-  onPicked(localDate.atTime(localTime));
+  onPicked(localDate.atTime(current.toLocalTime()));
 }
 
-/** Loan sheet "time": starts at the loan's time (else now) and keeps the loan's date (else today). */
+/** Loan sheet "time": starts at the loan's time and keeps the loan's date (a new loan: the screen's). */
 export async function pickLoanTime(
   modal: LoanModalData | null,
+  screenDateTime: Instant,
   onPicked: (dateTime: LocalDateTime) => void,
 ): Promise<void> {
-  const loanDateTime = modal?.loan?.dateTime ?? null;
-  const localTime = await pickTime({ initial: loanDateTime?.toLocalTime() ?? nowLocalTime() });
+  const current = loanDateTime(modal, screenDateTime);
+  const localTime = await pickTime({ initial: current.toLocalTime() });
   if (localTime == null) return;
-  const localDate = loanDateTime?.toLocalDate() ?? today();
-  onPicked(localDate.atTime(localTime));
+  onPicked(current.toLocalDate().atTime(localTime));
 }
 
-/** Record sheet "date": starts at the record's date (else now) and keeps the record's time (else now). */
+/** Record sheet "date": starts at the record's date and keeps the record's time (a new record: the screen's). */
 export async function pickRecordDate(
   modal: LoanRecordModalData | null,
+  screenDateTime: Instant,
   onPicked: (dateTime: LocalDateTime) => void,
 ): Promise<void> {
-  const recordDateTime: Instant | null = modal?.loanRecord?.dateTime ?? null;
-  const localDate = await pickDateOfInstant(
-    recordDateTime != null ? toUTC(toLocalDateTime(recordDateTime)) : nowInstant(),
-  );
+  const current = modal?.loanRecord?.dateTime ?? screenDateTime;
+  const localDate = await pickDateOfInstant(current);
   if (localDate == null) return;
-  const localTime = recordDateTime != null ? toLocalTime(recordDateTime) : nowLocalTime();
-  onPicked(localDate.atTime(localTime));
+  onPicked(localDate.atTime(toLocalTime(current)));
 }
 
-/** Record sheet "time": starts at the record's time (else now) and keeps the record's date (else today). */
+/** Record sheet "time": starts at the record's time and keeps the record's date (a new record: the screen's). */
 export async function pickRecordTime(
   modal: LoanRecordModalData | null,
+  screenDateTime: Instant,
   onPicked: (dateTime: LocalDateTime) => void,
 ): Promise<void> {
-  const recordDateTime: Instant | null = modal?.loanRecord?.dateTime ?? null;
-  const localTime = await pickTime({
-    initial: recordDateTime != null ? toLocalTime(recordDateTime) : nowLocalTime(),
-  });
+  const current = modal?.loanRecord?.dateTime ?? screenDateTime;
+  const localTime = await pickTime({ initial: toLocalTime(current) });
   if (localTime == null) return;
-  const localDate = recordDateTime != null ? toLocalDate(recordDateTime) : today();
-  onPicked(localDate.atTime(localTime));
+  onPicked(toLocalDate(current).atTime(localTime));
 }

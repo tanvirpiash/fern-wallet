@@ -79,14 +79,18 @@ export function useLoansScreen() {
     togglePaidOffLoanVisibility: () => setPaidOffLoanVisibility((visible) => !visible),
     showReorderModal: setReorderModalVisible,
     reorder: (reorderedList: readonly DisplayLoan[]) => launch(reorderLoans(reorderedList.map((it) => it.loan))),
-    addLoan: () => setLoanModalData(LoanModalData({ loan: null, baseCurrency, selectedAccount })),
+    addLoan: () => {
+      // a new loan starts now (not when the screen was opened)
+      setDateTime(nowInstant());
+      setLoanModalData(LoanModalData({ loan: null, baseCurrency, selectedAccount }));
+    },
     dismissLoanModal: () => {
       setLoanModalData(null);
       setDateTime(nowInstant());
     },
     createLoan: (data: NewLoanData) => launch(addLoan(data)),
     createAccount: (accountData: CreateAccountData) => launch(createAccount(accountData)),
-    changeDate: () => void pickLoanDate(loanModalData, updateDateTime),
-    changeTime: () => void pickLoanTime(loanModalData, updateDateTime),
+    changeDate: () => void pickLoanDate(loanModalData, dateTime, updateDateTime),
+    changeTime: () => void pickLoanTime(loanModalData, dateTime, updateDateTime),
   };
 }
