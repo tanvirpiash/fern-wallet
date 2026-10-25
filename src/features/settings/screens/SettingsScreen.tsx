@@ -79,7 +79,7 @@ export function SettingsScreen(): ReactNode {
         <ListRow
           icon={Icons.Drive}
           title={t('google_drive_backup')}
-          onPress={() => router.push(Routes.driveBackup)}
+          onPress={() => router.push(Routes.driveBackup.href({ launchedFromOnboarding: false }))}
           chevron
         />
         <ListRow

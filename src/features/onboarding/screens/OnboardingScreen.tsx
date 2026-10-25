@@ -25,7 +25,12 @@ export function OnboardingScreen(): ReactNode {
       break;
     case OnboardingStep.CHOOSE_PATH:
       content = (
-        <ChoosePathStep onClose={screen.back} onStartImport={screen.startImport} onStartFresh={screen.startFresh} />
+        <ChoosePathStep
+          onClose={screen.back}
+          onStartImport={screen.startImport}
+          onStartDriveRestore={screen.startDriveRestore}
+          onStartFresh={screen.startFresh}
+        />
       );
       break;
     case OnboardingStep.CURRENCY:

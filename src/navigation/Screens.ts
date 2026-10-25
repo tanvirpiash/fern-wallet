@@ -105,6 +105,15 @@ export function ImportScreen(p: ImportScreen): ImportScreen {
   return { ...p };
 }
 
+/** Google Drive backup; from onboarding it only connects and restores ("Restore from Google Drive"). */
+export interface DriveBackupScreen {
+  readonly launchedFromOnboarding: boolean;
+}
+
+export function DriveBackupScreen(p: DriveBackupScreen): DriveBackupScreen {
+  return { ...p };
+}
+
 export interface LoanDetailsScreen {
   readonly loanId: string;
 }
@@ -164,5 +173,5 @@ export const Routes = {
   features: '/features',
   attributions: '/attributions',
   disclaimer: '/disclaimer',
-  driveBackup: '/drive-backup',
+  driveBackup: paramRoute('/drive-backup', DriveBackupScreen, { launchedFromOnboarding: P.boolean }),
 } as const;

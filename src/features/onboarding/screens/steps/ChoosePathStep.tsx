@@ -1,5 +1,5 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingType`: close (→ back handling), "Import backup file" or "Start fresh",
-// plus the "importing may take a while" note. The layout is new.
+// plus the "importing may take a while" note; Fern adds "Restore from Google Drive". The layout is new.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Banner, Card, FText, Icon, Icons, IconTile, Screen, useFern, type FernIcon } from '@ivy/fern/ui';
@@ -10,10 +10,12 @@ import { t } from '@ivy/core/i18n';
 export function ChoosePathStep({
   onClose,
   onStartImport,
+  onStartDriveRestore,
   onStartFresh,
 }: {
   onClose: () => void;
   onStartImport: () => void;
+  onStartDriveRestore: () => void;
   onStartFresh: () => void;
 }): ReactNode {
   const { space } = useFern();
@@ -37,6 +39,13 @@ export function ChoosePathStep({
           title={t('import_backup_file')}
           subtitle={capitalizeLocal(t('from_ivy_or_another_app'))}
           onPress={onStartImport}
+        />
+        <PathCard
+          tone="surface"
+          icon={Icons.Cloud}
+          title={t('drive_restore_title')}
+          subtitle={t('drive_restore_subtitle')}
+          onPress={onStartDriveRestore}
         />
       </View>
       <Banner

@@ -565,6 +565,11 @@ export const en = {
   lock_app_confirm_title: 'Turn on app lock',
   lock_app_confirm_description: 'Confirm with your fingerprint or screen lock',
   lock_app_needs_device_lock: 'Set up a fingerprint, PIN or pattern on this device first',
+  drive_restore_title: 'Restore from Google Drive',
+  drive_restore_subtitle: 'Pick a backup you made with Fern Wallet.',
+  drive_restore_intro_title: 'Restore your wallet from Google Drive',
+  drive_restore_intro:
+    'Connect the Google account you backed up with, then pick a backup. Your accounts, categories and transactions come back on this phone.',
 } as const;
 
 export type StringKey = keyof typeof en;

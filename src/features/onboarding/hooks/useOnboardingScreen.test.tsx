@@ -9,6 +9,7 @@ import { findAll as findCategories } from '@ivy/features/categories/data/categor
 import { findAll as findSettings } from '@ivy/features/settings/data/settings';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
+import { restoredFromOnboarding } from '@ivy/features/drive-backup/hooks/useDriveBackupScreen';
 import { importSkip, OnboardingStep, useOnboardingFlow } from '../logic/onboardingFlow';
 import { useOnboardingScreen } from './useOnboardingScreen';
 import { currencyInfo, defaultCurrency } from '@ivy/core/money/currency';
@@ -126,6 +127,28 @@ describe('useOnboardingScreen', () => {
     await act(async () => screen.current().startImport());
     expect(routerStub.calls).toEqual(['push /import?launchedFromOnboarding=true']);
     await run(screen, () => importSkip(), OnboardingStep.CURRENCY);
+  });
+
+  it('restore from Google Drive: opens Drive backup; a restore with data continues at the currency step', async () => {
+    const screen = await render();
+    await untilStep(screen, OnboardingStep.LOGIN);
+    await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
+    await act(async () => screen.current().startDriveRestore());
+    expect(routerStub.calls).toEqual(['push /drive-backup?launchedFromOnboarding=true']);
+
+    const nothing = {
+      rowsFound: 0,
+      transactionsImported: 0,
+      accountsImported: 0,
+      categoriesImported: 0,
+      failedRows: [],
+    };
+    // an empty backup: stay on the Drive screen
+    await act(async () => restoredFromOnboarding(nothing));
+    expect(useOnboardingFlow.getState().step).toBe(OnboardingStep.CHOOSE_PATH);
+    expect(routerStub.calls).not.toContain('back');
+    await run(screen, () => restoredFromOnboarding({ ...nothing, accountsImported: 2 }), OnboardingStep.CURRENCY);
+    expect(routerStub.calls.at(-1)).toBe('back');
   });
 
   it('a user who already has accounts (imported) completes onboarding when setting the currency', async () => {

@@ -155,6 +155,7 @@ export function useOnboardingScreen() {
     },
     loginOfflineAccount: () => setOnboardingStep(OnboardingStep.CHOOSE_PATH),
     startImport: () => router.push(Routes.import.href({ launchedFromOnboarding: true })),
+    startDriveRestore: () => router.push(Routes.driveBackup.href({ launchedFromOnboarding: true })),
     startFresh: () => setOnboardingStep(OnboardingStep.CURRENCY),
     setBaseCurrency: (baseCurrency: CurrencyInfo) =>
       void setBaseCurrency(baseCurrency).catch(logFailure('set currency')),

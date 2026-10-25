@@ -2,11 +2,15 @@
  * Google Drive backup screen state (Kotlin `DriveBackupViewModel`): the connection (from the stored Drive settings),
  * auto backup, the last backup / error, the backups in Drive (loaded whenever the connection becomes usable) and the
  * restore confirmation. Long-running actions (connect, disconnect, back up, restore) run one at a time (`busy`).
+ * Launched from onboarding ("Restore from Google Drive"): a successful restore hands back to onboarding like a backup
+ * file import (`importFinished`) and closes the screen.
  */
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { t } from '@ivy/core/i18n';
+import type { ImportResult } from '@ivy/features/backup/logic/importResult';
+import { importFinished } from '@ivy/features/onboarding/logic/onboardingFlow';
 import { showToast } from '@ivy/core/toast';
 import { DateTimeFormatter, FormatStyle } from '@ivy/core/time/dateTimeFormatter';
 import { formatFixed } from '@ivy/core/money/format';
@@ -66,7 +70,17 @@ function handleError(error: DriveBackupError): void {
   if (error.kind === 'failure') showError(error.message);
 }
 
-export function useDriveBackupScreen() {
+/**
+ * A backup with data: onboarding goes on (to the currency step, which completes it for a restored wallet) and the
+ * screen closes. An empty one keeps the screen open, so another backup can be picked.
+ */
+export function restoredFromOnboarding(r: ImportResult): void {
+  if (r.transactionsImported + r.accountsImported + r.categoriesImported === 0) return;
+  importFinished(true);
+  if (router.canGoBack()) router.back();
+}
+
+export function useDriveBackupScreen(launchedFromOnboarding = false) {
   const settings = useQuery({
     queryKey: ['driveBackupSettings'],
     meta: { settings: true },
@@ -156,6 +170,7 @@ export function useDriveBackupScreen() {
   };
 
   return {
+    launchedFromOnboarding,
     connection,
     autoBackupEnabled: settings?.autoBackupEnabled ?? false,
     maxBackups: MAX_BACKUPS,
@@ -196,6 +211,7 @@ export function useDriveBackupScreen() {
         else {
           const r = result.value;
           showToast(t('drive_backup_restored', r.transactionsImported, r.accountsImported, r.categoriesImported));
+          if (launchedFromOnboarding) restoredFromOnboarding(r);
         }
       });
     },

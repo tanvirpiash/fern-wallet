@@ -29,8 +29,8 @@ export const unstable_settings = { anchor: 'main' };
  * an error with "Try again" instead of the splash screen.
  *
  * Which screens are reachable follows `useAppGate` (disclaimer → onboarding → app): when a flag changes, Expo Router
- * leaves the screens whose guard turned false and goes to `redirectTo`. Import / CSV import are open in every state
- * (onboarding's "import backup" and Settings both use them).
+ * leaves the screens whose guard turned false and goes to `redirectTo`. Import / CSV import / Drive backup are open in
+ * every state (onboarding's "import backup" / "restore from Google Drive" and Settings both use them).
  */
 export default function RootLayout(): ReactNode {
   const start = useAppStarted();
@@ -100,6 +100,7 @@ function ScreenStack(): ReactNode {
       <Stack.Screen name="index" />
       <Stack.Screen name="import" />
       <Stack.Screen name="csv" />
+      <Stack.Screen name="drive-backup" />
       <Stack.Protected guard={!gate.disclaimerAccepted} redirectTo={start}>
         <Stack.Screen name="disclaimer" />
       </Stack.Protected>
@@ -121,7 +122,6 @@ function ScreenStack(): ReactNode {
         <Stack.Screen name="pie-chart" />
         <Stack.Screen name="search" />
         <Stack.Screen name="settings" />
-        <Stack.Screen name="drive-backup" />
         <Stack.Screen name="exchange-rates" />
         <Stack.Screen name="features" />
         <Stack.Screen name="attributions" />

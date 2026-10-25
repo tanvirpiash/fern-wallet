@@ -1,6 +1,8 @@
 /**
  * Google Drive backup (Fresh UI): the connection card (disconnected / connected / needs reconnect), auto backup,
  * "back up now", the backups list with restore and the restore confirmation. State: `useDriveBackupScreen`.
+ * From onboarding ("Restore from Google Drive") only connect + restore: no auto backup or "back up now" (an empty
+ * wallet's backup would push a real one out of the kept backups).
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
@@ -31,14 +33,16 @@ import { useDriveBackupScreen, type ConnectionUi, type DriveBackupItemUi } from 
 
 type ScreenState = ReturnType<typeof useDriveBackupScreen>;
 
-export function DriveBackupScreen(): ReactNode {
-  const screen = useDriveBackupScreen();
+export function DriveBackupScreen({ launchedFromOnboarding = false }: { launchedFromOnboarding?: boolean }): ReactNode {
+  const screen = useDriveBackupScreen(launchedFromOnboarding);
   const connected = screen.connection.kind === 'connected';
+  const title = launchedFromOnboarding ? t('drive_restore_title') : t('drive_backup_title');
 
   return (
-    <Screen scroll topBar={<TopBar title={t('drive_backup_title')} onBack={screen.back} border />}>
+    <Screen scroll topBar={<TopBar title={title} onBack={screen.back} border />}>
       <ConnectionCard
         connection={screen.connection}
+        restoreOnly={launchedFromOnboarding}
         busy={screen.busy}
         onConnect={screen.connect}
         onDisconnect={screen.disconnect}
@@ -46,7 +50,7 @@ export function DriveBackupScreen(): ReactNode {
 
       {connected && (
         <>
-          <BackupCard screen={screen} />
+          {!launchedFromOnboarding && <BackupCard screen={screen} />}
           <SectionHeader
             title={t('drive_backup_list_title')}
             trailing={
@@ -84,11 +88,14 @@ export function DriveBackupScreen(): ReactNode {
 
 function ConnectionCard({
   connection,
+  restoreOnly,
   busy,
   onConnect: connect,
   onDisconnect: disconnect,
 }: {
   connection: ConnectionUi;
+  /** onboarding: the intro is about restoring */
+  restoreOnly: boolean;
   busy: boolean;
   onConnect: () => void;
   onDisconnect: () => void;
@@ -99,9 +106,13 @@ function ConnectionCard({
     case 'disconnected':
       return (
         <Card style={{ marginTop: space.l, gap: space.l }}>
-          <CardHeader icon={Icons.CloudOff} tone="neutral" title={t('drive_backup_intro_title')} />
+          <CardHeader
+            icon={Icons.CloudOff}
+            tone="neutral"
+            title={restoreOnly ? t('drive_restore_intro_title') : t('drive_backup_intro_title')}
+          />
           <FText variant="body" color="textMuted">
-            {t('drive_backup_intro')}
+            {restoreOnly ? t('drive_restore_intro') : t('drive_backup_intro')}
           </FText>
           <Button
             label={t('drive_backup_connect')}

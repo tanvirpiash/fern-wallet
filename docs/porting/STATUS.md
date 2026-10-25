@@ -552,6 +552,11 @@ Progress log:
 - 2026-10-25 **CI speed-ups:** docs-only pushes (`docs/**`, `*.md`) skip CI (`paths-ignore`; tags always build);
   e2e boots from a cached AVD snapshot (`avd-v1-…` key; first run creates it). Per push before: ~1 min checks,
   20–29 min release APK, 3–5 min emulator boot, 8–11 min walk.
+- 2026-10-25 **Onboarding "Restore from Google Drive"** (user request; Fern addition, not in Kotlin): third path card
+  next to "Import backup file" / "Start fresh" → Drive backup screen with `launchedFromOnboarding` (route open in
+  every state like Import; restore-only: no auto backup / "back up now", so an empty wallet's backup can't push a
+  real one out of the 10 kept) → a restore with data hands back like a file import (`importFinished(true)` →
+  currency step, which completes onboarding for a wallet with accounts) and closes; an empty backup keeps the screen.
 1. ~~Push → CI walk~~ run 28 (`b640d79`): **21/21**. Next release: **v1.0.1 / v1.0.2 already exist** (tagged
    2026-10-19, pre-iteration 9) → **v1.1.0** tagged on `b640d79` (user choice; 93 commits since v1.0.2: the Expo-native rewrite) → CI release job publishes the signed GitHub Release.
 2. **Needs the user:** real-device walk of the device backlog above (dev-client APK from CI job `dev-client`); Drive
