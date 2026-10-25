@@ -48,6 +48,10 @@ export interface FernColors {
 
   readonly scrim: string;
   readonly ripple: string;
+  /** ripple on filled `primary` / `danger` surfaces (buttons, FAB) */
+  readonly rippleOnPrimary: string;
+  /** the thumb of a `Switch` */
+  readonly knob: string;
   /** categorical chart palette (8 hues, tuned per mode) */
   readonly chart: readonly string[];
 }
@@ -87,6 +91,8 @@ const light: FernColors = {
 
   scrim: 'rgba(12, 16, 14, 0.42)',
   ripple: 'rgba(21, 25, 26, 0.08)',
+  rippleOnPrimary: 'rgba(255, 255, 255, 0.2)',
+  knob: '#FFFFFF',
   chart: ['#1E6B4A', '#D9822B', '#3B5BDB', '#C9443A', '#8E5BC9', '#2A9BA8', '#C7A82C', '#D0628E'],
 };
 
@@ -125,6 +131,8 @@ const dark: FernColors = {
 
   scrim: 'rgba(0, 0, 0, 0.6)',
   ripple: 'rgba(236, 239, 234, 0.10)',
+  rippleOnPrimary: 'rgba(6, 38, 26, 0.16)',
+  knob: '#FFFFFF',
   chart: ['#62C595', '#F0A35A', '#8EA3FF', '#FF7B6F', '#C49BF2', '#5CC9D4', '#E6CB5C', '#F290B8'],
 };
 
@@ -178,7 +186,7 @@ export type FernType = keyof typeof type;
 
 // ---------------------------------------------------------------- layout
 
-/** 4-pt spacing scale. `gutter` is the horizontal screen padding. */
+/** 4-pt spacing scale. `gutter` is the horizontal screen padding; `fabClearance` the space kept under a FAB. */
 export const space = {
   xxs: 2,
   xs: 4,
@@ -190,6 +198,8 @@ export const space = {
   xxxl: 32,
   huge: 48,
   gutter: 20,
+  /** bottom padding of scrolling content under a `Fab` (or the bottom bar's raised action), so the last row clears it */
+  fabClearance: 120,
 } as const;
 
 export const radius = {
@@ -200,6 +210,17 @@ export const radius = {
   xl: 28,
   pill: 999,
 } as const;
+
+/**
+ * Corner radius of a square icon tile of `size` dp (`ItemIcon`, `IconTile`, the `ListRow` icon tile, skeleton tiles):
+ * up to 36 dp → `s`, up to 52 dp → `m`, bigger → `l`. One radius per size, so tiles of the same size match everywhere.
+ */
+export function tileRadius(size: number): number {
+  return size <= 36 ? radius.s : size <= 52 ? radius.m : radius.l;
+}
+
+/** Height of every single-line form field (`TextField`, `SearchField`, picker fields like `AccountField`). */
+export const fieldHeight = 52;
 
 /** Minimum touch target (Android guideline). */
 export const touch = 48;

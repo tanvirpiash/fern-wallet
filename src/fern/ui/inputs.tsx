@@ -15,6 +15,12 @@ import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { FText, Icon, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
+import { fieldHeight } from './theme/tokens';
+
+/** Multiline `TextField` minimum height. */
+const MULTILINE_HEIGHT = 96;
+/** `TextField` border (transparent until focused or in error). */
+const FIELD_BORDER = 1.5;
 
 export interface TextFieldProps {
   value: string;
@@ -61,7 +67,7 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const borderColor = error ? colors.danger : focused ? colors.primary : 'transparent';
   return (
-    <View style={[{ gap: space.xs + 2 }, style]}>
+    <View style={[{ gap: space.s }, style]}>
       {label != null && (
         <FText variant="label" color="textMuted">
           {label}
@@ -69,20 +75,21 @@ export function TextField({
       )}
       <View
         style={{
-          minHeight: multiline ? 96 : 52,
+          minHeight: multiline ? MULTILINE_HEIGHT : fieldHeight,
           borderRadius: radius.m,
           backgroundColor: colors.surfaceAlt,
-          borderWidth: 1.5,
+          borderWidth: FIELD_BORDER,
           borderColor,
           flexDirection: 'row',
           alignItems: multiline ? 'flex-start' : 'center',
-          paddingHorizontal: space.m + 2,
-          gap: space.s + 2,
+          paddingHorizontal: space.l - FIELD_BORDER,
+          gap: space.s,
           opacity: editable ? 1 : 0.6,
         }}
       >
         {icon && (
-          <View style={{ paddingTop: multiline ? 14 : 0 }}>
+          // multiline: centered on the first text line (padding m + (line 22 − icon 20) / 2)
+          <View style={{ paddingTop: multiline ? space.m + 1 - FIELD_BORDER : 0 }}>
             <Icon icon={icon} size={20} color={focused ? 'primary' : 'textSubtle'} />
           </View>
         )}
@@ -109,8 +116,8 @@ export function TextField({
             {
               flex: 1,
               color: colors.text,
-              paddingVertical: multiline ? 12 : 0,
-              minHeight: multiline ? 96 - 3 : undefined,
+              paddingVertical: multiline ? space.m - FIELD_BORDER : 0,
+              minHeight: multiline ? MULTILINE_HEIGHT - FIELD_BORDER * 2 : undefined,
               textAlignVertical: multiline ? 'top' : 'center',
             },
           ]}
@@ -144,8 +151,8 @@ export function SearchField({
     <View
       style={[
         {
-          height: 48,
-          borderRadius: radius.pill,
+          height: fieldHeight,
+          borderRadius: radius.m,
           backgroundColor: colors.surfaceAlt,
           flexDirection: 'row',
           alignItems: 'center',
@@ -173,6 +180,7 @@ export function SearchField({
         <Tappable
           onPress={() => onChangeText('')}
           borderless
+          hitSlop={space.xs}
           accessibilityLabel="Clear search"
           style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
         >

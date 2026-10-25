@@ -37,7 +37,7 @@ interface TransactionHistoryListProps {
   ListHeaderComponent?: ReactElement | null; ListFooterComponent?: ReactElement | null;
   emptyTitle?: string /* default t('no_transactions') */; emptyMessage?: string; emptyIcon?: FernIcon /* Icons.Receipt */;
   loading?: boolean /* SkeletonList grouped instead of the empty state */;
-  bottomInset?: number /* default 120 */; listRef?: Ref<FlatList<HistoryListItem>>;
+  bottomInset?: number /* default space.fabClearance (120) */; listRef?: Ref<FlatList<HistoryListItem>>;
   flatListProps?: Omit<FlatListProps<HistoryListItem>, 'data'|'renderItem'|'keyExtractor'>;
 }
 ```
@@ -52,6 +52,8 @@ interface TransactionHistoryListProps {
   `Routes.editTransaction.href({ initialTransactionId, type })` (Kotlin sends every tap there, planned included);
   `openAccountTransactions(accountId: string)`, `openCategoryTransactions(categoryId: string)` → `Routes.transactions.href(…)`.
 - The list does not navigate by itself: wire `onTransactionPress={openTransaction}`.
+- A transaction without a category shows its type glyph in the same 44 dp item tile as a category `ItemIcon`
+  (`incomeSoft`/`expenseSoft`/`transferSoft`). `DueSectionHeader` is a `Card` (`tone` `accent` upcoming / `danger` overdue).
 
 ## Accounts (`accounts.tsx`)
 ```ts
@@ -80,7 +82,7 @@ interface LoanCardProps { data: DisplayLoan; account?: Account|null; onPress?; o
 ## Pickers (`pickers.tsx`)
 ```ts
 CurrencyPicker { visible; onDismiss; selected: string|null; onSelect: (code: string, currency: CurrencyInfo) => void; title? }
-CurrencyList   { selected; onSelect(code, currency); searchable?: boolean; ListHeaderComponent?: ReactElement; style?; contentContainerStyle? }  // embeddable (flex:1 container)
+CurrencyList   { selected; onSelect(code, currency); searchable?: boolean; ListHeaderComponent?: ReactElement; style?; contentContainerStyle? }  // embeddable (flex:1 container); one card group (GroupedRow) per letter
 IconPicker     { visible; onDismiss; selected: string|null; color: number|null /*ARGB*/; onSelect: (icon: string) => void }
 ColorPicker    { visible; onDismiss; selected: number|null; onSelect: (argb: number) => void }   // signed ARGB like Color.toArgb()
 ColorSwatches  { selected: number|null; onSelect(argb); layout?: 'row'|'grid' /* default 'row' */; style? }   // inline palette
@@ -142,6 +144,10 @@ AmountField { amount: number; currency; label /* a11y */; onPress() }      // bi
 AccountField { account: Account|null; onPress() }                          // selected account or "Choose account"
 DateTimeField { dateTime: LocalDateTime; onSetDate(); onSetTime() }         // date (weekday) + time tiles
 ```
+All fields are inputs: radius `m`, `surfaceAlt`, padding `l`, at least `fieldHeight` (52) tall, like `TextField`. The
+"Choose account" placeholder is an `IconTile` (s, on `surface`).
+```ts
+```
 Used by the account/category edit sheets and the loan / loan-record sheets. The screen opens the native pickers
 (`pickDate` / `pickTime` of `@ivy/core/time/pickers`, usually through its hook).
 
@@ -168,6 +174,12 @@ body by `data.id`, e.g. `LoanEditSheet`). Time/money/text formatting comes from 
 `DisplayLoan` `@ivy/features/loans/logic/loanList` · `TimePeriod` `@ivy/core/time/period` · `CurrencyInfo`
 `@ivy/core/money/currency` · `CreateAccountData` `@ivy/features/accounts/logic/accountCreator` · `CreateCategoryData`
 `@ivy/features/categories/logic/categoryCreator` · `LocalDate`/`LocalDateTime` `@js-joda/core`.
+
+## Design-system additions (consistency pass)
+`IconTile` (app icon in a tinted tile, s 32 / m 40 / l 52, `tone`, `round`, `filled`), `SwitchRow`, `ListRow titleLines`,
+`Card` tones `income`/`expense`/`transfer`/`accent`/`danger` + `accessible` + `scale`, `ProgressBar color`,
+`Chip accessibilityLabel`, `ItemIcon background`, `tileRadius(size)`, `fieldHeight`, `space.fabClearance`, colors
+`rippleOnPrimary` / `knob`. Rules in DESIGN.md §2 (radius by role, sizes, icons, Android rendering rules).
 
 ## Known `@ivy/fern/ui` gaps
 No reorderable list primitive (lives in ReorderSheet); `ItemIcon` always tints drawables (import-source logos render

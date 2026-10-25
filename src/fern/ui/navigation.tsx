@@ -55,7 +55,11 @@ export function Screen({
       {scroll ? (
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={[pad, { paddingBottom: bottom + (fab ? 96 : space.xxl) }, contentStyle]}
+          contentContainerStyle={[
+            pad,
+            { paddingBottom: bottom + (fab ? space.fabClearance : space.xxl) },
+            contentStyle,
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           {children}
@@ -128,7 +132,12 @@ export function TopBar({
       <View
         style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.s, gap: space.xs }}
       >
-        {onBack ? <IconButton icon={backIcon} label="Back" onPress={onBack} /> : <View style={{ width: space.m }} />}
+        {/* no back button: the title starts on the screen gutter like the content */}
+        {onBack ? (
+          <IconButton icon={backIcon} label="Back" onPress={onBack} />
+        ) : (
+          <View style={{ width: space.gutter - space.s - space.xs * 2 }} />
+        )}
         <View style={{ flex: 1, paddingHorizontal: space.xs }}>
           {content}
           {content == null && !large && title != null && (
@@ -238,7 +247,7 @@ export function BottomNav<T extends string>({
   centerAction?: BottomNavCenterAction;
 }): ReactNode {
   const swipe = useCenterSwipe(centerAction);
-  const { colors, space } = useFern();
+  const { colors, radius, space } = useFern();
   const insets = useSafeAreaInsets();
   const tab = (item: BottomNavItem<T>): ReactNode => {
     const active = item.key === selected;
@@ -250,7 +259,7 @@ export function BottomNav<T extends string>({
         accessibilityRole="tab"
         accessibilityLabel={item.label}
         accessibilityState={{ selected: active }}
-        style={{ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center', gap: 4 }}
+        style={{ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center', gap: space.xs }}
       >
         {/* Never flattened: a View that starts transparent is optimized away, and when the tab becomes active its
             new native view got the background without the rounded corners (square pill on Accounts). */}
@@ -259,7 +268,7 @@ export function BottomNav<T extends string>({
           style={{
             width: 56,
             height: 30,
-            borderRadius: 15,
+            borderRadius: radius.pill,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: active ? colors.primarySoft : 'transparent',
@@ -312,6 +321,9 @@ export function BottomNav<T extends string>({
 
 // ---------------------------------------------------------------- PeriodSelector
 
+/** Height of the selector's label and arrow buttons (the pill adds `xs` padding around them). */
+const PERIOD_HEIGHT = 36;
+
 /**
  * "‹  October 2026  ›" — prev/next plus a tappable label that opens the period chooser. `showArrows={false}` keeps only
  * the label (periods that can't be stepped, e.g. a custom range).
@@ -332,7 +344,7 @@ export function PeriodSelector({
   showArrows?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
-  const { colors, radius, space } = useFern();
+  const { colors, radius, space, touch } = useFern();
   return (
     <View
       style={[
@@ -349,15 +361,18 @@ export function PeriodSelector({
         style,
       ]}
     >
-      {showArrows && <IconButton icon={Icons.ChevronLeft} label="Previous period" onPress={onPrevious} size={36} />}
+      {showArrows && (
+        <IconButton icon={Icons.ChevronLeft} label="Previous period" onPress={onPrevious} size={PERIOD_HEIGHT} />
+      )}
       <Tappable
         onPress={onPress}
         disabled={!onPress}
         scale={false}
+        hitSlop={{ top: (touch - PERIOD_HEIGHT) / 2, bottom: (touch - PERIOD_HEIGHT) / 2 }}
         accessibilityLabel={`Period ${label}`}
         style={{
           paddingHorizontal: space.m,
-          height: 36,
+          height: PERIOD_HEIGHT,
           borderRadius: radius.pill,
           justifyContent: 'center',
           minWidth: 120,
@@ -367,7 +382,7 @@ export function PeriodSelector({
           {label}
         </FText>
       </Tappable>
-      {showArrows && <IconButton icon={Icons.ChevronRight} label="Next period" onPress={onNext} size={36} />}
+      {showArrows && <IconButton icon={Icons.ChevronRight} label="Next period" onPress={onNext} size={PERIOD_HEIGHT} />}
     </View>
   );
 }

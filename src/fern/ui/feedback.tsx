@@ -16,6 +16,7 @@ import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { Divider, FText, Icon, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
+import { tileRadius } from './theme/tokens';
 
 // ---------------------------------------------------------------- EmptyState
 
@@ -34,7 +35,7 @@ export function EmptyState({
   onAction?: () => void;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
-  const { colors, space } = useFern();
+  const { colors, radius, space } = useFern();
   return (
     <View
       style={[{ alignItems: 'center', paddingVertical: space.huge, paddingHorizontal: space.xxl, gap: space.m }, style]}
@@ -43,7 +44,7 @@ export function EmptyState({
         style={{
           width: 72,
           height: 72,
-          borderRadius: 36,
+          borderRadius: radius.pill,
           backgroundColor: colors.primarySoft,
           alignItems: 'center',
           justifyContent: 'center',
@@ -126,6 +127,7 @@ export function Banner({
             onPress={onAction}
             scale={false}
             borderless
+            hitSlop={{ top: 15, bottom: 15, left: space.s, right: space.s }}
             accessibilityLabel={action}
             style={{ alignSelf: 'flex-start', marginTop: space.xs }}
           >
@@ -136,7 +138,7 @@ export function Banner({
         )}
       </View>
       {onDismiss && (
-        <Tappable onPress={onDismiss} borderless hitSlop={12} accessibilityLabel="Dismiss">
+        <Tappable onPress={onDismiss} borderless hitSlop={15} accessibilityLabel="Dismiss">
           <Icon icon={Icons.Close} size={18} color={palette.fg} />
         </Tappable>
       )}
@@ -222,7 +224,7 @@ export function SkeletonRow({
     );
   const row = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-      {leading === 'icon' && <Skeleton width={44} height={44} radius={radius.m} />}
+      {leading === 'icon' && <Skeleton width={44} height={44} radius={tileRadius(44)} />}
       {leading === 'avatar' && <Skeleton width={40} height={40} radius={20} />}
       <View style={{ flex: 1, gap: space.s }}>
         {progress ? (
@@ -343,11 +345,14 @@ export function Spinner({ size = 'large', color }: { size?: 'small' | 'large'; c
 export function ProgressBar({
   progress,
   tone = 'primary',
+  color,
   height = 8,
   style,
 }: {
   progress: number;
   tone?: 'primary' | 'accent' | 'income' | 'expense';
+  /** fill color instead of `tone` (e.g. a category's own color via `argbToHex`); "over" still turns `danger` */
+  color?: string;
   height?: number;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
@@ -366,7 +371,10 @@ export function ProgressBar({
       style={[{ height, borderRadius: height / 2, backgroundColor: colors.surfaceAlt, overflow: 'hidden' }, style]}
     >
       <Animated.View
-        style={[{ height, borderRadius: height / 2, backgroundColor: over ? colors.danger : colors[tone] }, fill]}
+        style={[
+          { height, borderRadius: height / 2, backgroundColor: over ? colors.danger : (color ?? colors[tone]) },
+          fill,
+        ]}
       />
     </View>
   );

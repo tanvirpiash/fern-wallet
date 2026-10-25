@@ -19,7 +19,6 @@ import {
   ColorDot,
   Col,
   Dialog,
-  Divider,
   Donut,
   EmptyState,
   Fab,
@@ -28,6 +27,7 @@ import {
   GroupedRow,
   groupPosition,
   IconButton,
+  IconTile,
   Icons,
   ItemIcon,
   Keypad,
@@ -47,6 +47,7 @@ import {
   Sheet,
   SkeletonList,
   SkeletonRow,
+  SwitchRow,
   Switch,
   TextField,
   TopBar,
@@ -301,19 +302,23 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
             })}
             <Chip label="Filter" icon={Icons.Filter} onRemove={() => undefined} />
           </Row>
-          <Card padding={0}>
+          <ListGroup>
             <ListRow
               title="Lock app"
               subtitle="Ask for fingerprint or PIN on start"
               icon={Icons.Lock}
               trailing={<Switch value={toggle} onChange={setToggle} label="Lock app" />}
             />
-            <Divider inset={68} />
+            <SwitchRow
+              title="SwitchRow: a long option label that wraps onto a second line"
+              icon={Icons.Wallet}
+              value={toggle}
+              onChange={setToggle}
+            />
             <ListRow
               title="I agree to the terms"
               leading={<Checkbox checked={checked} onChange={setChecked} label="Agree" />}
             />
-            <Divider inset={68} />
             {['Monthly', 'Weekly'].map((l, i) => (
               <ListRow
                 key={l}
@@ -322,7 +327,7 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
                 onPress={() => setRadio(i)}
               />
             ))}
-          </Card>
+          </ListGroup>
           {/* `ListRow selected`: picker rows (tinted background + check, a11y selected) */}
           <View style={{ gap: space.xxs }}>
             {['EUR', 'USD', 'BGN'].map((c) => (
@@ -372,20 +377,17 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
         </Col>
 
         <SectionHeader title="Lists" action="See all" onAction={() => undefined} />
-        <Card padding={0}>
+        <ListGroup inset={72}>
           {CATEGORY_DEMO.slice(0, 3).map((c, i) => (
-            <View key={c.key}>
-              {i > 0 && <Divider inset={72} />}
-              <ListRow
-                leading={<ItemIcon iconName={c.icon} color={c.color} />}
-                title={c.label}
-                subtitle={i === 0 ? 'Cash · Today' : 'Revolut · Yesterday'}
-                trailing={<MoneyText amount={c.value} currency="EUR" kind={i === 2 ? 'income' : 'expense'} />}
-                onPress={() => undefined}
-              />
-            </View>
+            <ListRow
+              key={c.key}
+              leading={<ItemIcon iconName={c.icon} color={c.color} />}
+              title={c.label}
+              subtitle={i === 0 ? 'Cash · Today' : 'Revolut · Yesterday'}
+              trailing={<MoneyText amount={c.value} currency="EUR" kind={i === 2 ? 'income' : 'expense'} />}
+              onPress={() => undefined}
+            />
           ))}
-          <Divider inset={72} />
           <ListRow
             title="Unknown icon"
             subtitle="Falls back to a Lucide glyph"
@@ -393,11 +395,11 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
             chevron
             onPress={() => undefined}
           />
-          <Divider inset={72} />
+        </ListGroup>
+        <ListGroup style={{ marginTop: space.m }}>
           <ListRow title="Currency" icon={Icons.Coins} value="EUR" chevron onPress={() => undefined} />
-          <Divider inset={72} />
           <ListRow title="Delete all data" icon={Icons.Delete} destructive onPress={() => setDialog(true)} />
-        </Card>
+        </ListGroup>
 
         <SectionHeader title="Loading" />
         <Col gap="m">
@@ -433,6 +435,26 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
             <Avatar name="Ana" icon={Icons.User} />
             <Avatar icon={Icons.User} />
             <Avatar name="Fern" icon={Icons.User} size={56} />
+          </Row>
+          {/* IconTile: app icons in tinted tiles, s 32 / m 40 / l 52, one radius per size */}
+          <Row gap="s" wrap>
+            <IconTile icon={Icons.Settings} size="s" />
+            <IconTile icon={Icons.Income} tone="income" />
+            <IconTile icon={Icons.Expense} tone="expense" />
+            <IconTile icon={Icons.Transfer} tone="transfer" size="l" />
+            <IconTile icon={Icons.Planned} tone="accent" round />
+            <IconTile icon={Icons.Add} tone="primary" filled round size="l" />
+            <IconTile icon={Icons.Warning} tone="danger" />
+          </Row>
+          <Row gap="s">
+            {(['income', 'expense', 'transfer'] as const).map((tone) => (
+              <Card key={tone} tone={tone} style={{ flex: 1, gap: space.xs }} accessible accessibilityLabel={tone}>
+                <FText variant="overline" color={tone}>
+                  {tone}
+                </FText>
+                <MoneyText amount={120} currency="EUR" kind={tone} size="S" />
+              </Card>
+            ))}
           </Row>
           <Row gap="s" wrap>
             <Badge label="Borrowed" tone="expense" size="s" />

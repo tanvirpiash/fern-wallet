@@ -8,7 +8,20 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { Button, FText, IconButton, Icons, Segmented, Sheet, Tappable, TextField, useFern, Icon } from '@ivy/fern/ui';
+import {
+  Button,
+  Chip,
+  fieldHeight,
+  FText,
+  Icon,
+  IconButton,
+  Icons,
+  Segmented,
+  Sheet,
+  Tappable,
+  TextField,
+  useFern,
+} from '@ivy/fern/ui';
 import { formatDateOnlyWithYear } from '@ivy/core/time/format';
 import { capitalizeLocal } from '@ivy/core/text';
 import type { LocalDate, LocalDateTime } from '@js-joda/core';
@@ -145,23 +158,31 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   const dateRow = (border: 'from' | 'to', value: LocalDateTime | null): ReactNode => {
     const label = border === 'from' ? t('from') : t('to');
     return (
+      // the field clips the full-height tap area, so its ripple follows the rounded corners
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          minHeight: 52,
+          minHeight: fieldHeight,
           borderRadius: radius.m,
           backgroundColor: colors.surfaceAlt,
-          paddingLeft: space.l,
           paddingRight: space.xs,
           gap: space.s,
+          overflow: 'hidden',
         }}
       >
         <Tappable
           onPress={() => void pickDate(border)}
           scale={false}
           accessibilityLabel={label}
-          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 52 }}
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.m,
+            minHeight: fieldHeight,
+            paddingLeft: space.l,
+          }}
         >
           <Icon icon={Icons.Calendar} size={18} color={value != null ? 'primary' : 'textSubtle'} />
           <FText variant="label" color="textMuted" style={{ width: 44 }}>
@@ -203,25 +224,14 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
         {Month.monthsList().map((m) => {
           const on = selectedMonth != null && selectedMonth.m === m.monthValue && selectedMonth.y === year;
           return (
-            <Tappable
+            <Chip
               key={m.monthValue}
+              label={m.name.substring(0, 3)}
+              selected={on}
               onPress={() => setDraft(TimePeriod({ month: m, year }))}
               accessibilityLabel={`${m.name} ${year}`}
-              accessibilityState={{ selected: on }}
-              style={{
-                width: '23%',
-                flexGrow: 1,
-                height: 44,
-                borderRadius: radius.pill,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: on ? colors.primary : colors.surfaceAlt,
-              }}
-            >
-              <FText variant="label" color={on ? 'onPrimary' : 'text'}>
-                {m.name.substring(0, 3)}
-              </FText>
-            </Tappable>
+              style={{ width: '23%', flexGrow: 1 }}
+            />
           );
         })}
       </View>
