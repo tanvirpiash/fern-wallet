@@ -2316,7 +2316,7 @@
   "category": null,
   "currency": " gbp ",
   "balance": -4.1,
-  "balanceBaseCurrency": null,
+  "balanceBaseCurrency": -4.823529411764706,
   "income": 0,
   "expenses": 7.1,
   "initWithTransactions": false,
@@ -2325,7 +2325,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 0
+    "expenses": 8.352941176470589
    },
    {
     "_tag": "Transaction",
@@ -2405,9 +2405,7 @@
    "income": 0,
    "expenses": 0
   },
-  "missingCurrencies": [
-   "GBP"
-  ]
+  "missingCurrencies": []
  },
  "account gbp / allTime": {
   "baseCurrency": "EUR",
@@ -2525,7 +2523,7 @@
   "category": null,
   "currency": " gbp ",
   "balance": -4.1,
-  "balanceBaseCurrency": null,
+  "balanceBaseCurrency": -4.823529411764706,
   "income": 0,
   "expenses": 7.1,
   "initWithTransactions": false,
@@ -2534,7 +2532,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 0
+    "expenses": 8.352941176470589
    },
    {
     "_tag": "Transaction",
@@ -2614,9 +2612,7 @@
    "income": 0,
    "expenses": 0
   },
-  "missingCurrencies": [
-   "GBP"
-  ]
+  "missingCurrencies": []
  },
  "account gbp / future": {
   "baseCurrency": "EUR",
@@ -2734,7 +2730,7 @@
   "category": null,
   "currency": " gbp ",
   "balance": -4.1,
-  "balanceBaseCurrency": null,
+  "balanceBaseCurrency": -4.823529411764706,
   "income": 0,
   "expenses": 0,
   "initWithTransactions": false,
@@ -2772,9 +2768,7 @@
    "income": 0,
    "expenses": 0
   },
-  "missingCurrencies": [
-   "GBP"
-  ]
+  "missingCurrencies": []
  },
  "account gbp / past": {
   "baseCurrency": "EUR",
@@ -2892,7 +2886,7 @@
   "category": null,
   "currency": " gbp ",
   "balance": -4.1,
-  "balanceBaseCurrency": null,
+  "balanceBaseCurrency": -4.823529411764706,
   "income": 0,
   "expenses": 7.1,
   "initWithTransactions": false,
@@ -2901,7 +2895,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 0
+    "expenses": 8.352941176470589
    },
    {
     "_tag": "Transaction",
@@ -2958,9 +2952,7 @@
    "income": 0,
    "expenses": 0
   },
-  "missingCurrencies": [
-   "GBP"
-  ]
+  "missingCurrencies": []
  },
  "account none / around": {
   "baseCurrency": "EUR",
@@ -12800,7 +12792,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.227272727272727
+    "expenses": 30.580213903743317
    },
    {
     "_tag": "Transaction",
@@ -13071,7 +13063,6 @@
   },
   "currency": "EUR",
   "missingCurrencies": [
-   "GBP",
    "JPY"
   ]
  },
@@ -13291,7 +13282,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.227272727272727
+    "expenses": 30.580213903743317
    },
    {
     "_tag": "Transaction",
@@ -13562,7 +13553,6 @@
   },
   "currency": "EUR",
   "missingCurrencies": [
-   "GBP",
    "JPY"
   ]
  },
@@ -13782,7 +13772,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.227272727272727
+    "expenses": 30.580213903743317
    },
    {
     "_tag": "Transaction",
@@ -14053,7 +14043,6 @@
   },
   "currency": "EUR",
   "missingCurrencies": [
-   "GBP",
    "JPY"
   ]
  },
@@ -14273,7 +14262,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.227272727272727
+    "expenses": 30.580213903743317
    },
    {
     "_tag": "Transaction",
@@ -14544,7 +14533,6 @@
   },
   "currency": "EUR",
   "missingCurrencies": [
-   "GBP",
    "JPY"
   ]
  },
@@ -14660,9 +14648,9 @@
    "isDeleted": false,
    "id": "00000000-0000-4000-8000-000000000001"
   },
-  "balance": -8,
+  "balance": -4.470588235294118,
   "balanceBaseCurrency": null,
-  "income": 0,
+  "income": 3.5294117647058822,
   "expenses": 8,
   "initWithTransactions": true,
   "history": [
@@ -14764,7 +14752,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.227272727272727
+    "expenses": 30.580213903743317
    },
    {
     "_tag": "Transaction",
@@ -15035,7 +15023,6 @@
   },
   "currency": "EUR",
   "missingCurrencies": [
-   "GBP",
    "JPY"
   ]
  },
@@ -15151,9 +15138,9 @@
    "isDeleted": false,
    "id": "00000000-0000-4000-8000-000000000001"
   },
-  "balance": -8,
+  "balance": -4.470588235294118,
   "balanceBaseCurrency": null,
-  "income": 0,
+  "income": 3.5294117647058822,
   "expenses": 8,
   "initWithTransactions": true,
   "history": [
@@ -15255,7 +15242,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.227272727272727
+    "expenses": 30.580213903743317
    },
    {
     "_tag": "Transaction",
@@ -15526,7 +15513,6 @@
   },
   "currency": "EUR",
   "missingCurrencies": [
-   "GBP",
    "JPY"
   ]
  },
@@ -15642,9 +15628,9 @@
    "isDeleted": false,
    "id": "00000000-0000-4000-8000-000000000001"
   },
-  "balance": -8,
+  "balance": -4.470588235294118,
   "balanceBaseCurrency": null,
-  "income": 0,
+  "income": 3.5294117647058822,
   "expenses": 8,
   "initWithTransactions": true,
   "history": [
@@ -15746,7 +15732,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.227272727272727
+    "expenses": 30.580213903743317
    },
    {
     "_tag": "Transaction",
@@ -16017,7 +16003,6 @@
   },
   "currency": "EUR",
   "missingCurrencies": [
-   "GBP",
    "JPY"
   ]
  },
@@ -16133,9 +16118,9 @@
    "isDeleted": false,
    "id": "00000000-0000-4000-8000-000000000001"
   },
-  "balance": -8,
+  "balance": -4.470588235294118,
   "balanceBaseCurrency": null,
-  "income": 0,
+  "income": 3.5294117647058822,
   "expenses": 8,
   "initWithTransactions": true,
   "history": [
@@ -16237,7 +16222,7 @@
     "_tag": "TransactionHistoryDateDivider",
     "date": "2026-10-18",
     "income": 0,
-    "expenses": 22.227272727272727
+    "expenses": 30.580213903743317
    },
    {
     "_tag": "Transaction",
@@ -16508,7 +16493,6 @@
   },
   "currency": "EUR",
   "missingCurrencies": [
-   "GBP",
    "JPY"
   ]
  },

@@ -1,7 +1,8 @@
 /**
  * Currency exchange (Kotlin `ExchangeAct` + the pure `exchange` / `validExchangeRate`): converts an amount with the
- * stored rates `baseCurrency → currency` (`exchange_rates`). The codes are used as given (a blank code fails, nothing
- * is normalized) and the rates are read per lookup, exactly like the Kotlin DAO lookup.
+ * stored rates `baseCurrency → currency` (`exchange_rates`). Codes are normalized like everywhere else (trimmed,
+ * upper-case: an account stored as " gbp " uses the GBP rates — Kotlin used them as given and found none); a blank
+ * code fails. The rates are read per lookup.
  *
  *   from == to         → the amount
  *   from == base       → amount × rate(base → to)
@@ -28,8 +29,8 @@ export interface ExchangeData {
   readonly toCurrency?: string;
 }
 
-/** Kotlin `isNotNullOrBlank` (`String.isBlank`: only whitespace). */
-const validCurrency = (code: string | null): string | null => (code != null && code.trim() !== '' ? code : null);
+/** The normalized code (trimmed, upper-case), or null when blank. */
+const validCurrency = (code: string | null): string | null => (code != null ? currencyCode(code) : null);
 
 /** Kotlin `validExchangeRate`: the stored rate if it is > 0, as `Double.toBigDecimal()`. */
 async function validRate(baseCurrency: string, currency: string): Promise<Money | null> {

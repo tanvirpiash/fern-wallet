@@ -10,6 +10,8 @@
  *
  * Re-recorded 2026-10-25: amounts converted to the base currency divide with 34 significant digits
  * (`Money.divPrecise`; Kotlin's `/` kept the amount's scale: 45.45 showed as 45.50) — only converted values changed.
+ * Re-recorded again 2026-10-25: currency codes are normalized in conversions (" gbp " finds the GBP rates) — only
+ * amounts of accounts with such codes changed.
  * Re-recorded 2026-10-25 (user decision "missing exchange rate"): an amount without an exchange rate is left out of
  * the totals / day totals instead of counted 1:1, and the data lists the currencies left out (`missingCurrencies`).
  */

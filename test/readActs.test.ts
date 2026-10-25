@@ -8,7 +8,9 @@
  * database) next to its new function and required identical results (money as exact value + scale, thrown errors by
  * message); the snapshots were recorded then. Re-recorded 2026-10-25 for one deliberate change: conversions divide
  * with 34 significant digits (`Money.divPrecise`) instead of Kotlin's scale-keeping `/` (10.0 USD → 9.3 EUR instead of
- * 9.26; 3.0 JPY → 0.0 USD) — only exchanged values changed. The `AccountDataAct` adapter over
+ * 9.26; 3.0 JPY → 0.0 USD) — only exchanged values changed.
+ * Re-recorded again 2026-10-25: currency codes are normalized in conversions (trimmed, upper-case: " bgn " / "jpy"
+ * find the BGN / JPY rates, "JPY" → "jpy" is the same currency) — only rows with such codes changed. The `AccountDataAct` adapter over
  * `accountsData` was checked against it here too until the adapter was deleted. Money is snapshotted as "value@scale".
  * The labels keep the Kotlin Act names.
  */
