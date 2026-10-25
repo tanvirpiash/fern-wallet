@@ -1,6 +1,6 @@
 /**
  * The edit-transaction screen state end to end (Kotlin `EditTransactionViewModel` flows) on an in-memory database:
- * start (new / existing / no accounts), create + save, edit mode auto-save, transfer validation toasts, exchange-rate
+ * start (new / existing / no accounts), create + save, edit mode explicit save, transfer validation toasts, exchange-rate
  * card, pay planned payment, tags, delete, back with unsaved changes ("Discard changes?").
  */
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -202,29 +202,63 @@ describe('useEditTransactionScreen', () => {
     await twice(() => screen.current().delete());
   });
 
-  it('edit mode: every change saves right away (no navigation); hasChanges', async () => {
+  it('edit mode: changes stay in the form until Save (explicit save), which stores them all and closes', async () => {
     const t = transaction(EXPENSE, USD, 5, null, { title: 'Bus', dateTime: T2020 });
     await transactions.save(t);
     const screen = await render(editScreen(t.id));
     expect(screen.current()).toMatchObject({ editMode: true, amount: 5, initialTitle: 'Bus', dateTime: T2020 });
+    expect(screen.current().hasChanges).toBe(false);
 
     await act(async () => screen.current().onTitleChanged('Train '));
     await settle();
-    expect(await transactions.findById(t.id)).toMatchObject({ title: 'Train', amount: 5, dateTime: T2020 });
     expect(screen.current().hasChanges).toBe(true);
-
     await act(async () => screen.current().onAccountChanged((await accounts.findById(USD2))!));
-    await settle();
-    expect((await transactions.findById(t.id))?.accountId).toBe(USD2);
-    expect(prefs.getString(PrefKey.lastSelectedAccountId, null)).toBe(USD2);
-
     await act(async () => screen.current().onDescriptionChanged(' note '));
     await act(async () => screen.current().onCategoryChanged(screen.current().categories[0]!));
     await settle();
-    expect(await transactions.findById(t.id)).toMatchObject({ description: 'note', categoryId: FOOD });
+    expect(prefs.getString(PrefKey.lastSelectedAccountId, null)).toBe(USD2);
+    // nothing stored yet
+    expect(await transactions.findById(t.id)).toMatchObject({ title: 'Bus', accountId: USD, description: null });
     expect(routerStub.calls).toEqual([]);
 
-    await act(async () => screen.current().delete());
+    await act(async () => screen.current().save());
+    await settle();
+    expect(await transactions.findById(t.id)).toMatchObject({
+      title: 'Train',
+      amount: 5,
+      dateTime: T2020,
+      accountId: USD2,
+      description: 'note',
+      categoryId: FOOD,
+    });
+    expect(screen.current().hasChanges).toBe(false);
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('edit mode: Discard leaves the stored transaction exactly as it was (tags too); Delete deletes it', async () => {
+    const t = transaction(EXPENSE, USD, 5, null, { title: 'Bus', dateTime: T2020 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    await act(async () => screen.current().createTag('Commute'));
+    await settle();
+    await act(async () => screen.current().selectTag(screen.current().tags.find((it) => it.name === 'commute')!));
+    await act(async () => screen.current().onAmountChanged(50));
+    await act(async () => screen.current().onAccountChanged((await accounts.findById(EUR))!));
+    await act(async () => screen.current().onSetTransactionType(INCOME));
+    await settle();
+    expect(screen.current().hasChanges).toBe(true);
+    await act(async () => screen.current().close());
+    expect(screen.current().discardDialogVisible).toBe(true);
+    await act(async () => screen.current().discard());
+    expect(routerStub.calls).toEqual(['back']);
+    expect(await transactions.findById(t.id)).toEqual(t);
+    expect(await tags.findTagsByAssociatedId(t.id)).toEqual([]);
+
+    await act(async () => renderer?.unmount());
+    routerStub.reset();
+    routerStub.stack = ['/main', '/edit-transaction'];
+    const again = await render(editScreen(t.id));
+    await act(async () => again.current().delete());
     await settle();
     expect(await transactions.findById(t.id)).toBeNull();
     expect(routerStub.calls).toEqual(['back']);
@@ -336,7 +370,7 @@ describe('useEditTransactionScreen', () => {
     expect(screen.current().dateTime?.toString()).toBe('2024-03-10T10:30:00Z');
   });
 
-  it('tags: create, select / deselect on the transaction, debounced search; duplicate copies them', async () => {
+  it('tags: create, pick / unpick in the form (linked on save), debounced search; duplicate saves, copies them', async () => {
     const t = transaction(EXPENSE, USD, 6, null, { title: 'Hotel', dateTime: T2020 });
     await transactions.save(t);
     const screen = await render(editScreen(t.id));
@@ -348,12 +382,18 @@ describe('useEditTransactionScreen', () => {
     await act(async () => screen.current().selectTag(trip));
     await settle();
     expect(screen.current().transactionAssociatedTags).toEqual([trip.id]);
-    expect((await tags.findTagsByAssociatedId(t.id)).map((it) => it.name)).toEqual(['trip']);
+    expect(screen.current().hasChanges).toBe(true);
+    expect(await tags.findTagsByAssociatedId(t.id)).toEqual([]); // in the form until saved
+    await act(async () => screen.current().deselectTag(trip));
+    expect(screen.current().transactionAssociatedTags).toEqual([]);
+    expect(screen.current().hasChanges).toBe(false);
+    await act(async () => screen.current().selectTag(trip));
 
+    const allTags = screen.current().tags.length;
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     try {
       await act(async () => screen.current().searchTags('zz'));
-      expect(screen.current().tags).toHaveLength(1); // not yet: 500 ms
+      expect(screen.current().tags).toHaveLength(allTags); // not yet: 500 ms
       await act(async () => {
         vi.advanceTimersByTime(500);
       });
@@ -363,15 +403,54 @@ describe('useEditTransactionScreen', () => {
     await settle();
     expect(screen.current().tags).toEqual([]);
 
+    // Duplicate on an edited form saves the edits first, then copies the saved transaction
+    await act(async () => screen.current().onAmountChanged(8));
+    await settle();
     await act(async () => screen.current().duplicate());
     await settle();
+    expect(await transactions.findById(t.id)).toMatchObject({ amount: 8 });
+    expect((await tags.findTagsByAssociatedId(t.id)).map((it) => it.name)).toEqual(['trip']);
     const copy = (await transactions.findAll()).find((it) => it.title === 'Hotel' && it.id !== t.id)!;
+    expect(copy.amount).toBe(8);
     expect((await tags.findTagsByAssociatedId(copy.id)).map((it) => it.name)).toEqual(['trip']);
     expect(routerStub.calls).toEqual(['back']);
+  });
 
-    await act(async () => screen.current().deselectTag(trip));
+  it('edit mode: unpicking a stored tag removes its link on Save; deleting a picked tag is not an unsaved change', async () => {
+    const t = transaction(EXPENSE, USD, 6, null, { title: 'Museum', dateTime: T2020 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    for (const name of ['Art', 'Weekend']) {
+      await act(async () => screen.current().createTag(name));
+      await settle();
+    }
+    const art = screen.current().tags.find((it) => it.name === 'art')!;
+    const weekend = screen.current().tags.find((it) => it.name === 'weekend')!;
+    await act(async () => {
+      screen.current().selectTag(art);
+      screen.current().selectTag(weekend);
+    });
+    await act(async () => screen.current().onTitleChanged('Museum'));
+    // Save on a form with only tag changes
+    await act(async () => screen.current().save());
     await settle();
-    expect(screen.current().transactionAssociatedTags).toEqual([]);
+    expect((await tags.findTagsByAssociatedId(t.id)).map((it) => it.name).sort()).toEqual(['art', 'weekend']);
+    await act(async () => renderer?.unmount());
+    routerStub.reset();
+    routerStub.stack = ['/main', '/edit-transaction'];
+
+    const again = await render(editScreen(t.id));
+    expect(again.current().transactionAssociatedTags).toHaveLength(2);
+    await act(async () => again.current().deleteTag(weekend)); // deletes the tag and its links everywhere
+    await settle();
+    expect(again.current().transactionAssociatedTags).toEqual([art.id]);
+    expect(again.current().hasChanges).toBe(false);
+    await act(async () => again.current().deselectTag(art));
+    expect(again.current().hasChanges).toBe(true);
+    await act(async () => again.current().save());
+    await settle();
+    expect(await tags.findTagsByAssociatedId(t.id)).toEqual([]);
+    expect(routerStub.calls).toEqual(['back']);
   });
 
   it('double tap: Add / Pay / Duplicate / Delete run once (one write, one back), Add again after a failure', async () => {
@@ -502,33 +581,126 @@ describe('useEditTransactionScreen', () => {
     expect(await transactions.findAll()).toHaveLength(before);
   });
 
-  it('a tag picked on a new transaction is a change too', async () => {
+  it('a tag picked on a new transaction is a change too; discarding it leaves no tag links', async () => {
+    const linksBefore = (await tags.findAllAssociations()).length;
     const screen = await render(newScreen(EXPENSE, { accountId: USD }));
     await act(async () => screen.current().createTag('Work'));
     await settle();
     expect(await pressBack()).toBe(false);
     await act(async () => screen.current().selectTag(screen.current().tags.find((it) => it.name === 'work')!));
     await settle();
+    expect(screen.current().transactionAssociatedTags).toHaveLength(1);
+    expect(await tags.findAllAssociations()).toHaveLength(linksBefore); // in the form only
     expect(await pressBack()).toBe(true);
     expect(screen.current().discardDialogVisible).toBe(true);
+    await act(async () => screen.current().discard());
+    await settle();
+    expect(await tags.findAllAssociations()).toHaveLength(linksBefore);
   });
 
-  it('edit mode: saved changes close right away; a change that could not be saved asks first', async () => {
+  it('a new transaction links its picked tags when it is saved (deselected / deleted ones not)', async () => {
+    const screen = await render(newScreen(EXPENSE, { accountId: USD }));
+    for (const name of ['Gift', 'Family', 'Old']) {
+      await act(async () => screen.current().createTag(name));
+      await settle();
+    }
+    const tag = (name: string) => screen.current().tags.find((it) => it.name === name)!;
+    const [gift, family, old] = [tag('gift'), tag('family'), tag('old')];
+    await act(async () => {
+      screen.current().selectTag(gift);
+      screen.current().selectTag(family);
+      screen.current().selectTag(old);
+      screen.current().deselectTag(family);
+    });
+    await act(async () => screen.current().deleteTag(old));
+    await settle();
+    expect(screen.current().transactionAssociatedTags).toEqual([gift.id]);
+    await act(async () => screen.current().onAmountChanged(25));
+    await act(async () => screen.current().onTitleChanged('Present'));
+    await settle();
+    await act(async () => screen.current().save());
+    await settle();
+    const saved = (await transactions.findAll()).find((it) => it.title === 'Present')!;
+    expect((await tags.findTagsByAssociatedId(saved.id)).map((it) => it.name)).toEqual(['gift']);
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('opened from a shortcut / deep link (nothing below): back goes to Main, after the discard question', async () => {
+    routerStub.stack = ['/edit-transaction'];
+    await render(newScreen(EXPENSE, { accountId: USD }));
+    expect(await pressBack()).toBe(true); // not leaving the app
+    expect(routerStub.calls).toEqual(['replace /main']);
+
+    await act(async () => renderer?.unmount());
+    routerStub.reset();
+    routerStub.stack = ['/edit-transaction'];
+    const changed = await render(newScreen(EXPENSE, { accountId: USD }));
+    await act(async () => changed.current().onAmountChanged(3));
+    await settle();
+    expect(await pressBack()).toBe(true);
+    expect(changed.current().discardDialogVisible).toBe(true);
+    expect(routerStub.calls).toEqual([]);
+    await act(async () => changed.current().discard());
+    expect(routerStub.calls).toEqual(['replace /main']);
+  });
+
+  it('edit mode: an untouched existing transaction closes right away; a change undone is no change', async () => {
     const t = transaction(EXPENSE, USD, 9, null, { title: 'Lunch', dateTime: T2020 });
     await transactions.save(t);
     const screen = await render(editScreen(t.id));
+    expect(await pressBack()).toBe(false);
     await act(async () => screen.current().onTitleChanged('Dinner'));
-    await settle();
-    expect((await transactions.findById(t.id))?.title).toBe('Dinner');
+    expect(screen.current().hasChanges).toBe(true);
+    await act(async () => screen.current().onTitleChanged(' Lunch'));
+    expect(screen.current().hasChanges).toBe(false);
     expect(await pressBack()).toBe(false);
 
-    // a zero amount is silently not saved
+    // an invalid edit (zero amount): Save does nothing, back asks
     await act(async () => screen.current().onAmountChanged(0));
     await settle();
+    await act(async () => screen.current().save());
+    await settle();
+    expect(routerStub.calls).toEqual([]);
     expect(await pressBack()).toBe(true);
     expect(screen.current().discardDialogVisible).toBe(true);
     await act(async () => screen.current().discard());
     expect(routerStub.calls).toEqual(['back']);
-    expect(await transactions.findById(t.id)).toMatchObject({ title: 'Dinner', amount: 9 });
+    expect(await transactions.findById(t.id)).toEqual(t);
+  });
+
+  it('planned payment: Save keeps the screen open (Pay next); Pay on an edited form pays with the edits', async () => {
+    const t = transaction(EXPENSE, USD, 3, null, { title: 'Rent', dateTime: null, dueDate: T2030 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    await act(async () => screen.current().onAmountChanged(4));
+    await settle();
+    expect(screen.current().hasChanges).toBe(true); // the screen shows Save instead of Pay
+    await act(async () => screen.current().save(false));
+    await settle();
+    expect(await transactions.findById(t.id)).toMatchObject({ amount: 4, dueDate: T2030, dateTime: null });
+    expect(screen.current().hasChanges).toBe(false);
+    expect(routerStub.calls).toEqual([]);
+
+    // edited again, paid without saving first: one write with the edits, paid, closed
+    await act(async () => screen.current().onTitleChanged('Rent May'));
+    await act(async () => screen.current().onPayPlannedPayment());
+    await settle();
+    const paid = await transactions.findById(t.id);
+    expect(paid).toMatchObject({ title: 'Rent May', amount: 4, dueDate: null, paidForDateTime: T2030 });
+    expect(paid?.dateTime).not.toBeNull();
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('planned payment: Pay on an invalid edit (zero amount) neither pays nor closes', async () => {
+    const t = transaction(EXPENSE, USD, 3, null, { dateTime: null, dueDate: T2030 });
+    await transactions.save(t);
+    const screen = await render(editScreen(t.id));
+    await act(async () => screen.current().onAmountChanged(0));
+    await settle();
+    await act(async () => screen.current().onPayPlannedPayment());
+    await settle();
+    expect(await transactions.findById(t.id)).toEqual(t);
+    expect(screen.current().closing).toBe(false);
+    expect(routerStub.calls).toEqual([]);
   });
 });

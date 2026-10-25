@@ -12,6 +12,7 @@
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
+import { transaction } from '@ivy/core/db/database';
 import { t } from '@ivy/core/i18n';
 import { notBlankTrimmed } from '@ivy/core/values';
 import type * as accounts from '@ivy/features/accounts/data/accounts';
@@ -19,6 +20,7 @@ import { findAllCategories, findCategory, type Category } from '@ivy/features/ca
 import * as loans from '@ivy/features/loans/data/loans';
 import {
   associateTag,
+  removeTagAssociation,
   findAllTags,
   findTagsByIds,
   findTagsByText,
@@ -334,6 +336,24 @@ export async function duplicateTransaction(
 }
 
 // ---------------------------------------------------------------- tag associations
+
+/**
+ * Saves the transaction with the tags picked in the form, in one database transaction: the form keeps its tags
+ * until then, so closing it without saving leaves the stored links (none for a new one) as they were. Links to tags
+ * no longer picked are removed; tags deleted meanwhile are skipped; a transaction that isn't stored (invalid) gets
+ * none.
+ */
+export async function writeTransactionWithTags(t: Transaction, tagIds: readonly string[]): Promise<void> {
+  await transaction(async () => {
+    const row = await repositoryForm(t);
+    if (row == null) return;
+    await transactions.save(row);
+    const stored = new Set(await associatedTagIds(row.id));
+    const wanted = (await findTagsByIds(tagIds)).map((tag) => tag.id);
+    for (const id of stored) if (!wanted.includes(id)) await removeTagAssociation(row.id, id);
+    for (const id of wanted) if (!stored.has(id)) await associateTag(row.id, id);
+  });
+}
 
 /** Kotlin `tagRepository.findByAssociatedId(id).map { it.id }` */
 export async function associatedTagIds(transactionId: string): Promise<string[]> {

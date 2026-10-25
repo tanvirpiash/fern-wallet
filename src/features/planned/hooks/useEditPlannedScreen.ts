@@ -1,7 +1,8 @@
 /**
  * Edit planned payment state (Kotlin `EditPlannedViewModel` + the `onScreenStart` of `EditPlannedScreen`): the rule as
- * a form draft, the sheets / dialogs, and the actions. In edit mode every change saves right away (without closing);
- * Save validates, saves and closes. Back with unsaved changes asks "Discard changes?" (user decision 2026-10-25).
+ * a form draft, the sheets / dialogs, and the actions. Changes stay in the form until Save validates, saves and
+ * closes (user decision 2026-10-25: explicit save; Kotlin saved each change of an existing rule right away). Back
+ * with unsaved changes asks "Discard changes?"; discarding leaves the stored rule and its payments as they were.
  */
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -172,27 +173,25 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     setClosing(false);
   };
 
-  /** Kotlin `save(closeScreen)`: a silent no-op while invalid; failures are only logged. */
-  const save = async (current: PlannedForm | null, closeScreen: boolean): Promise<void> => {
+  /** Kotlin `save(closeScreen = true)`: a silent no-op while invalid; failures are only logged. */
+  const save = async (current: PlannedForm | null): Promise<void> => {
     if (current == null || !validatePlannedForm(current)) return;
-    if (closeScreen && !startClosing()) return;
+    if (!startClosing()) return;
     try {
       await savePlannedRule(plannedRuleToSave(current));
       setSavedForm(savedKey(current));
-      if (closeScreen) router.back();
+      router.back();
     } catch (e) {
       console.error(e); // e.printStackTrace()
-      if (closeScreen) stopClosing();
+      stopClosing();
     }
   };
 
-  /** Applies a change; in edit mode it's saved right away (Kotlin `saveIfEditMode()`). */
+  /** Applies a change to the form (saved by Save). */
   const update = (patch: Partial<FormFields>): void => {
     const current = formRef.current;
     if (current == null) return;
-    const next = { ...current, ...patch };
-    setForm(next);
-    if (editMode) void save(next, false);
+    setForm({ ...current, ...patch });
   };
 
   const shown: FormFields = form ?? emptyForm(screen);
@@ -217,6 +216,8 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     categories,
     /** Kotlin `validate()` (Save is disabled while it fails) */
     canSave: validatePlannedForm(shown),
+    /** Save does something: an existing rule needs changes first */
+    saveEnabled: validatePlannedForm(shown) && (!editMode || unsavedChanges),
 
     updateRule: (
       startDate: LocalDateTime,
@@ -230,7 +231,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     updateCategory: (category: Category | null) => update({ category }),
     updateAccount: (account: accounts.Account) => update({ account }),
     updateType: (type: TransactionType) => update({ type }),
-    save: () => save(formRef.current, true),
+    save: () => save(formRef.current),
     delete: async () => {
       setDeleteDialogVisible(false);
       if (!startClosing()) return;

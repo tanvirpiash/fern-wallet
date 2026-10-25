@@ -153,7 +153,7 @@ describe('useEditPlannedScreen', () => {
     expect(routerStub.calls).toEqual([]);
   });
 
-  it('edit mode: saved changes close right away; a change that could not be saved asks first', async () => {
+  it('edit mode: changes stay in the form until Save (explicit save); Discard leaves the stored rule as it was', async () => {
     const state0 = await render(
       EditPlannedScreen({ plannedPaymentRuleId: null, type: TransactionType.EXPENSE, amount: 20, accountId: USD }),
     );
@@ -168,24 +168,57 @@ describe('useEditPlannedScreen', () => {
     routerStub.reset();
     routerStub.stack = ['/main', '/planned-payments', '/edit-planned'];
 
-    const state = await render(EditPlannedScreen({ plannedPaymentRuleId: rule!.id, type: TransactionType.EXPENSE }));
+    let state = await render(EditPlannedScreen({ plannedPaymentRuleId: rule!.id, type: TransactionType.EXPENSE }));
     expect(state().unsavedChanges).toBe(false);
-    await act(async () => state().updateTitle('Phone bill'));
-    await settle();
-    expect((await rules.findById(rule!.id))?.title).toBe('Phone bill');
-    expect(state().unsavedChanges).toBe(false);
+    expect(state().saveEnabled).toBe(false); // nothing to save
     expect(backHandlerStub.press()).toBe(false);
 
-    // amount 0 is invalid: not saved
-    await act(async () => state().updateAmount(0));
+    await act(async () => {
+      state().updateTitle('Phone bill');
+      state().updateAmount(25);
+      state().updateRule(LocalDateTime.parse('2030-03-01T10:00'), true, null, null);
+    });
     await settle();
     expect(state().unsavedChanges).toBe(true);
+    expect(state().saveEnabled).toBe(true);
+    expect(await rules.findById(rule!.id)).toEqual(rule); // not stored yet
     await act(async () => {
       backHandlerStub.press();
     });
     expect(state().discardDialogVisible).toBe(true);
     await act(async () => state().discard());
     expect(routerStub.calls).toEqual(['back']);
-    expect((await rules.findById(rule!.id))?.amount).toBe(20);
+    expect(await rules.findById(rule!.id)).toEqual(rule);
+
+    // again, saved this time: all changes at once, then closed
+    await act(async () => renderer?.unmount());
+    routerStub.reset();
+    routerStub.stack = ['/main', '/planned-payments', '/edit-planned'];
+    state = await render(EditPlannedScreen({ plannedPaymentRuleId: rule!.id, type: TransactionType.EXPENSE }));
+    await act(async () => {
+      state().updateTitle('Phone bill');
+      state().updateAmount(25);
+    });
+    await act(async () => state().save());
+    await settle();
+    expect(await rules.findById(rule!.id)).toMatchObject({ title: 'Phone bill', amount: 25 });
+    expect(routerStub.calls).toEqual(['back']);
+  });
+
+  it('edit mode: an invalid change (amount 0) cannot be saved; back asks first', async () => {
+    const [rule] = (await rules.findAll()).filter((it) => it.title === 'Phone bill');
+    const state = await render(EditPlannedScreen({ plannedPaymentRuleId: rule!.id, type: TransactionType.EXPENSE }));
+    await act(async () => state().updateAmount(0));
+    expect(state().saveEnabled).toBe(false);
+    await act(async () => state().save());
+    await settle();
+    expect(routerStub.calls).toEqual([]);
+    await act(async () => {
+      backHandlerStub.press();
+    });
+    expect(state().discardDialogVisible).toBe(true);
+    await act(async () => state().discard());
+    expect(routerStub.calls).toEqual(['back']);
+    expect((await rules.findById(rule!.id))?.amount).toBe(25);
   });
 });

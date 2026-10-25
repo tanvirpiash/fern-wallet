@@ -93,7 +93,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
             label={t('save')}
             size="l"
             fullWidth
-            disabled={!canSave || state.closing}
+            disabled={!state.saveEnabled || state.closing}
             onPress={() => void state.save()}
           />
         </View>
