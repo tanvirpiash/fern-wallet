@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { startHref } from '@ivy/core/appGate';
+import { DISCLAIMER_ACCEPTED, followAppGate, startHref, useAppGate } from '@ivy/core/appGate';
+import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { logout } from '@ivy/features/settings/logic/logout';
+import { closeInMemoryDatabase, openInMemoryDatabase } from './db/inMemoryDb';
 import { redirectSystemPath } from '../src/app/+native-intent';
 
 describe('app shell', () => {
@@ -8,6 +12,26 @@ describe('app shell', () => {
     expect(startHref({ disclaimerAccepted: false, onboardingCompleted: true })).toBe('/disclaimer');
     expect(startHref({ disclaimerAccepted: true, onboardingCompleted: false })).toBe('/onboarding');
     expect(startHref({ disclaimerAccepted: true, onboardingCompleted: true })).toBe('/main');
+  });
+
+  it('the gate follows the stored flags while the app runs (accept, complete, delete all data)', async () => {
+    await openInMemoryDatabase();
+    prefs.clear();
+    appDataStore.replace({});
+    followAppGate();
+    const href = () => startHref(useAppGate.getState());
+    expect(href()).toBe('/disclaimer');
+    appDataStore.update({ [DISCLAIMER_ACCEPTED]: true });
+    expect(href()).toBe('/onboarding');
+    prefs.setBoolean(PrefKey.onboardingCompleted, true);
+    expect(href()).toBe('/main');
+    // other settings don't touch the gate
+    prefs.setBoolean(PrefKey.hideCurrentBalance, true);
+    expect(href()).toBe('/main');
+    await logout();
+    expect(href()).toBe('/disclaimer');
+    expect(useAppGate.getState()).toEqual({ disclaimerAccepted: false, onboardingCompleted: false });
+    closeInMemoryDatabase();
   });
 
   it('maps system links to routes', () => {

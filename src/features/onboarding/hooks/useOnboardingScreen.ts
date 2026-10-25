@@ -65,6 +65,23 @@ const baseCurrencyCode = (): string => useOnboardingFlow.getState().currency.cod
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/**
+ * One step action at a time: a double tap on Skip / Finish / a currency ran the step twice (Cash + Bank or the
+ * default categories created twice). Taps while one runs are ignored; failures are logged.
+ */
+function useStepAction(): (what: string, action: () => Promise<void>) => void {
+  const running = useRef(false);
+  return useCallback((what, action) => {
+    if (running.current) return;
+    running.current = true;
+    action()
+      .catch(logFailure(what))
+      .finally(() => {
+        running.current = false;
+      });
+  }, []);
+}
+
 export function useOnboardingScreen() {
   const queryClient = useQueryClient();
   // a new onboarding starts at the splash, before its first render (the step survives only while the screen is
@@ -80,6 +97,7 @@ export function useOnboardingScreen() {
   const backHandling = useRef(false);
   const [accountSuggestionList, setAccountSuggestions] = useState<readonly CreateAccountData[]>([]);
   const [categorySuggestionList, setCategorySuggestions] = useState<readonly CreateCategoryData[]>([]);
+  const stepAction = useStepAction();
 
   const accounts = useQuery({ ...ACCOUNTS_QUERY, enabled: step === OnboardingStep.ACCOUNTS }).data ?? [];
   const categories = useQuery({ ...CATEGORIES_QUERY, enabled: step === OnboardingStep.CATEGORIES }).data ?? [];
@@ -157,26 +175,25 @@ export function useOnboardingScreen() {
     startImport: () => router.push(Routes.import.href({ launchedFromOnboarding: true })),
     startDriveRestore: () => router.push(Routes.driveBackup.href({ launchedFromOnboarding: true })),
     startFresh: () => setOnboardingStep(OnboardingStep.CURRENCY),
-    setBaseCurrency: (baseCurrency: CurrencyInfo) =>
-      void setBaseCurrency(baseCurrency).catch(logFailure('set currency')),
+    setBaseCurrency: (baseCurrency: CurrencyInfo) => stepAction('set currency', () => setBaseCurrency(baseCurrency)),
 
     createAccount: (data: CreateAccountData) => void createAccount(data).catch(logFailure('create account')),
     editAccount: (account: Account, newBalance: number) =>
       void editAccount(account, newBalance).catch(logFailure('edit account')),
-    onAddAccountsDone: () => void routeToCategories().catch(logFailure('accounts done')),
+    onAddAccountsDone: () => stepAction('accounts done', routeToCategories),
     onAddAccountsSkip: () =>
-      void (async () => {
+      stepAction('accounts skip', async () => {
         await routeToCategories();
         await preloadAccounts();
-      })().catch(logFailure('accounts skip')),
+      }),
 
     createCategory: (data: CreateCategoryData) => void createCategory(data).catch(logFailure('create category')),
     editCategory: (updatedCategory: Category) => void editCategory(updatedCategory).catch(logFailure('edit category')),
-    onAddCategoriesDone: () => void finish(baseCurrencyCode()).catch(logFailure('categories done')),
+    onAddCategoriesDone: () => stepAction('categories done', () => finish(baseCurrencyCode())),
     onAddCategoriesSkip: () =>
-      void (async () => {
+      stepAction('categories skip', async () => {
         await finish(baseCurrencyCode());
         await preloadCategories();
-      })().catch(logFailure('categories skip')),
+      }),
   };
 }
