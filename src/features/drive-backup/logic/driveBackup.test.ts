@@ -65,7 +65,7 @@ function driveFetch(input: string, init: RequestInit = {}): Promise<Response> {
   if (url.pathname === '/drive/v3/files' && method === 'GET') return Promise.resolve(json({ files: driveFiles }));
   if (url.pathname === '/upload/drive/v3/files') {
     return Promise.resolve(
-      json({ id: 'new', name: 'IvyWalletBackup_x.zip', createdTime: '2024-09-25T10:00:00.000Z', size: '7' }),
+      json({ id: 'new', name: 'FernWalletBackup_x.zip', createdTime: '2024-09-25T10:00:00.000Z', size: '7' }),
     );
   }
   if (url.pathname.startsWith('/drive/v3/files/') && method === 'GET') {
@@ -123,10 +123,10 @@ describe('Drive backup logic', () => {
 
   it('lists only zip backups, newest first, with the Drive query of earlier builds', async () => {
     driveFiles = [
-      { id: 'a', name: 'IvyWalletBackup_a.zip', createdTime: '2024-01-01T00:00:00Z', size: '2048' },
+      { id: 'a', name: 'FernWalletBackup_a.zip', createdTime: '2024-01-01T00:00:00Z', size: '2048' },
       { id: 'n', name: 'notes.txt', createdTime: '2024-06-01T00:00:00Z' },
-      { id: 'b', name: 'IvyWalletBackup_b.zip', createdTime: '2024-03-01T00:00:00Z', size: 'x' },
-      { id: 'c', name: 'IvyWalletBackup_c.zip' },
+      { id: 'b', name: 'FernWalletBackup_b.zip', createdTime: '2024-03-01T00:00:00Z', size: 'x' },
+      { id: 'c', name: 'FernWalletBackup_c.zip' },
     ];
     const result = await listBackups();
     expect(result.ok && result.value.map((b) => [b.id, b.sizeBytes])).toEqual([
@@ -166,7 +166,7 @@ describe('Drive backup logic', () => {
   it('backup exports with the legacy use case, uploads multipart, prunes old backups and records the time', async () => {
     driveFiles = Array.from({ length: MAX_BACKUPS + 2 }, (_, i) => ({
       id: `old${i}`,
-      name: `IvyWalletBackup_${i}.zip`,
+      name: `FernWalletBackup_${i}.zip`,
       createdTime: `2024-01-${String(28 - i).padStart(2, '0')}T00:00:00Z`,
     }));
     const before = Date.now();
@@ -175,7 +175,7 @@ describe('Drive backup logic', () => {
 
     expect(backupData.exported).toHaveLength(1);
     expect(backupData.exported[0]).toMatch(
-      /\/files\/drive_backup\/IvyWalletBackup_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.zip$/,
+      /\/files\/drive_backup\/FernWalletBackup_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.zip$/,
     );
     expect(new File(backupData.exported[0]!).exists).toBe(false); // the temp zip is deleted
 

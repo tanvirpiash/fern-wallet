@@ -132,7 +132,7 @@ const CREATE_FILE_MIME_TYPE = 'application/csv';
  * (Kotlin ignored it and shared the empty file).
  */
 export async function exportToCsv(): Promise<void> {
-  const uri = await createFile(`IvyWalletExport_${fileTimestampNow()}.csv`, CREATE_FILE_MIME_TYPE);
+  const uri = await createFile(`FernWalletExport_${fileTimestampNow()}.csv`, CREATE_FILE_MIME_TYPE);
   if (uri == null) return;
   if (!(await exportCsvToFile(uri))) {
     showToast(t('export_failed', t('export_write_failed')));
@@ -146,7 +146,7 @@ export async function exportToCsv(): Promise<void> {
  * brackets the export itself (after the file was created). A failed export shows a message (no "done", no share).
  */
 export async function backupData(onProgress: (exporting: boolean) => void): Promise<void> {
-  const uri = await createFile(`IvyWalletBackup_${fileTimestampNow()}.zip`, CREATE_FILE_MIME_TYPE);
+  const uri = await createFile(`FernWalletBackup_${fileTimestampNow()}.zip`, CREATE_FILE_MIME_TYPE);
   if (uri == null) return;
   onProgress(true);
   try {

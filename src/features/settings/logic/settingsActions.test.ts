@@ -176,7 +176,7 @@ describe('settings actions', () => {
     const progress: boolean[] = [];
     await backupData((p) => progress.push(p));
     expect(files.createFile).toHaveBeenCalledWith(
-      expect.stringMatching(/^IvyWalletBackup_\d{8}-\d{4}\.zip$/),
+      expect.stringMatching(/^FernWalletBackup_\d{8}-\d{4}\.zip$/),
       'application/csv',
     );
     expect(backupModule.exportBackup).toHaveBeenCalledWith('content://new-file');
@@ -202,7 +202,7 @@ describe('settings actions', () => {
     files.createFile.mockResolvedValueOnce('content://export');
     await exportToCsv();
     expect(files.createFile).toHaveBeenCalledWith(
-      expect.stringMatching(/^IvyWalletExport_\d{8}-\d{4}\.csv$/),
+      expect.stringMatching(/^FernWalletExport_\d{8}-\d{4}\.csv$/),
       'application/csv',
     );
     expect(csvModule.exportCsvToFile).toHaveBeenCalledWith('content://export');

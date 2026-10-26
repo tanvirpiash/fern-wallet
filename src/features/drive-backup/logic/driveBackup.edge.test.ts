@@ -42,7 +42,7 @@ async function driveFetch(input: string, init: RequestInit = {}): Promise<Respon
   const url = new URL(input);
   if (url.pathname === '/drive/v3/files' && method === 'GET') return json({ files: driveFiles });
   if (url.pathname === '/upload/drive/v3/files') {
-    return json({ id: 'new', name: 'IvyWalletBackup_x.zip', createdTime: '2030-01-01T00:00:00.000Z', size: '1' });
+    return json({ id: 'new', name: 'FernWalletBackup_x.zip', createdTime: '2030-01-01T00:00:00.000Z', size: '1' });
   }
   if (url.pathname.startsWith('/drive/v3/files/') && method === 'GET') {
     const bytes = downloads.get(url.pathname.split('/').pop()!);
@@ -118,7 +118,7 @@ describe('Drive backup edge cases', () => {
 
     driveFiles = Array.from({ length: MAX_BACKUPS + 1 }, (_, i) => ({
       id: `b${i}`,
-      name: `IvyWalletBackup_${i}.zip`,
+      name: `FernWalletBackup_${i}.zip`,
       createdTime: `2024-01-${String(20 - i).padStart(2, '0')}T00:00:00Z`,
     }));
     deleteStatus = 500;
@@ -130,11 +130,12 @@ describe('Drive backup edge cases', () => {
     expect((await backup()).ok).toBe(true);
   });
 
-  it('keeps exactly the latest 10 (other files in the app folder are never deleted)', async () => {
+  it('keeps exactly the latest 10, by creation time, whatever their name (other files are never deleted)', async () => {
     driveFiles = [
       ...Array.from({ length: 12 }, (_, i) => ({
         id: `b${i}`,
-        name: `IvyWalletBackup_${i}.zip`,
+        // backups uploaded up to v1.4.1 have the old name; they count (and restore) like the new ones
+        name: i % 2 === 0 ? `FernWalletBackup_${i}.zip` : `IvyWalletBackup_${i}.zip`,
         createdTime: `2024-02-${String(20 - i).padStart(2, '0')}T00:00:00Z`,
       })),
       { id: 'other', name: 'notes.txt', createdTime: '2000-01-01T00:00:00Z' },
@@ -175,7 +176,7 @@ describe('Drive backup edge cases', () => {
 
   it('removes zips left in the work folder by a killed backup / restore', async () => {
     workDir().create({ intermediates: true, idempotent: true });
-    const stale = new File(workDir(), 'IvyWalletBackup_2020-01-01_00-00-00.zip');
+    const stale = new File(workDir(), 'FernWalletBackup_2020-01-01_00-00-00.zip');
     stale.create();
     stale.write(new Uint8Array([1, 2, 3]));
     expect((await backup()).ok).toBe(true);

@@ -209,7 +209,7 @@ export function backup(): Promise<DriveResult<DriveBackup>> {
     const result = await driveCatching(async () => {
       const now = nowInstant();
       // the file name's date-time is in the app zone
-      const name = `IvyWalletBackup_${nowLocal().format(BACKUP_NAME_FORMAT)}${BACKUP_EXTENSION}`;
+      const name = `FernWalletBackup_${nowLocal().format(BACKUP_NAME_FORMAT)}${BACKUP_EXTENSION}`;
       const file = new File(cleanWorkDir(), name);
       try {
         await exportBackup(file.uri);

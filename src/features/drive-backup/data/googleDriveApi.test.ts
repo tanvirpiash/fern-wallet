@@ -37,7 +37,7 @@ describe('Drive request timeouts', () => {
     const zip = new File(Paths.cache, 'big-upload.zip');
     zip.write(new Uint8Array(5 * MB));
     vi.stubGlobal('fetch', vi.fn(never));
-    const state = track(upload('token', 'IvyWalletBackup_x.zip', zip));
+    const state = track(upload('token', 'FernWalletBackup_x.zip', zip));
     await vi.advanceTimersByTimeAsync(120_000);
     expect(state.done).toBe(false); // was: failed after 60 s on a slow network
     await vi.advanceTimersByTimeAsync(42_000);
