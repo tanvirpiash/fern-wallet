@@ -6,6 +6,7 @@
 import { useScreenQuery } from '@fern/core/screenQuery';
 import { useRef, useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { fetchAccountBalances } from '@fern/features/accounts/hooks/accountBalancesQuery';
 import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
@@ -24,8 +25,12 @@ export function useBalanceScreen() {
   const [start, setStart] = useState<Start>(() => ({ seq: 0, period: selectedPeriod(), numberOfMonthsAhead: 1 }));
   const data = useScreenQuery({
     queryKey: ['balance', start.seq],
-    meta: { tables: [ACCOUNTS_TABLE, TRANSACTIONS_TABLE, EXCHANGE_RATES_TABLE, SETTINGS_TABLE], settings: true },
-    queryFn: () => loadBalance(start.period, start.numberOfMonthsAhead),
+    meta: {
+      tables: [ACCOUNTS_TABLE, TRANSACTIONS_TABLE, EXCHANGE_RATES_TABLE, SETTINGS_TABLE],
+      settings: true,
+      now: true,
+    },
+    queryFn: async () => loadBalance(start.period, start.numberOfMonthsAhead, await fetchAccountBalances()),
     placeholderData: (previous) => previous,
   }).data;
 

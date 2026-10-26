@@ -7,6 +7,7 @@ import { useScreenQuery } from '@fern/core/screenQuery';
 import { useState } from 'react';
 import { useAppContext } from '@fern/core/appContext';
 import type { AccountTabItem } from '../logic/accountsTab';
+import { fetchAccountBalances } from './accountBalancesQuery';
 import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { FeatureFlags } from '@fern/features/feature-flags/data/featureFlags';
 import { useFeature } from '@fern/features/feature-flags/hooks/useFeature';
@@ -23,8 +24,8 @@ export function useAccountsTab() {
 
   const data = useScreenQuery({
     queryKey: ['accountsTab', startDayOfMonth],
-    meta: { tables: TABLES, settings: true },
-    queryFn: () => loadAccountsTab(startDayOfMonth),
+    meta: { tables: TABLES, settings: true, now: true },
+    queryFn: async () => loadAccountsTab(startDayOfMonth, await fetchAccountBalances()),
   }).data;
 
   const compactAccountsModeEnabled = useFeature(FeatureFlags.compactAccountsMode);

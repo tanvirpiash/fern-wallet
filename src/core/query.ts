@@ -16,6 +16,8 @@ export interface QueryMeta extends Record<string, unknown> {
   readonly tables?: readonly string[];
   /** reads settings (prefs / data store) */
   readonly settings?: boolean;
+  /** depends on the current time, not only the day (balances up to now, due lists): refetched when the app is back */
+  readonly now?: boolean;
 }
 
 declare module '@tanstack/react-query' {

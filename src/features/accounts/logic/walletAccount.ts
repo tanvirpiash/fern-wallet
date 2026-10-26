@@ -52,7 +52,7 @@ export async function calculateAccountBalance(account: Account, db: Db = appDb):
   const valid = await toDomainAccountStrict(account, db);
   if (valid == null) return 0.0;
   // Kotlin went through `AccountDataAct`, whose balance is `CalcAccBalanceAct`'s (= `accountBalance`, all time)
-  return (await accountBalance(valid.id, null, db)).toNumber();
+  return (await accountBalance(valid.id, db)).toNumber();
 }
 
 /**

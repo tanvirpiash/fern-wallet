@@ -142,8 +142,39 @@ function between(startDate: Instant, endDate: Instant): Params {
 
 // ---------------------------------------------------------------- reads (TransactionDao)
 
+// Every ORDER BY ends with `rowid`: rows with the same time keep the order they had before the indexes
+// (`fernIndexes.ts`; an index scan returns ties in another order).
+
+/** The columns a balance needs (`accounts/logic/accountBalances`). */
+export type BalanceRow = Pick<Transaction, 'accountId' | 'type' | 'amount' | 'toAccountId' | 'toAmount'>;
+
+/** The live rows dated in the range, only the columns a balance needs (one narrow scan instead of full rows). */
+export async function findBalanceRowsBetween(
+  startDate: Instant,
+  endDate: Instant,
+  db: Db = appDb,
+): Promise<BalanceRow[]> {
+  return db.queryAll<BalanceRow>(
+    'SELECT accountId, type, amount, toAccountId, toAmount FROM transactions WHERE isDeleted = 0 AND dateTime >= :startDate AND dateTime <= :endDate',
+    between(startDate, endDate),
+  );
+}
+
+/** `findBalanceRowsBetween` of one account: its own rows and the transfers to it. */
+export async function findAccountBalanceRowsBetween(
+  accountId: string,
+  startDate: Instant,
+  endDate: Instant,
+  db: Db = appDb,
+): Promise<BalanceRow[]> {
+  return db.queryAll<BalanceRow>(
+    "SELECT accountId, type, amount, toAccountId, toAmount FROM transactions WHERE isDeleted = 0 AND (accountId = :accountId OR (type = 'TRANSFER' AND toAccountId = :accountId)) AND dateTime >= :startDate AND dateTime <= :endDate",
+    { accountId, ...between(startDate, endDate) },
+  );
+}
+
 export async function findAll(db: Db = appDb): Promise<Transaction[]> {
-  return findMany(db, 'SELECT * FROM transactions WHERE isDeleted = 0 ORDER BY dateTime DESC, dueDate ASC');
+  return findMany(db, 'SELECT * FROM transactions WHERE isDeleted = 0 ORDER BY dateTime DESC, dueDate ASC, rowid');
 }
 
 /** @deprecated legacy */
@@ -152,7 +183,7 @@ export async function findAll_LIMIT_1(db: Db = appDb): Promise<Transaction[]> {
 }
 
 export async function findAllByType(type: TransactionType, db: Db = appDb): Promise<Transaction[]> {
-  return findMany(db, 'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type ORDER BY dateTime DESC', {
+  return findMany(db, 'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type ORDER BY dateTime DESC, rowid', {
     type,
   });
 }
@@ -164,7 +195,7 @@ export async function findAllByTypeAndAccount(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type and accountId = :accountId ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type and accountId = :accountId ORDER BY dateTime DESC, rowid',
     { type, accountId },
   );
 }
@@ -178,7 +209,7 @@ export async function findAllByTypeAndAccountBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type and accountId = :accountId and dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type and accountId = :accountId and dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     { type, accountId, ...between(startDate, endDate) },
   );
 }
@@ -190,7 +221,7 @@ export async function findAllTransfersToAccount(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type and toAccountId = :toAccountId ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type and toAccountId = :toAccountId ORDER BY dateTime DESC, rowid',
     { toAccountId, type },
   );
 }
@@ -204,7 +235,7 @@ export async function findAllTransfersToAccountBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type and toAccountId = :toAccountId and dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND type = :type and toAccountId = :toAccountId and dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     { toAccountId, ...between(startDate, endDate), type },
   );
 }
@@ -212,7 +243,7 @@ export async function findAllTransfersToAccountBetween(
 export async function findAllBetween(startDate: Instant, endDate: Instant, db: Db = appDb): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     between(startDate, endDate),
   );
 }
@@ -225,7 +256,7 @@ export async function findAllByAccountAndBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND accountId = :accountId AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND accountId = :accountId AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     { accountId, ...between(startDate, endDate) },
   );
 }
@@ -238,7 +269,7 @@ export async function findAllByCategoryAndBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId = :categoryId) AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId = :categoryId) AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     { categoryId, ...between(startDate, endDate) },
   );
 }
@@ -250,7 +281,7 @@ export async function findAllUnspecifiedAndBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId IS NULL) AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId IS NULL) AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     between(startDate, endDate),
   );
 }
@@ -264,7 +295,7 @@ export async function findAllByCategoryAndTypeAndBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId = :categoryId) AND type = :type AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId = :categoryId) AND type = :type AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     { categoryId, type, ...between(startDate, endDate) },
   );
 }
@@ -277,7 +308,7 @@ export async function findAllUnspecifiedAndTypeAndBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId IS NULL) AND type = :type AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId IS NULL) AND type = :type AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     { type, ...between(startDate, endDate) },
   );
 }
@@ -290,7 +321,7 @@ export async function findAllToAccountAndBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND toAccountId = :toAccountId AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND toAccountId = :toAccountId AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
     { toAccountId, ...between(startDate, endDate) },
   );
 }
@@ -302,7 +333,7 @@ export async function findAllDueToBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND dueDate >= :startDate AND dueDate <= :endDate ORDER BY dueDate ASC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND dueDate >= :startDate AND dueDate <= :endDate ORDER BY dueDate ASC, rowid',
     between(startDate, endDate),
   );
 }
@@ -315,7 +346,7 @@ export async function findAllDueToBetweenByCategory(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND dueDate >= :startDate AND dueDate <= :endDate AND (categoryId = :categoryId) ORDER BY dateTime DESC, dueDate ASC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND dueDate >= :startDate AND dueDate <= :endDate AND (categoryId = :categoryId) ORDER BY dateTime DESC, dueDate ASC, rowid',
     { ...between(startDate, endDate), categoryId },
   );
 }
@@ -327,7 +358,7 @@ export async function findAllDueToBetweenByCategoryUnspecified(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND dueDate >= :startDate AND dueDate <= :endDate AND (categoryId IS NULL) ORDER BY dateTime DESC, dueDate ASC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND dueDate >= :startDate AND dueDate <= :endDate AND (categoryId IS NULL) ORDER BY dateTime DESC, dueDate ASC, rowid',
     between(startDate, endDate),
   );
 }
@@ -340,7 +371,7 @@ export async function findAllDueToBetweenByAccount(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND dueDate >= :startDate AND dueDate <= :endDate AND accountId = :accountId ORDER BY dateTime DESC, dueDate ASC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND dueDate >= :startDate AND dueDate <= :endDate AND accountId = :accountId ORDER BY dateTime DESC, dueDate ASC, rowid',
     { ...between(startDate, endDate), accountId },
   );
 }
@@ -348,7 +379,7 @@ export async function findAllDueToBetweenByAccount(
 export async function findAllByRecurringRuleId(recurringRuleId: string, db: Db = appDb): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND recurringRuleId = :recurringRuleId ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND recurringRuleId = :recurringRuleId ORDER BY dateTime DESC, rowid',
     { recurringRuleId },
   );
 }
@@ -361,7 +392,7 @@ export async function findAllBetweenAndType(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND dateTime >= :startDate AND dateTime <= :endDate AND type = :type ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND dateTime >= :startDate AND dateTime <= :endDate AND type = :type ORDER BY dateTime DESC, rowid',
     { ...between(startDate, endDate), type },
   );
 }
@@ -374,7 +405,7 @@ export async function findAllBetweenAndRecurringRuleId(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND dateTime >= :startDate AND dateTime <= :endDate AND recurringRuleId = :recurringRuleId ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND dateTime >= :startDate AND dateTime <= :endDate AND recurringRuleId = :recurringRuleId ORDER BY dateTime DESC, rowid',
     { ...between(startDate, endDate), recurringRuleId },
   );
 }
@@ -456,7 +487,7 @@ export async function titleUsagesInAccount(accountId: string, db: Db = appDb): P
 export async function findAllByAccount(accountId: string, db: Db = appDb): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND accountId = :accountId ORDER BY dateTime DESC',
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND accountId = :accountId ORDER BY dateTime DESC, rowid',
     {
       accountId,
     },

@@ -3,30 +3,80 @@
  * `CalcWalletBalanceAct`, `CalcIncomeExpenseAct` + `AccountValueFunctions`): balances and income / expenses summed
  * like Kotlin's `BigDecimal` (`Money`) over the transactions in repository form (`transactionRules`).
  *
+ * All-time balances come from one narrow scan of every dated row (`accountBalances`): Kotlin rebuilt each account's
+ * balance from its full rows, two to three times per screen. A transaction counts in its own account; a transfer also
+ * in its destination. (Kotlin also counted an income / expense with a leftover `toAccountId` in that other account, and
+ * twice when it was the same account: fixed, user 2026-10-26.)
+ *
  * Kotlin quirks kept:
- * - an account's transactions are the ones from it followed by the ones whose `toAccountId` is it — the latter by the
- *   raw column, so a non-transfer row with a stale `toAccountId` is counted too (as its own income / expense);
- * - the balance counts every expense / income it gets as the account's own;
+ * - an account's transactions in a range are the ones from it followed by the ones whose `toAccountId` is it;
  * - `walletBalance` throws when an account has a blank name or a blank currency (Kotlin `error(…)`); it converts the
  *   account's normalized currency with the base currency as given;
  * - `walletIncomeExpense` converts with the account's currency as stored.
  */
 import { appDb, type Db } from '@fern/core/db/database';
 import { Money } from '@fern/core/money/decimal';
-import { currencyCode } from '@fern/core/money/currency';
+import { currencyCode, isPositiveNumber } from '@fern/core/money/currency';
 import { exchange, exchangeOrZero, recordMissingRate, type MissingRates } from '@fern/core/money/exchange';
 import { allTimeRange, type ClosedTimeRange } from '@fern/core/time/period';
 import { notBlankTrimmed } from '@fern/core/values';
 import type { IncomeExpensePair } from '@fern/features/transactions/logic/incomeExpense';
 import { trnToValue, trnValue } from '@fern/features/transactions/logic/incomeExpense';
 import {
+  findAccountBalanceRowsBetween,
+  findBalanceRowsBetween,
+  type BalanceRow,
+} from '@fern/features/transactions/data/transactions';
+import {
+  accountsAndAmountRejection,
   findByAccountAndBetween,
   findToAccountAndBetween,
   TransactionType,
   type Transaction,
 } from '@fern/features/transactions/logic/transactionRules';
 import { findAll, type Account } from '../data/accounts';
-import type { ValidAccount } from './accounts';
+import { validAccountsById, type ValidAccount } from './accounts';
+
+/** Every account's all-time balance (account currency) by account id; an account without transactions is absent. */
+export type AccountBalances = ReadonlyMap<string, Money>;
+
+/**
+ * The balances `rows` give: each valid row adds its value to its account, a transfer also its destination value to
+ * the destination account (rows the repository mapping rejects are left out, like everywhere).
+ */
+export function balancesOf(rows: readonly BalanceRow[], isValidAccount: (id: string) => boolean): Map<string, Money> {
+  const balances = new Map<string, Money>();
+  const add = (accountId: string, value: Money) =>
+    balances.set(accountId, (balances.get(accountId) ?? Money.ZERO).plus(value));
+  for (const row of rows) {
+    if (accountsAndAmountRejection(row, isValidAccount) != null) continue;
+    const amount = Money.of(row.amount);
+    switch (row.type) {
+      case TransactionType.INCOME:
+        add(row.accountId, amount);
+        break;
+      case TransactionType.EXPENSE:
+        add(row.accountId, amount.negate());
+        break;
+      case TransactionType.TRANSFER:
+        add(row.accountId, amount.negate());
+        // repository form: an invalid destination amount is the amount
+        add(
+          row.toAccountId as string,
+          row.toAmount != null && isPositiveNumber(row.toAmount) ? Money.of(row.toAmount) : amount,
+        );
+        break;
+    }
+  }
+  return balances;
+}
+
+/** Every account's all-time balance (up to now): one scan of the dated rows. */
+export async function accountBalances(db: Db = appDb): Promise<AccountBalances> {
+  const range = allTimeRange();
+  const [rows, accounts] = await Promise.all([findBalanceRowsBetween(range.from, range.to, db), validAccountsById(db)]);
+  return balancesOf(rows, (id) => accounts.has(id));
+}
 
 /** Kotlin `AccTrnsAct`: the account's transactions dated in `range`, then the ones to it. */
 export async function accountTransactions(
@@ -40,30 +90,14 @@ export async function accountTransactions(
   ];
 }
 
-/** Kotlin `AccountValueFunctions.balance`: what a transaction adds to the account's balance. */
-function balanceValue(t: Transaction, accountId: string): Money {
-  switch (t.type) {
-    case TransactionType.TRANSFER:
-      if (t.accountId === accountId) {
-        // to another account / to itself
-        return t.toAccountId !== accountId ? trnValue(t).negate() : trnToValue(t).minus(trnValue(t));
-      }
-      return t.toAccountId === accountId ? trnToValue(t) : Money.ZERO;
-    case TransactionType.EXPENSE:
-      return trnValue(t).negate();
-    case TransactionType.INCOME:
-      return trnValue(t);
-  }
-}
-
-/** Kotlin `CalcAccBalanceAct`: the balance of the account's transactions in `range` (all time by default). */
-export async function accountBalance(
-  accountId: string,
-  range: ClosedTimeRange | null = null,
-  db: Db = appDb,
-): Promise<Money> {
-  const transactions = await accountTransactions(accountId, range ?? allTimeRange(), db);
-  return Money.sum(transactions, (it) => balanceValue(it, accountId));
+/** Kotlin `CalcAccBalanceAct`: one account's all-time balance (account currency). */
+export async function accountBalance(accountId: string, db: Db = appDb): Promise<Money> {
+  const range = allTimeRange();
+  const [rows, accounts] = await Promise.all([
+    findAccountBalanceRowsBetween(accountId, range.from, range.to, db),
+    validAccountsById(db),
+  ]);
+  return balancesOf(rows, (id) => accounts.has(id)).get(accountId) ?? Money.ZERO;
 }
 
 /**
@@ -111,10 +145,12 @@ export async function accountsData(
   range: ClosedTimeRange,
   includeTransfersInCalc = false,
   missing?: MissingRates,
+  balances?: AccountBalances,
 ): Promise<AccountData[]> {
+  const allBalances = balances ?? (await accountBalances());
   const result: AccountData[] = [];
   for (const account of accounts) {
-    const balance = await accountBalance(account.id);
+    const balance = allBalances.get(account.id) ?? Money.ZERO;
     let balanceBaseCurrency: Money | null = null;
     if (account.currency !== baseCurrency) {
       const data = { baseCurrency, fromCurrency: account.currency };
@@ -137,8 +173,8 @@ export interface WalletBalanceInput {
   readonly baseCurrency: string;
   /** the currency of the result; defaults to the base currency */
   readonly balanceCurrency?: string;
-  /** all time by default */
-  readonly range?: ClosedTimeRange | null;
+  /** the all-time balances (`accountBalances`), when the caller has them */
+  readonly balances?: AccountBalances;
   /** also count the accounts excluded from the balance */
   readonly withExcluded?: boolean;
   /** collects the currencies left out (no exchange rate) */
@@ -150,15 +186,16 @@ export interface WalletBalanceInput {
  * converted is left out (its currency goes into `input.missing`).
  */
 export async function walletBalance(input: WalletBalanceInput): Promise<Money> {
-  const { baseCurrency, range = null, withExcluded = false } = input;
+  const { baseCurrency, withExcluded = false } = input;
   const balanceCurrency = input.balanceCurrency ?? baseCurrency;
+  const balances = input.balances ?? (await accountBalances());
   let total = Money.ZERO;
   for (const account of await findAll()) {
     if (!withExcluded && !account.includeInBalance) continue;
     if (notBlankTrimmed(account.name) == null) throw new Error('account name cannot be blank');
     const asset = currencyCode(account.currency ?? baseCurrency);
     if (asset == null) throw new Error('account currency cannot be blank');
-    const balance = await accountBalance(account.id, range);
+    const balance = balances.get(account.id) ?? Money.ZERO;
     total = total.plus(
       await exchangeOrZero({ baseCurrency, fromCurrency: asset, toCurrency: balanceCurrency }, balance, input.missing),
     );

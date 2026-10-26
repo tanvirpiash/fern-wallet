@@ -8,6 +8,7 @@
  *   "$expected" / "$found"              -> describeTable(t)
  */
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { FERN_INDEX_PREFIX } from './fernIndexes';
 
 /** `SchemaInfoUtilKt.findAffinity` — SQLite's column affinity rules (https://www.sqlite.org/datatype3.html). */
 export function findAffinity(type: string | null): string {
@@ -54,10 +55,11 @@ export function readTableInfo(db: SQLiteDatabase, tableName: string): TableInfo 
   const foreignKeys = db
     .getAllSync<Record<string, unknown>>(`PRAGMA foreign_key_list(\`${tableName}\`)`)
     .map((it) => JSON.stringify(it));
-  // Room only reads indices created with CREATE INDEX (origin 'c'); PK/unique auto-indices are skipped.
+  // Room only reads indices created with CREATE INDEX (origin 'c'); PK/unique auto-indices are skipped, and so are
+  // Fern's own query indices (`FERN_INDEXES`, not part of Room's schema)
   const indices = db
     .getAllSync<{ name: string; unique: number; origin: string }>(`PRAGMA index_list(\`${tableName}\`)`)
-    .filter((it) => it.origin === 'c')
+    .filter((it) => it.origin === 'c' && !it.name.startsWith(FERN_INDEX_PREFIX))
     .map((it) => {
       const cols = db
         .getAllSync<{ seqno: number; name: string }>(`PRAGMA index_info(\`${it.name}\`)`)

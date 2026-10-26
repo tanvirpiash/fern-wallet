@@ -3,6 +3,7 @@
  * columns kept for backwards compatibility.
  */
 import { appDb, type Db } from '@fern/core/db/database';
+import { cachedRead } from '@fern/core/db/readCache';
 import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
 
 export const ACCOUNTS_TABLE = 'accounts';
@@ -68,19 +69,26 @@ export function toAccountRow(value: Account): AccountRow {
 
 // ---------------------------------------------------------------- reads (AccountDao)
 
+// The live accounts and every row by id are kept until the next write to the table (`cachedRead`): screens look them
+// up many times per load.
+
+const liveAccounts = cachedRead([ACCOUNTS_TABLE], async (db) =>
+  (await db.queryAll<AccountRow>('SELECT * FROM accounts WHERE isDeleted = 0 ORDER BY orderNum ASC')).map(toAccount),
+);
+
+const accountsById = cachedRead([ACCOUNTS_TABLE], async (db) => {
+  const rows = await db.queryAll<AccountRow>('SELECT * FROM accounts');
+  return new Map(rows.map((row) => [row.id, toAccount(row)])) as ReadonlyMap<string, Account>;
+});
+
 export async function findAll(deleted = false, db: Db = appDb): Promise<Account[]> {
-  const rows = await db.queryAll<AccountRow>(
-    'SELECT * FROM accounts WHERE isDeleted = :deleted ORDER BY orderNum ASC',
-    {
-      deleted,
-    },
-  );
+  if (!deleted) return [...(await liveAccounts(db))];
+  const rows = await db.queryAll<AccountRow>('SELECT * FROM accounts WHERE isDeleted = 1 ORDER BY orderNum ASC');
   return rows.map(toAccount);
 }
 
 export async function findById(id: string, db: Db = appDb): Promise<Account | null> {
-  const row = await db.queryFirst<AccountRow>('SELECT * FROM accounts WHERE id = :id', { id });
-  return row == null ? null : toAccount(row);
+  return (await accountsById(db)).get(id) ?? null;
 }
 
 export async function findMaxOrderNum(db: Db = appDb): Promise<number | null> {

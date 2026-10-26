@@ -25,6 +25,7 @@ import {
 import { moveOldDatabaseFile } from './databaseFileMove';
 import { migrations as appMigrations, type Migration, type MigrationDb } from './migrations';
 import { schema130 } from './schema/schema130';
+import { FERN_INDEXES } from './fernIndexes';
 import { describeTable, readTableInfo, tableMatches } from './tableInfo';
 
 export interface DbSchema {
@@ -108,6 +109,7 @@ export function prepareDatabase(
   };
   if (version === schema.version) {
     writeIdentityHash();
+    createFernIndexes(db, schema);
     return;
   }
   const migrationDb: MigrationDb = {
@@ -139,6 +141,16 @@ export function prepareDatabase(
     }
     writeIdentityHash();
     db.execSync(`PRAGMA user_version = ${schema.version}`);
+  });
+  createFernIndexes(db, schema);
+}
+
+/** The indexes behind the hot queries (`FERN_INDEXES`), created when missing (after the schema checks). */
+function createFernIndexes(db: SQLiteDatabase, schema: Omit<DbSchema, 'tables'>): void {
+  // only on the current schema (migration tests open older ones)
+  if (schema.version !== currentSchema.version) return;
+  db.withTransactionSync(() => {
+    for (const sql of FERN_INDEXES) db.execSync(sql);
   });
 }
 
@@ -570,8 +582,17 @@ export function onTablesChanged(listener: TablesListener): () => void {
   return () => listeners.delete(listener);
 }
 
+/** How often each (lower-case) table was announced as written; bumped before the listeners run. */
+const tableVersions = new Map<string, number>();
+
+/** A number that changes whenever a write to `table` is announced (keys of cached reads: `readCache`). */
+export function tableVersion(table: string): number {
+  return tableVersions.get(table.toLowerCase()) ?? 0;
+}
+
 function announce(tables: Iterable<string>): void {
   const set = new Set(Array.from(tables, (t) => t.toLowerCase()));
   if (set.size === 0) return;
+  for (const t of set) tableVersions.set(t, (tableVersions.get(t) ?? 0) + 1);
   for (const l of listeners) l(set);
 }

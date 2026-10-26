@@ -163,8 +163,9 @@ describe('read Acts → plain functions', () => {
       const r: Record<string, unknown> = {};
       const valid = await findAllAccounts();
       for (const account of valid) {
+        // balances are all-time only (no screen asks for a range balance)
+        await rec(r, `CalcAccBalanceAct ${account.id} ${rangeName(null)}`, () => accountBalance(account.id));
         for (const range of [null, MONTH, MAY_2022]) {
-          await rec(r, `CalcAccBalanceAct ${account.id} ${rangeName(range)}`, () => accountBalance(account.id, range));
           for (const includeTransfersInCalc of [false, true]) {
             await rec(
               r,
@@ -201,14 +202,11 @@ describe('read Acts → plain functions', () => {
         { baseCurrency: base },
         { baseCurrency: base, withExcluded: true },
         { baseCurrency: base, balanceCurrency: 'EUR' },
-        { baseCurrency: base, range: MONTH },
-        { baseCurrency: 'EUR', withExcluded: true, range: MAY_2022 },
+        { baseCurrency: 'EUR', withExcluded: true },
       ];
       for (const input of inputs) {
-        await rec(
-          r,
-          `CalcWalletBalanceAct ${JSON.stringify({ ...input, range: rangeName(input.range ?? null) })}`,
-          () => walletBalance(input),
+        await rec(r, `CalcWalletBalanceAct ${JSON.stringify({ ...input, range: rangeName(null) })}`, () =>
+          walletBalance(input),
         );
       }
       const accounts = await accountsTable.findAll();

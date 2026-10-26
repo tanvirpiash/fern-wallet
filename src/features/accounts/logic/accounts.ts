@@ -6,8 +6,10 @@
  * `isDeleted = false`).
  */
 import { appDb, type Db } from '@fern/core/db/database';
+import { cachedRead } from '@fern/core/db/readCache';
 import { currencyCode } from '@fern/core/money/currency';
 import { iconAsset, notBlankTrimmed } from '@fern/core/values';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 import * as accounts from '../data/accounts';
 import type { Account } from '../data/accounts';
@@ -37,21 +39,26 @@ export function accountRow(account: Account): Account {
   return { ...account, isSynced: true, isDeleted: false };
 }
 
+/** The valid accounts in `orderNum` order and by id; kept until the next write to `accounts` / `settings`. */
+const validAccounts = cachedRead([accounts.ACCOUNTS_TABLE, SETTINGS_TABLE], async (db) => {
+  const [rows, baseCurrency] = await Promise.all([accounts.findAll(false, db), getBaseCurrency(db)]);
+  const list = rows.flatMap((row) => toValidAccount(row, baseCurrency) ?? []);
+  return { list, byId: new Map(list.map((it) => [it.id, it])) as ReadonlyMap<string, ValidAccount> };
+});
+
 /** Kotlin `AccountRepository.findAll()`: the valid accounts by `orderNum`. */
 export async function findAllAccounts(db: Db = appDb): Promise<ValidAccount[]> {
-  const [rows, baseCurrency] = await Promise.all([accounts.findAll(false, db), getBaseCurrency(db)]);
-  return rows.flatMap((row) => toValidAccount(row, baseCurrency) ?? []);
+  return [...(await validAccounts(db)).list];
 }
 
 /** The valid accounts by id (what `AccountRepository.findById` finds). */
-export async function validAccountsById(db: Db = appDb): Promise<Map<string, ValidAccount>> {
-  return new Map((await findAllAccounts(db)).map((it) => [it.id, it]));
+export async function validAccountsById(db: Db = appDb): Promise<ReadonlyMap<string, ValidAccount>> {
+  return (await validAccounts(db)).byId;
 }
 
 /** Kotlin `AccountRepository.findById(id)` */
 export async function findAccount(id: string, db: Db = appDb): Promise<ValidAccount | null> {
-  const row = await accounts.findById(id, db);
-  return row != null ? toValidAccount(row, await getBaseCurrency(db)) : null;
+  return (await validAccounts(db)).byId.get(id) ?? null;
 }
 
 /** Kotlin `AccountRepository.save(account)` */

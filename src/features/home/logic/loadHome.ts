@@ -13,7 +13,7 @@ import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange'
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { toRange, type ClosedTimeRange, type TimePeriod, toClosedRange } from '@fern/core/time/period';
 import { findAll as findAllAccounts, type Account } from '@fern/features/accounts/data/accounts';
-import { walletBalance, walletIncomeExpense } from '@fern/features/accounts/logic/balance';
+import { walletBalance, walletIncomeExpense, type AccountBalances } from '@fern/features/accounts/logic/balance';
 import { historyWithDateDividers, type HistoryItem } from '@fern/features/transactions/logic/history';
 import { transactionItem, type TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 import { findAllCategories, type Category } from '@fern/features/categories/logic/categories';
@@ -68,7 +68,11 @@ function dueSection(due: DueTransactions): HomeDueSection {
   };
 }
 
-export async function loadHome(period: TimePeriod, startDayOfMonth: number): Promise<HomeData> {
+export async function loadHome(
+  period: TimePeriod,
+  startDayOfMonth: number,
+  balances?: AccountBalances,
+): Promise<HomeData> {
   const settings = await findSettings();
   const hideBalance = prefs.getBoolean(PrefKey.hideCurrentBalance, false);
   const hideIncome = prefs.getBoolean(PrefKey.hideIncome, false);
@@ -84,7 +88,7 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
 
   // loadIncomeExpenseBalance
   const incomeExpense = await walletIncomeExpense(accounts, baseCurrency, range, missing);
-  const balance = await walletBalance({ baseCurrency, missing });
+  const balance = await walletBalance({ baseCurrency, missing, balances });
 
   // loadTrnHistory
   const history = await historyWithDateDividers(range, baseCurrency, missing);

@@ -8,7 +8,7 @@ import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { currentMonthPeriod, toRange, toClosedRange } from '@fern/core/time/period';
 import { findFirst as findSettings } from '@fern/features/settings/data/settings';
 import { findAllAccounts, saveAccounts } from './accounts';
-import { accountsData, walletBalance, type AccountData } from './balance';
+import { accountBalances, accountsData, walletBalance, type AccountBalances, type AccountData } from './balance';
 
 /** One account of the tab (Kotlin `AccountData`). */
 export type AccountTabItem = AccountData;
@@ -29,7 +29,11 @@ function currentMonthRange(startDayOfMonth: number) {
   return toClosedRange(toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth));
 }
 
-export async function loadAccountsTab(startDayOfMonth: number): Promise<AccountsTabData> {
+export async function loadAccountsTab(
+  startDayOfMonth: number,
+  allBalances?: AccountBalances,
+): Promise<AccountsTabData> {
+  const balances = allBalances ?? (await accountBalances());
   const range = currentMonthRange(startDayOfMonth);
   // BaseCurrencyAct
   const baseCurrency = (await findSettings()).currency;
@@ -37,12 +41,12 @@ export async function loadAccountsTab(startDayOfMonth: number): Promise<Accounts
   const includeTransfersInCalc = prefs.getBoolean(PrefKey.transfersAsIncomeExpense, false);
 
   const missing: MissingRates = new Set();
-  const totalWithExcluded = await walletBalance({ baseCurrency, withExcluded: true, missing });
-  const totalWithoutExcluded = await walletBalance({ baseCurrency });
+  const totalWithExcluded = await walletBalance({ baseCurrency, withExcluded: true, missing, balances });
+  const totalWithoutExcluded = await walletBalance({ baseCurrency, balances });
 
   return {
     baseCurrency,
-    accountsData: await accountsData(accounts, baseCurrency, range, includeTransfersInCalc, missing),
+    accountsData: await accountsData(accounts, baseCurrency, range, includeTransfersInCalc, missing, balances),
     totalBalanceWithExcluded: totalWithExcluded.toNumber(),
     totalBalanceWithoutExcluded: totalWithoutExcluded.toNumber(),
     missingCurrencies: missingCurrencies(missing),

@@ -40,6 +40,14 @@ export function transactionRejection(
 ): TransactionRejection | null {
   if (t.isDeleted) return 'deleted';
   if ((t.dateTime ?? t.dueDate) == null) return 'noTime';
+  return accountsAndAmountRejection(t, isValidAccount);
+}
+
+/** `transactionRejection`'s checks after "deleted" and "no time" (rows a query already limited to dated, live ones). */
+export function accountsAndAmountRejection(
+  t: Pick<Transaction, 'accountId' | 'amount' | 'type' | 'toAccountId'>,
+  isValidAccount: (id: string) => boolean,
+): TransactionRejection | null {
   if (!isValidAccount(t.accountId)) return 'noSourceAccount';
   if (!isPositiveNumber(t.amount)) return 'notPositiveAmount';
   if (t.type === TransactionType.TRANSFER) {

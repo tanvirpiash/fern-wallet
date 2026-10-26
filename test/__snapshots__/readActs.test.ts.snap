@@ -6,8 +6,8 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
     "ok": [
       [
         "usd",
-        3260.1,
-        2999.1720331186752,
+        3267.1,
+        3005.611775528979,
         0,
         0,
       ],
@@ -52,8 +52,8 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
     "ok": [
       [
         "usd",
-        3260.1,
-        2999.1720331186752,
+        3267.1,
+        3005.611775528979,
         0,
         0,
       ],
@@ -98,8 +98,8 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
     "ok": [
       [
         "usd",
-        3260.1,
-        2999.1720331186752,
+        3267.1,
+        3005.611775528979,
         2520,
         200,
       ],
@@ -144,8 +144,8 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
     "ok": [
       [
         "usd",
-        3260.1,
-        2999.1720331186752,
+        3267.1,
+        3005.611775528979,
         2562.1,
         300,
       ],
@@ -190,7 +190,7 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
     "ok": [
       [
         "usd",
-        3260.1,
+        3267.1,
         null,
         0,
         0,
@@ -236,7 +236,7 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
     "ok": [
       [
         "usd",
-        3260.1,
+        3267.1,
         null,
         0,
         0,
@@ -282,7 +282,7 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
     "ok": [
       [
         "usd",
-        3260.1,
+        3267.1,
         null,
         2520,
         200,
@@ -328,7 +328,7 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
     "ok": [
       [
         "usd",
-        3260.1,
+        3267.1,
         null,
         2562.1,
         300,
@@ -373,56 +373,20 @@ exports[`read Acts → plain functions > due and ranges > CalcAccBalanceAct, Cal
   "CalcAccBalanceAct chf default": {
     "ok": "37.199985@6",
   },
-  "CalcAccBalanceAct chf may2022": {
-    "ok": "0@0",
-  },
-  "CalcAccBalanceAct chf month": {
-    "ok": "47.249985@6",
-  },
   "CalcAccBalanceAct eur default": {
     "ok": "28.06999999999999996@17",
   },
-  "CalcAccBalanceAct eur may2022": {
-    "ok": "0@0",
-  },
-  "CalcAccBalanceAct eur month": {
-    "ok": "34.06999999999999996@17",
-  },
   "CalcAccBalanceAct gbp default": {
-    "ok": "-33.33@2",
-  },
-  "CalcAccBalanceAct gbp may2022": {
-    "ok": "0@0",
-  },
-  "CalcAccBalanceAct gbp month": {
     "ok": "-33.33@2",
   },
   "CalcAccBalanceAct jpy default": {
     "ok": "12345678.9@1",
   },
-  "CalcAccBalanceAct jpy may2022": {
-    "ok": "0@0",
-  },
-  "CalcAccBalanceAct jpy month": {
-    "ok": "12345678.9@1",
-  },
   "CalcAccBalanceAct nocur default": {
     "ok": "1000000000000000000000@0",
   },
-  "CalcAccBalanceAct nocur may2022": {
-    "ok": "0@0",
-  },
-  "CalcAccBalanceAct nocur month": {
-    "ok": "1000000000000000000000@0",
-  },
   "CalcAccBalanceAct usd default": {
-    "ok": "3260.1@1",
-  },
-  "CalcAccBalanceAct usd may2022": {
-    "ok": "0@0",
-  },
-  "CalcAccBalanceAct usd month": {
-    "ok": "2255.1@1",
+    "ok": "3267.1@1",
   },
   "CalcAccIncomeExpenseAct chf default transfers=false": {
     "ok": {
@@ -926,20 +890,17 @@ exports[`read Acts → plain functions > due and ranges > CalcWalletBalanceAct, 
       "income": "1000000000000000084155.11803213648085697282285260861@29",
     },
   },
-  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"may2022"}": {
-    "ok": "0@0",
+  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"default"}": {
+    "ok": "1000000000000000003033.681775528978840806366145354186@30",
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","balanceCurrency":"EUR","range":"default"}": {
-    "ok": "920000000000000078234.342548165562398642192884399922212@33",
+    "ok": "920000000000000078240.782548165562398642192884399922212@33",
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","range":"default"}": {
-    "ok": "1000000000000000085037.3288567016982593936879178260024@31",
-  },
-  "CalcWalletBalanceAct {"baseCurrency":"USD","range":"month"}": {
-    "ok": "1000000000000000084069.00059583213304501738356999991575@32",
+    "ok": "1000000000000000085044.3288567016982593936879178260024@31",
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","withExcluded":true,"range":"default"}": {
-    "ok": "1000000000000000084995.13898328397674040634614567410367@32",
+    "ok": "1000000000000000085002.13898328397674040634614567410367@32",
   },
 }
 `;
@@ -8399,29 +8360,11 @@ exports[`read Acts → plain functions > invalid rows > CalcAccBalanceAct, CalcA
   "CalcAccBalanceAct none default": {
     "ok": "1.0@1",
   },
-  "CalcAccBalanceAct none may2022": {
-    "ok": "1.0@1",
-  },
-  "CalcAccBalanceAct none month": {
-    "ok": "0@0",
-  },
   "CalcAccBalanceAct other default": {
     "ok": "10.0@1",
   },
-  "CalcAccBalanceAct other may2022": {
-    "ok": "10.0@1",
-  },
-  "CalcAccBalanceAct other month": {
-    "ok": "0@0",
-  },
   "CalcAccBalanceAct usd default": {
     "ok": "-15.0@1",
-  },
-  "CalcAccBalanceAct usd may2022": {
-    "ok": "-15.0@1",
-  },
-  "CalcAccBalanceAct usd month": {
-    "ok": "0@0",
   },
   "CalcAccIncomeExpenseAct none default transfers=false": {
     "ok": {
@@ -8871,13 +8814,10 @@ exports[`read Acts → plain functions > invalid rows > CalcWalletBalanceAct, Ca
   "CalcWalletBalanceAct {"baseCurrency":" bgn ","range":"default"}": {
     "error": "account name cannot be blank",
   },
-  "CalcWalletBalanceAct {"baseCurrency":" bgn ","range":"month"}": {
-    "error": "account name cannot be blank",
-  },
   "CalcWalletBalanceAct {"baseCurrency":" bgn ","withExcluded":true,"range":"default"}": {
     "error": "account name cannot be blank",
   },
-  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"may2022"}": {
+  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"default"}": {
     "error": "account name cannot be blank",
   },
 }
@@ -11110,47 +11050,17 @@ exports[`read Acts → plain functions > multi-currency > CalcAccBalanceAct, Cal
   "CalcAccBalanceAct blank default": {
     "ok": "-12.0@1",
   },
-  "CalcAccBalanceAct blank may2022": {
-    "ok": "-12.0@1",
-  },
-  "CalcAccBalanceAct blank month": {
-    "ok": "0@0",
-  },
   "CalcAccBalanceAct eur default": {
     "ok": "29.49999999999999996@17",
-  },
-  "CalcAccBalanceAct eur may2022": {
-    "ok": "29.8@1",
-  },
-  "CalcAccBalanceAct eur month": {
-    "ok": "0@0",
   },
   "CalcAccBalanceAct gbp default": {
     "ok": "30.0@1",
   },
-  "CalcAccBalanceAct gbp may2022": {
-    "ok": "30.0@1",
-  },
-  "CalcAccBalanceAct gbp month": {
-    "ok": "0@0",
-  },
   "CalcAccBalanceAct none default": {
     "ok": "-10.0@1",
   },
-  "CalcAccBalanceAct none may2022": {
-    "ok": "-10.0@1",
-  },
-  "CalcAccBalanceAct none month": {
-    "ok": "0@0",
-  },
   "CalcAccBalanceAct usd default": {
     "ok": "1220.0@1",
-  },
-  "CalcAccBalanceAct usd may2022": {
-    "ok": "1220.0@1",
-  },
-  "CalcAccBalanceAct usd month": {
-    "ok": "0@0",
   },
   "CalcAccIncomeExpenseAct blank default transfers=false": {
     "ok": {
@@ -11486,13 +11396,7 @@ exports[`read Acts → plain functions > multi-currency > CalcWalletBalanceAct, 
   "CalcWalletBalanceAct {"baseCurrency":"EUR","range":"default"}": {
     "error": "account currency cannot be blank",
   },
-  "CalcWalletBalanceAct {"baseCurrency":"EUR","range":"month"}": {
-    "error": "account currency cannot be blank",
-  },
   "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"default"}": {
-    "error": "account currency cannot be blank",
-  },
-  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"may2022"}": {
     "error": "account currency cannot be blank",
   },
 }
@@ -15090,12 +14994,6 @@ exports[`read Acts → plain functions > no settings > CalcAccBalanceAct, CalcAc
   "CalcAccBalanceAct none default": {
     "ok": "-1.0@1",
   },
-  "CalcAccBalanceAct none may2022": {
-    "ok": "-1.0@1",
-  },
-  "CalcAccBalanceAct none month": {
-    "ok": "0@0",
-  },
   "CalcAccIncomeExpenseAct none default transfers=false": {
     "ok": {
       "expense": "1.0@1",
@@ -15322,7 +15220,7 @@ exports[`read Acts → plain functions > no settings > CalcWalletBalanceAct, Cal
       "income": "0@0",
     },
   },
-  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"may2022"}": {
+  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"default"}": {
     "ok": "-1.0@1",
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","balanceCurrency":"EUR","range":"default"}": {
@@ -15330,9 +15228,6 @@ exports[`read Acts → plain functions > no settings > CalcWalletBalanceAct, Cal
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","range":"default"}": {
     "ok": "-1.0@1",
-  },
-  "CalcWalletBalanceAct {"baseCurrency":"USD","range":"month"}": {
-    "ok": "0@0",
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","withExcluded":true,"range":"default"}": {
     "ok": "-1.0@1",
@@ -16418,20 +16313,8 @@ exports[`read Acts → plain functions > tagged > CalcAccBalanceAct, CalcAccInco
   "CalcAccBalanceAct eur default": {
     "ok": "8.5@1",
   },
-  "CalcAccBalanceAct eur may2022": {
-    "ok": "8.5@1",
-  },
-  "CalcAccBalanceAct eur month": {
-    "ok": "0@0",
-  },
   "CalcAccBalanceAct usd default": {
     "ok": "-8.0@1",
-  },
-  "CalcAccBalanceAct usd may2022": {
-    "ok": "-8.0@1",
-  },
-  "CalcAccBalanceAct usd month": {
-    "ok": "0@0",
   },
   "CalcAccIncomeExpenseAct eur default transfers=false": {
     "ok": {
@@ -16743,7 +16626,7 @@ exports[`read Acts → plain functions > tagged > CalcWalletBalanceAct, CalcInco
       "income": "0@0",
     },
   },
-  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"may2022"}": {
+  "CalcWalletBalanceAct {"baseCurrency":"EUR","withExcluded":true,"range":"default"}": {
     "ok": "8.5@1",
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","balanceCurrency":"EUR","range":"default"}": {
@@ -16751,9 +16634,6 @@ exports[`read Acts → plain functions > tagged > CalcWalletBalanceAct, CalcInco
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","range":"default"}": {
     "ok": "-8.0@1",
-  },
-  "CalcWalletBalanceAct {"baseCurrency":"USD","range":"month"}": {
-    "ok": "0@0",
   },
   "CalcWalletBalanceAct {"baseCurrency":"USD","withExcluded":true,"range":"default"}": {
     "ok": "-8.0@1",

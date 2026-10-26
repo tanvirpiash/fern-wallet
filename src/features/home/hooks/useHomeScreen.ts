@@ -12,6 +12,7 @@ import { setTheme, useAppContext } from '@fern/core/appContext';
 import type { TimePeriod } from '@fern/core/time/period';
 import { Routes } from '@fern/navigation/Screens';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { fetchAccountBalances } from '@fern/features/accounts/hooks/accountBalancesQuery';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
 import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { selectMainTab } from '@fern/features/main/hooks/useMainTab';
@@ -98,8 +99,8 @@ export function useHomeScreen() {
 
   const data = useScreenQuery({
     queryKey: ['home', period, startDayOfMonth],
-    meta: { tables: TABLES, settings: true },
-    queryFn: () => loadHome(period, startDayOfMonth),
+    meta: { tables: TABLES, settings: true, now: true },
+    queryFn: async () => loadHome(period, startDayOfMonth, await fetchAccountBalances()),
     // a period change keeps showing the previous period until the new one is loaded (no loading flash)
     placeholderData: keepPreviousData,
   }).data;

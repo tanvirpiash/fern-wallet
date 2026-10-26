@@ -3,6 +3,7 @@
  * `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
 import { appDb, type Db } from '@fern/core/db/database';
+import { cachedRead } from '@fern/core/db/readCache';
 import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
 
 export enum Theme {
@@ -68,9 +69,14 @@ export async function findFirst(db: Db = appDb): Promise<Settings> {
   return settings;
 }
 
-export async function findFirstOrNull(db: Db = appDb): Promise<Settings | null> {
+/** The settings row, kept until the next write to the table (screens read it many times per load). */
+const firstSettings = cachedRead([SETTINGS_TABLE], async (db) => {
   const row = await db.queryFirst<SettingsRow>('SELECT * FROM settings LIMIT 1');
   return row == null ? null : toSettings(row);
+});
+
+export function findFirstOrNull(db: Db = appDb): Promise<Settings | null> {
+  return firstSettings(db);
 }
 
 export async function findAll(db: Db = appDb): Promise<Settings[]> {

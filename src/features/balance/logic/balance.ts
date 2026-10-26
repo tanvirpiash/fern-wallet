@@ -5,7 +5,7 @@
  */
 import { stepSelectedMonth, useAppContext } from '@fern/core/appContext';
 import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
-import { walletBalance } from '@fern/features/accounts/logic/balance';
+import { walletBalance, type AccountBalances } from '@fern/features/accounts/logic/balance';
 import { findFirst } from '@fern/features/settings/data/settings';
 import { toRange, type TimePeriod } from '@fern/core/time/period';
 import { plannedPaymentsAmountFor } from '@fern/features/planned/logic/plannedPayments';
@@ -37,10 +37,14 @@ export function stepMonth(period: TimePeriod, increment: number): TimePeriod | n
   return stepSelectedMonth(period, increment);
 }
 
-export async function loadBalance(period: TimePeriod, numberOfMonthsAhead: number): Promise<BalanceData> {
+export async function loadBalance(
+  period: TimePeriod,
+  numberOfMonthsAhead: number,
+  balances?: AccountBalances,
+): Promise<BalanceData> {
   const baseCurrencyCode = (await findFirst()).currency;
   const missing: MissingRates = new Set();
-  const currentBalance = (await walletBalance({ baseCurrency: baseCurrencyCode, missing })).toNumber();
+  const currentBalance = (await walletBalance({ baseCurrency: baseCurrencyCode, missing, balances })).toNumber();
 
   // + positive if Income > Expenses else - negative
   const range = toRange(period, useAppContext.getState().startDayOfMonth);

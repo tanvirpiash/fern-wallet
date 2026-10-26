@@ -140,11 +140,11 @@ export async function findByText(text: string, db: Db = appDb): Promise<Tag[]> {
   return (await db.queryAll<TagRow>("SELECT * FROM tags WHERE name LIKE '%' || :text ||'%'", { text })).map(toTag);
 }
 
-/** associated id → its tags (row order). */
+/** associated id → its tags, by tag id (the order the primary key gave before the `associatedId` index). */
 export async function findTagsByAssociatedIds(ids: readonly string[], db: Db = appDb): Promise<Map<string, Tag[]>> {
   const rows = await db.queryAll<TagRow & { readonly associatedId: string }>(
     'SELECT tags.*,tags_association.associatedId FROM tags LEFT JOIN tags_association ON tags.id = tags_association.tagId ' +
-      'WHERE associatedId IN (:ids)',
+      'WHERE associatedId IN (:ids) ORDER BY tags_association.tagId',
     { ids },
   );
   return groupBy(rows, (row) => String(row.associatedId), toTag);
@@ -152,7 +152,7 @@ export async function findTagsByAssociatedIds(ids: readonly string[], db: Db = a
 
 export async function findTagsByAssociatedId(id: string, db: Db = appDb): Promise<Tag[]> {
   const rows = await db.queryAll<TagRow>(
-    'SELECT tags.* FROM tags JOIN tags_association ON tags.id = tags_association.tagId WHERE associatedId = :id',
+    'SELECT tags.* FROM tags JOIN tags_association ON tags.id = tags_association.tagId WHERE associatedId = :id ORDER BY tags_association.tagId',
     { id },
   );
   return rows.map(toTag);
