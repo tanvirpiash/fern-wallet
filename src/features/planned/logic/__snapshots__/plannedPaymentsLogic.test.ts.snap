@@ -583,18 +583,18 @@ exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerato
 
 exports[`planned payments (Kotlin PlannedPaymentsLogic / PlannedPaymentsGenerator) > no settings > totals: one-time / recurring income and expenses, planned amount of ranges 1`] = `
 {
-  "oneTimeExpenses": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
-  "oneTimeIncome": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+  "oneTimeExpenses": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
+  "oneTimeIncome": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
   "plannedPaymentsAmountFor": [
-    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
-    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
-    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
-    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
-    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
-    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
+    "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
   ],
-  "recurringExpenses": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
-  "recurringIncome": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+  "recurringExpenses": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
+  "recurringIncome": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
 }
 `;
 

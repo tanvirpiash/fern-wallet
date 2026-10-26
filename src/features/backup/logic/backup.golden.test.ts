@@ -55,7 +55,7 @@ describe('backup golden files', () => {
   });
   afterEach(() => closeInMemoryDatabase());
 
-  it('exports every table and the settings like Ivy Wallet (UTF-16 + BOM, one data<n>.json in the zip)', async () => {
+  it('exports every table and the settings like the Kotlin app (UTF-16 + BOM, one data<n>.json in the zip)', async () => {
     await seedBackupData();
     expect(toJson(snapshot())).toBe(goldenText('export-rich.snapshot.json'));
     const json = zipEntry(await createBackupZip());
@@ -117,7 +117,7 @@ describe('CSV export golden files', () => {
   });
   afterEach(() => closeInMemoryDatabase());
 
-  it('exports every transaction like Ivy Wallet (UTF-16 + BOM)', async () => {
+  it('exports every transaction like the Kotlin app (UTF-16 + BOM)', async () => {
     const expected = fs.readFileSync(path.join(RESOURCES, 'csv/export-golden.csv'));
     const bytes = encodeUtf16(await exportCsv(undefined, ZoneOffset.UTC));
     expect(Buffer.compare(Buffer.from(bytes), expected)).toBe(0);

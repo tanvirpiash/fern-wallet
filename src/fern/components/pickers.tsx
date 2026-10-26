@@ -4,7 +4,7 @@
  * - `IconPicker` (the app's custom item icons) and `ColorPicker` (+ inline `ColorSwatches` for forms)
  * - `AccountPicker`, `CategoryPicker` (list + "add new")
  *
- * Functional reference: Kotlin `CurrencyModal`/`CurrencyPicker`, `ChooseIconModal`, `IvyColorPicker`,
+ * Functional reference: Kotlin `CurrencyModal`/`CurrencyPicker`, `ChooseIconModal`, the color picker,
  * EditTransaction `ChooseAccount`/`ChooseCategoryModal`.
  */
 import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
@@ -198,7 +198,7 @@ const ALL_ICON_ITEMS: readonly IconItem[] = iconItems(ICON_SECTIONS);
 export interface IconPickerProps {
   visible: boolean;
   onDismiss: () => void;
-  /** selected icon value (`Account.icon`, `Category.icon`): an Ivy name or `lucide:<glyph>` */
+  /** selected icon value (`Account.icon`, `Category.icon`): a classic name or `lucide:<glyph>` */
   selected: string | null;
   /** the item's color (ARGB) — the selected tile is drawn in it */
   color: number | null;

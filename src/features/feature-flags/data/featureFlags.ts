@@ -1,6 +1,6 @@
 /**
  * Feature flags ("Advanced features" in Settings): on/off switches kept in the app data store as `feature_<key>`
- * booleans (same keys as the Kotlin app's `BoolFeature` / `DatastoreKeys.ivyFeature`). A flag that was never set
+ * booleans (same keys as the Kotlin app's `BoolFeature` / feature data-store keys). A flag that was never set
  * reads as its default.
  *
  *   isFeatureEnabled(FeatureFlags.compactAccountsMode)          setFeatureEnabled(FeatureFlags.hideTotalBalance, true)
@@ -22,7 +22,7 @@ export interface FeatureFlag {
   readonly defaultValue: boolean;
 }
 
-/** Kotlin `IvyFeatures`. */
+/** The Kotlin feature flags. */
 export const FeatureFlags = {
   sortCategoriesAscending: {
     key: 'sort_categories_ascending',
@@ -90,7 +90,7 @@ export const FeatureFlags = {
 } as const satisfies Record<string, FeatureFlag>;
 
 /**
- * The flags the user can switch (Kotlin `IvyFeatures.allFeatures`, same order). `showDecimalNumber` isn't listed
+ * The flags the user can switch (the Kotlin `allFeatures` list, same order). `showDecimalNumber` isn't listed
  * (Kotlin: "will be uncommented when this functionality will be available across the application").
  */
 export const ALL_FEATURE_FLAGS: readonly FeatureFlag[] = [

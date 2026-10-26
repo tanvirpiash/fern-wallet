@@ -198,7 +198,7 @@ export function useReportScreen() {
         setApplied((prev) => ({ filter: next, revision: prev.revision + 1, cleared: false }));
       }
     },
-    /** Kotlin `export`: the filtered transactions as an Ivy CSV in a file the user creates, then the share sheet. */
+    /** Kotlin `export`: the filtered transactions as a CSV in a file the user creates, then the share sheet. */
     exportReport: async () => {
       if (filter == null || !validate(filter) || baseCurrency == null) return;
       const fileUri = await createFile(`IvyWalletReport-${fileTimestampNow()}.csv`, 'application/csv');

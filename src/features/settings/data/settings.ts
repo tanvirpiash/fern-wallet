@@ -62,7 +62,7 @@ export async function findFirst(db: Db = appDb): Promise<Settings> {
   const settings = await findFirstOrNull(db);
   if (settings == null) {
     throw new Error(
-      'The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.',
+      'The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.',
     );
   }
   return settings;

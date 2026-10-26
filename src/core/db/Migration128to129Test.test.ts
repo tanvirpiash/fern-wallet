@@ -13,11 +13,11 @@ import {
 const TestDb = 'migration-test';
 
 describe('Migration128to129Test', () => {
-  // @get:Rule MigrationTestHelper(instrumentation, IvyRoomDatabase::class.java, listOf(IvyRoomDatabase.DeleteSEMigration()), …)
+  // @get:Rule MigrationTestHelper(instrumentation, AppDatabase::class.java, listOf(AppDatabase.DeleteSEMigration()), …)
   let helper: MigrationTestHelper;
 
   beforeEach(() => {
-    helper = new MigrationTestHelper('com.ivy.data.db.IvyRoomDatabase', [migrationFrom(121)]);
+    helper = new MigrationTestHelper('AppDatabase', [migrationFrom(121)]);
   });
 
   afterEach(() => {

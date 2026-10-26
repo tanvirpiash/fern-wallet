@@ -1,5 +1,5 @@
 /**
- * Date / time texts (was the Kotlin `TimeFormatter` / `IvyTimeFormatter`). Possible outputs:
+ * Date / time texts (was the Kotlin `TimeFormatter` and its implementation). Possible outputs:
  *   Today, Aug 29 · Thu, Aug 29 2025 · Yesterday, May 05 17:03 · Sep 15 22:21 · Oct 16 12:30 AM
  *
  *   formatDateTime(dateTime, { weekDay: false })              // "Aug 29"

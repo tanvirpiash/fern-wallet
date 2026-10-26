@@ -1,5 +1,5 @@
 {
-  "ivy-v1.csv": {
+  "original-app-v1.csv": {
     "result": {
       "rowsFound": 11,
       "transactionsImported": 8,
@@ -268,7 +268,7 @@
       ]
     }
   },
-  "ivy-v2.csv": {
+  "original-app-v2.csv": {
     "result": {
       "rowsFound": 6,
       "transactionsImported": 6,

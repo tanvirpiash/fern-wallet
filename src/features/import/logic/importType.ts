@@ -5,7 +5,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 export enum ImportType {
-  IVY = 'IVY',
+  ORIGINAL_APP = 'ORIGINAL_APP',
   MONEY_MANAGER = 'MONEY_MANAGER',
   WALLET_BY_BUDGET_BAKERS = 'WALLET_BY_BUDGET_BAKERS',
   SPENDEE = 'SPENDEE',
@@ -29,10 +29,10 @@ interface ImportTypeInfo {
 }
 
 const INFO: Record<ImportType, ImportTypeInfo> = {
-  [ImportType.IVY]: {
+  [ImportType.ORIGINAL_APP]: {
     appId: 'com.ivy.wallet',
     listName: 'Ivy Wallet',
-    logo: require('../../../../assets/drawable/ivywallet_logo.png'),
+    logo: require('../../../../assets/drawable/original_app_logo.png'),
   },
   [ImportType.MONEY_MANAGER]: {
     appId: 'com.realbyteapps.moneymanagerfree',
@@ -89,7 +89,7 @@ export function importTypeListName(type: ImportType): string {
   return INFO[type].listName;
 }
 
-/** Kotlin `appName()`: the list name (Ivy Wallet's is the same). */
+/** Kotlin `appName()`: the list name (the original app's is the same). */
 export function importTypeAppName(type: ImportType): string {
   return INFO[type].listName;
 }

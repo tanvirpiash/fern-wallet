@@ -283,7 +283,7 @@ describe('balances after deleting an account with transfers', () => {
   });
 
   it('a loan and its records left on a deleted account still show (no account) and every loan action works', async () => {
-    // Fern moves the loans before deleting an account; data from Ivy Wallet (a backup) can still have such loans
+    // Fern moves the loans before deleting an account; data from the Kotlin app (a backup) can still have such loans
     await deleteAccountRow(GONE);
     const details = await loadLoanDetails(LOAN);
     expect(details.loan?.accountId).toBe(GONE);

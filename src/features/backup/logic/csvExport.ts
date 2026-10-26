@@ -1,5 +1,5 @@
 /**
- * The Ivy CSV export (Kotlin `ExportCsvUseCase`): one row per transaction with the columns of `CSV_COLUMNS`, values
+ * The CSV export (Kotlin `ExportCsvUseCase`): one row per transaction with the columns of `CSV_COLUMNS`, values
  * escaped like Apache Commons `escapeCsv` (minus backslashes), amounts grouped with English symbols in the
  * currency's own decimals (`formatCsvNumber`), dates as ISO local date-times in the app zone (`zone()` of
  * `@fern/core/time/clock`; a wall clock that occurs twice there gets its offset: `formatDate`), `\n` line ends; the
@@ -167,7 +167,7 @@ function csvValues(
 }
 
 /**
- * The Ivy CSV text of `transactions` (default: every transaction, newest first). `zone` = the time zone of the
+ * The CSV text of `transactions` (default: every transaction, newest first). `zone` = the time zone of the
  * dates (the app's).
  */
 export async function exportCsv(transactions?: readonly Transaction[], zone: ZoneId = appZone()): Promise<string> {
@@ -185,7 +185,7 @@ export async function exportCsv(transactions?: readonly Transaction[], zone: Zon
 }
 
 /**
- * Writes the CSV of `transactions` (default: all) to `fileUri` in UTF-16 with a BOM (like Ivy Wallet). Returns false
+ * Writes the CSV of `transactions` (default: all) to `fileUri` in UTF-16 with a BOM (like the Kotlin app). Returns false
  * when the file couldn't be written (Kotlin ignored it and shared the file anyway).
  */
 export async function exportCsvToFile(fileUri: string, transactions?: readonly Transaction[]): Promise<boolean> {

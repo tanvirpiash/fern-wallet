@@ -37,7 +37,7 @@ describe('openAppDatabase (app start, headless tasks)', () => {
     setDatabaseForTests(null);
     fs.mkdirSync(databasesDirectory(), { recursive: true });
     removeDatabaseFile();
-    helper = new MigrationTestHelper('com.ivy.data.db.IvyRoomDatabase', [migrationFrom(121)]);
+    helper = new MigrationTestHelper('AppDatabase', [migrationFrom(121)]);
   });
   afterEach(async () => {
     vi.restoreAllMocks();
@@ -76,7 +76,7 @@ describe('openAppDatabase (app start, headless tasks)', () => {
   });
 
   it('a failed migration closes its connection; "Try again" opens it again', async () => {
-    // a schema without a migration path (Ivy Wallet < 1.0)
+    // a schema without a migration path (Kotlin app < 1.0)
     helper.createDatabase(DB_NAME, 104).close();
     const close = vi.spyOn(SQLite.SQLiteDatabase.prototype, 'closeAsync');
     await expect(openAppDatabase()).rejects.toThrow('A migration from 104 to 130 was required but not found.');

@@ -44,8 +44,8 @@ import { ImportType } from './importType';
 import { normalizeCsv, sourceMapping } from './sourceMappings';
 
 const SOURCE_CASES: readonly (readonly [string, ImportType])[] = [
-  ['ivy-v1.csv', ImportType.IVY],
-  ['ivy-v2.csv', ImportType.IVY],
+  ['original-app-v1.csv', ImportType.ORIGINAL_APP],
+  ['original-app-v2.csv', ImportType.ORIGINAL_APP],
   ['money-manager.csv', ImportType.MONEY_MANAGER],
   ['wallet-budgetbakers.csv', ImportType.WALLET_BY_BUDGET_BAKERS],
   ['spendee.csv', ImportType.SPENDEE],
@@ -149,15 +149,15 @@ describe('CSV importer', () => {
   });
 
   it('app exports list the rows that failed (Kotlin never did)', async () => {
-    const csv = readCsvResource('ivy-v1.csv');
-    const result = await importSourceCsv(csv, sourceMapping(ImportType.IVY, csv.split('\n')[0]), noProgress);
+    const csv = readCsvResource('original-app-v1.csv');
+    const result = await importSourceCsv(csv, sourceMapping(ImportType.ORIGINAL_APP, csv.split('\n')[0]), noProgress);
     expect(result.rowsFound - result.transactionsImported).toBe(3);
     expect(result.failedRows.map((it) => it.index)).toEqual([6, 7, 11]);
   });
 
-  it('an Ivy / Fern CSV keeps its transaction ids; importing it again skips those rows as duplicates', async () => {
-    const csv = readCsvResource('ivy-v2.csv');
-    const mapping = sourceMapping(ImportType.IVY, csv.split('\n')[0] ?? null);
+  it('a Fern CSV keeps its transaction ids; importing it again skips those rows as duplicates', async () => {
+    const csv = readCsvResource('original-app-v2.csv');
+    const mapping = sourceMapping(ImportType.ORIGINAL_APP, csv.split('\n')[0] ?? null);
     await importSourceCsv(csv, mapping, noProgress);
     const ids = (await queryAll<{ id: string }>('SELECT id FROM transactions')).map((it) => it.id);
     expect(ids).toEqual(
@@ -192,11 +192,11 @@ describe('CSV importer', () => {
   });
 
   it('a row repeated within the file (same id) is imported once', async () => {
-    const header = readCsvResource('ivy-v2.csv').split('\n')[0];
-    const row = readCsvResource('ivy-v2.csv').split('\n')[1];
+    const header = readCsvResource('original-app-v2.csv').split('\n')[0];
+    const row = readCsvResource('original-app-v2.csv').split('\n')[1];
     const result = await importSourceCsv(
       `${header}\n${row}\n${row}\n`,
-      sourceMapping(ImportType.IVY, header ?? null),
+      sourceMapping(ImportType.ORIGINAL_APP, header ?? null),
       noProgress,
     );
     expect([result.transactionsImported, (result.duplicateRows ?? []).map((it) => it.index)]).toEqual([1, [3]]);
@@ -224,10 +224,10 @@ describe('CSV importer', () => {
   });
 
   describe('importing a picked file', () => {
-    it('reads an Ivy Wallet CSV as UTF-16', async () => {
-      const uri = tempFile('export.csv', encodeUtf16(readCsvResource('ivy-v1.csv')));
-      const result = await importFile(uri, ImportType.IVY, noProgress);
-      expect({ result, wallet: await dumpWallet() }).toEqual(golden['ivy-v1.csv']);
+    it('reads an app CSV as UTF-16', async () => {
+      const uri = tempFile('export.csv', encodeUtf16(readCsvResource('original-app-v1.csv')));
+      const result = await importFile(uri, ImportType.ORIGINAL_APP, noProgress);
+      expect({ result, wallet: await dumpWallet() }).toEqual(golden['original-app-v1.csv']);
     });
 
     it('reads other apps as UTF-8 and normalizes Wallet by BudgetBakers', async () => {
@@ -251,9 +251,9 @@ describe('CSV importer', () => {
       expect(await importCsvFile(uri, ImportType.KTW_MONEY_MANAGER, noProgress)).toEqual(EMPTY_IMPORT_RESULT);
     });
 
-    it('any other file is an Ivy backup (zip)', async () => {
+    it('any other file is a backup (zip)', async () => {
       const zip = path.resolve(CSV_RESOURCES, '../backups/android/450-150.zip');
-      const result = await importFile(`file://${zip}`, ImportType.IVY, noProgress);
+      const result = await importFile(`file://${zip}`, ImportType.ORIGINAL_APP, noProgress);
       expect(result.transactionsImported).toBeGreaterThan(0);
       expect(result.rowsFound).toBe(result.transactionsImported);
       expect((await queryAll('SELECT id FROM transactions')).length).toBeGreaterThanOrEqual(

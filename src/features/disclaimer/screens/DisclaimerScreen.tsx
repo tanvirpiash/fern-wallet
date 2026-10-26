@@ -33,7 +33,7 @@ export function DisclaimerScreen(): ReactNode {
         </View>
       }
     >
-      {/* NOTE: Kotlin's OpenSourceCard (→ Ivy GitHub repo) is removed: no Ivy links in Fern (user, 2026-10-19). */}
+      {/* NOTE: Kotlin's OpenSourceCard (→ the original app's GitHub repo) is removed: no links to the original app in Fern (user, 2026-10-19). */}
       <FText variant="bodyStrong" style={{ marginTop: space.s, marginBottom: space.m }}>
         Please read and agree to the following terms before using the app:
       </FText>

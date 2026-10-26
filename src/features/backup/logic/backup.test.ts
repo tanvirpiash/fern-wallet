@@ -85,7 +85,7 @@ describe('backup import / export', () => {
   });
   afterEach(() => closeInMemoryDatabase());
 
-  it('imports the Ivy Wallet 450 (150) backup (zip and json)', async () => {
+  it('imports the Kotlin app 450 (150) backup (zip and json)', async () => {
     const zip = await importBackup(tempFile('450-150.zip', resource('backups/android/450-150.zip')));
     expect(zip.failedRows).toEqual([]);
     expect(zip.accountsImported).toBeGreaterThan(0);

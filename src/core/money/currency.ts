@@ -1,5 +1,5 @@
 /**
- * Currency codes and amounts as the app stores them, and the currencies it offers (Kotlin `IvyCurrency`): every ISO
+ * Currency codes and amounts as the app stores them, and the currencies it offers (the Kotlin currency list): every ISO
  * 4217 currency the runtime knows (`Intl`, names in the app locale) plus a fixed list of crypto currencies.
  *
  *   currencyInfo('EUR')        // { code: 'EUR', name: 'Euro', isCrypto: false }; null for a blank / unknown code
@@ -242,13 +242,13 @@ function displayName(code: string): string {
 
 const fiat = (code: string): CurrencyInfo => ({ code, name: displayName(code), isCrypto: false });
 
-/** Every currency the app offers: the fiat ones, then the crypto ones (Kotlin `IvyCurrency.getAvailable()`). */
+/** Every currency the app offers: the fiat ones, then the crypto ones (Kotlin `getAvailable()`). */
 export function availableCurrencies(): CurrencyInfo[] {
   return Array.from(isoCodes(), fiat).concat(CRYPTO);
 }
 
 /**
- * Kotlin `IvyCurrency.fromCode(code)`: a crypto currency, else an ISO currency (exact upper-case code); null for a
+ * Kotlin `fromCode(code)`: a crypto currency, else an ISO currency (exact upper-case code); null for a
  * blank code, or an unknown one (logged, like Kotlin's `printStackTrace()`).
  */
 export function currencyInfo(code: string): CurrencyInfo | null {
@@ -267,7 +267,7 @@ export function defaultFiatCurrencyCode(): string {
   return REGION_CURRENCY[Locale.getDefault().country] ?? 'USD';
 }
 
-/** Kotlin `IvyCurrency.getDefault()` */
+/** Kotlin `getDefault()` */
 export function defaultCurrency(): CurrencyInfo {
   return fiat(defaultFiatCurrencyCode());
 }
@@ -279,7 +279,7 @@ export function isCryptoCurrency(code: string): boolean {
 }
 
 /**
- * The currency's decimals (Kotlin `IvyCurrency.getDecimalPlaces(code)`: 18 for a crypto currency, else 2): crypto 18,
+ * The currency's decimals (Kotlin `getDecimalPlaces(code)`: 18 for a crypto currency, else 2): crypto 18,
  * an ISO currency its minor units (JPY 0, EUR 2, KWD 3), anything else 2. The code is normalized first (" jpy " =
  * JPY: legacy rows may hold such codes).
  */

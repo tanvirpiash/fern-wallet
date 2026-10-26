@@ -1,5 +1,5 @@
 /**
- * Ivy Wallet backup files (Kotlin `BackupDataUseCase`): export every table + a few settings as the Ivy backup zip
+ * Backup files (Kotlin `BackupDataUseCase`): export every table + a few settings as the backup zip
  * (one `data<n>.json` in UTF-16 with a big-endian BOM), import a backup zip or a bare backup JSON file.
  *
  * Import merges into the existing data: backup accounts / categories whose name matches exactly one existing
@@ -41,7 +41,7 @@ const noProgress: BackupProgress = () => undefined;
 
 /**
  * The settings in the backup, in the order Kotlin's `HashMap` wrote them (bucket order of these four keys), so the
- * JSON matches Ivy Wallet's byte for byte.
+ * JSON matches the Kotlin app's byte for byte.
  */
 function sharedPrefsData(): Record<string, string> {
   return {

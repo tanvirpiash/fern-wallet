@@ -1,6 +1,6 @@
 /**
  * Expo Router helpers (user decision 2026-10-19: navigation fully on Expo Router; replaces the ported `Navigation`
- * back stack, `NavigationRoot` and `IvyNavGraph`).
+ * back stack, `NavigationRoot` and the nav graph).
  *
  * - Screens with arguments are `ParamRoute`s: `router.push(Routes.editTransaction.href({ … }))`; the route file reads
  *   them back with `Routes.editTransaction.useScreen()`. Arguments travel as URL params (`Param` codecs); values that

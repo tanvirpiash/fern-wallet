@@ -1,7 +1,7 @@
 /**
  * CSV export → Fern import round trips (user decisions 2026-10-25): amounts with each currency's own decimals (JPY 0,
  * KWD 3, crypto up to 18) and the fall-back hour of a DST change written with its UTC offset come back exactly
- * through both importers: "Import from another app" (Ivy / Fern CSV, `importFile`) and the manual column mapping
+ * through both importers: "Import from another app" (Fern CSV, `importFile`) and the manual column mapping
  * (`filePicked` + `importMappedCsv`).
  */
 import { Instant, ZoneId } from '@js-joda/core';
@@ -120,9 +120,13 @@ const imported = () =>
      ORDER BY t.title`,
   );
 
-/** Imports `csv` (as the UTF-16 file the app writes) with "Import from another app" → Ivy Wallet. */
+/** Imports `csv` (as the UTF-16 file the app writes) with "Import from another app" → the original app's entry. */
 async function importAsApp(csv: string): Promise<void> {
-  const result = await importFile(tempFile('fern-export.csv', encodeUtf16(csv)), ImportType.IVY, () => undefined);
+  const result = await importFile(
+    tempFile('fern-export.csv', encodeUtf16(csv)),
+    ImportType.ORIGINAL_APP,
+    () => undefined,
+  );
   expect(result.failedRows).toEqual([]);
 }
 
@@ -203,7 +207,7 @@ describe('CSV export round trips', () => {
       { title: 't7', type: 'INCOME', currency: 'BTC', amount: 1234.5, toAmount: null, toCurrency: null },
     ];
 
-    it('"Import from another app" (Ivy / Fern CSV) reads every amount back exactly', async () => {
+    it('"Import from another app" (Fern CSV) reads every amount back exactly', async () => {
       const csv = await exportCsv();
       closeInMemoryDatabase();
       await freshDb();

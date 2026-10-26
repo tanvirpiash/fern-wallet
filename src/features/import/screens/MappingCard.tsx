@@ -1,5 +1,5 @@
 /**
- * Kotlin `mappingRow` + the metadata editors (`AmountMetadata`, `TypeMetadata`, `DateMetadataUI`): one Ivy field,
+ * Kotlin `mappingRow` + the metadata editors (`AmountMetadata`, `TypeMetadata`, `DateMetadataUI`): one app field,
  * its help text, a chip per CSV column (selected = the mapped column) and the parsed sample values. The status ring
  * follows Kotlin: required & failing → danger, parsing → primary (Kotlin green), otherwise neutral.
  */
@@ -44,7 +44,7 @@ export function MappingCard<M>({
       <View style={{ paddingHorizontal: space.l, gap: space.xs }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
           <FText variant="h3" style={{ flex: 1 }}>
-            {mapping.ivyColumn}
+            {mapping.appColumn}
           </FText>
           <StatusPill required={mapping.required} success={status.success} />
         </View>

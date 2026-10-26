@@ -340,7 +340,7 @@ describe('backup import edge cases', () => {
   });
 
   it('a zip whose JSON entry name has odd characters still imports', async () => {
-    const zip = zipSync({ 'Ivy Backup (1) – é.JSON': strToU8(backupJson()) });
+    const zip = zipSync({ 'Wallet Backup (1) – é.JSON': strToU8(backupJson()) });
     expect((await importBackup(tempFile('odd.zip', zip))).transactionsImported).toBe(1);
   });
 

@@ -1,11 +1,11 @@
 /**
  * The icon picker's sections. Every value is drawn as a Lucide glyph by `ItemIcon` (`@fern/fern/ui/itemIcons`); the
  * picked value is stored as is:
- * - first the Kotlin picker's sections (`ivyIcons()` in ChooseIconModal.kt): the "Ivy" `ic_custom_*` names, then the
+ * - first the Kotlin picker's sections (ChooseIconModal.kt): the "Classic" `ic_custom_*` names, then the
  *   "new format" `ic_vue_*` sections, without Brands and Crypto (Lucide has no logos: their glyphs would be generic
  *   look-alikes) and without entries whose glyph an earlier entry already shows. Stored data with those values still
- *   draws (`IVY_VUE_ICON_GLYPHS`).
- * - then Fern's extra sections: `lucide:<glyph>` values (Kotlin Ivy Wallet shows its fallback icon for them).
+ *   draws (`VUE_ICON_GLYPHS`).
+ * - then Fern's extra sections: `lucide:<glyph>` values (the Kotlin app shows its fallback icon for them).
  * A glyph appears once in the picker (test/item-icons.test.ts).
  */
 import { toLowerCaseLocal } from '@fern/core/text';
@@ -18,7 +18,7 @@ export interface IconSection {
 
 export const ICON_SECTIONS: readonly IconSection[] = [
   {
-    title: 'Ivy',
+    title: 'Classic',
     icons: [
       'account',
       'category',
@@ -687,7 +687,7 @@ export const ICON_SECTIONS: readonly IconSection[] = [
   },
 ];
 
-/** Readable names of Ivy icon values whose stored name doesn't read well. */
+/** Readable names of classic icon values whose stored name doesn't read well. */
 const LABELS: Readonly<Record<string, string>> = {
   ada: 'Cardano',
   btc: 'Bitcoin',

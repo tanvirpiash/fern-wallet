@@ -148,7 +148,7 @@ exports[`exchange rates (Kotlin ExchangeRatesLogic) > no settings > every row's 
   "lines": [
     "n1: 1 1 1",
   ],
-  "sum": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <com.ivy.data.db.entity.SettingsEntity>.",
+  "sum": "error: Error: The query result was empty, but expected a single row to return a NON-NULL object of type <SettingsEntity>.",
 }
 `;
 

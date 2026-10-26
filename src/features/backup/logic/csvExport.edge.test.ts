@@ -1,4 +1,4 @@
-/** CSV export edge cases: special characters, left-out rows, export → Ivy CSV import round trip. */
+/** CSV export edge cases: special characters, left-out rows, export → CSV import round trip. */
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseCsv } from '@fern/core/csv/opencsv';
@@ -115,10 +115,10 @@ describe('CSV export edge cases', () => {
       'שלום, world',
     ]);
 
-    // the export imports back (Ivy CSV, UTF-16) into a fresh wallet with the same values
+    // the export imports back (app CSV, UTF-16) into a fresh wallet with the same values
     closeInMemoryDatabase();
     await freshDb();
-    const result = await importFile(tempFile('export.csv', encodeUtf16(csv)), ImportType.IVY, () => undefined);
+    const result = await importFile(tempFile('export.csv', encodeUtf16(csv)), ImportType.ORIGINAL_APP, () => undefined);
     expect(result.transactionsImported).toBe(2);
     const imported = await queryAll('SELECT title, amount, toAmount, type FROM transactions ORDER BY amount');
     expect(imported).toEqual([

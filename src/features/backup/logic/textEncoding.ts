@@ -1,5 +1,5 @@
 /**
- * How Ivy Wallet files are encoded: Java's `Charsets.UTF_16` (big-endian BOM) for backups and CSV exports; CSV files
+ * How the app's files are encoded: Java's `Charsets.UTF_16` (big-endian BOM) for backups and CSV exports; CSV files
  * of other apps are read as UTF-8 (`decodeText`).
  */
 import { strFromU8 } from 'fflate';
@@ -38,7 +38,7 @@ function decodeUtf16(bytes: Uint8Array, start: number, littleEndian: boolean): s
 /**
  * Java's `String(bytes, charset)`: UTF-16 honours a BOM (big-endian without one, a dangling byte → U+FFFD); UTF-8
  * replaces malformed sequences with U+FFFD. Bytes that start with a UTF-16 BOM are UTF-16 whatever is asked for (FE /
- * FF never occur in UTF-8): the manual CSV import reads UTF-8 first and would get garbage from a Fern / Ivy export.
+ * FF never occur in UTF-8): the manual CSV import reads UTF-8 first and would get garbage from a Fern export.
  */
 export function decodeText(bytes: Uint8Array, charset: Charset): string {
   const utf16Bom =
@@ -92,7 +92,7 @@ function decodeUtf8(bytes: Uint8Array): string {
 }
 
 /**
- * A backup file's text, its lines joined with `\n` (Kotlin's `readLine()` loop). Ivy Wallet writes UTF-16 with a BOM
+ * A backup file's text, its lines joined with `\n` (Kotlin's `readLine()` loop). The app writes UTF-16 with a BOM
  * (read like Java's UTF-16 decoder: the BOM decides the byte order, big-endian without one). A file without a BOM
  * whose first byte isn't 0 can't be UTF-16 JSON (its first char would be ≥ U+0100), so it's read as UTF-8 (BOM
  * stripped) — Kotlin failed on such files.

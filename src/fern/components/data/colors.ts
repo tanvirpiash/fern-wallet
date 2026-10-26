@@ -1,6 +1,6 @@
 /**
  * The user-color palette offered for accounts, categories and loans — the same values as the Kotlin
- * `IVY_COLOR_PICKER_COLORS_FREE` + `IVY_COLOR_PICKER_COLORS_PREMIUM`, as signed ARGB ints (`Color.toArgb()`), so a
+ * free + premium color-picker colors, as signed ARGB ints (`Color.toArgb()`), so a
  * picked value is stored exactly like the Kotlin app stored it.
  */
 
@@ -14,7 +14,7 @@ export interface ColorSection {
   readonly colors: readonly number[];
 }
 
-/** The Kotlin default for new accounts/categories (`Ivy`). */
+/** The Kotlin default for new accounts/categories (indigo). */
 export const DEFAULT_ITEM_COLOR: number = argb(0xff6b4dff);
 
 export const COLOR_SECTIONS: readonly ColorSection[] = [

@@ -43,7 +43,7 @@ export interface RowMapping {
 
   readonly title: number | null;
   readonly description: number | null;
-  /** the transaction id column (Ivy / Fern exports) */
+  /** the transaction id column (Fern exports) */
   readonly id: number | null;
 
   /**
@@ -94,13 +94,13 @@ function rowMapping(p: Pick<RowMapping, RequiredKeys> & Partial<Omit<RowMapping,
 }
 
 // NOTE: Kotlin never mapped the `id` column ("it fcks up the sync"), so importing a file again duplicated every row.
-// Fern has no sync: an Ivy / Fern export's id is kept, and a row whose id exists is skipped as a duplicate.
+// Fern has no sync: a Fern export's id is kept, and a row whose id exists is skipped as a duplicate.
 
-/** The mapping for `type`'s export; an Ivy Wallet CSV with a "Currency" header is the newer (V2) format. */
+/** The mapping for `type`'s export; an app CSV with a "Currency" header is the newer (V2) format. */
 export function sourceMapping(type: ImportType, headerRow: string | null): RowMapping {
   switch (type) {
-    case ImportType.IVY:
-      return headerRow?.includes('Currency') === true ? ivyMappingV2() : ivyMappingV1();
+    case ImportType.ORIGINAL_APP:
+      return headerRow?.includes('Currency') === true ? originalAppMappingV2() : originalAppMappingV1();
     case ImportType.MONEY_MANAGER:
       return moneyManager();
     case ImportType.WALLET_BY_BUDGET_BAKERS:
@@ -127,7 +127,7 @@ export function normalizeCsv(rawCsv: string, type: ImportType): string {
   return type === ImportType.WALLET_BY_BUDGET_BAKERS ? rawCsv.replaceAll(',', ' ').replaceAll(';', ',') : rawCsv;
 }
 
-function ivyMappingV1(): RowMapping {
+function originalAppMappingV1(): RowMapping {
   return rowMapping({
     date: 0,
     title: 1,
@@ -142,7 +142,7 @@ function ivyMappingV1(): RowMapping {
   });
 }
 
-function ivyMappingV2(): RowMapping {
+function originalAppMappingV2(): RowMapping {
   return rowMapping({
     date: 0,
     title: 1,

@@ -5,7 +5,7 @@
  * cards. Stats, history and planned payments: `../../accounts/logic/balance`, `transactions/logic/history`,
  * `./dueTransactions`.
  *
- * NOTE(port): Kotlin's `UpdateAccCacheAct` / `UpdateCategoriesCacheAct` filled `IvyWalletCtx.accountMap/categoryMap`;
+ * NOTE(port): Kotlin's `UpdateAccCacheAct` / `UpdateCategoriesCacheAct` filled the context's `accountMap/categoryMap`;
  * nothing read those maps any more, so they're gone.
  */
 import { Money } from '@fern/core/money/decimal';

@@ -1,6 +1,6 @@
 /**
  * "Import from another app" (Kotlin `ImportViewModel.uploadFile`): a `.csv` file goes through the CSV importer with
- * the app's mapping; anything else is an Ivy backup (zip / JSON) (`features/backup`).
+ * the app's mapping; anything else is a backup (zip / JSON) (`features/backup`).
  */
 import { File, Paths } from 'expo-file-system';
 import { importBackup } from '@fern/features/backup/logic/backup';
@@ -21,13 +21,13 @@ export async function importFile(
   return importBackup(uri, onProgress);
 }
 
-/** Ivy Wallet writes its CSV export as UTF-16; other apps' files are read as UTF-8. Errors → an empty result. */
+/** The app writes its CSV export as UTF-16; other apps' files are read as UTF-8. Errors → an empty result. */
 export async function importCsvFile(
   uri: string,
   importType: ImportType,
   onProgress: ProgressListener,
 ): Promise<ImportResult> {
-  const rawCsv = readTextFile(uri, importType === ImportType.IVY ? 'UTF-16' : 'UTF-8');
+  const rawCsv = readTextFile(uri, importType === ImportType.ORIGINAL_APP ? 'UTF-16' : 'UTF-8');
   discardPickedCopy(uri);
   if (rawCsv == null || isBlank(rawCsv)) return EMPTY_IMPORT_RESULT;
 

@@ -15,10 +15,10 @@ import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 /** `Color(0xAARRGGBB).toArgb()` */
 const argb = (hex: number): number => hex | 0;
 
-// the Kotlin design colors used here (`com.ivy.design.l0_system.Colors`)
-const Ivy = argb(0xff6b4dff);
-const IvyLight = argb(0xffd5ccff);
-const IvyDark = argb(0xff352680);
+// the Kotlin design colors used here (its design system's `Colors`)
+const Indigo = argb(0xff6b4dff);
+const IndigoLight = argb(0xffd5ccff);
+const IndigoDark = argb(0xff352680);
 const Purple1 = argb(0xffc34cff);
 const Purple2 = argb(0xffff4cff);
 const Blue = argb(0xff4cc3ff);
@@ -50,7 +50,7 @@ export async function preloadAccounts(): Promise<void> {
   const baseCurrency = await getBaseCurrency();
   const defaults = [
     { name: t('cash'), color: Green, icon: 'cash', orderNum: 0.0 },
-    { name: t('bank'), color: IvyDark, icon: 'bank', orderNum: 1.0 },
+    { name: t('bank'), color: IndigoDark, icon: 'bank', orderNum: 1.0 },
   ];
   await transaction(async (tx) => {
     for (const it of defaults) {
@@ -75,7 +75,7 @@ export function accountSuggestions(baseCurrency: string): readonly CreateAccount
   });
   return [
     suggestion(t('cash'), Green, 'cash'),
-    suggestion(t('bank'), IvyDark, 'bank'),
+    suggestion(t('bank'), IndigoDark, 'bank'),
     suggestion(t('revoult'), Blue, 'revolut'),
   ];
 }
@@ -88,10 +88,10 @@ function preloadCategoriesCreateData(): CreateCategoryData[] {
     { name: t('transport'), color: YellowLight, icon: 'transport' },
     { name: t('groceries'), color: GreenLight, icon: 'groceries' },
     { name: t('entertainment'), color: Orange, icon: 'game' },
-    { name: t('shopping'), color: Ivy, icon: 'shopping' },
+    { name: t('shopping'), color: Indigo, icon: 'shopping' },
     { name: t('gifts'), color: RedLight, icon: 'gift' },
-    { name: t('health'), color: IvyLight, icon: 'health' },
-    { name: t('investments'), color: IvyDark, icon: 'leaf' },
+    { name: t('health'), color: IndigoLight, icon: 'health' },
+    { name: t('investments'), color: IndigoDark, icon: 'leaf' },
     { name: t('loans'), color: BlueDark, icon: 'loan' },
   ];
 }

@@ -65,8 +65,8 @@ const ZAMZAR_XLS_TO_CSV = 'https://www.zamzar.com/converters/document/xls-to-csv
 /** Kotlin `ImportType.ImportSteps(onUploadClick)` */
 export function importInstructions(type: ImportType): InstructionStep[] {
   switch (type) {
-    case ImportType.IVY:
-      // IvyWalletSteps
+    case ImportType.ORIGINAL_APP:
+      // the original app's steps
       return [
         {
           kind: 'text',

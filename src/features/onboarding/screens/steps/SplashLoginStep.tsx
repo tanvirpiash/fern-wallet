@@ -1,5 +1,5 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingSplashLogin`: brand splash → login section with the offline-account entry.
-// The layout and motion are new. Kotlin's "#opensource" link and T&C / privacy links (all Ivy URLs) are removed
+// The layout and motion are new. Kotlin's "#opensource" link and T&C / privacy links (all the original app's URLs) are removed
 // (user decision 2026-10-19).
 import { type ReactNode, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';

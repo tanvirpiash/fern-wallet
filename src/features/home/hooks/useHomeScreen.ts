@@ -49,7 +49,7 @@ const TABLES = [
 const REVEAL_MS = 5000;
 
 /**
- * Outlive the tab for the app session, like the Kotlin activity-scoped ViewModel / `IvyWalletCtx.moreMenuExpanded`:
+ * Outlive the tab for the app session, like the Kotlin activity-scoped ViewModel / context `moreMenuExpanded`:
  * the upcoming / overdue sections' expanded flags and the more menu (open it, go to Settings, come back: still open).
  */
 const useHomeUi = create(() => ({ upcomingExpanded: false, overdueExpanded: false, moreMenuExpanded: false }));

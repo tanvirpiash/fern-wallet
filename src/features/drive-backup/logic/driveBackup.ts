@@ -1,6 +1,6 @@
 /**
  * Google Drive backup (Kotlin `DriveBackupUseCase`): connect, back up, list, restore, auto-backup on/off, disconnect.
- * The backup itself is the Ivy backup zip (`features/backup`), so the format stays the same as a manual backup. Failures come back as a [DriveResult]: `consentRequired` (access revoked or expired — the screen
+ * The backup itself is the backup zip (`features/backup`), so the format stays the same as a manual backup. Failures come back as a [DriveResult]: `consentRequired` (access revoked or expired — the screen
  * switches to "Reconnect") or `failure` with the message shown to the user.
  */
 import { DateTimeFormatter, Instant } from '@js-joda/core';

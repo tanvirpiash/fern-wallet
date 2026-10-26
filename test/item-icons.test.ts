@@ -1,6 +1,6 @@
 /**
  * Item icons (no Kotlin counterpart for the drawing): every stored icon value the Kotlin app knows draws a Lucide
- * glyph, the picker's `lucide:*` extras resolve and never collide with Ivy names, and `ItemIcon` draws one glyph size
+ * glyph, the picker's `lucide:*` extras resolve and never collide with classic names, and `ItemIcon` draws one glyph size
  * per tile size whatever the icon.
  */
 import { createElement } from 'react';
@@ -11,8 +11,8 @@ import { ICON_SECTIONS, iconLabel, searchIconSections } from '@fern/fern/compone
 import { ItemIcon } from '@fern/fern/ui';
 import {
   ITEM_GLYPHS,
-  IVY_ICON_GLYPHS,
-  IVY_VUE_ICON_GLYPHS,
+  CUSTOM_ICON_GLYPHS,
+  VUE_ICON_GLYPHS,
   itemGlyphName,
   itemIconGlyph,
   LUCIDE_ICON_PREFIX,
@@ -21,7 +21,7 @@ import {
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /** The Kotlin app's `ic_custom_<name>_{s,m,l}` icons. */
-const IVY_NAMES = (
+const CUSTOM_NAMES = (
   'account ada atom bank bills birthday btc calculator calendar camera cash category chemistry clothes2 clothes ' +
   'coffee connect crown diamond dna doctor document doge drink education eth family farmacy fingerprint fishfood ' +
   'fitness food2 fooddrink furniture gambling game gears gift groceries hairdresser health hike house insurance ' +
@@ -41,11 +41,11 @@ describe('item icon glyphs', () => {
     }
   });
 
-  it('maps every Ivy icon name to its own glyph', () => {
-    expect(IVY_NAMES).toHaveLength(80);
-    expect(Object.keys(IVY_ICON_GLYPHS).sort()).toEqual([...IVY_NAMES].sort());
-    for (const name of IVY_NAMES) expect(itemIconGlyph(name), name).toBe(ITEM_GLYPHS[IVY_ICON_GLYPHS[name]!]);
-    expect(new Set(Object.values(IVY_ICON_GLYPHS)).size).toBe(80);
+  it('maps every classic icon name to its own glyph', () => {
+    expect(CUSTOM_NAMES).toHaveLength(80);
+    expect(Object.keys(CUSTOM_ICON_GLYPHS).sort()).toEqual([...CUSTOM_NAMES].sort());
+    for (const name of CUSTOM_NAMES) expect(itemIconGlyph(name), name).toBe(ITEM_GLYPHS[CUSTOM_ICON_GLYPHS[name]!]);
+    expect(new Set(Object.values(CUSTOM_ICON_GLYPHS)).size).toBe(80);
     for (const [a, b] of [
       ['food2', 'fooddrink'],
       ['clothes', 'clothes2'],
@@ -57,8 +57,8 @@ describe('item icon glyphs', () => {
   });
 
   it('maps the Kotlin picker "new format" names (ic_vue_*), brands and crypto included', () => {
-    expect(Object.keys(IVY_VUE_ICON_GLYPHS)).toHaveLength(305);
-    for (const name of Object.keys(IVY_VUE_ICON_GLYPHS)) {
+    expect(Object.keys(VUE_ICON_GLYPHS)).toHaveLength(305);
+    for (const name of Object.keys(VUE_ICON_GLYPHS)) {
       expect(name).toMatch(/^ic_vue_[a-z]+_\w+$/);
       expect(itemIconGlyph(name), name).not.toBeNull();
     }
@@ -67,7 +67,7 @@ describe('item icon glyphs', () => {
   });
 
   it('normalizes like Kotlin and returns null for unknown values', () => {
-    expect(itemGlyphName(' Food 2 ')).toBe(IVY_ICON_GLYPHS['food2']);
+    expect(itemGlyphName(' Food 2 ')).toBe(CUSTOM_ICON_GLYPHS['food2']);
     expect(itemGlyphName('LUCIDE:Pizza')).toBe('pizza');
     for (const unknown of [
       null,
@@ -85,8 +85,8 @@ describe('item icon glyphs', () => {
 });
 
 describe('icon picker sections', () => {
-  it('starts with the Kotlin Ivy section and every entry draws', () => {
-    expect(ICON_SECTIONS[0]!.title).toBe('Ivy');
+  it('starts with the Classic section and every entry draws', () => {
+    expect(ICON_SECTIONS[0]!.title).toBe('Classic');
     expect(ICON_SECTIONS[0]!.icons).toHaveLength(74);
     for (const icon of pickerIcons) expect(itemIconGlyph(icon), icon).not.toBeNull();
   });
@@ -97,11 +97,11 @@ describe('icon picker sections', () => {
     expect(new Set(glyphs).size).toBe(glyphs.length);
   });
 
-  it('lucide:* extras resolve, are distinct and cannot collide with Ivy names', () => {
+  it('lucide:* extras resolve, are distinct and cannot collide with classic names', () => {
     expect(extras.length).toBeGreaterThanOrEqual(150);
     expect(extras.length).toBeLessThanOrEqual(250);
-    const ivyValues = [...Object.keys(IVY_ICON_GLYPHS), ...Object.keys(IVY_VUE_ICON_GLYPHS)];
-    for (const name of ivyValues) expect(name).not.toContain(':');
+    const customValues = [...Object.keys(CUSTOM_ICON_GLYPHS), ...Object.keys(VUE_ICON_GLYPHS)];
+    for (const name of customValues) expect(name).not.toContain(':');
     for (const icon of extras) {
       expect(icon).toMatch(/^lucide:[a-z0-9]+(-[a-z0-9]+)*$/);
       expect(Object.hasOwn(ITEM_GLYPHS, icon.slice(LUCIDE_ICON_PREFIX.length)), icon).toBe(true);

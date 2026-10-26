@@ -186,7 +186,7 @@ describe('CSV import edge cases', () => {
     expect(await transactions()).toMatchObject([{ type: 'TRANSFER', amount: 100, toAmount: 100 }]);
   });
 
-  it('a transfer whose Amount is 0 (Ivy export: "Transfer Amount" elsewhere) uses To Amount', async () => {
+  it('a transfer whose Amount is 0 (app export: "Transfer Amount" elsewhere) uses To Amount', async () => {
     await importMappedCsv(
       rows(HEADER, ['16/01/2023 09:30', 'Bank', 'Transfer', '0.00', 'Savings', '85.5', '', 'Move']),
       MAPPINGS,
@@ -253,7 +253,7 @@ describe('CSV import edge cases', () => {
     expect(Date.now() - started).toBeLessThan(45_000);
   }, 120_000);
 
-  it('an Ivy CSV export file (UTF-16) imports its transfers', async () => {
+  it('an app CSV export file (UTF-16) imports its transfers', async () => {
     const csv =
       'Date,Title,Category,Account,Amount,Currency,Type,Transfer Amount,Transfer Currency,To Account,Receive Amount,Receive Currency,Description,Due Date,ID\n' +
       '2023-01-16T09:30:00,Move,,Cash,0.00,USD,TRANSFER,100.00,USD,Savings,85.50,EUR,,,\n';
@@ -261,7 +261,7 @@ describe('CSV import edge cases', () => {
     bytes[0] = 0xfe;
     bytes[1] = 0xff;
     for (let i = 0; i < csv.length; i++) bytes[3 + i * 2] = csv.charCodeAt(i);
-    const result = await importCsvFile(tempFile('ivy.csv', bytes), ImportType.IVY, noProgress);
+    const result = await importCsvFile(tempFile('export.csv', bytes), ImportType.ORIGINAL_APP, noProgress);
     expect(result.transactionsImported).toBe(1);
     expect(await transactions()).toMatchObject([
       { type: 'TRANSFER', amount: 100, toAmount: 85.5, toAccount: 'Savings' },

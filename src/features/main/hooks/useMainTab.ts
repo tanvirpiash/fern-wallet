@@ -1,5 +1,5 @@
 /**
- * The selected main tab (Kotlin `IvyWalletCtx.mainTab` / `selectMainTab`): app-session state, so a remounted main
+ * The selected main tab (Kotlin context `mainTab` / `selectMainTab`): app-session state, so a remounted main
  * screen keeps its tab. Home selects the Accounts tab too (customer journey "adjust balance", balance tap without
  * transactions).
  */

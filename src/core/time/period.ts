@@ -133,7 +133,7 @@ export interface ClosedTimeRange {
   readonly to: Instant;
 }
 
-/** Kotlin `ClosedTimeRange.allTimeIvy()`: from the earliest safe instant to now. */
+/** Kotlin `ClosedTimeRange` "all time": from the earliest safe instant to now. */
 export function allTimeRange(): ClosedTimeRange {
   return { from: INSTANT_MIN_SAFE, to: nowInstant() };
 }

@@ -162,8 +162,8 @@ export function SettingsScreen(): ReactNode {
       </ListGroup>
 
       {/* ---------------------------------------------------------------- other */}
-      {/* NOTE: rate/share, the Ivy GitHub/Telegram/issue links, T&C/privacy, Releases and Contributors are removed
-          (user decision 2026-10-19: no Ivy links in Fern; those screens showed Ivy's GitHub data). */}
+      {/* NOTE: rate/share, the original app's GitHub/Telegram/issue links, T&C/privacy, Releases and Contributors are removed
+          (user decision 2026-10-19: no links to the original app in Fern; those screens showed its GitHub data). */}
       <SectionHeader title={t('other')} />
       <ListGroup>
         <ListRow icon={Icons.Book} title={t('attributions')} onPress={() => router.push(Routes.attributions)} chevron />

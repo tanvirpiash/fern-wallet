@@ -57,7 +57,7 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.TileService
 
-/** Port of com.ivy.wallet.PaymentTileService: tapping the tile opens the app. */
+/** Port of the Kotlin app's PaymentTileService: tapping the tile opens the app. */
 class PaymentTileService : TileService() {
     override fun onClick() {
         super.onClick()
@@ -166,9 +166,9 @@ const withFernSigning = (config) =>
       `signingConfigs { ${SIGNING_MARKER}
         debug {
             storeFile file('../../credentials/debug.jks')
-            storePassword 'IVY7834!DEbug'
+            storePassword 'FERN7834!DEbug'
             keyAlias 'debug'
-            keyPassword 'IVY7834!DEbug'
+            keyPassword 'FERN7834!DEbug'
         }
         release {
             storeFile new File(projectRoot).toPath().resolve(System.getenv('SIGNING_STORE_FILE') ?: 'credentials/sign.jks').toFile()

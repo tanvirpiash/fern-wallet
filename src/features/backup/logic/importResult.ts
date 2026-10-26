@@ -1,4 +1,4 @@
-/** The outcome of an import (Ivy backup or CSV file): counts plus the CSV rows that couldn't be imported. */
+/** The outcome of an import (backup or CSV file): counts plus the CSV rows that couldn't be imported. */
 
 /** A CSV row that couldn't be imported: its index and values. */
 export interface FailedRow {

@@ -1,5 +1,5 @@
 /**
- * App-wide session state (was the Kotlin `IvyWalletCtx`): the selected period (shared by Home, Transactions, Pie
+ * App-wide session state (was the Kotlin app-wide context object): the selected period (shared by Home, Transactions, Pie
  * chart, Balance…), the "start day of month" setting in memory, the running theme (the saved one is in the settings
  * table; `FernRoot` follows this) and the "data backup completed" flag.
  *

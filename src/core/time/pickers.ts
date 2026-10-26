@@ -70,7 +70,7 @@ function openDay(name: string, initial: LocalDate): Promise<LocalDate | null> {
 }
 
 /**
- * The day picker (Kotlin `ivyContext.datePicker`). Resolves the picked day, or null when the dialog is cancelled.
+ * The day picker (Kotlin context `datePicker`). Resolves the picked day, or null when the dialog is cancelled.
  * NOTE: Kotlin's cancel listeners reported the initial day (else the other end of a range ± 1 day), so cancelling
  * moved a due date to noon or set a range end the user never picked.
  */

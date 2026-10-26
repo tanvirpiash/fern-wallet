@@ -7,13 +7,13 @@ import { MigrationTestHelper, migrationFrom } from '../../../test/db/MigrationTe
 
 const TestDb = 'migration-test';
 
-describe('IvyRoomDatabaseMigrationTest', () => {
-  // @get:Rule MigrationTestHelper(instrumentation, IvyRoomDatabase::class.java, listOf(IvyRoomDatabase.DeleteSEMigration()), …)
+describe('AppDatabaseMigrationTest', () => {
+  // @get:Rule MigrationTestHelper(instrumentation, AppDatabase::class.java, listOf(AppDatabase.DeleteSEMigration()), …)
   // NOTE(port): the auto-migration spec is passed as the 121 → 122 migration (`migrations.ts`).
   let helper: MigrationTestHelper;
 
   beforeEach(() => {
-    helper = new MigrationTestHelper('com.ivy.data.db.IvyRoomDatabase', [migrationFrom(121)]);
+    helper = new MigrationTestHelper('AppDatabase', [migrationFrom(121)]);
   });
 
   afterEach(() => {
@@ -135,13 +135,13 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
   it('migrateAll', async () => {
     // given:
     // Create earliest version of the database:
-    // for Ivy Wallet versions below 106 are broken :/
+    // for Kotlin app versions below 106 are broken :/
     helper.createDatabase(TestDb, 106).close();
 
     // then:
     // Open latest version of the database.
     // Room validates and executes all migrations.
-    // `Room.databaseBuilder(targetContext, IvyRoomDatabase::class.java, TestDb).addMigrations(*migrations()).build()`
+    // `Room.databaseBuilder(targetContext, AppDatabase::class.java, TestDb).addMigrations(*migrations()).build()`
     const db = openDatabaseSync(TestDb, {}, databasesDirectory());
     prepareDatabase(db);
     // NOTE(port): `prepareDatabase` runs Room's `onValidateSchema` after the migrations (against the schema's

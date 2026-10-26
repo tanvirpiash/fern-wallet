@@ -1,5 +1,5 @@
 /**
- * The Ivy Wallet backup JSON (`IvyWalletCompleteData`), byte-compatible with the Kotlin app's kotlinx serialization
+ * The backup JSON (the Kotlin app's complete-data class), byte-compatible with the Kotlin app's kotlinx serialization
  * (`Json { ignoreUnknownKeys = true; isLenient = true }`, `encodeDefaults = false`):
  *
  * - writing: compact JSON, properties in declaration order, a property equal to its declared default is left out
@@ -28,7 +28,7 @@ import { Theme, type Settings } from '@fern/features/settings/data/settings';
 import type { Tag, TagAssociation } from '@fern/features/tags/data/tags';
 import { TransactionType, type Transaction } from '@fern/features/transactions/data/transactions';
 
-/** The whole backup (Kotlin `IvyWalletCompleteData`). */
+/** The whole backup (the Kotlin app's complete-data class). */
 export interface BackupData {
   readonly accounts: readonly Account[];
   readonly budgets: readonly Budget[];

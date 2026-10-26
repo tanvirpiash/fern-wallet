@@ -34,7 +34,7 @@ const GLYPH: Record<ItemIconSize, number> = { s: 16, m: 22, l: 32 };
 
 /**
  * A user's category/account icon in a rounded tile tinted with the item's color. `iconName` is the stored value (an
- * Ivy name or `lucide:<glyph>`, see `itemIcons.ts`), drawn as a Lucide glyph of one size per tile size.
+ * classic name or `lucide:<glyph>`, see `itemIcons.ts`), drawn as a Lucide glyph of one size per tile size.
  * `color` is the stored ARGB int (null → brand tint). `fallback` is shown when the icon name is unknown.
  * `neutral` draws a plain `surfaceAlt` tile with `tint` ink instead (no user color: "Unspecified", form fields);
  * `background` changes that neutral fill (e.g. `incomeSoft` behind a transaction-type glyph). Radius: `tileRadius`.

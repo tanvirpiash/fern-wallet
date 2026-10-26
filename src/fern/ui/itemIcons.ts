@@ -1,11 +1,11 @@
 /**
  * User item icons (the `icon` of an account, category or loan) drawn as Lucide glyphs, so every icon has the same
  * size and stroke as the rest of the app. The stored value never changes:
- * - Ivy names stay as stored: `ic_custom_<name>_<size>` names (`food2`, `bank`, …) and the Kotlin picker's "new
+ * - Classic names stay as stored: `ic_custom_<name>_<size>` names (`food2`, `bank`, …) and the Kotlin picker's "new
  *   format" drawable names (`ic_vue_money_wallet`, …). Each maps to the closest glyph (brand and crypto logos, which
- *   Lucide doesn't draw, to generic ones). Kotlin Ivy Wallet still draws its own artwork for these.
- * - `lucide:<glyph>` (e.g. `lucide:shopping-cart`): Fern-only extra icons. Ivy names never contain `:`, so these can't
- *   collide; Kotlin Ivy Wallet shows its fallback icon for them.
+ *   Lucide doesn't draw, to generic ones). The Kotlin app still draws its own artwork for these.
+ * - `lucide:<glyph>` (e.g. `lucide:shopping-cart`): Fern-only extra icons. Classic names never contain `:`, so these can't
+ *   collide; the Kotlin app shows its fallback icon for them.
  * Deep imports keep the bundle small (Metro has no tree shaking): a glyph must be imported here to be drawable. Check
  * that `node_modules/lucide-react-native/dist/esm/icons/<name>.mjs` exists (some `.d.ts` names are stale aliases).
  */
@@ -1046,8 +1046,8 @@ export type ItemGlyphName = keyof typeof ITEM_GLYPHS;
 /** Prefix of the Fern-only icon values: `lucide:<glyph>`. */
 export const LUCIDE_ICON_PREFIX = 'lucide:';
 
-/** Kotlin `ic_custom_<name>_<size>` icons (the "Ivy" picker section, plus ada/btc/doge/eth/xrp/transfer). */
-export const IVY_ICON_GLYPHS: Readonly<Record<string, ItemGlyphName>> = {
+/** Kotlin `ic_custom_<name>_<size>` icons (the "Classic" picker section, plus ada/btc/doge/eth/xrp/transfer). */
+export const CUSTOM_ICON_GLYPHS: Readonly<Record<string, ItemGlyphName>> = {
   account: 'wallet',
   ada: 'coins',
   atom: 'atom',
@@ -1131,7 +1131,7 @@ export const IVY_ICON_GLYPHS: Readonly<Record<string, ItemGlyphName>> = {
 };
 
 /** Kotlin picker "new format" drawables (`ic_vue_<section>_<name>`). Brand and crypto logos → generic glyphs. */
-export const IVY_VUE_ICON_GLYPHS: Readonly<Record<string, ItemGlyphName>> = {
+export const VUE_ICON_GLYPHS: Readonly<Record<string, ItemGlyphName>> = {
   ic_vue_brands_android: 'smartphone',
   ic_vue_brands_apple: 'apple',
   ic_vue_brands_be: 'pen-tool',
@@ -1442,7 +1442,7 @@ export const IVY_VUE_ICON_GLYPHS: Readonly<Record<string, ItemGlyphName>> = {
 const has = <T extends object>(map: T, key: string): key is Extract<keyof T, string> => Object.hasOwn(map, key);
 
 /**
- * The glyph name of a stored icon value: an Ivy name (normalized like Kotlin `getCustomIconId`: spaces removed,
+ * The glyph name of a stored icon value: a classic name (normalized like Kotlin `getCustomIconId`: spaces removed,
  * lower case) or `lucide:<glyph>`. Null for null and unknown values (the caller draws its fallback).
  */
 export function itemGlyphName(iconName: string | null): ItemGlyphName | null {
@@ -1452,8 +1452,8 @@ export function itemGlyphName(iconName: string | null): ItemGlyphName | null {
     const glyph = name.slice(LUCIDE_ICON_PREFIX.length);
     return has(ITEM_GLYPHS, glyph) ? glyph : null;
   }
-  if (has(IVY_ICON_GLYPHS, name)) return IVY_ICON_GLYPHS[name];
-  if (has(IVY_VUE_ICON_GLYPHS, name)) return IVY_VUE_ICON_GLYPHS[name];
+  if (has(CUSTOM_ICON_GLYPHS, name)) return CUSTOM_ICON_GLYPHS[name];
+  if (has(VUE_ICON_GLYPHS, name)) return VUE_ICON_GLYPHS[name];
   return null;
 }
 

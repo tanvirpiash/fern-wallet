@@ -25,7 +25,7 @@ import {
 import * as Crypto from 'expo-crypto';
 import { findAllIds as findAllTransactionIds, TransactionType } from '@fern/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@fern/features/backup/logic/importResult';
-import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@fern/core/colors';
+import { ARGB_GREEN, ARGB_INDIGO_DARK, COLOR_PICKER_FREE_ARGB } from '@fern/core/colors';
 import { Money } from '@fern/core/money/decimal';
 import { detectCsvSeparator, parseCsv } from '@fern/core/csv/opencsv';
 import { type Db, transaction } from '@fern/core/db/database';
@@ -112,7 +112,7 @@ interface ImportRowsOptions<Row> {
   readonly content: (row: Row) => readonly string[];
   readonly join?: (transactions: readonly ImportedTransaction[]) => JoinResult;
   readonly onProgress: ProgressListener;
-  /** the row's transaction id (Ivy / Fern exports), null when it has none: a row whose id exists is a duplicate */
+  /** the row's transaction id (Fern exports), null when it has none: a row whose id exists is a duplicate */
   readonly idOf?: (row: Row) => string | null;
 }
 
@@ -189,7 +189,7 @@ async function createImportContext(
   let newAccountColorIndex = 0;
   let newCategoryColorIndex = 0;
 
-  /** `IVY_COLOR_PICKER_COLORS_FREE.getOrElse(index++) { index = 0; first }` (the next one is the first again) */
+  /** `COLOR_PICKER_COLORS_FREE.getOrElse(index++) { index = 0; first }` (the next one is the first again) */
   const nextAccountColor = (): number => {
     const index = newAccountColorIndex++;
     if (index >= 0 && index < COLOR_PICKER_FREE_ARGB.length) return COLOR_PICKER_FREE_ARGB[index];
@@ -216,7 +216,7 @@ async function createImportContext(
       let colorArgb: number;
       if (color != null) colorArgb = color;
       else if (toLowerCaseLocal(name).includes('cash')) colorArgb = ARGB_GREEN;
-      else if (toLowerCaseLocal(name).includes('revolut')) colorArgb = ARGB_IVY_DARK;
+      else if (toLowerCaseLocal(name).includes('revolut')) colorArgb = ARGB_INDIGO_DARK;
       else colorArgb = nextAccountColor();
 
       const id = await createAccount(
@@ -295,7 +295,7 @@ export async function importSourceCsv(
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The row's transaction id (Ivy / Fern exports: the "ID" column), when it is a UUID. */
+/** The row's transaction id (Fern exports: the "ID" column), when it is a UUID. */
 function csvTransactionId(row: readonly string[], m: RowMapping): string | null {
   const id = extract(row, m.id)?.trim() ?? null;
   return id != null && UUID.test(id) ? id.toLowerCase() : null;
@@ -576,7 +576,7 @@ async function mapMappedRow(
     type === TransactionType.TRANSFER ? parseAmount(extractValue(row, f.toAmount), f.toAmount.metadata) : null;
   // A transfer sends its "Amount" and receives its "To Amount" (optional: the same amount). Departing from Kotlin,
   // which took both from "To Amount" (a transfer between currencies lost the sent amount; without that optional
-  // column every transfer failed); an Amount of 0 (Ivy's export keeps transfers there) still falls back to it.
+  // column every transfer failed); an Amount of 0 (the app's export keeps transfers there) still falls back to it.
   const ownAmount = parseAmount(extractValue(row, f.amount), f.amount.metadata);
   const csvAmount = type === TransactionType.TRANSFER && (ownAmount == null || ownAmount === 0) ? toAmount : ownAmount;
   if (csvAmount == null) return null;

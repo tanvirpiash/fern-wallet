@@ -10,7 +10,7 @@ export interface CsvRow {
 
 export interface ColumnMapping<M> {
   /** the field's name in the app */
-  readonly ivyColumn: string;
+  readonly appColumn: string;
   readonly helpInfo: string;
   /** the mapped column's header ('' = not mapped) */
   readonly name: string;
@@ -63,8 +63,8 @@ function trimIndent(s: string): string {
   return lines.map((l) => l.slice(minIndent)).join('\n');
 }
 
-function column<M>(ivyColumn: string, helpInfo: string, required: boolean, metadata: M): ColumnMapping<M> {
-  return { ivyColumn, helpInfo, name: '', index: -1, metadata, required };
+function column<M>(appColumn: string, helpInfo: string, required: boolean, metadata: M): ColumnMapping<M> {
+  return { appColumn, helpInfo, name: '', index: -1, metadata, required };
 }
 
 /** Nothing mapped yet (Kotlin `CSVViewModel`'s initial mappings, texts verbatim). */
@@ -100,7 +100,7 @@ export const INITIAL_MAPPINGS: ColumnMappings = {
     'Account Currency',
     trimIndent(`
                 The currency of the account that made the transaction.
-                In Ivy Wallet, transactions don't have a currency but inherit
+                In Fern Wallet, transactions don't have a currency but inherit
                 the ones from their account.
             `),
     false,

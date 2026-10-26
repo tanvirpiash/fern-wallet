@@ -68,7 +68,7 @@ interface PeriodState {
 
 /**
  * The app-wide selected period (`useAppContext`): read when the screen is shown, like Kotlin's
- * `start(screen)` (`timePeriod = ivyContext.selectedPeriod`), so returning from a screen that changed it shows the new
+ * `start(screen)` (`timePeriod = context.selectedPeriod`), so returning from a screen that changed it shows the new
  * period. Changes made here are stored there too (period chooser, month arrows).
  */
 function useSelectedPeriod(): [PeriodState, (period: TimePeriod) => void] {

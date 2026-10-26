@@ -39,7 +39,7 @@ import * as loans from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
 import type { NewLoanData, NewLoanRecordData } from './loanWrites';
 
-/** The color of the "Loans" category created on demand (Kotlin `IVY_COLOR_PICKER_COLORS_FREE[4]`, `Blue2`). */
+/** The color of the "Loans" category created on demand (the Kotlin free color-picker colors [4], `Blue2`). */
 const LOANS_CATEGORY_COLOR = 0xff45e6e6 | 0;
 
 // ---------------------------------------------------------------- core (Kotlin LoanTransactionsCore)

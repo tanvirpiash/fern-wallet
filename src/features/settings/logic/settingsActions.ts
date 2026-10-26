@@ -142,7 +142,7 @@ export async function exportToCsv(): Promise<void> {
 }
 
 /**
- * Lets the user create a backup zip (Ivy backup format), marks the backup as done, then shares it. `onProgress`
+ * Lets the user create a backup zip (the backup format), marks the backup as done, then shares it. `onProgress`
  * brackets the export itself (after the file was created). A failed export shows a message (no "done", no share).
  */
 export async function backupData(onProgress: (exporting: boolean) => void): Promise<void> {

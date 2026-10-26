@@ -4,7 +4,7 @@ import { Locale } from '@fern/core/i18n/locale';
 import { resetClock, setClock } from './clock';
 import { formatDateTime, formatInstant, formatTime, setUses24HourClock, type DateStyle } from './format';
 
-/** Kotlin `IvyTimeFormatterTest` over the plain formatting functions (today / zone / 12-24h pinned per case). */
+/** The Kotlin time formatter test over the plain formatting functions (today / zone / 12-24h pinned per case). */
 describe('format', () => {
   const Style = {
     DateOnly: ({ includeWeekDay }: { includeWeekDay: boolean }): DateStyle => ({ weekDay: includeWeekDay }),

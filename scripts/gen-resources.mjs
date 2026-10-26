@@ -61,11 +61,15 @@ for (const f of srcFiles(path.join(ROOT, 'src'))) {
   }
 }
 
+// The Fern file name -> the Kotlin drawable it is copied from, where the two differ (the original app's own logo,
+// shown next to its name in the import list; the Kotlin file name is outside this repo's naming).
+const KOTLIN_NAMES = { 'original_app_logo.png': 'ivywallet_logo.png' };
+
 const bitmapDir = path.join(OUT_ASSETS, 'drawable');
 const found = new Map(); // file name -> source (higher priority wins)
 for (const f of all.filter((f) => /\/res\/drawable[^/]*\//.test(f))) {
   const name = path.basename(f);
-  if (required.has(name)) found.set(name, f);
+  for (const wanted of required) if ((KOTLIN_NAMES[wanted] ?? wanted) === name) found.set(wanted, f);
 }
 const missing = [...required].filter((n) => !found.has(n));
 if (missing.length > 0) throw new Error(`not in the Kotlin resources: ${missing.join(', ')}`);

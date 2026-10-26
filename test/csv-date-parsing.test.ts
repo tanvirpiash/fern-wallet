@@ -297,7 +297,7 @@ describe('manual mapping parseDate (Kotlin CSVImporterV2)', () => {
     ].join('\n');
     const rows: CsvRow[] = parseCsv(csv).map((values) => ({ values }));
     const dateMapping: ColumnMapping<DateMetadata> = {
-      ivyColumn: 'Date',
+      appColumn: 'Date',
       helpInfo: '',
       name: 'Date',
       index: 0,
