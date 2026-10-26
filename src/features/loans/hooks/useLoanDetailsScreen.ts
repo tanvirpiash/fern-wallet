@@ -8,6 +8,7 @@ import type { LocalDateTime } from '@js-joda/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
@@ -27,16 +28,28 @@ import {
 import { LoanModalData, LoanRecordModalData } from '../logic/modals';
 import { pickLoanDate, pickLoanTime, pickRecordDate, pickRecordTime } from './loanDateTime';
 import { nowInstant, toUTC } from '@fern/core/time/clock';
+import { runAction } from '@fern/core/failures';
+import { useHoldBack } from '@fern/navigation/routing';
 
-/** Fire-and-forget like Kotlin's `viewModelScope.launch`: failures are logged. */
+/** Fire-and-forget like Kotlin's `viewModelScope.launch`: a failure is logged and shown. */
 function launch(work: Promise<unknown>): void {
-  work.catch((e: unknown) => console.error(e));
+  runAction('loans', work);
 }
 
 export function useLoanDetailsScreen(loanId: string) {
+  const holdBack = useHoldBack();
   const data = useQuery({
     queryKey: ['loanDetails', loanId],
-    meta: { tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE, TRANSACTIONS_TABLE] },
+    meta: {
+      tables: [
+        SETTINGS_TABLE,
+        ACCOUNTS_TABLE,
+        LOANS_TABLE,
+        LOAN_RECORDS_TABLE,
+        TRANSACTIONS_TABLE,
+        EXCHANGE_RATES_TABLE,
+      ],
+    },
     queryFn: () => loadLoanDetails(loanId),
   }).data;
 
@@ -163,7 +176,7 @@ export function useLoanDetailsScreen(loanId: string) {
     deleteLoan: () => {
       if (loan != null) {
         launch(
-          removeLoan(loan).then((deleted) => {
+          holdBack(removeLoan(loan)).then((deleted) => {
             if (deleted) router.back(); // close screen
           }),
         );

@@ -9,7 +9,10 @@ import { permissionStub } from '../../../../test/stubs/expo-notifications';
 
 const logoutModule = vi.hoisted(() => ({ logout: vi.fn(async () => undefined) }));
 const files = vi.hoisted(() => ({
-  createFile: vi.fn(async (_name: string, _mime: string): Promise<string | null> => 'content://new-file'),
+  createFile: vi.fn(async (name: string, _mime: string): Promise<{ uri: string; name: string } | null> => ({
+    uri: 'content://new-file',
+    name,
+  })),
   shareFile: vi.fn(async () => undefined),
 }));
 
@@ -183,7 +186,10 @@ describe('settings actions', () => {
     expect(progress).toEqual([true, false]);
     expect(prefs.getBoolean(PrefKey.dataBackupCompleted, false)).toBe(true);
     expect(useAppContext.getState().dataBackupCompleted).toBe(true);
-    expect(files.shareFile).toHaveBeenCalledWith('content://new-file', 'application/zip');
+    expect(files.shareFile).toHaveBeenCalledWith(
+      { uri: 'content://new-file', name: expect.stringMatching(/^FernWalletBackup_/) },
+      'application/zip',
+    );
   });
 
   it('backup / CSV export do nothing when the user cancels the file dialog', async () => {
@@ -199,19 +205,19 @@ describe('settings actions', () => {
   });
 
   it('CSV export: creates the file, exports, shares it as text/csv', async () => {
-    files.createFile.mockResolvedValueOnce('content://export');
+    files.createFile.mockResolvedValueOnce({ uri: 'content://export', name: 'export.file' });
     await exportToCsv();
     expect(files.createFile).toHaveBeenCalledWith(
       expect.stringMatching(/^FernWalletExport_\d{8}-\d{4}\.csv$/),
       'application/csv',
     );
     expect(csvModule.exportCsvToFile).toHaveBeenCalledWith('content://export');
-    expect(files.shareFile).toHaveBeenCalledWith('content://export', 'text/csv');
+    expect(files.shareFile).toHaveBeenCalledWith({ uri: 'content://export', name: 'export.file' }, 'text/csv');
   });
 
   it('a failing backup / CSV export says so and shares nothing (no "backup done", no empty file shared)', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    files.createFile.mockResolvedValueOnce('content://backup');
+    files.createFile.mockResolvedValueOnce({ uri: 'content://backup', name: 'backup.file' });
     backupModule.exportBackup.mockRejectedValueOnce(new Error('ENOSPC: no space left on device'));
     const progress: boolean[] = [];
     await backupData((p) => progress.push(p));
@@ -219,7 +225,7 @@ describe('settings actions', () => {
     expect(prefs.has(PrefKey.dataBackupCompleted)).toBe(false);
     expect(toastModule.showToast).toHaveBeenLastCalledWith(t('export_failed', 'ENOSPC: no space left on device'));
 
-    files.createFile.mockResolvedValueOnce('content://csv');
+    files.createFile.mockResolvedValueOnce({ uri: 'content://csv', name: 'csv.file' });
     csvModule.exportCsvToFile.mockResolvedValueOnce(false);
     await exportToCsv();
     expect(files.shareFile).not.toHaveBeenCalled();

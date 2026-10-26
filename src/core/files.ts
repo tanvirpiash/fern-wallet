@@ -3,8 +3,10 @@
  * user cancels.
  */
 import { getDocumentAsync } from 'expo-document-picker';
-import { Directory } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import { t } from '@fern/core/i18n';
+import { showToast } from '@fern/core/toast';
 
 /** Lets the user pick a file (copied to the app cache); resolves its URI. */
 export async function pickFile(mimeType = '*/*'): Promise<string | null> {
@@ -17,25 +19,45 @@ export async function pickFile(mimeType = '*/*'): Promise<string | null> {
   }
 }
 
+/** A file the user created: its URI (a `content://` document in the picked folder) and its name. */
+export interface CreatedFile {
+  readonly uri: string;
+  readonly name: string;
+}
+
 /**
- * Lets the user choose a folder and creates `fileName` in it; resolves the new file's URI.
+ * Lets the user choose a folder and creates `fileName` in it.
  * NOTE: expo-file-system has no "save as" dialog; Android's folder picker + create is the closest.
  */
-export async function createFile(fileName: string, mimeType: string): Promise<string | null> {
+export async function createFile(fileName: string, mimeType: string): Promise<CreatedFile | null> {
   try {
     const directory = await Directory.pickDirectoryAsync();
-    return directory.createFile(fileName, mimeType).uri;
+    return { uri: directory.createFile(fileName, mimeType).uri, name: fileName };
   } catch (e) {
     console.warn('[files] create failed', e);
     return null;
   }
 }
 
-/** Opens the system share sheet for a file. */
-export async function shareFile(uri: string, mimeType: string): Promise<void> {
+/**
+ * Opens the system share sheet for a file. expo-sharing shares only `file://` URIs, so a document in a picked folder
+ * is shared through a copy in the app cache (the previous copy is removed). A failure tells the user.
+ */
+export async function shareFile(file: CreatedFile, mimeType: string): Promise<void> {
   try {
-    await Sharing.shareAsync(uri, { mimeType });
+    await Sharing.shareAsync(await shareableUri(file), { mimeType });
   } catch (e) {
     console.warn('[files] share failed', e);
+    showToast(t('share_failed'));
   }
+}
+
+async function shareableUri({ uri, name }: CreatedFile): Promise<string> {
+  if (uri.startsWith('file://')) return uri;
+  const dir = new Directory(Paths.cache, 'share');
+  if (dir.exists) dir.delete();
+  dir.create({ intermediates: true });
+  const copy = new File(dir, name);
+  await new File(uri).copy(copy);
+  return copy.uri;
 }

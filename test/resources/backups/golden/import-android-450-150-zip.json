@@ -2638,7 +2638,7 @@
   "prefs": {
     "hide_current_balance": false,
     "last_selected_account_id": "a0000000-0000-0000-0000-000000000001",
-    "lock_app": false,
+    "lock_app": true,
     "onboarding_completed": true,
     "show_notifications": true,
     "transfers_as_inc_exp": false

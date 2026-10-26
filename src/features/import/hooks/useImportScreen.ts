@@ -6,7 +6,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { pickFile } from '@fern/core/files';
-import type { ImportResult } from '@fern/features/backup/logic/importResult';
+import { EMPTY_IMPORT_RESULT, type ImportResult } from '@fern/features/backup/logic/importResult';
 import { importFinished, importSkip } from '@fern/features/onboarding/logic/onboardingFlow';
 import { useBackHandler } from '@fern/navigation/routing';
 import { importFile } from '../logic/importFile';
@@ -48,9 +48,17 @@ export function useImportScreen(launchedFromOnboarding: boolean) {
     const fileUri = await pickFile();
     if (fileUri == null) return;
     setImportStep(ImportStep.LOADING);
-    const result = await importFile(fileUri, importType, (progressPercent) =>
-      setImportProgressPercent(Math.round(progressPercent * 100)),
-    );
+    let result: ImportResult;
+    try {
+      result = await importFile(fileUri, importType, (progressPercent) =>
+        setImportProgressPercent(Math.round(progressPercent * 100)),
+      );
+    } catch (e) {
+      // an unexpected failure ends on an empty result (like the manual CSV import) instead of a LOADING step that
+      // back can't leave
+      console.error('[import] import failed', e);
+      result = EMPTY_IMPORT_RESULT;
+    }
     setImportResult(result);
     setImportStep(ImportStep.RESULT);
   };

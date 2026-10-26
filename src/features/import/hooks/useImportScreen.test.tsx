@@ -8,6 +8,7 @@ import { OnboardingStep, useOnboardingFlow } from '@fern/features/onboarding/log
 import { freshWallet, readCsvResource } from '../../../../test/csvImportFixture';
 import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
+import * as importFileModule from '../logic/importFile';
 import { ImportType } from '../logic/importType';
 import { ImportStep, useImportScreen } from './useImportScreen';
 
@@ -76,6 +77,18 @@ describe('useImportScreen', () => {
     // back from the result: the app list again
     await act(async () => screen.current().back());
     expect(screen.current().importStep).toBe(ImportStep.IMPORT_FROM);
+  });
+
+  it('an unexpected import failure ends on an empty result (not a LOADING step back cannot leave)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const failing = vi.spyOn(importFileModule, 'importFile').mockRejectedValueOnce(new Error('boom'));
+    files.pickFile.mockResolvedValue(csvFile('broken.csv', 'x'));
+    const screen = await render(false);
+    await act(async () => screen.current().setImportType(ImportType.SPENDEE));
+    await act(async () => screen.current().uploadFile());
+    await vi.waitFor(() => expect(screen.current().importStep).toBe(ImportStep.RESULT));
+    expect(screen.current().importResult).toMatchObject({ transactionsImported: 0 });
+    failing.mockRestore();
   });
 
   it('a cancelled pick stays on the instructions', async () => {

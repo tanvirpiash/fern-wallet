@@ -126,6 +126,17 @@ export function updateTimeZone(id: string | null): void {
   }
 }
 
+/**
+ * "Today" moved without a setting change (a new day while the app stayed in memory, or another device zone): a selected
+ * period that was the current month (`previousCurrent`) becomes the new current month; an older / custom one is kept.
+ */
+export function followToday(previousCurrent: TimePeriod): void {
+  const { selectedPeriod, startDayOfMonth } = useAppContext.getState();
+  if (samePeriod(selectedPeriod, previousCurrent)) {
+    useAppContext.setState({ selectedPeriod: currentMonthPeriod(startDayOfMonth) });
+  }
+}
+
 export function setTheme(theme: Theme): void {
   useAppContext.setState({ theme });
 }

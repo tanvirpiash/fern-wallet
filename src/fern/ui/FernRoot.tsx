@@ -1,8 +1,10 @@
 /**
- * Root wrapper for every Fern surface: gesture-handler root + theme + status/navigation bar styling.
+ * Root wrapper for every Fern surface: gesture-handler root + theme + status/navigation bar styling (both follow the
+ * app's theme, not the system's: a dark app theme on a light system gets light bar buttons).
  * The app root renders `<FernRoot mode={fernModeOf(theme, systemDark)}>…</FernRoot>` once, inside the
  * composition-local providers (sheets/dialogs use RN `Modal`, which keeps React context).
  */
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -25,6 +27,7 @@ function FernBackground({ children }: { children?: ReactNode }): ReactNode {
   return (
     <View style={[styles.fill, { backgroundColor: colors.bg }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <NavigationBar style={isDark ? 'light' : 'dark'} />
       {children}
     </View>
   );

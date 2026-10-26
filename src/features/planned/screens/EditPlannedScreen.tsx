@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from 'react';
 import { View, type TextInputInstance } from 'react-native';
 import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { t } from '@fern/core/i18n';
+import { runAction } from '@fern/core/failures';
 import { AccountEditSheet, AccountPicker, AmountSheet, CategoryEditSheet, CategoryPicker } from '@fern/fern/components';
 import {
   Button,
@@ -298,15 +299,15 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
         baseCurrency={state.currency}
         balance={0.0}
         onDismiss={() => state.setAccountEditVisible(false)}
-        onCreate={(data) => void state.createAccount(data)}
+        onCreate={(data) => runAction('create account', state.createAccount(data))}
       />
 
       <CategoryEditSheet
         visible={state.categoryEdit != null}
         category={state.categoryEdit?.category ?? null}
         onDismiss={() => state.setCategoryEdit(null)}
-        onCreate={(data) => void state.createCategory(data)}
-        onEdit={(updatedCategory) => void state.editCategory(updatedCategory)}
+        onCreate={(data) => runAction('create category', state.createCategory(data))}
+        onEdit={(updatedCategory) => runAction('edit category', state.editCategory(updatedCategory))}
       />
 
       <RecurringRuleSheet
@@ -336,7 +337,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
         message={t('planned_payment_confirm_deletion_description')}
         confirmLabel={t('delete')}
         destructive
-        onConfirm={() => void state.delete()}
+        onConfirm={() => runAction('delete planned payment', state.delete())}
       />
 
       <Dialog

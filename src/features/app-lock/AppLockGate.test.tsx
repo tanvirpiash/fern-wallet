@@ -45,11 +45,24 @@ describe('AppLockGate', () => {
   beforeEach(() => {
     appStateStub.emit('change', 'active');
     prefs.clear();
-    useAppLock.setState({ locked: false });
+    useAppLock.setState({ locked: false, covered: false });
     auth.level = () => Promise.resolve(3);
     auth.authenticate.mockClear();
   });
   afterEach(unmountGate);
+
+  it('draws a plain cover over the app while it is away with the lock on (nothing of the screen shows)', async () => {
+    await mountGate();
+    const coverCount = () =>
+      renderer!.root.findAll(
+        (n) => typeof n.type === 'string' && n.props.importantForAccessibility === 'no-hide-descendants',
+      ).length;
+    expect(coverCount()).toBe(0);
+    await act(async () => useAppLock.setState({ covered: true }));
+    expect(coverCount()).toBe(1);
+    await act(async () => useAppLock.setState({ covered: false }));
+    expect(coverCount()).toBe(0);
+  });
 
   it('locks again when the UI is mounted again (app reopened from Recents, process kept)', async () => {
     prefs.setBoolean(PrefKey.lockApp, true);

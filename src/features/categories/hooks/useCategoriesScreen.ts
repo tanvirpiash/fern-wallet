@@ -64,7 +64,14 @@ export function useCategoriesScreen() {
 
   const reorder = async (newOrder: readonly CategoryData[], newSortOrder: SortOrder): Promise<void> => {
     showOrder(sortCategories(newOrder, newSortOrder), newSortOrder);
-    await reorderCategories(newOrder, newSortOrder);
+    try {
+      await reorderCategories(newOrder, newSortOrder);
+    } catch (e) {
+      // the order shown ahead of the write wasn't saved: back to what is stored
+      void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY });
+      void queryClient.invalidateQueries({ queryKey: DISPLAY_KEY });
+      throw e;
+    }
   };
 
   return {

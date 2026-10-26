@@ -4,6 +4,7 @@
  * `Paths.document` / `Paths.cache` live under the per-worker sandbox shared with the `expo-sqlite` stub.
  * Like expo-modules-core's `FilePermissionService`, the app may only write inside `files/` and `cache/` of its
  * sandbox (e.g. `no_backup/` is rejected on device with "Missing 'WRITE' permission").
+ * `content://<path>` (a document in a folder the user picked) lives under the sandbox's `saf/`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +13,8 @@ import { testSandboxRoot } from './expo-sqlite';
 type UriPart = string | File | Directory;
 
 function toPath(uri: string): string {
+  if (uri.startsWith('content://'))
+    return `${testSandboxRoot}/saf/${decodeURIComponent(uri.slice('content://'.length))}`;
   return decodeURIComponent(uri.replace(/^file:\/\//, ''));
 }
 
@@ -28,7 +31,8 @@ function fail(message: string): never {
 function checkWritable(p: string, fn: string): void {
   const inside = (dir: string) => p === dir || p.startsWith(`${dir}/`);
   if (!inside(testSandboxRoot)) return;
-  if (inside(`${testSandboxRoot}/files`) || inside(`${testSandboxRoot}/cache`)) return;
+  if (inside(`${testSandboxRoot}/files`) || inside(`${testSandboxRoot}/cache`) || inside(`${testSandboxRoot}/saf`))
+    return;
   fail(`Call to function '${fn}' has been rejected.\n→ Caused by: Missing 'WRITE' permission for accessing the file.`);
 }
 

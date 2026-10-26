@@ -52,7 +52,9 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **UI consistency (user, 2026-10-25):** normal-case form labels (uppercase only for section headers); delete in
   sheets = trash icon in the sheet header; extended Fabs with a label everywhere (Reports "Filter").
 - **App lock (user, 2026-10-25):** turning "Lock app" on asks for the fingerprint / device credential first;
-  turning it off doesn't ask; the app locks on every new start.
+  turning it off doesn't ask; the app locks on every new start. **(user, 2026-10-26):** while the lock is on the window
+  is always secure (no Recents preview, no screenshots); leaving the app draws a cover at once; restoring a backup
+  keeps this phone's lock setting.
 - **Expo-native architecture (user, 2026-10-20):** plain TypeScript modules, expo-sqlite, TanStack Query, zustand,
   Expo Router — no emulation of Kotlin/Android structures. **Fresh UI (2026-10-19):** every screen designed new
   (`src/fern`), never copied from a Kotlin layout.
@@ -77,6 +79,9 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Open issues
 
+- Not checked on a device yet (best-practices batch 1): the share sheet after Export to CSV / Backup data / report
+  export (cache copy of the picked-folder file); the navigation bar following the app theme; the away cover and the
+  always-secure window with the lock on; a screen's error view (`ScreenError`).
 - Not checked on a device yet: native date/time pickers with `timeZoneName: 'UTC'` in time mode; the keyboard inset
   over sheets and the Edit transaction screen; Drive auto-backup and reminder headless starts; shared-interval
   rescheduling of background tasks.
@@ -91,10 +96,15 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
    data, settings, app lock, Drive connection and backups must survive; the v1.4.1-named backup restores from a file
    and from Drive. Also: the new launcher / themed icon and splash, and whether taps feel faster (React Compiler).
    A problem → fix → v1.5.2.
-2. Walk the open device checks above on a real device.
+2. Best-practices pass (`docs/work-items/best-practices.md`): batches 1–5, then the decisions listed there.
+3. Walk the open device checks above on a real device.
 
 ## Log
 
+- 2026-10-26: best-practices batch 1 (`docs/work-items/best-practices.md`): share after export, error boundaries +
+  allow-listed deep links, CSV double import, import stuck on LOADING, new day / device zone on resume, loans refresh
+  on rate changes, failed writes shown (`runAction`), deletes can't pop two screens, theme read during start, navigation
+  bar follows the app theme, app lock: always-secure window, away cover, restore keeps the lock setting.
 - 2026-10-26: v1.5.1 tagged: app icon, splash and notification icon = the Lucide leaf; the original app's logo removed
   (Import screen shows a wallet glyph); React Compiler.
 - 2026-10-26: React Compiler enabled (302 functions compiled, 0 skipped; guard test) as the first step on slow taps;

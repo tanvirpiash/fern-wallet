@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack, useIsFocused } from 'expo-router';
+import { type ErrorBoundaryProps, Stack, useIsFocused } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { type ReactNode, useEffect } from 'react';
 import { useColorScheme, View } from 'react-native';
@@ -14,6 +14,7 @@ import { EmptyState, Icons, OverlayGate, useFern } from '@fern/fern/ui';
 import { FernRoot } from '@fern/fern/ui/FernRoot';
 import { fernModeOf } from '@fern/fern/ui/theme/FernTheme';
 import { fernFontAssets } from '@fern/fern/ui/theme/fonts';
+import { ScreenError } from '@fern/navigation/ScreenError';
 
 // Keep the native splash screen until the app has started and the fonts are loaded.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -66,18 +67,39 @@ export default function RootLayout(): ReactNode {
 
 /** The start failed: the error and "Try again" (system theme — the saved one lives in the database). */
 function StartFailed({ start }: { start: Extract<AppStart, { status: 'failed' }> }): ReactNode {
-  const systemDark = useColorScheme() === 'dark';
   const detail = start.error instanceof Error ? start.error.message : String(start.error);
+  return (
+    <FatalError title={t('start_failed_title')} message={t('start_failed_message', detail)} onRetry={start.retry} />
+  );
+}
+
+/**
+ * Last resort: an error outside a screen (the layout, a provider) replaces the app with the error and "Try again".
+ * A screen's own error stays in that screen (`ScreenError`, the stack's screen error boundary).
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps): ReactNode {
+  console.error('[app] render failed', error);
+  return (
+    <FatalError
+      title={t('screen_error_title')}
+      message={t('screen_error_message', error.message || String(error))}
+      onRetry={() => void retry()}
+    />
+  );
+}
+
+function FatalError({ title, message, onRetry }: { title: string; message: string; onRetry: () => void }): ReactNode {
+  const systemDark = useColorScheme() === 'dark';
   return (
     <SafeAreaProvider>
       <FernRoot mode={systemDark ? 'dark' : 'light'}>
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <EmptyState
             icon={Icons.Error}
-            title={t('start_failed_title')}
-            message={t('start_failed_message', detail)}
+            title={title}
+            message={message}
             action={t('start_failed_retry')}
-            onAction={start.retry}
+            onAction={onRetry}
           />
         </View>
       </FernRoot>
@@ -99,6 +121,7 @@ function ScreenStack(): ReactNode {
     <Stack
       screenOptions={{ headerShown: false, freezeOnBlur: true, contentStyle: { backgroundColor: colors.bg } }}
       screenLayout={({ children }) => <ScreenOverlays>{children}</ScreenOverlays>}
+      unstable_screenErrorBoundary={ScreenError}
     >
       <Stack.Screen name="index" />
       <Stack.Screen name="import" />

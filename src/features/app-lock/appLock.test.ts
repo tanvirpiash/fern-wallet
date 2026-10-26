@@ -40,7 +40,7 @@ describe('app lock', () => {
     vi.setSystemTime(T0);
     appStateStub.emit('change', 'active');
     prefs.clear();
-    useAppLock.setState({ locked: false });
+    useAppLock.setState({ locked: false, covered: false });
     auth.level = 3;
     auth.authenticate.mockReset();
     auth.authenticate.mockResolvedValue({ success: true } satisfies AuthResult);
@@ -100,14 +100,34 @@ describe('app lock', () => {
     expect(useAppLock.getState().locked).toBe(false);
   });
 
-  it('hides the window (Recents preview, screenshots) when it loses focus, only while the lock is on', () => {
-    appStateStub.emit('blur');
-    expect(screenCapture.preventScreenCaptureAsync).not.toHaveBeenCalled();
+  it('keeps the window secure (no Recents preview, no screenshots) the whole time the lock is on', async () => {
     prefs.setBoolean(PrefKey.lockApp, true);
-    appStateStub.emit('blur');
-    expect(screenCapture.preventScreenCaptureAsync).toHaveBeenCalledWith('app-lock');
+    await vi.waitFor(() => expect(screenCapture.preventScreenCaptureAsync).toHaveBeenCalledWith('app-lock'));
+    // leaving and coming back doesn't clear it
+    screenCapture.allowScreenCaptureAsync.mockClear();
+    screenCapture.preventScreenCaptureAsync.mockClear();
+    backgroundFor(5);
     appStateStub.emit('focus');
-    expect(screenCapture.allowScreenCaptureAsync).toHaveBeenCalledWith('app-lock');
+    expect(screenCapture.allowScreenCaptureAsync).not.toHaveBeenCalled();
+    // turning the lock off clears it
+    prefs.setBoolean(PrefKey.lockApp, false);
+    await vi.waitFor(() => expect(screenCapture.allowScreenCaptureAsync).toHaveBeenCalledWith('app-lock'));
+    expect(screenCapture.preventScreenCaptureAsync).not.toHaveBeenCalled();
+  });
+
+  it('covers the app as soon as it leaves with the lock on; coming back uncovers it (or locks it)', () => {
+    appStateStub.emit('change', 'background');
+    expect(useAppLock.getState().covered).toBe(false);
+    appStateStub.emit('change', 'active');
+
+    prefs.setBoolean(PrefKey.lockApp, true);
+    appStateStub.emit('change', 'background');
+    expect(useAppLock.getState()).toEqual({ locked: false, covered: true });
+    appStateStub.emit('change', 'active');
+    expect(useAppLock.getState()).toEqual({ locked: false, covered: false });
+
+    backgroundFor(61);
+    expect(useAppLock.getState()).toEqual({ locked: true, covered: false });
   });
 
   it('turning the lock on: confirmed / cancelled / a device without a screen lock', async () => {

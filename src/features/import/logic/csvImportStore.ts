@@ -101,11 +101,13 @@ export function setMetadata<F extends 'amount' | 'toAmount' | 'type' | 'date'>(
 
 /**
  * Imports the rows with the current mappings, reporting the progress; ends on the result. A failing import (nothing
- * is saved then) ends on an empty result instead of leaving the progress spinning.
+ * is saved then) ends on an empty result instead of leaving the progress spinning. A second tap while one runs does
+ * nothing (it would import every row again): the status turns to Processing before the first await.
  */
 export async function continueImport(): Promise<void> {
-  const { csv, mappings } = useCsvImport.getState();
-  if (csv == null) return;
+  const { csv, mappings, status } = useCsvImport.getState();
+  if (csv == null || status._tag === 'Processing') return;
+  useCsvImport.setState({ status: { _tag: 'Processing', percent: 0 } });
   let importResult: ImportResult;
   try {
     importResult = await importMappedCsv(csv, mappings, (progressPercent) =>

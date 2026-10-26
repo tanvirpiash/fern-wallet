@@ -1,7 +1,8 @@
 /**
  * App lock (Settings → "Lock app"): the app starts locked and locks again after 60 s in the background; unlocking
- * asks for biometrics or the device credential. While the lock is on, the window is marked secure when it loses
- * focus (hides it from the Recents preview and screenshots).
+ * asks for biometrics or the device credential. While the lock is on (user decisions 2026-10-26):
+ * - the window is always secure: no Recents preview, no screenshots (set when it was about to leave was too late);
+ * - leaving the app covers it at once (`covered`), so coming back never shows the last screen before the lock screen.
  */
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as ScreenCapture from 'expo-screen-capture';
@@ -17,7 +18,20 @@ export function isAppLockEnabled(): boolean {
   return prefs.getBoolean(PrefKey.lockApp, false);
 }
 
-export const useAppLock = create<{ readonly locked: boolean }>(() => ({ locked: isAppLockEnabled() }));
+export const useAppLock = create<{ readonly locked: boolean; readonly covered: boolean }>(() => ({
+  locked: isAppLockEnabled(),
+  covered: false,
+}));
+
+/**
+ * Marks the window secure while the lock is on, else clears it. Also called when the UI mounts again: a new activity
+ * starts without the flag, and expo-screen-capture sets it only once per key.
+ */
+export function secureWindowIfLocked(): void {
+  ScreenCapture.allowScreenCaptureAsync(SECURE_KEY)
+    .then(() => (isAppLockEnabled() ? ScreenCapture.preventScreenCaptureAsync(SECURE_KEY) : undefined))
+    .catch(() => undefined);
+}
 
 /**
  * When the app went to the background (epoch millis), null while in the foreground. A successful authentication
@@ -98,26 +112,26 @@ export async function confirmEnableAppLock(): Promise<EnableLockResult> {
 
 let following = false;
 
-/** Locks after inactivity and guards the window while the app is in the background (once). */
+/** Locks after inactivity, covers the app while it is away and keeps the window secure while the lock is on (once). */
 export function followAppLock(): void {
   if (following) return;
   following = true;
+  secureWindowIfLocked();
+  prefs.subscribe((key) => {
+    if (key === PrefKey.lockApp || key === null) secureWindowIfLocked();
+  });
   let last = AppState.currentState as string | null | undefined;
   AppState.addEventListener('change', (next) => {
-    if (next === 'background' && last !== 'background') backgroundSince = Date.now();
+    if (next === 'background' && last !== 'background') {
+      backgroundSince = Date.now();
+      if (isAppLockEnabled()) useAppLock.setState({ covered: true });
+    }
     if (next === 'active' && last !== 'active') {
-      if (isAppLockEnabled() && backgroundSince != null && Date.now() - backgroundSince >= INACTIVITY_LIMIT_MS) {
-        useAppLock.setState({ locked: true });
-      }
+      const lock = isAppLockEnabled() && backgroundSince != null && Date.now() - backgroundSince >= INACTIVITY_LIMIT_MS;
+      // one update: the cover goes away in the same frame the lock screen comes (or the app shows again)
+      useAppLock.setState(lock ? { locked: true, covered: false } : { covered: false });
       backgroundSince = null;
     }
     last = next;
-  });
-  // Android-only window focus events
-  AppState.addEventListener('blur', () => {
-    if (isAppLockEnabled()) ScreenCapture.preventScreenCaptureAsync(SECURE_KEY).catch(() => undefined);
-  });
-  AppState.addEventListener('focus', () => {
-    ScreenCapture.allowScreenCaptureAsync(SECURE_KEY).catch(() => undefined);
   });
 }

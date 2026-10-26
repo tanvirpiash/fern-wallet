@@ -325,10 +325,13 @@ function addedOrChanged<T extends { readonly id: string; readonly isDeleted: boo
 
 const toBoolean = (text: string): boolean => text.toLowerCase() === 'true';
 
-/** The app settings a backup carries (`sharedPrefs`). */
+/**
+ * The app settings restored from a backup's `sharedPrefs`. The app lock is written to backups (format) but never
+ * restored: turning it on asks for the fingerprint first, so it stays as it is on this phone (user decision
+ * 2026-10-26).
+ */
 const RESTORED_PREFS = [
   PrefKey.showNotifications,
-  PrefKey.lockApp,
   PrefKey.hideCurrentBalance,
   PrefKey.transfersAsIncomeExpense,
 ] as const;

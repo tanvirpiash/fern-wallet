@@ -35,7 +35,14 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   - UI-local state (search text, open sheets, form drafts) → `useState` / `useReducer` in the hook.
   - App-wide state → a small zustand store in `src/core/` (see `appGate.ts`).
   - Actions are plain `async` functions returned by the hook; validation failures → `showToast(msg)`
-    (`@fern/core/toast`).
+    (`@fern/core/toast`). A screen fires them with `runAction('what', s.action())` (`@fern/core/failures`: a failure
+    is logged and shown), never a bare `void promise`. Work that ends with `router.back()` (a delete) runs inside
+    `useHoldBack()` (`@fern/navigation/routing`): back is ignored meanwhile, so it can't pop two screens.
+  - Hooks and components must compile with React Compiler (`test/reactCompiler.test.ts`): `try … finally` and
+    `?.` / `&&` inside `try` go in a plain function outside the hook.
+- **Errors while rendering:** a screen that throws shows `ScreenError` (the root stack's screen error boundary, with
+  "Try again" and back); anything above the screens hits the root layout's `ErrorBoundary`. System links are
+  allow-listed in `src/app/+native-intent.tsx` (anything else → `/`).
 - **Screens** are plain function components (no `composable`, no MobX, no `screenScopedViewModel`); route files in
   `src/app/` render them directly — **no `RestartOnFocus`** (Query keeps data fresh). Keep the Fern UI design as is.
 - **Texts:** `t('key', …args)` from `@fern/core/i18n`. **Navigation:** `router` + `Routes` (`src/navigation/Screens.ts`).

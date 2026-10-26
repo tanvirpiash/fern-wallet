@@ -11,6 +11,7 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { t } from '@fern/core/i18n';
+import { runAction } from '@fern/core/failures';
 import {
   AccountEditSheet,
   CategoryEditSheet,
@@ -127,7 +128,11 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
             canEditOrDelete ? (
               <>
                 <IconButton icon={Icons.Edit} label={t('edit')} onPress={showEdit} />
-                <IconButton icon={Icons.Delete} label={t('delete')} onPress={() => void s.showDelete()} />
+                <IconButton
+                  icon={Icons.Delete}
+                  label={t('delete')}
+                  onPress={() => runAction('show delete', s.showDelete())}
+                />
               </>
             ) : undefined
           }
@@ -153,8 +158,8 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         categories={data?.categories ?? []}
         showAccountColors={s.showAccountColors}
         onTransactionPress={(trn) => openTransaction(trn)}
-        onPayOrGet={(trn) => void s.payOrGet(trn)}
-        onSkip={(trn) => void s.skip(trn)}
+        onPayOrGet={(trn) => runAction('pay', s.payOrGet(trn))}
+        onSkip={(trn) => runAction('skip', s.skip(trn))}
         onSkipAll={() => s.setSkipAllVisible(true)}
         onUpcomingExpandedChange={s.setUpcomingExpanded}
         onOverdueExpandedChange={s.setOverdueExpanded}
@@ -207,7 +212,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         destructive
         // Kotlin: the button stays disabled until the typed name matches
         confirmDisabled={!s.deleteEnabled}
-        onConfirm={() => void s.delete()}
+        onConfirm={() => runAction('delete', s.delete())}
       >
         <TextField
           value={s.confirmText}
@@ -226,7 +231,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         message={t('confirm_skip_all_description')}
         confirmLabel={t('skip_all')}
         destructive
-        onConfirm={() => void s.skipAll()}
+        onConfirm={() => runAction('skip all', s.skipAll())}
       />
 
       <AccountEditSheet
@@ -238,7 +243,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         adjustBalanceMode={accountSheet?.adjustBalance ?? false}
         autoFocus={false}
         onCreate={() => undefined}
-        onEdit={(acc, newBalance) => void s.editAccount(acc, newBalance)}
+        onEdit={(acc, newBalance) => runAction('edit account', s.editAccount(acc, newBalance))}
       />
 
       <CategoryEditSheet
@@ -247,7 +252,7 @@ export function TransactionsScreen({ screen }: { screen: TransactionsScreenArgs 
         category={category}
         autoFocus={false}
         onCreate={() => undefined}
-        onEdit={(updatedCategory) => void s.editCategory(updatedCategory)}
+        onEdit={(updatedCategory) => runAction('edit category', s.editCategory(updatedCategory))}
       />
 
       <PeriodChooser

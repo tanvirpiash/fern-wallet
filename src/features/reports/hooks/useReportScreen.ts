@@ -8,7 +8,7 @@
  */
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { createFile, shareFile } from '@fern/core/files';
+import { createFile, type CreatedFile, shareFile } from '@fern/core/files';
 import { t } from '@fern/core/i18n';
 import { showToast } from '@fern/core/toast';
 import { useAppContext } from '@fern/core/appContext';
@@ -55,18 +55,22 @@ function unspecifiedCategory(): Category {
 }
 
 /**
- * Writes the report's transactions as CSV to `fileUri`, then the share sheet; failures end in a toast or the log
+ * Writes the report's transactions as CSV to `file`, then the share sheet; failures end in a toast or the log
  * (outside the hook: React Compiler can't compile `try` with value blocks or `finally` yet).
  */
-async function writeReport(fileUri: string, query: Omit<ReportQuery, 'range'>, startDayOfMonth: number): Promise<void> {
+async function writeReport(
+  file: CreatedFile,
+  query: Omit<ReportQuery, 'range'>,
+  startDayOfMonth: number,
+): Promise<void> {
   try {
     const range = query.filter.period != null ? toRange(query.filter.period, startDayOfMonth) : null;
     const rows = await filterReportTransactionRows({ ...query, range });
-    if (!(await exportCsvToFile(fileUri, rows))) {
+    if (!(await exportCsvToFile(file.uri, rows))) {
       showToast(t('export_failed', t('export_write_failed')));
       return;
     }
-    await shareFile(fileUri, 'text/csv');
+    await shareFile(file, 'text/csv');
   } catch (e) {
     console.error('[report] export failed', e);
   }
@@ -225,11 +229,11 @@ export function useReportScreen() {
     /** Kotlin `export`: the filtered transactions as a CSV in a file the user creates, then the share sheet. */
     exportReport: async () => {
       if (filter == null || !validate(filter) || baseCurrency == null) return;
-      const fileUri = await createFile(`FernWalletReport-${fileTimestampNow()}.csv`, 'application/csv');
-      if (fileUri == null) return;
+      const file = await createFile(`FernWalletReport-${fileTimestampNow()}.csv`, 'application/csv');
+      if (file == null) return;
       setExporting(true);
       await writeReport(
-        fileUri,
+        file,
         { filter, baseCurrency, accounts, unspecifiedCategoryId: unspecified.id },
         startDayOfMonth,
       );

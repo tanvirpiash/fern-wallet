@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { queryClient } from '@fern/core/query';
 import { resetClock, setClock } from '@fern/core/time/clock';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { useLoansScreen } from './useLoansScreen';
 
 type Screen = ReturnType<typeof useLoansScreen>;
@@ -41,6 +42,12 @@ describe('useLoansScreen', () => {
     await act(async () => renderer?.unmount());
     renderer = null;
     resetClock();
+  });
+
+  it('reloads when exchange rates change (its totals are converted to the base currency)', async () => {
+    await render();
+    const tables = queryClient.getQueryCache().find({ queryKey: ['loans'] })?.meta?.tables;
+    expect(tables).toContain(EXCHANGE_RATES_TABLE);
   });
 
   it('a new loan starts now when the sheet opens', async () => {

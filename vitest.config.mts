@@ -55,7 +55,7 @@ export default defineConfig({
         find: /^expo-(haptics|intent-launcher|screen-capture|sharing|store-review|document-picker)$/,
         replacement: stub('expo-misc.ts'),
       },
-      { find: /^expo-(status-bar|font|splash-screen)$/, replacement: stub('expo-ui.ts') },
+      { find: /^expo-(status-bar|navigation-bar|font|splash-screen)$/, replacement: stub('expo-ui.ts') },
       // React Native and native UI libraries
       { find: /^react-native$/, replacement: stub('react-native.ts') },
       { find: /^react-native-svg$/, replacement: stub('react-native-svg.ts') },

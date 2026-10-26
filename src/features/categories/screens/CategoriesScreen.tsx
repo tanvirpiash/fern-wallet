@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { t } from '@fern/core/i18n';
+import { runAction } from '@fern/core/failures';
 import {
   CategoryEditSheet,
   CategoryRow,
@@ -146,14 +147,14 @@ export function CategoriesScreen(): ReactNode {
             title={item.category.name}
           />
         )}
-        onReordered={(items) => void screen.saveOrder(items)}
+        onReordered={(items) => runAction('reorder categories', screen.saveOrder(items))}
       />
 
       <CategoryEditSheet
         visible={screen.categoryModalVisible}
         category={null}
         onDismiss={() => screen.setCategoryModalVisible(false)}
-        onCreate={(data) => void screen.createCategory(data)}
+        onCreate={(data) => runAction('create category', screen.createCategory(data))}
         // Kotlin: `onEditCategory = { }` (the Categories screen only creates)
         onEdit={() => {}}
       />
@@ -163,7 +164,7 @@ export function CategoriesScreen(): ReactNode {
         onDismiss={() => screen.setSortModalVisible(false)}
         items={screen.sortOrderItems}
         selected={screen.sortOrder}
-        onSelect={(sortOrder) => void screen.sortBy(sortOrder)}
+        onSelect={(sortOrder) => runAction('sort categories', screen.sortBy(sortOrder))}
       />
     </Screen>
   );

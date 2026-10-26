@@ -132,13 +132,13 @@ const CREATE_FILE_MIME_TYPE = 'application/csv';
  * (Kotlin ignored it and shared the empty file).
  */
 export async function exportToCsv(): Promise<void> {
-  const uri = await createFile(`FernWalletExport_${fileTimestampNow()}.csv`, CREATE_FILE_MIME_TYPE);
-  if (uri == null) return;
-  if (!(await exportCsvToFile(uri))) {
+  const file = await createFile(`FernWalletExport_${fileTimestampNow()}.csv`, CREATE_FILE_MIME_TYPE);
+  if (file == null) return;
+  if (!(await exportCsvToFile(file.uri))) {
     showToast(t('export_failed', t('export_write_failed')));
     return;
   }
-  await shareFile(uri, 'text/csv');
+  await shareFile(file, 'text/csv');
 }
 
 /**
@@ -146,11 +146,11 @@ export async function exportToCsv(): Promise<void> {
  * brackets the export itself (after the file was created). A failed export shows a message (no "done", no share).
  */
 export async function backupData(onProgress: (exporting: boolean) => void): Promise<void> {
-  const uri = await createFile(`FernWalletBackup_${fileTimestampNow()}.zip`, CREATE_FILE_MIME_TYPE);
-  if (uri == null) return;
+  const file = await createFile(`FernWalletBackup_${fileTimestampNow()}.zip`, CREATE_FILE_MIME_TYPE);
+  if (file == null) return;
   onProgress(true);
   try {
-    await exportBackup(uri);
+    await exportBackup(file.uri);
   } catch (e) {
     // a backup that silently didn't happen is the worst outcome: say so (Kotlin only logged it)
     console.warn('[backup] export failed', e);
@@ -161,7 +161,7 @@ export async function backupData(onProgress: (exporting: boolean) => void): Prom
   }
   prefs.setBoolean(PrefKey.dataBackupCompleted, true);
   setDataBackupCompleted(true);
-  await shareFile(uri, 'application/zip');
+  await shareFile(file, 'application/zip');
 }
 
 /** Deletes every table's rows and all settings; the app gate then goes back to the start (disclaimer). */

@@ -26,6 +26,7 @@ import {
 import { useExchangeRatesScreen, type RateUi } from '../hooks/useExchangeRatesScreen';
 import { AddRateSheet, formatRate, RATE_DECIMALS } from './ExchangeRatesSheets';
 import { t } from '@fern/core/i18n';
+import { runAction } from '@fern/core/failures';
 
 type Item =
   | { readonly kind: 'header'; readonly key: string; readonly title: string }
@@ -106,7 +107,7 @@ export function ExchangeRatesScreen(): ReactNode {
               setRateToUpdate(item.rate);
               setEditOpen(true);
             }}
-            onRemove={item.manual ? () => void state.removeOverride(item.rate) : undefined}
+            onRemove={item.manual ? () => runAction('remove rate', state.removeOverride(item.rate)) : undefined}
           />
         );
     }
@@ -152,14 +153,14 @@ export function ExchangeRatesScreen(): ReactNode {
         decimals={RATE_DECIMALS}
         requirePositive
         onConfirm={(newRate) => {
-          if (rateToUpdate != null) void state.updateRate(rateToUpdate, newRate);
+          if (rateToUpdate != null) runAction('update rate', state.updateRate(rateToUpdate, newRate));
         }}
       />
       <AddRateSheet
         visible={addOpen}
         onDismiss={() => setAddOpen(false)}
         baseCurrency={state.baseCurrency}
-        onAdd={(rate) => void state.addRate(rate)}
+        onAdd={(rate) => runAction('add rate', state.addRate(rate))}
       />
     </Screen>
   );

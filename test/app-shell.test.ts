@@ -43,6 +43,11 @@ describe('app shell', () => {
     expect(go('fernwallet://add-transaction?add_transaction_type_extra=NOPE')).toBe('/');
     expect(go('fernwallet://root')).toBe('/');
     expect(go('fernwallet://')).toBe('/');
-    expect(go('/settings')).toBe('/settings');
+    // anything else (it could come from any app) or a malformed link goes to the start, never crashes
+    expect(go('/settings')).toBe('/');
+    expect(go('fernwallet://edit-transaction')).toBe('/');
+    expect(go('fernwallet://edit-planned?amount=abc')).toBe('/');
+    expect(go('fernwallet://add-transaction?add_transaction_type_extra=%E0')).toBe('/');
+    expect(go('fernwallet://showcase')).toBe(__DEV__ ? '/showcase' : '/');
   });
 });

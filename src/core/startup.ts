@@ -12,13 +12,14 @@
  * idempotent per JS runtime: a task that already opened the database leaves nothing to do here.
  */
 import { useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance, useColorScheme } from 'react-native';
 import { Theme } from '@fern/features/settings/data/settings';
 import { initStartDayOfMonth, setTheme, useAppContext } from '@fern/core/appContext';
 import { followAppGate } from '@fern/core/appGate';
 import { cleanUpLegacyWork } from '@fern/core/background/legacyWorkCleanup';
 import { openAppDatabase, queryScalar } from '@fern/core/db/database';
 import { connectQueryInvalidation } from '@fern/core/query';
+import { followClockChanges } from '@fern/core/clockChanges';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { followAppLock, useAppLock } from '@fern/features/app-lock/appLock';
 import { registerReminderRefresh } from '@fern/features/reminder/reminderRefreshTask';
@@ -42,11 +43,16 @@ export function startApp(): Promise<void> {
 async function runStart(): Promise<void> {
   const remindersEnabled = () => prefs.getBoolean(PrefKey.onboardingCompleted, false);
   connectQueryInvalidation();
+  followClockChanges();
   followAppGate();
   followAppLock();
   followTransactionReminders(remindersEnabled);
   cleanUpLegacyWork().catch((e: unknown) => console.warn('[startup] legacy work cleanup failed', e));
   await openAppDatabase();
+  // the saved theme before the splash screen hides (the first frame would show the default light theme)
+  await loadTheme(Appearance.getColorScheme() === 'dark').catch((e: unknown) =>
+    console.warn('[startup] theme load failed', e),
+  );
   if (remindersEnabled()) {
     scheduleTransactionReminders().catch((e: unknown) => console.warn('[startup] reminder scheduling failed', e));
     whenUnlocked(() =>
@@ -106,15 +112,15 @@ export function useAppStarted(): AppStart {
 }
 
 /**
- * The running theme (Kotlin `RootViewModel.start`): the saved one, else the system's; reloaded when the system theme
- * changes. Also puts the stored start day of the month into the app context. Returns the theme and whether the
+ * The running theme (Kotlin `RootViewModel.start`): the saved one, else the system's (first read during the app
+ * start, so the first frame after the splash screen has it); reloaded when the system theme changes. Also puts the stored start day of the month into the app context. Returns the theme and whether the
  * system is dark (for "follow the system" themes).
  */
 export function useAppTheme(): { theme: Theme; systemDark: boolean } {
   const systemDark = useColorScheme() === 'dark';
   const theme = useAppContext((s) => s.theme);
   useEffect(() => {
-    void loadTheme(systemDark);
+    loadTheme(systemDark).catch((e: unknown) => console.warn('[startup] theme load failed', e));
   }, [systemDark]);
   return { theme, systemDark };
 }

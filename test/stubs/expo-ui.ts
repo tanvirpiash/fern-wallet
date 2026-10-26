@@ -1,12 +1,15 @@
 /**
- * Expo UI-shell modules for unit tests (aliased in vitest.config.mts): `expo-status-bar`, `expo-font`,
- * `expo-splash-screen`. Fonts are "loaded" immediately.
+ * Expo UI-shell modules for unit tests (aliased in vitest.config.mts): `expo-status-bar`, `expo-navigation-bar`,
+ * `expo-font`, `expo-splash-screen`. Fonts are "loaded" immediately.
  */
 import { nothing } from './host';
 
 // expo-status-bar
 export const StatusBar = nothing('StatusBar');
 export function setStatusBarStyle(_style: string, _animated?: boolean): void {}
+
+// expo-navigation-bar
+export const NavigationBar = nothing('NavigationBar');
 
 // expo-font
 export function useFonts(_map: Record<string, unknown>): [boolean, Error | null] {

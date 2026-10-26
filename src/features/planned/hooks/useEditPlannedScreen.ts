@@ -29,6 +29,7 @@ import {
   type PlannedForm,
   type TransactionType,
 } from '../logic/editPlanned';
+import { actionFailed } from '@fern/core/failures';
 
 /** Kotlin `RecurringRuleModalData` (null = the rule sheet is closed). */
 export interface RecurringRuleDraft {
@@ -173,7 +174,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     setClosing(false);
   };
 
-  /** Kotlin `save(closeScreen = true)`: a silent no-op while invalid; failures are only logged. */
+  /** Kotlin `save(closeScreen = true)`: a silent no-op while invalid; a failure says so and lets the user try again. */
   const save = async (current: PlannedForm | null): Promise<void> => {
     if (current == null || !validatePlannedForm(current)) return;
     if (!startClosing()) return;
@@ -182,7 +183,7 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
       setSavedForm(savedKey(current));
       router.back();
     } catch (e) {
-      console.error(e); // e.printStackTrace()
+      actionFailed('save planned payment')(e);
       stopClosing();
     }
   };

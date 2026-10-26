@@ -7,7 +7,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { setTheme } from '@fern/core/appContext';
+import { setTheme, useAppContext } from '@fern/core/appContext';
 import type { TimePeriod } from '@fern/core/time/period';
 import { Routes } from '@fern/navigation/Screens';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
@@ -33,6 +33,7 @@ import {
 } from '../logic/homeActions';
 import { loadHome } from '../logic/loadHome';
 import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
+import { actionFailed } from '@fern/core/failures';
 
 const TABLES = [
   ACCOUNTS_TABLE,
@@ -54,10 +55,7 @@ const REVEAL_MS = 5000;
  */
 const useHomeUi = create(() => ({ upcomingExpanded: false, overdueExpanded: false, moreMenuExpanded: false }));
 
-const logFailure =
-  (what: string) =>
-  (e: unknown): void =>
-    console.error(`[home] ${what} failed`, e);
+const logFailure = (what: string): ((e: unknown) => void) => actionFailed(`home ${what}`);
 
 /** `value` for `ms` after `reveal()`, then back (timer cleared on unmount). */
 function useTemporaryReveal(ms: number): [boolean, () => void] {
@@ -90,6 +88,13 @@ export function useHomeScreen() {
     }, []),
   );
   const setPeriod = useCallback((p: TimePeriod) => setPeriodState((s) => ({ ...s, period: p })), []);
+  // the app-wide period changed while the tab is shown (a new day / device zone after a resume): follow it
+  const appPeriod = useAppContext((s) => s.selectedPeriod);
+  const [followedAppPeriod, setFollowedAppPeriod] = useState(appPeriod);
+  if (appPeriod !== followedAppPeriod) {
+    setFollowedAppPeriod(appPeriod);
+    setPeriod(appPeriod);
+  }
 
   const data = useQuery({
     queryKey: ['home', period, startDayOfMonth],

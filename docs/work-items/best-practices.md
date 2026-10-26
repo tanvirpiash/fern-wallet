@@ -1,0 +1,99 @@
+# Work item: React Native / Expo best-practices pass (2026-10-26)
+
+User request (2026-10-26): "go over my entire app; every implementation should follow best practices of React Native
+and Expo." Audit: five read-only reviews (app shell + config, design system, core platform, money feature screens,
+other feature screens), APIs checked against the installed `node_modules`; the key claims re-checked by hand.
+Baseline: `expo-doctor` 20/20, `expo install --check` up to date, React Compiler on (all 302 functions compile).
+
+Each batch: fix + tests, `bun run typecheck && bun run lint && bun run format:check && bun run test`, commit, tick
+the items here. Device-only checks go to STATUS "Open issues". User decisions in STATUS stay as they are.
+
+## Batch 1 — bugs users hit
+
+- [x] **Share after export never opens** (`core/files.ts` `createFile` → SAF `content://`; `expo-sharing` accepts
+      only `file://`, the error is swallowed). Settings → Export to CSV, Backup data, Report export. Write to a
+      `Paths.cache` file, copy to the picked folder, share the `file://` copy; toast when sharing fails.
+- [x] **Crash on bad deep links / render errors**: no `ErrorBoundary` anywhere; `+native-intent.tsx` passes unknown
+      paths through, `decodeURIComponent` unguarded; `Param` decoding throws during render (`routing.tsx:52`).
+      Root `ErrorBoundary` with a way home, allow-list routes in `redirectSystemPath`, `+not-found.tsx` → `/`,
+      expo-router `sitemap: false`.
+- [x] **Manual CSV import imports twice on a double tap** (`csvImportStore.continueImport` stays `Idle` until the
+      first progress). Guard + set `Processing` before the first await.
+- [x] **Import stuck on LOADING after an unexpected error** (`useImportScreen.uploadFile`, `importFile.ts:34-35`).
+- [x] **Stale "today" after the app resumes on a later day** (`staleTime: Infinity`, no AppState hook): on `active`,
+      when the day changed, invalidate all queries and move a "current month" period.
+- [x] **Device time zone frozen at JS start** (`ZoneId.systemDefault()` cached by `@js-joda/timezone`): read the
+      zone from `expo-localization` `getCalendars()`, re-check on `active`, same path as a Time zone setting change.
+- [x] **Loans don't refresh on exchange-rate changes**: add `EXCHANGE_RATES_TABLE` (and `TRANSACTIONS_TABLE` if
+      read) to the loans / loan-details queries.
+- [x] **Failed writes are silent** (Edit transaction / planned save, Transactions, Budgets, Categories, Loans,
+      `void promise` without catch): one helper = log + toast.
+- [x] **Deletes can pop two screens** (back during an awaited delete: Transactions, Loan details): closing guard.
+- [x] **Wrong theme flashes after the splash** (theme loaded after `ready`): load it during start.
+- [x] **Navigation bar follows the system theme, not the app's** (`expo-navigation-bar` installed, unused).
+
+## Batch 2 — slow taps / JS thread
+
+- [ ] **Exchange-rate sync on every Main focus** (`useMainScreen` → `startMain` → fetch + ~300-row upsert →
+      every totals query refetches): once per start / older than 12 h, skip unchanged rows, after the transition.
+- [ ] **`Tappable` on gesture-handler `Touchable`** (native ripple + `activeScale`, no JS round trip, no reanimated
+      mapper per row). Device check inside lists.
+- [ ] **Hidden sheets/dialogs run all hooks** (gesture handler + animated styles + a presence animation on mount):
+      thin outer gate, body mounted only while shown (Edit transaction mounts ~19 overlays).
+- [ ] **Title suggestions**: skip when the setting is off, debounce + sequence guard, one `GROUP BY` count query.
+- [ ] **Search**: debounce / `useDeferredValue`, filter one cached list, no blank-query full load on open.
+- [ ] **Per-row queries in history building** (`findTagsByIds` per row, `findRate` per amount): batch tags, cache
+      rates per load.
+- [ ] **Covered screens refetch on every write**: `subscribed: isFocused` for heavy screen queries.
+- [ ] **Main tabs remount on switch** (`FadeInView key={tab}`): keep both mounted.
+- [ ] **Edit transaction start**: one state update instead of three; open the amount sheet after `transitionEnd`.
+- [ ] **Home balance tap awaits a DB query before navigating** (`hasTransactions()`).
+- [ ] **IconPicker grid**: `windowSize` / batch size, `getItemLayout`.
+- [ ] **ProgressBar animates `width`**: animate `scaleX` with `transformOrigin: 'left'`.
+- [ ] **Skeletons: one pulse per list**, not one endless animation per block.
+- [ ] **Segmented thumb slides in on mount**: set without animation on first layout.
+- [ ] **ReorderRow re-sends gesture config each render**: stable per-row callbacks.
+- [ ] **Keyboard inset**: start from `Keyboard.metrics()`, subscribe only where needed.
+- [ ] **Money division at 1000 digits** (`decimal.ts`): DECIMAL128 (34) for `divPrecise`, bounded precision for `div`.
+- [ ] **`Intl` objects rebuilt per format call** (`format.ts`, `currency.ts`): cache per language.
+- [ ] **SQLite WAL + `synchronous = NORMAL`** at open.
+
+## Batch 3 — big files off the JS thread
+
+- [ ] Backup / restore / CSV import / export: async `File.bytes()` / `write()`, yield between phases and every N rows,
+      parse the backup JSON once (no text-level id remapping).
+- [ ] Drive upload / download via `File.upload` / `downloadFileAsync` (no base64 / heap copies).
+- [ ] Settings → Export to CSV: progress dialog + busy guard.
+- [ ] Backup reads in one transaction (consistent snapshot).
+- [ ] `clearCacheDir` deletes only our own temp files.
+
+## Batch 4 — accessibility
+
+- [ ] Row labels that hide content (`ListRow`, PeriodChooser rows, `TransactionRow`, account/category/loan cards).
+- [ ] Duplicate focus stops (`SwitchRow`, AccountEditSheet include row).
+- [ ] `DueSectionHeader` → `expanded`; scrim role; `header` role on titles; swatch labels; `TextField` label link;
+      exchange-rate reset button outside its row.
+
+## Batch 5 — config, deps, CI, types
+
+- [ ] `blockedPermissions`: storage/media permissions from expo-file-system / expo-screen-capture,
+      `DETECT_SCREEN_CAPTURE`, `USE_FINGERPRINT`; drop redundant entries.
+- [ ] Unused deps: `expo-clipboard`, `expo-intent-launcher`, `expo-web-browser`, `react-dom` (keep `expo-navigation-bar`
+      if batch 1 uses it); `expo-status-bar` plugin entry without props.
+- [ ] `withFernAndroid.js`: throw when a signing regex doesn't match; CI checks the APK certificate SHA-1.
+- [ ] CI: run `expo-doctor` + `expo install --check`; pin third-party actions to SHAs.
+- [ ] Typed routes (or a test mapping `Routes` to route files); `noUncheckedIndexedAccess`; `lib` without `dom`.
+- [ ] `.value` → `.get()/.set()` in worklets (consistency).
+- [ ] Drive auto-backup "retried by the system" comment is wrong (expo-background-task ignores the result).
+- [ ] Reminder refresh task needs network (shared worker) → STATUS open issue.
+- [ ] SAF folder grants accumulate (one persisted grant per export).
+- [ ] Drive consent retry unbounded when the scope isn't granted.
+
+## User decisions (2026-10-26) — in batch 1
+
+- [x] **Recents thumbnail**: `FLAG_SECURE` on the whole time the app lock is enabled (set at start / on enable,
+      cleared on disable); screenshots are blocked while the lock is on. Replaces the async set on blur.
+- [x] **Cover on leave**: with the lock enabled, a plain cover (leaf logo) is drawn as soon as the app goes to the
+      background; on return it becomes the lock screen or disappears.
+- [x] **Restore keeps this phone's lock setting**: a backup's `lockApp` is not restored (turning the lock on stays in
+      Settings, with its confirmation).

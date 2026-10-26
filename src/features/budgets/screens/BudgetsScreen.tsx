@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { t } from '@fern/core/i18n';
+import { runAction } from '@fern/core/failures';
 import { MissingRatesBanner, ReorderItemLabel, ReorderSheet } from '@fern/fern/components';
 import {
   Card,
@@ -101,15 +102,15 @@ export function BudgetsScreen(): ReactNode {
             subtitle={determineBudgetType(parseCategoryIds(item.budget).length)}
           />
         )}
-        onReordered={(newOrder) => void screen.reorder(newOrder)}
+        onReordered={(newOrder) => runAction('reorder budgets', screen.reorder(newOrder))}
       />
 
       <BudgetEditSheet
         modal={screen.budgetModal}
         onDismiss={screen.closeBudgetModal}
-        onCreate={(data) => void screen.createBudget(data)}
-        onEdit={(budget) => void screen.editBudget(budget)}
-        onDelete={(budget) => void screen.deleteBudget(budget)}
+        onCreate={(data) => runAction('create budget', screen.createBudget(data))}
+        onEdit={(budget) => runAction('edit budget', screen.editBudget(budget))}
+        onDelete={(budget) => runAction('delete budget', screen.deleteBudget(budget))}
       />
     </Screen>
   );

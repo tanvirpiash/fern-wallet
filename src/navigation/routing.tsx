@@ -141,3 +141,22 @@ export function useBackHandler(onBack: () => boolean): void {
     }, []),
   );
 }
+
+/**
+ * For work that ends by leaving the screen (a delete, then `router.back()`): while it runs, hardware back is ignored,
+ * so a back press meanwhile doesn't pop this screen and the work's own `router.back()` the one below it too.
+ *
+ *   const holdBack = useHoldBack();
+ *   await holdBack(deleteAccount(id));
+ *   router.back();
+ */
+export function useHoldBack(): <T>(work: Promise<T>) => Promise<T> {
+  const running = useRef(0);
+  useBackHandler(() => running.current > 0);
+  return (work) => {
+    running.current++;
+    return work.finally(() => {
+      running.current--;
+    });
+  };
+}

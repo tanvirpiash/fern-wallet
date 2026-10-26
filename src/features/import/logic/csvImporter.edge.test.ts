@@ -235,6 +235,16 @@ describe('CSV import edge cases', () => {
     expect(useCsvImport.getState().status).toMatchObject({ _tag: 'Result', importResult: { transactionsImported: 0 } });
   });
 
+  it('a second Continue while the import runs does nothing (rows are not imported twice)', async () => {
+    useCsvImport.setState({
+      csv: rows(HEADER, ['15/01/2023 10:00', 'Cash', 'Expense', '5', '', '', 'Food', 'Once']),
+      mappings: MAPPINGS,
+    });
+    await Promise.all([continueImport(), continueImport()]);
+    expect(await transactions()).toHaveLength(1);
+    expect(useCsvImport.getState().status).toMatchObject({ _tag: 'Result', importResult: { transactionsImported: 1 } });
+  });
+
   it('imports 20 000 rows in reasonable time (one write transaction)', async () => {
     const lines = Array.from({ length: 20_000 }, (_, i) => [
       '15/01/2023 10:00',

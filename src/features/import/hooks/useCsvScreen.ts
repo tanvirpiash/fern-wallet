@@ -31,6 +31,7 @@ import {
   parseTransactionType,
 } from '../logic/parseFields';
 import { parseStatus, SAMPLE_SIZE } from '../logic/parseStatus';
+import { runAction } from '@fern/core/failures';
 
 export type MappingStatuses = Record<MappingField, MappingStatus>;
 
@@ -106,9 +107,12 @@ export function useCsvScreen(launchedFromOnboarding: boolean) {
     continueEnabled,
 
     pickFile: (): void => {
-      void pickFile().then((uri) => {
-        if (uri != null) filePicked(uri);
-      });
+      runAction(
+        'read CSV file',
+        pickFile().then((uri) => {
+          if (uri != null) filePicked(uri);
+        }),
+      );
     },
     mapColumn,
     setMetadata,

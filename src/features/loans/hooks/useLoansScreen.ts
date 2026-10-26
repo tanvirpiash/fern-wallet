@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { LocalDateTime } from '@js-joda/core';
 import { useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
 import { LOANS_TABLE } from '../data/loans';
@@ -18,21 +19,26 @@ import { LoanModalData } from '../logic/modals';
 import { pickLoanDate, pickLoanTime } from './loanDateTime';
 import { nowInstant, toUTC } from '@fern/core/time/clock';
 import { defaultFiatCurrencyCode } from '@fern/core/money/currency';
+import { runAction } from '@fern/core/failures';
 
 export enum LoanTab {
   PENDING = 'PENDING',
   COMPLETED = 'COMPLETED',
 }
 
-/** Fire-and-forget like Kotlin's `viewModelScope.launch`: failures are logged. */
+/** Fire-and-forget like Kotlin's `viewModelScope.launch`: a failure is logged and shown. */
 function launch(work: Promise<unknown>): void {
-  work.catch((e: unknown) => console.error(e));
+  runAction('loans', work);
 }
 
 export function useLoansScreen() {
   const query = useQuery({
     queryKey: ['loans'],
-    meta: { tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE], settings: true },
+    // amounts are converted to the base currency: exchange rates too
+    meta: {
+      tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE, EXCHANGE_RATES_TABLE],
+      settings: true,
+    },
     queryFn: loadLoans,
   });
   const data = query.data;

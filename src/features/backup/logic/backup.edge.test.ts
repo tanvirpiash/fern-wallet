@@ -95,10 +95,22 @@ describe('backup import edge cases', () => {
     expect(prefs.getBoolean(PrefKey.showNotifications, true)).toBe(false);
   });
 
-  it('replaces the settings row and app settings that the backup has', async () => {
+  it('replaces the settings row and app settings that the backup has, except the app lock', async () => {
     await seedExisting();
     await importText('settings.json', backupJson());
     expect((await findAllSettings()).map((it) => [it.name, it.currency])).toEqual([['Backup', 'EUR']]);
+    // the backup has the lock off: this phone's setting (on) stays (turning it on asks for the fingerprint)
+    expect(prefs.getBoolean(PrefKey.lockApp, false)).toBe(true);
+  });
+
+  it('a backup with the app lock on does not turn it on (that asks for the fingerprint in Settings)', async () => {
+    prefs.setBoolean(PrefKey.lockApp, false);
+    await importText(
+      'locked.json',
+      backupJson((d) => {
+        d.sharedPrefs = { lock_app: 'true' };
+      }),
+    );
     expect(prefs.getBoolean(PrefKey.lockApp, true)).toBe(false);
   });
 

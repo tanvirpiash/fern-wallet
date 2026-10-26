@@ -50,6 +50,7 @@ export function setClock(override: ClockOverride): void {
 export function resetClock(): void {
   nowFn = systemNow;
   zoneOverride = null;
+  refreshedDeviceZone = null;
 }
 
 // ---------------------------------------------------------------- zone
@@ -64,9 +65,25 @@ export function parseZoneId(id: string | null | undefined): ZoneId | null {
   }
 }
 
-/** The device's time zone. */
+/**
+ * The device zone read again by `refreshDeviceZone()`. js-joda's `ZoneId.systemDefault()` is the zone at app start
+ * (`@js-joda/timezone` reads it once when it loads), so a device that moved to another zone needs a fresh read.
+ */
+let refreshedDeviceZone: ZoneId | null = null;
+
+/** The device's time zone (at app start, or as read again on the last `refreshDeviceZone()`). */
 export function deviceZone(): ZoneId {
-  return ZoneId.systemDefault();
+  return refreshedDeviceZone ?? ZoneId.systemDefault();
+}
+
+/** Reads the device's zone from the system again (back in the foreground: the user may have travelled); true when it changed. */
+export function refreshDeviceZone(): boolean {
+  const before = deviceZone();
+  const current = parseZoneId(getCalendars()[0]?.timeZone);
+  if (current == null) return false;
+  refreshedDeviceZone = current;
+  // the same zone may be spelled differently (`Z` / `UTC`)
+  return current.normalized().id() !== before.normalized().id();
 }
 
 /** The device zone's IANA id for texts ("Asia/Dhaka"); the localization module's id when js-joda only knows "SYSTEM". */

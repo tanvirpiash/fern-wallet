@@ -36,6 +36,7 @@ import {
 } from '../logic/transactionsActions';
 import { useShowAccountColors } from './useShowAccountColors';
 import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
+import { useHoldBack } from '@fern/navigation/routing';
 
 const TABLES = [
   ACCOUNTS_TABLE,
@@ -91,6 +92,7 @@ function useSelectedPeriod(): [PeriodState, (period: TimePeriod) => void] {
 }
 
 export function useTransactionsScreen(target: TransactionsTarget) {
+  const holdBack = useHoldBack();
   const [{ period, startDayOfMonth }, setPeriod] = useSelectedPeriod();
   const showAccountColors = useShowAccountColors();
 
@@ -224,14 +226,14 @@ export function useTransactionsScreen(target: TransactionsTarget) {
       if (accountId != null) {
         const moveLoansToId = moveLoansTo?.id ?? null;
         try {
-          await deleteAccount(accountId, moveLoansToId);
+          await holdBack(deleteAccount(accountId, moveLoansToId));
         } catch (e) {
           // e.g. a loan added meanwhile (nowhere to move it): nothing was deleted
           console.error(e);
           showToast(t('account_delete_failed'));
           return;
         }
-      } else if (categoryId != null) await deleteCategory(categoryId);
+      } else if (categoryId != null) await holdBack(deleteCategory(categoryId));
       else return;
       router.back();
     },

@@ -163,8 +163,13 @@ export function useColorScheme(): 'light' | 'dark' | null {
   return 'light';
 }
 
+export const Appearance = {
+  getColorScheme: (): 'light' | 'dark' | null => 'light',
+};
+
 export default {
   ActivityIndicator,
+  Appearance,
   AppState,
   BackHandler,
   Dimensions,

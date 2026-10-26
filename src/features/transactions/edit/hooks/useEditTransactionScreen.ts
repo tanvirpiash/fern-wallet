@@ -70,6 +70,7 @@ import {
   today,
 } from '@fern/core/time/clock';
 import { pickDateOfInstant, pickTime } from '@fern/core/time/pickers';
+import { actionFailed, runAction } from '@fern/core/failures';
 
 /** Kotlin `tagSearchDebounceTimeInMills` */
 const TAG_SEARCH_DEBOUNCE_MS = 500;
@@ -365,7 +366,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     return true;
   };
 
-  /** Add / Save: validates, saves and (`close`) closes the screen, once; failures are only logged. */
+  /** Add / Save: validates, saves and (`close`) closes the screen, once; a failure says so and lets the user try again. */
   const save = (close: boolean = true): void => {
     if (!validate()) return;
     if (close && !startClosing()) return;
@@ -374,7 +375,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         await persist();
         if (close) closeScreen();
       } catch (e) {
-        console.error(e); // e.printStackTrace()
+        actionFailed('save transaction')(e);
         if (close) stopClosing();
       }
     })();
@@ -383,7 +384,8 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
   /** Runs an action that ends by closing the screen, once; a failure lets the user try again. */
   const closingAction = (work: () => Promise<void>): void => {
     if (!startClosing()) return;
-    launch(
+    runAction(
+      'transaction action',
       work().catch((e: unknown) => {
         stopClosing();
         throw e;
