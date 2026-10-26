@@ -37,7 +37,7 @@ export function ChoosePathStep({
           tone="surface"
           icon={Icons.Import}
           title={t('import_backup_file')}
-          subtitle={capitalizeLocal(t('from_ivy_or_another_app'))}
+          subtitle={capitalizeLocal(t('from_backup_or_another_app'))}
           onPress={onStartImport}
         />
         <PathCard
