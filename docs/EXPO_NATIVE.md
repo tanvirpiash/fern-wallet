@@ -6,11 +6,11 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
 
 ## Stack
 - **No Effect, no DI:** `async`/`await`, `try`/`catch`, plain functions and ES modules (the Effect/Hilt runtime is gone
-  since phase C). **App start:** `src/app/_layout.tsx` + `@ivy/core/startup` (`startApp()`: followers, database open,
+  since phase C). **App start:** `src/app/_layout.tsx` + `@fern/core/startup` (`startApp()`: followers, database open,
   reminders; `useAppTheme()`); headless background tasks open what they need themselves (`openAppDatabase()` is
   idempotent). Background tasks (`expo-background-task`, defined at module scope via `index.ts`): Drive auto-backup
   and the daily reminder refresh (the reminder schedule covers 14 evenings; the task keeps it rolling).
-- **Database:** `@ivy/core/db/database` — `queryAll` / `queryFirst` / `queryScalar` / `queryColumn` for reads,
+- **Database:** `@fern/core/db/database` — `queryAll` / `queryFirst` / `queryScalar` / `queryColumn` for reads,
   `execute` / `executeMany` / `clearTables` / `transaction` for writes (serialized; they announce the changed table).
   SQL is the Kotlin `@Query` text **verbatim** with `:name` params (lists expand). Never open another connection.
   A flow that writes more than one row / table (delete with its dependents, loan + its transaction, an import) runs
@@ -26,22 +26,22 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   in dev / tests (`__DEV__`, vitest) anywhere inside `fn` (V8 async stack traces); otherwise once it has waited 10 s
   on a transaction that ran no statement meanwhile (a long import that keeps writing never trips it; tests use 1.5 s,
   `configureTransactionChecks`). A `tx` used after its transaction ended throws. Migrations run synchronously at open.
-- **Settings:** `@ivy/core/storage/prefs` (`prefs.getBoolean(PrefKey.x, false)`) and
-  `@ivy/core/storage/jsonStore` (`appDataStore`) — same keys/format as before (existing installs).
+- **Settings:** `@fern/core/storage/prefs` (`prefs.getBoolean(PrefKey.x, false)`) and
+  `@fern/core/storage/jsonStore` (`appDataStore`) — same keys/format as before (existing installs).
 - **Screen state:** one `useXxxScreen()` hook per screen (`src/features/<f>/hooks/`):
   - DB-backed data → TanStack Query: `useQuery({ queryKey, meta: { tables: ['accounts', …] }, queryFn })`. Every
-    write to a listed table refetches the query (`@ivy/core/query`), so screens never refresh by hand. Settings-backed
+    write to a listed table refetches the query (`@fern/core/query`), so screens never refresh by hand. Settings-backed
     queries: `meta: { settings: true }`. `staleTime` is Infinity (invalidation-driven).
   - UI-local state (search text, open sheets, form drafts) → `useState` / `useReducer` in the hook.
   - App-wide state → a small zustand store in `src/core/` (see `appGate.ts`).
   - Actions are plain `async` functions returned by the hook; validation failures → `showToast(msg)`
-    (`@ivy/core/toast`).
+    (`@fern/core/toast`).
 - **Screens** are plain function components (no `composable`, no MobX, no `screenScopedViewModel`); route files in
   `src/app/` render them directly — **no `RestartOnFocus`** (Query keeps data fresh). Keep the Fern UI design as is.
-- **Texts:** `t('key', …args)` from `@ivy/core/i18n`. **Navigation:** `router` + `Routes` (`src/navigation/Screens.ts`).
+- **Texts:** `t('key', …args)` from `@fern/core/i18n`. **Navigation:** `router` + `Routes` (`src/navigation/Screens.ts`).
 - **Dates:** js-joda stays (`LocalDateTime`/`Instant`); DB columns hold epoch millis — `LocalDateTime` columns are
-  UTC-based (`localDateTimeToEpochMilli` / `epochMilliToLocalDateTime` in `@ivy/core/time/dbTime`), `Instant`
-  columns are plain epoch millis. "Now", zone conversion, texts and periods are plain functions: `@ivy/core/time/clock`
+  UTC-based (`localDateTimeToEpochMilli` / `epochMilliToLocalDateTime` in `@fern/core/time/dbTime`), `Instant`
+  columns are plain epoch millis. "Now", zone conversion, texts and periods are plain functions: `@fern/core/time/clock`
   (`nowInstant()`, `today()`, `toLocalDateTime(instant)`, `toUTC(localDateTime)`; tests pin it with `setClock`),
   `…/format` (`formatDateTime(dt, { weekDay, time })`), `…/period` (`TimePeriod`, `toRange`, `toDisplayShort`);
   native dialogs are awaitable: `await pickDate({ initial })` / `pickTime()` (`…/pickers`, null = cancelled).
@@ -57,17 +57,17 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   (the repeated hour of a fall-back day) gets its UTC offset appended ("2024-11-03T01:30:00-07:00" / "…-08:00", zero
   = "+00:00"; user decision 2026-10-25), so both Fern importers read each 01:30 back to its own moment while other
   apps still read every other date. Planned payments are
-  upcoming from today 00:00, overdue before it, on every screen (`isDueUpcoming` / `isDueOverdue`). A setting change refetches every query (`@ivy/core/query`), moves a
+  upcoming from today 00:00, overdue before it, on every screen (`isDueUpcoming` / `isDueOverdue`). A setting change refetches every query (`@fern/core/query`), moves a
   current-month selection (`updateTimeZone` in `appContext`) and reschedules the reminders. Tests pin the zone with
   `setClock({ zone })` or `test/timeZoneScenarios.ts` (incl. setting ≠ device). **Money:** amounts are `number` (DB `REAL`); calculations that the Kotlin code did
-  with `BigDecimal` use `Money` (`@ivy/core/money/decimal`: value + scale, HALF_EVEN division); amount texts:
-  `@ivy/core/money/format` (`formatAmount(x, code)`), currencies: `@ivy/core/money/currency`. Money rules beyond Kotlin
+  with `BigDecimal` use `Money` (`@fern/core/money/decimal`: value + scale, HALF_EVEN division); amount texts:
+  `@fern/core/money/format` (`formatAmount(x, code)`), currencies: `@fern/core/money/currency`. Money rules beyond Kotlin
   (2026-10-25): conversions divide with `Money.divPrecise` (34 digits; Kotlin's `/` kept the dividend's scale), sums
   of user amounts that decide a state (exceeded, paid off, remaining) use `exactSum` (no 0.30000000000000004), a state
   like "exceeded" needs at least one displayed cent (`displaysAsZero`), amount texts never show "-0.00", the keypad
   computes in decimal.
   - **Missing exchange rate (user decision 2026-10-25):** an amount that can't be converted to the base currency is
-    LEFT OUT of every total, never counted 1:1 — `exchangeOrZero` (`@ivy/core/money/exchange`) and the deprecated
+    LEFT OUT of every total, never counted 1:1 — `exchangeOrZero` (`@fern/core/money/exchange`) and the deprecated
     helpers (`exchange-rates/logic/exchangeRates`: `amountInBaseCurrency` / `convertAmount` return null) agree. Totals
     take an optional `missing: MissingRates` set and note the currency (`recordMissingRate` / `noteMissingRate`; a zero
     amount or a blank code notes nothing); every screen loader returns `missingCurrencies` (sorted) — only from the
@@ -77,7 +77,7 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
     transactions it can't convert (and reports them). A transfer between two currencies with no stored rate starts
     with an empty rate: Save is disabled (toast if forced) until the user sets one.
   - **Currency decimals (user decision 2026-10-25):** `decimalPlaces(code)` = the ISO 4217 minor units (table in
-    `@ivy/core/money/currency`: JPY/KRW/VND… 0, most 2, KWD/BHD/JOD/OMR/TND/LYD/IQD 3; crypto 18, unknown 2).
+    `@fern/core/money/currency`: JPY/KRW/VND… 0, most 2, KWD/BHD/JOD/OMR/TND/LYD/IQD 3; crypto 18, unknown 2).
     `formatAmount` shows them (HALF_EVEN; stored values never change: 1,234.5 JPY shows "1,234"), the keypad accepts
     them (no decimal key for 0), converted amounts are rounded HALF_EVEN to the target currency's decimals when saved
     (transfer `toAmount`, loan record `convertedAmount`). Codes are normalized first (" jpy " = JPY).
@@ -126,11 +126,11 @@ Shared tables live in the feature that owns them (`accounts`, `categories`, `tra
 
 ## App-wide state
 - App-wide session state (selected period, start day of month, running theme, backup flag) is the zustand store
-  `@ivy/core/appContext` (`useAppContext((s) => s.selectedPeriod)` in components, `useAppContext.getState()` anywhere).
+  `@fern/core/appContext` (`useAppContext((s) => s.selectedPeriod)` in components, `useAppContext.getState()` anywhere).
 
 ## Animations
 - **No Reanimated layout animations** (`entering=`, `exiting=`, `layout={…}`): on the emulator they sometimes never
   start and leave content at opacity 0 (CI walks runs 13/16/22). Use explicit shared values (`useSharedValue` +
-  `withTiming`/`withSpring` + `useAnimatedStyle`) — for a mount fade use `FadeInView` from `@ivy/fern/ui`.
+  `withTiming`/`withSpring` + `useAnimatedStyle`) — for a mount fade use `FadeInView` from `@fern/fern/ui`.
 - Close a `Sheet` (it's a `Modal`) before navigating away from it; a Modal left open on a covered (frozen) screen
   doesn't come back intact.

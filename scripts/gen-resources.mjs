@@ -4,7 +4,7 @@
  * `src/`, e.g. the import-source logos) to `assets/drawable/`. Category / account icons are Lucide glyphs
  * (`src/fern/ui/itemIcons.ts`), so no vector drawables are generated any more.
  *
- *   bun scripts/gen-resources.mjs [path-to-kotlin-project]
+ *   bun scripts/gen-resources.mjs <path-to-kotlin-project>   (or KOTLIN_APP_DIR=<path>)
  *
  * Resource precedence mirrors the Android resource merger: a module overrides the modules it
  * depends on. Order in MODULE_PRIORITY is lowest -> highest.
@@ -13,7 +13,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SRC = path.resolve(process.argv[2] ?? path.join(ROOT, '..'));
+const kotlinDir = process.argv[2] ?? process.env.KOTLIN_APP_DIR;
+if (!kotlinDir) throw new Error('usage: bun scripts/gen-resources.mjs <path-to-kotlin-project>');
+const SRC = path.resolve(kotlinDir);
 const OUT_ASSETS = path.join(ROOT, 'assets');
 
 const MODULE_PRIORITY = ['shared/ui/core', 'temp/old-design', 'temp/legacy-code', 'feature', 'app'];
@@ -29,8 +31,7 @@ function priorityOf(file) {
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'build' || e.name === 'node_modules' || e.name === 'fern-wallet-expo' || e.name.startsWith('.'))
-      continue;
+    if (e.name === 'build' || e.name === 'node_modules' || e.name.startsWith('.')) continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out);
     else out.push(p);

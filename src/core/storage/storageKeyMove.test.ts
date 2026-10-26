@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // The old item names are the storage format of installs up to v1.4.1.
 const OLD_PREFS = 'prefs:ivy_wallet_prefs:';
 const OLD_DATA_STORE = 'datastore:ivy_wallet_datastore_v1';
+const isOld = (key: string): boolean => key.startsWith(OLD_PREFS) || key === OLD_DATA_STORE;
 
 type KvStore = typeof import('expo-sqlite/kv-store').default;
 
@@ -45,7 +46,7 @@ describe('moving the settings to their Fern item names (installs up to v1.4.1)',
     expect(prefs.getInt(PrefKey.startDateOfMonth, 1)).toBe(5);
     expect(appDataStore.get('legal_accepted')).toBe(true);
     expect(readDriveBackupSettings()).toMatchObject({ connected: true, accountEmail: 'me@example.com' });
-    expect(storage.getAllKeysSync().filter((k) => k.includes('ivy'))).toEqual([]);
+    expect(storage.getAllKeysSync().filter(isOld)).toEqual([]);
     expect(storage.getItemSync('prefs:other_file:kept')).toBe('{"t":"b","v":true}');
   });
 
@@ -66,7 +67,7 @@ describe('moving the settings to their Fern item names (installs up to v1.4.1)',
     moveOldStorageKeys();
     expect(storage.getItemSync('prefs:fern_wallet_prefs:time_zone')).toBe('{"t":"s","v":"Asia/Dhaka"}');
     expect(storage.getItemSync('datastore:fern_wallet_datastore_v1')).toContain('me@example.com');
-    expect(storage.getAllKeysSync().filter((k) => k.includes('ivy'))).toEqual([]);
+    expect(storage.getAllKeysSync().filter(isOld)).toEqual([]);
   });
 
   it('nothing to move: new and already moved installs are left alone', async () => {

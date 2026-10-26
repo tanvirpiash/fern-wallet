@@ -1,6 +1,6 @@
 /**
  * Fern domain components — import everything from `@fern/fern/components`. Built only from `@fern/fern/ui` primitives;
- * they take plain props (data models + callbacks) and never read ViewModels. See docs/porting/DESIGN.md.
+ * they take plain props (data models + callbacks) and never read ViewModels. See docs/DESIGN.md.
  */
 export * from './accounts';
 export * from './amount';

@@ -1,7 +1,7 @@
-# Fern domain components (`@ivy/fern/components`)
+# Fern domain components (`@fern/fern/components`)
 
 Built in iteration 4, step 1 (`src/fern/components/**`, showcase `src/fern/showcase/DomainShowcase.tsx`). Plain
-function components on RN + `@ivy/fern/ui` + the feature models / `@ivy/core` helpers. They take data models and
+function components on RN + `@fern/fern/ui` + the feature models / `@fern/core` helpers. They take data models and
 callbacks and never read a screen hook (`useXxxScreen()`); the screen wires them. Read the source for details. This is
 the API summary.
 
@@ -20,7 +20,7 @@ interface TransactionRowProps {
   onPress?: (t: TransactionItem) => void;            // only fires when the account still exists (Kotlin)
   onPayOrGet?: (t) => void; onSkip?: (t) => void;    // buttons shown when dueDate != null && dateTime == null
   onAccountPress?: (a: Account) => void; onCategoryPress?: (c: Category) => void;
-  groupPosition?: GroupPosition /* from @ivy/fern/ui, default 'single' */; style?;
+  groupPosition?: GroupPosition /* from @fern/fern/ui, default 'single' */; style?;
 }
 interface DateDividerRowProps { date: LocalDate; income: number; expenses: number; baseCurrency: string; first?: boolean; style? }
 interface DueSectionData { trns: readonly TransactionItem[]; expanded: boolean; income: number; expenses: number }  // readonly
@@ -96,10 +96,10 @@ Prop types are exported as `XxxProps` (`AccountPickerProps<A>` etc.). `CategoryP
 Data: `ICON_SECTIONS: readonly IconSection[]`, `COLOR_SECTIONS: readonly ColorSection[]`,
 `ALL_ITEM_COLORS`, `DEFAULT_ITEM_COLOR`, `sameArgb(a, b)` (ignores signed/unsigned).
 
-Icons (`data/icons.ts` + `@ivy/fern/ui` `itemIcons.ts`): every icon is a Lucide glyph drawn by `ItemIcon` (one glyph
+Icons (`data/icons.ts` + `@fern/fern/ui` `itemIcons.ts`): every icon is a Lucide glyph drawn by `ItemIcon` (one glyph
 size per tile size). `IconPicker` has a search field (`searchIconSections(query)`: every word must match the label,
 the value, the glyph name, a keyword or the section title) over `ICON_SECTIONS`, in this order:
-- the Kotlin picker's sections (`ivyIcons()`): "Ivy" (the 74 `ic_custom_*` names, unchanged), then the `ic_vue_*`
+- the Kotlin picker's sections: "Classic" (the 74 `ic_custom_*` names, unchanged), then the `ic_vue_*`
   sections without Brands and Crypto (no logos in Lucide) and without entries whose glyph is already shown;
 - Fern's extra sections (Food & drink, Shopping & personal care, Transport & vehicles, Home & utilities, Bills &
   subscriptions, Health & medical, Family & kids, Pets & animals, Education & work, Finance & currencies, Travel &
@@ -107,7 +107,7 @@ the value, the glyph name, a keyword or the section title) over `ICON_SECTIONS`,
   `lucide:<glyph>` values.
 
 The picked value is stored as is (`iconAsset` keeps `lucide:*`). Kotlin names keep drawing for stored data
-(`IVY_ICON_GLYPHS`: the 80 `ic_custom_*` names incl. ada/btc/doge/eth/xrp/transfer; `IVY_VUE_ICON_GLYPHS`: all 305
+(`CUSTOM_ICON_GLYPHS`: the 80 `ic_custom_*` names incl. ada/btc/doge/eth/xrp/transfer; `VUE_ICON_GLYPHS`: all 305
 `ic_vue_*` names, brands/crypto → generic glyphs); unknown values draw the `fallback`. `iconLabel(value)` is the
 readable name (a11y label of a picker tile: `Order food 2`, `Shopping cart`). `itemGlyphName(value)` /
 `itemIconGlyph(value)` resolve a value (Kotlin normalization: spaces removed, lower case).
@@ -116,8 +116,8 @@ readable name (a11y label of a picker tile: `Order food 2`, `Shopping cart`). `i
 ```ts
 interface PeriodChooserProps { visible; onDismiss; period: TimePeriod|null; onSelect: (p: TimePeriod) => void }
 ```
-Kotlin `ChoosePeriodModal` logic 1:1 (month, from/to via `pickDate` of `@ivy/core/time/pickers`, last N, all time). On Set
-it calls `setSelectedPeriod(p)` (`@ivy/core/appContext`), closes, then `onSelect`. Wire `onSelect={s.setPeriod}`.
+Kotlin `ChoosePeriodModal` logic 1:1 (month, from/to via `pickDate` of `@fern/core/time/pickers`, last N, all time). On Set
+it calls `setSelectedPeriod(p)` (`@fern/core/appContext`), closes, then `onSelect`. Wire `onSelect={s.setPeriod}`.
 
 ## AmountSheet (`amount.tsx`)
 ```ts
@@ -166,7 +166,7 @@ All fields are inputs: radius `m`, `surfaceAlt`, padding `l`, at least `fieldHei
 ```ts
 ```
 Used by the account/category edit sheets and the loan / loan-record sheets. The screen opens the native pickers
-(`pickDate` / `pickTime` of `@ivy/core/time/pickers`, usually through its hook).
+(`pickDate` / `pickTime` of `@fern/core/time/pickers`, usually through its hook).
 
 ## ReorderSheet (`reorder.tsx`)
 ```ts
@@ -180,17 +180,17 @@ the index as the order number.
 ## Other
 `useOpenSession(visible): number` (key a form so each opening starts from the props). `useStickyValue<T>(value: T|null)`
 (the last non-null value: a hook-driven sheet whose `modal` turns null keeps its content while it animates out; key its
-body by `data.id`, e.g. `LoanEditSheet`). Time/money/text formatting comes from `@ivy/core/time/*`,
-`@ivy/core/money/*`, `@ivy/core/text`; strings from `t()` (`@ivy/core/i18n`).
+body by `data.id`, e.g. `LoanEditSheet`). Time/money/text formatting comes from `@fern/core/time/*`,
+`@fern/core/money/*`, `@fern/core/text`; strings from `t()` (`@fern/core/i18n`).
 
 ## Data type sources
-`Account` `@ivy/features/accounts/data/accounts` · `Category` `@ivy/features/categories/data/categories` · `Tag`
-`@ivy/features/tags/data/tags` · `TransactionItem`/`HistoryItem`/`DateDivider` (+ `isTransaction`/`isDateDivider`)
-`@ivy/features/transactions/logic/transactionItem` · `AccountTabItem` (= `AccountData` of `logic/balance`)
-`@ivy/features/accounts/logic/accountsTab` · `CategoryData` `@ivy/features/categories/logic/categoryList` ·
-`DisplayLoan` `@ivy/features/loans/logic/loanList` · `TimePeriod` `@ivy/core/time/period` · `CurrencyInfo`
-`@ivy/core/money/currency` · `CreateAccountData` `@ivy/features/accounts/logic/accountCreator` · `CreateCategoryData`
-`@ivy/features/categories/logic/categoryCreator` · `LocalDate`/`LocalDateTime` `@js-joda/core`.
+`Account` `@fern/features/accounts/data/accounts` · `Category` `@fern/features/categories/data/categories` · `Tag`
+`@fern/features/tags/data/tags` · `TransactionItem`/`HistoryItem`/`DateDivider` (+ `isTransaction`/`isDateDivider`)
+`@fern/features/transactions/logic/transactionItem` · `AccountTabItem` (= `AccountData` of `logic/balance`)
+`@fern/features/accounts/logic/accountsTab` · `CategoryData` `@fern/features/categories/logic/categoryList` ·
+`DisplayLoan` `@fern/features/loans/logic/loanList` · `TimePeriod` `@fern/core/time/period` · `CurrencyInfo`
+`@fern/core/money/currency` · `CreateAccountData` `@fern/features/accounts/logic/accountCreator` · `CreateCategoryData`
+`@fern/features/categories/logic/categoryCreator` · `LocalDate`/`LocalDateTime` `@js-joda/core`.
 
 ## Design-system additions (consistency pass)
 `IconTile` (app icon in a tinted tile, s 32 / m 40 / l 52, `tone`, `round`, `filled`), `SwitchRow`, `ListRow titleLines`,
@@ -198,7 +198,7 @@ body by `data.id`, e.g. `LoanEditSheet`). Time/money/text formatting comes from 
 `Chip accessibilityLabel`, `ItemIcon background`, `tileRadius(size)`, `fieldHeight`, `space.fabClearance`, colors
 `rippleOnPrimary` / `knob`. Rules in DESIGN.md §2 (radius by role, sizes, icons, Android rendering rules).
 
-## Known `@ivy/fern/ui` gaps
+## Known `@fern/fern/ui` gaps
 No reorderable list primitive (lives in ReorderSheet); `ItemIcon` only draws Lucide glyphs (import-source logos
 render untinted through a plain RN `Image`, `features/import/screens/AppLogo.tsx`). Closed in the Fern polish pass: `Keypad`
 ± key (`signKey`), `ListRow selected`, `SkeletonRow` variants + `SkeletonList`, `Legend` 2-decimal shares

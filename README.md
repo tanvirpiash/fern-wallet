@@ -1,12 +1,12 @@
 # Fern Wallet
 
-Fern Wallet is a personal finance app for Android. It's an Expo / React Native port of the Kotlin app in the
-parent folder, which is a fork of Ivy Wallet.
+Fern Wallet is a personal finance app for Android, built with Expo / React Native. It re-implements an open-source
+Kotlin wallet app (the functional reference, a separate checkout outside this repo).
 
 - **Same data.** The app uses the same SQLite schema (opened in Room's `databases/` dir) and the same backup
   format as the Kotlin app, so you can restore a backup from one app in the other.
-- **Coexists with Ivy Wallet.** The package is `com.fernwallet.app`, so it installs next to Ivy Wallet and
-  keeps its own data.
+- **Its own app.** The package is `com.fernwallet.app`, so it installs next to the Kotlin app and keeps its own
+  data.
 - **Same behaviour, Expo-native code, new UI.** The Kotlin app is the behavioural reference: every screen,
   calculation (money with Java's `BigDecimal` scale rules), CSV / backup format and quirk users can see works the
   same. The code is plain TypeScript in an Expo / React architecture (features, TanStack Query, zustand), not a
@@ -66,9 +66,9 @@ change check `bun install --frozen-lockfile` (what CI runs).
 
 Generators (rerun when the Kotlin side changes):
 
-- `bun scripts/gen-resources.mjs ../`: copies the bitmaps `src/` requires (import-source logos, `assets/drawable/`)
+- `bun scripts/gen-resources.mjs <kotlin-dir>`: copies the bitmaps `src/` requires (import-source logos, `assets/drawable/`)
   from the Kotlin resources. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`).
-- `bun scripts/gen-room-schema.mjs ../`: regenerates the Room schema constants (`src/core/db/schema/`) from the
+- `bun scripts/gen-room-schema.mjs <kotlin-dir>`: regenerates the Room schema constants (`src/core/db/schema/`) from the
   exported Room JSON.
 - `bun scripts/dead-files.mjs "$PWD"`: lists source files nothing imports (and the ones only tests import).
 
@@ -178,6 +178,6 @@ src/core/               db (expo-sqlite + migrations), storage, i18n, query, sta
                         money (decimal, currencies, amount texts), time (clock, periods, date texts), csv, files
 src/fern/               Fresh UI: design system (ui/, incl. the item icon glyphs), components, showcase
 test/                   vitest tests, data sets and stubs
-docs/porting/           EXPO_NATIVE.md (conventions), STATUS.md + DOMAIN_PASS.md (progress + decisions),
-                        DESIGN.md / COMPONENTS.md (Fresh UI), archive/ (the retired 1:1-port guide and PKGMAP)
+docs/                   STATUS.md (decisions, open issues, next steps), EXPO_NATIVE.md (conventions),
+                        DESIGN.md / COMPONENTS.md (Fresh UI), history/ (the porting log, archived unchanged)
 ```

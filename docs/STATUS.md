@@ -1,0 +1,91 @@
+# Fern Wallet status — single source of truth
+
+> **New session / after a context compaction: read this file first, then continue from "Next steps".**
+> Update it after every event (decision made, issue found, release). The porting log up to 2026-10-26 (iterations
+> 1–9, every earlier decision in its original wording) is archived unchanged in `docs/history/`.
+
+Expo app: **`/home/tanvir/fern-wallet`** (git `master`, remote `origin` = `git@github.com:tanvirahmed-apex/fern-expo.git`,
+private) · Kotlin functional reference: a separate read-only checkout (path in `AGENTS.md`) · Conventions:
+`docs/EXPO_NATIVE.md` · UI: `docs/DESIGN.md`, `docs/COMPONENTS.md`.
+
+## Current state (2026-10-26)
+
+- **v1.4.1** is the latest GitHub Release (`fern-wallet-v1.4.1.apk`, release-signed).
+- **Fern everywhere done (2026-10-26):** no name of the original app in tracked names or contents outside the allowlist in
+  `test/naming.test.ts` (the test fails on anything new). One-time moves on the first start after the update, each
+  tested for interruption: database file → `fernwallet.db` (`src/core/db/databaseFileMove.ts`, SQLite copy +
+  fsync + check, then the old file is deleted; a failed move keeps using the old file and retries), settings items →
+  `prefs:fern_wallet_prefs:*` / `datastore:fern_wallet_datastore_v1` (`src/core/storage/storageKeyMove.ts`).
+  Exported files are `FernWalletBackup_*.zip`, `FernWalletExport_*.csv`, `FernWalletReport-*.csv`; Drive keeps
+  counting (10 kept, by creation time) and restoring backups with the old names. Import alias `@fern/*`. The icon
+  picker's first section is "Classic". The debug keystore password changed (same certificate, same SHA-1).
+  Plan and decisions: `docs/history/work-items/fern-naming.md`.
+
+## User decisions (fixed)
+
+- **Fern naming (user, 2026-10-26):** the other app's name appears only as the Import screen's source label + logo
+  (`ImportType.ORIGINAL_APP`, its Play id); the project lives in `/home/tanvir/fern-wallet`; the porting history is
+  archived as-is in `docs/history/`. Only the Expo app matters for data compatibility: renaming the database file
+  is fine even though the Kotlin build can't open it any more.
+- **No emulator walk in CI (user, 2026-10-26):** neither master pushes nor `v*` tags run it; a tag publishes the
+  GitHub Release right after the APK build. The walk runs only as a manual "Run workflow" with `e2e` ticked.
+- **Kotlin is the functional reference, not the correctness reference (user, 2026-10-25):** what a feature does and
+  the data formats (schema, backup JSON, CSV, `BigDecimal` money rules) follow the Kotlin app; an edge case that is
+  wrong for users is a bug and gets fixed with a test even if Kotlin has it.
+- **Edge-case product choices (user, 2026-10-25):** amounts with no exchange rate are left out of totals + a warning
+  linking to Exchange rates (never counted 1:1); each currency shows/enters its own decimals (JPY 0, KWD 3, crypto
+  its own); the calculator keypad rounds half up (conversions stay HALF_EVEN); deleting an account turns its
+  transfers with other accounts into an expense/income on the other account; deleting an account with loans first
+  asks where to move them; CSV export writes each currency's decimals and the DST fall-back hour with its UTC offset.
+- **Explicit Save in edit mode (user, 2026-10-25):** editing a transaction / planned payment keeps changes in the form
+  until Save; back with unsaved changes asks "Discard changes?".
+- **One time zone for every date (user, 2026-10-25):** Settings → App settings → "Time zone" (`PrefKey.timeZone`,
+  IANA id; absent = device). Every instant ↔ day/time conversion uses `zone()` of `@fern/core/time/clock`; stored
+  data and formats are unchanged; `loans.dateTime` is a wall clock.
+- **Item icons are Lucide glyphs (user, 2026-10-25):** stored values unchanged (Kotlin names map to glyphs); extra
+  icons are stored as `lucide:<glyph>`.
+- **UI consistency (user, 2026-10-25):** normal-case form labels (uppercase only for section headers); delete in
+  sheets = trash icon in the sheet header; extended Fabs with a label everywhere (Reports "Filter").
+- **App lock (user, 2026-10-25):** turning "Lock app" on asks for the fingerprint / device credential first;
+  turning it off doesn't ask; the app locks on every new start.
+- **Expo-native architecture (user, 2026-10-20):** plain TypeScript modules, expo-sqlite, TanStack Query, zustand,
+  Expo Router — no emulation of Kotlin/Android structures. **Fresh UI (2026-10-19):** every screen designed new
+  (`src/fern`), never copied from a Kotlin layout.
+- **Platform and scope:** Android only; package `com.fernwallet.app` (debug `.expo`, `FERN_DEBUG_SUFFIX` to change);
+  database in Room's `databases/` directory; Google Drive backup + biometric lock; no Crashlytics/analytics; no
+  home-screen widgets (2026-10-20); no poll/Firestore; English only (`src/core/i18n/en.ts`, every currency still
+  selectable); no links to the original app's sites, share or rate (2026-10-19); logo = the leaf `BrandMark`.
+- **Tooling:** Expo SDK 58, RN 0.88, React 19.3, Hermes V1, TypeScript 7; oxlint + oxfmt; vitest; **bun only**
+  (never npm/npx); no LICENSE file (private repo).
+
+## Drive OAuth (reference)
+
+Google Cloud project **Fern Wallet** (`fern-wallet-512111`, account tanvir.apexdmit@gmail.com): Drive API, scope
+`drive.appdata`, consent screen in production; home page + privacy policy on GitHub Pages
+(`tanvirahmed-apex/fern-wallet-site`). Android clients: `com.fernwallet.app.expo` + debug SHA-1
+`96:27:30:45:…:96:99` (`credentials/debug.jks`), and `com.fernwallet.app` + release SHA-1
+`87:D0:BF:D7:7F:C5:EE:BC:49:FB:D3:97:BD:A2:93:20:E2:CB:15:C5`. Debug-key pre-release builds of `com.fernwallet.app`
+can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered package/SHA-1.
+
+## Open issues
+
+- Not checked on a device yet: native date/time pickers with `timeZoneName: 'UTC'` in time mode; the keyboard inset
+  over sheets and the Edit transaction screen; Drive auto-backup and reminder headless starts; shared-interval
+  rescheduling of background tasks.
+- Drive auto-backup can't wait for "battery not low" (no `expo-battery`).
+- EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
+  `accessibilityRole`).
+
+## Next steps
+
+1. Device check of the upgrade from v1.4.1 (install v1.4.1, add data, set app lock / time zone / Drive, then install
+   the new build): all data, settings, app lock, Drive connection and backups must survive; a backup zip with the v1.4.1 name
+   restores from a file and from Drive.
+2. Release the next version (tag `v<version>` on master; CI publishes the GitHub Release).
+3. Walk the open device checks above on a real device.
+
+## Log
+
+- 2026-10-26: Fern everywhere (commits `21afd9c`…): alias, identifiers, file names, stored-name moves, exported file
+  names, 112 unused English texts deleted (test: every key is used), docs moved (live docs to `docs/`, history to
+  `docs/history/`), naming guard test, project moved to `/home/tanvir/fern-wallet`. CI walk removed from pushes/tags.

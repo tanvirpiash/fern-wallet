@@ -1,6 +1,6 @@
 /**
  * Fern design tokens — the single source for color, type, spacing, radii, elevation and motion.
- * See docs/porting/DESIGN.md for the rationale. Never hard-code a color or size in a screen: read it from
+ * See docs/DESIGN.md for the rationale. Never hard-code a color or size in a screen: read it from
  * `useFern()` (colors depend on the theme mode).
  */
 import type { TextStyle, ViewStyle } from 'react-native';

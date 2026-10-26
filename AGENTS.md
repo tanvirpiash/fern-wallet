@@ -28,14 +28,16 @@ bunx expo install --check      # SDK version check (--fix to fix)
 Run lint, typecheck and tests before declaring any task done. After a dependency change also run
 `bun install --frozen-lockfile` (CI fails on an out-of-date `bun.lock`).
 
-## Architecture — read docs/porting/EXPO_NATIVE.md first
+## Architecture — read docs/EXPO_NATIVE.md first
 
-- Fern Wallet re-implements the Kotlin Android app in the parent folder (`..` = /home/tanvir/ivy-wallet) as an
-  Expo-native app. The Kotlin app is the **functional reference** (read-only) for what a feature does, and data stays
+- Fern Wallet re-implements an open-source Kotlin Android wallet app as an Expo-native app. The Kotlin app is a
+  separate, read-only checkout (not part of this repo): `/home/tanvir/ivy-wallet` (naming allowlist, see
+  `test/naming.test.ts`). The Kotlin app is the **functional reference** (read-only) for what a feature does, and data stays
   compatible: same tables/values, backup JSON and CSV formats, money with Java `BigDecimal` scale / HALF_EVEN rules.
   It is **not** the reference for correctness (user decision 2026-10-25): an edge case that is wrong for users is a
-  bug and gets fixed (with a test) even if Kotlin behaves the same. The code does not mirror the Kotlin structure. Conventions: `docs/porting/EXPO_NATIVE.md`; history and
-  decisions: `docs/porting/STATUS.md` + `docs/porting/DOMAIN_PASS.md` (the 1:1-port guide is in `docs/porting/archive/`).
+  bug and gets fixed (with a test) even if Kotlin behaves the same. The code does not mirror the Kotlin structure. Conventions: `docs/EXPO_NATIVE.md`; decisions, open issues
+  and next steps: `docs/STATUS.md` (read it first in a new session); the porting history is archived unchanged in
+  `docs/history/`.
 - Layout (everything lives here):
   - `src/features/<f>/` — `data/` (one module per table: model, row mapping, verbatim SQL — THE model layer),
     `logic/` (plain functions), `hooks/` (one `useXxxScreen()` per screen), `screens/`.
@@ -54,9 +56,9 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
   (`src/navigation/Screens.ts`); screens use the imperative `router` (`router.push(Routes.settings)`,
   `router.push(Routes.editTransaction.href({ … }))`). Deep links are mapped to routes in `src/app/+native-intent.tsx`.
 - Android only; Hermes (V1) engine.
-- Generated from the Kotlin project: the bitmaps `src/` requires in `assets/drawable/` (import-source logos;
-  `bun scripts/gen-resources.mjs ../`) and Room schemas `src/core/db/schema/` (`bun scripts/gen-room-schema.mjs ../`);
-  then `bun run format`. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
+- Generated from the Kotlin checkout: the bitmaps `src/` requires in `assets/drawable/` (import-source logos;
+  `bun scripts/gen-resources.mjs <kotlin-dir>`) and Room schemas `src/core/db/schema/`
+  (`bun scripts/gen-room-schema.mjs <kotlin-dir>`); then `bun run format`. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
 - Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`); characterization snapshots / golden files
   (`test/readActs.test.ts`, `test/resources/**`, `src/features/*/logic/__snapshots__/`) pin the Kotlin behaviour —
   a change there needs a reason. Dead code: `bun scripts/dead-files.mjs "$PWD"` (0 dead, 0 test-only).

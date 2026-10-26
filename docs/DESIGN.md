@@ -1,10 +1,10 @@
 # Fern design system
 
-The Fresh UI for Fern Wallet. Every screen and sheet is built from this system. Never from the legacy Ivy
-UI (deleted in iteration 9) and never by copying a Kotlin layout.
+The Fresh UI for Fern Wallet. Every screen and sheet is built from this system. Never from the original app's
+legacy UI (deleted in iteration 9) and never by copying a Kotlin layout.
 Kotlin screens are only a functional reference: what a screen shows and what it does.
 
-Code: `src/fern/ui/**` (import from the barrel `@ivy/fern/ui`). Live catalogue: `src/fern/showcase/DesignShowcase.tsx`
+Code: `src/fern/ui/**` (import from the barrel `@fern/fern/ui`). Live catalogue: `src/fern/showcase/DesignShowcase.tsx`
 (dev builds: open `fernwallet://showcase`).
 
 ## 1. Direction: "field notebook"
@@ -121,7 +121,7 @@ the `ListRow` check; 3 for check marks inside filled controls (Checkbox, color s
 **Motion.** `motion.fast 140 / base 220 / slow 320`, springs `snappy` (UI feedback), `gentle` (sheets, layout), `bouncy`
 (celebrations only). `motion.pressScale` 0.97.
 
-## 3. Components (`@ivy/fern/ui`)
+## 3. Components (`@fern/fern/ui`)
 
 All components are plain React Native, styled from tokens, and accept `style` for outer layout. They take plain
 props. Screens get their data and actions from one `useXxxScreen()` hook (TanStack Query + zustand) and re-render on it.
@@ -171,7 +171,7 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   doesn't close on tap: rows show `selected`, a caveat about the pick is a warning `Banner` under the list, and a
   footer `Button` ("Next", disabled until something is picked) continues to the confirmation `Dialog`; with nothing
   to pick the sheet explains why (warning `Banner`) and the button stays disabled.
-  Date and time use the native Android picker through `ivyWalletCtx().datePicker(…)` / `timePicker(…)` (wired by the app shell to `DateTimePickerAndroid`), not a custom one.
+  Date and time use the native Android picker through `pickDate(…)` / `pickTime(…)` of `@fern/core/time/pickers` (`DateTimePickerAndroid`), not a custom one.
 - **Lists**: group with `SectionHeader`. Rows are `ListRow` or a domain row built from it (TransactionRow,
   AccountRow). Use `FlatList` for long lists (transactions), not `ScrollView`. Card groups: `ListGroup` for a fixed
   set of rows, `GroupedRow` + `groupPosition` when a FlatList renders the group row by row. Never re-create the
@@ -198,8 +198,8 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
 - **User item icons** (account/category/loan `icon`): always through `ItemIcon` / `IconPicker`, never drawn by hand.
   They are Lucide glyphs too (`src/fern/ui/itemIcons.ts`, same deep-import rule), one glyph size per tile, stroke 2,
   tinted like any icon. The stored value never changes: Kotlin icon names stay as they are (`food2`, `bank`,
-  `ic_vue_money_wallet`, … map to the closest glyph in `IVY_ICON_GLYPHS` / `IVY_VUE_ICON_GLYPHS`), and Fern's extra
-  icons are stored as `lucide:<glyph>` (e.g. `lucide:shopping-cart`; Ivy names never contain `:`, Kotlin Ivy Wallet
+  `ic_vue_money_wallet`, … map to the closest glyph in `CUSTOM_ICON_GLYPHS` / `VUE_ICON_GLYPHS`), and Fern's extra
+  icons are stored as `lucide:<glyph>` (e.g. `lucide:shopping-cart`; Kotlin names never contain `:`, the Kotlin app
   shows its fallback icon for them). A new extra icon = import its glyph into `ITEM_GLYPHS` and add `lucide:<glyph>` to
   a picker section (`src/fern/components/data/icons.ts`); a glyph appears once in the picker.
 - **Hardware back**: `Sheet` and `Dialog` close themselves. Screens rely on the shell (`navigation.onBackPressed()`).
