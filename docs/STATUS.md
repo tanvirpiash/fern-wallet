@@ -26,7 +26,7 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 - **No backward compatibility for now (user, 2026-10-26):** upgrades from older Fern versions need not work (the
   user uninstalls, then installs the new version); schema, stored settings and migrations may change freely. What must
-  keep working: importing Ivy Wallet data (backup and CSV, Import screen). The user will say when upgrades matter again.
+  keep working: importing the original app's data (backup and CSV, Import screen). The user will say when upgrades matter again.
 - **Fern naming (user, 2026-10-26):** the other app's name appears only as the Import screen's source label
   (`ImportType.ORIGINAL_APP`, its Play id); its logo was removed (user, 2026-10-26: no old logo kept; the entry shows a
   neutral wallet glyph); the project lives in `/home/tanvir/fern-wallet`; the porting history is

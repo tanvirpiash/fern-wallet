@@ -121,7 +121,7 @@ after, commit, tick here. Unless a line says otherwise, results stay identical (
 
 ## Decisions (user, 2026-10-26)
 
-Backward compatibility is off for now (STATUS): upgrades from older Fern versions need not work; Ivy import (backup and
+Backward compatibility is off for now (STATUS): upgrades from older Fern versions need not work; importing the original app's data (backup and
 CSV) must.
 
 - **D1 indexes: add to the schema** — `transactions` `(dateTime)`, `(accountId, dateTime)`, `(toAccountId, dateTime)`,
