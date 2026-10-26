@@ -7,18 +7,18 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { setTheme } from '@ivy/core/appContext';
-import type { TimePeriod } from '@ivy/core/time/period';
-import { Routes } from '@ivy/navigation/Screens';
-import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { selectMainTab } from '@ivy/features/main/hooks/useMainTab';
-import { PLANNED_PAYMENT_RULES_TABLE } from '@ivy/features/planned/data/plannedPaymentRules';
-import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@ivy/features/tags/data/tags';
-import { TRANSACTIONS_TABLE, TransactionType } from '@ivy/features/transactions/data/transactions';
-import { useShowAccountColors } from '@ivy/features/transactions/hooks/useShowAccountColors';
+import { setTheme } from '@fern/core/appContext';
+import type { TimePeriod } from '@fern/core/time/period';
+import { Routes } from '@fern/navigation/Screens';
+import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { selectMainTab } from '@fern/features/main/hooks/useMainTab';
+import { PLANNED_PAYMENT_RULES_TABLE } from '@fern/features/planned/data/plannedPaymentRules';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@fern/features/tags/data/tags';
+import { TRANSACTIONS_TABLE, TransactionType } from '@fern/features/transactions/data/transactions';
+import { useShowAccountColors } from '@fern/features/transactions/hooks/useShowAccountColors';
 import { type CustomerJourneyCard, dismissCustomerJourneyCard } from '../logic/customerJourney';
 import {
   hasTransactions,
@@ -32,7 +32,7 @@ import {
   type HomePeriod,
 } from '../logic/homeActions';
 import { loadHome } from '../logic/loadHome';
-import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
 const TABLES = [
   ACCOUNTS_TABLE,

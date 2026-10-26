@@ -8,8 +8,8 @@
  *   toDisplayShort(period, startDayOfMonth)                  // "March" / "Mar, 2021" / "Mar 5 - Apr 4"
  */
 import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
-import { t } from '@ivy/core/i18n';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
+import { t } from '@fern/core/i18n';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
 import {
   INSTANT_MAX_SAFE,
   INSTANT_MIN_SAFE,

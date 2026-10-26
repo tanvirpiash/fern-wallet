@@ -3,17 +3,17 @@
  * rate sync for the base currency) and account creation (`accountCreator`: account + initial balance transaction).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { useAppContext } from '@ivy/core/appContext';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { useAppContext } from '@fern/core/appContext';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
-import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
-import * as settings from '@ivy/features/settings/data/settings';
-import { findAll as findAllTransactions } from '@ivy/features/transactions/data/transactions';
+import { findAll as findAllAccounts } from '@fern/features/accounts/data/accounts';
+import { syncExchangeRates } from '@fern/features/exchange-rates/logic/syncExchangeRates';
+import * as settings from '@fern/features/settings/data/settings';
+import { findAll as findAllTransactions } from '@fern/features/transactions/data/transactions';
 import { onMainBackPressed, selectMainTab, useMainTab } from '../hooks/useMainTab';
 import { createAccount, startMain } from './mainActions';
 
-vi.mock('@ivy/features/exchange-rates/logic/syncExchangeRates', () => ({ syncExchangeRates: vi.fn() }));
+vi.mock('@fern/features/exchange-rates/logic/syncExchangeRates', () => ({ syncExchangeRates: vi.fn() }));
 
 describe('main tab', () => {
   beforeEach(() => selectMainTab('home'));

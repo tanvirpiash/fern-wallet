@@ -5,9 +5,9 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { Directory, File, Paths } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
-import { createBackupZip } from '@ivy/features/backup/logic/backup';
-import { findAll as findAllTransactions } from '@ivy/features/transactions/data/transactions';
+import { appDataStore } from '@fern/core/storage/jsonStore';
+import { createBackupZip } from '@fern/features/backup/logic/backup';
+import { findAll as findAllTransactions } from '@fern/features/transactions/data/transactions';
 import { seedExisting, seedPrefs } from '../../../../test/backupGolden';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { readDriveBackupSettings } from '../data/driveBackupPrefs';

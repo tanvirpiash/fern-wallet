@@ -1,16 +1,16 @@
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import * as settings from '@ivy/features/settings/data/settings';
-import { Theme } from '@ivy/features/settings/data/settings';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import * as settings from '@fern/features/settings/data/settings';
+import { Theme } from '@fern/features/settings/data/settings';
 import * as loanRecords from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import * as loans from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
-import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { saveRate } from '@fern/features/exchange-rates/data/exchangeRates';
 import { amountPaidAndTotal, loadLoans, loanRemaining } from './loanList';
 
 const loan = (overrides: Partial<Loan> = {}): Loan => ({

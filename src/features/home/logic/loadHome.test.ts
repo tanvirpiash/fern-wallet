@@ -4,16 +4,16 @@
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { setSelectedPeriod, useAppContext } from '@ivy/core/appContext';
-import { Month, TimePeriod, FromToTimeRange } from '@ivy/core/time/period';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { setSelectedPeriod, useAppContext } from '@fern/core/appContext';
+import { Month, TimePeriod, FromToTimeRange } from '@fern/core/time/period';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as categories from '@ivy/features/categories/data/categories';
-import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
-import * as settings from '@ivy/features/settings/data/settings';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as categories from '@fern/features/categories/data/categories';
+import { saveRates } from '@fern/features/exchange-rates/data/exchangeRates';
+import * as settings from '@fern/features/settings/data/settings';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { TransactionType, type Transaction } from '@fern/features/transactions/data/transactions';
 import { activeCustomerJourneyCards, dismissCustomerJourneyCard } from './customerJourney';
 import {
   hasTransactions,
@@ -25,7 +25,7 @@ import {
   switchTheme,
 } from './homeActions';
 import { loadHome, type HomeData } from './loadHome';
-import type { HistoryItem, TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import type { HistoryItem, TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
 const { INCOME, EXPENSE } = TransactionType;
 const Y2020 = Instant.parse('2020-06-15T10:00:00Z');

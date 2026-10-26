@@ -3,9 +3,9 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { trimIndent } from '@ivy/features/onboarding/screens/components';
-import { Banner, Button, Card, FText, Icons, IconTile, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
+import { t } from '@fern/core/i18n';
+import { trimIndent } from '@fern/features/onboarding/screens/components';
+import { Banner, Button, Card, FText, Icons, IconTile, Screen, SectionHeader, TopBar, useFern } from '@fern/fern/ui';
 import { type MappingStatuses, useCsvScreen } from '../hooks/useCsvScreen';
 import type { ColumnMappings, CsvRow } from '../logic/columnMapping';
 import { CsvPreview } from './CsvPreview';

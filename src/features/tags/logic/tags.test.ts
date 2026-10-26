@@ -11,7 +11,7 @@ import { Instant } from '@js-joda/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { DATA_SETS, seed, TAGGED, tag } from '../../../../test/repositoryDataSets';
-import { resetClock, setClock } from '@ivy/core/time/clock';
+import { resetClock, setClock } from '@fern/core/time/clock';
 import * as table from '../data/tags';
 import {
   allTagIdsByAssociatedId,

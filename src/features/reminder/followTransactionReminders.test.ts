@@ -1,9 +1,9 @@
 import { LocalDateTime, ZoneId } from '@js-joda/core';
 import Storage from 'expo-sqlite/kv-store';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { execute } from '@ivy/core/db/database';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { resetClock, setClock, toUTC } from '@ivy/core/time/clock';
+import { execute } from '@fern/core/db/database';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { resetClock, setClock, toUTC } from '@fern/core/time/clock';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
 import { scheduledStub } from '../../../test/stubs/expo-notifications';
 import { followTransactionReminders, scheduleTransactionReminders } from './transactionReminder';

@@ -1,7 +1,7 @@
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { queryFirst } from '@ivy/core/db/database';
+import { queryFirst } from '@fern/core/db/database';
 import * as rules from './plannedPaymentRules';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from './plannedPaymentRules';
 

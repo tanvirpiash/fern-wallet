@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react';
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 import {
   AmountSheet,
   MissingRatesBanner,
@@ -14,10 +14,10 @@ import {
   openTransaction,
   PeriodChooser,
   TransactionHistoryList,
-} from '@ivy/fern/components';
-import { Dialog, Screen, useFern } from '@ivy/fern/ui';
-import { Theme } from '@ivy/features/settings/data/settings';
-import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
+} from '@fern/fern/components';
+import { Dialog, Screen, useFern } from '@fern/fern/ui';
+import { Theme } from '@fern/features/settings/data/settings';
+import { toDisplayLong, toDisplayShort } from '@fern/core/time/period';
 import { useHomeScreen } from '../hooks/useHomeScreen';
 import { CustomerJourneyCards } from './CustomerJourneyCards';
 import { HomeSummary, HomeTopBar } from './HomeHeader';

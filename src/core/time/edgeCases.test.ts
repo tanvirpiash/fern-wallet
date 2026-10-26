@@ -6,7 +6,7 @@
 import { Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@js-joda/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initSelectedPeriod, resetAppContext, setSelectedPeriod, updateTimeZone, useAppContext } from '../appContext';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
 import {
   INSTANT_MAX_SAFE,
   INSTANT_MIN_SAFE,

@@ -8,10 +8,10 @@
  * gave it on every read after the first.
  */
 import * as Crypto from 'expo-crypto';
-import { appDb, type Db, transaction } from '@ivy/core/db/database';
+import { appDb, type Db, transaction } from '@fern/core/db/database';
 import { Instant } from '@js-joda/core';
-import { nowInstant } from '@ivy/core/time/clock';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
+import { nowInstant } from '@fern/core/time/clock';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
 import * as tags from '../data/tags';
 import type { Tag, TagAssociation } from '../data/tags';
 

@@ -5,41 +5,41 @@
  */
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { getDb, queryAll } from '@ivy/core/db/database';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { currentMonthPeriod, toRange, TimePeriod } from '@ivy/core/time/period';
-import { loadAccountsTab } from '@ivy/features/accounts/logic/accountsTab';
+import { getDb, queryAll } from '@fern/core/db/database';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { currentMonthPeriod, toRange, TimePeriod } from '@fern/core/time/period';
+import { loadAccountsTab } from '@fern/features/accounts/logic/accountsTab';
 import {
   deleteById as deleteAccountRow,
   findAll as findAllAccounts,
   saveMany as saveAccounts,
-} from '@ivy/features/accounts/data/accounts';
-import { exportCsv } from '@ivy/features/backup/logic/csvExport';
-import { generateBackupJson } from '@ivy/features/backup/logic/backup';
-import { loadBalance } from '@ivy/features/balance/logic/balance';
-import { saveMany as saveBudgets } from '@ivy/features/budgets/data/budgets';
-import { loadBudgetsOverview } from '@ivy/features/budgets/logic/loadBudgets';
-import { loadCategoriesWithStats } from '@ivy/features/categories/logic/loadCategories';
-import { loadHome } from '@ivy/features/home/logic/loadHome';
-import { LoanRecordType, saveMany as saveLoanRecords } from '@ivy/features/loans/data/loanRecords';
-import { LoanType, saveMany as saveLoans } from '@ivy/features/loans/data/loans';
-import { loadLoanDetails } from '@ivy/features/loans/logic/loanDetails';
-import { loadLoans } from '@ivy/features/loans/logic/loanList';
-import { addLoanRecord, editLoan, editLoanRecord, removeLoan } from '@ivy/features/loans/logic/loanWrites';
-import { loadPieChart } from '@ivy/features/piechart/logic/pieChart';
-import { IntervalType, saveMany as savePlanned } from '@ivy/features/planned/data/plannedPaymentRules';
-import { loadPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
-import { buildReport } from '@ivy/features/reports/logic/report';
-import { emptyFilter } from '@ivy/features/reports/logic/reportFilter';
-import { searchTransactions } from '@ivy/features/search/logic/searchTransactions';
-import { logout } from '@ivy/features/settings/logic/logout';
-import { saveAssociations, saveMany as saveTags } from '@ivy/features/tags/data/tags';
-import { saveMany as saveTransactions, TransactionType } from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/accounts/data/accounts';
+import { exportCsv } from '@fern/features/backup/logic/csvExport';
+import { generateBackupJson } from '@fern/features/backup/logic/backup';
+import { loadBalance } from '@fern/features/balance/logic/balance';
+import { saveMany as saveBudgets } from '@fern/features/budgets/data/budgets';
+import { loadBudgetsOverview } from '@fern/features/budgets/logic/loadBudgets';
+import { loadCategoriesWithStats } from '@fern/features/categories/logic/loadCategories';
+import { loadHome } from '@fern/features/home/logic/loadHome';
+import { LoanRecordType, saveMany as saveLoanRecords } from '@fern/features/loans/data/loanRecords';
+import { LoanType, saveMany as saveLoans } from '@fern/features/loans/data/loans';
+import { loadLoanDetails } from '@fern/features/loans/logic/loanDetails';
+import { loadLoans } from '@fern/features/loans/logic/loanList';
+import { addLoanRecord, editLoan, editLoanRecord, removeLoan } from '@fern/features/loans/logic/loanWrites';
+import { loadPieChart } from '@fern/features/piechart/logic/pieChart';
+import { IntervalType, saveMany as savePlanned } from '@fern/features/planned/data/plannedPaymentRules';
+import { loadPlannedPayments } from '@fern/features/planned/logic/plannedPayments';
+import { buildReport } from '@fern/features/reports/logic/report';
+import { emptyFilter } from '@fern/features/reports/logic/reportFilter';
+import { searchTransactions } from '@fern/features/search/logic/searchTransactions';
+import { logout } from '@fern/features/settings/logic/logout';
+import { saveAssociations, saveMany as saveTags } from '@fern/features/tags/data/tags';
+import { saveMany as saveTransactions, TransactionType } from '@fern/features/transactions/data/transactions';
 import {
   loadTransactionsScreen,
   type TransactionsTarget,
-} from '@ivy/features/transactions/logic/loadTransactionsScreen';
-import { deleteAccount, deleteCategory } from '@ivy/features/transactions/logic/transactionsActions';
+} from '@fern/features/transactions/logic/loadTransactionsScreen';
+import { deleteAccount, deleteCategory } from '@fern/features/transactions/logic/transactionsActions';
 import { closeInMemoryDatabase } from './db/inMemoryDb';
 import { account, CAR, FOOD, seedWallet, transaction, USD_ACCOUNT } from './featureFixtures';
 
@@ -254,7 +254,7 @@ describe('balances after deleting an account with transfers', () => {
   it("transfers with the deleted account become the other account's expense / income: its balance stays", async () => {
     // user decision 2026-10-25 (Kotlin dropped the −40 to the deleted account and deleted the +15 from it, so the
     // other account's balance jumped by +25)
-    const { accountBalance } = await import('@ivy/features/accounts/logic/balance');
+    const { accountBalance } = await import('@fern/features/accounts/logic/balance');
     const before = (await accountBalance(USD_ACCOUNT)).toNumber();
     await deleteAccount(GONE, USD_ACCOUNT);
     expect((await accountBalance(USD_ACCOUNT)).toNumber()).toBe(before);
@@ -322,7 +322,7 @@ describe('balances after deleting an account with transfers', () => {
   });
 
   it("multi-currency transfers keep the amount on the other account's side", async () => {
-    const { accountBalance } = await import('@ivy/features/accounts/logic/balance');
+    const { accountBalance } = await import('@fern/features/accounts/logic/balance');
     const JPY_GONE = '0a000000-0000-0000-0000-0000000000fe';
     await saveAccounts([{ ...account(JPY_GONE, 'JPY', 6), name: 'Yen' }]);
     await saveTransactions([

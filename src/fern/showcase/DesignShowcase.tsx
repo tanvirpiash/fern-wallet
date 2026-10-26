@@ -1,6 +1,6 @@
 /**
  * Fern design-system showcase (debug only). Opened with the deep link `fernwallet://showcase` in dev builds.
- * Every component in `@ivy/fern/ui` appears here, and every domain component of `@ivy/fern/components` (via
+ * Every component in `@fern/fern/ui` appears here, and every domain component of `@fern/fern/components` (via
  * `DomainShowcase`); keep it in sync when adding components.
  */
 import { useState, type ReactNode } from 'react';
@@ -56,7 +56,7 @@ import {
   type DonutSegment,
   type FernColors,
   type FernMode,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import { DomainShowcase } from './DomainShowcase';
 
 export function DesignShowcase(): ReactNode {

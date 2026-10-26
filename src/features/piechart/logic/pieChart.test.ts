@@ -4,14 +4,14 @@
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as categories from '@ivy/features/categories/data/categories';
-import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { transactionsOfAccounts } from '@ivy/features/transactions/logic/history';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as categories from '@fern/features/categories/data/categories';
+import { saveRate } from '@fern/features/exchange-rates/data/exchangeRates';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { transactionsOfAccounts } from '@fern/features/transactions/logic/history';
 import { getAccountTransfersCategory, loadPieChart, type PieChart, type PieChartInput } from './pieChart';
-import { FromToTimeRange } from '@ivy/core/time/period';
+import { FromToTimeRange } from '@fern/core/time/period';
 
 const { INCOME, EXPENSE, TRANSFER } = TransactionType;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;

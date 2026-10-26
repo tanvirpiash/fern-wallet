@@ -3,10 +3,10 @@
  * balance in the base currency and this month's income / expenses (`accountsData`), and the wallet totals with and
  * without the accounts excluded from the balance (`walletBalance`).
  */
-import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { currentMonthPeriod, toRange, toClosedRange } from '@ivy/core/time/period';
-import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
+import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { currentMonthPeriod, toRange, toClosedRange } from '@fern/core/time/period';
+import { findFirst as findSettings } from '@fern/features/settings/data/settings';
 import { findAllAccounts, saveAccounts } from './accounts';
 import { accountsData, walletBalance, type AccountData } from './balance';
 

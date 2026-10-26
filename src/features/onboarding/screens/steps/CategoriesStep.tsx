@@ -1,13 +1,13 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingCategories`: created categories (tap → edit), suggestions (tap → create
 // it, filtered by name), "Add new" (→ create sheet), Finish when there are categories, Skip when there are none.
 import { useState, type ReactNode } from 'react';
-import type { Category } from '@ivy/features/categories/data/categories';
-import { CategoryEditSheet, CategoryRow } from '@ivy/fern/components';
-import { Button, FText, Icons, ListGroup, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
-import { toLowerCaseLocal } from '@ivy/core/text';
-import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
+import type { Category } from '@fern/features/categories/data/categories';
+import { CategoryEditSheet, CategoryRow } from '@fern/fern/components';
+import { Button, FText, Icons, ListGroup, Screen, SectionHeader, useFern } from '@fern/fern/ui';
+import { toLowerCaseLocal } from '@fern/core/text';
+import type { CreateCategoryData } from '@fern/features/categories/logic/categoryCreator';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../components';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 /** Kotlin UI filter: hide suggestions whose name matches an existing category (case-insensitive). */
 export function visibleCategorySuggestions(

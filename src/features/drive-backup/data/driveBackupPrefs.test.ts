@@ -77,7 +77,7 @@ describe('Drive backup prefs', () => {
   });
 
   it('clear forgets only the Drive keys', async () => {
-    const { appDataStore } = await import('@ivy/core/storage/jsonStore');
+    const { appDataStore } = await import('@fern/core/storage/jsonStore');
     const prefs = await import('./driveBackupPrefs');
     appDataStore.update({ legal_accepted: true });
     prefs.setConnected('x@y.z');

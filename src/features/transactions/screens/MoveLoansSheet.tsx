@@ -5,11 +5,11 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import type { ValidAccount } from '@ivy/features/accounts/logic/accounts';
-import type { LoanMoveOptions } from '@ivy/features/transactions/logic/transactionsActions';
-import { AccountRow } from '@ivy/fern/components';
-import { Banner, Button, FText, Sheet, useFern } from '@ivy/fern/ui';
+import { t } from '@fern/core/i18n';
+import type { ValidAccount } from '@fern/features/accounts/logic/accounts';
+import type { LoanMoveOptions } from '@fern/features/transactions/logic/transactionsActions';
+import { AccountRow } from '@fern/fern/components';
+import { Banner, Button, FText, Sheet, useFern } from '@fern/fern/ui';
 
 export interface MoveLoansSheetProps {
   visible: boolean;

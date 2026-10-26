@@ -3,7 +3,7 @@
  */
 import { useMemo, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Card, FText, useFern } from '@ivy/fern/ui';
+import { Card, FText, useFern } from '@fern/fern/ui';
 import type { CsvRow } from '../logic/columnMapping';
 
 const CELL_WIDTH = 140;

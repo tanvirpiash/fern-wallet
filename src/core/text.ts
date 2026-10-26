@@ -2,7 +2,7 @@
  * String helpers with the Kotlin semantics the app's behaviour depends on (blank checks, number parsing,
  * locale-aware case changes in the app locale).
  */
-import { Locale } from '@ivy/core/i18n/locale';
+import { Locale } from '@fern/core/i18n/locale';
 
 /** Kotlin `isBlank()` (null counts as blank: `isNullOrBlank()`). */
 export function isBlank(s: string | null | undefined): boolean {

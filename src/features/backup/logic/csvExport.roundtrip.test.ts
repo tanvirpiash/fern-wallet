@@ -6,21 +6,21 @@
  */
 import { Instant, ZoneId } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseCsv } from '@ivy/core/csv/opencsv';
-import { queryAll } from '@ivy/core/db/database';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import { saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
-import { INITIAL_MAPPINGS, type ColumnMapping, type ColumnMappings } from '@ivy/features/import/logic/columnMapping';
-import { importMappedCsv } from '@ivy/features/import/logic/csvImporter';
-import { filePicked, useCsvImport } from '@ivy/features/import/logic/csvImportStore';
-import { importFile } from '@ivy/features/import/logic/importFile';
-import { ImportType } from '@ivy/features/import/logic/importType';
-import { saveMany as saveSettings, Theme } from '@ivy/features/settings/data/settings';
+import { parseCsv } from '@fern/core/csv/opencsv';
+import { queryAll } from '@fern/core/db/database';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import { saveMany as saveAccounts } from '@fern/features/accounts/data/accounts';
+import { INITIAL_MAPPINGS, type ColumnMapping, type ColumnMappings } from '@fern/features/import/logic/columnMapping';
+import { importMappedCsv } from '@fern/features/import/logic/csvImporter';
+import { filePicked, useCsvImport } from '@fern/features/import/logic/csvImportStore';
+import { importFile } from '@fern/features/import/logic/importFile';
+import { ImportType } from '@fern/features/import/logic/importType';
+import { saveMany as saveSettings, Theme } from '@fern/features/settings/data/settings';
 import {
   saveMany as saveTransactions,
   TransactionType,
   type Transaction,
-} from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/transactions/data/transactions';
 import { tempFile, uuid } from '../../../../test/backupGolden';
 import { useFixedClock } from '../../../../test/csvImportFixture';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';

@@ -3,12 +3,12 @@
  * period (× the months ahead) and the balance after them. The wallet balance and the planned payments amount are
  * `walletBalance` and `plannedPaymentsAmountFor`.
  */
-import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
-import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
-import { walletBalance } from '@ivy/features/accounts/logic/balance';
-import { findFirst } from '@ivy/features/settings/data/settings';
-import { toRange, type TimePeriod } from '@ivy/core/time/period';
-import { plannedPaymentsAmountFor } from '@ivy/features/planned/logic/plannedPayments';
+import { stepSelectedMonth, useAppContext } from '@fern/core/appContext';
+import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
+import { walletBalance } from '@fern/features/accounts/logic/balance';
+import { findFirst } from '@fern/features/settings/data/settings';
+import { toRange, type TimePeriod } from '@fern/core/time/period';
+import { plannedPaymentsAmountFor } from '@fern/features/planned/logic/plannedPayments';
 
 export interface BalanceData {
   readonly baseCurrencyCode: string;

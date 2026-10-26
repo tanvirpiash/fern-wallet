@@ -6,11 +6,11 @@
  */
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { getDb, queryAll } from '@ivy/core/db/database';
-import { findById as findAccount, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
-import { LoanRecordType } from '@ivy/features/loans/data/loanRecords';
-import { LoanType, findAll as findAllLoans } from '@ivy/features/loans/data/loans';
-import { AccountHasLoansError, addLoan, addLoanRecord } from '@ivy/features/loans/logic/loanWrites';
+import { getDb, queryAll } from '@fern/core/db/database';
+import { findById as findAccount, saveMany as saveAccounts } from '@fern/features/accounts/data/accounts';
+import { LoanRecordType } from '@fern/features/loans/data/loanRecords';
+import { LoanType, findAll as findAllLoans } from '@fern/features/loans/data/loans';
+import { AccountHasLoansError, addLoan, addLoanRecord } from '@fern/features/loans/logic/loanWrites';
 import { account, EUR_ACCOUNT, seedWallet, USD_ACCOUNT } from '../../../../test/featureFixtures';
 import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { deleteAccount, loanMoveOptions } from './transactionsActions';

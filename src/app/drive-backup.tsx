@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { DriveBackupScreen } from '@ivy/features/drive-backup/screens/DriveBackupScreen';
-import { Routes } from '@ivy/navigation/Screens';
+import { DriveBackupScreen } from '@fern/features/drive-backup/screens/DriveBackupScreen';
+import { Routes } from '@fern/navigation/Screens';
 
 export default function DriveBackupRoute(): ReactNode {
   const screen = Routes.driveBackup.useScreen();

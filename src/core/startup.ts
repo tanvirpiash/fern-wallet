@@ -13,20 +13,20 @@
  */
 import { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import { Theme } from '@ivy/features/settings/data/settings';
-import { initStartDayOfMonth, setTheme, useAppContext } from '@ivy/core/appContext';
-import { followAppGate } from '@ivy/core/appGate';
-import { cleanUpLegacyWork } from '@ivy/core/background/legacyWorkCleanup';
-import { openAppDatabase, queryScalar } from '@ivy/core/db/database';
-import { connectQueryInvalidation } from '@ivy/core/query';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { followAppLock, useAppLock } from '@ivy/features/app-lock/appLock';
-import { registerReminderRefresh } from '@ivy/features/reminder/reminderRefreshTask';
+import { Theme } from '@fern/features/settings/data/settings';
+import { initStartDayOfMonth, setTheme, useAppContext } from '@fern/core/appContext';
+import { followAppGate } from '@fern/core/appGate';
+import { cleanUpLegacyWork } from '@fern/core/background/legacyWorkCleanup';
+import { openAppDatabase, queryScalar } from '@fern/core/db/database';
+import { connectQueryInvalidation } from '@fern/core/query';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { followAppLock, useAppLock } from '@fern/features/app-lock/appLock';
+import { registerReminderRefresh } from '@fern/features/reminder/reminderRefreshTask';
 import {
   followTransactionReminders,
   requestNotificationPermissionOnce,
   scheduleTransactionReminders,
-} from '@ivy/features/reminder/transactionReminder';
+} from '@fern/features/reminder/transactionReminder';
 
 let starting: Promise<void> | null = null;
 

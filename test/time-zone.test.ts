@@ -1,27 +1,27 @@
 /**
- * The one-zone rule (`@ivy/core/time/clock`) over the database-backed logic: date dividers, upcoming / overdue,
+ * The one-zone rule (`@fern/core/time/clock`) over the database-backed logic: date dividers, upcoming / overdue,
  * planned-payment generation, CSV import / export and the 8 PM reminder — all in the app zone, at 00:30 and 23:30
  * local time (where the UTC date differs in most zones), in every `ZONE_SCENARIOS` zone.
  */
 import { type Instant, LocalDate, LocalDateTime, LocalTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { queryAll } from '@ivy/core/db/database';
-import { nowInstant, toLocalDate, toUTC } from '@ivy/core/time/clock';
-import { toRange, currentMonthPeriod } from '@ivy/core/time/period';
-import { accountOverdue, accountUpcoming } from '@ivy/features/accounts/logic/walletAccount';
-import { exportCsv } from '@ivy/features/backup/logic/csvExport';
-import { overdueByCategory, upcomingByCategory } from '@ivy/features/categories/logic/categoryLogic';
-import { overdueTransactions, upcomingTransactions } from '@ivy/features/home/logic/dueTransactions';
-import { importSourceCsv } from '@ivy/features/import/logic/csvImporter';
-import { ImportType } from '@ivy/features/import/logic/importType';
-import { sourceMapping } from '@ivy/features/import/logic/sourceMappings';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { generatePlannedPayments } from '@ivy/features/planned/logic/plannedPaymentsGenerator';
-import { scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { itemsWithDateDividers, withDateDividers } from '@ivy/features/transactions/logic/history';
-import { transactionItem, type HistoryItem } from '@ivy/features/transactions/logic/transactionItem';
+import { queryAll } from '@fern/core/db/database';
+import { nowInstant, toLocalDate, toUTC } from '@fern/core/time/clock';
+import { toRange, currentMonthPeriod } from '@fern/core/time/period';
+import { accountOverdue, accountUpcoming } from '@fern/features/accounts/logic/walletAccount';
+import { exportCsv } from '@fern/features/backup/logic/csvExport';
+import { overdueByCategory, upcomingByCategory } from '@fern/features/categories/logic/categoryLogic';
+import { overdueTransactions, upcomingTransactions } from '@fern/features/home/logic/dueTransactions';
+import { importSourceCsv } from '@fern/features/import/logic/csvImporter';
+import { ImportType } from '@fern/features/import/logic/importType';
+import { sourceMapping } from '@fern/features/import/logic/sourceMappings';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
+import { generatePlannedPayments } from '@fern/features/planned/logic/plannedPaymentsGenerator';
+import { scheduleTransactionReminders } from '@fern/features/reminder/transactionReminder';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { itemsWithDateDividers, withDateDividers } from '@fern/features/transactions/logic/history';
+import { transactionItem, type HistoryItem } from '@fern/features/transactions/logic/transactionItem';
 import { EXISTING_ACCOUNT, EXISTING_CATEGORY, freshWallet } from './csvImportFixture';
 import { closeInMemoryDatabase } from './db/inMemoryDb';
 import { scheduledStub } from './stubs/expo-notifications';

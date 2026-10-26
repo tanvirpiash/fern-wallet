@@ -4,9 +4,9 @@
  * `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
 import type { Instant } from '@js-joda/core';
-import { appDb, type Db } from '@ivy/core/db/database';
-import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
-import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
+import { appDb, type Db } from '@fern/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
+import { epochMilliToInstant, instantToEpochMilli } from '@fern/core/time/dbTime';
 
 export enum LoanRecordType {
   INCREASE = 'INCREASE',

@@ -3,7 +3,7 @@
  * resolve on Node (vite plugin `nativeAssets`).
  */
 import { describe, expect, it } from 'vitest';
-import { IMPORT_TYPES, ImportType, importTypeLogo } from '@ivy/features/import/logic/importType';
+import { IMPORT_TYPES, ImportType, importTypeLogo } from '@fern/features/import/logic/importType';
 
 describe('Metro asset requires', () => {
   it('import-source logos resolve to file URIs', () => {

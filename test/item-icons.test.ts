@@ -6,9 +6,9 @@
 import { createElement } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { describe, expect, it } from 'vitest';
-import { iconAsset } from '@ivy/core/values';
-import { ICON_SECTIONS, iconLabel, searchIconSections } from '@ivy/fern/components/data/icons';
-import { ItemIcon } from '@ivy/fern/ui';
+import { iconAsset } from '@fern/core/values';
+import { ICON_SECTIONS, iconLabel, searchIconSections } from '@fern/fern/components/data/icons';
+import { ItemIcon } from '@fern/fern/ui';
 import {
   ITEM_GLYPHS,
   IVY_ICON_GLYPHS,
@@ -16,7 +16,7 @@ import {
   itemGlyphName,
   itemIconGlyph,
   LUCIDE_ICON_PREFIX,
-} from '@ivy/fern/ui/itemIcons';
+} from '@fern/fern/ui/itemIcons';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

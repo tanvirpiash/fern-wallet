@@ -4,7 +4,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { CurrencyPicker, useOpenSession } from '@ivy/fern/components';
+import { CurrencyPicker, useOpenSession } from '@fern/fern/components';
 import {
   AmountDisplay,
   Button,
@@ -18,10 +18,10 @@ import {
   Sheet,
   useAmountInput,
   useFern,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import type { RateUi } from '../hooks/useExchangeRatesScreen';
-import { decimalSeparator, groupingSeparator } from '@ivy/core/money/format';
-import { t } from '@ivy/core/i18n';
+import { decimalSeparator, groupingSeparator } from '@fern/core/money/format';
+import { t } from '@fern/core/i18n';
 
 /** Kotlin `decimalCountMax = 12` */
 export const RATE_DECIMALS = 12;

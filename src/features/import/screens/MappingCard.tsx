@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Badge, Button, Card, Chip, FText, Icons, Segmented, TextField, useFern } from '@ivy/fern/ui';
+import { Badge, Button, Card, Chip, FText, Icons, Segmented, TextField, useFern } from '@fern/fern/ui';
 import {
   DateMetadata,
   type ColumnMapping,

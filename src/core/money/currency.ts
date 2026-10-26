@@ -6,7 +6,7 @@
  *   defaultCurrency()          // the device region's currency (USD when the region has none)
  *   decimalPlaces('JPY')       // 0 — the currency's minor-unit decimals (ISO 4217; KWD 3, most 2; crypto 18)
  */
-import { Locale } from '@ivy/core/i18n/locale';
+import { Locale } from '@fern/core/i18n/locale';
 
 /** A currency code as stored: trimmed, upper-case; `null` when blank. */
 export function currencyCode(raw: string): string | null {

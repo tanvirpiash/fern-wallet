@@ -7,12 +7,12 @@
  *   orderedPatterns(PATTERNS, order)                   // the patterns that read d/M in that order (year-first ones kept)
  *   parseCsvDate('31/12/99 10:00', 'd/M/yy H:mm')      // 1999-12-31T10:00 (throws when it doesn't parse)
  *
- * Wall clocks are in the app zone (one-zone rule, `@ivy/core/time/clock`); callers turn them into instants (`toUTC`).
+ * Wall clocks are in the app zone (one-zone rule, `@fern/core/time/clock`); callers turn them into instants (`toUTC`).
  */
 import { Instant, LocalDate, LocalDateTime, ResolverStyle, ZonedDateTime } from '@js-joda/core';
-import { Locale } from '@ivy/core/i18n/locale';
-import { today } from '@ivy/core/time/clock';
-import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
+import { Locale } from '@fern/core/i18n/locale';
+import { today } from '@fern/core/time/clock';
+import { DateTimeFormatter } from '@fern/core/time/dateTimeFormatter';
 
 export type DayMonthOrder = 'dayFirst' | 'monthFirst';
 

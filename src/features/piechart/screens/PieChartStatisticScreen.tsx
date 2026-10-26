@@ -3,10 +3,10 @@
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { t } from '@ivy/core/i18n';
-import type { Category } from '@ivy/features/categories/data/categories';
-import { MissingRatesBanner, openTransaction, PeriodChooser, TransactionRow } from '@ivy/fern/components';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { t } from '@fern/core/i18n';
+import type { Category } from '@fern/features/categories/data/categories';
+import { MissingRatesBanner, openTransaction, PeriodChooser, TransactionRow } from '@fern/fern/components';
 import {
   argbToHex,
   Button,
@@ -32,12 +32,12 @@ import {
   type DonutSegment,
   type GroupPosition,
   type MoneyKind,
-} from '@ivy/fern/ui';
-import { toDisplayShort } from '@ivy/core/time/period';
-import { Routes, type PieChartStatisticScreen as PieChartStatisticScreenData } from '@ivy/navigation/Screens';
+} from '@fern/fern/ui';
+import { toDisplayShort } from '@fern/core/time/period';
+import { Routes, type PieChartStatisticScreen as PieChartStatisticScreenData } from '@fern/navigation/Screens';
 import { usePieChartScreen } from '../hooks/usePieChartScreen';
 import type { CategoryAmount } from '../logic/pieChart';
-import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
 const UNSPECIFIED_KEY = '__unspecified__';
 

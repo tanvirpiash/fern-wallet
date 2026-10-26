@@ -1,14 +1,14 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingAccounts`: created accounts (tap → edit), suggestions (tap → create it,
 // filtered by name), "Add new" (→ create sheet), Next when there are accounts, Skip when there are none.
 import { useState, type ReactNode } from 'react';
-import { AccountEditSheet, AccountRow } from '@ivy/fern/components';
-import { Button, FText, Icons, ListGroup, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { toLowerCaseLocal } from '@ivy/core/text';
-import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+import { AccountEditSheet, AccountRow } from '@fern/fern/components';
+import { Button, FText, Icons, ListGroup, Screen, SectionHeader, useFern } from '@fern/fern/ui';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { toLowerCaseLocal } from '@fern/core/text';
+import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
 import type { AccountBalance } from '../../logic/onboarding';
 import { FlowTopBar, StepHeading, SuggestionChips } from '../components';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 interface AccountSheetData {
   readonly account: Account | null;

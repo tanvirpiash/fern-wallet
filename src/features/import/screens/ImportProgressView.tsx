@@ -3,8 +3,8 @@
 // import VM consumes back while loading.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { FText, Icon, Icons, ProgressBar, Screen, useFern } from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
+import { FText, Icon, Icons, ProgressBar, Screen, useFern } from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
 
 export function ImportProgressView({ progressPercent }: { progressPercent: number }): ReactNode {
   const { colors, radius, space } = useFern();

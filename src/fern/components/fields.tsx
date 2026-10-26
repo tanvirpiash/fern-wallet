@@ -24,11 +24,11 @@ import {
   tileRadius,
   useFern,
   type FernIcon,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import type { LocalDateTime } from '@js-joda/core';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { t } from '@ivy/core/i18n';
-import { formatDateTime, formatTime } from '@ivy/core/time/format';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { t } from '@fern/core/i18n';
+import { formatDateTime, formatTime } from '@fern/core/time/format';
 
 // ---------------------------------------------------------------- FormLabel
 
@@ -232,7 +232,7 @@ function FieldTile({
 
 /**
  * Date (with weekday) + time tiles side by side. Each calls back so the screen can open the native picker
- * (`pickDate` / `pickTime` of `@ivy/core/time/pickers`, or a VM event like `OnChangeDate`).
+ * (`pickDate` / `pickTime` of `@fern/core/time/pickers`, or a VM event like `OnChangeDate`).
  */
 export function DateTimeField({
   dateTime,

@@ -2,7 +2,7 @@
  * How well a mapped column parses over the sample rows (Kotlin `ParseStatus.kt`): the parsed sample values (as Kotlin
  * prints them) and whether any parsed.
  */
-import { doubleToString } from '@ivy/core/doubleToString';
+import { doubleToString } from '@fern/core/doubleToString';
 import type { ColumnMapping, CsvRow, MappingStatus } from './columnMapping';
 
 export const SAMPLE_SIZE = 20;

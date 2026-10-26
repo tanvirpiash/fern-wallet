@@ -1,5 +1,5 @@
 /**
- * The icon picker's sections. Every value is drawn as a Lucide glyph by `ItemIcon` (`@ivy/fern/ui/itemIcons`); the
+ * The icon picker's sections. Every value is drawn as a Lucide glyph by `ItemIcon` (`@fern/fern/ui/itemIcons`); the
  * picked value is stored as is:
  * - first the Kotlin picker's sections (`ivyIcons()` in ChooseIconModal.kt): the "Ivy" `ic_custom_*` names, then the
  *   "new format" `ic_vue_*` sections, without Brands and Crypto (Lucide has no logos: their glyphs would be generic
@@ -8,8 +8,8 @@
  * - then Fern's extra sections: `lucide:<glyph>` values (Kotlin Ivy Wallet shows its fallback icon for them).
  * A glyph appears once in the picker (test/item-icons.test.ts).
  */
-import { toLowerCaseLocal } from '@ivy/core/text';
-import { itemGlyphName, LUCIDE_ICON_PREFIX, type ItemGlyphName } from '@ivy/fern/ui';
+import { toLowerCaseLocal } from '@fern/core/text';
+import { itemGlyphName, LUCIDE_ICON_PREFIX, type ItemGlyphName } from '@fern/fern/ui';
 
 export interface IconSection {
   readonly title: string;

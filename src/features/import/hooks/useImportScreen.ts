@@ -5,10 +5,10 @@
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { pickFile } from '@ivy/core/files';
-import type { ImportResult } from '@ivy/features/backup/logic/importResult';
-import { importFinished, importSkip } from '@ivy/features/onboarding/logic/onboardingFlow';
-import { useBackHandler } from '@ivy/navigation/routing';
+import { pickFile } from '@fern/core/files';
+import type { ImportResult } from '@fern/features/backup/logic/importResult';
+import { importFinished, importSkip } from '@fern/features/onboarding/logic/onboardingFlow';
+import { useBackHandler } from '@fern/navigation/routing';
 import { importFile } from '../logic/importFile';
 import type { ImportType } from '../logic/importType';
 

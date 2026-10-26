@@ -1,7 +1,7 @@
 import Storage from 'expo-sqlite/kv-store';
 import { describe, expect, it } from 'vitest';
-import { jsonStore } from '@ivy/core/storage/jsonStore';
-import { PrefTypeError, prefsFile } from '@ivy/core/storage/prefs';
+import { jsonStore } from '@fern/core/storage/jsonStore';
+import { PrefTypeError, prefsFile } from '@fern/core/storage/prefs';
 
 // The storage format is a contract with existing installs: earlier builds wrote exactly these items.
 describe('core/storage', () => {

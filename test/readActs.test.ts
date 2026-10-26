@@ -1,6 +1,6 @@
 /**
  * Characterization of the read-side Kotlin Acts ported to plain functions (domain pass D2b):
- * `@ivy/core/money/{decimal,exchange}`, `features/accounts/logic/balance`,
+ * `@fern/core/money/{decimal,exchange}`, `features/accounts/logic/balance`,
  * `features/transactions/logic/{history,incomeExpense}`, `features/home/logic/dueTransactions`,
  * `features/categories/logic/categoryIncome` — on 5 data sets (`test/repositoryDataSets.ts`), clock pinned.
  *
@@ -16,12 +16,12 @@
  */
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Money } from '@ivy/core/money/decimal';
-import { exchange } from '@ivy/core/money/exchange';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import { allTimeRange, type ClosedTimeRange, type FromToTimeRange } from '@ivy/core/time/period';
-import * as accountsTable from '@ivy/features/accounts/data/accounts';
-import { findAllAccounts } from '@ivy/features/accounts/logic/accounts';
+import { Money } from '@fern/core/money/decimal';
+import { exchange } from '@fern/core/money/exchange';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import { allTimeRange, type ClosedTimeRange, type FromToTimeRange } from '@fern/core/time/period';
+import * as accountsTable from '@fern/features/accounts/data/accounts';
+import { findAllAccounts } from '@fern/features/accounts/logic/accounts';
 import {
   accountBalance,
   accountIncomeExpense,
@@ -30,27 +30,27 @@ import {
   walletBalance,
   walletIncomeExpense,
   type WalletBalanceInput,
-} from '@ivy/features/accounts/logic/balance';
-import { categoryIncomeWithAccountFilters } from '@ivy/features/categories/logic/categoryIncome';
-import { findAllCategories } from '@ivy/features/categories/logic/categories';
-import { overdueTransactions, upcomingTransactions } from '@ivy/features/home/logic/dueTransactions';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
-import * as transactionsTable from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/accounts/logic/balance';
+import { categoryIncomeWithAccountFilters } from '@fern/features/categories/logic/categoryIncome';
+import { findAllCategories } from '@fern/features/categories/logic/categories';
+import { overdueTransactions, upcomingTransactions } from '@fern/features/home/logic/dueTransactions';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
+import * as transactionsTable from '@fern/features/transactions/data/transactions';
 import {
   historyWithDateDividers,
   itemsWithDateDividers,
   transactionsOfAccounts,
   withDateDividers,
-} from '@ivy/features/transactions/logic/history';
-import { calcTrnsIncomeExpense, itemsIncomeExpense } from '@ivy/features/transactions/logic/incomeExpense';
-import { transactionItem } from '@ivy/features/transactions/logic/transactionItem';
+} from '@fern/features/transactions/logic/history';
+import { calcTrnsIncomeExpense, itemsIncomeExpense } from '@fern/features/transactions/logic/incomeExpense';
+import { transactionItem } from '@fern/features/transactions/logic/transactionItem';
 import {
   allTransactionTagIds,
   findAllTransactions,
   findDueBetween,
   findTransactionsBetween,
   transactionTagIds,
-} from '@ivy/features/transactions/logic/transactionRules';
+} from '@fern/features/transactions/logic/transactionRules';
 import { closeInMemoryDatabase, openInMemoryDatabase } from './db/inMemoryDb';
 import { READ_ACT_DATA_SETS, seed, type DataSet } from './repositoryDataSets';
 

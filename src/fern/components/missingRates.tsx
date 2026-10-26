@@ -7,8 +7,8 @@
  */
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { Banner } from '@ivy/fern/ui';
+import { t } from '@fern/core/i18n';
+import { Banner } from '@fern/fern/ui';
 import { openExchangeRates } from './internal';
 
 export function MissingRatesBanner({

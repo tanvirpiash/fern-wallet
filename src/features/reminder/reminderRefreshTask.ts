@@ -14,8 +14,8 @@ TaskManager.defineTask(REMINDER_REFRESH_TASK, async () => {
   try {
     // dynamic imports: the database and the reminder pull in more of the app (headless start: nothing is open yet)
     const [{ openAppDatabase }, { PrefKey, prefs }, reminder] = await Promise.all([
-      import('@ivy/core/db/database'),
-      import('@ivy/core/storage/prefs'),
+      import('@fern/core/db/database'),
+      import('@fern/core/storage/prefs'),
       import('./transactionReminder'),
     ]);
     if (prefs.getBoolean(PrefKey.onboardingCompleted, false)) {

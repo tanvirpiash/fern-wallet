@@ -2,7 +2,7 @@
  * A budget's category/account filters (Kotlin `Budget.parseCategoryIds` / `parseAccountIds` / `Budget.serialize`):
  * comma-separated UUIDs. A budget without categories is the app ("total") budget.
  */
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 import type { Budget } from '../data/budgets';
 
 const UUID_RE = /^[0-9a-fA-F]{1,8}-[0-9a-fA-F]{1,4}-[0-9a-fA-F]{1,4}-[0-9a-fA-F]{1,4}-[0-9a-fA-F]{1,12}$/;

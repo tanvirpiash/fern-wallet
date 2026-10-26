@@ -1,6 +1,6 @@
 /**
  * Regression test (not a Kotlin port): date parsing of the CSV importer's two row mappers with
- * `@ivy/core/time/dateTimeFormatter` (`src/features/import/logic`).
+ * `@fern/core/time/dateTimeFormatter` (`src/features/import/logic`).
  *
  * - Manual column mapping (Kotlin `CSVImporterV2`; `parseFields.ts` `parseDate`) tries `possibleDateFormats` (with
  *   `MMM`).
@@ -16,13 +16,13 @@
  * parse, impossible days don't (STRICT).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import { parseCsv } from '@ivy/core/csv/opencsv';
-import { DateMetadata, type ColumnMapping, type CsvRow } from '@ivy/features/import/logic/columnMapping';
-import { extractValue, parseDateLocal as parseDate } from '@ivy/features/import/logic/parseFields';
-import { parseStatus } from '@ivy/features/import/logic/parseStatus';
-import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
-import { Locale } from '@ivy/core/i18n/locale';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import { parseCsv } from '@fern/core/csv/opencsv';
+import { DateMetadata, type ColumnMapping, type CsvRow } from '@fern/features/import/logic/columnMapping';
+import { extractValue, parseDateLocal as parseDate } from '@fern/features/import/logic/parseFields';
+import { parseStatus } from '@fern/features/import/logic/parseStatus';
+import { DateTimeFormatter } from '@fern/core/time/dateTimeFormatter';
+import { Locale } from '@fern/core/i18n/locale';
 import { DateTimeParseException, LocalDate, LocalDateTime, ZoneOffset } from '@js-joda/core';
 
 /** CSVImporterV2 `possibleDateFormats(DateMetadata.DateFirst)` */

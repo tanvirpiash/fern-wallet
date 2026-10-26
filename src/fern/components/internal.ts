@@ -4,8 +4,8 @@
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Routes } from '@ivy/navigation/Screens';
-import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import { Routes } from '@fern/navigation/Screens';
+import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
 // ---------------------------------------------------------------- sheets
 

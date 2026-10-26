@@ -1,11 +1,11 @@
 /**
  * The `loans` table (Kotlin `LoanDao` + `WriteLoanDao`). `dateTime` is a `LocalDateTime` column (UTC-based epoch
- * millis): a wall-clock date-time in the app zone, never shifted (`@ivy/core/time/clock`). `isSynced`/`isDeleted` are obsolete cloud-sync columns.
+ * millis): a wall-clock date-time in the app zone, never shifted (`@fern/core/time/clock`). `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
 import type { LocalDateTime } from '@js-joda/core';
-import { appDb, type Db } from '@ivy/core/db/database';
-import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
-import { epochMilliToLocalDateTime, localDateTimeToEpochMilli } from '@ivy/core/time/dbTime';
+import { appDb, type Db } from '@fern/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
+import { epochMilliToLocalDateTime, localDateTimeToEpochMilli } from '@fern/core/time/dbTime';
 
 /** Borrowed or lent (stored by name). */
 export enum LoanType {

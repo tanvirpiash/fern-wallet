@@ -6,7 +6,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import { OverlayGate } from '@ivy/fern/ui';
+import { OverlayGate } from '@fern/fern/ui';
 import { AppLockedScreen } from './AppLockedScreen';
 import { lockIfEnabled, useAppLock } from './appLock';
 

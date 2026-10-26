@@ -13,21 +13,21 @@ import path from 'node:path';
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { strToU8, zipSync } from 'fflate';
 import { File, Paths } from 'expo-file-system';
-import { getDb } from '@ivy/core/db/database';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { saveMany as saveAccounts, type Account } from '@ivy/features/accounts/data/accounts';
-import { saveMany as saveBudgets } from '@ivy/features/budgets/data/budgets';
-import { saveMany as saveCategories, type Category } from '@ivy/features/categories/data/categories';
-import { LoanRecordType, saveMany as saveLoanRecords } from '@ivy/features/loans/data/loanRecords';
-import { LoanType, saveMany as saveLoans } from '@ivy/features/loans/data/loans';
-import { IntervalType, saveMany as savePlanned } from '@ivy/features/planned/data/plannedPaymentRules';
-import { saveMany as saveSettings, Theme } from '@ivy/features/settings/data/settings';
-import { saveAssociations, saveMany as saveTags } from '@ivy/features/tags/data/tags';
+import { getDb } from '@fern/core/db/database';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { saveMany as saveAccounts, type Account } from '@fern/features/accounts/data/accounts';
+import { saveMany as saveBudgets } from '@fern/features/budgets/data/budgets';
+import { saveMany as saveCategories, type Category } from '@fern/features/categories/data/categories';
+import { LoanRecordType, saveMany as saveLoanRecords } from '@fern/features/loans/data/loanRecords';
+import { LoanType, saveMany as saveLoans } from '@fern/features/loans/data/loans';
+import { IntervalType, saveMany as savePlanned } from '@fern/features/planned/data/plannedPaymentRules';
+import { saveMany as saveSettings, Theme } from '@fern/features/settings/data/settings';
+import { saveAssociations, saveMany as saveTags } from '@fern/features/tags/data/tags';
 import {
   saveMany as saveTransactions,
   TransactionType,
   type Transaction,
-} from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/transactions/data/transactions';
 
 export const RESOURCES = path.resolve(import.meta.dirname, 'resources');
 export const GOLDEN_DIR = path.join(RESOURCES, 'backups/golden');

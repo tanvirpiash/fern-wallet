@@ -9,8 +9,8 @@
  * the categories step.
  */
 import { create } from 'zustand';
-import { type CurrencyInfo, defaultCurrency } from '@ivy/core/money/currency';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { type CurrencyInfo, defaultCurrency } from '@fern/core/money/currency';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 
 export enum OnboardingStep {
   SPLASH = 'SPLASH',

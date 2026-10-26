@@ -13,22 +13,22 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { Instant, LocalDateTime } from '@js-joda/core';
-import { t } from '@ivy/core/i18n';
-import { prefs, PrefKey } from '@ivy/core/storage/prefs';
-import { showToast } from '@ivy/core/toast';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
-import { useFeature } from '@ivy/features/feature-flags/hooks/useFeature';
-import * as settings from '@ivy/features/settings/data/settings';
-import { toLowerCaseLocal } from '@ivy/core/text';
-import { resetTo, useBackHandler } from '@ivy/navigation/routing';
-import { Routes, type EditTransactionScreen } from '@ivy/navigation/Screens';
-import { createAccount, type CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
-import { createCategory, editCategory, type CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
-import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
-import { updateAssociatedLoanData } from '@ivy/features/loans/logic/loanTransactions';
-import { payOrGet } from '@ivy/features/planned/logic/plannedPayments';
+import { t } from '@fern/core/i18n';
+import { prefs, PrefKey } from '@fern/core/storage/prefs';
+import { showToast } from '@fern/core/toast';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import { FeatureFlags } from '@fern/features/feature-flags/data/featureFlags';
+import { useFeature } from '@fern/features/feature-flags/hooks/useFeature';
+import * as settings from '@fern/features/settings/data/settings';
+import { toLowerCaseLocal } from '@fern/core/text';
+import { resetTo, useBackHandler } from '@fern/navigation/routing';
+import { Routes, type EditTransactionScreen } from '@fern/navigation/Screens';
+import { createAccount, type CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
+import { createCategory, editCategory, type CreateCategoryData } from '@fern/features/categories/logic/categoryCreator';
+import { convertAmount } from '@fern/features/exchange-rates/logic/exchangeRates';
+import { updateAssociatedLoanData } from '@fern/features/loans/logic/loanTransactions';
+import { payOrGet } from '@fern/features/planned/logic/plannedPayments';
 import {
   associatedTagIds,
   createTag,
@@ -68,8 +68,8 @@ import {
   toLocalTime,
   toUTC,
   today,
-} from '@ivy/core/time/clock';
-import { pickDateOfInstant, pickTime } from '@ivy/core/time/pickers';
+} from '@fern/core/time/clock';
+import { pickDateOfInstant, pickTime } from '@fern/core/time/pickers';
 
 /** Kotlin `tagSearchDebounceTimeInMills` */
 const TAG_SEARCH_DEBOUNCE_MS = 500;

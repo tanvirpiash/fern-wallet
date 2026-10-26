@@ -3,7 +3,7 @@
  * `java.text` port's tests; C2 checked every helper against the old code over 40 numbers × 10 locales).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { Locale } from '@ivy/core/i18n/locale';
+import { Locale } from '@fern/core/i18n/locale';
 import {
   decimalSeparator,
   displaysAsZero,

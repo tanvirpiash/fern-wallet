@@ -1,9 +1,13 @@
 /** Test fixtures for the planned-payment logic tests: rows for the in-memory database. */
 import { Instant } from '@js-joda/core';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { Category } from '@ivy/features/categories/data/categories';
-import { Theme, type Settings } from '@ivy/features/settings/data/settings';
-import { IntervalType, TransactionType, type PlannedPaymentRule } from '@ivy/features/planned/data/plannedPaymentRules';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { Category } from '@fern/features/categories/data/categories';
+import { Theme, type Settings } from '@fern/features/settings/data/settings';
+import {
+  IntervalType,
+  TransactionType,
+  type PlannedPaymentRule,
+} from '@fern/features/planned/data/plannedPaymentRules';
 
 export const settingsRow = (currency = 'USD'): Settings => ({
   theme: Theme.AUTO,

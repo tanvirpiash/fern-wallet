@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { onTablesChanged, queryFirst } from '@ivy/core/db/database';
+import { onTablesChanged, queryFirst } from '@fern/core/db/database';
 import * as accounts from './accounts';
 import type { Account } from './accounts';
 

@@ -21,10 +21,10 @@ import {
   useFern,
   type FernIcon,
   FadeInView,
-} from '@ivy/fern/ui';
-import { SWIPE_DOWN_THRESHOLD_OPEN_MORE_MENU, useSwipeDown } from '@ivy/features/main/screens/gestures';
-import { t } from '@ivy/core/i18n';
-import { displaysAsZero, formatAmount } from '@ivy/core/money/format';
+} from '@fern/fern/ui';
+import { SWIPE_DOWN_THRESHOLD_OPEN_MORE_MENU, useSwipeDown } from '@fern/features/main/screens/gestures';
+import { t } from '@fern/core/i18n';
+import { displaysAsZero, formatAmount } from '@fern/core/money/format';
 
 export function HomeTopBar({
   expanded,

@@ -14,7 +14,7 @@ const files = [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'test'))
 const exts = ['.ts', '.tsx', '/index.ts', '/index.tsx', ''];
 const resolve = (from, spec) => {
   let base;
-  if (spec.startsWith('@ivy/')) base = path.join(ROOT, 'src', spec.slice(5));
+  if (spec.startsWith('@fern/')) base = path.join(ROOT, 'src', spec.slice(5));
   else if (spec.startsWith('.')) base = path.resolve(path.dirname(from), spec);
   else return null;
   for (const e of exts) {

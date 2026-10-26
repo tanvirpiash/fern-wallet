@@ -22,7 +22,7 @@ import {
   DateTimeField,
   FormLabel,
   useStickyValue,
-} from '@ivy/fern/components';
+} from '@fern/fern/components';
 import {
   Button,
   Dialog,
@@ -34,16 +34,16 @@ import {
   SwitchRow,
   TextField,
   useFern,
-} from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+} from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import type { LoanRecordEdit, NewLoanRecordData } from '../logic/loanWrites';
 import type { LoanRecordModalData } from '../logic/modals';
 import { notBlankTrimmed } from './shared';
-import { toLocalDateTime } from '@ivy/core/time/clock';
-import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
+import { toLocalDateTime } from '@fern/core/time/clock';
+import { defaultFiatCurrencyCode } from '@fern/core/money/currency';
 
 export interface LoanRecordSheetProps {
   /** the screen's `loanRecordModalData`: null = closed, `loanRecord == null` = create */

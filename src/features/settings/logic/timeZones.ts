@@ -1,15 +1,15 @@
 /**
  * The "Time zone" setting (Fern only, user decision 2026-10-25): the IANA zones to choose from, their texts and the
- * search. The setting itself lives in `@ivy/core/time/clock` (`zone()`); `setTimeZone` applies a choice app-wide.
+ * search. The setting itself lives in `@fern/core/time/clock` (`zone()`); `setTimeZone` applies a choice app-wide.
  *
  *   timeZoneOptions(nowInstant())          // every zone, sorted by its GMT offset now, then by id
  *   searchTimeZones(options, 'dhaka')      // by city / region / id, or by offset ("gmt+6", "+5:30", "-8")
  *   readTimeZoneChoice()                   // { pinnedId: 'Europe/Berlin' | null, label: 'Device · Asia/Dhaka (GMT+6)', … }
  */
 import { type Instant, ZoneId, ZoneRulesProvider } from '@js-joda/core';
-import { updateTimeZone } from '@ivy/core/appContext';
-import { t } from '@ivy/core/i18n';
-import { deviceZone, deviceZoneId, nowInstant, pinnedZone } from '@ivy/core/time/clock';
+import { updateTimeZone } from '@fern/core/appContext';
+import { t } from '@fern/core/i18n';
+import { deviceZone, deviceZoneId, nowInstant, pinnedZone } from '@fern/core/time/clock';
 
 /** The tz database areas offered (the legacy ones — Etc/, US/, Canada/, SystemV/, … — and bare aliases are not). */
 const AREAS: ReadonlySet<string> = new Set([

@@ -6,12 +6,12 @@
  * Kotlin quirk kept: a due transaction whose account doesn't exist adds 0 to the totals.
  */
 import type { Instant } from '@js-joda/core';
-import type { Money } from '@ivy/core/money/decimal';
-import type { MissingRates } from '@ivy/core/money/exchange';
-import { INSTANT_MIN_SAFE } from '@ivy/core/time/clock';
-import { type ClosedTimeRange, isDueOverdue, isDueUpcoming } from '@ivy/core/time/period';
-import { baseCurrencyExchanger, sumInBaseCurrency } from '@ivy/features/transactions/logic/incomeExpense';
-import { findDueBetween, TransactionType, type Transaction } from '@ivy/features/transactions/logic/transactionRules';
+import type { Money } from '@fern/core/money/decimal';
+import type { MissingRates } from '@fern/core/money/exchange';
+import { INSTANT_MIN_SAFE } from '@fern/core/time/clock';
+import { type ClosedTimeRange, isDueOverdue, isDueUpcoming } from '@fern/core/time/period';
+import { baseCurrencyExchanger, sumInBaseCurrency } from '@fern/features/transactions/logic/incomeExpense';
+import { findDueBetween, TransactionType, type Transaction } from '@fern/features/transactions/logic/transactionRules';
 
 export interface DueTransactions {
   readonly trns: readonly Transaction[];

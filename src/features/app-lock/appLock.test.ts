@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { appStateStub } from '../../../test/stubs/react-native';
 
 type AuthResult = { success: true } | { success: false; error: string };

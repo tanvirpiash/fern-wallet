@@ -2,8 +2,8 @@
  * The `categories` table (Kotlin `CategoryDao` + `WriteCategoryDao`). `isSynced`/`isDeleted` are obsolete cloud-sync
  * columns kept for backwards compatibility.
  */
-import { appDb, type Db } from '@ivy/core/db/database';
-import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
+import { appDb, type Db } from '@fern/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
 
 export const CATEGORIES_TABLE = 'categories';
 

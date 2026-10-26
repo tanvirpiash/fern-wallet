@@ -3,7 +3,7 @@
  * auto-backup is on; a missing consent stops until the user reconnects in the app (no retry); other failures are
  * retried by the system. Returns `false` to ask for a retry.
  */
-import { openAppDatabase } from '@ivy/core/db/database';
+import { openAppDatabase } from '@fern/core/db/database';
 import { readDriveBackupSettings } from '../data/driveBackupPrefs';
 import { backup } from '../logic/driveBackup';
 

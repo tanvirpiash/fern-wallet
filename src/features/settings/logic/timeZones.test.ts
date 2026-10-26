@@ -1,11 +1,11 @@
 import { Instant, ZoneId } from '@js-joda/core';
 import { QueryObserver } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initSelectedPeriod, resetAppContext, setSelectedPeriod, useAppContext } from '@ivy/core/appContext';
-import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { resetClock, setClock, today, zone } from '@ivy/core/time/clock';
-import { Month, TimePeriod } from '@ivy/core/time/period';
+import { initSelectedPeriod, resetAppContext, setSelectedPeriod, useAppContext } from '@fern/core/appContext';
+import { connectQueryInvalidation, queryClient } from '@fern/core/query';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { resetClock, setClock, today, zone } from '@fern/core/time/clock';
+import { Month, TimePeriod } from '@fern/core/time/period';
 import {
   formatGmtOffset,
   readTimeZoneChoice,

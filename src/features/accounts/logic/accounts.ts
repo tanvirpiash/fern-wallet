@@ -5,10 +5,10 @@
  * trimmed + lower case (null when invalid). Writes store an account the way `toEntity` did (`isSynced = true`,
  * `isDeleted = false`).
  */
-import { appDb, type Db } from '@ivy/core/db/database';
-import { currencyCode } from '@ivy/core/money/currency';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
+import { appDb, type Db } from '@fern/core/db/database';
+import { currencyCode } from '@fern/core/money/currency';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 import * as accounts from '../data/accounts';
 import type { Account } from '../data/accounts';
 

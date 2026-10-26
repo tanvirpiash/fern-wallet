@@ -8,20 +8,20 @@
  *     onEdit={(account, newBalance) => onEvent(OnboardingEvent.EditAccount({ account, newBalance }))} />
  */
 import { useState, type ReactNode } from 'react';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
-import type { Category } from '@ivy/features/categories/data/categories';
-import { Button, Icons, ListGroup, ListRow, Sheet, Switch, useFern } from '@ivy/fern/ui';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { isNotNullOrBlank } from '@ivy/core/text';
-import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
-import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
+import type { Category } from '@fern/features/categories/data/categories';
+import { Button, Icons, ListGroup, ListRow, Sheet, Switch, useFern } from '@fern/fern/ui';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { isNotNullOrBlank } from '@fern/core/text';
+import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
+import type { CreateCategoryData } from '@fern/features/categories/logic/categoryCreator';
 import { AmountSheet } from './amount';
 import { DEFAULT_ITEM_COLOR } from './data/colors';
 import { AmountField, FormLabel, IconNameField } from './fields';
 import { useOpenSession } from './internal';
 import { ColorSwatches, CurrencyPicker, IconPicker } from './pickers';
-import { t } from '@ivy/core/i18n';
-import { currencyInfo } from '@ivy/core/money/currency';
+import { t } from '@fern/core/i18n';
+import { currencyInfo } from '@fern/core/money/currency';
 
 /** Kotlin `Color(argb).toArgb()`: the signed 32-bit int the app stores. */
 function normalizeArgb(argb: number): number {

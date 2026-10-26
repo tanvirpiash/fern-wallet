@@ -4,7 +4,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 import {
   CategoryEditSheet,
   CategoryRow,
@@ -12,7 +12,7 @@ import {
   openCategoryTransactions,
   ReorderItemLabel,
   ReorderSheet,
-} from '@ivy/fern/components';
+} from '@fern/fern/components';
 import {
   EmptyState,
   Fab,
@@ -28,7 +28,7 @@ import {
   TopBar,
   useFern,
   type FernIcon,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import { useCategoriesScreen } from '../hooks/useCategoriesScreen';
 import type { CategoryData } from '../logic/categoryList';
 import type { SortOrder } from '../logic/sortOrder';

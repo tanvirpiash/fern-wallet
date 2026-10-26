@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { resetTo } from '@ivy/navigation/routing';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { resetTo } from '@fern/navigation/routing';
 import {
   EditPlannedScreen,
   EditTransactionScreen,
@@ -8,9 +8,9 @@ import {
   PieChartStatisticScreen,
   Routes,
   TransactionsScreen,
-} from '@ivy/navigation/Screens';
+} from '@fern/navigation/Screens';
 import { routerStub } from './stubs/expo-router';
-import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
 type HrefObject = { pathname: string; params: Record<string, string> };
 const asObject = (h: unknown): HrefObject => h as HrefObject;

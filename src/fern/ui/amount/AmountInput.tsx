@@ -9,7 +9,7 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { decimalSeparator, groupingSeparator } from '@ivy/core/money/format';
+import { decimalSeparator, groupingSeparator } from '@fern/core/money/format';
 import { Icons } from '../icons';
 import { FText, Icon, Tappable } from '../primitives';
 import { useFern } from '../theme/FernTheme';

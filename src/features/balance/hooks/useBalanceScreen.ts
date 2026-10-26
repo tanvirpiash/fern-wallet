@@ -5,11 +5,11 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import type { TimePeriod } from '@ivy/core/time/period';
+import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
+import type { TimePeriod } from '@fern/core/time/period';
 import { loadBalance, selectedPeriod, startDayOfMonth, stepMonth } from '../logic/balance';
 
 /** One Kotlin `start(timePeriod)`: the period and the months-ahead count at that moment. */

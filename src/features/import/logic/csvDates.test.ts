@@ -1,7 +1,7 @@
 import { Instant, LocalDateTime, ZoneId } from '@js-joda/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { Locale } from '@ivy/core/i18n/locale';
-import { resetClock, setClock } from '@ivy/core/time/clock';
+import { Locale } from '@fern/core/i18n/locale';
+import { resetClock, setClock } from '@fern/core/time/clock';
 import {
   flexibleDigits,
   inferDayMonthOrder,

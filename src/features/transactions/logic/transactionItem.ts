@@ -8,8 +8,8 @@
  * is paid / skipped — so a paid planned payment is written with that `toAmount` and the flags false, like Kotlin.
  */
 import type { LocalDate } from '@js-joda/core';
-import { Money } from '@ivy/core/money/decimal';
-import type { Tag } from '@ivy/features/tags/data/tags';
+import { Money } from '@fern/core/money/decimal';
+import type { Tag } from '@fern/features/tags/data/tags';
 import type { Transaction } from '../data/transactions';
 
 export interface TransactionItem extends Transaction {

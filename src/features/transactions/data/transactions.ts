@@ -8,9 +8,9 @@
  * Every read but those below leaves deleted rows out; the backup carries them (Kotlin's reads skip them too).
  */
 import type { Instant } from '@js-joda/core';
-import { appDb, type Db, type Params } from '@ivy/core/db/database';
-import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
-import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
+import { appDb, type Db, type Params } from '@fern/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
+import { epochMilliToInstant, instantToEpochMilli } from '@fern/core/time/dbTime';
 
 export enum TransactionType {
   INCOME = 'INCOME',

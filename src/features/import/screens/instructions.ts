@@ -4,7 +4,7 @@
  * Strings are resolved when called (render time), so the active locale applies.
  */
 import { ImportType } from '../logic/importType';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 export interface InstructionLink {
   readonly kind: 'video' | 'article' | 'converter';

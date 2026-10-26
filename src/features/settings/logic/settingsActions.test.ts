@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { resetAppContext, setTheme, useAppContext } from '@ivy/core/appContext';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { t } from '@ivy/core/i18n';
-import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { resetAppContext, setTheme, useAppContext } from '@fern/core/appContext';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { t } from '@fern/core/i18n';
+import { findAllRates } from '@fern/features/exchange-rates/data/exchangeRates';
 import { findFirst, save, Theme, type Settings } from '../data/settings';
 import { permissionStub } from '../../../../test/stubs/expo-notifications';
 
@@ -14,17 +14,17 @@ const files = vi.hoisted(() => ({
 }));
 
 vi.mock('./logout', () => logoutModule);
-vi.mock('@ivy/core/files', () => files);
+vi.mock('@fern/core/files', () => files);
 const backupModule = vi.hoisted(() => ({ exportBackup: vi.fn(async (_uri: string) => undefined) }));
 const csvModule = vi.hoisted(() => ({ exportCsvToFile: vi.fn(async (_uri: string) => true) }));
-vi.mock('@ivy/features/backup/logic/backup', () => backupModule);
-vi.mock('@ivy/features/backup/logic/csvExport', () => csvModule);
+vi.mock('@fern/features/backup/logic/backup', () => backupModule);
+vi.mock('@fern/features/backup/logic/csvExport', () => csvModule);
 const appLockModule = vi.hoisted(() => ({
   confirmEnableAppLock: vi.fn(async (): Promise<'confirmed' | 'cancelled' | 'no-device-lock'> => 'confirmed'),
 }));
 const toastModule = vi.hoisted(() => ({ showToast: vi.fn((_message: string) => undefined) }));
-vi.mock('@ivy/features/app-lock/appLock', () => appLockModule);
-vi.mock('@ivy/core/toast', () => toastModule);
+vi.mock('@fern/features/app-lock/appLock', () => appLockModule);
+vi.mock('@fern/core/toast', () => toastModule);
 
 const {
   backupData,

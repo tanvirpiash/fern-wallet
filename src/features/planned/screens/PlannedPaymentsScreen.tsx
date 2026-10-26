@@ -4,9 +4,9 @@
 import { router } from 'expo-router';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { t } from '@ivy/core/i18n';
-import { MissingRatesBanner, openAccountTransactions, openCategoryTransactions } from '@ivy/fern/components';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { t } from '@fern/core/i18n';
+import { MissingRatesBanner, openAccountTransactions, openCategoryTransactions } from '@fern/fern/components';
 import {
   EmptyState,
   Fab,
@@ -19,8 +19,8 @@ import {
   Tappable,
   TopBar,
   useFern,
-} from '@ivy/fern/ui';
-import { Routes } from '@ivy/navigation/Screens';
+} from '@fern/fern/ui';
+import { Routes } from '@fern/navigation/Screens';
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 import { usePlannedPaymentsScreen } from '../hooks/usePlannedPaymentsScreen';
 import { PlannedPaymentCard } from './PlannedPaymentCard';

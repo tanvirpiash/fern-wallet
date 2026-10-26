@@ -3,13 +3,13 @@
 // (→ `uploadFile`). The step content is `importInstructions(type)`. New layout: a vertical timeline.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Card, FText, Icon, Icons, IconTile, Screen, SectionHeader, Tappable, useFern } from '@ivy/fern/ui';
+import { Button, Card, FText, Icon, Icons, IconTile, Screen, SectionHeader, Tappable, useFern } from '@fern/fern/ui';
 import { importTypeAppId, importTypeAppName, importTypeLogo, type ImportType } from '../logic/importType';
 import { openGooglePlayAppPage, openUrlInBrowser } from '../logic/links';
-import { FlowTopBar, StepHeading } from '@ivy/features/onboarding/screens/components';
+import { FlowTopBar, StepHeading } from '@fern/features/onboarding/screens/components';
 import { AppLogo } from './AppLogo';
 import { importInstructions, type InstructionLink, type InstructionStep } from './instructions';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 export function InstructionsStep({
   importType,

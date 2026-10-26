@@ -2,10 +2,10 @@
 // plus the "importing may take a while" note; Fern adds "Restore from Google Drive". The layout is new.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Banner, Card, FText, Icon, Icons, IconTile, Screen, useFern, type FernIcon } from '@ivy/fern/ui';
-import { capitalizeLocal } from '@ivy/core/text';
+import { Banner, Card, FText, Icon, Icons, IconTile, Screen, useFern, type FernIcon } from '@fern/fern/ui';
+import { capitalizeLocal } from '@fern/core/text';
 import { FlowTopBar, StepHeading } from '../components';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 export function ChoosePathStep({
   onClose,

@@ -2,7 +2,7 @@
  * The Categories screen's settings: the sort order and the two feature flags of the Features screen (Kotlin
  * `Features.compactCategoriesMode` / `showCategorySearchBar`, stored in the data store as `feature_<key>`).
  */
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 import { readSortOrder, type SortOrder } from './sortOrder';
 
 export interface CategoriesDisplaySettings {

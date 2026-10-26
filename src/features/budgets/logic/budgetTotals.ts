@@ -2,11 +2,11 @@
  * Budget numbers (Kotlin `BudgetViewModel`): what each budget spent this month, the biggest app budget, the sum of
  * the category budgets and how much of it is left.
  */
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 import type { Budget } from '../data/budgets';
 import { isCategoryBudget, parseAccountIds, parseCategoryIds } from './budgetIds';
-import { exactSum } from '@ivy/core/money/decimal';
-import { displaysAsZero, formatAmount } from '@ivy/core/money/format';
+import { exactSum } from '@fern/core/money/decimal';
+import { displaysAsZero, formatAmount } from '@fern/core/money/format';
 
 export interface DisplayBudget {
   readonly budget: Budget;

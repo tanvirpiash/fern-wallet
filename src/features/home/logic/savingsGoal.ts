@@ -6,8 +6,8 @@
  * `buffer / balance` went negative → an empty bar next to "exceeded"), and "exceeded" needs at least a displayed cent
  * (no "exceeded by 0.00" from floating-point residue).
  */
-import { exactSum } from '@ivy/core/money/decimal';
-import { displaysAsZero } from '@ivy/core/money/format';
+import { exactSum } from '@fern/core/money/decimal';
+import { displaysAsZero } from '@fern/core/money/format';
 
 export function savingsGoalProgress(
   balance: number,

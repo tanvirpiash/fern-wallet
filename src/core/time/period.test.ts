@@ -1,6 +1,6 @@
 import { Instant, LocalDateTime, LocalTime, ZoneOffset } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
 import { resetClock, setClock } from './clock';
 import { setUses24HourClock } from './format';
 import {

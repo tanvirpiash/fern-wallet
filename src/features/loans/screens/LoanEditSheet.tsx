@@ -26,17 +26,17 @@ import {
   IconNameField,
   IconPicker,
   useStickyValue,
-} from '@ivy/fern/components';
-import { Button, Dialog, Icons, ListGroup, Segmented, Sheet, SwitchRow, TextField, useFern } from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+} from '@fern/fern/components';
+import { Button, Dialog, Icons, ListGroup, Segmented, Sheet, SwitchRow, TextField, useFern } from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
 import { LoanType, type Loan } from '../data/loans';
 import type { NewLoanData } from '../logic/loanWrites';
 import type { LoanModalData } from '../logic/modals';
 import { notBlankTrimmed } from './shared';
-import { toLocalDateTime } from '@ivy/core/time/clock';
-import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
+import { toLocalDateTime } from '@fern/core/time/clock';
+import { defaultFiatCurrencyCode } from '@fern/core/money/currency';
 
 export interface LoanEditSheetProps {
   /** the screen's `loanModalData`: null = closed, `loan == null` = create */

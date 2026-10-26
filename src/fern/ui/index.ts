@@ -1,5 +1,5 @@
 /**
- * Fern design system — import everything from `@ivy/fern/ui`. See docs/porting/DESIGN.md.
+ * Fern design system — import everything from `@fern/fern/ui`. See docs/porting/DESIGN.md.
  */
 export * from './actions';
 export * from './amount/AmountInput';

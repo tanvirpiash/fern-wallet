@@ -5,10 +5,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { useBackHandler } from '@ivy/navigation/routing';
-import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
-import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
+import { useBackHandler } from '@fern/navigation/routing';
+import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 import { createAccount, startMain } from '../logic/mainActions';
 import { onMainBackPressed, selectMainTab, useMainTab, type MainTab } from './useMainTab';
 

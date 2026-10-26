@@ -2,7 +2,7 @@
  * The Ivy CSV export (Kotlin `ExportCsvUseCase`): one row per transaction with the columns of `CSV_COLUMNS`, values
  * escaped like Apache Commons `escapeCsv` (minus backslashes), amounts grouped with English symbols in the
  * currency's own decimals (`formatCsvNumber`), dates as ISO local date-times in the app zone (`zone()` of
- * `@ivy/core/time/clock`; a wall clock that occurs twice there gets its offset: `formatDate`), `\n` line ends; the
+ * `@fern/core/time/clock`; a wall clock that occurs twice there gets its offset: `formatDate`), `\n` line ends; the
  * file is UTF-16 with a BOM.
  *
  * Transactions are taken like the Kotlin domain mapping did (`TransactionMapper.toDomain`, i.e.
@@ -21,13 +21,13 @@ import {
 } from '@js-joda/core';
 import { Decimal } from 'decimal.js';
 import { File } from 'expo-file-system';
-import { decimalPlaces, isCryptoCurrency } from '@ivy/core/money/currency';
-import { zone as appZone } from '@ivy/core/time/clock';
-import { validAccountsById, type ValidAccount } from '@ivy/features/accounts/logic/accounts';
-import { findAllCategories } from '@ivy/features/categories/logic/categories';
-import * as transactionsTable from '@ivy/features/transactions/data/transactions';
-import { type Transaction, TransactionType } from '@ivy/features/transactions/data/transactions';
-import { toRepositoryForm } from '@ivy/features/transactions/logic/transactionRules';
+import { decimalPlaces, isCryptoCurrency } from '@fern/core/money/currency';
+import { zone as appZone } from '@fern/core/time/clock';
+import { validAccountsById, type ValidAccount } from '@fern/features/accounts/logic/accounts';
+import { findAllCategories } from '@fern/features/categories/logic/categories';
+import * as transactionsTable from '@fern/features/transactions/data/transactions';
+import { type Transaction, TransactionType } from '@fern/features/transactions/data/transactions';
+import { toRepositoryForm } from '@fern/features/transactions/logic/transactionRules';
 import { encodeUtf16 } from './textEncoding';
 
 export const CSV_COLUMNS: readonly string[] = [

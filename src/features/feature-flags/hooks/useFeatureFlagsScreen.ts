@@ -3,7 +3,7 @@
  * group under "Undefined"), each with its current value; tapping one flips it.
  */
 import { useSyncExternalStore } from 'react';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 import { ALL_FEATURE_FLAGS, isFeatureEnabled, toggleFeature, type FeatureFlag } from '../data/featureFlags';
 
 export interface FeatureToggle {

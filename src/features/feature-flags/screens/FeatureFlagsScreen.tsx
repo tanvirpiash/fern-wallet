@@ -1,7 +1,7 @@
 // Feature flags ("Advanced features"): a section per group, a switch per flag; tapping the row or the switch flips it.
 import { router } from 'expo-router';
 import { Fragment, type ReactNode } from 'react';
-import { EmptyState, Icons, ListGroup, Screen, SectionHeader, SwitchRow, TopBar, useFern } from '@ivy/fern/ui';
+import { EmptyState, Icons, ListGroup, Screen, SectionHeader, SwitchRow, TopBar, useFern } from '@fern/fern/ui';
 import { useFeatureFlagsScreen } from '../hooks/useFeatureFlagsScreen';
 
 export function FeatureFlagsScreen(): ReactNode {

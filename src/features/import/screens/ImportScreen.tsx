@@ -1,7 +1,7 @@
 // UI: Fresh UI (Fern). Kotlin `ImportCSVScreen(screen)`: the step selects IMPORT_FROM / INSTRUCTIONS / LOADING /
 // RESULT; Skip / Finish hand back to onboarding when it opened the screen. The layout is new.
 import type { ReactNode } from 'react';
-import { useFern, FadeInView } from '@ivy/fern/ui';
+import { useFern, FadeInView } from '@fern/fern/ui';
 import { ImportStep, useImportScreen } from '../hooks/useImportScreen';
 import { ImportFromStep } from './ImportFromStep';
 import { ImportProgressView } from './ImportProgressView';

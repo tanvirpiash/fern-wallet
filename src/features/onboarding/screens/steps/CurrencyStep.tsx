@@ -1,11 +1,11 @@
 // UI: Fresh UI (Fern). Kotlin `OnboardingSetCurrency`: back (→ back handling), a currency list preselected with the
 // default currency, "Set" → `SetBaseCurrency`. The layout is new.
 import { useState, type ReactNode } from 'react';
-import { CurrencyList } from '@ivy/fern/components';
-import { Button, Icons, Screen, useFern } from '@ivy/fern/ui';
+import { CurrencyList } from '@fern/fern/components';
+import { Button, Icons, Screen, useFern } from '@fern/fern/ui';
 import { FlowTopBar, StepHeading } from '../components';
-import { t } from '@ivy/core/i18n';
-import type { CurrencyInfo } from '@ivy/core/money/currency';
+import { t } from '@fern/core/i18n';
+import type { CurrencyInfo } from '@fern/core/money/currency';
 
 export function CurrencyStep({
   preselected,

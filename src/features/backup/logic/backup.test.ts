@@ -1,10 +1,10 @@
 import { Instant } from '@js-joda/core';
 import * as fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { parseCsv } from '@ivy/core/csv/opencsv';
-import { saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
-import { saveMany as saveCategories } from '@ivy/features/categories/data/categories';
-import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
+import { parseCsv } from '@fern/core/csv/opencsv';
+import { saveMany as saveAccounts } from '@fern/features/accounts/data/accounts';
+import { saveMany as saveCategories } from '@fern/features/categories/data/categories';
+import { TransactionType, type Transaction } from '@fern/features/transactions/data/transactions';
 import { resource, tempFile, utf16be, uuid } from '../../../../test/backupGolden';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { importBackup, importBackupJson } from './backup';

@@ -3,7 +3,7 @@
 // translate").
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Checkbox, FText, Icons, ListGroup, Screen, Tappable, TopBar, useFern } from '@ivy/fern/ui';
+import { Button, Checkbox, FText, Icons, ListGroup, Screen, Tappable, TopBar, useFern } from '@fern/fern/ui';
 import { useDisclaimerScreen } from '../hooks/useDisclaimerScreen';
 
 export function DisclaimerScreen(): ReactNode {

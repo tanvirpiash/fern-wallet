@@ -1,5 +1,5 @@
 /**
- * Time-zone test scenarios (one-zone rule, `@ivy/core/time/clock`): the app zone pinned with `setClock`, and a
+ * Time-zone test scenarios (one-zone rule, `@fern/core/time/clock`): the app zone pinned with `setClock`, and a
  * "Time zone" setting that differs from the device's zone (the device mocked to Los Angeles, the setting Dhaka).
  *
  *   describe.each(ZONE_SCENARIOS)('%s', (_name, scenario) => { … scenario.at(LocalDateTime.of(…)) … })
@@ -7,8 +7,8 @@
  */
 import { type LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
 import { vi } from 'vitest';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { resetClock, setClock } from '@ivy/core/time/clock';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { resetClock, setClock } from '@fern/core/time/clock';
 
 export interface ZoneScenario {
   /** the zone every date of the app must use */

@@ -1,5 +1,5 @@
 /**
- * Fern domain components — import everything from `@ivy/fern/components`. Built only from `@ivy/fern/ui` primitives;
+ * Fern domain components — import everything from `@fern/fern/components`. Built only from `@fern/fern/ui` primitives;
  * they take plain props (data models + callbacks) and never read ViewModels. See docs/porting/DESIGN.md.
  */
 export * from './accounts';

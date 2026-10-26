@@ -1,18 +1,18 @@
 /** CSV export edge cases: special characters, left-out rows, export → Ivy CSV import round trip. */
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseCsv } from '@ivy/core/csv/opencsv';
-import { queryAll } from '@ivy/core/db/database';
-import { findAll as findAllAccounts, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
-import { saveMany as saveCategories } from '@ivy/features/categories/data/categories';
-import { importFile } from '@ivy/features/import/logic/importFile';
-import { ImportType } from '@ivy/features/import/logic/importType';
-import { saveMany as saveSettings, Theme } from '@ivy/features/settings/data/settings';
+import { parseCsv } from '@fern/core/csv/opencsv';
+import { queryAll } from '@fern/core/db/database';
+import { findAll as findAllAccounts, saveMany as saveAccounts } from '@fern/features/accounts/data/accounts';
+import { saveMany as saveCategories } from '@fern/features/categories/data/categories';
+import { importFile } from '@fern/features/import/logic/importFile';
+import { ImportType } from '@fern/features/import/logic/importType';
+import { saveMany as saveSettings, Theme } from '@fern/features/settings/data/settings';
 import {
   saveMany as saveTransactions,
   TransactionType,
   type Transaction,
-} from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/transactions/data/transactions';
 import { tempFile, uuid } from '../../../../test/backupGolden';
 import { useFixedClock } from '../../../../test/csvImportFixture';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';

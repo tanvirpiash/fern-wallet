@@ -13,16 +13,16 @@ import { registeredTasksStub } from '../../../../test/stubs/expo-background-task
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { at, link, plannedAndLoans, seed, tag } from '../../../../test/repositoryDataSets';
 import { APP_TABLES, dumpTables } from '../../../../test/tableDump';
-import { initSelectedPeriod, setDataBackupCompleted, setSelectedPeriod, useAppContext } from '@ivy/core/appContext';
-import { execute } from '@ivy/core/db/database';
-import { currentMonthPeriod, incrementMonthPeriod } from '@ivy/core/time/period';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
-import { PrefKey, prefs, prefsFile } from '@ivy/core/storage/prefs';
-import { saveMany as saveBudgets } from '@ivy/features/budgets/data/budgets';
-import { DRIVE_AUTO_BACKUP_TASK } from '@ivy/features/drive-backup/background/autoBackupTask';
-import { readDriveBackupSettings, setConnected } from '@ivy/features/drive-backup/data/driveBackupPrefs';
-import { DRIVE_APPDATA_SCOPE } from '@ivy/features/drive-backup/data/googleAuth';
-import { setAutoBackupEnabled } from '@ivy/features/drive-backup/logic/driveBackup';
+import { initSelectedPeriod, setDataBackupCompleted, setSelectedPeriod, useAppContext } from '@fern/core/appContext';
+import { execute } from '@fern/core/db/database';
+import { currentMonthPeriod, incrementMonthPeriod } from '@fern/core/time/period';
+import { appDataStore } from '@fern/core/storage/jsonStore';
+import { PrefKey, prefs, prefsFile } from '@fern/core/storage/prefs';
+import { saveMany as saveBudgets } from '@fern/features/budgets/data/budgets';
+import { DRIVE_AUTO_BACKUP_TASK } from '@fern/features/drive-backup/background/autoBackupTask';
+import { readDriveBackupSettings, setConnected } from '@fern/features/drive-backup/data/driveBackupPrefs';
+import { DRIVE_APPDATA_SCOPE } from '@fern/features/drive-backup/data/googleAuth';
+import { setAutoBackupEnabled } from '@fern/features/drive-backup/logic/driveBackup';
 import { logout, USER_DATA_TABLES } from './logout';
 
 const SET = { ...plannedAndLoans(at('2022-05-20T12:00:00Z')), tags: [tag('t1')], associations: [link('t1', 's1')] };

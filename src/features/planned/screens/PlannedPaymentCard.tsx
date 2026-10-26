@@ -2,15 +2,15 @@
 // (card → edit, category/account → their detail screens), new layout.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import type { Category } from '@ivy/features/categories/data/categories';
-import { Card, Chip, ColorDot, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@ivy/fern/ui';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { isNotNullOrBlank } from '@ivy/core/text';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import type { Category } from '@fern/features/categories/data/categories';
+import { Card, Chip, ColorDot, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@fern/fern/ui';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { isNotNullOrBlank } from '@fern/core/text';
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 import { moneyKind, ruleText, typeLabel } from './labels';
-import { t } from '@ivy/core/i18n';
-import { toLocalDateTime } from '@ivy/core/time/clock';
+import { t } from '@fern/core/i18n';
+import { toLocalDateTime } from '@fern/core/time/clock';
 
 export function PlannedPaymentCard({
   rule,

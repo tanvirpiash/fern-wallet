@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DISCLAIMER_ACCEPTED, followAppGate, startHref, useAppGate } from '@ivy/core/appGate';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { logout } from '@ivy/features/settings/logic/logout';
+import { DISCLAIMER_ACCEPTED, followAppGate, startHref, useAppGate } from '@fern/core/appGate';
+import { appDataStore } from '@fern/core/storage/jsonStore';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { logout } from '@fern/features/settings/logic/logout';
 import { closeInMemoryDatabase, openInMemoryDatabase } from './db/inMemoryDb';
 import { redirectSystemPath } from '../src/app/+native-intent';
 

@@ -3,7 +3,7 @@
  * (`setDatabaseForTests`). Close it with `closeInMemoryDatabase()`.
  */
 import { openDatabaseSync } from 'expo-sqlite';
-import { configureTransactionChecks, getDb, prepareDatabase, setDatabaseForTests } from '@ivy/core/db/database';
+import { configureTransactionChecks, getDb, prepareDatabase, setDatabaseForTests } from '@fern/core/db/database';
 
 // a database call stuck behind its own transaction fails within a test's time
 configureTransactionChecks({ waitLimitMs: 1_500 });

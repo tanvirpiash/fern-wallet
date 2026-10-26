@@ -2,18 +2,18 @@
  * The Loans screen's data (Kotlin `LoanViewModel.start`): every loan with how much of it is paid, split into pending
  * and completed, the "you owe" / "you're owed" totals, the accounts and the preselected account for a new loan.
  */
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import * as accountsData from '@ivy/features/accounts/data/accounts';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import * as settings from '@ivy/features/settings/data/settings';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import * as accountsData from '@fern/features/accounts/data/accounts';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import * as settings from '@fern/features/settings/data/settings';
 import * as loansData from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
 import * as loanRecordsData from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
-import { exactSum } from '@ivy/core/money/decimal';
-import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
-import { displaysAsZero, formatAmount, formatDigits } from '@ivy/core/money/format';
-import { amountInBaseCurrency, convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
+import { exactSum } from '@fern/core/money/decimal';
+import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
+import { displaysAsZero, formatAmount, formatDigits } from '@fern/core/money/format';
+import { amountInBaseCurrency, convertAmount } from '@fern/features/exchange-rates/logic/exchangeRates';
 
 /** A loan as listed (Kotlin `DisplayLoan`). */
 export interface DisplayLoan {

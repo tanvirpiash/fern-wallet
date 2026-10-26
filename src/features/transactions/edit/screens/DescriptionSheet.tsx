@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { t } from '@ivy/core/i18n';
-import { useOpenSession } from '@ivy/fern/components';
-import { Button, IconButton, Icons, Sheet, TextField, useFern } from '@ivy/fern/ui';
+import { t } from '@fern/core/i18n';
+import { useOpenSession } from '@fern/fern/components';
+import { Button, IconButton, Icons, Sheet, TextField, useFern } from '@fern/fern/ui';
 
 /** Kotlin `DescriptionModal`: edit the description; delete clears it (null). */
 export function DescriptionSheet({

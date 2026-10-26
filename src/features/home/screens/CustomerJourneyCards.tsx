@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Card, FText, IconButton, Icons, IconTile, useFern, type FernIcon } from '@ivy/fern/ui';
+import { Button, Card, FText, IconButton, Icons, IconTile, useFern, type FernIcon } from '@fern/fern/ui';
 import type { CustomerJourneyCard } from '../logic/customerJourney';
 
 const ICON_BY_ID: Readonly<Record<string, FernIcon>> = {

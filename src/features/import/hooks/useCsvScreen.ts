@@ -5,8 +5,8 @@
  */
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { pickFile } from '@ivy/core/files';
-import { importFinished } from '@ivy/features/onboarding/logic/onboardingFlow';
+import { pickFile } from '@fern/core/files';
+import { importFinished } from '@fern/features/onboarding/logic/onboardingFlow';
 import type { ColumnMapping, ColumnMappings, CsvRow, MappingField, MappingStatus } from '../logic/columnMapping';
 import {
   clearFile,

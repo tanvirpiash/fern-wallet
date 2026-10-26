@@ -19,10 +19,10 @@
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
-import { appDb, type Db } from '@ivy/core/db/database';
-import { incrementDate } from '@ivy/core/time/period';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { findByRecurringRuleId, writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
+import { appDb, type Db } from '@fern/core/db/database';
+import { incrementDate } from '@fern/core/time/period';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { findByRecurringRuleId, writeTransaction } from '@fern/features/transactions/logic/transactionRules';
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 
 const GENERATED_INSTANCES_LIMIT = 72;

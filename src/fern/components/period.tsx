@@ -1,13 +1,13 @@
 /**
  * `PeriodChooser` — the period sheet: a month (year switcher + 12 months), or a custom from/to range (native date
- * picker via `pickDate` of `@ivy/core/time/pickers`), or "the last N days/weeks/months/years", or all time. Produces a
+ * picker via `pickDate` of `@fern/core/time/pickers`), or "the last N days/weeks/months/years", or all time. Produces a
  * `TimePeriod` exactly like the Kotlin `ChoosePeriodModal` (and stores it as the app's selected period).
  *
  *   <PeriodChooser visible={open} period={state.period} onDismiss={…} onSelect={…} />
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
 import {
   Button,
   Chip,
@@ -21,13 +21,13 @@ import {
   Tappable,
   TextField,
   useFern,
-} from '@ivy/fern/ui';
-import { formatDateOnlyWithYear } from '@ivy/core/time/format';
-import { capitalizeLocal } from '@ivy/core/text';
+} from '@fern/fern/ui';
+import { formatDateOnlyWithYear } from '@fern/core/time/format';
+import { capitalizeLocal } from '@fern/core/text';
 import type { LocalDate, LocalDateTime } from '@js-joda/core';
-import { setSelectedPeriod } from '@ivy/core/appContext';
-import { today, toLocalDateTime } from '@ivy/core/time/clock';
-import { pickDate as pickDay } from '@ivy/core/time/pickers';
+import { setSelectedPeriod } from '@fern/core/appContext';
+import { today, toLocalDateTime } from '@fern/core/time/clock';
+import { pickDate as pickDay } from '@fern/core/time/pickers';
 import {
   allTimeFromToRange,
   isAllTime,
@@ -37,9 +37,9 @@ import {
   rangeWithFromDay,
   rangeWithToDay,
   TimePeriod,
-} from '@ivy/core/time/period';
+} from '@fern/core/time/period';
 import { useOpenSession } from './internal';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 export interface PeriodChooserProps {
   visible: boolean;

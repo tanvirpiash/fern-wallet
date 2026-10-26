@@ -2,18 +2,18 @@
  * Settings screen actions (Kotlin `SettingsViewModel`). The settings row (currency, name, theme) is written here;
  * backup / CSV export go through `features/backup`; "delete all data" is `logout`.
  */
-import { setDataBackupCompleted, setTheme, updateStartDayOfMonth } from '@ivy/core/appContext';
-import { createFile, shareFile } from '@ivy/core/files';
-import { t } from '@ivy/core/i18n';
-import { currencyCode } from '@ivy/core/money/currency';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { fileTimestampNow } from '@ivy/core/time/format';
-import { showToast } from '@ivy/core/toast';
-import { confirmEnableAppLock } from '@ivy/features/app-lock/appLock';
-import { exportBackup } from '@ivy/features/backup/logic/backup';
-import { exportCsvToFile } from '@ivy/features/backup/logic/csvExport';
-import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
-import { requestNotificationPermission } from '@ivy/features/reminder/transactionReminder';
+import { setDataBackupCompleted, setTheme, updateStartDayOfMonth } from '@fern/core/appContext';
+import { createFile, shareFile } from '@fern/core/files';
+import { t } from '@fern/core/i18n';
+import { currencyCode } from '@fern/core/money/currency';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { fileTimestampNow } from '@fern/core/time/format';
+import { showToast } from '@fern/core/toast';
+import { confirmEnableAppLock } from '@fern/features/app-lock/appLock';
+import { exportBackup } from '@fern/features/backup/logic/backup';
+import { exportCsvToFile } from '@fern/features/backup/logic/csvExport';
+import { syncExchangeRates } from '@fern/features/exchange-rates/logic/syncExchangeRates';
+import { requestNotificationPermission } from '@fern/features/reminder/transactionReminder';
 import { findFirst, save, Theme } from '../data/settings';
 import { logout } from './logout';
 

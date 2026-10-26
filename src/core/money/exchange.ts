@@ -17,7 +17,7 @@
  * adds 0), never counted 1:1. Totals collect the currencies they left out in a `MissingRates` set, so the screens can
  * warn ("No exchange rate for JPY — totals leave it out") and link to Exchange rates.
  */
-import { findRate } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { findRate } from '@fern/features/exchange-rates/data/exchangeRates';
 import { currencyCode } from './currency';
 import { Money } from './decimal';
 

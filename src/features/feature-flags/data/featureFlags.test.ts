@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 import { featureSections } from '../hooks/useFeatureFlagsScreen';
 import {
   ALL_FEATURE_FLAGS,

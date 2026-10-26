@@ -4,8 +4,8 @@
  * trimmed and the icon is trimmed + lower case (null when invalid). Writes store a category the way `toEntity` did
  * (`isSynced = true`, `isDeleted = false`).
  */
-import { appDb, type Db } from '@ivy/core/db/database';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
+import { appDb, type Db } from '@fern/core/db/database';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
 import * as categories from '../data/categories';
 import type { Category } from '../data/categories';
 

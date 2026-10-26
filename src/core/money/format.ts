@@ -10,8 +10,8 @@
  *   shortenAmount(1_250_000)        // "1.25m"
  */
 import { Decimal } from 'decimal.js';
-import { doubleToString } from '@ivy/core/doubleToString';
-import { Locale } from '@ivy/core/i18n/locale';
+import { doubleToString } from '@fern/core/doubleToString';
+import { Locale } from '@fern/core/i18n/locale';
 import { currencyCode as normalizedCode, currencyInfo, decimalPlaces } from './currency';
 
 // ---------------------------------------------------------------- java.text.DecimalFormat

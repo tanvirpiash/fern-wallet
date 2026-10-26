@@ -6,7 +6,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { MissingRatesBanner, openAccountTransactions } from '@ivy/fern/components';
+import { MissingRatesBanner, openAccountTransactions } from '@fern/fern/components';
 import {
   Badge,
   Card,
@@ -30,10 +30,10 @@ import {
   Tappable,
   TopBar,
   useFern,
-} from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { LoanDetailsScreen as LoanDetailsScreenType } from '@ivy/navigation/Screens';
+} from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { LoanDetailsScreen as LoanDetailsScreenType } from '@fern/navigation/Screens';
 import { LoanType, type Loan } from '../data/loans';
 import { useLoanDetailsScreen } from '../hooks/useLoanDetailsScreen';
 import type { DisplayLoanRecord } from '../logic/loanDetails';
@@ -41,9 +41,9 @@ import { loanRemaining } from '../logic/loanList';
 import { LoanEditSheet } from './LoanEditSheet';
 import { LoanRecordSheet } from './LoanRecordSheet';
 import { initialRecordKind, loanTypeLabel, recordKind } from './shared';
-import { formatDateTime, formatInstant } from '@ivy/core/time/format';
-import { currencyInfo } from '@ivy/core/money/currency';
-import { displaysAsZero, formatAmount, formatDigits } from '@ivy/core/money/format';
+import { formatDateTime, formatInstant } from '@fern/core/time/format';
+import { currencyInfo } from '@fern/core/money/currency';
+import { displaysAsZero, formatAmount, formatDigits } from '@fern/core/money/format';
 
 export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType }): ReactNode {
   const state = useLoanDetailsScreen(screen.loanId);

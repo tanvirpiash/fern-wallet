@@ -5,15 +5,15 @@ import * as SplashScreen from 'expo-splash-screen';
 import { type ReactNode, useEffect } from 'react';
 import { useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { startHref, useAppGate } from '@ivy/core/appGate';
-import { queryClient } from '@ivy/core/query';
-import { t } from '@ivy/core/i18n';
-import { type AppStart, useAppStarted, useAppTheme } from '@ivy/core/startup';
-import { AppLockGate } from '@ivy/features/app-lock/AppLockGate';
-import { EmptyState, Icons, OverlayGate, useFern } from '@ivy/fern/ui';
-import { FernRoot } from '@ivy/fern/ui/FernRoot';
-import { fernModeOf } from '@ivy/fern/ui/theme/FernTheme';
-import { fernFontAssets } from '@ivy/fern/ui/theme/fonts';
+import { startHref, useAppGate } from '@fern/core/appGate';
+import { queryClient } from '@fern/core/query';
+import { t } from '@fern/core/i18n';
+import { type AppStart, useAppStarted, useAppTheme } from '@fern/core/startup';
+import { AppLockGate } from '@fern/features/app-lock/AppLockGate';
+import { EmptyState, Icons, OverlayGate, useFern } from '@fern/fern/ui';
+import { FernRoot } from '@fern/fern/ui/FernRoot';
+import { fernModeOf } from '@fern/fern/ui/theme/FernTheme';
+import { fernFontAssets } from '@fern/fern/ui/theme/fonts';
 
 // Keep the native splash screen until the app has started and the fonts are loaded.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -22,7 +22,7 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 export const unstable_settings = { anchor: 'main' };
 
 /**
- * Root layout: the app start (`@ivy/core/startup`: database, followers, reminders) and the fonts behind the splash
+ * Root layout: the app start (`@fern/core/startup`: database, followers, reminders) and the fonts behind the splash
  * screen, then the providers (safe area, Fern theme from the settings / system, app lock) around the screen stack.
  * One route file per screen (paths and arguments: `Routes` in src/navigation/Screens.ts); covered screens are frozen.
  * Deep links are mapped to routes in `+native-intent.tsx`. A failed start (e.g. the database can't be opened) shows

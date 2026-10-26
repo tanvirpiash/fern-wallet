@@ -3,10 +3,10 @@
  * the app's mapping; anything else is an Ivy backup (zip / JSON) (`features/backup`).
  */
 import { File, Paths } from 'expo-file-system';
-import { importBackup } from '@ivy/features/backup/logic/backup';
-import type { ImportResult } from '@ivy/features/backup/logic/importResult';
-import { decodeText, type Charset } from '@ivy/features/backup/logic/textEncoding';
-import { isBlank } from '@ivy/core/text';
+import { importBackup } from '@fern/features/backup/logic/backup';
+import type { ImportResult } from '@fern/features/backup/logic/importResult';
+import { decodeText, type Charset } from '@fern/features/backup/logic/textEncoding';
+import { isBlank } from '@fern/core/text';
 import { EMPTY_IMPORT_RESULT, importSourceCsv, type ProgressListener } from './csvImporter';
 import { ImportType } from './importType';
 import { normalizeCsv, sourceMapping } from './sourceMappings';

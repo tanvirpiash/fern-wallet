@@ -3,7 +3,7 @@
  * per opening resets the sheet's form.
  */
 import * as Crypto from 'expo-crypto';
-import type { Account } from '@ivy/features/accounts/data/accounts';
+import type { Account } from '@fern/features/accounts/data/accounts';
 import type { Loan } from '../data/loans';
 import type { LoanRecord } from '../data/loanRecords';
 

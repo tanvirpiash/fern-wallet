@@ -4,14 +4,14 @@
  */
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getDb, queryAll } from '@ivy/core/db/database';
-import { findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
+import { getDb, queryAll } from '@fern/core/db/database';
+import { findAll as findAllAccounts } from '@fern/features/accounts/data/accounts';
 import {
   findAllByLoanId as findLoanRecords,
   LoanRecordType,
   saveMany as saveLoanRecords,
-} from '@ivy/features/loans/data/loanRecords';
-import { LoanType } from '@ivy/features/loans/data/loans';
+} from '@fern/features/loans/data/loanRecords';
+import { LoanType } from '@fern/features/loans/data/loans';
 import {
   addLoan,
   addLoanRecord,
@@ -19,12 +19,12 @@ import {
   editLoanRecord,
   removeLoan,
   removeLoanRecord,
-} from '@ivy/features/loans/logic/loanWrites';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { deletePlannedRule, savePlannedRule } from '@ivy/features/planned/logic/editPlanned';
-import { saveAssociations, saveMany as saveTags } from '@ivy/features/tags/data/tags';
-import { deleteTag } from '@ivy/features/tags/logic/tags';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/loans/logic/loanWrites';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
+import { deletePlannedRule, savePlannedRule } from '@fern/features/planned/logic/editPlanned';
+import { saveAssociations, saveMany as saveTags } from '@fern/features/tags/data/tags';
+import { deleteTag } from '@fern/features/tags/logic/tags';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { closeInMemoryDatabase } from './db/inMemoryDb';
 import { EUR_ACCOUNT, seedWallet, USD_ACCOUNT } from './featureFixtures';
 
@@ -90,7 +90,7 @@ describe('atomic multi-row writes', () => {
       },
     ]);
     const loanRow = (await queryAll('SELECT * FROM loans'))[0] as never;
-    const { toLoan } = await import('@ivy/features/loans/data/loans');
+    const { toLoan } = await import('@fern/features/loans/data/loans');
 
     failOn('DELETE', 'loans');
     expect(await removeLoan(toLoan(loanRow))).toBe(false);
@@ -106,7 +106,7 @@ describe('atomic multi-row writes', () => {
 
   it('the loan record flows run their transaction sync inside the flow (all or nothing)', async () => {
     await addLoan(await newLoan());
-    const { toLoan } = await import('@ivy/features/loans/data/loans');
+    const { toLoan } = await import('@fern/features/loans/data/loans');
     const loan = toLoan((await queryAll('SELECT * FROM loans'))[0] as never);
     const eur = (await findAllAccounts()).find((it) => it.id === EUR_ACCOUNT)!;
     const recordData = {

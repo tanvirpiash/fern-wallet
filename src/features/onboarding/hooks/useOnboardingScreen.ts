@@ -7,13 +7,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import type { Category } from '@ivy/features/categories/data/categories';
-import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { useBackHandler } from '@ivy/navigation/routing';
-import { Routes } from '@ivy/navigation/Screens';
+import type { Category } from '@fern/features/categories/data/categories';
+import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { useBackHandler } from '@fern/navigation/routing';
+import { Routes } from '@fern/navigation/Screens';
 import {
   accountSuggestions,
   categorySuggestions,
@@ -42,8 +42,8 @@ import {
   setOnboardingStep,
   useOnboardingFlow,
 } from '../logic/onboardingFlow';
-import { type CurrencyInfo, currencyInfo, defaultCurrency } from '@ivy/core/money/currency';
-import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
+import { type CurrencyInfo, currencyInfo, defaultCurrency } from '@fern/core/money/currency';
+import { findFirst as findSettings } from '@fern/features/settings/data/settings';
 
 const SPLASH_MS = 1000;
 

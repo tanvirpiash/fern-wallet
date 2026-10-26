@@ -7,13 +7,13 @@ import { useQuery } from '@tanstack/react-query';
 import type { LocalDateTime } from '@js-joda/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
-import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
+import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
 import { LOANS_TABLE, type Loan } from '../data/loans';
 import { LOAN_RECORDS_TABLE, type LoanRecord } from '../data/loanRecords';
-import { createAccount } from '@ivy/features/accounts/logic/accountCreator';
+import { createAccount } from '@fern/features/accounts/logic/accountCreator';
 import { loadLoanDetails, type DisplayLoanRecord } from '../logic/loanDetails';
 import {
   addLoanRecord,
@@ -26,7 +26,7 @@ import {
 } from '../logic/loanWrites';
 import { LoanModalData, LoanRecordModalData } from '../logic/modals';
 import { pickLoanDate, pickLoanTime, pickRecordDate, pickRecordTime } from './loanDateTime';
-import { nowInstant, toUTC } from '@ivy/core/time/clock';
+import { nowInstant, toUTC } from '@fern/core/time/clock';
 
 /** Fire-and-forget like Kotlin's `viewModelScope.launch`: failures are logged. */
 function launch(work: Promise<unknown>): void {

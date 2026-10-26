@@ -1,6 +1,6 @@
 /**
  * The value rules the old domain value classes enforced, as plain functions (Kotlin `NotBlankTrimmedString`,
- * `IconAsset`). Currency codes and positive amounts: `@ivy/core/money/currency`.
+ * `IconAsset`). Currency codes and positive amounts: `@fern/core/money/currency`.
  */
 
 /** Kotlin `NotBlankTrimmedString.from(raw)`: the trimmed text, or null when it is blank. */

@@ -4,11 +4,11 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import { BUDGETS_TABLE, type Budget } from '../data/budgets';
 import { createBudget, deleteBudget, editBudget, reorderBudgets, type CreateBudgetData } from '../logic/budgetActions';
 import { totalRemainingBudgetText, type DisplayBudget } from '../logic/budgetTotals';

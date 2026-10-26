@@ -6,7 +6,7 @@
 import { type Href, router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Theme } from '@ivy/features/settings/data/settings';
+import { Theme } from '@fern/features/settings/data/settings';
 import {
   Card,
   fieldHeight,
@@ -21,9 +21,9 @@ import {
   Tappable,
   useFern,
   type FernIcon,
-} from '@ivy/fern/ui';
-import { Routes } from '@ivy/navigation/Screens';
-import { t } from '@ivy/core/i18n';
+} from '@fern/fern/ui';
+import { Routes } from '@fern/navigation/Screens';
+import { t } from '@fern/core/i18n';
 import { savingsGoalProgress } from '../logic/savingsGoal';
 
 function themeLabel(theme: Theme): string {

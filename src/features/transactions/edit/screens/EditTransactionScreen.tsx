@@ -4,8 +4,8 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, ScrollView, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import type { Category } from '@ivy/features/categories/data/categories';
+import { t } from '@fern/core/i18n';
+import type { Category } from '@fern/features/categories/data/categories';
 import {
   AccountEditSheet,
   AccountPicker,
@@ -13,7 +13,7 @@ import {
   CategoryEditSheet,
   CategoryPicker,
   TagPicker,
-} from '@ivy/fern/components';
+} from '@fern/fern/components';
 import {
   Badge,
   Banner,
@@ -35,18 +35,18 @@ import {
   useFern,
   type FernIcon,
   type MoneyKind,
-} from '@ivy/fern/ui';
-import { Routes, type EditTransactionScreen as EditTransactionScreenData } from '@ivy/navigation/Screens';
+} from '@fern/fern/ui';
+import { Routes, type EditTransactionScreen as EditTransactionScreenData } from '@fern/navigation/Screens';
 import { useEditTransactionScreen } from '../hooks/useEditTransactionScreen';
 import { shouldFocusAmount, shouldFocusCategory, shouldFocusTitle } from '../logic/createFlow';
 import { TransactionType, type Account } from '../logic/editTransaction';
 import { SUGGESTIONS_LIMIT } from '../logic/titleSuggestions';
 import { DescriptionSheet } from './DescriptionSheet';
 import { FieldRow } from './FieldRow';
-import { nowInstant, toLocalDateTime } from '@ivy/core/time/clock';
-import { formatDateTime, formatInstant, formatTime } from '@ivy/core/time/format';
-import { formatAmount } from '@ivy/core/money/format';
-import { formatRate, RATE_DECIMALS } from '@ivy/features/exchange-rates/screens/ExchangeRatesSheets';
+import { nowInstant, toLocalDateTime } from '@fern/core/time/clock';
+import { formatDateTime, formatInstant, formatTime } from '@fern/core/time/format';
+import { formatAmount } from '@fern/core/money/format';
+import { formatRate, RATE_DECIMALS } from '@fern/features/exchange-rates/screens/ExchangeRatesSheets';
 
 type Picker = 'amount' | 'account' | 'toAccount' | 'category' | 'tags' | 'description' | 'exchangeRate' | null;
 

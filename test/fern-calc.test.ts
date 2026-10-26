@@ -8,7 +8,7 @@ import {
   pressKey,
   type AmountKey,
   type CalcState,
-} from '@ivy/fern/ui/amount/calc';
+} from '@fern/fern/ui/amount/calc';
 
 function type(keys: AmountKey[], start = '', decimals = 2): string {
   return keys.reduce((e, k) => pressKey(e, k, decimals), start);

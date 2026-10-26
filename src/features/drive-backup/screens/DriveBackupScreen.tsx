@@ -27,8 +27,8 @@ import {
   TopBar,
   useFern,
   type FernIcon,
-} from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
+} from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
 import { useDriveBackupScreen, type ConnectionUi, type DriveBackupItemUi } from '../hooks/useDriveBackupScreen';
 
 type ScreenState = ReturnType<typeof useDriveBackupScreen>;

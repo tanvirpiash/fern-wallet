@@ -5,13 +5,13 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { LoanType } from '@ivy/features/loans/data/loans';
-import { Badge, Card, ColorDot, FText, ItemIcon, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { loanRemaining, type DisplayLoan } from '@ivy/features/loans/logic/loanList';
-import { displaysAsZero, formatAmount } from '@ivy/core/money/format';
-import { t } from '@ivy/core/i18n';
-import { defaultFiatCurrencyCode } from '@ivy/core/money/currency';
+import { LoanType } from '@fern/features/loans/data/loans';
+import { Badge, Card, ColorDot, FText, ItemIcon, MoneyText, ProgressBar, useFern } from '@fern/fern/ui';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { loanRemaining, type DisplayLoan } from '@fern/features/loans/logic/loanList';
+import { displaysAsZero, formatAmount } from '@fern/core/money/format';
+import { t } from '@fern/core/i18n';
+import { defaultFiatCurrencyCode } from '@fern/core/money/currency';
 
 export interface LoanCardProps {
   /** one item of `LoanScreenState.pendingLoans` / `completedLoans` */

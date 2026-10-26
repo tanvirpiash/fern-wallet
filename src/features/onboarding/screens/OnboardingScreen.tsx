@@ -3,7 +3,7 @@
 // handling. The layout is the new design.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { useFern, FadeInView } from '@ivy/fern/ui';
+import { useFern, FadeInView } from '@fern/fern/ui';
 import { useOnboardingScreen } from '../hooks/useOnboardingScreen';
 import { OnboardingStep } from '../logic/onboardingFlow';
 import { AccountsStep } from './steps/AccountsStep';

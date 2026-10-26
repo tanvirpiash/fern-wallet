@@ -10,8 +10,8 @@ import { ZoneOffset } from '@js-joda/core';
 import { unzipSync } from 'fflate';
 import { File } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { getDb } from '@ivy/core/db/database';
-import { findAll as findAllTransactions } from '@ivy/features/transactions/data/transactions';
+import { getDb } from '@fern/core/db/database';
+import { findAll as findAllTransactions } from '@fern/features/transactions/data/transactions';
 import {
   GOLDEN_DIR,
   IMPORT_CASES,

@@ -3,8 +3,8 @@
  * `RowMapping`), app-specific fix-ups of the mapped transactions, and the raw-text normalization some exports need
  * (Kotlin `CSVNormalizer`). Column numbers are 0-based.
  */
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { toLowerCaseLocal } from '@ivy/core/text';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { toLowerCaseLocal } from '@fern/core/text';
 import type { ImportedTransaction, JoinResult, NamedItem } from './csvImporter';
 import { ImportType } from './importType';
 

@@ -2,8 +2,8 @@
 // `IncomeExpensesCards`, `PeriodSelector`) — same data and actions, new layout.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import type { Category } from '@ivy/features/categories/data/categories';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import type { Category } from '@fern/features/categories/data/categories';
 import {
   Badge,
   Button,
@@ -16,9 +16,9 @@ import {
   PeriodSelector,
   Tappable,
   useFern,
-} from '@ivy/fern/ui';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { t } from '@ivy/core/i18n';
+} from '@fern/fern/ui';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { t } from '@fern/core/i18n';
 
 /** Kotlin `Constants.CATEGORY_UNSPECIFIED_NAME` */
 const CATEGORY_UNSPECIFIED_NAME = 'Unspecified';

@@ -3,8 +3,8 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { MissingRatesBanner, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
+import { t } from '@fern/core/i18n';
+import { MissingRatesBanner, ReorderItemLabel, ReorderSheet } from '@fern/fern/components';
 import {
   Card,
   EmptyState,
@@ -17,15 +17,15 @@ import {
   SkeletonList,
   TopBar,
   useFern,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import { useBudgetsScreen } from '../hooks/useBudgetsScreen';
 import { determineBudgetType, parseCategoryIds } from '../logic/budgetIds';
 import type { DisplayBudget } from '../logic/budgetTotals';
 import type { BudgetsOverview } from '../logic/loadBudgets';
 import { BudgetCard } from './BudgetCard';
 import { BudgetEditSheet } from './BudgetEditSheet';
-import { rangeToDisplay } from '@ivy/core/time/period';
-import { formatAmount } from '@ivy/core/money/format';
+import { rangeToDisplay } from '@fern/core/time/period';
+import { formatAmount } from '@fern/core/money/format';
 
 export function BudgetsScreen(): ReactNode {
   const screen = useBudgetsScreen();

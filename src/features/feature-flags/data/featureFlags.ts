@@ -6,7 +6,7 @@
  *   isFeatureEnabled(FeatureFlags.compactAccountsMode)          setFeatureEnabled(FeatureFlags.hideTotalBalance, true)
  *   const compact = useFeature(FeatureFlags.compactAccountsMode)   // hooks/useFeature.ts
  */
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 
 export enum FeatureGroup {
   Category = 'Category',

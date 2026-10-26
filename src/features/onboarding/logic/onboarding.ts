@@ -3,28 +3,28 @@
  * category creation, suggestions and preloading (`preloadData`), balances and logout.
  */
 import * as Crypto from 'expo-crypto';
-import { currencyCode, defaultCurrency } from '@ivy/core/money/currency';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
+import { currencyCode, defaultCurrency } from '@fern/core/money/currency';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { findAll as findAllAccounts, type Account } from '@fern/features/accounts/data/accounts';
 import {
   createAccount as createNewAccount,
   editAccount as editAccountWithBalance,
   type CreateAccountData,
-} from '@ivy/features/accounts/logic/accountCreator';
-import { calculateAccountBalance } from '@ivy/features/accounts/logic/walletAccount';
-import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
+} from '@fern/features/accounts/logic/accountCreator';
+import { calculateAccountBalance } from '@fern/features/accounts/logic/walletAccount';
+import { findAllCategories, type Category } from '@fern/features/categories/logic/categories';
 import {
   createCategory as createNewCategory,
   editCategory as saveEditedCategory,
   type CreateCategoryData,
-} from '@ivy/features/categories/logic/categoryCreator';
-import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
+} from '@fern/features/categories/logic/categoryCreator';
+import { syncExchangeRates } from '@fern/features/exchange-rates/logic/syncExchangeRates';
 import {
   requestNotificationPermission,
   scheduleTransactionReminders,
-} from '@ivy/features/reminder/transactionReminder';
-import { findAll as findAllSettings, findFirst, save, Theme } from '@ivy/features/settings/data/settings';
-import { logout as deleteAllData } from '@ivy/features/settings/logic/logout';
+} from '@fern/features/reminder/transactionReminder';
+import { findAll as findAllSettings, findFirst, save, Theme } from '@fern/features/settings/data/settings';
+import { logout as deleteAllData } from '@fern/features/settings/logic/logout';
 import * as preloadData from './preloadData';
 
 export type { CreateAccountData, CreateCategoryData };

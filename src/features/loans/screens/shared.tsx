@@ -5,10 +5,10 @@
  * - `recordKind` / `initialRecordKind`: the transaction type a loan record stands for (Kotlin `LoanRecordItem`).
  * - `notBlankTrimmed`: a form text trimmed, null when blank (Kotlin `NotBlankTrimmedString`).
  * Shared form fields (`FormLabel`, `IconNameField`, `AmountField`, `AccountField`, `DateTimeField`) and
- * `useStickyValue` live in `@ivy/fern/components`; the blocking overlay is `ProgressDialog` (`@ivy/fern/ui`).
+ * `useStickyValue` live in `@fern/fern/components`; the blocking overlay is `ProgressDialog` (`@fern/fern/ui`).
  */
-import { t } from '@ivy/core/i18n';
-import type { MoneyKind } from '@ivy/fern/ui';
+import { t } from '@fern/core/i18n';
+import type { MoneyKind } from '@fern/fern/ui';
 import { LoanType, type Loan } from '../data/loans';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 

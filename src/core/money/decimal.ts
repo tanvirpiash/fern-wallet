@@ -14,7 +14,7 @@
  * Values are exact (1000 significant digits); `toString()` is the plain form with the scale (`toPlainString()`).
  */
 import { Decimal } from 'decimal.js';
-import { doubleToString } from '@ivy/core/doubleToString';
+import { doubleToString } from '@fern/core/doubleToString';
 
 const D = Decimal.clone({ precision: 1000, toExpNeg: -1e9, toExpPos: 1e9 });
 type Dec = InstanceType<typeof D>;

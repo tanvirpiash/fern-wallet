@@ -3,8 +3,8 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Button, Chip, ColorDot, FText, Icon, Icons, ProgressBar, TopBar, useFern, type FernIcon } from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
+import { Button, Chip, ColorDot, FText, Icon, Icons, ProgressBar, TopBar, useFern, type FernIcon } from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
 
 // ---------------------------------------------------------------- text helpers
 

@@ -4,10 +4,10 @@
  * account), totalled in the base currency like `itemsIncomeExpense` with the filter accounts; income / expenses
  * without an exchange rate note their currency in `missing`.
  */
-import type { MissingRates } from '@ivy/core/money/exchange';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { itemsIncomeExpense, type IncomeExpenseTransferPair } from '@ivy/features/transactions/logic/incomeExpense';
-import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import type { MissingRates } from '@fern/core/money/exchange';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { itemsIncomeExpense, type IncomeExpenseTransferPair } from '@fern/features/transactions/logic/incomeExpense';
+import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
 export function categoryIncomeWithAccountFilters(
   transactions: readonly TransactionItem[],

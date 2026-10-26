@@ -7,19 +7,22 @@
  * `accountCreator` / `categoryCreator`.
  */
 import * as Crypto from 'expo-crypto';
-import { transaction } from '@ivy/core/db/database';
+import { transaction } from '@fern/core/db/database';
 import type { LocalDateTime } from '@js-joda/core';
-import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import { findCategory, type Category } from '@ivy/features/categories/logic/categories';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import type { EditPlannedScreen } from '@ivy/navigation/Screens';
-import { createAccount as createNewAccount, type CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
+import { toLocalDateTime, toUTC } from '@fern/core/time/clock';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import { findCategory, type Category } from '@fern/features/categories/logic/categories';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import type { EditPlannedScreen } from '@fern/navigation/Screens';
+import {
+  createAccount as createNewAccount,
+  type CreateAccountData,
+} from '@fern/features/accounts/logic/accountCreator';
 import {
   createCategory as createNewCategory,
   editCategory as saveEditedCategory,
   type CreateCategoryData,
-} from '@ivy/features/categories/logic/categoryCreator';
+} from '@fern/features/categories/logic/categoryCreator';
 import * as rules from '../data/plannedPaymentRules';
 import { generatePlannedPayments } from './plannedPaymentsGenerator';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from '../data/plannedPaymentRules';

@@ -37,7 +37,7 @@ export default defineConfig({
   },
   resolve: {
     alias: [
-      { find: /^@ivy\/(.*)$/, replacement: path.resolve(root, 'src/$1') },
+      { find: /^@fern\/(.*)$/, replacement: path.resolve(root, 'src/$1') },
       // Expo modules
       { find: /^expo-crypto$/, replacement: stub('expo-crypto.ts') },
       { find: /^expo-localization$/, replacement: stub('expo-localization.ts') },

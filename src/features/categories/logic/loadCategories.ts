@@ -3,12 +3,12 @@
  * its income/expenses in the current month (start day from the app context), over all accounts, in the base currency.
  * The month's transactions are `transactionsOfAccounts`, the stats `categoryIncomeWithAccountFilters`.
  */
-import { useAppContext } from '@ivy/core/appContext';
-import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
-import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
-import { currentMonthPeriod, toRange } from '@ivy/core/time/period';
-import { transactionsOfAccounts } from '@ivy/features/transactions/logic/history';
+import { useAppContext } from '@fern/core/appContext';
+import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
+import { findAll as findAllAccounts, type Account } from '@fern/features/accounts/data/accounts';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
+import { currentMonthPeriod, toRange } from '@fern/core/time/period';
+import { transactionsOfAccounts } from '@fern/features/transactions/logic/history';
 import { findAll as findAllCategories, type Category } from '../data/categories';
 import { validCategories } from './categories';
 import { categoryIncomeWithAccountFilters } from './categoryIncome';

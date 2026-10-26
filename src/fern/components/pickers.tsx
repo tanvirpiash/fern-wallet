@@ -9,8 +9,8 @@
  */
 import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { FlatList, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { Category } from '@ivy/features/categories/data/categories';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { Category } from '@fern/features/categories/data/categories';
 import {
   argbToHex,
   Button,
@@ -29,14 +29,14 @@ import {
   Tappable,
   useFern,
   type GroupPosition,
-} from '@ivy/fern/ui';
-import { toLowerCaseLocal, isBlank } from '@ivy/core/text';
+} from '@fern/fern/ui';
+import { toLowerCaseLocal, isBlank } from '@fern/core/text';
 import { AccountRow } from './accounts';
 import { CategoryRow } from './categories';
 import { COLOR_SECTIONS, sameArgb } from './data/colors';
 import { ICON_SECTIONS, iconLabel, searchIconSections, type IconSection } from './data/icons';
-import { t } from '@ivy/core/i18n';
-import { type CurrencyInfo, availableCurrencies } from '@ivy/core/money/currency';
+import { t } from '@fern/core/i18n';
+import { type CurrencyInfo, availableCurrencies } from '@fern/core/money/currency';
 
 /** Picker sheets with long lists get a fixed body height so they don't jump while filtering. */
 function useListHeight(fraction = 0.62): number {

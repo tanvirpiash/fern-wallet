@@ -1,13 +1,13 @@
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
+import { toLocalDateTime, toUTC } from '@fern/core/time/clock';
 import { account, category, rule, settingsRow } from '../../../../test/fixtures/planned';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as categories from '@ivy/features/categories/data/categories';
-import * as settings from '@ivy/features/settings/data/settings';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { EditPlannedScreen } from '@ivy/navigation/Screens';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as categories from '@fern/features/categories/data/categories';
+import * as settings from '@fern/features/settings/data/settings';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { EditPlannedScreen } from '@fern/navigation/Screens';
 import * as rules from '../data/plannedPaymentRules';
 import {
   createCategory,

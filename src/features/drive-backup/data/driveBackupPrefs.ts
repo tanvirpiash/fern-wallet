@@ -3,7 +3,7 @@
  * under the same keys and JSON values as earlier builds (booleans, the last backup as epoch millis, strings), so
  * connected users stay connected after an update.
  */
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 
 export interface DriveBackupSettings {
   readonly connected: boolean;

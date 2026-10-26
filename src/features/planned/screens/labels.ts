@@ -1,13 +1,13 @@
 /**
  * Texts of the planned-payment screens: type labels, money tone, the rule's recurrence text.
  */
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import type { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import type { MoneyKind } from '@ivy/fern/ui';
-import { intervalForDisplay } from '@ivy/core/time/period';
-import { formatDateOnly, formatDateOnlyWithYear } from '@ivy/core/time/format';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import type { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
+import type { MoneyKind } from '@fern/fern/ui';
+import { intervalForDisplay } from '@fern/core/time/period';
+import { formatDateOnly, formatDateOnlyWithYear } from '@fern/core/time/format';
 import type { LocalDateTime } from '@js-joda/core';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 // ---------------------------------------------------------------- types
 

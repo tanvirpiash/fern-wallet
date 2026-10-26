@@ -6,15 +6,15 @@
  * DATE triggers for the next `DAYS_AHEAD` evenings. Today's is skipped once a transaction for today exists; the
  * schedule is rebuilt whenever transactions change, the setting or the app's time zone changes, the app starts or
  * comes to the foreground.
- * "8 PM" and "today" are in the app zone (`zone()` of `@ivy/core/time/clock`).
+ * "8 PM" and "today" are in the app zone (`zone()` of `@fern/core/time/clock`).
  */
 import type { LocalDate, LocalDateTime } from '@js-joda/core';
 import * as Notifications from 'expo-notifications';
 import { AppState } from 'react-native';
-import { onTablesChanged, queryScalar } from '@ivy/core/db/database';
-import { t } from '@ivy/core/i18n';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { nowLocal, toUTC } from '@ivy/core/time/clock';
+import { onTablesChanged, queryScalar } from '@fern/core/db/database';
+import { t } from '@fern/core/i18n';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { nowLocal, toUTC } from '@fern/core/time/clock';
 
 const CHANNEL_ID = 'transaction_reminder';
 const ID_PREFIX = 'transaction-reminder-';

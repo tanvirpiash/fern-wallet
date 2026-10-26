@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 import {
   AccountCard,
   AccountRow,
@@ -13,7 +13,7 @@ import {
   openAccountTransactions,
   ReorderItemLabel,
   ReorderSheet,
-} from '@ivy/fern/components';
+} from '@fern/fern/components';
 import {
   Card,
   Divider,
@@ -28,7 +28,7 @@ import {
   SkeletonList,
   TopBar,
   useFern,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import type { AccountTabItem } from '../logic/accountsTab';
 import { useAccountsTab } from '../hooks/useAccountsTab';
 

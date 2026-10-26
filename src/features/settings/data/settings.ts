@@ -2,8 +2,8 @@
  * The `settings` table (one row): base currency, theme, buffer, name (Kotlin `SettingsDao` + `WriteSettingsDao`).
  * `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
-import { appDb, type Db } from '@ivy/core/db/database';
-import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
+import { appDb, type Db } from '@fern/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
 
 export enum Theme {
   LIGHT = 'LIGHT',

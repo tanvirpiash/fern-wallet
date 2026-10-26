@@ -16,7 +16,7 @@ import {
   NO_SETTINGS,
   seed,
 } from '../../../../test/repositoryDataSets';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 import * as table from '../data/accounts';
 import {
   accountRow,

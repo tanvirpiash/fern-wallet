@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { FText, Icon, Icons, Tappable, useFern } from '@ivy/fern/ui';
+import { FText, Icon, Icons, Tappable, useFern } from '@fern/fern/ui';
 
 export interface FieldRowProps {
   /** small label above the value ("Pay with", "Category"…) */

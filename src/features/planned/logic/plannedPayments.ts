@@ -7,23 +7,23 @@
  * deprecated exchange helper (`sumInBaseCurrency`: codes compared as stored). A rule / transaction without an exchange
  * rate is left out of the totals; its currency is listed in `missingCurrencies` (user decision 2026-10-25).
  */
-import { type Db, transaction } from '@ivy/core/db/database';
-import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
-import { nowInstant } from '@ivy/core/time/clock';
-import { type FromToTimeRange, rangeFrom, rangeTo } from '@ivy/core/time/period';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { type Db, transaction } from '@fern/core/db/database';
+import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
+import { nowInstant } from '@fern/core/time/clock';
+import { type FromToTimeRange, rangeFrom, rangeTo } from '@fern/core/time/period';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import { findAllCategories, type Category } from '@fern/features/categories/logic/categories';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import {
   accountAmountInBaseCurrency,
   accountCurrencies,
   sumInBaseCurrency,
   type AccountCurrencies,
-} from '@ivy/features/exchange-rates/logic/exchangeRates';
-import * as settings from '@ivy/features/settings/data/settings';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { writeTransaction, type Transaction } from '@ivy/features/transactions/logic/transactionRules';
+} from '@fern/features/exchange-rates/logic/exchangeRates';
+import * as settings from '@fern/features/settings/data/settings';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { writeTransaction, type Transaction } from '@fern/features/transactions/logic/transactionRules';
 import * as rules from '../data/plannedPaymentRules';
 import { IntervalType, TransactionType, type PlannedPaymentRule } from '../data/plannedPaymentRules';
 

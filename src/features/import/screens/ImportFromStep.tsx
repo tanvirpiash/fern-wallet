@@ -3,12 +3,12 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Card, FText, Icon, Icons, IconTile, ListGroup, ListRow, Screen, SectionHeader, useFern } from '@ivy/fern/ui';
+import { Card, FText, Icon, Icons, IconTile, ListGroup, ListRow, Screen, SectionHeader, useFern } from '@fern/fern/ui';
 import { IMPORT_TYPES, importTypeListName, importTypeLogo, type ImportType } from '../logic/importType';
-import { Routes } from '@ivy/navigation/Screens';
-import { FlowTopBar, StepHeading } from '@ivy/features/onboarding/screens/components';
+import { Routes } from '@fern/navigation/Screens';
+import { FlowTopBar, StepHeading } from '@fern/features/onboarding/screens/components';
 import { AppLogo } from './AppLogo';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 export function ImportFromStep({
   hasSkip,

@@ -1,6 +1,6 @@
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { P, paramRoute } from './routing';
-import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
 /**
  * Kotlin `Screens.kt` (the sealed `Screen` classes) → Expo Router routes (user decision 2026-10-19: navigation fully on

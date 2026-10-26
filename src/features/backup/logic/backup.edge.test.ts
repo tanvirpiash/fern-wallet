@@ -5,12 +5,12 @@
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { Directory, File, Paths } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { getDb } from '@ivy/core/db/database';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { findAll as findAllAccounts, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
-import { findAll as findAllCategories } from '@ivy/features/categories/data/categories';
-import { findAll as findAllSettings } from '@ivy/features/settings/data/settings';
-import { findAll as findAllTransactions } from '@ivy/features/transactions/data/transactions';
+import { getDb } from '@fern/core/db/database';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { findAll as findAllAccounts, saveMany as saveAccounts } from '@fern/features/accounts/data/accounts';
+import { findAll as findAllCategories } from '@fern/features/categories/data/categories';
+import { findAll as findAllSettings } from '@fern/features/settings/data/settings';
+import { findAll as findAllTransactions } from '@fern/features/transactions/data/transactions';
 import {
   seedBackupData,
   seedExisting,

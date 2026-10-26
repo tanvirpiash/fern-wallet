@@ -5,8 +5,8 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Instant, LocalDate, LocalDateTime, LocalTime, ZoneId } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetClock, setClock, toLocalDateTime, toUTC } from '@ivy/core/time/clock';
-import { decodeDay, decodeTime, encodeDay, encodeTime } from '@ivy/core/time/pickers';
+import { resetClock, setClock, toLocalDateTime, toUTC } from '@fern/core/time/clock';
+import { decodeDay, decodeTime, encodeDay, encodeTime } from '@fern/core/time/pickers';
 import type { Loan } from '../data/loans';
 import type { LoanRecord } from '../data/loanRecords';
 import { LoanModalData, LoanRecordModalData } from '../logic/modals';

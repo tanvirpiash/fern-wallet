@@ -14,9 +14,9 @@ import { ScrollView, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Button, FText, Icon, IconButton, Icons, ItemIcon, Sheet, useFern } from '@ivy/fern/ui';
+import { Button, FText, Icon, IconButton, Icons, ItemIcon, Sheet, useFern } from '@fern/fern/ui';
 import { useOpenSession } from './internal';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 export interface ReorderSheetProps<T> {
   visible: boolean;

@@ -3,12 +3,12 @@
  * account, currencies and whether each has a transaction), the paid / interest / total amounts and whether the loan
  * has its main transaction.
  */
-import { exactSum } from '@ivy/core/money/decimal';
-import { missingCurrencies, type MissingRates } from '@ivy/core/money/exchange';
-import * as accountsData from '@ivy/features/accounts/data/accounts';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import * as settings from '@ivy/features/settings/data/settings';
-import * as transactions from '@ivy/features/transactions/data/transactions';
+import { exactSum } from '@fern/core/money/decimal';
+import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
+import * as accountsData from '@fern/features/accounts/data/accounts';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import * as settings from '@fern/features/settings/data/settings';
+import * as transactions from '@fern/features/transactions/data/transactions';
 import * as loansData from '../data/loans';
 import type { Loan } from '../data/loans';
 import * as loanRecordsData from '../data/loanRecords';

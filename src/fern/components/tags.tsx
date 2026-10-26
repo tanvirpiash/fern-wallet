@@ -16,8 +16,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { notBlankTrimmed } from '@ivy/core/values';
-import type { Tag } from '@ivy/features/tags/data/tags';
+import { notBlankTrimmed } from '@fern/core/values';
+import type { Tag } from '@fern/features/tags/data/tags';
 import {
   Button,
   Chip,
@@ -30,9 +30,9 @@ import {
   Sheet,
   TextField,
   useFern,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import { useOpenSession } from './internal';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 export interface TagPickerProps {
   visible: boolean;

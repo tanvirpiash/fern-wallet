@@ -2,7 +2,7 @@
  * Refreshes the automatic exchange rates for `baseCurrency` (Kotlin `SyncExchangeRatesUseCase`): fetches EUR rates,
  * converts them to the base currency and saves every rate the user hasn't overridden.
  */
-import { currencyCode, isPositiveNumber } from '@ivy/core/money/currency';
+import { currencyCode, isPositiveNumber } from '@fern/core/money/currency';
 import { findManualOverrides, saveRates, type ExchangeRate } from '../data/exchangeRates';
 import { fetchEurRates } from '../data/remoteRates';
 

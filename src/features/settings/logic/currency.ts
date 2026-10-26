@@ -7,8 +7,8 @@
  * locale) instead of the old `java.util.Currency` emulation's region table.
  */
 import { getLocales } from 'expo-localization';
-import { appDb, type Db } from '@ivy/core/db/database';
-import { currencyCode } from '@ivy/core/money/currency';
+import { appDb, type Db } from '@fern/core/db/database';
+import { currencyCode } from '@fern/core/money/currency';
 import { FALLBACK_CURRENCY } from '../data/settings';
 
 export async function getBaseCurrency(db: Db = appDb): Promise<string> {

@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { AmountSheet } from '@ivy/fern/components';
+import { AmountSheet } from '@fern/fern/components';
 import {
   EmptyState,
   Fab,
@@ -22,10 +22,10 @@ import {
   TopBar,
   useFern,
   type GroupPosition,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import { useExchangeRatesScreen, type RateUi } from '../hooks/useExchangeRatesScreen';
 import { AddRateSheet, formatRate, RATE_DECIMALS } from './ExchangeRatesSheets';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 type Item =
   | { readonly kind: 'header'; readonly key: string; readonly title: string }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { AppState, View } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { Button, FText, Icon, Icons, Screen, useFern } from '@ivy/fern/ui';
+import { t } from '@fern/core/i18n';
+import { Button, FText, Icon, Icons, Screen, useFern } from '@fern/fern/ui';
 import { isUnlockPromptOpen, promptUnlock } from './appLock';
 
 /**

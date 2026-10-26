@@ -3,9 +3,9 @@
  * it to a new value, and the account's upcoming / overdue planned payments of a period.
  */
 import * as Crypto from 'expo-crypto';
-import { appDb, type Db } from '@ivy/core/db/database';
-import { currencyCode } from '@ivy/core/money/currency';
-import { nowInstant } from '@ivy/core/time/clock';
+import { appDb, type Db } from '@fern/core/db/database';
+import { currencyCode } from '@fern/core/money/currency';
+import { nowInstant } from '@fern/core/time/clock';
 import {
   type FromToTimeRange,
   isDueOverdue,
@@ -14,15 +14,15 @@ import {
   overdueTo,
   rangeTo,
   upcomingFrom,
-} from '@ivy/core/time/period';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
+} from '@fern/core/time/period';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 import {
   findDueBetweenByAccount,
   TransactionType,
   writeTransaction,
   type Transaction,
-} from '@ivy/features/transactions/logic/transactionRules';
+} from '@fern/features/transactions/logic/transactionRules';
 import type { Account, ValidAccount } from './accounts';
 import { accountBalance } from './balance';
 

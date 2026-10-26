@@ -2,17 +2,17 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import Storage from 'expo-sqlite/kv-store';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { findAll as findAccounts, saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
-import { findAll as findCategories } from '@ivy/features/categories/data/categories';
-import { findAll as findSettings } from '@ivy/features/settings/data/settings';
+import { connectQueryInvalidation, queryClient } from '@fern/core/query';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { findAll as findAccounts, saveMany as saveAccounts } from '@fern/features/accounts/data/accounts';
+import { findAll as findCategories } from '@fern/features/categories/data/categories';
+import { findAll as findSettings } from '@fern/features/settings/data/settings';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
-import { restoredFromOnboarding } from '@ivy/features/drive-backup/hooks/useDriveBackupScreen';
+import { restoredFromOnboarding } from '@fern/features/drive-backup/hooks/useDriveBackupScreen';
 import { importFinished, importSkip, OnboardingStep, useOnboardingFlow } from '../logic/onboardingFlow';
 import { useOnboardingScreen } from './useOnboardingScreen';
-import { currencyInfo, defaultCurrency } from '@ivy/core/money/currency';
+import { currencyInfo, defaultCurrency } from '@fern/core/money/currency';
 
 type Screen = ReturnType<typeof useOnboardingScreen>;
 

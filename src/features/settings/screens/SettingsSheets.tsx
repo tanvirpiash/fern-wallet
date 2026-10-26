@@ -5,7 +5,7 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { FlatList, useWindowDimensions, View } from 'react-native';
-import { useOpenSession } from '@ivy/fern/components';
+import { useOpenSession } from '@fern/fern/components';
 import {
   Button,
   EmptyState,
@@ -21,10 +21,10 @@ import {
   Tappable,
   TextField,
   useFern,
-} from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
-import { isBlank } from '@ivy/core/text';
-import { nowInstant } from '@ivy/core/time/clock';
+} from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
+import { isBlank } from '@fern/core/text';
+import { nowInstant } from '@fern/core/time/clock';
 import { searchTimeZones, timeZoneOptions, type TimeZoneChoice } from '../logic/timeZones';
 
 // ---------------------------------------------------------------- name

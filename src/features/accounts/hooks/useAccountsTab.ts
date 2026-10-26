@@ -6,13 +6,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { useAppContext } from '@ivy/core/appContext';
+import { useAppContext } from '@fern/core/appContext';
 import type { AccountTabItem } from '../logic/accountsTab';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { FeatureFlags } from '@ivy/features/feature-flags/data/featureFlags';
-import { useFeature } from '@ivy/features/feature-flags/hooks/useFeature';
-import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { FeatureFlags } from '@fern/features/feature-flags/data/featureFlags';
+import { useFeature } from '@fern/features/feature-flags/hooks/useFeature';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import { ACCOUNTS_TABLE } from '../data/accounts';
 import { loadAccountsTab, reorderAccounts } from '../logic/accountsTab';
 

@@ -17,9 +17,9 @@ import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db
 import { DATA_SETS, plannedAndLoans, seed, type DataSet } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { dumpTables, tableChanges } from '../../../../test/tableDump';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import type { FromToTimeRange } from '@ivy/core/time/period';
-import * as transactions from '@ivy/features/transactions/data/transactions';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import type { FromToTimeRange } from '@fern/core/time/period';
+import * as transactions from '@fern/features/transactions/data/transactions';
 import * as rules from '../data/plannedPaymentRules';
 import {
   oneTimeExpenses,

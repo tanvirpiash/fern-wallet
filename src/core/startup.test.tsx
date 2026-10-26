@@ -1,16 +1,16 @@
 import { act, create } from 'react-test-renderer';
 import { describe, expect, it, vi } from 'vitest';
-import { openAppDatabase } from '@ivy/core/db/database';
-import { REMINDER_REFRESH_TASK } from '@ivy/features/reminder/reminderRefreshTask';
+import { openAppDatabase } from '@fern/core/db/database';
+import { REMINDER_REFRESH_TASK } from '@fern/features/reminder/reminderRefreshTask';
 import { registeredTasksStub } from '../../test/stubs/expo-background-task';
 import { scheduledStub } from '../../test/stubs/expo-notifications';
 import { type AppStart, startApp, useAppStarted } from './startup';
 
-vi.mock('@ivy/core/db/database', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@ivy/core/db/database')>()),
+vi.mock('@fern/core/db/database', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@fern/core/db/database')>()),
   openAppDatabase: vi.fn(),
 }));
-vi.mock('@ivy/core/background/legacyWorkCleanup', () => ({ cleanUpLegacyWork: () => Promise.resolve() }));
+vi.mock('@fern/core/background/legacyWorkCleanup', () => ({ cleanUpLegacyWork: () => Promise.resolve() }));
 
 async function render(): Promise<{ current: () => AppStart }> {
   let latest!: AppStart;
@@ -63,7 +63,7 @@ describe('useAppStarted', () => {
 describe('app start: notification permission', () => {
   it('asks a user who finished onboarding without being asked (Kotlin upgrade) once, after unlocking', async () => {
     vi.resetModules(); // a new app process: `startApp` runs again
-    const { PrefKey, prefs } = await import('@ivy/core/storage/prefs');
+    const { PrefKey, prefs } = await import('@fern/core/storage/prefs');
     const { permissionStub } = await import('../../test/stubs/expo-notifications');
     prefs.clear();
     prefs.setBoolean(PrefKey.onboardingCompleted, true);
@@ -71,7 +71,7 @@ describe('app start: notification permission', () => {
     permissionStub.reset();
     permissionStub.status = 'undetermined';
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { unlockApp, useAppLock } = await import('@ivy/features/app-lock/appLock');
+    const { unlockApp, useAppLock } = await import('@fern/features/app-lock/appLock');
     const fresh = await import('./startup');
     expect(useAppLock.getState().locked).toBe(true);
 

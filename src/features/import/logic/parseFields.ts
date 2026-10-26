@@ -1,14 +1,14 @@
 /**
  * Manual CSV import: parses one CSV value into a transaction field (Kotlin `ParseFields.kt`). Every parser returns
  * `null` when the value doesn't parse. Number and date parsing keep the Java semantics (`DecimalFormat.parse`,
- * `@ivy/core/time/dateTimeFormatter`), so the same files import the same way.
+ * `@fern/core/time/dateTimeFormatter`), so the same files import the same way.
  */
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { DateTimeFormatter } from '@fern/core/time/dateTimeFormatter';
 import { Decimal } from 'decimal.js';
-import { isNotBlank, toDoubleOrNull } from '@ivy/core/text';
+import { isNotBlank, toDoubleOrNull } from '@fern/core/text';
 import { DateTimeParseException, type Instant, LocalDateTime } from '@js-joda/core';
-import { toLocalDateTime, toUTC } from '@ivy/core/time/clock';
+import { toLocalDateTime, toUTC } from '@fern/core/time/clock';
 import { flexibleDigits, parseCsvDate, parseMoment } from './csvDates';
 import { type ColumnMapping, type CsvRow, DateMetadata, type TrnTypeMetadata } from './columnMapping';
 

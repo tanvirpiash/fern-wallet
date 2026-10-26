@@ -3,14 +3,14 @@
  * the accounts / categories steps offer. Names are translated; colors are the Kotlin palette's ARGB ints.
  */
 import * as Crypto from 'expo-crypto';
-import { transaction } from '@ivy/core/db/database';
-import { t } from '@ivy/core/i18n';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
-import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
-import { saveAccount, toValidAccount } from '@ivy/features/accounts/logic/accounts';
-import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
-import { saveCategory } from '@ivy/features/categories/logic/categories';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
+import { transaction } from '@fern/core/db/database';
+import { t } from '@fern/core/i18n';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
+import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
+import { saveAccount, toValidAccount } from '@fern/features/accounts/logic/accounts';
+import type { CreateCategoryData } from '@fern/features/categories/logic/categoryCreator';
+import { saveCategory } from '@fern/features/categories/logic/categories';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 
 /** `Color(0xAARRGGBB).toArgb()` */
 const argb = (hex: number): number => hex | 0;

@@ -5,14 +5,14 @@
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { queryFirst } from '@ivy/core/db/database';
-import { findAccount } from '@ivy/features/accounts/logic/accounts';
-import { TimePeriod, FromToTimeRange } from '@ivy/core/time/period';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as categories from '@ivy/features/categories/data/categories';
-import * as plannedRules from '@ivy/features/planned/data/plannedPaymentRules';
-import * as settings from '@ivy/features/settings/data/settings';
-import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { queryFirst } from '@fern/core/db/database';
+import { findAccount } from '@fern/features/accounts/logic/accounts';
+import { TimePeriod, FromToTimeRange } from '@fern/core/time/period';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as categories from '@fern/features/categories/data/categories';
+import * as plannedRules from '@fern/features/planned/data/plannedPaymentRules';
+import * as settings from '@fern/features/settings/data/settings';
+import { saveRate } from '@fern/features/exchange-rates/data/exchangeRates';
 import * as transactions from '../data/transactions';
 import { TransactionType, type Transaction } from '../data/transactions';
 import {

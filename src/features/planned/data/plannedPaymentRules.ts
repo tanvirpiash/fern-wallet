@@ -4,10 +4,10 @@
  * filters the reads, and `deletedByAccountId` soft-deletes).
  */
 import type { Instant } from '@js-joda/core';
-import { appDb, type Db } from '@ivy/core/db/database';
-import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
-import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
+import { appDb, type Db } from '@fern/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
+import { epochMilliToInstant, instantToEpochMilli } from '@fern/core/time/dbTime';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
 
 export { TransactionType };
 

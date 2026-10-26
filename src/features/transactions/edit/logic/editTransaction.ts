@@ -12,12 +12,12 @@
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
-import { appDb, type Db, transaction } from '@ivy/core/db/database';
-import { t } from '@ivy/core/i18n';
-import { notBlankTrimmed } from '@ivy/core/values';
-import type * as accounts from '@ivy/features/accounts/data/accounts';
-import { findAllCategories, findCategory, type Category } from '@ivy/features/categories/logic/categories';
-import * as loans from '@ivy/features/loans/data/loans';
+import { appDb, type Db, transaction } from '@fern/core/db/database';
+import { t } from '@fern/core/i18n';
+import { notBlankTrimmed } from '@fern/core/values';
+import type * as accounts from '@fern/features/accounts/data/accounts';
+import { findAllCategories, findCategory, type Category } from '@fern/features/categories/logic/categories';
+import * as loans from '@fern/features/loans/data/loans';
 import {
   associateTag,
   removeTagAssociation,
@@ -28,12 +28,12 @@ import {
   newTag,
   saveTag,
   type Tag,
-} from '@ivy/features/tags/logic/tags';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
-import { repositoryForm, writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
-import { Money } from '@ivy/core/money/decimal';
-import { decimalPlaces } from '@ivy/core/money/currency';
+} from '@fern/features/tags/logic/tags';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { TransactionType, type Transaction } from '@fern/features/transactions/data/transactions';
+import { repositoryForm, writeTransaction } from '@fern/features/transactions/logic/transactionRules';
+import { Money } from '@fern/core/money/decimal';
+import { decimalPlaces } from '@fern/core/money/currency';
 
 export { TransactionType, type Transaction };
 export { repositoryForm, writeTransaction };
@@ -44,7 +44,7 @@ export {
   removeTagAssociation,
   saveTag,
   type Tag,
-} from '@ivy/features/tags/logic/tags';
+} from '@fern/features/tags/logic/tags';
 export type { Category };
 export type Account = accounts.Account;
 

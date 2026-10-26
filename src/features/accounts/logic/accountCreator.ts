@@ -3,9 +3,9 @@
  * that gives it the entered balance — written together (one database transaction).
  */
 import * as Crypto from 'expo-crypto';
-import { transaction } from '@ivy/core/db/database';
-import { currencyCode } from '@ivy/core/money/currency';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
+import { transaction } from '@fern/core/db/database';
+import { currencyCode } from '@fern/core/money/currency';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
 import * as accounts from '../data/accounts';
 import { saveAccount, type Account } from './accounts';
 import { adjustBalance, calculateAccountBalance, toDomainAccountStrict } from './walletAccount';

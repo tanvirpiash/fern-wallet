@@ -2,7 +2,7 @@
  * Every row of every app table as sorted JSON lines (raw column values: booleans 0/1, dates as epoch millis), for
  * comparing the database after two runs exactly.
  */
-import { queryAll } from '@ivy/core/db/database';
+import { queryAll } from '@fern/core/db/database';
 
 export const APP_TABLES = [
   'accounts',

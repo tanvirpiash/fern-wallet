@@ -10,10 +10,10 @@
  * The two row mappers keep their own parsing rules (types, amounts, dates differ), so a file imports exactly as before.
  * Progress: the first half maps rows, the second half saves the transactions.
  */
-import { DateTimeFormatter } from '@ivy/core/time/dateTimeFormatter';
-import { toLowerCaseLocal, isBlank, isNotBlank, toDoubleOrNull, toIntOrNull } from '@ivy/core/text';
+import { DateTimeFormatter } from '@fern/core/time/dateTimeFormatter';
+import { toLowerCaseLocal, isBlank, isNotBlank, toDoubleOrNull, toIntOrNull } from '@fern/core/text';
 import { type Instant, LocalDateTime } from '@js-joda/core';
-import { toUTC } from '@ivy/core/time/clock';
+import { toUTC } from '@fern/core/time/clock';
 import {
   type DayMonthOrder,
   fileDayMonthOrder,
@@ -23,12 +23,12 @@ import {
   parseMoment,
 } from './csvDates';
 import * as Crypto from 'expo-crypto';
-import { findAllIds as findAllTransactionIds, TransactionType } from '@ivy/features/transactions/data/transactions';
-import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@ivy/features/backup/logic/importResult';
-import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@ivy/core/colors';
-import { Money } from '@ivy/core/money/decimal';
-import { detectCsvSeparator, parseCsv } from '@ivy/core/csv/opencsv';
-import { type Db, transaction } from '@ivy/core/db/database';
+import { findAllIds as findAllTransactionIds, TransactionType } from '@fern/features/transactions/data/transactions';
+import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@fern/features/backup/logic/importResult';
+import { ARGB_GREEN, ARGB_IVY_DARK, COLOR_PICKER_FREE_ARGB } from '@fern/core/colors';
+import { Money } from '@fern/core/money/decimal';
+import { detectCsvSeparator, parseCsv } from '@fern/core/csv/opencsv';
+import { type Db, transaction } from '@fern/core/db/database';
 import type { ColumnMappings, CsvRow } from './columnMapping';
 import {
   createAccount,
@@ -53,7 +53,7 @@ import {
   parseTransactionType,
 } from './parseFields';
 import type { RowMapping } from './sourceMappings';
-import { currencyInfo } from '@ivy/core/money/currency';
+import { currencyInfo } from '@fern/core/money/currency';
 
 export type { NamedItem };
 
@@ -519,7 +519,7 @@ function mapDate(m: RowMapping, dateString: string | null, order: DayMonthOrder)
 }
 
 /*
- * NOTE (one-zone rule, `@ivy/core/time/clock`): the parsed date-time is the CSV's wall clock in the app zone. Kotlin
+ * NOTE (one-zone rule, `@fern/core/time/clock`): the parsed date-time is the CSV's wall clock in the app zone. Kotlin
  * shifted it by the device zone's offset (`convertLocalToUTC`, the offset *now*) and then converted it with the
  * device zone again, so an import landed one offset early (Dhaka: 6 hours) and an export → import didn't round-trip.
  */

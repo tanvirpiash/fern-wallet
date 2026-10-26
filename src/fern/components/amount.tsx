@@ -8,10 +8,10 @@
  * Functional reference: Kotlin `AmountModal` (calculator, `showPlusMinus`, decimals by currency).
  */
 import type { ReactNode } from 'react';
-import { AmountDisplay, Button, canConfirmAmount, Keypad, Sheet, useAmountInput } from '@ivy/fern/ui';
+import { AmountDisplay, Button, canConfirmAmount, Keypad, Sheet, useAmountInput } from '@fern/fern/ui';
 import { useOpenSession } from './internal';
-import { t } from '@ivy/core/i18n';
-import { decimalPlaces } from '@ivy/core/money/currency';
+import { t } from '@fern/core/i18n';
+import { decimalPlaces } from '@fern/core/money/currency';
 
 export interface AmountSheetProps {
   visible: boolean;

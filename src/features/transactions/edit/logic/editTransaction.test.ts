@@ -9,20 +9,20 @@ import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { account, category, transaction } from '../../../../../test/featureFixtures';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../../test/db/inMemoryDb';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as categories from '@ivy/features/categories/data/categories';
-import { createCategory } from '@ivy/features/categories/logic/categoryCreator';
-import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
-import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
-import * as loans from '@ivy/features/loans/data/loans';
-import { LoanType } from '@ivy/features/loans/data/loans';
-import { updateAssociatedLoanData } from '@ivy/features/loans/logic/loanTransactions';
-import * as plannedRules from '@ivy/features/planned/data/plannedPaymentRules';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { payOrGet } from '@ivy/features/planned/logic/plannedPayments';
-import * as settings from '@ivy/features/settings/data/settings';
-import * as tags from '@ivy/features/tags/data/tags';
-import * as transactions from '@ivy/features/transactions/data/transactions';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as categories from '@fern/features/categories/data/categories';
+import { createCategory } from '@fern/features/categories/logic/categoryCreator';
+import { convertAmount } from '@fern/features/exchange-rates/logic/exchangeRates';
+import { saveRates } from '@fern/features/exchange-rates/data/exchangeRates';
+import * as loans from '@fern/features/loans/data/loans';
+import { LoanType } from '@fern/features/loans/data/loans';
+import { updateAssociatedLoanData } from '@fern/features/loans/logic/loanTransactions';
+import * as plannedRules from '@fern/features/planned/data/plannedPaymentRules';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
+import { payOrGet } from '@fern/features/planned/logic/plannedPayments';
+import * as settings from '@fern/features/settings/data/settings';
+import * as tags from '@fern/features/tags/data/tags';
+import * as transactions from '@fern/features/transactions/data/transactions';
 import {
   associatedTagIds,
   associateTag,

@@ -5,14 +5,14 @@
  * `transactionRules.writeTransaction`). Plain table reads use the data modules.
  */
 import * as Crypto from 'expo-crypto';
-import type { Db } from '@ivy/core/db/database';
-import { currencyCode } from '@ivy/core/money/currency';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
-import { findAll as findAllAccounts, findMaxOrderNum } from '@ivy/features/accounts/data/accounts';
-import { saveAccount } from '@ivy/features/accounts/logic/accounts';
-import { findAllCategories, findMaxCategoryOrderNum, saveCategory } from '@ivy/features/categories/logic/categories';
-import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
-import { writeTransaction } from '@ivy/features/transactions/logic/transactionRules';
+import type { Db } from '@fern/core/db/database';
+import { currencyCode } from '@fern/core/money/currency';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
+import { findAll as findAllAccounts, findMaxOrderNum } from '@fern/features/accounts/data/accounts';
+import { saveAccount } from '@fern/features/accounts/logic/accounts';
+import { findAllCategories, findMaxCategoryOrderNum, saveCategory } from '@fern/features/categories/logic/categories';
+import { findFirst as findSettings } from '@fern/features/settings/data/settings';
+import { writeTransaction } from '@fern/features/transactions/logic/transactionRules';
 import type { ImportedTransaction } from './csvImporter';
 
 /** An account or category as the importer matches it (by name, ignoring case). */

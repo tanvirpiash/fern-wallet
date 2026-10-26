@@ -1,7 +1,7 @@
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { queryFirst } from '@ivy/core/db/database';
+import { queryFirst } from '@fern/core/db/database';
 import * as tags from './tags';
 import type { Tag, TagAssociation } from './tags';
 

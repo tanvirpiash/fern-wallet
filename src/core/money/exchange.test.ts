@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
-import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { saveRates } from '@fern/features/exchange-rates/data/exchangeRates';
 import { Money } from './decimal';
 import { exchange, exchangeOrZero, missingCurrencies, type MissingRates } from './exchange';
 

@@ -1,8 +1,8 @@
 import * as Crypto from 'expo-crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDatabaseSync } from 'expo-sqlite';
-import { databasesDirectory, prepareDatabase } from '@ivy/core/db/database';
-import { LoanType } from '@ivy/features/loans/data/loans';
+import { databasesDirectory, prepareDatabase } from '@fern/core/db/database';
+import { LoanType } from '@fern/features/loans/data/loans';
 import { MigrationTestHelper, migrationFrom } from '../../../test/db/MigrationTestHelper';
 
 const TestDb = 'migration-test';

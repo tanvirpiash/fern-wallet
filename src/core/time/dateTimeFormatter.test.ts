@@ -1,7 +1,7 @@
 /** java.time patterns with text fields (more parsing cases: `test/csv-date-parsing.test.ts`). */
 import { LocalDate, LocalDateTime } from '@js-joda/core';
 import { describe, expect, it } from 'vitest';
-import { Locale } from '@ivy/core/i18n/locale';
+import { Locale } from '@fern/core/i18n/locale';
 import { DateTimeFormatter } from './dateTimeFormatter';
 
 describe('DateTimeFormatter', () => {

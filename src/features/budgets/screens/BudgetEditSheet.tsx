@@ -7,8 +7,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { AmountSheet, FormLabel, useOpenSession } from '@ivy/fern/components';
+import { t } from '@fern/core/i18n';
+import { AmountSheet, FormLabel, useOpenSession } from '@fern/fern/components';
 import {
   Button,
   Chip,
@@ -23,7 +23,7 @@ import {
   Tappable,
   TextField,
   useFern,
-} from '@ivy/fern/ui';
+} from '@fern/fern/ui';
 import type { Budget } from '../data/budgets';
 import type { BudgetModal } from '../hooks/useBudgetsScreen';
 import type { CreateBudgetData } from '../logic/budgetActions';

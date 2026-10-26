@@ -2,9 +2,9 @@
 // → Title), events and modals; a new full-screen form layout with the pickers in sheets. State: `useEditPlannedScreen`.
 import { useRef, type ReactNode } from 'react';
 import { View, type TextInputInstance } from 'react-native';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { t } from '@ivy/core/i18n';
-import { AccountEditSheet, AccountPicker, AmountSheet, CategoryEditSheet, CategoryPicker } from '@ivy/fern/components';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { t } from '@fern/core/i18n';
+import { AccountEditSheet, AccountPicker, AmountSheet, CategoryEditSheet, CategoryPicker } from '@fern/fern/components';
 import {
   Button,
   Card,
@@ -23,10 +23,10 @@ import {
   TextField,
   TopBar,
   useFern,
-} from '@ivy/fern/ui';
-import { formatDateOnly } from '@ivy/core/time/format';
-import { isNotNullOrBlank } from '@ivy/core/text';
-import type { EditPlannedScreen as EditPlannedScreenArgs } from '@ivy/navigation/Screens';
+} from '@fern/fern/ui';
+import { formatDateOnly } from '@fern/core/time/format';
+import { isNotNullOrBlank } from '@fern/core/text';
+import type { EditPlannedScreen as EditPlannedScreenArgs } from '@fern/navigation/Screens';
 import { useEditPlannedScreen } from '../hooks/useEditPlannedScreen';
 import {
   hasRecurringRule,

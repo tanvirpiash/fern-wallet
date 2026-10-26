@@ -11,8 +11,8 @@
  */
 import { getCalendars } from 'expo-localization';
 import type { Instant, LocalDate, LocalDateTime, LocalTime } from '@js-joda/core';
-import { t } from '@ivy/core/i18n';
-import { Locale } from '@ivy/core/i18n/locale';
+import { t } from '@fern/core/i18n';
+import { Locale } from '@fern/core/i18n/locale';
 import { nowLocal, toLocalDateTime, today } from './clock';
 import { DateTimeFormatter } from './dateTimeFormatter';
 

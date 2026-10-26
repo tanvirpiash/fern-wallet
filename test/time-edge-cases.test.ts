@@ -1,31 +1,31 @@
 /**
- * Date / time edge cases over the database-backed logic (one-zone rule, `@ivy/core/time/clock`): recurring planned
+ * Date / time edge cases over the database-backed logic (one-zone rule, `@fern/core/time/clock`): recurring planned
  * payments on the 29th–31st, leap days and DST days; history order across decades; report period boundaries;
  * upcoming / overdue around "now" and midnight; the reminder's day; CSV dates with offsets and 2-digit years.
  */
 import { Instant, LocalDateTime, ZoneId } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { queryAll } from '@ivy/core/db/database';
-import { Locale } from '@ivy/core/i18n/locale';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import { FromToTimeRange, Month, TimePeriod, toRange } from '@ivy/core/time/period';
-import { accountOverdue, accountUpcoming } from '@ivy/features/accounts/logic/walletAccount';
-import { overdueByCategory, upcomingByCategory } from '@ivy/features/categories/logic/categoryLogic';
-import { overdueTransactions, upcomingTransactions } from '@ivy/features/home/logic/dueTransactions';
-import { DateMetadata, INITIAL_MAPPINGS, type ColumnMappings } from '@ivy/features/import/logic/columnMapping';
-import { importMappedCsv, importSourceCsv } from '@ivy/features/import/logic/csvImporter';
-import { ImportType } from '@ivy/features/import/logic/importType';
-import { sourceMapping } from '@ivy/features/import/logic/sourceMappings';
-import { IntervalType, type PlannedPaymentRule } from '@ivy/features/planned/data/plannedPaymentRules';
-import { generatePlannedPayments } from '@ivy/features/planned/logic/plannedPaymentsGenerator';
-import { scheduleTransactionReminders } from '@ivy/features/reminder/transactionReminder';
-import { buildReport, filterReportTransactions } from '@ivy/features/reports/logic/report';
-import { emptyFilter } from '@ivy/features/reports/logic/reportFilter';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { withDateDividers } from '@ivy/features/transactions/logic/history';
-import type { HistoryItem } from '@ivy/features/transactions/logic/transactionItem';
+import { queryAll } from '@fern/core/db/database';
+import { Locale } from '@fern/core/i18n/locale';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import { FromToTimeRange, Month, TimePeriod, toRange } from '@fern/core/time/period';
+import { accountOverdue, accountUpcoming } from '@fern/features/accounts/logic/walletAccount';
+import { overdueByCategory, upcomingByCategory } from '@fern/features/categories/logic/categoryLogic';
+import { overdueTransactions, upcomingTransactions } from '@fern/features/home/logic/dueTransactions';
+import { DateMetadata, INITIAL_MAPPINGS, type ColumnMappings } from '@fern/features/import/logic/columnMapping';
+import { importMappedCsv, importSourceCsv } from '@fern/features/import/logic/csvImporter';
+import { ImportType } from '@fern/features/import/logic/importType';
+import { sourceMapping } from '@fern/features/import/logic/sourceMappings';
+import { IntervalType, type PlannedPaymentRule } from '@fern/features/planned/data/plannedPaymentRules';
+import { generatePlannedPayments } from '@fern/features/planned/logic/plannedPaymentsGenerator';
+import { scheduleTransactionReminders } from '@fern/features/reminder/transactionReminder';
+import { buildReport, filterReportTransactions } from '@fern/features/reports/logic/report';
+import { emptyFilter } from '@fern/features/reports/logic/reportFilter';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { withDateDividers } from '@fern/features/transactions/logic/history';
+import type { HistoryItem } from '@fern/features/transactions/logic/transactionItem';
 import { EXISTING_ACCOUNT, EXISTING_CATEGORY, freshWallet } from './csvImportFixture';
 import { closeInMemoryDatabase } from './db/inMemoryDb';
 import { scheduledStub } from './stubs/expo-notifications';

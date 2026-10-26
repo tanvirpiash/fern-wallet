@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { LoanType } from '@ivy/features/loans/data/loans';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { LoanType } from '@fern/features/loans/data/loans';
 import { Instant, LocalDateTime, ZoneOffset } from '@js-joda/core';
 import {
   MigrationTestHelper,

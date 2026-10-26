@@ -6,7 +6,7 @@
  */
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
-import { prefsFile } from '@ivy/core/storage/prefs';
+import { prefsFile } from '@fern/core/storage/prefs';
 
 const LEGACY_TASKS = ['transaction_reminder_work_v2', 'transaction_reminder_work_test', 'androidx.work.scheduler'];
 const LEGACY_PREFS = ['androidx.work.workdb', 'androidx.work.scheduler'];

@@ -18,9 +18,9 @@
  */
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { FlatList, View, type FlatListProps, type StyleProp, type ViewStyle } from 'react-native';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { Category } from '@ivy/features/categories/data/categories';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { Category } from '@fern/features/categories/data/categories';
 import {
   Button,
   Card,
@@ -39,20 +39,20 @@ import {
   type FernIcon,
   type GroupPosition,
   type MoneyKind,
-} from '@ivy/fern/ui';
-import { capitalizeLocal, isNotNullOrBlank } from '@ivy/core/text';
+} from '@fern/fern/ui';
+import { capitalizeLocal, isNotNullOrBlank } from '@fern/core/text';
 import type { LocalDate } from '@js-joda/core';
-import { t } from '@ivy/core/i18n';
-import { toLocalDateTime, today } from '@ivy/core/time/clock';
-import { isDueOverdue, isDueUpcoming } from '@ivy/core/time/period';
-import { formatInstant, formatDate } from '@ivy/core/time/format';
+import { t } from '@fern/core/i18n';
+import { toLocalDateTime, today } from '@fern/core/time/clock';
+import { isDueOverdue, isDueUpcoming } from '@fern/core/time/period';
+import { formatInstant, formatDate } from '@fern/core/time/format';
 import {
   isDateDivider,
   isTransaction,
   type DateDivider,
   type HistoryItem,
   type TransactionItem,
-} from '@ivy/features/transactions/logic/transactionItem';
+} from '@fern/features/transactions/logic/transactionItem';
 
 // ---------------------------------------------------------------- TransactionRow
 
@@ -74,7 +74,7 @@ export interface TransactionRowProps {
   onAccountPress?: (account: Account) => void;
   /** tap on the category name (Kotlin badge → `TransactionsScreen(categoryId)`) */
   onCategoryPress?: (category: Category) => void;
-  /** card shape inside a grouped list (`GroupPosition` from `@ivy/fern/ui`; default `'single'`: a card of its own) */
+  /** card shape inside a grouped list (`GroupPosition` from `@fern/fern/ui`; default `'single'`: a card of its own) */
   groupPosition?: GroupPosition;
   style?: StyleProp<ViewStyle>;
 }

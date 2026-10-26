@@ -9,10 +9,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ZoneId, ZoneOffset } from '@js-joda/core';
 import { vi } from 'vitest';
-import { queryAll } from '@ivy/core/db/database';
-import { saveMany as saveAccounts } from '@ivy/features/accounts/data/accounts';
-import { saveMany as saveCategories } from '@ivy/features/categories/data/categories';
-import { save as saveSettings, Theme } from '@ivy/features/settings/data/settings';
+import { queryAll } from '@fern/core/db/database';
+import { saveMany as saveAccounts } from '@fern/features/accounts/data/accounts';
+import { saveMany as saveCategories } from '@fern/features/categories/data/categories';
+import { save as saveSettings, Theme } from '@fern/features/settings/data/settings';
 import { openInMemoryDatabase } from './db/inMemoryDb';
 
 export const CSV_RESOURCES = path.resolve(import.meta.dirname, 'resources/csv');

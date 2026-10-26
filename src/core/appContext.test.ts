@@ -1,6 +1,6 @@
 import { Instant, ZoneOffset } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Theme } from '@ivy/features/settings/data/settings';
+import { Theme } from '@fern/features/settings/data/settings';
 import {
   initSelectedPeriod,
   initStartDayOfMonth,

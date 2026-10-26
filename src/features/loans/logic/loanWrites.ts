@@ -7,12 +7,12 @@
  * its loans to another account (`moveLoansOfAccount`; Kotlin left them pointing at the deleted account).
  */
 import * as Crypto from 'expo-crypto';
-import { appDb, type Db, transaction } from '@ivy/core/db/database';
+import { appDb, type Db, transaction } from '@fern/core/db/database';
 import type { LocalDateTime, Instant } from '@js-joda/core';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { findAccount } from '@ivy/features/accounts/logic/accounts';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { findLoanTransaction } from '@ivy/features/transactions/logic/transactionRules';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { findAccount } from '@fern/features/accounts/logic/accounts';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { findLoanTransaction } from '@fern/features/transactions/logic/transactionRules';
 import * as loans from '../data/loans';
 import type { Loan, LoanType } from '../data/loans';
 import * as loanRecords from '../data/loanRecords';

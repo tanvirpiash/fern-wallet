@@ -1,7 +1,7 @@
 /**
  * The app's locale (language + region), as Android's `Locale.getDefault()` gave it: the device's first locale from
  * expo-localization, unless `Locale.setDefault` pinned one (`englishOnly.ts`: English texts with the device region;
- * tests pin it too). Formatting (`@ivy/core/time/dateTimeFormatter`, `@ivy/core/money/format`) and the default
+ * tests pin it too). Formatting (`@fern/core/time/dateTimeFormatter`, `@fern/core/money/format`) and the default
  * currency read it.
  */
 import { getLocales } from 'expo-localization';

@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { File, Paths } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { queryAll } from '@ivy/core/db/database';
+import { queryAll } from '@fern/core/db/database';
 import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { freshWallet, useFixedClock } from '../../../../test/csvImportFixture';
 import { INITIAL_MAPPINGS, type ColumnMapping, type ColumnMappings } from './columnMapping';

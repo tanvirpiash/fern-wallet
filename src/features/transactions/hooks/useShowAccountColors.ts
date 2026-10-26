@@ -3,7 +3,7 @@
  * `feature_show_account_color`, default off) — live, like `BoolFeature.asEnabledState()`.
  */
 import { useSyncExternalStore } from 'react';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 
 const SHOW_ACCOUNT_COLORS = 'feature_show_account_color';
 

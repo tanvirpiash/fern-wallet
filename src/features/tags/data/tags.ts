@@ -7,9 +7,9 @@
  * would collide (`findAllAssociations`, `saveAssociations`, …).
  */
 import type { Instant } from '@js-joda/core';
-import { appDb, type Db } from '@ivy/core/db/database';
-import { fromBoolean, insertOrReplaceSql, toBoolean, upsertSql } from '@ivy/core/db/sql';
-import { epochMilliToInstant, instantToEpochMilli } from '@ivy/core/time/dbTime';
+import { appDb, type Db } from '@fern/core/db/database';
+import { fromBoolean, insertOrReplaceSql, toBoolean, upsertSql } from '@fern/core/db/sql';
+import { epochMilliToInstant, instantToEpochMilli } from '@fern/core/time/dbTime';
 
 export const TAGS_TABLE = 'tags';
 export const TAGS_ASSOCIATION_TABLE = 'tags_association';

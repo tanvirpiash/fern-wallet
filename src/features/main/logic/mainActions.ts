@@ -2,11 +2,14 @@
  * Main screen logic (Kotlin `MainViewModel`): the start (base currency, backup flag, exchange-rate sync) and creating
  * an account from the new-account sheet (`accountCreator`: account + initial balance transaction).
  */
-import { setDataBackupCompleted } from '@ivy/core/appContext';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { createAccount as createNewAccount, type CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
-import { syncExchangeRates } from '@ivy/features/exchange-rates/logic/syncExchangeRates';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
+import { setDataBackupCompleted } from '@fern/core/appContext';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import {
+  createAccount as createNewAccount,
+  type CreateAccountData,
+} from '@fern/features/accounts/logic/accountCreator';
+import { syncExchangeRates } from '@fern/features/exchange-rates/logic/syncExchangeRates';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 
 /**
  * Kotlin `start()`: puts the "data backup completed" flag in the app context, then syncs the exchange rates for the

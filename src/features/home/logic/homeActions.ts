@@ -2,13 +2,13 @@
  * Home tab actions and the app-wide period (Kotlin `HomeViewModel` events and `start`). Paying / skipping planned
  * payments and the theme switch are shared with the Transactions and Settings features.
  */
-import { initSelectedPeriod, initStartDayOfMonth, stepSelectedMonth } from '@ivy/core/appContext';
-import type { TimePeriod } from '@ivy/core/time/period';
-import { findAll_LIMIT_1 } from '@ivy/features/transactions/data/transactions';
-import { findFirst as findSettings, save as saveSettings } from '@ivy/features/settings/data/settings';
+import { initSelectedPeriod, initStartDayOfMonth, stepSelectedMonth } from '@fern/core/appContext';
+import type { TimePeriod } from '@fern/core/time/period';
+import { findAll_LIMIT_1 } from '@fern/features/transactions/data/transactions';
+import { findFirst as findSettings, save as saveSettings } from '@fern/features/settings/data/settings';
 
-export { switchTheme } from '@ivy/features/settings/logic/settingsActions';
-export { payOrGet, skipTransaction, skipTransactions } from '@ivy/features/transactions/logic/transactionsActions';
+export { switchTheme } from '@fern/features/settings/logic/settingsActions';
+export { payOrGet, skipTransaction, skipTransactions } from '@fern/features/transactions/logic/transactionsActions';
 
 export interface HomePeriod {
   readonly period: TimePeriod;

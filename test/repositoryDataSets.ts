@@ -6,24 +6,24 @@
  * transactions around `now`, loans with records in other currencies and their transactions.
  */
 import { Instant, LocalDateTime } from '@js-joda/core';
-import { clearTables } from '@ivy/core/db/database';
-import { saveMany as saveAccounts, type Account } from '@ivy/features/accounts/data/accounts';
-import { saveMany as saveCategories, type Category } from '@ivy/features/categories/data/categories';
-import { saveMany as saveLoanRecords, LoanRecordType, type LoanRecord } from '@ivy/features/loans/data/loanRecords';
-import { saveMany as saveLoans, LoanType, type Loan } from '@ivy/features/loans/data/loans';
+import { clearTables } from '@fern/core/db/database';
+import { saveMany as saveAccounts, type Account } from '@fern/features/accounts/data/accounts';
+import { saveMany as saveCategories, type Category } from '@fern/features/categories/data/categories';
+import { saveMany as saveLoanRecords, LoanRecordType, type LoanRecord } from '@fern/features/loans/data/loanRecords';
+import { saveMany as saveLoans, LoanType, type Loan } from '@fern/features/loans/data/loans';
 import {
   IntervalType,
   saveMany as savePlannedRules,
   type PlannedPaymentRule,
-} from '@ivy/features/planned/data/plannedPaymentRules';
-import { saveRates, type ExchangeRate } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { saveMany as saveSettings, Theme, type Settings } from '@ivy/features/settings/data/settings';
-import { saveAssociations, saveMany as saveTags, type Tag, type TagAssociation } from '@ivy/features/tags/data/tags';
+} from '@fern/features/planned/data/plannedPaymentRules';
+import { saveRates, type ExchangeRate } from '@fern/features/exchange-rates/data/exchangeRates';
+import { saveMany as saveSettings, Theme, type Settings } from '@fern/features/settings/data/settings';
+import { saveAssociations, saveMany as saveTags, type Tag, type TagAssociation } from '@fern/features/tags/data/tags';
 import {
   saveMany as saveTransactions,
   TransactionType,
   type Transaction,
-} from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/transactions/data/transactions';
 
 export interface DataSet {
   readonly name: string;

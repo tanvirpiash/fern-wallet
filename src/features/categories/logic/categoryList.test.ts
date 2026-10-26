@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import type { Category } from '../data/categories';
 import { reorderCategories } from './categoryActions';
 import { toValidCategory, validCategories } from './categories';

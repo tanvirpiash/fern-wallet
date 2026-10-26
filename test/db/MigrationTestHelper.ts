@@ -5,7 +5,7 @@
  *    (`test/resources/room-schemas/<db>/<version>.json`, the same files the Kotlin androidTest reads as assets):
  *    entity `createSql`, `setupQueries` (room_master_table + identity hash) and `PRAGMA user_version`.
  *  - `runMigrationsAndValidate(name, version, validateDroppedTables, ...migrations)` opens it through the production
- *    `RoomDatabase.open` (so the real migration runner of `@ivy/android/room/Room` executes the migrations, plus the
+ *    `RoomDatabase.open` (so the real migration runner of `@fern/android/room/Room` executes the migrations, plus the
  *    database's auto-migrations) and validates the result against `<version>.json` like Room's `TableInfo`
  *    comparison: columns (name, affinity, notNull, primary-key position, default value), foreign keys, indices,
  *    and, with `validateDroppedTables`, that no unexpected table is left.
@@ -15,9 +15,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { openDatabaseSync, type SQLiteBindValue, type SQLiteDatabase } from 'expo-sqlite';
-import { databasesDirectory, prepareDatabase } from '@ivy/core/db/database';
-import { migrations as appMigrations, type Migration } from '@ivy/core/db/migrations';
-import { describeTable, readTableInfo, tableMatches, type ColumnInfo, type TableInfo } from '@ivy/core/db/tableInfo';
+import { databasesDirectory, prepareDatabase } from '@fern/core/db/database';
+import { migrations as appMigrations, type Migration } from '@fern/core/db/migrations';
+import { describeTable, readTableInfo, tableMatches, type ColumnInfo, type TableInfo } from '@fern/core/db/tableInfo';
 
 const SCHEMAS_DIR = path.resolve(import.meta.dirname, '../resources/room-schemas');
 
@@ -69,7 +69,7 @@ function createSqlOf(entity: EntityBundle): string {
   return entity.createSql.replace('${TABLE_NAME}', entity.tableName);
 }
 
-// ---------------------------------------------------------------- TableInfo (runtime `@ivy/core/db/tableInfo`)
+// ---------------------------------------------------------------- TableInfo (runtime `@fern/core/db/tableInfo`)
 
 /** The expected `TableInfo` of an entity in Room's exported schema JSON. */
 function expectedTableInfo(entity: EntityBundle): TableInfo {
@@ -339,7 +339,7 @@ export class MigrationTestHelper {
   }
 }
 
-/** The app migration that starts at `from` (`@ivy/core/db/migrations`). */
+/** The app migration that starts at `from` (`@fern/core/db/migrations`). */
 export function migrationFrom(from: number): Migration {
   const m = appMigrations.find((it) => it.from === from);
   if (m == null) throw new Error(`no migration from ${from}`);

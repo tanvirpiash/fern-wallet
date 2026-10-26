@@ -8,14 +8,14 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { LocalDateTime } from '@js-joda/core';
-import { findAllCategories, type Category } from '@ivy/features/categories/logic/categories';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import * as settings from '@ivy/features/settings/data/settings';
-import { useBackHandler } from '@ivy/navigation/routing';
-import { mandatoryFilled, type EditPlannedScreen } from '@ivy/navigation/Screens';
-import type { CreateAccountData } from '@ivy/features/accounts/logic/accountCreator';
-import type { CreateCategoryData } from '@ivy/features/categories/logic/categoryCreator';
+import { findAllCategories, type Category } from '@fern/features/categories/logic/categories';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import * as settings from '@fern/features/settings/data/settings';
+import { useBackHandler } from '@fern/navigation/routing';
+import { mandatoryFilled, type EditPlannedScreen } from '@fern/navigation/Screens';
+import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
+import type { CreateCategoryData } from '@fern/features/categories/logic/categoryCreator';
 import {
   createAccount,
   createCategory,

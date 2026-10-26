@@ -24,7 +24,7 @@ import {
   type TemporalField,
   type TemporalQuery,
 } from '@js-joda/core';
-import { Locale } from '@ivy/core/i18n/locale';
+import { Locale } from '@fern/core/i18n/locale';
 
 type Token = { kind: 'field'; letter: string; count: number } | { kind: 'literal'; text: string };
 

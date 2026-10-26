@@ -3,7 +3,7 @@
  * 1; the first one gets 1, Kotlin's `findMaxOrderNum() ?: 0.0`).
  */
 import * as Crypto from 'expo-crypto';
-import { iconAsset, notBlankTrimmed } from '@ivy/core/values';
+import { iconAsset, notBlankTrimmed } from '@fern/core/values';
 import { categoryRow, findMaxCategoryOrderNum, saveCategory, type Category } from './categories';
 
 /** What the category sheet creates (Kotlin `CreateCategoryData`; `color` is the ARGB int, `Color.toArgb()`). */

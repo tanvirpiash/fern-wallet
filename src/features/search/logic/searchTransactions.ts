@@ -3,12 +3,12 @@
  * `findAll`) whose title or description contains the query (case-insensitive, trimmed), grouped by day with date
  * dividers (`withDateDividers`).
  */
-import { withDateDividers, type HistoryItem } from '@ivy/features/transactions/logic/history';
+import { withDateDividers, type HistoryItem } from '@fern/features/transactions/logic/history';
 import {
   allTransactionTagIds,
   findAllTransactions,
   type Transaction,
-} from '@ivy/features/transactions/logic/transactionRules';
+} from '@fern/features/transactions/logic/transactionRules';
 
 /** The query as Kotlin compares it: `query.lowercase().trim()`. */
 export function normalizeQuery(query: string): string {

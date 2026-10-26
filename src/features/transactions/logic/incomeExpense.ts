@@ -12,9 +12,9 @@
  *   currency (`transferIncome`), not the destination amount; the items variant uses the destination amount/currency.
  * - an account not in `accounts` means the base currency (`trnCurrency`).
  */
-import { Money } from '@ivy/core/money/decimal';
-import { exchangeOrZero, type MissingRates } from '@ivy/core/money/exchange';
-import { findById as findAccountRow, type Account } from '@ivy/features/accounts/data/accounts';
+import { Money } from '@fern/core/money/decimal';
+import { exchangeOrZero, type MissingRates } from '@fern/core/money/exchange';
+import { findById as findAccountRow, type Account } from '@fern/features/accounts/data/accounts';
 import type { TransactionItem } from './transactionItem';
 import { TransactionType, type Transaction } from './transactionRules';
 

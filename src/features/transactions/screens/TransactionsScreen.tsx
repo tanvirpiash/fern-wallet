@@ -9,8 +9,8 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { t } from '@ivy/core/i18n';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { t } from '@fern/core/i18n';
 import {
   AccountEditSheet,
   CategoryEditSheet,
@@ -20,10 +20,10 @@ import {
   openTransaction,
   PeriodChooser,
   TransactionHistoryList,
-} from '@ivy/fern/components';
-import { Dialog, IconButton, Icons, Screen, TextField, TopBar, useFern } from '@ivy/fern/ui';
-import { toDisplayLong, toDisplayShort } from '@ivy/core/time/period';
-import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@ivy/navigation/Screens';
+} from '@fern/fern/components';
+import { Dialog, IconButton, Icons, Screen, TextField, TopBar, useFern } from '@fern/fern/ui';
+import { toDisplayLong, toDisplayShort } from '@fern/core/time/period';
+import { Routes, type TransactionsScreen as TransactionsScreenArgs } from '@fern/navigation/Screens';
 import { useTransactionsScreen } from '../hooks/useTransactionsScreen';
 import { MoveLoansSheet } from './MoveLoansSheet';
 import { ItemHeader } from './TransactionsHeader';
@@ -31,7 +31,7 @@ import {
   type HistoryItem,
   type TransactionItem,
   isTransaction,
-} from '@ivy/features/transactions/logic/transactionItem';
+} from '@fern/features/transactions/logic/transactionItem';
 
 type AccountSheet = { readonly adjustBalance: boolean } | null;
 

@@ -4,7 +4,7 @@
  *   moneyParts(-12.5, 'EUR', {})                    // { sign: '−', number: '12.50' }
  *   moneyParts(0, 'EUR', { kind: 'expense' })       // { sign: '', number: '0.00' }  (an amount shown as zero has no sign)
  */
-import { formatAmount, shortenAmount, shouldShortAmount } from '@ivy/core/money/format';
+import { formatAmount, shortenAmount, shouldShortAmount } from '@fern/core/money/format';
 
 export type MoneyKind = 'income' | 'expense' | 'transfer' | 'neutral';
 

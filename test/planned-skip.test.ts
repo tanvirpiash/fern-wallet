@@ -5,15 +5,15 @@
  */
 import { LocalDateTime, ZoneId } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { queryAll } from '@ivy/core/db/database';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import { generateBackupJson, importBackupJson } from '@ivy/features/backup/logic/backup';
-import { IntervalType, type PlannedPaymentRule } from '@ivy/features/planned/data/plannedPaymentRules';
-import { deletePlannedRule, savePlannedRule } from '@ivy/features/planned/logic/editPlanned';
-import { payOrGet, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { findTransactionsByIds } from '@ivy/features/transactions/logic/transactionRules';
+import { queryAll } from '@fern/core/db/database';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import { generateBackupJson, importBackupJson } from '@fern/features/backup/logic/backup';
+import { IntervalType, type PlannedPaymentRule } from '@fern/features/planned/data/plannedPaymentRules';
+import { deletePlannedRule, savePlannedRule } from '@fern/features/planned/logic/editPlanned';
+import { payOrGet, skipPlannedPayments } from '@fern/features/planned/logic/plannedPayments';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { findTransactionsByIds } from '@fern/features/transactions/logic/transactionRules';
 import { EXISTING_ACCOUNT, freshWallet } from './csvImportFixture';
 import { closeInMemoryDatabase } from './db/inMemoryDb';
 

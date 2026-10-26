@@ -1,7 +1,7 @@
 import { ZoneId } from '@js-joda/core';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { useAppContext } from '@ivy/core/appContext';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { useAppContext } from '@fern/core/appContext';
 import { CAR, EUR_ACCOUNT, FOOD, seedWallet } from '../../../../test/featureFixtures';
 import { saveMany } from '../data/budgets';
 import { loadBudgetsOverview } from './loadBudgets';

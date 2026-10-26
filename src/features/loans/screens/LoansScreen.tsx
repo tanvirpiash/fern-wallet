@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
-import { LoanCard, MissingRatesBanner, ReorderItemLabel, ReorderSheet } from '@ivy/fern/components';
+import { LoanCard, MissingRatesBanner, ReorderItemLabel, ReorderSheet } from '@fern/fern/components';
 import {
   Card,
   EmptyState,
@@ -18,10 +18,10 @@ import {
   SkeletonList,
   TopBar,
   useFern,
-} from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { Routes } from '@ivy/navigation/Screens';
+} from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { Routes } from '@fern/navigation/Screens';
 import { LoanTab, useLoansScreen } from '../hooks/useLoansScreen';
 import type { DisplayLoan } from '../logic/loanList';
 import { LoanEditSheet } from './LoanEditSheet';

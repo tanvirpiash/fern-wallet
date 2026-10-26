@@ -2,7 +2,7 @@
  * How the Categories screen orders its list (Kotlin `SortOrder`). The chosen order is stored as its `orderNum` in the
  * `categorySortOrder` setting; unknown numbers fall back to `DEFAULT`.
  */
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 
 export interface SortOrder {
   readonly name: 'DEFAULT' | 'BALANCE_AMOUNT' | 'EXPENSES' | 'ALPHABETICAL';

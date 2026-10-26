@@ -1,7 +1,7 @@
 import { Instant, LocalDateTime } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { queryFirst } from '@ivy/core/db/database';
+import { queryFirst } from '@fern/core/db/database';
 import * as loanRecords from './loanRecords';
 import { LoanRecordType } from './loanRecords';
 import * as loans from './loans';

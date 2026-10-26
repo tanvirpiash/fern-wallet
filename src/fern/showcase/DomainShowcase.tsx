@@ -1,12 +1,12 @@
 /**
- * Showcase sections for the domain components (`@ivy/fern/components`), rendered inside `DesignShowcase`. Every
+ * Showcase sections for the domain components (`@fern/fern/components`), rendered inside `DesignShowcase`. Every
  * component appears here with sample data; keep it in sync when adding components.
  */
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { notBlankTrimmed } from '@ivy/core/values';
-import { newTag } from '@ivy/features/tags/logic/tags';
-import type { Tag } from '@ivy/features/tags/data/tags';
+import { notBlankTrimmed } from '@fern/core/values';
+import { newTag } from '@fern/features/tags/logic/tags';
+import type { Tag } from '@fern/features/tags/data/tags';
 import {
   AccountCard,
   AccountEditSheet,
@@ -33,13 +33,13 @@ import {
   TagPicker,
   TransactionHistoryList,
   TransactionRow,
-} from '@ivy/fern/components';
-import { BudgetCard } from '@ivy/features/budgets/screens/BudgetCard';
-import { Banner, Button, Col, ColorDot, ItemIcon, Row, SectionHeader, Sheet, useFern } from '@ivy/fern/ui';
-import { toDisplayShort, type TimePeriod } from '@ivy/core/time/period';
+} from '@fern/fern/components';
+import { BudgetCard } from '@fern/features/budgets/screens/BudgetCard';
+import { Banner, Button, Col, ColorDot, ItemIcon, Row, SectionHeader, Sheet, useFern } from '@fern/fern/ui';
+import { toDisplayShort, type TimePeriod } from '@fern/core/time/period';
 import { makeSampleData, type SampleData } from './sampleData';
-import { nowLocal } from '@ivy/core/time/clock';
-import { type TransactionItem, isDateDivider, isTransaction } from '@ivy/features/transactions/logic/transactionItem';
+import { nowLocal } from '@fern/core/time/clock';
+import { type TransactionItem, isDateDivider, isTransaction } from '@fern/features/transactions/logic/transactionItem';
 
 type Open =
   | 'history'

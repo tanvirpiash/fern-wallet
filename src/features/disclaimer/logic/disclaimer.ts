@@ -2,8 +2,8 @@
  * The user agreement shown before first use (Kotlin `DisclaimerViewModel`): every statement must be checked before
  * "I accept and agree"; accepting stores the flag and the root layout's guard (`useAppGate`) leaves the screen.
  */
-import { DISCLAIMER_ACCEPTED } from '@ivy/core/appGate';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { DISCLAIMER_ACCEPTED } from '@fern/core/appGate';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 
 /** LEGAL text - do NOT extract or translate (Kotlin `DisclaimerViewModel.LegalCheckboxes`). */
 export const LEGAL_STATEMENTS: readonly string[] = [

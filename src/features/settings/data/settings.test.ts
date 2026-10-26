@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { execute, queryScalar } from '@ivy/core/db/database';
+import { execute, queryScalar } from '@fern/core/db/database';
 import * as settings from './settings';
 import { Theme, type Settings } from './settings';
 import { deleteAllUsers } from './users';

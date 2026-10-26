@@ -2,27 +2,27 @@
  * Sample domain data for the showcase's domain-component sections. Built on demand (UUIDs are random).
  */
 import * as Crypto from 'expo-crypto';
-import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
-import { LoanType, type Loan } from '@ivy/features/loans/data/loans';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { AccountTabItem } from '@ivy/features/accounts/logic/accountsTab';
-import type { Category } from '@ivy/features/categories/data/categories';
-import type { Tag } from '@ivy/features/tags/data/tags';
-import type { Budget } from '@ivy/features/budgets/data/budgets';
-import { serializeIds } from '@ivy/features/budgets/logic/budgetIds';
-import type { DisplayBudget } from '@ivy/features/budgets/logic/budgetTotals';
-import type { CategoryData } from '@ivy/features/categories/logic/categoryList';
-import type { DueSectionData } from '@ivy/fern/components';
+import { TransactionType, type Transaction } from '@fern/features/transactions/data/transactions';
+import { LoanType, type Loan } from '@fern/features/loans/data/loans';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { AccountTabItem } from '@fern/features/accounts/logic/accountsTab';
+import type { Category } from '@fern/features/categories/data/categories';
+import type { Tag } from '@fern/features/tags/data/tags';
+import type { Budget } from '@fern/features/budgets/data/budgets';
+import { serializeIds } from '@fern/features/budgets/logic/budgetIds';
+import type { DisplayBudget } from '@fern/features/budgets/logic/budgetTotals';
+import type { CategoryData } from '@fern/features/categories/logic/categoryList';
+import type { DueSectionData } from '@fern/fern/components';
 import type { Instant } from '@js-joda/core';
-import { nowInstant, today as todayInAppZone } from '@ivy/core/time/clock';
-import { TimePeriod, currentMonthPeriod } from '@ivy/core/time/period';
-import type { DisplayLoan } from '@ivy/features/loans/logic/loanList';
+import { nowInstant, today as todayInAppZone } from '@fern/core/time/clock';
+import { TimePeriod, currentMonthPeriod } from '@fern/core/time/period';
+import type { DisplayLoan } from '@fern/features/loans/logic/loanList';
 import {
   transactionItem,
   type DateDivider,
   type HistoryItem,
   type TransactionItem,
-} from '@ivy/features/transactions/logic/transactionItem';
+} from '@fern/features/transactions/logic/transactionItem';
 
 export interface SampleData {
   readonly baseCurrency: string;

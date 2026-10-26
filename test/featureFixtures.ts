@@ -2,15 +2,15 @@
  * Seed data for feature tests: an in-memory database with a small wallet.
  */
 import { Instant } from '@js-joda/core';
-import { saveMany as saveAccounts, type Account } from '@ivy/features/accounts/data/accounts';
-import { saveMany as saveCategories, type Category } from '@ivy/features/categories/data/categories';
-import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { save as saveSettings, Theme } from '@ivy/features/settings/data/settings';
+import { saveMany as saveAccounts, type Account } from '@fern/features/accounts/data/accounts';
+import { saveMany as saveCategories, type Category } from '@fern/features/categories/data/categories';
+import { saveRates } from '@fern/features/exchange-rates/data/exchangeRates';
+import { save as saveSettings, Theme } from '@fern/features/settings/data/settings';
 import {
   saveMany as saveTransactions,
   TransactionType,
   type Transaction,
-} from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/transactions/data/transactions';
 import { openInMemoryDatabase } from './db/inMemoryDb';
 
 export const USD_ACCOUNT = '0a000000-0000-0000-0000-000000000001';

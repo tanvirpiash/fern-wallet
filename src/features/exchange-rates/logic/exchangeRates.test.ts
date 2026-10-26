@@ -12,8 +12,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { at, DATA_SETS, plannedAndLoans, seed } from '../../../../test/repositoryDataSets';
-import { findFirstOrNull } from '@ivy/features/settings/data/settings';
-import { findAll as findAllTransactionRows } from '@ivy/features/transactions/data/transactions';
+import { findFirstOrNull } from '@fern/features/settings/data/settings';
+import { findAll as findAllTransactionRows } from '@fern/features/transactions/data/transactions';
 import {
   accountAmountInBaseCurrency,
   accountCurrencies,

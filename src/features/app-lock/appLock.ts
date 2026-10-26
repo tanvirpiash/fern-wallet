@@ -7,8 +7,8 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import * as ScreenCapture from 'expo-screen-capture';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
-import { t } from '@ivy/core/i18n';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { t } from '@fern/core/i18n';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 
 const INACTIVITY_LIMIT_MS = 60_000;
 const SECURE_KEY = 'app-lock';

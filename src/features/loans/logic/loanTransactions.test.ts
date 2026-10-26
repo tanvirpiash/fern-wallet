@@ -29,9 +29,9 @@ import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db
 import { plannedAndLoans, seed, type DataSet } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { dumpTables, tableChanges } from '../../../../test/tableDump';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import { findAll as findAllAccountRows, type Account } from '@ivy/features/accounts/data/accounts';
-import { findAll as findAllTransactionRows, TransactionType } from '@ivy/features/transactions/data/transactions';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import { findAll as findAllAccountRows, type Account } from '@fern/features/accounts/data/accounts';
+import { findAll as findAllTransactionRows, TransactionType } from '@fern/features/transactions/data/transactions';
 import { findAllByLoanId, LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import { findAll as findAllLoans, LoanType, type Loan } from '../data/loans';
 import * as sync from './loanTransactions';

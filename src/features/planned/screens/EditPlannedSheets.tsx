@@ -3,9 +3,9 @@
 // Same inputs/outputs as the Kotlin modals; new layout.
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { FormLabel, useOpenSession } from '@ivy/fern/components';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
+import { FormLabel, useOpenSession } from '@fern/fern/components';
 import {
   Button,
   FText,
@@ -18,16 +18,16 @@ import {
   Tappable,
   TextField,
   useFern,
-} from '@ivy/fern/ui';
-import { intervalForDisplay } from '@ivy/core/time/period';
-import { closeDay, formatDateWeekDayLong, formatDateNicely } from '@ivy/core/time/format';
-import { capitalizeLocal, isNotNullOrBlank } from '@ivy/core/text';
+} from '@fern/fern/ui';
+import { intervalForDisplay } from '@fern/core/time/period';
+import { closeDay, formatDateWeekDayLong, formatDateNicely } from '@fern/core/time/format';
+import { capitalizeLocal, isNotNullOrBlank } from '@fern/core/text';
 import type { LocalDateTime } from '@js-joda/core';
-import { pickDate as pickDay } from '@ivy/core/time/pickers';
+import { pickDate as pickDay } from '@fern/core/time/pickers';
 import type { RecurringRuleDraft } from '../hooks/useEditPlannedScreen';
 import { typeLabel } from './labels';
-import { t } from '@ivy/core/i18n';
-import { nowLocal } from '@ivy/core/time/clock';
+import { t } from '@fern/core/i18n';
+import { nowLocal } from '@fern/core/time/clock';
 
 // ---------------------------------------------------------------- payment type
 

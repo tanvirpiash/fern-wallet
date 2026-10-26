@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { Instant } from '@js-joda/core';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as settings from '@ivy/features/settings/data/settings';
-import { Theme } from '@ivy/features/settings/data/settings';
-import { saveMany as saveTransactions, TransactionType } from '@ivy/features/transactions/data/transactions';
-import { TimePeriod } from '@ivy/core/time/period';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as settings from '@fern/features/settings/data/settings';
+import { Theme } from '@fern/features/settings/data/settings';
+import { saveMany as saveTransactions, TransactionType } from '@fern/features/transactions/data/transactions';
+import { TimePeriod } from '@fern/core/time/period';
 import { account, transaction } from '../../../../test/featureFixtures';
-import { plannedPaymentsAmountFor } from '@ivy/features/planned/logic/plannedPayments';
+import { plannedPaymentsAmountFor } from '@fern/features/planned/logic/plannedPayments';
 import { loadBalance } from './balance';
 
 // The planned payments amount of the period (`plannedPaymentsAmountFor`) has its own tests and is mocked. The wallet
 // balance comes from one BGN account whose only transaction is an income of `balance`.
-vi.mock('@ivy/features/planned/logic/plannedPayments', () => ({ plannedPaymentsAmountFor: vi.fn() }));
+vi.mock('@fern/features/planned/logic/plannedPayments', () => ({ plannedPaymentsAmountFor: vi.fn() }));
 
 async function legacyAnswers(balance: number, plannedPayments: number): Promise<void> {
   await accounts.saveMany([account('acc', 'BGN', 0)]);

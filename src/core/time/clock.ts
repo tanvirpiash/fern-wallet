@@ -25,7 +25,7 @@
 import '@js-joda/timezone';
 import { DateTimeException, Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@js-joda/core';
 import { getCalendars } from 'expo-localization';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 
 export interface ClockOverride {
   /** a fixed instant, or a function returning "now" */

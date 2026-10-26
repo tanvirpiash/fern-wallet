@@ -4,7 +4,7 @@
  * files before they were deleted: the merged importer must store exactly the same accounts, categories and
  * transactions and report the same result.
  *
- * Re-recorded 2026-10-25 (one-zone rule, `@ivy/core/time/clock`): app-export dates parsed with a pattern are the
+ * Re-recorded 2026-10-25 (one-zone rule, `@fern/core/time/clock`): app-export dates parsed with a pattern are the
  * CSV's wall clock in the app zone; Kotlin's `convertLocalToUTC` stored them one zone offset early (the fixture's
  * UTC+6: −6 h). Only those `dateTime` / `dueDate` values moved (+21600000 ms); nothing else changed.
  * Re-recorded again 2026-10-25: a timestamp with an offset is that moment (Spendee's `…+01:00` rows moved +5 h,
@@ -25,9 +25,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseCsv } from '@ivy/core/csv/opencsv';
-import { queryAll } from '@ivy/core/db/database';
-import { encodeUtf16 } from '@ivy/features/backup/logic/textEncoding';
+import { parseCsv } from '@fern/core/csv/opencsv';
+import { queryAll } from '@fern/core/db/database';
+import { encodeUtf16 } from '@fern/features/backup/logic/textEncoding';
 import {
   CSV_RESOURCES,
   dumpWallet,

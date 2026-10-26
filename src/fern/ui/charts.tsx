@@ -2,12 +2,12 @@
  * Fern charts: Donut (tappable segments, center content) and Legend.
  */
 import type { ReactNode } from 'react';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 import { ColorDot, FText, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
-import { formatDigits } from '@ivy/core/money/format';
+import { formatDigits } from '@fern/core/money/format';
 
 export interface DonutSegment {
   readonly key: string;

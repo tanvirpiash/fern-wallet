@@ -1,17 +1,17 @@
 import { Instant } from '@js-joda/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import * as settings from '@ivy/features/settings/data/settings';
-import { Theme } from '@ivy/features/settings/data/settings';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { TransactionType, type Transaction } from '@ivy/features/transactions/data/transactions';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import * as settings from '@fern/features/settings/data/settings';
+import { Theme } from '@fern/features/settings/data/settings';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { TransactionType, type Transaction } from '@fern/features/transactions/data/transactions';
 import * as loanRecords from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import * as loans from '../data/loans';
 import { LoanType, type Loan } from '../data/loans';
-import { saveRate } from '@ivy/features/exchange-rates/data/exchangeRates';
+import { saveRate } from '@fern/features/exchange-rates/data/exchangeRates';
 import { loadLoanDetails, loanAmounts } from './loanDetails';
 
 const loan = (overrides: Partial<Loan> = {}): Loan => ({

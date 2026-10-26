@@ -4,14 +4,14 @@
  */
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ACCOUNTS_TABLE, findAll as findAllAccounts } from '@ivy/features/accounts/data/accounts';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { findAllCategories } from '@ivy/features/categories/logic/categories';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { findFirst as findSettings, SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@ivy/features/tags/data/tags';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import { useShowAccountColors } from '@ivy/features/transactions/hooks/useShowAccountColors';
+import { ACCOUNTS_TABLE, findAll as findAllAccounts } from '@fern/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import { findAllCategories } from '@fern/features/categories/logic/categories';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { findFirst as findSettings, SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@fern/features/tags/data/tags';
+import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
+import { useShowAccountColors } from '@fern/features/transactions/hooks/useShowAccountColors';
 import { normalizeQuery, searchTransactions } from '../logic/searchTransactions';
 
 export function useSearchScreen() {

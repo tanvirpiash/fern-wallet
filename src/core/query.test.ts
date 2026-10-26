@@ -19,7 +19,7 @@ function observe<T>(key: string, meta: { tables?: string[]; settings?: boolean }
   return { data: () => observer.getCurrentResult().data, unsubscribe };
 }
 
-describe('query invalidation (@ivy/core/query)', () => {
+describe('query invalidation (@fern/core/query)', () => {
   beforeEach(async () => {
     await openInMemoryDatabase();
     connectQueryInvalidation();

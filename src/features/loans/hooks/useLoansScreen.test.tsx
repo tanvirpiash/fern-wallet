@@ -7,8 +7,8 @@ import { Instant, ZoneId } from '@js-joda/core';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
-import { queryClient } from '@ivy/core/query';
-import { resetClock, setClock } from '@ivy/core/time/clock';
+import { queryClient } from '@fern/core/query';
+import { resetClock, setClock } from '@fern/core/time/clock';
 import { useLoansScreen } from './useLoansScreen';
 
 type Screen = ReturnType<typeof useLoansScreen>;

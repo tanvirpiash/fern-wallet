@@ -6,12 +6,12 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { Card, Chip, ColorDot, FText, MoneyText, ProgressBar, useFern } from '@ivy/fern/ui';
+import { t } from '@fern/core/i18n';
+import { Card, Chip, ColorDot, FText, MoneyText, ProgressBar, useFern } from '@fern/fern/ui';
 import { determineBudgetType, parseCategoryIds } from '../logic/budgetIds';
 import { budgetProgress, type DisplayBudget } from '../logic/budgetTotals';
 import type { BudgetCategory } from '../logic/loadBudgets';
-import { formatAmount } from '@ivy/core/money/format';
+import { formatAmount } from '@fern/core/money/format';
 
 export interface BudgetCardProps {
   data: DisplayBudget;

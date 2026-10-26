@@ -6,9 +6,9 @@ import { router } from 'expo-router';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { t } from '@ivy/core/i18n';
-import { openTransaction, TransactionHistoryList, type HistoryListItem } from '@ivy/fern/components';
-import { Icons, Screen, SearchField, TopBar, useFern } from '@ivy/fern/ui';
+import { t } from '@fern/core/i18n';
+import { openTransaction, TransactionHistoryList, type HistoryListItem } from '@fern/fern/components';
+import { Icons, Screen, SearchField, TopBar, useFern } from '@fern/fern/ui';
 import { useSearchScreen } from '../hooks/useSearchScreen';
 
 export function SearchScreen(): ReactNode {

@@ -3,9 +3,9 @@ import Storage from 'expo-sqlite/kv-store';
 import * as Notifications from 'expo-notifications';
 import { AppState } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import { execute } from '@ivy/core/db/database';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import { execute } from '@fern/core/db/database';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
 import { channelsStub, permissionStub, scheduledStub } from '../../../test/stubs/expo-notifications';
 import {

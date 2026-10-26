@@ -1,16 +1,16 @@
 /**
  * Settings that change what other screens show refresh them right away (TanStack Query `meta` invalidation,
- * `@ivy/core/query`) — also screens that were open before and are shown again from the query cache.
+ * `@fern/core/query`) — also screens that were open before and are shown again from the query cache.
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { LocalDateTime, ZoneId } from '@js-joda/core';
 import Storage from 'expo-sqlite/kv-store';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetAppContext, updateStartDayOfMonth } from '@ivy/core/appContext';
-import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
-import { resetClock, setClock, toUTC } from '@ivy/core/time/clock';
-import { useCategoriesScreen } from '@ivy/features/categories/hooks/useCategoriesScreen';
+import { resetAppContext, updateStartDayOfMonth } from '@fern/core/appContext';
+import { connectQueryInvalidation, queryClient } from '@fern/core/query';
+import { resetClock, setClock, toUTC } from '@fern/core/time/clock';
+import { useCategoriesScreen } from '@fern/features/categories/hooks/useCategoriesScreen';
 import { closeInMemoryDatabase, openInMemoryDatabase } from './db/inMemoryDb';
 import { account, category, seed, settings, trn } from './repositoryDataSets';
 

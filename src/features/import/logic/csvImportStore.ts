@@ -4,9 +4,9 @@
  * and the mappings (finishing an import clears the file; the mappings stay).
  */
 import { create } from 'zustand';
-import { detectCsvSeparator, parseCsv } from '@ivy/core/csv/opencsv';
-import { EMPTY_IMPORT_RESULT, type ImportResult } from '@ivy/features/backup/logic/importResult';
-import type { Charset } from '@ivy/features/backup/logic/textEncoding';
+import { detectCsvSeparator, parseCsv } from '@fern/core/csv/opencsv';
+import { EMPTY_IMPORT_RESULT, type ImportResult } from '@fern/features/backup/logic/importResult';
+import type { Charset } from '@fern/features/backup/logic/textEncoding';
 import { DateMetadata, INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
 import { fileDayMonthOrder } from './csvDates';
 import { importMappedCsv } from './csvImporter';

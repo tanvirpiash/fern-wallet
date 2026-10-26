@@ -1,11 +1,11 @@
 import Storage from 'expo-sqlite/kv-store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { findAll as findAccounts } from '@ivy/features/accounts/data/accounts';
-import { findAll as findCategories } from '@ivy/features/categories/data/categories';
-import { findAllRates } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { findAll as findSettings, findFirst, Theme } from '@ivy/features/settings/data/settings';
-import { ARGB_GREEN } from '@ivy/core/colors';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { findAll as findAccounts } from '@fern/features/accounts/data/accounts';
+import { findAll as findCategories } from '@fern/features/categories/data/categories';
+import { findAllRates } from '@fern/features/exchange-rates/data/exchangeRates';
+import { findAll as findSettings, findFirst, Theme } from '@fern/features/settings/data/settings';
+import { ARGB_GREEN } from '@fern/core/colors';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { permissionStub, scheduledStub } from '../../../../test/stubs/expo-notifications';
 import {

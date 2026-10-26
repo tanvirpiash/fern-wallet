@@ -3,8 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { queryAll } from '@ivy/core/db/database';
-import { OnboardingStep, useOnboardingFlow } from '@ivy/features/onboarding/logic/onboardingFlow';
+import { queryAll } from '@fern/core/db/database';
+import { OnboardingStep, useOnboardingFlow } from '@fern/features/onboarding/logic/onboardingFlow';
 import { freshWallet, readCsvResource } from '../../../../test/csvImportFixture';
 import { closeInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
@@ -12,7 +12,7 @@ import { ImportType } from '../logic/importType';
 import { ImportStep, useImportScreen } from './useImportScreen';
 
 const files = vi.hoisted(() => ({ pickFile: vi.fn(async (): Promise<string | null> => null) }));
-vi.mock('@ivy/core/files', () => files);
+vi.mock('@fern/core/files', () => files);
 
 type Screen = ReturnType<typeof useImportScreen>;
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

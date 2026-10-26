@@ -6,21 +6,21 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
-import type { Category } from '@ivy/features/categories/data/categories';
-import type { TimePeriod } from '@ivy/core/time/period';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
-import type { ValidAccount } from '@ivy/features/accounts/logic/accounts';
-import { LOAN_RECORDS_TABLE } from '@ivy/features/loans/data/loanRecords';
-import { LOANS_TABLE } from '@ivy/features/loans/data/loans';
-import { t } from '@ivy/core/i18n';
-import { showToast } from '@ivy/core/toast';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { PLANNED_PAYMENT_RULES_TABLE } from '@ivy/features/planned/data/plannedPaymentRules';
-import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@ivy/features/tags/data/tags';
+import { stepSelectedMonth, useAppContext } from '@fern/core/appContext';
+import type { Category } from '@fern/features/categories/data/categories';
+import type { TimePeriod } from '@fern/core/time/period';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import type { ValidAccount } from '@fern/features/accounts/logic/accounts';
+import { LOAN_RECORDS_TABLE } from '@fern/features/loans/data/loanRecords';
+import { LOANS_TABLE } from '@fern/features/loans/data/loans';
+import { t } from '@fern/core/i18n';
+import { showToast } from '@fern/core/toast';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { PLANNED_PAYMENT_RULES_TABLE } from '@fern/features/planned/data/plannedPaymentRules';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@fern/features/tags/data/tags';
 import { TRANSACTIONS_TABLE } from '../data/transactions';
 import { loadTransactionsScreen, type TransactionsTarget } from '../logic/loadTransactionsScreen';
 import {
@@ -35,7 +35,7 @@ import {
   skipTransactions,
 } from '../logic/transactionsActions';
 import { useShowAccountColors } from './useShowAccountColors';
-import type { TransactionItem } from '@ivy/features/transactions/logic/transactionItem';
+import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
 const TABLES = [
   ACCOUNTS_TABLE,

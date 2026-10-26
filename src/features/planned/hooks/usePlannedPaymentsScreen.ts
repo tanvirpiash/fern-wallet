@@ -5,7 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { create } from 'zustand';
-import { Routes } from '@ivy/navigation/Screens';
+import { Routes } from '@fern/navigation/Screens';
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
 import { loadPlannedPayments, PLANNED_PAYMENTS_TABLES, type PlannedPayments } from '../logic/plannedPayments';
 

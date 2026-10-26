@@ -4,12 +4,12 @@
  */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { account, transaction } from '../../../../test/featureFixtures';
-import { saveRates } from '@ivy/features/exchange-rates/data/exchangeRates';
-import * as settings from '@ivy/features/settings/data/settings';
-import { saveMany as saveTransactions, TransactionType } from '@ivy/features/transactions/data/transactions';
+import { saveRates } from '@fern/features/exchange-rates/data/exchangeRates';
+import * as settings from '@fern/features/settings/data/settings';
+import { saveMany as saveTransactions, TransactionType } from '@fern/features/transactions/data/transactions';
 import * as accounts from '../data/accounts';
 import { loadAccountsTab, reorderAccounts } from './accountsTab';
 

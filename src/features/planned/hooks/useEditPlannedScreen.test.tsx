@@ -7,12 +7,12 @@ import { account } from '../../../../test/featureFixtures';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../test/stubs/expo-router';
 import { backHandlerStub } from '../../../../test/stubs/react-native';
-import { connectQueryInvalidation, queryClient } from '@ivy/core/query';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as settings from '@ivy/features/settings/data/settings';
-import * as rules from '@ivy/features/planned/data/plannedPaymentRules';
-import { IntervalType, TransactionType } from '@ivy/features/planned/data/plannedPaymentRules';
-import { EditPlannedScreen } from '@ivy/navigation/Screens';
+import { connectQueryInvalidation, queryClient } from '@fern/core/query';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as settings from '@fern/features/settings/data/settings';
+import * as rules from '@fern/features/planned/data/plannedPaymentRules';
+import { IntervalType, TransactionType } from '@fern/features/planned/data/plannedPaymentRules';
+import { EditPlannedScreen } from '@fern/navigation/Screens';
 import { useEditPlannedScreen } from './useEditPlannedScreen';
 
 type State = ReturnType<typeof useEditPlannedScreen>;

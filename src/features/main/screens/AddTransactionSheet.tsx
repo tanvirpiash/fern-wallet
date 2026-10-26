@@ -4,8 +4,8 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Card, FText, Icons, IconTile, ListGroup, ListRow, Sheet, useFern, type FernIcon } from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
+import { Card, FText, Icons, IconTile, ListGroup, ListRow, Sheet, useFern, type FernIcon } from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
 
 type Kind = 'income' | 'expense' | 'transfer';
 

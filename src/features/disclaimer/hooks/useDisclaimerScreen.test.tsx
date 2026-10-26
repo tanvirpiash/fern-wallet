@@ -1,7 +1,7 @@
 import { act, create } from 'react-test-renderer';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { followAppGate, useAppGate } from '@ivy/core/appGate';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { followAppGate, useAppGate } from '@fern/core/appGate';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 import { routerStub } from '../../../../test/stubs/expo-router';
 import { LEGAL_STATEMENTS } from '../logic/disclaimer';
 import { useDisclaimerScreen } from './useDisclaimerScreen';

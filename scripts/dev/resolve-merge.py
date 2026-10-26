@@ -13,7 +13,7 @@ for rel in sys.argv[2:]:
     removed=set()
     out=[]; seen=set()
     for l in lines:
-        m=re.match(r"import (?:type )?\{ ([\w, ]+) \} from '(@ivy/[^']+)';", l)
+        m=re.match(r"import (?:type )?\{ ([\w, ]+) \} from '(@fern/[^']+)';", l)
         if m:
             mod=m.group(2)[5:]
             if not any(os.path.exists(os.path.join(root,'src',mod+e)) for e in ('.ts','.tsx','/index.ts')):

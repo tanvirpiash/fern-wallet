@@ -1,15 +1,15 @@
 /**
  * TanStack Query for the app's local data. Queries read SQLite and declare the tables they read in `meta.tables`;
- * every write announces its tables (`@ivy/core/db/database` `onTablesChanged`) and the queries reading them refetch.
+ * every write announces its tables (`@fern/core/db/database` `onTablesChanged`) and the queries reading them refetch.
  * Settings-backed queries use `meta.settings: true` and refetch on any settings change. A change of the "Time zone"
  * setting refetches every query: days, months and "today" of all date-based data move with it.
  *
  *   useQuery({ queryKey: ['accounts'], meta: { tables: ['accounts'] }, queryFn: loadAccounts })
  */
 import { QueryClient, type Query } from '@tanstack/react-query';
-import { onTablesChanged } from '@ivy/core/db/database';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
+import { onTablesChanged } from '@fern/core/db/database';
+import { appDataStore } from '@fern/core/storage/jsonStore';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
 
 export interface QueryMeta extends Record<string, unknown> {
   /** tables this query reads (lower-case) */

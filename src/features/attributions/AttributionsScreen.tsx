@@ -2,9 +2,9 @@
 import { router } from 'expo-router';
 import { Fragment, type ReactNode } from 'react';
 import { Linking } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { EmptyState, Icon, Icons, ListGroup, ListRow, Screen, SectionHeader, TopBar, useFern } from '@ivy/fern/ui';
-import { displayUrl } from '@ivy/fern/screens/misc/shared';
+import { t } from '@fern/core/i18n';
+import { EmptyState, Icon, Icons, ListGroup, ListRow, Screen, SectionHeader, TopBar, useFern } from '@fern/fern/ui';
+import { displayUrl } from '@fern/fern/screens/misc/shared';
 import { ATTRIBUTIONS } from './attributions';
 
 export function AttributionsScreen(): ReactNode {

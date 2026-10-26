@@ -6,6 +6,6 @@
  * region still drives the default currency (`Currency.getInstance(Locale.getDefault())`). Every currency stays
  * selectable — the currency list doesn't depend on the locale.
  */
-import { Locale } from '@ivy/core/i18n/locale';
+import { Locale } from '@fern/core/i18n/locale';
 
 Locale.setDefault(new Locale('en', Locale.getDefault().country));

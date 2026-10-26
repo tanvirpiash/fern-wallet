@@ -6,10 +6,10 @@
  * NOTE(port): the pin-widget card (widgets removed), the vote card (poll dropped) and the never-active rate-us card
  * are gone; the legacy gradient / drawable of each card is a UI concern (the Fern cards pick their own icon by id).
  */
-import { t } from '@ivy/core/i18n';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { countPlannedPayments } from '@ivy/features/planned/data/plannedPaymentRules';
-import { countHappenedTransactions } from '@ivy/features/transactions/data/transactions';
+import { t } from '@fern/core/i18n';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { countPlannedPayments } from '@fern/features/planned/data/plannedPaymentRules';
+import { countHappenedTransactions } from '@fern/features/transactions/data/transactions';
 
 /** What tapping the card (or its CTA) does. */
 export type CustomerJourneyAction =

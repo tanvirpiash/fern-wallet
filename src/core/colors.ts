@@ -1,7 +1,7 @@
 /**
  * The colors the app's logic stores in the database (accounts / categories created by imports, onboarding and the
  * pseudo categories), as signed 32-bit ARGB ints like Kotlin's `Color.toArgb()` — the values of Ivy Wallet's old
- * design system (`IvyColors`, `IvyColorPicker`). The Fern UI has its own palette (`@ivy/fern/ui`).
+ * design system (`IvyColors`, `IvyColorPicker`). The Fern UI has its own palette (`@fern/fern/ui`).
  */
 
 /** ARGB `0xAARRGGBB` as Kotlin's signed `Int`. */

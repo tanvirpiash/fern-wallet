@@ -2,25 +2,25 @@
  * Actions of the account / category detail screen (Kotlin `TransactionsViewModel` events): deleting, editing
  * accounts (with the balance adjustment) / categories, paying / skipping planned payments.
  */
-import { transaction } from '@ivy/core/db/database';
-import { t } from '@ivy/core/i18n';
-import { findById as findAccountRow, type Account } from '@ivy/features/accounts/data/accounts';
-import { editAccount as editAccountWithBalance } from '@ivy/features/accounts/logic/accountCreator';
+import { transaction } from '@fern/core/db/database';
+import { t } from '@fern/core/i18n';
+import { findById as findAccountRow, type Account } from '@fern/features/accounts/data/accounts';
+import { editAccount as editAccountWithBalance } from '@fern/features/accounts/logic/accountCreator';
 import {
   deleteAccount as deleteAccountRow,
   findAllAccounts,
   type ValidAccount,
-} from '@ivy/features/accounts/logic/accounts';
-import { countByAccountId as countLoansOfAccount } from '@ivy/features/loans/data/loans';
-import { moveLoansOfAccount } from '@ivy/features/loans/logic/loanWrites';
-import { deleteCategory as deleteCategoryRow, type Category } from '@ivy/features/categories/logic/categories';
-import { editCategory as saveEditedCategory } from '@ivy/features/categories/logic/categoryCreator';
-import { payOrGet as payOrGetPlanned, skipPlannedPayments } from '@ivy/features/planned/logic/plannedPayments';
-import { deletedByAccountId as deletePlannedRulesOfAccount } from '@ivy/features/planned/data/plannedPaymentRules';
+} from '@fern/features/accounts/logic/accounts';
+import { countByAccountId as countLoansOfAccount } from '@fern/features/loans/data/loans';
+import { moveLoansOfAccount } from '@fern/features/loans/logic/loanWrites';
+import { deleteCategory as deleteCategoryRow, type Category } from '@fern/features/categories/logic/categories';
+import { editCategory as saveEditedCategory } from '@fern/features/categories/logic/categoryCreator';
+import { payOrGet as payOrGetPlanned, skipPlannedPayments } from '@fern/features/planned/logic/plannedPayments';
+import { deletedByAccountId as deletePlannedRulesOfAccount } from '@fern/features/planned/data/plannedPaymentRules';
 import {
   deleteAllByAccountId as deleteTransactionsOfAccount,
   detachTransfersOfAccount,
-} from '@ivy/features/transactions/data/transactions';
+} from '@fern/features/transactions/data/transactions';
 import { transactionOfItem, type TransactionItem } from './transactionItem';
 
 /** What deleting an account that has loans asks first: where to move them. */

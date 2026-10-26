@@ -9,7 +9,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { DATA_SETS, INVALID_ROWS, seed } from '../../../../test/repositoryDataSets';
-import { queryAll } from '@ivy/core/db/database';
+import { queryAll } from '@fern/core/db/database';
 import { deleteAllRates, deleteRate, findAllRates, findManualOverrides, saveRate, saveRates } from './exchangeRates';
 
 const rows = () => queryAll('SELECT * FROM exchange_rates ORDER BY baseCurrency, currency');

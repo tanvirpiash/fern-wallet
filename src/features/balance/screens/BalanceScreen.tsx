@@ -5,8 +5,8 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { MissingRatesBanner, PeriodChooser } from '@ivy/fern/components';
+import { t } from '@fern/core/i18n';
+import { MissingRatesBanner, PeriodChooser } from '@fern/fern/components';
 import {
   Card,
   FText,
@@ -19,8 +19,8 @@ import {
   useFern,
   type FernIcon,
   type IconTileTone,
-} from '@ivy/fern/ui';
-import { toDisplayShort } from '@ivy/core/time/period';
+} from '@fern/fern/ui';
+import { toDisplayShort } from '@fern/core/time/period';
 import { useBalanceScreen } from '../hooks/useBalanceScreen';
 
 export function BalanceScreen(): ReactNode {

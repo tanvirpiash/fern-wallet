@@ -2,8 +2,8 @@
  * The `exchange_rates` table: one row per (base currency, currency); `manualOverride` rows were set by the user and
  * survive syncing.
  */
-import { appDb, type Db } from '@ivy/core/db/database';
-import { currencyCode, isPositiveNumber } from '@ivy/core/money/currency';
+import { appDb, type Db } from '@fern/core/db/database';
+import { currencyCode, isPositiveNumber } from '@fern/core/money/currency';
 
 export const EXCHANGE_RATES_TABLE = 'exchange_rates';
 

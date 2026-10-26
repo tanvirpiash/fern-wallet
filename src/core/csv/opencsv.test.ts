@@ -4,7 +4,7 @@ import {
   CsvMalformedLineException,
   CsvValidationException,
   StringReader,
-} from '@ivy/core/csv/opencsv';
+} from '@fern/core/csv/opencsv';
 
 function readAll(csv: string, skipLines = 0): string[][] {
   return new CSVReaderBuilder(new StringReader(csv)).withSkipLines(skipLines).build().readAll();

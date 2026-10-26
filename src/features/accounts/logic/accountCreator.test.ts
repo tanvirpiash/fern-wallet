@@ -22,8 +22,8 @@ import {
 } from '../../../../test/repositoryDataSets';
 import { resetUuids } from '../../../../test/sequentialUuid';
 import { dumpTables, tableChanges } from '../../../../test/tableDump';
-import { resetClock, setClock } from '@ivy/core/time/clock';
-import type { FromToTimeRange } from '@ivy/core/time/period';
+import { resetClock, setClock } from '@fern/core/time/clock';
+import type { FromToTimeRange } from '@fern/core/time/period';
 import * as table from '../data/accounts';
 import type { Account } from '../data/accounts';
 import { createAccount, editAccount, type CreateAccountData } from './accountCreator';

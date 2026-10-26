@@ -6,9 +6,9 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import type { Category } from '@ivy/features/categories/data/categories';
-import { Card, FText, ItemIcon, ListRow, MoneyText, useFern, type MoneyKind } from '@ivy/fern/ui';
-import { t } from '@ivy/core/i18n';
+import type { Category } from '@fern/features/categories/data/categories';
+import { Card, FText, ItemIcon, ListRow, MoneyText, useFern, type MoneyKind } from '@fern/fern/ui';
+import { t } from '@fern/core/i18n';
 
 /** The monthly numbers of a `CategoryData` (pass the `CategoryData` itself). */
 export interface CategoryStats {

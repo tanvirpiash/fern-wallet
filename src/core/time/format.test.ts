@@ -1,6 +1,6 @@
 import { LocalDate, LocalDateTime, LocalTime, ZoneOffset } from '@js-joda/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { Locale } from '@ivy/core/i18n/locale';
+import { Locale } from '@fern/core/i18n/locale';
 import { resetClock, setClock } from './clock';
 import { formatDateTime, formatInstant, formatTime, setUses24HourClock, type DateStyle } from './format';
 

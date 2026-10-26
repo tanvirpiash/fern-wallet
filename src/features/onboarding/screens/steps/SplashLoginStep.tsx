@@ -5,9 +5,9 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Card, FText, Icon, Icons, useFern } from '@ivy/fern/ui';
+import { Button, Card, FText, Icon, Icons, useFern } from '@fern/fern/ui';
 import { BrandMark } from '../components';
-import { t } from '@ivy/core/i18n';
+import { t } from '@fern/core/i18n';
 
 const HERO_LOGO = 80;
 const SPLASH_SCALE = 1.3;

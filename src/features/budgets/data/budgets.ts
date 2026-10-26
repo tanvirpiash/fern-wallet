@@ -2,8 +2,8 @@
  * The `budgets` table (Kotlin `BudgetDao` + `WriteBudgetDao`). Category/account ids are stored comma-separated in
  * `categoryIdsSerialized`/`accountIdsSerialized`. `isSynced`/`isDeleted` are obsolete cloud-sync columns.
  */
-import { appDb, type Db } from '@ivy/core/db/database';
-import { fromBoolean, toBoolean, upsertSql } from '@ivy/core/db/sql';
+import { appDb, type Db } from '@fern/core/db/database';
+import { fromBoolean, toBoolean, upsertSql } from '@fern/core/db/sql';
 
 export const BUDGETS_TABLE = 'budgets';
 

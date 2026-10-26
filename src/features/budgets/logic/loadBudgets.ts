@@ -4,16 +4,16 @@
  * totals, and the categories for the chips. The month's transactions are the repository's (`findTransactionsBetween`),
  * the expenses converted to the base currency (`exchange`).
  */
-import { setStartDayOfMonth } from '@ivy/core/appContext';
-import { exchange, recordMissingRate } from '@ivy/core/money/exchange';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { findAll as findAllAccounts, type Account } from '@ivy/features/accounts/data/accounts';
-import { findAll as findAllCategories } from '@ivy/features/categories/data/categories';
-import { validCategories } from '@ivy/features/categories/logic/categories';
-import { getBaseCurrency } from '@ivy/features/settings/logic/currency';
-import { currentMonthPeriod, toRange, toClosedRange, type FromToTimeRange } from '@ivy/core/time/period';
-import { trnCurrency, trnValue } from '@ivy/features/transactions/logic/incomeExpense';
-import { findTransactionsBetween, TransactionType } from '@ivy/features/transactions/logic/transactionRules';
+import { setStartDayOfMonth } from '@fern/core/appContext';
+import { exchange, recordMissingRate } from '@fern/core/money/exchange';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { findAll as findAllAccounts, type Account } from '@fern/features/accounts/data/accounts';
+import { findAll as findAllCategories } from '@fern/features/categories/data/categories';
+import { validCategories } from '@fern/features/categories/logic/categories';
+import { getBaseCurrency } from '@fern/features/settings/logic/currency';
+import { currentMonthPeriod, toRange, toClosedRange, type FromToTimeRange } from '@fern/core/time/period';
+import { trnCurrency, trnValue } from '@fern/features/transactions/logic/incomeExpense';
+import { findTransactionsBetween, TransactionType } from '@fern/features/transactions/logic/transactionRules';
 import { findAll as findAllBudgets, type Budget } from '../data/budgets';
 import {
   appBudgetMax,

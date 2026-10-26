@@ -5,8 +5,8 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { t } from '@ivy/core/i18n';
-import { CurrencyPicker } from '@ivy/fern/components';
+import { t } from '@fern/core/i18n';
+import { CurrencyPicker } from '@fern/fern/components';
 import {
   Avatar,
   Dialog,
@@ -23,8 +23,8 @@ import {
   TopBar,
   useFern,
   type FernIcon,
-} from '@ivy/fern/ui';
-import { Routes } from '@ivy/navigation/Screens';
+} from '@fern/fern/ui';
+import { Routes } from '@fern/navigation/Screens';
 import { Theme } from '../data/settings';
 import { useSettingsScreen } from '../hooks/useSettingsScreen';
 import { NameSheet, StartDayOfMonthSheet, TimeZoneSheet } from './SettingsSheets';

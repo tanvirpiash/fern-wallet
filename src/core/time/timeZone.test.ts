@@ -4,10 +4,10 @@
  */
 import { Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@js-joda/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Locale } from '@ivy/core/i18n/locale';
-import { initSelectedPeriod, resetAppContext, stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { IntervalType } from '@ivy/features/planned/data/plannedPaymentRules';
+import { Locale } from '@fern/core/i18n/locale';
+import { initSelectedPeriod, resetAppContext, stepSelectedMonth, useAppContext } from '@fern/core/appContext';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
 import { resetZoneScenario, ZONE_SCENARIOS } from '../../../test/timeZoneScenarios';
 import {
   deviceZone,

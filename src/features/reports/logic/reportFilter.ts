@@ -2,10 +2,10 @@
  * The report filter (Kotlin `ReportFilter` + `validate()`): what the report includes. Built in the filter sheet,
  * applied by the report screen. Not persisted.
  */
-import type { TransactionType } from '@ivy/features/transactions/data/transactions';
-import type { TimePeriod } from '@ivy/core/time/period';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { Category } from '@ivy/features/categories/data/categories';
+import type { TransactionType } from '@fern/features/transactions/data/transactions';
+import type { TimePeriod } from '@fern/core/time/period';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { Category } from '@fern/features/categories/data/categories';
 
 export interface ReportFilter {
   readonly trnTypes: readonly TransactionType[];

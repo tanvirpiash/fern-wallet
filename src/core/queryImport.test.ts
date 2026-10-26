@@ -1,10 +1,10 @@
 /** Writes refetch exactly the queries that read the written tables — once per import, not once per row. */
 import { QueryObserver } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { importBackupJson } from '@ivy/features/backup/logic/backup';
-import { importMappedCsv } from '@ivy/features/import/logic/csvImporter';
-import { INITIAL_MAPPINGS } from '@ivy/features/import/logic/columnMapping';
-import { save as saveSettings, Theme } from '@ivy/features/settings/data/settings';
+import { importBackupJson } from '@fern/features/backup/logic/backup';
+import { importMappedCsv } from '@fern/features/import/logic/csvImporter';
+import { INITIAL_MAPPINGS } from '@fern/features/import/logic/columnMapping';
+import { save as saveSettings, Theme } from '@fern/features/settings/data/settings';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../test/db/inMemoryDb';
 import { connectQueryInvalidation, queryClient } from './query';
 

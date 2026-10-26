@@ -2,7 +2,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import * as BackgroundTask from 'expo-background-task';
 import { File } from 'expo-file-system';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { appDataStore } from '@ivy/core/storage/jsonStore';
+import { appDataStore } from '@fern/core/storage/jsonStore';
 import { readDriveBackupSettings, setConnected } from '../data/driveBackupPrefs';
 import { DRIVE_APPDATA_SCOPE } from '../data/googleAuth';
 
@@ -24,7 +24,7 @@ fakeBackup.importBackup = async (uri: string) => {
   backupData.imported.push({ uri, bytes: Array.from(new File(uri).bytesSync()) });
   return { rowsFound: 0, transactionsImported: 5, accountsImported: 2, categoriesImported: 3, failedRows: [] };
 };
-vi.mock('@ivy/features/backup/logic/backup', () => ({
+vi.mock('@fern/features/backup/logic/backup', () => ({
   exportBackup: (uri: string) => fakeBackup.exportBackup(uri),
   importBackupOrThrow: (uri: string) => fakeBackup.importBackup(uri),
 }));

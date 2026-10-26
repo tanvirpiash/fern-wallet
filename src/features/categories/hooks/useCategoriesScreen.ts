@@ -4,10 +4,10 @@
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
+import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import { CATEGORIES_TABLE } from '../data/categories';
 import { createCategory, reorderCategories, type CreateCategoryData } from '../logic/categoryActions';
 import {

@@ -6,7 +6,7 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { isAlreadyUpToDate, type ImportResult } from '@ivy/features/backup/logic/importResult';
+import { isAlreadyUpToDate, type ImportResult } from '@fern/features/backup/logic/importResult';
 import {
   Button,
   Card,
@@ -19,9 +19,9 @@ import {
   SectionHeader,
   TopBar,
   useFern,
-} from '@ivy/fern/ui';
-import { Routes } from '@ivy/navigation/Screens';
-import { t } from '@ivy/core/i18n';
+} from '@fern/fern/ui';
+import { Routes } from '@fern/navigation/Screens';
+import { t } from '@fern/core/i18n';
 
 const FAILED_ROWS_PREVIEW = 20;
 

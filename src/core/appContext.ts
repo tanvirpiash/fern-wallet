@@ -8,10 +8,10 @@
  *   setSelectedPeriod(period)
  */
 import { create } from 'zustand';
-import { Theme } from '@ivy/features/settings/data/settings';
-import { PrefKey, prefs } from '@ivy/core/storage/prefs';
-import { setPinnedZoneId, today } from '@ivy/core/time/clock';
-import { currentMonthPeriod, incrementMonthPeriod, type TimePeriod } from '@ivy/core/time/period';
+import { Theme } from '@fern/features/settings/data/settings';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { setPinnedZoneId, today } from '@fern/core/time/clock';
+import { currentMonthPeriod, incrementMonthPeriod, type TimePeriod } from '@fern/core/time/period';
 
 export interface AppContext {
   /** the period the period-based screens open with */
@@ -112,9 +112,9 @@ function samePeriod(a: TimePeriod, b: TimePeriod): boolean {
 }
 
 /**
- * The "Time zone" setting (IANA id, null = follow the device; `@ivy/core/time/clock`). "Today" may move to another
+ * The "Time zone" setting (IANA id, null = follow the device; `@fern/core/time/clock`). "Today" may move to another
  * day or month, so a selected period that was the current month becomes the current month of the new zone (an
- * older / custom period is kept). The queries refetch (`@ivy/core/query`) and the reminders are rescheduled
+ * older / custom period is kept). The queries refetch (`@fern/core/query`) and the reminders are rescheduled
  * (`followTransactionReminders`) on the setting change itself.
  */
 export function updateTimeZone(id: string | null): void {

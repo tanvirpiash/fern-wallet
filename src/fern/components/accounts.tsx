@@ -6,10 +6,10 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Card, FText, Icon, Icons, ItemIcon, ListRow, MoneyText, useFern } from '@ivy/fern/ui';
-import type { Account } from '@ivy/features/accounts/data/accounts';
-import type { AccountTabItem } from '@ivy/features/accounts/logic/accountsTab';
-import { t } from '@ivy/core/i18n';
+import { Card, FText, Icon, Icons, ItemIcon, ListRow, MoneyText, useFern } from '@fern/fern/ui';
+import type { Account } from '@fern/features/accounts/data/accounts';
+import type { AccountTabItem } from '@fern/features/accounts/logic/accountsTab';
+import { t } from '@fern/core/i18n';
 
 // ---------------------------------------------------------------- AccountCard
 

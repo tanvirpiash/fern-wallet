@@ -5,16 +5,16 @@
 import * as Crypto from 'expo-crypto';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { Category } from '@ivy/features/categories/data/categories';
-import { setSelectedPeriod, stepSelectedMonth, useAppContext } from '@ivy/core/appContext';
-import { ACCOUNTS_TABLE } from '@ivy/features/accounts/data/accounts';
-import { CATEGORIES_TABLE } from '@ivy/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@ivy/features/exchange-rates/data/exchangeRates';
-import { useAllAccounts } from '@ivy/features/reports/hooks/useReportScreen';
-import { findFirst, SETTINGS_TABLE } from '@ivy/features/settings/data/settings';
-import { TRANSACTIONS_TABLE } from '@ivy/features/transactions/data/transactions';
-import { toRange, type TimePeriod } from '@ivy/core/time/period';
-import type { PieChartStatisticScreen } from '@ivy/navigation/Screens';
+import type { Category } from '@fern/features/categories/data/categories';
+import { setSelectedPeriod, stepSelectedMonth, useAppContext } from '@fern/core/appContext';
+import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
+import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
+import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { useAllAccounts } from '@fern/features/reports/hooks/useReportScreen';
+import { findFirst, SETTINGS_TABLE } from '@fern/features/settings/data/settings';
+import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
+import { toRange, type TimePeriod } from '@fern/core/time/period';
+import type { PieChartStatisticScreen } from '@fern/navigation/Screens';
 import { type CategoryAmount, loadPieChart } from '../logic/pieChart';
 
 /** Highlighted category first, otherwise by amount (Kotlin `onCategoryClicked` re-sorting). */

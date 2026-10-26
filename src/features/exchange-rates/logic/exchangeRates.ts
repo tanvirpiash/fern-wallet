@@ -10,10 +10,10 @@
  * column are neither trimmed nor upper-cased here, unlike the repository reads), so a differently written code finds
  * no rate; an account without a currency isn't converted at all.
  */
-import { appDb, type Db } from '@ivy/core/db/database';
-import { findAll as findAllAccountRows } from '@ivy/features/accounts/data/accounts';
-import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
-import { noteMissingRate, type MissingRates } from '@ivy/core/money/exchange';
+import { appDb, type Db } from '@fern/core/db/database';
+import { findAll as findAllAccountRows } from '@fern/features/accounts/data/accounts';
+import { findFirst as findSettings } from '@fern/features/settings/data/settings';
+import { noteMissingRate, type MissingRates } from '@fern/core/money/exchange';
 import { findRate } from '../data/exchangeRates';
 
 /** base = BGN, currency = EUR => rate = 0.51 (Kotlin `exchangeRate`); null without a positive rate. */

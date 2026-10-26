@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { account, category, rule, settingsRow } from '../../../../test/fixtures/planned';
-import * as accounts from '@ivy/features/accounts/data/accounts';
-import * as categories from '@ivy/features/categories/data/categories';
-import * as settings from '@ivy/features/settings/data/settings';
+import * as accounts from '@fern/features/accounts/data/accounts';
+import * as categories from '@fern/features/categories/data/categories';
+import * as settings from '@fern/features/settings/data/settings';
 import * as rules from '../data/plannedPaymentRules';
 import { IntervalType, TransactionType } from '../data/plannedPaymentRules';
 import { loadPlannedPayments } from './plannedPayments';

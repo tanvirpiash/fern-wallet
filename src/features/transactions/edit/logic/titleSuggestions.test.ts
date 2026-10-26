@@ -3,8 +3,8 @@ import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { transaction } from '../../../../../test/featureFixtures';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../../test/db/inMemoryDb';
-import * as transactions from '@ivy/features/transactions/data/transactions';
-import { TransactionType } from '@ivy/features/transactions/data/transactions';
+import * as transactions from '@fern/features/transactions/data/transactions';
+import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { suggestTitles } from './titleSuggestions';
 
 const A = 'acc-a';

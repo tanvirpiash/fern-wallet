@@ -18,21 +18,21 @@
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
-import { appDb, type Db, transaction } from '@ivy/core/db/database';
-import { decimalPlaces } from '@ivy/core/money/currency';
-import { Money } from '@ivy/core/money/decimal';
-import { nowInstant, toUTC } from '@ivy/core/time/clock';
-import { findAll as findAllAccountRows, type Account } from '@ivy/features/accounts/data/accounts';
-import { findAllCategories, saveCategory } from '@ivy/features/categories/logic/categories';
-import { convertAmount } from '@ivy/features/exchange-rates/logic/exchangeRates';
-import { findFirst as findSettings } from '@ivy/features/settings/data/settings';
-import * as transactions from '@ivy/features/transactions/data/transactions';
+import { appDb, type Db, transaction } from '@fern/core/db/database';
+import { decimalPlaces } from '@fern/core/money/currency';
+import { Money } from '@fern/core/money/decimal';
+import { nowInstant, toUTC } from '@fern/core/time/clock';
+import { findAll as findAllAccountRows, type Account } from '@fern/features/accounts/data/accounts';
+import { findAllCategories, saveCategory } from '@fern/features/categories/logic/categories';
+import { convertAmount } from '@fern/features/exchange-rates/logic/exchangeRates';
+import { findFirst as findSettings } from '@fern/features/settings/data/settings';
+import * as transactions from '@fern/features/transactions/data/transactions';
 import {
   findLoanTransaction,
   TransactionType,
   writeTransaction,
   type Transaction,
-} from '@ivy/features/transactions/logic/transactionRules';
+} from '@fern/features/transactions/logic/transactionRules';
 import * as loanRecords from '../data/loanRecords';
 import { LoanRecordType, type LoanRecord } from '../data/loanRecords';
 import * as loans from '../data/loans';
