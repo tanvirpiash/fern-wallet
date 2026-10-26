@@ -183,7 +183,7 @@ describe('Drive backup logic', () => {
     expect(uploadCall.url).toBe(
       'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id%2Cname%2CcreatedTime%2Csize',
     );
-    const boundary = /^multipart\/related; boundary=(ivy_wallet_[0-9a-f-]{36})$/.exec(
+    const boundary = /^multipart\/related; boundary=(fern_wallet_[0-9a-f-]{36})$/.exec(
       uploadCall.headers['Content-Type']!,
     )![1];
     const name = backupData.exported[0]!.split('/').pop();

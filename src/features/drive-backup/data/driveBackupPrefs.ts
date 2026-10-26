@@ -1,5 +1,5 @@
 /**
- * The Drive backup state (Kotlin `DriveBackupPrefs`): kept in the app's data store (`datastore:ivy_wallet_datastore_v1`)
+ * The Drive backup state (Kotlin `DriveBackupPrefs`): kept in the app's data store (`appDataStore`)
  * under the same keys and JSON values as earlier builds (booleans, the last backup as epoch millis, strings), so
  * connected users stay connected after an update.
  */

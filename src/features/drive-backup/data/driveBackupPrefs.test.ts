@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const STORAGE_KEY = 'datastore:ivy_wallet_datastore_v1';
+const STORAGE_KEY = 'datastore:fern_wallet_datastore_v1';
 
 describe('Drive backup prefs', () => {
   beforeEach(() => {

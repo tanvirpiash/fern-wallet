@@ -74,7 +74,7 @@ describe('delete all data (Kotlin LogoutLogic)', () => {
     expect(Object.values(await dumpTables()).every((rows) => rows.length === 0)).toBe(true);
     expect([...USER_DATA_TABLES].sort()).toEqual([...APP_TABLES].sort());
     expect(storage()).toEqual({
-      'datastore:ivy_wallet_datastore_v1': '{}',
+      'datastore:fern_wallet_datastore_v1': '{}',
       'prefs:other_file:kept': JSON.stringify({ t: 'b', v: true }),
       unrelated: 'kept',
     });

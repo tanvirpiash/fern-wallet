@@ -335,9 +335,12 @@ export async function openDatabaseAsync(
   return openDatabaseSync(databaseName, options, directory);
 }
 
+/** Like the native `deleteDatabaseFiles`: fails when the file is missing or can't be deleted, then removes sidecars. */
 export function deleteDatabaseSync(databaseName: string, directory?: string): void {
   const databasePath = createDatabasePath(databaseName, directory);
-  for (const suffix of ['', '-wal', '-shm', '-journal']) fs.rmSync(databasePath + suffix, { force: true });
+  if (!fs.existsSync(databasePath)) throw new Error(`Database '${databaseName}' not found`);
+  fs.rmSync(databasePath);
+  for (const suffix of ['-journal', '-wal', '-shm']) fs.rmSync(databasePath + suffix, { force: true });
 }
 
 export async function deleteDatabaseAsync(databaseName: string, directory?: string): Promise<void> {

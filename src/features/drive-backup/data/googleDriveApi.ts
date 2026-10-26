@@ -183,7 +183,7 @@ export function multipartBody(boundary: string, name: string, bytes: Uint8Array)
 }
 
 export async function upload(accessToken: string, name: string, file: File): Promise<DriveFileDto> {
-  const boundary = `ivy_wallet_${Crypto.randomUUID()}`;
+  const boundary = `fern_wallet_${Crypto.randomUUID()}`;
   const uploaded: unknown = await send(
     {
       method: 'POST',

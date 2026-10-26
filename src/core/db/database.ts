@@ -1,10 +1,10 @@
 /**
- * The app database on expo-sqlite: `ivywallet.db` in the app's `databases/` directory (where the Kotlin app's Room
- * database lives, so an install over the Kotlin build keeps its data), schema version 130.
+ * The app database on expo-sqlite: `fernwallet.db` in the app's `databases/` directory (Room's directory), schema
+ * version 130. Up to v1.4.1 the file had another name; the first start moves it (`databaseFileMove.ts`).
  *
  * - `openAppDatabase()` opens it once (idempotent) and brings it to the current schema: creates it on first start,
  *   otherwise walks `migrations` by `PRAGMA user_version`, then checks the tables against the schema. It also keeps
- *   Room's `room_master_table` identity hash, so the Kotlin build can still open the file.
+ *   Room's `room_master_table` identity hash (the schema stays Room-compatible).
  * - Queries keep the Kotlin app's SQL with `:name` parameters (a list argument expands to `(:ids_0, :ids_1, …)`).
  * - Writes are serialized and announce the tables they touch (`onTablesChanged`), which drives screen refreshes;
  *   a `transaction` announces its tables once it committed / rolled back.
@@ -22,6 +22,7 @@ import {
   type SQLiteBindValue,
   type SQLiteDatabase,
 } from 'expo-sqlite';
+import { moveOldDatabaseFile } from './databaseFileMove';
 import { migrations as appMigrations, type Migration, type MigrationDb } from './migrations';
 import { schema130 } from './schema/schema130';
 import { describeTable, readTableInfo, tableMatches } from './tableInfo';
@@ -37,7 +38,7 @@ export interface DbSchema {
 export type Row = Record<string, unknown>;
 export type Params = Record<string, unknown>;
 
-export const DB_NAME = 'ivywallet.db';
+export const DB_NAME = 'fernwallet.db';
 export const currentSchema: DbSchema = schema130;
 
 /** `/data/data/<pkg>/databases` (Room's directory, sibling of `files/`); expo-sqlite's default is `files/SQLite`. */
@@ -56,7 +57,8 @@ export function openAppDatabase(): Promise<SQLiteDatabase> {
   opening ??= (async () => {
     let db: SQLiteDatabase | null = null;
     try {
-      db = await openDatabaseAsync(DB_NAME, {}, databasesDirectory());
+      const name = await moveOldDatabaseFile(databasesDirectory(), DB_NAME);
+      db = await openDatabaseAsync(name, {}, databasesDirectory());
       await db.execAsync('PRAGMA foreign_keys = OFF;');
       prepareDatabase(db);
       database = db;

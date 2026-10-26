@@ -1,12 +1,13 @@
 /**
  * A small observable JSON object persisted as one `expo-sqlite/kv-store` item — used for the settings that the
- * Kotlin app kept in its Preferences DataStore (`datastore:ivy_wallet_datastore_v1`: feature flags, legal
- * acceptance, Drive backup state). Same storage key and JSON as earlier builds.
+ * Kotlin app kept in its Preferences DataStore (`DATA_STORE_KEY`: feature flags, legal acceptance, Drive backup
+ * state). Same JSON as earlier builds; the item under its v1.4.1 name is moved once (`storageKeyMove.ts`).
  *
- *   const store = jsonStore('datastore:ivy_wallet_datastore_v1')
+ *   const store = jsonStore('datastore:example')
  *   store.get('feature_x')          store.update({ feature_x: true })          store.subscribe(() => …)
  */
 import Storage from 'expo-sqlite/kv-store';
+import { DATA_STORE_KEY, moveOldStorageKeys } from './storageKeyMove';
 
 export type JsonValues = Readonly<Record<string, unknown>>;
 
@@ -72,4 +73,5 @@ function load(storageKey: string): JsonValues {
 }
 
 /** The settings the Kotlin app kept in its Preferences DataStore. */
-export const appDataStore: JsonStore = jsonStore('datastore:ivy_wallet_datastore_v1');
+moveOldStorageKeys();
+export const appDataStore: JsonStore = jsonStore(DATA_STORE_KEY);
