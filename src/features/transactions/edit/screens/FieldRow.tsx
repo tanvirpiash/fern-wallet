@@ -34,7 +34,7 @@ export function FieldRow({
   valueLines = 1,
 }: FieldRowProps): ReactNode {
   const { space } = useFern();
-  return (
+  const row = (
     <Tappable
       onPress={onPress}
       disabled={disabled || !onPress}
@@ -42,13 +42,14 @@ export function FieldRow({
       accessibilityLabel={`${label}: ${value}`}
       accessibilityRole="button"
       style={{
+        flex: 1,
         minHeight: 64,
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.m,
-        paddingHorizontal: space.l,
+        paddingLeft: space.l,
+        paddingRight: trailing != null ? 0 : space.l,
         paddingVertical: space.m,
-        opacity: disabled ? 0.45 : 1,
       }}
     >
       {leading}
@@ -65,7 +66,17 @@ export function FieldRow({
         </FText>
         {below}
       </View>
-      {trailing ?? (onPress && !disabled ? <Icon icon={Icons.ChevronRight} size={18} color="textSubtle" /> : null)}
+      {trailing == null && onPress && !disabled ? (
+        <Icon icon={Icons.ChevronRight} size={18} color="textSubtle" />
+      ) : null}
     </Tappable>
+  );
+  // a trailing control (e.g. "Reset exchange rate") sits next to the row, not inside it: a screen reader reaches it
+  // on its own instead of only the row
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', opacity: disabled ? 0.45 : 1 }}>
+      {row}
+      {trailing != null && <View style={{ paddingLeft: space.m, paddingRight: space.l }}>{trailing}</View>}
+    </View>
   );
 }

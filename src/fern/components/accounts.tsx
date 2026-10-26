@@ -42,7 +42,7 @@ export function AccountCard({
   const currency = account.currency;
   const name = account.name;
   return (
-    <Card onPress={onPress} onLongPress={onLongPress} accessibilityLabel={name} style={[{ gap: space.m }, style]}>
+    <Card onPress={onPress} onLongPress={onLongPress} style={[{ gap: space.m }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <ItemIcon iconName={account.icon ?? 'account'} color={account.color} />
         <View style={{ flex: 1 }}>

@@ -82,6 +82,9 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Open issues
 
+- Not checked with TalkBack yet (best-practices batch 4): rows and cards read their whole content (no title-only
+  labels; amounts inside them are read as part of the row), switch rows are one switch, field labels are linked to the
+  inputs, titles are headers, swatches say a color name, the exchange-rate reset is its own element.
 - Not checked on a device yet (best-practices batch 3): a big backup / restore / CSV import / export keeps the screen
   responsive (progress moves); Settings → Export to CSV shows the progress dialog.
 - Not checked on a device yet (best-practices batch 2): `Tappable` on gesture-handler's `Touchable` (native ripple and
@@ -109,6 +112,10 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Log
 
+- 2026-10-26: best-practices batch 4 (accessibility): rows / cards without title-only labels (`InTappable`: an amount
+  in a row describes itself), display-only `Switch` in switch rows, `expanded` on due sections, header roles on screen /
+  sheet titles, button role on scrims, color names for swatches, `accessibilityLabelledBy` on text fields, FieldRow's
+  trailing control outside the row.
 - 2026-10-26: best-practices batch 3 (big files): async file reads / writes everywhere (backup, restore, CSV import /
   export, Drive), the UI gets a turn between the heavy steps and every 200 rows, progress updated per whole percent,
   backup read in one transaction (consistent), restore parses the JSON once (merged ids replaced on the data: an

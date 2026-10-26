@@ -60,7 +60,7 @@ export function CategoryRow({
   if (stats != null && variant === 'default') {
     const kind = balanceKind(stats.monthlyBalance);
     return (
-      <Card onPress={onPress} onLongPress={onLongPress} accessibilityLabel={name} style={[{ gap: space.m }, style]}>
+      <Card onPress={onPress} onLongPress={onLongPress} style={[{ gap: space.m }, style]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           {icon}
           <FText variant="h3" numberOfLines={1} style={{ flex: 1 }}>

@@ -1,7 +1,7 @@
 /**
  * Fern text inputs: TextField, SearchField.
  */
-import { useState, type ReactNode, type Ref } from 'react';
+import { useState, type ReactNode, type Ref, useId } from 'react';
 import {
   TextInput,
   View,
@@ -65,11 +65,13 @@ export function TextField({
 }: TextFieldProps): ReactNode {
   const { colors, radius, type, space } = useFern();
   const [focused, setFocused] = useState(false);
+  // the label above the field names it for a screen reader (else it read only the text or the placeholder)
+  const labelId = useId();
   const borderColor = error ? colors.danger : focused ? colors.primary : 'transparent';
   return (
     <View style={[{ gap: space.s }, style]}>
       {label != null && (
-        <FText variant="label" color="textMuted">
+        <FText variant="label" color="textMuted" nativeID={labelId}>
           {label}
         </FText>
       )}
@@ -95,6 +97,7 @@ export function TextField({
         )}
         <TextInput
           ref={inputRef}
+          accessibilityLabelledBy={label != null ? labelId : undefined}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}

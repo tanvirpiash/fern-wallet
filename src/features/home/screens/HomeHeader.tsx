@@ -115,7 +115,7 @@ function FlowCard({
 }): ReactNode {
   const { space } = useFern();
   return (
-    <Card onPress={onPress} accessibilityLabel={label} style={{ flex: 1, gap: space.m }}>
+    <Card onPress={onPress} style={{ flex: 1, gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <IconTile icon={icon} tone={kind} size="s" />
         <FText variant="label" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>

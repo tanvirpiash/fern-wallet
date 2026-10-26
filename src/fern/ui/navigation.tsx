@@ -148,7 +148,7 @@ export function TopBar({
         <View style={{ flex: 1, paddingHorizontal: space.xs }}>
           {content}
           {content == null && !large && title != null && (
-            <FText variant="h3" numberOfLines={1}>
+            <FText variant="h3" numberOfLines={1} accessibilityRole="header">
               {title}
             </FText>
           )}
@@ -162,7 +162,9 @@ export function TopBar({
       </View>
       {large && title != null && (
         <View style={{ paddingHorizontal: space.gutter, paddingBottom: space.m, gap: space.xs }}>
-          <FText variant="h1">{title}</FText>
+          <FText variant="h1" accessibilityRole="header">
+            {title}
+          </FText>
           {subtitle != null && (
             <FText variant="body" color="textMuted">
               {subtitle}

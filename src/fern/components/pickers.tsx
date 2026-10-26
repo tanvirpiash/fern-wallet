@@ -288,6 +288,36 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
 
 // ---------------------------------------------------------------- colors
 
+/**
+ * A spoken name for an ARGB color ("dark blue", "light green", "gray"): the palette has no names, and a hex code
+ * meant nothing to a screen reader user.
+ */
+export function colorName(argb: number): string {
+  const r = ((argb >> 16) & 255) / 255;
+  const g = ((argb >> 8) & 255) / 255;
+  const b = (argb & 255) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const lightness = (max + min) / 2;
+  const chroma = max - min;
+  const shade = lightness < 0.3 ? 'dark ' : lightness > 0.75 ? 'light ' : '';
+  if (chroma < 0.12) return lightness < 0.15 ? 'black' : lightness > 0.9 ? 'white' : `${shade}gray`;
+  let hue = max === r ? ((g - b) / chroma) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4;
+  hue = (hue * 60 + 360) % 360;
+  const names: readonly [number, string][] = [
+    [15, 'red'],
+    [40, 'orange'],
+    [65, 'yellow'],
+    [160, 'green'],
+    [195, 'teal'],
+    [250, 'blue'],
+    [290, 'purple'],
+    [350, 'pink'],
+    [360, 'red'],
+  ];
+  return `${shade}${names.find(([limit]) => hue < limit)?.[1] ?? 'red'}`;
+}
+
 function Swatch({ color, selected, onPress }: { color: number; selected: boolean; onPress: () => void }): ReactNode {
   const { colors, radius, touch } = useFern();
   const hex = argbToHex(color).slice(0, 7);
@@ -296,7 +326,7 @@ function Swatch({ color, selected, onPress }: { color: number; selected: boolean
       onPress={onPress}
       borderless
       hitSlop={(touch - 44) / 2}
-      accessibilityLabel={`Color ${hex}`}
+      accessibilityLabel={colorName(color)}
       accessibilityState={{ selected }}
       style={{
         width: 44,

@@ -80,6 +80,10 @@ export interface FTextProps {
   style?: StyleProp<TextStyle>;
   children?: ReactNode;
   accessibilityLabel?: string;
+  /** e.g. `header` for screen and sheet titles (screen readers jump between headers) */
+  accessibilityRole?: AccessibilityRole;
+  /** id another view refers to (`accessibilityLabelledBy`: a field's label) */
+  nativeID?: string;
 }
 
 export function FText({
@@ -94,6 +98,8 @@ export function FText({
   style,
   children,
   accessibilityLabel,
+  accessibilityRole,
+  nativeID,
 }: FTextProps): ReactNode {
   const { colors, type } = useFern();
   const tab = tabular ?? TABULAR_BY_DEFAULT.has(variant);
@@ -104,6 +110,8 @@ export function FText({
       minimumFontScale={minimumFontScale}
       selectable={selectable}
       accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
+      nativeID={nativeID}
       style={[
         type[variant],
         { color: resolveColor(colors, color) },
@@ -222,6 +230,12 @@ export interface TappableProps {
   children?: ReactNode;
 }
 
+/**
+ * Inside a `Tappable`: its content is read as one element (Android composes the row's text and the descriptions in
+ * it), so a part that would be its own element (an amount) only describes itself instead.
+ */
+export const InTappable = createContext(false);
+
 /** React Native's `Pressable` long-press delay (gesture-handler's `Touchable` defaults to 600 ms). */
 const LONG_PRESS_MS = 500;
 
@@ -261,7 +275,7 @@ export function Tappable({
       activeScale={scale ? motion.pressScale : 1}
       style={[{ overflow: borderless ? 'visible' : 'hidden' }, style]}
     >
-      {children}
+      <InTappable value>{children}</InTappable>
     </Touchable>
   );
 }

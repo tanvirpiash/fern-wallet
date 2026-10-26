@@ -70,9 +70,9 @@ the items here. Device-only checks go to STATUS "Open issues". User decisions in
 
 ## Batch 4 — accessibility
 
-- [ ] Row labels that hide content (`ListRow`, PeriodChooser rows, `TransactionRow`, account/category/loan cards).
-- [ ] Duplicate focus stops (`SwitchRow`, AccountEditSheet include row).
-- [ ] `DueSectionHeader` → `expanded`; scrim role; `header` role on titles; swatch labels; `TextField` label link;
+- [x] Row labels that hide content (`ListRow`, PeriodChooser rows, `TransactionRow`, account/category/loan cards).
+- [x] Duplicate focus stops (`SwitchRow`, AccountEditSheet include row).
+- [x] `DueSectionHeader` → `expanded`; scrim role; `header` role on titles; swatch labels; `TextField` label link;
       exchange-rate reset button outside its row.
 
 ## Batch 5 — config, deps, CI, types

@@ -21,6 +21,7 @@ import {
   resolveColor,
   Tappable,
   type ColorRef,
+  InTappable,
 } from './primitives';
 import { useFern } from './theme/FernTheme';
 import { tileRadius, type FernType } from './theme/tokens';
@@ -133,9 +134,11 @@ export function MoneyText({
   const ink: ColorRef = color ?? (colored && kind !== 'neutral' ? kind : 'text');
   const { sign, number } = moneyParts(amount, currency, { kind, showSign, compact });
   const value = hidden ? '••••' : `${sign}${number}`;
+  // its own element, except inside a tappable row or card: there it describes itself as part of the row
+  const inRow = use(InTappable);
   return (
     <View
-      accessible
+      accessible={!inRow}
       accessibilityLabel={hidden ? 'Hidden amount' : `${sign === '−' ? 'minus ' : ''}${number} ${currency}`}
       style={[
         {
@@ -265,7 +268,6 @@ export function ListRow({
         onLongPress={onLongPress}
         disabled={disabled}
         scale={false}
-        accessibilityLabel={title}
         accessibilityRole={accessibilityRole}
         accessibilityState={a11yState}
         style={rowStyle}

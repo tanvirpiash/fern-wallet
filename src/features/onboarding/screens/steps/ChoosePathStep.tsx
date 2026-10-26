@@ -77,7 +77,6 @@ function PathCard({
     <Card
       tone={tone}
       onPress={onPress}
-      accessibilityLabel={title}
       // same 1px edge as the surface card, so both cards line up
       style={soft ? { borderWidth: 1, borderColor: colors.primarySoft } : undefined}
     >

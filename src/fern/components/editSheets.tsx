@@ -163,8 +163,10 @@ function AccountEditSheetBody({
           <ListRow
             title={t('include_account')}
             icon={Icons.Wallet}
-            trailing={<Switch value={includeInBalance} onChange={setIncludeInBalance} label={t('include_account')} />}
+            trailing={<Switch value={includeInBalance} display />}
             onPress={() => setIncludeInBalance(!includeInBalance)}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: includeInBalance }}
           />
         </ListGroup>
       </Sheet>

@@ -128,7 +128,6 @@ export function AmountField({
   return (
     <Tappable
       onPress={onPress}
-      accessibilityLabel={label}
       style={{
         minHeight: fieldHeight,
         borderRadius: radius.m,
@@ -141,7 +140,10 @@ export function AmountField({
       }}
     >
       <MoneyText amount={amount} currency={currency} size="L" style={{ flex: 1 }} />
-      <Icon icon={Icons.Edit} size={18} color="textMuted" />
+      {/* the field's name isn't shown: the edit glyph says it (read after the amount) */}
+      <View accessibilityLabel={label}>
+        <Icon icon={Icons.Edit} size={18} color="textMuted" />
+      </View>
     </Tappable>
   );
 }

@@ -189,6 +189,7 @@ function SheetWindow({
             style={StyleSheet.absoluteFill}
             onPress={dismissible ? onDismiss : undefined}
             accessibilityLabel="Close"
+            accessibilityRole="button"
           />
         </Animated.View>
         <Animated.View
@@ -223,7 +224,11 @@ function SheetWindow({
               {(title != null || headerAction) && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingBottom: space.m }}>
                   <View style={{ flex: 1, gap: space.xxs }}>
-                    {title != null && <FText variant="h2">{title}</FText>}
+                    {title != null && (
+                      <FText variant="h2" accessibilityRole="header">
+                        {title}
+                      </FText>
+                    )}
                     {subtitle != null && (
                       <FText variant="body" color="textMuted">
                         {subtitle}
@@ -341,7 +346,12 @@ function DialogWindow({
       {/* No touches while it animates out: a second tap on the confirm button confirmed twice. */}
       <View style={StyleSheet.absoluteFill} pointerEvents={shown ? 'box-none' : 'none'}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} accessibilityLabel="Close" />
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={onDismiss}
+            accessibilityLabel="Close"
+            accessibilityRole="button"
+          />
         </Animated.View>
         <View
           style={[

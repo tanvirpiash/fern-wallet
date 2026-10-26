@@ -209,12 +209,18 @@ export function Switch({
   onChange,
   disabled,
   label,
+  display,
 }: {
   value: boolean;
-  onChange: (v: boolean) => void;
+  onChange?: (v: boolean) => void;
   disabled?: boolean;
   /** accessibility label */
   label?: string;
+  /**
+   * Only shows the value: inside a row that is the switch itself (`SwitchRow`), so the setting is one element for a
+   * screen reader, not two (like `Radio` in `RadioRow`).
+   */
+  display?: boolean;
 }): ReactNode {
   const { colors, motion, radius } = useFern();
   const p = useSharedValue(value ? 1 : 0);
@@ -223,11 +229,29 @@ export function Switch({
   }, [value, p, motion.spring.snappy]);
   const off = colors.borderStrong;
   const on = colors.primary;
-  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(p.value, [0, 1], [off, on]) }));
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: 2 + p.value * 20 }] }));
+  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(p.get(), [0, 1], [off, on]) }));
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: 2 + p.get() * 20 }] }));
+  const knob = (
+    <Animated.View style={[{ width: 48, height: 28, borderRadius: radius.pill, justifyContent: 'center' }, track]}>
+      <Animated.View
+        style={[{ width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.knob }, thumb]}
+      />
+    </Animated.View>
+  );
+  if (display) {
+    return (
+      <View
+        importantForAccessibility="no-hide-descendants"
+        pointerEvents="none"
+        style={{ opacity: disabled ? 0.4 : 1 }}
+      >
+        {knob}
+      </View>
+    );
+  }
   return (
     <Tappable
-      onPress={() => onChange(!value)}
+      onPress={() => onChange?.(!value)}
       disabled={disabled}
       scale={false}
       borderless
@@ -237,11 +261,7 @@ export function Switch({
       accessibilityState={{ checked: value }}
       style={{ opacity: disabled ? 0.4 : 1 }}
     >
-      <Animated.View style={[{ width: 48, height: 28, borderRadius: radius.pill, justifyContent: 'center' }, track]}>
-        <Animated.View
-          style={[{ width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.knob }, thumb]}
-        />
-      </Animated.View>
+      {knob}
     </Tappable>
   );
 }
@@ -415,7 +435,7 @@ export function SwitchRow({
       subtitle={subtitle}
       icon={icon}
       leading={leading}
-      trailing={<Switch value={value} onChange={onChange} disabled={disabled} label={title} />}
+      trailing={<Switch value={value} disabled={disabled} display />}
       onPress={() => onChange(!value)}
       disabled={disabled}
       accessibilityRole="switch"

@@ -225,15 +225,17 @@ export function TransactionRow({
         onPress={pressable ? () => onPress(trn) : undefined}
         disabled={!pressable}
         scale={false}
-        accessibilityLabel={`${title}, ${typeLabel(trn.type)}`}
         style={{ paddingHorizontal: space.l, paddingVertical: space.m, gap: space.m }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m }}>
-          {category != null ? (
-            <ItemIcon iconName={category.icon ?? 'category'} color={category.color} />
-          ) : (
-            <TypeTile type={trn.type} />
-          )}
+          {/* the row reads its texts; the type only shows as a glyph or color, so the tile says it */}
+          <View accessibilityLabel={typeLabel(trn.type)}>
+            {category != null ? (
+              <ItemIcon iconName={category.icon ?? 'category'} color={category.color} />
+            ) : (
+              <TypeTile type={trn.type} />
+            )}
+          </View>
           <View style={{ flex: 1, gap: space.xxs, minHeight: 44, justifyContent: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.s }}>
               <FText variant="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>
@@ -418,7 +420,7 @@ export function DueSectionHeader({
         onPress={() => onExpandedChange(!expanded)}
         scale={false}
         accessibilityLabel={`${title}, ${count}`}
-        accessibilityState={{ selected: expanded }}
+        accessibilityState={{ expanded }}
         style={{
           minHeight: 56,
           paddingVertical: space.m,

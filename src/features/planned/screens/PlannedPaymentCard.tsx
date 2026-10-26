@@ -40,7 +40,6 @@ export function PlannedPaymentCard({
     <Card
       // Kotlin: the card only opens when its account still exists.
       onPress={account != null ? () => onPress(rule) : undefined}
-      accessibilityLabel={title}
       style={{ gap: space.m }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>

@@ -32,7 +32,7 @@ export function LoanCard({ data, account, onPress, onLongPress, style }: LoanCar
   // never "−20.00 left": an overpaid loan shows 0 left and how much it was overpaid
   const { left: leftToPay, overpaid } = loanRemaining(data.loanTotalAmount, data.amountPaid);
   return (
-    <Card onPress={onPress} onLongPress={onLongPress} accessibilityLabel={loan.name} style={[{ gap: space.m }, style]}>
+    <Card onPress={onPress} onLongPress={onLongPress} style={[{ gap: space.m }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <ItemIcon iconName={loan.icon ?? 'loan'} color={loan.color} />
         <View style={{ flex: 1, gap: space.xxs }}>

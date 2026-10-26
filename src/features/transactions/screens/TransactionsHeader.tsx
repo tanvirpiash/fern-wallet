@@ -76,7 +76,6 @@ export function ItemHeader(p: ItemHeaderProps): ReactNode {
           onPress={account != null || category != null ? p.onEditItem : undefined}
           disabled={account == null && category == null}
           scale={false}
-          accessibilityLabel={name}
           style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.m }}
         >
           <ItemIcon
@@ -177,7 +176,7 @@ function StatCard({
   const { space } = useFern();
   const income = type === TransactionType.INCOME;
   return (
-    <Card onPress={onPress} style={{ flex: 1, gap: space.m }} accessibilityLabel={title}>
+    <Card onPress={onPress} style={{ flex: 1, gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <IconTile icon={income ? Icons.Income : Icons.Expense} tone={income ? 'income' : 'expense'} size="s" />
         <FText variant="overline" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>

@@ -163,7 +163,6 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
         <Tappable
           onPress={() => void pickDate(border)}
           scale={false}
-          accessibilityLabel={label}
           style={{
             flex: 1,
             flexDirection: 'row',

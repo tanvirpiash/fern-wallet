@@ -44,12 +44,7 @@ export function BudgetCard({
   const tone = percentSpent == null || percentSpent <= 0.75 ? 'primary' : 'accent';
 
   return (
-    <Card
-      onPress={onPress}
-      onLongPress={onLongPress}
-      accessibilityLabel={budget.name}
-      style={[{ gap: space.m }, style]}
-    >
+    <Card onPress={onPress} onLongPress={onLongPress} style={[{ gap: space.m }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m }}>
         <View style={{ flex: 1, gap: space.xxs }}>
           <FText variant="h3" numberOfLines={1}>
