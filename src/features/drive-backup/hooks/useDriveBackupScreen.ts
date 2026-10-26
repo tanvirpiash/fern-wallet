@@ -66,6 +66,15 @@ function showError(message: string): void {
   showToast(t('drive_backup_error', message));
 }
 
+/** `block()`, then `after()` however it ends (outside the hook: React Compiler can't compile `finally` yet). */
+async function runThen<T>(block: () => Promise<T>, after: () => void): Promise<T> {
+  try {
+    return await block();
+  } finally {
+    after();
+  }
+}
+
 function handleError(error: DriveBackupError): void {
   // consentRequired: the screen switches to the "Reconnect" state via the stored settings
   if (error.kind === 'failure') showError(error.message);
@@ -121,12 +130,10 @@ export function useDriveBackupScreen(launchedFromOnboarding = false) {
     if (busyRef.current) return undefined;
     busyRef.current = true;
     setBusy(true);
-    try {
-      return await block();
-    } finally {
+    return runThen(block, () => {
       busyRef.current = false;
       setBusy(false);
-    }
+    });
   };
 
   /** Saves the connection for a granted token (backups then load via the settings). */

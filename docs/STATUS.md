@@ -10,8 +10,8 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 ## Current state (2026-10-26)
 
-- **v1.4.1** is the latest published GitHub Release (`fern-wallet-v1.4.1.apk`, release-signed); tag `v1.5.0` pushed
-  2026-10-26 (Fern everywhere), CI building its release.
+- **v1.4.1** is the last release checked on a device; tags `v1.5.0` (Fern everywhere) and `v1.5.1` (Lucide leaf app
+  icon, original app's logo removed, React Compiler) pushed 2026-10-26 — CI publishes their releases.
 - **Fern everywhere done (2026-10-26):** no name of the original app in tracked names or contents outside the allowlist in
   `test/naming.test.ts` (the test fails on anything new). One-time moves on the first start after the update, each
   tested for interruption: database file → `fernwallet.db` (`src/core/db/databaseFileMove.ts`, SQLite copy +
@@ -24,8 +24,9 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 ## User decisions (fixed)
 
-- **Fern naming (user, 2026-10-26):** the other app's name appears only as the Import screen's source label + logo
-  (`ImportType.ORIGINAL_APP`, its Play id); the project lives in `/home/tanvir/fern-wallet`; the porting history is
+- **Fern naming (user, 2026-10-26):** the other app's name appears only as the Import screen's source label
+  (`ImportType.ORIGINAL_APP`, its Play id); its logo was removed (user, 2026-10-26: no old logo kept; the entry shows a
+  neutral wallet glyph); the project lives in `/home/tanvir/fern-wallet`; the porting history is
   archived as-is in `docs/history/`. Only the Expo app matters for data compatibility: renaming the database file
   is fine even though the Kotlin build can't open it any more.
 - **Device builds come from GitHub Releases only (user, 2026-10-26):** the user installs only the release APKs, never
@@ -58,7 +59,10 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **Platform and scope:** Android only; package `com.fernwallet.app` (debug `.expo`, `FERN_DEBUG_SUFFIX` to change);
   database in Room's `databases/` directory; Google Drive backup + biometric lock; no Crashlytics/analytics; no
   home-screen widgets (2026-10-20); no poll/Firestore; English only (`src/core/i18n/en.ts`, every currency still
-  selectable); no links to the original app's sites, share or rate (2026-10-19); logo = the leaf `BrandMark`.
+  selectable); no links to the original app's sites, share or rate (2026-10-19); logo = the leaf `BrandMark`; app icon, splash and notification icon are the same Lucide leaf
+  (`scripts/gen-app-icon.mjs`, 2026-10-26).
+- **React Compiler on (user, 2026-10-26):** `app.json` `experiments.reactCompiler`; every component and hook in `src/`
+  must compile (`test/reactCompiler.test.ts`; unsupported code such as `finally` goes in a plain function outside).
 - **Tooling:** Expo SDK 58, RN 0.88, React 19.3, Hermes V1, TypeScript 7; oxlint + oxfmt; vitest; **bun only**
   (never npm/npx); no LICENSE file (private repo).
 
@@ -82,14 +86,19 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. When CI has published v1.5.0: device check of the upgrade from v1.4.1 (before: v1.4.1 with data, app lock, a
-   time zone, Drive connected, one Drive backup + one backup zip file; then install v1.5.0 from Releases over it): all
+1. When CI has published v1.5.1: device check of the upgrade from v1.4.1 (before: v1.4.1 with data, app lock, a
+   time zone, Drive connected, one Drive backup + one backup zip file; then install v1.5.1 from Releases over it): all
    data, settings, app lock, Drive connection and backups must survive; the v1.4.1-named backup restores from a file
-   and from Drive. A problem → fix → v1.5.1.
+   and from Drive. Also: the new launcher / themed icon and splash, and whether taps feel faster (React Compiler).
+   A problem → fix → v1.5.2.
 2. Walk the open device checks above on a real device.
 
 ## Log
 
+- 2026-10-26: v1.5.1 tagged: app icon, splash and notification icon = the Lucide leaf; the original app's logo removed
+  (Import screen shows a wallet glyph); React Compiler.
+- 2026-10-26: React Compiler enabled (302 functions compiled, 0 skipped; guard test) as the first step on slow taps;
+  next: keep both main tabs mounted, mount sheet contents only when open, trim animations (press-scale, tab fade).
 - 2026-10-26: v1.5.0 tagged (Fern everywhere); the upgrade check moved after the release (Releases-only installs).
 - 2026-10-26: Fern everywhere (commits `21afd9c`…): alias, identifiers, file names, stored-name moves, exported file
   names, 112 unused English texts deleted (test: every key is used), docs moved (live docs to `docs/`, history to

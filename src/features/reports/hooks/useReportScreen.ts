@@ -26,7 +26,13 @@ import { ARGB_GRAY } from '@fern/core/colors';
 import { fileTimestampNow } from '@fern/core/time/format';
 import { exportCsvToFile } from '@fern/features/backup/logic/csvExport';
 import { loadCategories, loadAccounts, payOrSkipPlanned, searchTags, skipAllPlanned } from '../logic/reportData';
-import { buildReport, EMPTY_TOTALS, filterReportTransactionRows, reportIncomeExpenses } from '../logic/report';
+import {
+  buildReport,
+  EMPTY_TOTALS,
+  filterReportTransactionRows,
+  type ReportQuery,
+  reportIncomeExpenses,
+} from '../logic/report';
 import { type ReportFilter, validate } from '../logic/reportFilter';
 import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
@@ -46,6 +52,24 @@ function unspecifiedCategory(): Category {
     isDeleted: false,
     id: Crypto.randomUUID(),
   };
+}
+
+/**
+ * Writes the report's transactions as CSV to `fileUri`, then the share sheet; failures end in a toast or the log
+ * (outside the hook: React Compiler can't compile `try` with value blocks or `finally` yet).
+ */
+async function writeReport(fileUri: string, query: Omit<ReportQuery, 'range'>, startDayOfMonth: number): Promise<void> {
+  try {
+    const range = query.filter.period != null ? toRange(query.filter.period, startDayOfMonth) : null;
+    const rows = await filterReportTransactionRows({ ...query, range });
+    if (!(await exportCsvToFile(fileUri, rows))) {
+      showToast(t('export_failed', t('export_write_failed')));
+      return;
+    }
+    await shareFile(fileUri, 'text/csv');
+  } catch (e) {
+    console.error('[report] export failed', e);
+  }
 }
 
 /** All accounts (Kotlin `AccountsAct`), shared with the pie chart screen. */
@@ -204,25 +228,12 @@ export function useReportScreen() {
       const fileUri = await createFile(`FernWalletReport-${fileTimestampNow()}.csv`, 'application/csv');
       if (fileUri == null) return;
       setExporting(true);
-      try {
-        const range = filter.period != null ? toRange(filter.period, startDayOfMonth) : null;
-        const rows = await filterReportTransactionRows({
-          filter,
-          baseCurrency,
-          accounts,
-          unspecifiedCategoryId: unspecified.id,
-          range,
-        });
-        if (!(await exportCsvToFile(fileUri, rows))) {
-          showToast(t('export_failed', t('export_write_failed')));
-          return;
-        }
-        await shareFile(fileUri, 'text/csv');
-      } catch (e) {
-        logFailure('export')(e);
-      } finally {
-        setExporting(false);
-      }
+      await writeReport(
+        fileUri,
+        { filter, baseCurrency, accounts, unspecifiedCategoryId: unspecified.id },
+        startDayOfMonth,
+      );
+      setExporting(false);
     },
     payOrGet: (trn: TransactionItem) => void payOrSkipPlanned(trn, false).catch(logFailure('pay')),
     skip: (trn: TransactionItem) => void payOrSkipPlanned(trn, true).catch(logFailure('skip')),

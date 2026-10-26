@@ -104,8 +104,8 @@ export function MoneyText({
   currency,
   kind = 'neutral',
   size = 'M',
-  colored = kind !== 'neutral',
-  showSign = kind === 'income' || kind === 'expense',
+  colored: coloredProp,
+  showSign: showSignProp,
   hidden,
   compact,
   color,
@@ -127,6 +127,8 @@ export function MoneyText({
   align?: 'left' | 'right' | 'center';
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
+  const colored = coloredProp ?? kind !== 'neutral';
+  const showSign = showSignProp ?? (kind === 'income' || kind === 'expense');
   const { space } = useFern();
   const ink: ColorRef = color ?? (colored && kind !== 'neutral' ? kind : 'text');
   const { sign, number } = moneyParts(amount, currency, { kind, showSign, compact });

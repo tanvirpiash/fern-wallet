@@ -35,17 +35,17 @@ const subscribeOverlays = (listener: () => void): (() => void) => {
   return () => overlayListeners.delete(listener);
 };
 const notifyOverlays = (): void => overlayListeners.forEach((listener) => listener());
+const changeOpenOverlays = (delta: 1 | -1): void => {
+  openOverlays += delta;
+  notifyOverlays();
+};
 
 /** A `Sheet` / `Dialog` / `ProgressDialog` counts as open while its Modal window is on screen (`open`). */
 export function useRegisterOverlay(open: boolean): void {
   useEffect(() => {
     if (!open) return;
-    openOverlays++;
-    notifyOverlays();
-    return () => {
-      openOverlays--;
-      notifyOverlays();
-    };
+    changeOpenOverlays(1);
+    return () => changeOpenOverlays(-1);
   }, [open]);
 }
 

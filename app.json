@@ -78,6 +78,9 @@
       "./plugins/withFernAndroid.js",
       "expo-router",
       "expo-status-bar"
-    ]
+    ],
+    "experiments": {
+      "reactCompiler": true
+    }
   }
 }

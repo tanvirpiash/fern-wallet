@@ -222,8 +222,9 @@ export function useTransactionsScreen(target: TransactionsTarget) {
       if (!deletionConfirmed(account, category, confirmText)) return;
       closeDelete();
       if (accountId != null) {
+        const moveLoansToId = moveLoansTo?.id ?? null;
         try {
-          await deleteAccount(accountId, moveLoansTo?.id ?? null);
+          await deleteAccount(accountId, moveLoansToId);
         } catch (e) {
           // e.g. a loan added meanwhile (nowhere to move it): nothing was deleted
           console.error(e);

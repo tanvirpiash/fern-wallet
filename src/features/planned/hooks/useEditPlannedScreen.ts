@@ -235,8 +235,8 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
     delete: async () => {
       setDeleteDialogVisible(false);
       if (!startClosing()) return;
+      const rule = formRef.current?.rule;
       try {
-        const rule = formRef.current?.rule;
         if (rule != null) await deletePlannedRule(rule.id);
         router.back();
       } catch (e) {

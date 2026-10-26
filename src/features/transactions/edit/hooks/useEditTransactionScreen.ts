@@ -420,7 +420,8 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     set({ customExchangeRateState: next.state });
   };
 
-  const updateTitleSuggestions = (title: string | null = loadedTransaction().title): void => {
+  const updateTitleSuggestions = (forTitle?: string | null): void => {
+    const title = forTitle === undefined ? loadedTransaction().title : forTitle;
     const s = stateRef.current;
     launch(
       (async () => {
