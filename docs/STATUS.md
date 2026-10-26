@@ -10,8 +10,11 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 ## Current state (2026-10-26)
 
-- **v1.4.1** is the last release checked on a device; tags `v1.5.0` (Fern everywhere) and `v1.5.1` (Lucide leaf app
-  icon, original app's logo removed, React Compiler) pushed 2026-10-26 — CI publishes their releases.
+- **v1.6.1** (2026-10-26) is the latest GitHub Release: the best-practices pass (`docs/work-items/best-practices.md`,
+  batches 1–5), arm64-only APK. v1.4.1 is the last release checked on a device. v1.6.0 is a tag without a release (its
+  APK check failed; fixed in v1.6.1).
+- **`master` = v1.6.1 + performance batches 1–2** (`docs/work-items/performance.md`), pushed 2026-10-26, **not
+  released** (user: no tag yet). Batches 3 (lists and rendering) and 4 (cold start + legacy code removal) are next.
 - **Fern everywhere done (2026-10-26):** no name of the original app in tracked names or contents outside the allowlist in
   `test/naming.test.ts` (the test fails on anything new). One-time moves on the first start after the update, each
   tested for interruption: database file → `fernwallet.db` (`src/core/db/databaseFileMove.ts`, SQLite copy +
@@ -107,21 +110,42 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - Not checked on a device yet (best-practices batch 5): the APK without storage / media / screen-capture-detection
   permissions (export, backup, CSV import, app lock's secure window); the folder picker opening in the last export
   folder; Drive connect with the Drive box unticked (toast, then a fresh account chooser on the next tap).
+- Not checked on a device yet (performance batches 1–2; after the next release, fresh install): the indexes created at
+  open; balances cached and refreshed after a write / on resume / on a new day; settings refresh only their screens
+  (Hide balance / Hide income / start day of month / transfers as income-expense / dismissing a Home card / feature
+  switches each update the right screens); the daily rate sync doesn't reload Home for currencies no account uses;
+  backup restore and CSV import (multi-row writes; import progress moves per 200 rows while saving); report, pie
+  chart, search and long histories (same numbers, faster).
 - EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
   `accessibilityRole`).
 
 ## Next steps
 
-1. v1.6.1 released 2026-10-26 (the best-practices pass, batches 1–5; arm64-only APK; CI 24 min): install it for the
-   device check (step 3).
-2. Performance work (`docs/work-items/performance.md`): batches 1–2 done; batch 3 (lists and rendering) next.
-3. The device check on a fresh install (no upgrade check: backward compatibility is off), incl. importing a backup of
-   the original app, plus every "Not checked on a device yet" item under Open issues (batches 1–5: share sheet, error view,
-   lock cover / secure window, native taps in lists, tabs, big imports, TalkBack, permissions, folder picker, Drive
-   consent).
+1. **Performance batch 3 — lists and rendering** (`docs/work-items/performance.md` "Batch 3"): `strictMode` on the
+   FlatLists + `memo` on the row components (verified: RN 0.88 FlatList re-renders every mounted cell without
+   `strictMode`), structural sharing that keeps js-joda values (items stay the same objects after a refetch), stable
+   Home `onScroll`, smaller history windows, pickers as FlatLists, Import result "Show all" capped / virtualized,
+   per-row lookups as Maps, `MoneyText` shrink-to-fit only where needed (keep "amounts are never cut"). FlashList (D3)
+   only if scrolling is still heavy after this, on the device.
+2. **Performance batch 4 — cold start + legacy removal**: `@js-joda/timezone` unpacked lazily (or the 300-year build),
+   splash fade 150 ms, fonts embedded via the `expo-font` plugin (drop Manrope 400), item icons required lazily, Main
+   without backup / Drive / Sign-In imports, Home prefetched after the database opens, start-time background work
+   deferred, dev showcase out of release; remove the upgrade code (database file move, settings-key moves, legacy work
+   cleanup, Room bookkeeping and migrations 1→130: fresh installs create the current schema; user decision).
+3. Then ask the user about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
+   install: importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
 4. Walk the older open device checks above.
 
+Measuring: `scripts/tmp/perfaudit/` (statements per loader, 10k rows) and `scripts/tmp/perf-audit/` (50k rows,
+`--jitless`; `loaders.bench.test.ts`, `import.bench.test.ts`, results in `out.txt` / `import.txt`) are local,
+gitignored harnesses; run e.g. `bunx vitest run --config scripts/tmp/perf-audit/vitest.jitless.mts --root .
+scripts/tmp/perf-audit/loaders.bench.test.ts`.
+
 ## Log
+
+- 2026-10-26: performance batches 1–2 pushed to `master` (no release): read cache, one-pass shared balances, indexes,
+  balance bug (D2) fixed, settings / rate-sync refetch only what they affect, MoneySum, epoch-day grouping, CSV import
+  3.4× faster. Next: batches 3–4 (see Next steps).
 
 - 2026-10-26: performance audit (four reviews, measured at 10k–50k rows): `docs/work-items/performance.md`.
 - 2026-10-26: v1.6.0 got no GitHub Release: the new APK certificate check expected a `Signer #1` label (the APK has
