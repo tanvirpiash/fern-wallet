@@ -119,19 +119,23 @@ after, commit, tick here. Unless a line says otherwise, results stay identical (
 - [ ] Dev showcase ships in release (`src/app/showcase.tsx`) → `__DEV__ ? require(…) : () => null`.
 - [ ] Measure first: Main served at `/` (skips the index → `/main` redirect); Metro `inlineRequires`.
 
-## Decisions needed (user)
+## Decisions (user, 2026-10-26)
 
-- **D1 indexes on `transactions`** (`(dateTime)`, `(accountId, dateTime)`, `(toAccountId, dateTime)`,
-  `(categoryId, dateTime)`, `(dueDate)`, `(loanRecordId)`, `(recurringRuleId)`, `tags_association(associatedId)`):
-  month range 4.7 → 1.8 ms, account + month 3.7 → 0.35 ms at 30k. Option A: schema 131 (migration, new identity hash;
-  older APKs can't open the file). Option B: `fern_idx_*` created at open, skipped by the schema check (no version
-  bump). Backup / CSV unaffected either way.
-- **D2 balance quirk**: a non-transfer with a stale `toAccountId` also changes that other account's balance (pinned
-  by `test/repositoryDataSets.ts`). Wrong for users → fix with a test, or keep?
-- **D3 FlashList v2** (`bunx expo install @shopify/flash-list`, 2.3.2 for SDK 58) for the history lists.
-- **D4 item icons from a Lucide icon font** (one Text instead of ~4 native SVG views per row) — after profiling.
-- **D5 Home balance and "now"**: a balance query without the period no longer re-samples "now" on a month swipe
-  (a transaction dated later today starts counting at the next write / day change instead).
+Backward compatibility is off for now (STATUS): upgrades from older Fern versions need not work; Ivy import (backup and
+CSV) must.
+
+- **D1 indexes: add to the schema** — `transactions` `(dateTime)`, `(accountId, dateTime)`, `(toAccountId, dateTime)`,
+  `(categoryId, dateTime)`, `(dueDate)`, `(loanRecordId)`, `(recurringRuleId)`; `tags_association(associatedId)`.
+  Batch 1.
+- **D2 balance bug: fix** — only transfers count toward their target account; income / expense count once, in their
+  own account (a leftover `toAccountId` is ignored). `test/repositoryDataSets.ts` golden updated, with a test.
+- **D3 FlashList v2: after batch 3, only if scrolling is still heavy** on the device.
+- **D4 icon font: profile first** (after batches 1–3, release build).
+- **D5 Home balance: its own cached query** — no recompute on a month swipe; refreshes on writes, rate changes, resume
+  and day change.
+- **Legacy upgrade code: remove** — database file move, settings-key moves, legacy background-work cleanup, Room
+  bookkeeping (identity hash, `room_master_table`, migrations 1→130): a fresh install creates the current schema.
+  Batch 4 (with the start-time items).
 
 Not findings (checked): R8 is on (`android.enableMinifyInReleaseBuilds=true` from the template); open path, WAL,
 covered-screen unsubscribe, multi-write transactions, Budgets / Categories / Planned loaders, theme context, zustand

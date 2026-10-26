@@ -24,6 +24,9 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 ## User decisions (fixed)
 
+- **No backward compatibility for now (user, 2026-10-26):** upgrades from older Fern versions need not work (the
+  user uninstalls, then installs the new version); schema, stored settings and migrations may change freely. What must
+  keep working: importing Ivy Wallet data (backup and CSV, Import screen). The user will say when upgrades matter again.
 - **Fern naming (user, 2026-10-26):** the other app's name appears only as the Import screen's source label
   (`ImportType.ORIGINAL_APP`, its Play id); its logo was removed (user, 2026-10-26: no old logo kept; the entry shows a
   neutral wallet glyph); the project lives in `/home/tanvir/fern-wallet`; the porting history is
@@ -111,7 +114,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 1. v1.6.1 tagged 2026-10-26 (the best-practices pass, batches 1–5; arm64-only APK): check that CI published the
    release (first run of the fixed APK certificate / permission check).
-2. Performance work (`docs/work-items/performance.md`): batches 1–4 proposed, decisions D1–D5 open; not started.
+2. Performance work (`docs/work-items/performance.md`): decisions made (D1–D5, legacy code removal); batch 1 next.
 3. The device check: the upgrade from v1.4.1 (data, settings, app lock, Drive, old-named backup restore from file
    and Drive) plus every "Not checked on a device yet" item under Open issues (batches 1–5: share sheet, error view,
    lock cover / secure window, native taps in lists, tabs, big imports, TalkBack, permissions, folder picker, Drive
