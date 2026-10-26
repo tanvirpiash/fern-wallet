@@ -37,7 +37,7 @@ import {
   type Account,
 } from '@fern/features/accounts/data/accounts';
 import { findAccount } from '@fern/features/accounts/logic/accounts';
-import { accountBalance, accountIncomeExpense, accountTransactions } from '@fern/features/accounts/logic/balance';
+import { accountBalance, accountTransactions, incomeExpenseOf } from '@fern/features/accounts/logic/balance';
 import { findAllCategories, findCategory, type Category } from '@fern/features/categories/logic/categories';
 import { findFirst as findSettings } from '@fern/features/settings/data/settings';
 import { itemsWithDateDividers } from './history';
@@ -187,14 +187,9 @@ async function forAccount(common: Common, accountId: string): Promise<Detail> {
     balanceBaseCurrency = exchanged?.toNumber() ?? null;
   }
 
-  const incomeExpense = await accountIncomeExpense(
-    validAccount.id,
-    toClosedRange(range),
-    common.treatTransfersAsIncomeExpense,
-  );
-
   // Kotlin quirk: `AccTrnsAct` reads the transactions without their tags, so the history shows none
   const trns = await accountTransactions(initialAccount.id, toClosedRange(range));
+  const incomeExpense = incomeExpenseOf(trns, validAccount.id, common.treatTransfersAsIncomeExpense);
   const history = await itemsWithDateDividers(
     trns.map((it) => transactionItem(it)),
     baseCurrency,

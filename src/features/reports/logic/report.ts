@@ -18,14 +18,14 @@ import {
 import type { Account } from '@fern/features/accounts/data/accounts';
 import { findByAllAssociatedIdForTagId } from '@fern/features/tags/data/tags';
 import {
-  findAll as findAllTransactionRows,
+  findByIdsChunked as findTransactionRowsByIds,
   type Transaction as TransactionRow,
   TransactionType,
 } from '@fern/features/transactions/data/transactions';
 import {
   allTransactionTagIds,
-  findAllTransactions,
   findTransactionsByIds,
+  findTransactionsWithTimeBetween,
   transactionTagIds,
   type Transaction,
 } from '@fern/features/transactions/logic/transactionRules';
@@ -39,7 +39,14 @@ import {
 import { toLowerCaseLocal } from '@fern/core/text';
 import type { ReportFilter } from './reportFilter';
 import { nowInstant } from '@fern/core/time/clock';
-import { type FromToTimeRange, isDueOverdue, isDueUpcoming, rangeContains } from '@fern/core/time/period';
+import {
+  type FromToTimeRange,
+  isDueOverdue,
+  isDueUpcoming,
+  rangeContains,
+  rangeFrom,
+  rangeTo,
+} from '@fern/core/time/period';
 
 export type { IncomeExpenseTransferPair };
 
@@ -120,8 +127,8 @@ async function matchingTransactions(query: ReportQuery, missing?: MissingRates):
     transactions = await findTransactionsByIds(ids);
     tagIds = await transactionTagIds(ids);
   } else {
-    // Kotlin `findAll` (with the tag ids of every association)
-    transactions = await findAllTransactions();
+    // Kotlin `findAll` (with the tag ids of every association), the period in SQL instead of in memory
+    transactions = range != null ? await findTransactionsWithTimeBetween(rangeFrom(range), rangeTo(range)) : [];
     tagIds = await allTransactionTagIds();
   }
   // Kotlin loads the excluded-tag transactions to get their ids; only ids of loaded transactions can match anyway
@@ -183,7 +190,7 @@ export async function filterReportTransactions(query: ReportQuery): Promise<Tran
 /** The matching transactions as table rows, in the same order (the CSV export's input). */
 export async function filterReportTransactionRows(query: ReportQuery): Promise<TransactionRow[]> {
   const matching = await filterReportTransactions(query);
-  const rows = new Map((await findAllTransactionRows()).map((it) => [it.id, it]));
+  const rows = new Map((await findTransactionRowsByIds(matching.map((it) => it.id))).map((it) => [it.id, it]));
   return matching.flatMap((it) => rows.get(it.id) ?? []);
 }
 

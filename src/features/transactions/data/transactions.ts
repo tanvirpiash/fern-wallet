@@ -177,6 +177,26 @@ export async function findAll(db: Db = appDb): Promise<Transaction[]> {
   return findMany(db, 'SELECT * FROM transactions WHERE isDeleted = 0 ORDER BY dateTime DESC, dueDate ASC, rowid');
 }
 
+/** `findAll` limited to the rows whose time (`dateTime`, else `dueDate`) is in the range, both ends included. */
+export async function findAllWithTimeBetween(
+  startDate: Instant,
+  endDate: Instant,
+  db: Db = appDb,
+): Promise<Transaction[]> {
+  return findMany(
+    db,
+    'SELECT * FROM transactions WHERE isDeleted = 0 AND ((dateTime >= :startDate AND dateTime <= :endDate) OR (dateTime IS NULL AND dueDate >= :startDate AND dueDate <= :endDate)) ORDER BY dateTime DESC, dueDate ASC, rowid',
+    between(startDate, endDate),
+  );
+}
+
+/** `findByIds` for any number of ids (in chunks: one bound parameter per id). */
+export async function findByIdsChunked(ids: readonly string[], db: Db = appDb): Promise<Transaction[]> {
+  const out: Transaction[] = [];
+  for (let i = 0; i < ids.length; i += 500) out.push(...(await findByIds(ids.slice(i, i + 500), db)));
+  return out;
+}
+
 /** @deprecated legacy */
 export async function findAll_LIMIT_1(db: Db = appDb): Promise<Transaction[]> {
   return findMany(db, 'SELECT * FROM transactions WHERE isDeleted = 0 LIMIT 1');
@@ -313,7 +333,8 @@ export async function findAllUnspecifiedAndTypeAndBetween(
   );
 }
 
-export async function findAllToAccountAndBetween(
+/** The transfers to the account dated in the range (a leftover `toAccountId` on another type doesn't count). */
+export async function findAllTransfersToAccountAndBetween(
   toAccountId: string,
   startDate: Instant,
   endDate: Instant,
@@ -321,7 +342,7 @@ export async function findAllToAccountAndBetween(
 ): Promise<Transaction[]> {
   return findMany(
     db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND toAccountId = :toAccountId AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid',
+    "SELECT * FROM transactions WHERE isDeleted = 0 AND type = 'TRANSFER' AND toAccountId = :toAccountId AND dateTime >= :startDate AND dateTime <= :endDate ORDER BY dateTime DESC, rowid",
     { toAccountId, ...between(startDate, endDate) },
   );
 }

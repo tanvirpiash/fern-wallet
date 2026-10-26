@@ -65,13 +65,6 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > invalid
   "all findAllDueToBetweenByCategory missing": [],
   "all findAllDueToBetweenByCategory ok": [],
   "all findAllDueToBetweenByCategoryUnspecified": [],
-  "all findAllToAccountAndBetween blankName": [],
-  "all findAllToAccountAndBetween deleted": [],
-  "all findAllToAccountAndBetween none": [],
-  "all findAllToAccountAndBetween other": [
-    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
-  ],
-  "all findAllToAccountAndBetween usd": [],
   "all findAllUnspecifiedAndBetween": [
     "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
     "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
@@ -83,6 +76,13 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > invalid
   "all findAllUnspecifiedAndTypeAndBetween TRANSFER": [
     "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
   ],
+  "all findTransfersToAccountAndBetween blankName": [],
+  "all findTransfersToAccountAndBetween deleted": [],
+  "all findTransfersToAccountAndBetween none": [],
+  "all findTransfersToAccountAndBetween other": [
+    "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findTransfersToAccountAndBetween usd": [],
   "findAll": [
     "ok EXPENSE 5 usd at=2022-05-10T10:00:00Z due=- synced=true",
     "validTransfer TRANSFER 10 usd->other 10 at=2022-05-10T10:00:00Z due=- synced=true",
@@ -206,15 +206,15 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > invalid
   "narrow findAllDueToBetweenByCategory missing": [],
   "narrow findAllDueToBetweenByCategory ok": [],
   "narrow findAllDueToBetweenByCategoryUnspecified": [],
-  "narrow findAllToAccountAndBetween blankName": [],
-  "narrow findAllToAccountAndBetween deleted": [],
-  "narrow findAllToAccountAndBetween none": [],
-  "narrow findAllToAccountAndBetween other": [],
-  "narrow findAllToAccountAndBetween usd": [],
   "narrow findAllUnspecifiedAndBetween": [],
   "narrow findAllUnspecifiedAndTypeAndBetween EXPENSE": [],
   "narrow findAllUnspecifiedAndTypeAndBetween INCOME": [],
   "narrow findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+  "narrow findTransfersToAccountAndBetween blankName": [],
+  "narrow findTransfersToAccountAndBetween deleted": [],
+  "narrow findTransfersToAccountAndBetween none": [],
+  "narrow findTransfersToAccountAndBetween other": [],
+  "narrow findTransfersToAccountAndBetween usd": [],
 }
 `;
 
@@ -297,19 +297,6 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > multi-c
     "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
     "t08 INCOME 41 none at=- due=2022-04-01T00:00:00Z rule=rule1 synced=true",
   ],
-  "all findAllToAccountAndBetween blank": [
-    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
-  ],
-  "all findAllToAccountAndBetween eur": [
-    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
-  ],
-  "all findAllToAccountAndBetween gbp": [
-    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
-  ],
-  "all findAllToAccountAndBetween none": [
-    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
-  ],
-  "all findAllToAccountAndBetween usd": [],
   "all findAllUnspecifiedAndBetween": [
     "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
     "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
@@ -334,6 +321,19 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > multi-c
     "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
     "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
   ],
+  "all findTransfersToAccountAndBetween blank": [
+    "t06 TRANSFER 30 none->blank 30 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findTransfersToAccountAndBetween eur": [
+    "t03 TRANSFER 100 usd->eur 92.3 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findTransfersToAccountAndBetween gbp": [
+    "t04 TRANSFER 50 eur->gbp 50 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findTransfersToAccountAndBetween none": [
+    "t05 TRANSFER 20 gbp->none 20 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findTransfersToAccountAndBetween usd": [],
   "findAll": [
     "t12 EXPENSE 0.30000000000000004 eur at=2023-01-01T00:00:00Z due=- synced=true",
     "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
@@ -518,11 +518,6 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > multi-c
   "narrow findAllDueToBetweenByCategory food": [],
   "narrow findAllDueToBetweenByCategory missing": [],
   "narrow findAllDueToBetweenByCategoryUnspecified": [],
-  "narrow findAllToAccountAndBetween blank": [],
-  "narrow findAllToAccountAndBetween eur": [],
-  "narrow findAllToAccountAndBetween gbp": [],
-  "narrow findAllToAccountAndBetween none": [],
-  "narrow findAllToAccountAndBetween usd": [],
   "narrow findAllUnspecifiedAndBetween": [
     "t09 EXPENSE 42 blank at=2022-05-12T00:00:00Z due=- rule=rule2 paidFor=2022-05-01T00:00:00Z synced=true",
   ],
@@ -531,6 +526,11 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > multi-c
   ],
   "narrow findAllUnspecifiedAndTypeAndBetween INCOME": [],
   "narrow findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+  "narrow findTransfersToAccountAndBetween blank": [],
+  "narrow findTransfersToAccountAndBetween eur": [],
+  "narrow findTransfersToAccountAndBetween gbp": [],
+  "narrow findTransfersToAccountAndBetween none": [],
+  "narrow findTransfersToAccountAndBetween usd": [],
 }
 `;
 
@@ -551,7 +551,6 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > no sett
   "all findAllDueToBetweenByAccount none": [],
   "all findAllDueToBetweenByCategory missing": [],
   "all findAllDueToBetweenByCategoryUnspecified": [],
-  "all findAllToAccountAndBetween none": [],
   "all findAllUnspecifiedAndBetween": [
     "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
   ],
@@ -560,6 +559,7 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > no sett
   ],
   "all findAllUnspecifiedAndTypeAndBetween INCOME": [],
   "all findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+  "all findTransfersToAccountAndBetween none": [],
   "findAll": [
     "n1 EXPENSE 1 none at=2022-05-10T10:00:00Z due=- synced=true",
   ],
@@ -598,11 +598,11 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > no sett
   "narrow findAllDueToBetweenByAccount none": [],
   "narrow findAllDueToBetweenByCategory missing": [],
   "narrow findAllDueToBetweenByCategoryUnspecified": [],
-  "narrow findAllToAccountAndBetween none": [],
   "narrow findAllUnspecifiedAndBetween": [],
   "narrow findAllUnspecifiedAndTypeAndBetween EXPENSE": [],
   "narrow findAllUnspecifiedAndTypeAndBetween INCOME": [],
   "narrow findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+  "narrow findTransfersToAccountAndBetween none": [],
 }
 `;
 
@@ -654,10 +654,6 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > tagged 
   "all findAllDueToBetweenByCategoryUnspecified": [
     "tx4 EXPENSE 6 usd at=- due=2022-07-01T00:00:00Z synced=true",
   ],
-  "all findAllToAccountAndBetween eur": [
-    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
-  ],
-  "all findAllToAccountAndBetween usd": [],
   "all findAllUnspecifiedAndBetween": [
     "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
     "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
@@ -669,6 +665,10 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > tagged 
   "all findAllUnspecifiedAndTypeAndBetween TRANSFER": [
     "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
   ],
+  "all findTransfersToAccountAndBetween eur": [
+    "tx3 TRANSFER 5 usd->eur 4.5 at=2022-05-10T10:00:00Z due=- synced=true",
+  ],
+  "all findTransfersToAccountAndBetween usd": [],
   "findAll": [
     "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
     "tx1 EXPENSE 3 usd at=2022-05-10T10:00:00Z due=- cat=food synced=true",
@@ -782,8 +782,6 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > tagged 
   "narrow findAllDueToBetweenByCategory food": [],
   "narrow findAllDueToBetweenByCategory missing": [],
   "narrow findAllDueToBetweenByCategoryUnspecified": [],
-  "narrow findAllToAccountAndBetween eur": [],
-  "narrow findAllToAccountAndBetween usd": [],
   "narrow findAllUnspecifiedAndBetween": [
     "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
   ],
@@ -792,5 +790,7 @@ exports[`transaction rules (TransactionRepository / TransactionMapper) > tagged 
     "tx2 INCOME 4 eur at=2022-05-12T10:00:00Z due=- synced=true",
   ],
   "narrow findAllUnspecifiedAndTypeAndBetween TRANSFER": [],
+  "narrow findTransfersToAccountAndBetween eur": [],
+  "narrow findTransfersToAccountAndBetween usd": [],
 }
 `;

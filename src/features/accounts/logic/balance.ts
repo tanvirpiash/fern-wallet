@@ -30,7 +30,8 @@ import {
 import {
   accountsAndAmountRejection,
   findByAccountAndBetween,
-  findToAccountAndBetween,
+  findTransactionsBetween,
+  findTransfersToAccountAndBetween,
   TransactionType,
   type Transaction,
 } from '@fern/features/transactions/logic/transactionRules';
@@ -78,7 +79,7 @@ export async function accountBalances(db: Db = appDb): Promise<AccountBalances> 
   return balancesOf(rows, (id) => accounts.has(id));
 }
 
-/** Kotlin `AccTrnsAct`: the account's transactions dated in `range`, then the ones to it. */
+/** Kotlin `AccTrnsAct`: the account's transactions dated in `range`, then the transfers to it. */
 export async function accountTransactions(
   accountId: string,
   range: ClosedTimeRange,
@@ -86,7 +87,7 @@ export async function accountTransactions(
 ): Promise<Transaction[]> {
   return [
     ...(await findByAccountAndBetween(accountId, range.from, range.to, db)),
-    ...(await findToAccountAndBetween(accountId, range.from, range.to, db)),
+    ...(await findTransfersToAccountAndBetween(accountId, range.from, range.to, db)),
   ];
 }
 
@@ -109,7 +110,19 @@ export async function accountIncomeExpense(
   range: ClosedTimeRange | null = null,
   includeTransfersInCalc = false,
 ): Promise<IncomeExpensePair> {
-  const transactions = await accountTransactions(accountId, range ?? allTimeRange());
+  return incomeExpenseOf(
+    await accountTransactions(accountId, range ?? allTimeRange()),
+    accountId,
+    includeTransfersInCalc,
+  );
+}
+
+/** `accountIncomeExpense` of transactions already read (`accountTransactions`, or any rows that include them). */
+export function incomeExpenseOf(
+  transactions: readonly Transaction[],
+  accountId: string,
+  includeTransfersInCalc = false,
+): IncomeExpensePair {
   const own = (t: Transaction, type: TransactionType) => t.accountId === accountId && t.type === type;
   const income = Money.sum(transactions, (t) => (own(t, TransactionType.INCOME) ? trnValue(t) : Money.ZERO));
   const expense = Money.sum(transactions, (t) => (own(t, TransactionType.EXPENSE) ? trnValue(t) : Money.ZERO));
@@ -121,6 +134,22 @@ export async function accountIncomeExpense(
     income: income.plus(includeTransfersInCalc ? transferIncome : Money.ZERO),
     expense: expense.plus(includeTransfersInCalc ? transferExpense : Money.ZERO),
   };
+}
+
+/** The transactions of each account among `transactions` (its own, then the transfers to it), like `accountTransactions`. */
+function byAccount(transactions: readonly Transaction[]): (accountId: string) => Transaction[] {
+  const own = new Map<string, Transaction[]>();
+  const transfersTo = new Map<string, Transaction[]>();
+  const add = (map: Map<string, Transaction[]>, key: string, t: Transaction) => {
+    const list = map.get(key);
+    if (list != null) list.push(t);
+    else map.set(key, [t]);
+  };
+  for (const t of transactions) {
+    add(own, t.accountId, t);
+    if (t.type === TransactionType.TRANSFER && t.toAccountId != null) add(transfersTo, t.toAccountId, t);
+  }
+  return (accountId) => [...(own.get(accountId) ?? []), ...(transfersTo.get(accountId) ?? [])];
 }
 
 /** An account with its numbers (Kotlin `AccountData`). */
@@ -148,6 +177,8 @@ export async function accountsData(
   balances?: AccountBalances,
 ): Promise<AccountData[]> {
   const allBalances = balances ?? (await accountBalances());
+  // one read of the range for every account
+  const inRange = byAccount(await findTransactionsBetween(range.from, range.to));
   const result: AccountData[] = [];
   for (const account of accounts) {
     const balance = allBalances.get(account.id) ?? Money.ZERO;
@@ -157,7 +188,7 @@ export async function accountsData(
       balanceBaseCurrency = await exchange(data, balance);
       if (balanceBaseCurrency == null) await recordMissingRate(missing, data, balance);
     }
-    const { income, expense } = await accountIncomeExpense(account.id, range, includeTransfersInCalc);
+    const { income, expense } = incomeExpenseOf(inRange(account.id), account.id, includeTransfersInCalc);
     result.push({
       account,
       balance: balance.toNumber(),
@@ -215,8 +246,9 @@ export async function walletIncomeExpense(
 ): Promise<IncomeExpensePair> {
   let income = Money.ZERO;
   let expense = Money.ZERO;
+  const inRange = byAccount(await findTransactionsBetween(range.from, range.to));
   for (const account of accounts.filter((it) => it.includeInBalance)) {
-    const transactions = await accountTransactions(account.id, range);
+    const transactions = inRange(account.id);
     const own = (t: Transaction, type: TransactionType) => t.accountId === account.id && t.type === type;
     const accIncome = Money.sum(transactions, (t) => (own(t, TransactionType.INCOME) ? trnValue(t) : Money.ZERO));
     const accExpense = Money.sum(transactions, (t) => (own(t, TransactionType.EXPENSE) ? trnValue(t) : Money.ZERO));

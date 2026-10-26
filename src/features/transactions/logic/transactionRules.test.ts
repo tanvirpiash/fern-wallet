@@ -27,7 +27,7 @@ import {
   findIncomeByAccount,
   findLoanRecordTransaction,
   findLoanTransaction,
-  findToAccountAndBetween,
+  findTransfersToAccountAndBetween,
   findTransaction,
   findTransactionsBetween,
   findTransactionsByIds,
@@ -101,7 +101,9 @@ describe('transaction rules (TransactionRepository / TransactionMapper)', () => 
         }
         for (const { id } of set.accounts) {
           reads[`${name} findAllByAccountAndBetween ${id}`] = lines(await findByAccountAndBetween(id, from, to));
-          reads[`${name} findAllToAccountAndBetween ${id}`] = lines(await findToAccountAndBetween(id, from, to));
+          reads[`${name} findTransfersToAccountAndBetween ${id}`] = lines(
+            await findTransfersToAccountAndBetween(id, from, to),
+          );
           reads[`${name} findAllDueToBetweenByAccount ${id}`] = lines(await findDueBetweenByAccount(from, to, id));
         }
         for (const { id } of [...set.categories, { id: 'missing' }]) {

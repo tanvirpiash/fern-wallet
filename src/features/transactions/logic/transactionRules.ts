@@ -123,6 +123,11 @@ export async function findAllTransactions(): Promise<Transaction[]> {
   return mapRows(await transactions.findAll());
 }
 
+/** `findAllTransactions` whose time (`dateTime`, else `dueDate`) is in the range, both ends included. */
+export async function findTransactionsWithTimeBetween(from: Instant, to: Instant): Promise<Transaction[]> {
+  return mapRows(await transactions.findAllWithTimeBetween(from, to));
+}
+
 export async function findTransaction(id: string): Promise<Transaction | null> {
   return mapRow(await transactions.findById(id));
 }
@@ -161,13 +166,14 @@ export async function findByAccountAndBetween(
   return mapRows(await transactions.findAllByAccountAndBetween(accountId, startDate, endDate, db), db);
 }
 
-export async function findToAccountAndBetween(
+/** The transfers to the account dated in the range. */
+export async function findTransfersToAccountAndBetween(
   toAccountId: string,
   startDate: Instant,
   endDate: Instant,
   db: Db = appDb,
 ): Promise<Transaction[]> {
-  return mapRows(await transactions.findAllToAccountAndBetween(toAccountId, startDate, endDate, db), db);
+  return mapRows(await transactions.findAllTransfersToAccountAndBetween(toAccountId, startDate, endDate, db), db);
 }
 
 export async function findDueBetween(startDate: Instant, endDate: Instant): Promise<Transaction[]> {

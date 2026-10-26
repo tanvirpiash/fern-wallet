@@ -136,7 +136,7 @@ describe('transactions data', () => {
         't7',
       ]);
       expect(ids(await transactions.findAllUnspecifiedAndTypeAndBetween(EXPENSE, at(0), at(9000)))).toEqual(['t8']);
-      expect(ids(await transactions.findAllToAccountAndBetween('acc2', at(0), at(9000)))).toEqual(['t3']);
+      expect(ids(await transactions.findAllTransfersToAccountAndBetween('acc2', at(0), at(9000)))).toEqual(['t3']);
       expect(ids(await transactions.findAllBetweenAndType(at(0), at(9000), INCOME))).toEqual(['t2', 't7']);
       expect(ids(await transactions.findAllBetweenAndRecurringRuleId(at(0), at(9000), 'rr'))).toEqual(['t7']);
     });
