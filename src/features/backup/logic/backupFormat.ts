@@ -288,7 +288,7 @@ export function normalizeUuid(text: string): string {
   const widths = [8, 4, 4, 4, 12];
   return text
     .split('-')
-    .map((part, i) => part.padStart(widths[i], '0'))
+    .map((part, i) => part.padStart(widths[i]!, '0'))
     .join('-')
     .toLowerCase();
 }

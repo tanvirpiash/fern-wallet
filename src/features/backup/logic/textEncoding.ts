@@ -25,7 +25,7 @@ function decodeUtf16(bytes: Uint8Array, start: number, littleEndian: boolean): s
   const codes: number[] = [];
   let i = start;
   for (; i + 1 < bytes.length; i += 2) {
-    codes.push(littleEndian ? bytes[i] | (bytes[i + 1] << 8) : (bytes[i] << 8) | bytes[i + 1]);
+    codes.push(littleEndian ? bytes[i]! | (bytes[i + 1]! << 8) : (bytes[i]! << 8) | bytes[i + 1]!);
     if (codes.length >= 8192) {
       out += String.fromCharCode(...codes);
       codes.length = 0;
@@ -58,31 +58,31 @@ function decodeUtf8(bytes: Uint8Array): string {
   let out = '';
   let i = 0;
   while (i < bytes.length) {
-    const b = bytes[i];
+    const b = bytes[i]!;
     let cp = 0xfffd;
     let n = 1;
     if (b < 0x80) cp = b;
-    else if (b >= 0xc2 && b < 0xe0 && i + 1 < bytes.length && (bytes[i + 1] & 0xc0) === 0x80) {
-      cp = ((b & 0x1f) << 6) | (bytes[i + 1] & 0x3f);
+    else if (b >= 0xc2 && b < 0xe0 && i + 1 < bytes.length && (bytes[i + 1]! & 0xc0) === 0x80) {
+      cp = ((b & 0x1f) << 6) | (bytes[i + 1]! & 0x3f);
       n = 2;
     } else if (
       b >= 0xe0 &&
       b < 0xf0 &&
       i + 2 < bytes.length &&
-      (bytes[i + 1] & 0xc0) === 0x80 &&
-      (bytes[i + 2] & 0xc0) === 0x80
+      (bytes[i + 1]! & 0xc0) === 0x80 &&
+      (bytes[i + 2]! & 0xc0) === 0x80
     ) {
-      cp = ((b & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f);
+      cp = ((b & 0x0f) << 12) | ((bytes[i + 1]! & 0x3f) << 6) | (bytes[i + 2]! & 0x3f);
       n = 3;
     } else if (
       b >= 0xf0 &&
       b < 0xf5 &&
       i + 3 < bytes.length &&
-      (bytes[i + 1] & 0xc0) === 0x80 &&
-      (bytes[i + 2] & 0xc0) === 0x80 &&
-      (bytes[i + 3] & 0xc0) === 0x80
+      (bytes[i + 1]! & 0xc0) === 0x80 &&
+      (bytes[i + 2]! & 0xc0) === 0x80 &&
+      (bytes[i + 3]! & 0xc0) === 0x80
     ) {
-      cp = ((b & 0x07) << 18) | ((bytes[i + 1] & 0x3f) << 12) | ((bytes[i + 2] & 0x3f) << 6) | (bytes[i + 3] & 0x3f);
+      cp = ((b & 0x07) << 18) | ((bytes[i + 1]! & 0x3f) << 12) | ((bytes[i + 2]! & 0x3f) << 6) | (bytes[i + 3]! & 0x3f);
       n = 4;
     }
     out += String.fromCodePoint(cp);

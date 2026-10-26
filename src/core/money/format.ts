@@ -71,7 +71,7 @@ function decimalFormat(
     if (Number.isNaN(value)) return 'NaN';
     if (!Number.isFinite(value)) return (value < 0 ? '-' : '') + '∞';
   }
-  const [intPattern, fracPattern = ''] = pattern.split('.');
+  const [intPattern = '', fracPattern = ''] = pattern.split('.');
   const lastComma = intPattern.lastIndexOf(',');
   const groupingSize = lastComma >= 0 ? intPattern.length - lastComma - 1 : 0;
   const minInt = (intPattern.match(/0/g) ?? []).length;
@@ -81,7 +81,7 @@ function decimalFormat(
   let d = value instanceof Decimal ? value : new Decimal(value);
   const negative = d.isNegative();
   d = d.abs().toDecimalPlaces(maxFrac, rounding);
-  let [intStr, fracStr = ''] = d.toFixed(maxFrac).split('.');
+  let [intStr = '', fracStr = ''] = d.toFixed(maxFrac).split('.');
   while (fracStr.length > minFrac && fracStr.endsWith('0')) fracStr = fracStr.slice(0, -1);
   intStr = intStr.replace(/^0+/, '');
   if (intStr.length < minInt) intStr = intStr.padStart(minInt, '0');

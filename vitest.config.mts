@@ -52,7 +52,7 @@ export default defineConfig({
       { find: /^expo-task-manager$/, replacement: stub('expo-task-manager.ts') },
       { find: /^expo-notifications$/, replacement: stub('expo-notifications.ts') },
       {
-        find: /^expo-(haptics|intent-launcher|screen-capture|sharing|store-review|document-picker)$/,
+        find: /^expo-(haptics|screen-capture|sharing|document-picker)$/,
         replacement: stub('expo-misc.ts'),
       },
       { find: /^expo-(status-bar|navigation-bar|font|splash-screen)$/, replacement: stub('expo-ui.ts') },

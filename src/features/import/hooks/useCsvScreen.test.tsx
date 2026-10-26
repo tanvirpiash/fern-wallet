@@ -73,21 +73,21 @@ describe('useCsvScreen', () => {
     await pick(screen, readCsvResource('manual.csv'));
     expect(screen.current().columns?.values[0]).toBe('When');
     expect(screen.current().csv).toHaveLength(9);
-    expect(screen.current().csv?.[1].values[10]).toBe('morning');
+    expect(screen.current().csv?.[1]?.values[10]).toBe('morning');
   });
 
   it('a file with fewer than 3 columns is read again as ";"-separated', async () => {
     const screen = await render(false);
     await pick(screen, 'date;amount;account\n15/01/2023;1,5;Cash\n');
     expect(screen.current().columns?.values).toEqual(['date', 'amount', 'account']);
-    expect(screen.current().csv?.[1].values).toEqual(['15/01/2023', '1 5', 'Cash']);
+    expect(screen.current().csv?.[1]?.values).toEqual(['15/01/2023', '1 5', 'Cash']);
   });
 
   it('a tab-separated file is read with tabs (commas in values kept)', async () => {
     const screen = await render(false);
     await pick(screen, 'date\tamount\taccount\tnote\n15/01/2023\t1,5\tCash\tmilk, eggs\n');
     expect(screen.current().columns?.values).toEqual(['date', 'amount', 'account', 'note']);
-    expect(screen.current().csv?.[1].values).toEqual(['15/01/2023', '1,5', 'Cash', 'milk, eggs']);
+    expect(screen.current().csv?.[1]?.values).toEqual(['15/01/2023', '1,5', 'Cash', 'milk, eggs']);
   });
 
   it('mapping columns updates their status; continue needs account, amount, type and date', async () => {

@@ -37,6 +37,8 @@ export const PrefKey = {
   onboardingStep: 'onboarding_step',
   /** Fern only: the notification permission prompt was shown once (`requestNotificationPermission`) */
   notificationPermissionAsked: 'notification_permission_asked',
+  /** Fern only: the folder the last export / backup was saved in (a SAF tree URI; the folder picker starts there) */
+  lastExportFolder: 'last_export_folder',
 } as const;
 
 export class PrefTypeError extends Error {

@@ -1452,8 +1452,8 @@ export function itemGlyphName(iconName: string | null): ItemGlyphName | null {
     const glyph = name.slice(LUCIDE_ICON_PREFIX.length);
     return has(ITEM_GLYPHS, glyph) ? glyph : null;
   }
-  if (has(CUSTOM_ICON_GLYPHS, name)) return CUSTOM_ICON_GLYPHS[name];
-  if (has(VUE_ICON_GLYPHS, name)) return VUE_ICON_GLYPHS[name];
+  if (has(CUSTOM_ICON_GLYPHS, name)) return CUSTOM_ICON_GLYPHS[name]!;
+  if (has(VUE_ICON_GLYPHS, name)) return VUE_ICON_GLYPHS[name]!;
   return null;
 }
 

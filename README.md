@@ -143,11 +143,16 @@ A `DEVELOPER_ERROR` from sign-in means the package name or SHA-1 isn't registere
 `.github/workflows/ci.yml` runs on pushes to `master`/`main`, on `v*` tags, on pull requests, and
 manually. It has three jobs:
 
-1. **checks** (bun 1.4.2, Node 24 as runtime): `bun install --frozen-lockfile`, then `typecheck`, `lint`, `format:check` and `test`.
+1. **checks** (bun 1.4.2, Node 24 as runtime): `bun install --frozen-lockfile`, then `typecheck`, `lint`, `format:check`,
+   `test`, `expo-doctor` and `expo install --check`.
 2. **android** (JDK 17 Temurin, the Android SDK preinstalled on the runner): runs `expo prebuild`, then
    `./gradlew assembleRelease` (ABIs `arm64-v8a` and `x86_64`), and uploads the APK as a workflow
-   artifact (kept 30 days). The artifact name says whether it's `signed` or `debugkey`.
+   artifact (kept 30 days). The artifact name says whether it's `signed` or `debugkey`. Before the upload it checks
+   the APK: its certificate SHA-1 must be the release key's (or the debug key's without the secrets), and it must not
+   request a permission `app.json` blocks (`android.blockedPermissions`).
 3. **release** (tags only): publishes a GitHub Release with the APK attached.
+
+Third-party actions are pinned to commit SHAs, with the version in a comment; update both together.
 
 ### Publishing a release
 

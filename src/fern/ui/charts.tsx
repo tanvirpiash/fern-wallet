@@ -87,8 +87,9 @@ export function Donut({
     : undefined;
 
   const arcs = visible.map((s, i) => {
+    const sweep = sweeps[i]!;
     const start = -Math.PI / 2 + sweeps.slice(0, i).reduce((a, b) => a + b, 0);
-    return { s, a0: start + gap / 2, a1: start + sweeps[i] - gap / 2, sweep: sweeps[i] };
+    return { s, a0: start + gap / 2, a1: start + sweep - gap / 2, sweep };
   });
 
   return (

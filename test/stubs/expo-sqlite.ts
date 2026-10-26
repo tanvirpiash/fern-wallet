@@ -122,7 +122,7 @@ type ExecuteResult<T> = SQLiteRunResult & {
 function executeResult<T>(rows: T[], result: SQLiteRunResult): ExecuteResult<T> {
   let i = 0;
   const next = (): IteratorResult<T> =>
-    i < rows.length ? { value: rows[i++], done: false } : { value: undefined, done: true };
+    i < rows.length ? { value: rows[i++]!, done: false } : { value: undefined, done: true };
   const self: ExecuteResult<T> = {
     ...result,
     next,

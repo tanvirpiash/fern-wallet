@@ -156,8 +156,8 @@ function readBackupZip(bytes: Uint8Array, onProgress: BackupProgress): string | 
   const jsonFiles = Array.from(topLevel).filter(([name]) => hasJsonExtension(name));
   onProgress(0.1);
   if (jsonFiles.length !== 1) throw new Error("Didn't unzip exactly one file.");
-  const [name, isFolder] = jsonFiles[0];
-  return isFolder ? null : decodeBackupText(entries[name]);
+  const [name, isFolder] = jsonFiles[0]!;
+  return isFolder ? null : decodeBackupText(entries[name]!);
 }
 
 /**

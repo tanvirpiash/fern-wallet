@@ -17,7 +17,7 @@ import { formatFixed } from '@fern/core/money/format';
 import { Instant } from '@js-joda/core';
 import { zone } from '@fern/core/time/clock';
 import { readDriveBackupSettings } from '../data/driveBackupPrefs';
-import { authorizationFromConsent, authorize, requestConsent } from '../data/googleAuth';
+import { authorizationFromConsent, authorize, requestConsent, signOut } from '../data/googleAuth';
 import {
   backup,
   disconnect,
@@ -142,25 +142,31 @@ export function useDriveBackupScreen(launchedFromOnboarding = false) {
     if (!result.ok) handleError(result.error);
   };
 
-  /** Google's consent UI (not busy while it's open), then the token it granted. */
+  /**
+   * Google's consent UI (not busy while it's open), then the token it granted. Asked once per tap: an account that
+   * signed in without allowing Drive access is signed out, so the next Connect starts again at the account chooser
+   * (asking again at once reopened the UI until the user cancelled, or looped without UI).
+   */
   const askConsent = async (): Promise<void> => {
     const consent = await requestConsent();
     if (!consent.granted) {
       showToast(t('drive_backup_connect_cancelled'));
       return;
     }
-    const needsConsent = await launchBusy(async () => {
+    await launchBusy(async () => {
       try {
         const token = await authorizationFromConsent(consent.response);
-        if (token == null) return true;
+        if (token == null) {
+          await signOut();
+          showToast(t('drive_backup_connect_cancelled'));
+          return;
+        }
         await completeAuthorization(token);
       } catch (e) {
         console.error('[drive] Google Drive consent failed', e);
         showToast(t('drive_backup_connect_cancelled'));
       }
-      return false;
     });
-    if (needsConsent === true) await askConsent();
   };
 
   const connect = async (): Promise<void> => {

@@ -113,7 +113,7 @@ function decimalSeparatorIndex(seps: readonly SeparatorKind[], groups: readonly 
   if (count('.') > 0 && count(',') > 0) {
     const decimal = Math.max(last('.'), last(','));
     // the decimal separator occurs once and comes last
-    return count(seps[decimal]) === 1 && decimal === seps.length - 1 ? decimal : undefined;
+    return count(seps[decimal]!) === 1 && decimal === seps.length - 1 ? decimal : undefined;
   }
   const kind: SeparatorKind = count('.') > 0 ? '.' : count(',') > 0 ? ',' : ' ';
   // spaces / apostrophes group when there is a '.' or ','
@@ -313,7 +313,7 @@ export function parseDescription(value: string, _metadata: void): string | null 
 export function extractValue<M>(self: CsvRow, mapping: ColumnMapping<M>): string {
   // NOTE(port): Kotlin `values[mapping.index]` throws (→ "") when the index is out of bounds.
   const index = mapping.index;
-  return index >= 0 && index < self.values.length ? self.values[index] : '';
+  return self.values[index] ?? '';
 }
 
 // region Util

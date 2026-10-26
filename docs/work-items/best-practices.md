@@ -77,18 +77,31 @@ the items here. Device-only checks go to STATUS "Open issues". User decisions in
 
 ## Batch 5 — config, deps, CI, types
 
-- [ ] `blockedPermissions`: storage/media permissions from expo-file-system / expo-screen-capture,
-      `DETECT_SCREEN_CAPTURE`, `USE_FINGERPRINT`; drop redundant entries.
-- [ ] Unused deps: `expo-clipboard`, `expo-intent-launcher`, `expo-web-browser`, `react-dom` (keep `expo-navigation-bar`
-      if batch 1 uses it); `expo-status-bar` plugin entry without props.
-- [ ] `withFernAndroid.js`: throw when a signing regex doesn't match; CI checks the APK certificate SHA-1.
-- [ ] CI: run `expo-doctor` + `expo install --check`; pin third-party actions to SHAs.
-- [ ] Typed routes (or a test mapping `Routes` to route files); `noUncheckedIndexedAccess`; `lib` without `dom`.
-- [ ] `.value` → `.get()/.set()` in worklets (consistency).
-- [ ] Drive auto-backup "retried by the system" comment is wrong (expo-background-task ignores the result).
-- [ ] Reminder refresh task needs network (shared worker) → STATUS open issue.
-- [ ] SAF folder grants accumulate (one persisted grant per export).
-- [ ] Drive consent retry unbounded when the scope isn't granted.
+- [x] `blockedPermissions`: storage / media permissions (Expo template, expo-file-system, expo-screen-capture) and
+      `DETECT_SCREEN_CAPTURE` (only `preventScreenCaptureAsync` is used) blocked; the `permissions` list removed (every
+      entry came from a module: notifications, local-authentication, haptics, WorkManager, the template).
+      **`USE_FINGERPRINT` kept:** minSdk is 28, and androidx.biometric checks / falls back to `FingerprintManager` on
+      Android 9, which needs it (a normal install-time permission, no prompt).
+- [x] Unused deps removed: `expo-clipboard`, `expo-intent-launcher`, `expo-web-browser` (+ its plugin entry),
+      `react-dom` (only optional web peers want it); `expo-status-bar` plugin entry without props (a no-op) removed;
+      test stubs for intent-launcher / store-review removed.
+- [x] `withFernAndroid.js`: every signing rewrite throws when its pattern doesn't match (checked against the SDK 58
+      template); CI checks the APK certificate SHA-1 (release key, or the debug key without secrets) and that no
+      blocked permission is requested.
+- [x] CI: `expo-doctor` + `expo install --check` in the checks job; every action pinned to a commit SHA (version in a
+      comment).
+- [x] Typed routes → `test/routeFiles.test.ts` (every route has its file and vice versa, argument routes read
+      `useScreen()`, the root layout lists every screen so none escapes the gates; typed routes' types only exist
+      after `expo start`); `noUncheckedIndexedAccess` on (133 sites); `lib: ["ESNext"]` (no DOM types: the
+      Drive upload uses fflate's `strToU8`, RN's own `BodyInit_`).
+- [x] `.value` → `.get()/.set()` (the last ones, `overlays.tsx`); convention in `docs/EXPO_NATIVE.md`.
+- [x] Drive auto-backup comments fixed: expo-background-task waits only for network (no battery constraint) and
+      ignores the result (no retry before the next daily run).
+- [x] Reminder refresh runs in the same network-constrained worker → STATUS open issue.
+- [x] SAF folder grants: the folder picker opens in the last picked folder (`PrefKey.lastExportFolder`, not backed
+      up), so re-picking it reuses one grant (expo-file-system has no API to release a grant).
+- [x] Drive consent asked once per tap: an account that signs in without the Drive scope is signed out (the old
+      recursion re-opened the UI until cancelled, or looped without UI — the test worker crashed on the old code).
 
 ## User decisions (2026-10-26) — in batch 1
 

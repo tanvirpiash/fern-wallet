@@ -32,7 +32,7 @@ function tokenize(pattern: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   while (i < pattern.length) {
-    const c = pattern[i];
+    const c = pattern[i]!;
     if (c === "'") {
       let j = i + 1;
       let text = '';
@@ -45,7 +45,7 @@ function tokenize(pattern: string): Token[] {
           }
           break;
         }
-        text += pattern[j++];
+        text += pattern[j++]!;
       }
       tokens.push({ kind: 'literal', text: text.length === 0 && j === i + 1 ? "'" : text });
       i = j + 1;
@@ -105,7 +105,7 @@ function names(locale: Locale, kind: NameKind, width: 'long' | 'short' | 'narrow
       result = Array.from(
         { length: 12 },
         (_, m) =>
-          f.formatToParts(new Date(Date.UTC(2021, m, 15))).find((p) => p.type === 'month')?.value ?? standalone[m],
+          f.formatToParts(new Date(Date.UTC(2021, m, 15))).find((p) => p.type === 'month')?.value ?? standalone[m]!,
       );
     } else if (kind === 'monthStandalone') {
       const f = new Intl.DateTimeFormat(tag, { month: width, timeZone: 'UTC' });
@@ -163,15 +163,15 @@ function formatField(t: TemporalAccessor, letter: string, count: number, locale:
       const m = get(t, ChronoField.MONTH_OF_YEAR);
       if (count <= 2) return pad(m, count);
       const kind = letter === 'M' ? 'month' : 'monthStandalone';
-      if (count === 3) return names(locale, kind, 'short')[m - 1];
-      if (count === 4) return names(locale, kind, 'long')[m - 1];
-      return names(locale, kind, 'narrow')[m - 1];
+      if (count === 3) return names(locale, kind, 'short')[m - 1]!;
+      if (count === 4) return names(locale, kind, 'long')[m - 1]!;
+      return names(locale, kind, 'narrow')[m - 1]!;
     }
     case 'G': {
       const era = get(t, ChronoField.ERA);
-      if (count <= 3) return names(locale, 'era', 'short')[era];
-      if (count === 4) return names(locale, 'era', 'long')[era];
-      return names(locale, 'era', 'narrow')[era];
+      if (count <= 3) return names(locale, 'era', 'short')[era]!;
+      if (count === 4) return names(locale, 'era', 'long')[era]!;
+      return names(locale, 'era', 'narrow')[era]!;
     }
     case 'd':
       return pad(get(t, ChronoField.DAY_OF_MONTH), count);
@@ -182,12 +182,12 @@ function formatField(t: TemporalAccessor, letter: string, count: number, locale:
     case 'c': {
       const dow = get(t, ChronoField.DAY_OF_WEEK); // 1 = Monday
       if ((letter === 'e' || letter === 'c') && count <= 2) return pad(dow, count);
-      if (count <= 3) return names(locale, 'weekday', 'short')[dow - 1];
-      if (count === 4) return names(locale, 'weekday', 'long')[dow - 1];
-      return names(locale, 'weekday', 'narrow')[dow - 1];
+      if (count <= 3) return names(locale, 'weekday', 'short')[dow - 1]!;
+      if (count === 4) return names(locale, 'weekday', 'long')[dow - 1]!;
+      return names(locale, 'weekday', 'narrow')[dow - 1]!;
     }
     case 'a':
-      return names(locale, 'ampm', 'short')[get(t, ChronoField.AMPM_OF_DAY)];
+      return names(locale, 'ampm', 'short')[get(t, ChronoField.AMPM_OF_DAY)]!;
     case 'H':
       return pad(get(t, ChronoField.HOUR_OF_DAY), count);
     case 'k': {
@@ -315,7 +315,7 @@ class TextPrinterParser {
     if (context.isStrict()) return ~position;
     // Java: `numberPrinterParser().parse(...)` (appendValue(field, 1, 19, NORMAL)) — unsigned digits here.
     let end = position;
-    while (end < text.length && end - position < 19 && text[end] >= '0' && text[end] <= '9') end++;
+    while (end < text.length && end - position < 19 && text[end]! >= '0' && text[end]! <= '9') end++;
     if (end === position) return ~position;
     return context.setParsedField(this.field, Number(text.slice(position, end)), position, end);
   }

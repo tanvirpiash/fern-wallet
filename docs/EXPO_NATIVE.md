@@ -137,6 +137,7 @@ Shared tables live in the feature that owns them (`accounts`, `categories`, `tra
   `@fern/core/appContext` (`useAppContext((s) => s.selectedPeriod)` in components, `useAppContext.getState()` anywhere).
 
 ## Animations
+- Shared values are read and written with `.get()` / `.set()`, never `.value` (React Compiler friendly, one style).
 - **No Reanimated layout animations** (`entering=`, `exiting=`, `layout={…}`): on the emulator they sometimes never
   start and leave content at opacity 0 (CI walks runs 13/16/22). Use explicit shared values (`useSharedValue` +
   `withTiming`/`withSpring` + `useAnimatedStyle`) — for a mount fade use `FadeInView` from `@fern/fern/ui`.

@@ -209,16 +209,16 @@ async function createImportContext(
 
   /** `COLOR_PICKER_COLORS_FREE.getOrElse(index++) { index = 0; first }` (the next one is the first again) */
   const nextAccountColor = (): number => {
-    const index = newAccountColorIndex++;
-    if (index >= 0 && index < COLOR_PICKER_FREE_ARGB.length) return COLOR_PICKER_FREE_ARGB[index];
+    const color = COLOR_PICKER_FREE_ARGB[newAccountColorIndex++];
+    if (color != null) return color;
     newAccountColorIndex = 0;
-    return COLOR_PICKER_FREE_ARGB[0];
+    return COLOR_PICKER_FREE_ARGB[0]!;
   };
   const nextCategoryColor = (): number => {
-    const index = newCategoryColorIndex++;
-    if (index >= 0 && index < COLOR_PICKER_FREE_ARGB.length) return COLOR_PICKER_FREE_ARGB[index];
+    const color = COLOR_PICKER_FREE_ARGB[newCategoryColorIndex++];
+    if (color != null) return color;
     newCategoryColorIndex = 0;
-    return COLOR_PICKER_FREE_ARGB[0];
+    return COLOR_PICKER_FREE_ARGB[0]!;
   };
 
   return {
@@ -544,7 +544,7 @@ function mapDate(m: RowMapping, dateString: string | null, order: DayMonthOrder)
 
 /** `List<String>.extract(index)`: null for an unmapped or missing column. */
 function extract(row: readonly string[], index: number | null): string | null {
-  return index != null ? (index >= 0 && index < row.length ? row[index] : null) : null;
+  return index != null ? (row[index] ?? null) : null;
 }
 
 function toIntOrNullOrNull(s: string | null): number | null {

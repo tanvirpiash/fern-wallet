@@ -64,7 +64,7 @@ export function formatCsvNumber(value: number, currency: string): string {
   const decimals = decimalPlaces(currency);
   const decimal = new Decimal(value);
   const fixed = decimal.abs().toDecimalPlaces(decimals, Decimal.ROUND_HALF_EVEN).toFixed(decimals);
-  const [intPart, fracPart = ''] = fixed.split('.');
+  const [intPart = '', fracPart = ''] = fixed.split('.');
   const fraction = isCryptoCurrency(currency) ? fracPart.replace(/0+$/, '') : fracPart;
   const digits = intPart.replace(/^0+/, '') || '0';
   const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');

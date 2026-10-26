@@ -44,10 +44,10 @@ describe('time zone options', () => {
 
   it('sorts by the offset at that moment, then by id', () => {
     for (let i = 1; i < options.length; i++) {
-      const [a, b] = [options[i - 1], options[i]];
+      const [a, b] = [options[i - 1]!, options[i]!];
       expect(a.offsetSeconds < b.offsetSeconds || (a.offsetSeconds === b.offsetSeconds && a.id < b.id)).toBe(true);
     }
-    expect(options[0].offsetLabel).toBe('GMT-11');
+    expect(options[0]?.offsetLabel).toBe('GMT-11');
     expect(options.at(-1)?.id).toBe('Pacific/Kiritimati');
   });
 

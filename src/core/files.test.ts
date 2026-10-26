@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { t } from '@fern/core/i18n';
-import { shareFile } from './files';
+import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { createFile, shareFile } from './files';
 
 const toastModule = vi.hoisted(() => ({ showToast: vi.fn((_message: string) => undefined) }));
 vi.mock('@fern/core/toast', () => toastModule);
@@ -46,5 +47,44 @@ describe('shareFile', () => {
     vi.spyOn(Sharing, 'shareAsync').mockRejectedValue(new Error('no activity'));
     await shareFile({ uri: 'file:///data/cache/a.csv', name: 'a.csv' }, 'text/csv');
     expect(toastModule.showToast).toHaveBeenCalledWith(t('share_failed'));
+  });
+});
+
+describe('createFile', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    prefs.remove(PrefKey.lastExportFolder);
+  });
+
+  /** The user picks [folderUri] in Android's folder picker. */
+  function pickFolder(folderUri: string) {
+    const folder = {
+      uri: folderUri,
+      createFile: vi.fn((name: string, _mimeType: string) => ({ uri: `${folderUri}/document/${name}` })),
+    };
+    return vi.spyOn(Directory, 'pickDirectoryAsync').mockResolvedValue(folder as unknown as Directory);
+  }
+
+  it('opens the folder picker where the user saved last time (one lasting folder grant instead of one per folder)', async () => {
+    const downloads = 'content://com.android.externalstorage.documents/tree/primary%3ADownload';
+    const pick = pickFolder(downloads);
+
+    expect(await createFile('FernWalletBackup_1.zip', 'application/zip')).toEqual({
+      uri: `${downloads}/document/FernWalletBackup_1.zip`,
+      name: 'FernWalletBackup_1.zip',
+    });
+    expect(pick).toHaveBeenLastCalledWith(undefined);
+
+    await createFile('FernWalletBackup_2.zip', 'application/zip');
+    expect(pick).toHaveBeenLastCalledWith(downloads);
+  });
+
+  it('resolves null and keeps the last folder when the user cancels', async () => {
+    prefs.setString(PrefKey.lastExportFolder, 'content://tree/backups');
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(Directory, 'pickDirectoryAsync').mockRejectedValue(new Error('cancelled'));
+
+    expect(await createFile('a.csv', 'text/csv')).toBeNull();
+    expect(prefs.getString(PrefKey.lastExportFolder, null)).toBe('content://tree/backups');
   });
 });

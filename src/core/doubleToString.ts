@@ -9,7 +9,7 @@ export function doubleToString(value: number): string {
   if (Number.isInteger(value) && Math.abs(value) < 1e7) return value.toFixed(1);
   const abs = Math.abs(value);
   if (abs !== 0 && (abs < 1e-3 || abs >= 1e7)) {
-    const [m, e] = value.toExponential().split('e');
+    const [m = '', e = ''] = value.toExponential().split('e');
     const mant = m.includes('.') ? m : m + '.0';
     return `${mant}E${parseInt(e, 10)}`;
   }

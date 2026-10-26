@@ -95,7 +95,7 @@ describe('onboarding logic', () => {
   it('creates and edits accounts (with balance) and categories through the legacy creators', async () => {
     await initSettings(false, 'USD');
     expect(await hasAccounts()).toBe(false);
-    const [cash] = await accountSuggestions('USD');
+    const cash = (await accountSuggestions('USD'))[0]!;
     await createAccount({ ...cash, balance: 50 });
     expect(await hasAccounts()).toBe(true);
 
@@ -103,11 +103,11 @@ describe('onboarding logic', () => {
     expect(accounts.map((it) => [it.account.name, it.account.currency, it.account.color, it.balance])).toEqual([
       ['Cash', 'USD', ARGB_GREEN, 50],
     ]);
-    await editAccount({ ...accounts[0].account, name: 'Wallet' }, 20);
+    await editAccount({ ...accounts[0]!.account, name: 'Wallet' }, 20);
     accounts = await loadAccountsWithBalance();
     expect(accounts.map((it) => [it.account.name, it.balance])).toEqual([['Wallet', 20]]);
 
-    const [food] = await categorySuggestions();
+    const food = (await categorySuggestions())[0]!;
     await createCategory(food);
     expect((await loadCategories()).map((it) => it.name)).toEqual([food.name]);
   });

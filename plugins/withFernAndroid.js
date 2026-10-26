@@ -155,13 +155,25 @@ const withFernManifest = (config) =>
  */
 const SIGNING_MARKER = '// fern-signing';
 
+/**
+ * `text.replace(pattern, replacement)`, but throws when [pattern] doesn't match: a template change would otherwise
+ * build an APK signed with the wrong key (Drive sign-in and in-place updates break) without any error.
+ */
+function replaceOrThrow(text, pattern, replacement, what) {
+  if (!pattern.test(text)) {
+    throw new Error(`withFernAndroid: ${what} not found in android/app/build.gradle (the Expo template changed?)`);
+  }
+  return text.replace(pattern, replacement);
+}
+
 const withFernSigning = (config) =>
   withAppBuildGradle(config, (cfg) => {
     let gradle = cfg.modResults.contents;
     const suffix = debugSuffix();
     // Idempotent: prebuild without --clean re-applies mods to the already-modified file.
     if (gradle.includes(SIGNING_MARKER)) return cfg;
-    gradle = gradle.replace(
+    gradle = replaceOrThrow(
+      gradle,
       /signingConfigs\s*\{\s*debug\s*\{[^}]*\}/,
       `signingConfigs { ${SIGNING_MARKER}
         debug {
@@ -176,9 +188,11 @@ const withFernSigning = (config) =>
             keyAlias System.getenv('SIGNING_KEY_ALIAS')
             keyPassword System.getenv('SIGNING_KEY_PASSWORD')
         }`,
+      'signingConfigs { debug { … } }',
     );
     // The template signs `release` with the debug config; use the release config when secrets are present.
-    gradle = gradle.replace(
+    gradle = replaceOrThrow(
+      gradle,
       /(buildTypes\s*\{[\s\S]*?release\s*\{[^}]*?)signingConfig signingConfigs\.debug/,
       `$1if (System.getenv('SIGNING_STORE_PASSWORD')) {
                 signingConfig signingConfigs.release
@@ -186,13 +200,16 @@ const withFernSigning = (config) =>
                 logger.warn('Fern: SIGNING_STORE_PASSWORD not set, release build is signed with the debug key')
                 signingConfig signingConfigs.debug
             }`,
+      "the release build type's signingConfig",
     );
     if (suffix && !gradle.includes('applicationIdSuffix')) {
-      gradle = gradle.replace(
+      gradle = replaceOrThrow(
+        gradle,
         /buildTypes\s*\{\s*debug\s*\{/,
         `buildTypes {
         debug {
             applicationIdSuffix "${suffix}"`,
+        'buildTypes { debug {',
       );
     }
     cfg.modResults.contents = gradle;

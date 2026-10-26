@@ -37,7 +37,7 @@ function tryStatus(block: () => MappingStatus): MappingStatus {
 /** NOTE(port): Kotlin `values[index]` throws `IndexOutOfBoundsException` (e.g. unmapped index -1). */
 function valueAt(values: readonly string[], index: number): string {
   if (index < 0 || index >= values.length) throw new Error(`IndexOutOfBoundsException: Index ${index} out of bounds`);
-  return values[index];
+  return values[index]!;
 }
 
 /** NOTE(port): Kotlin `Any.toString()` — Doubles print as `1.0`, enums by name, java.time types by ISO text. */

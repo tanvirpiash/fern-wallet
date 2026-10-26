@@ -92,7 +92,7 @@ describe('useOnboardingScreen', () => {
 
     const eur = currencyInfo('EUR')!;
     await run(screen, () => screen.current().setBaseCurrency(eur), OnboardingStep.ACCOUNTS);
-    expect((await findSettings())[0].currency).toBe('EUR');
+    expect((await findSettings())[0]?.currency).toBe('EUR');
     expect(screen.current().currency.code).toBe('EUR');
     expect(screen.current().accounts).toEqual([]);
     expect(screen.current().accountSuggestions.map((it) => [it.name, it.currency])).toEqual([
@@ -102,13 +102,13 @@ describe('useOnboardingScreen', () => {
     ]);
 
     // a suggestion chip creates the account right away; the list follows the table
-    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]));
+    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]!));
     await vi.waitFor(() => expect(screen.current().accounts.map((it) => it.account.name)).toEqual(['Cash']));
 
     await run(screen, () => screen.current().onAddAccountsDone(), OnboardingStep.CATEGORIES);
     expect(screen.current().categories).toEqual([]);
     expect(screen.current().categorySuggestions.length).toBeGreaterThan(5);
-    await act(async () => screen.current().createCategory(screen.current().categorySuggestions[0]));
+    await act(async () => screen.current().createCategory(screen.current().categorySuggestions[0]!));
     await vi.waitFor(() => expect(screen.current().categories).toHaveLength(1));
     await run(screen, () => screen.current().back(), OnboardingStep.ACCOUNTS);
     await run(screen, () => screen.current().onAddAccountsDone(), OnboardingStep.CATEGORIES);
@@ -186,7 +186,7 @@ describe('useOnboardingScreen', () => {
     await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
     await run(screen, () => screen.current().startFresh(), OnboardingStep.CURRENCY);
     await run(screen, () => screen.current().setBaseCurrency(currencyInfo('EUR')!), OnboardingStep.ACCOUNTS);
-    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]));
+    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]!));
     await vi.waitFor(async () => expect((await findAccounts()).map((it) => it.name)).toEqual(['Cash']));
 
     screen = await restart();
@@ -212,7 +212,7 @@ describe('useOnboardingScreen', () => {
     await run(screen, () => screen.current().loginOfflineAccount(), OnboardingStep.CHOOSE_PATH);
     await run(screen, () => screen.current().startFresh(), OnboardingStep.CURRENCY);
     await run(screen, () => screen.current().setBaseCurrency(currencyInfo('USD')!), OnboardingStep.ACCOUNTS);
-    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]));
+    await act(async () => screen.current().createAccount(screen.current().accountSuggestions[0]!));
     await vi.waitFor(async () => expect(await findAccounts()).toHaveLength(1));
     await run(screen, () => screen.current().back(), OnboardingStep.CURRENCY);
     await run(screen, () => screen.current().setBaseCurrency(currencyInfo('EUR')!), OnboardingStep.ACCOUNTS);

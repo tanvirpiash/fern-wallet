@@ -1,8 +1,9 @@
 /**
  * Daily Google Drive auto-backup as an `expo-background-task` task (Kotlin `DriveAutoBackupWorker` on WorkManager).
- * Android runs it about once a day when the device has network and the battery isn't low (expo-background-task's
- * worker constraints). The task must be defined at module scope on every start (headless too): `index.ts` imports
- * this module.
+ * Android runs it about once a day when the device has network (expo-background-task's only worker constraint; it
+ * can't wait for "battery not low"). A failed run isn't retried: expo-background-task ignores the result, so the next
+ * try is the next daily run. The task must be defined at module scope on every start (headless too): `index.ts`
+ * imports this module.
  */
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';

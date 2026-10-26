@@ -110,7 +110,7 @@ function ImportUI({
 /** `warning_import_csv_file` as a warning banner (first line = title). */
 function DuplicatesWarning(): ReactNode {
   const { space } = useFern();
-  const [first, ...rest] = trimIndent(t('warning_import_csv_file')).split('\n');
+  const [first = '', ...rest] = trimIndent(t('warning_import_csv_file')).split('\n');
   const title = first.replace(/^(?:[!\s]|⚠️?)+/u, '').replace(/[!\s]+$/, '');
   return <Banner tone="warning" title={title} message={rest.join('\n')} style={{ marginTop: space.m }} />;
 }

@@ -72,14 +72,14 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
   const [currency, setCurrency] = useState('EUR');
   const [icon, setIcon] = useState<string | null>('groceries');
   const [color, setColor] = useState<number>(0xff2e9e6b | 0);
-  const [accountId, setAccountId] = useState<string | null>(data.accounts[0].id);
-  const [categoryId, setCategoryId] = useState<string | null>(data.categories[0].id);
+  const [accountId, setAccountId] = useState<string | null>(data.accounts[0]!.id);
+  const [categoryId, setCategoryId] = useState<string | null>(data.categories[0]!.id);
   const [period, setPeriod] = useState<TimePeriod>(data.period);
   const [amount, setAmount] = useState(24.5);
   const [tags, setTags] = useState<readonly Tag[]>(data.tags);
   const [tagQuery, setTagQuery] = useState('');
   const [fieldName, setFieldName] = useState('Groceries');
-  const [selectedTags, setSelectedTags] = useState<readonly string[]>([data.tags[0].id]);
+  const [selectedTags, setSelectedTags] = useState<readonly string[]>([data.tags[0]!.id]);
   const [order, setOrder] = useState(data.accountsData);
   const close = (): void => setOpen(null);
   const say = (s: string): void => setLog(s);
@@ -203,19 +203,19 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
       <SectionHeader title="Domain · CategoryRow" />
       <Col gap="s">
         <CategoryRow
-          category={data.categories[0]}
+          category={data.categories[0]!}
           stats={data.categoriesData[0]}
           currency="EUR"
           onPress={() => say('Category card')}
         />
         <CategoryRow
-          category={data.categories[3]}
+          category={data.categories[3]!}
           stats={data.categoriesData[1]}
           currency="EUR"
           variant="compact"
           onPress={() => say('Compact category')}
         />
-        <CategoryRow category={data.categories[1]} selected onPress={() => say('Plain category row')} />
+        <CategoryRow category={data.categories[1]!} selected onPress={() => say('Plain category row')} />
       </Col>
 
       <SectionHeader title="Domain · BudgetCard" />
@@ -409,7 +409,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
       <AccountEditSheet
         visible={open === 'newAccount' || open === 'editAccount'}
         onDismiss={close}
-        account={open === 'editAccount' ? data.accounts[1] : null}
+        account={open === 'editAccount' ? data.accounts[1]! : null}
         baseCurrency={data.baseCurrency}
         balance={open === 'editAccount' ? 8120.36 : 0}
         onCreate={(d) => say(`CreateAccountData: ${d.name} ${d.currency} ${d.balance} icon=${d.icon ?? '-'}`)}
@@ -418,7 +418,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
       <CategoryEditSheet
         visible={open === 'newCategory' || open === 'editCategory'}
         onDismiss={close}
-        category={open === 'editCategory' ? data.categories[2] : null}
+        category={open === 'editCategory' ? data.categories[2]! : null}
         initial={{ name: fieldName, color, icon }}
         onCreate={(d) => say(`CreateCategoryData: ${d.name} icon=${d.icon ?? '-'}`)}
         onEdit={(c) => say(`EditCategory: ${c.name} icon=${c.icon ?? '-'}`)}

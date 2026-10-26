@@ -41,7 +41,7 @@ async function countTransactionsOn(day: LocalDate): Promise<number> {
 
 function randomText(): string {
   const texts = [t('notification_1'), t('notification_2'), t('notification_3')];
-  return texts[Math.floor(Math.random() * texts.length)] ?? texts[0];
+  return texts[Math.floor(Math.random() * texts.length)]!;
 }
 
 async function createChannel(): Promise<void> {

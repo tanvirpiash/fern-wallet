@@ -4,10 +4,12 @@
     "strict": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
     "types": ["node"],
     "paths": {
       "@fern/*": ["./src/*"]
-    }
+    },
+    "lib": ["ESNext"]
   },
   "include": [
     "index.ts",

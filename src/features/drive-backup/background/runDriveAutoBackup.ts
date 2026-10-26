@@ -1,7 +1,7 @@
 /**
  * The auto-backup run (Kotlin `DriveAutoBackupWorker.doWork`): nothing to do unless Drive is connected and
- * auto-backup is on; a missing consent stops until the user reconnects in the app (no retry); other failures are
- * retried by the system. Returns `false` to ask for a retry.
+ * auto-backup is on; a missing consent stops until the user reconnects in the app. Returns `false` when the backup
+ * failed for another reason (reported as a failed run; it is tried again on the next daily run, not sooner).
  */
 import { openAppDatabase } from '@fern/core/db/database';
 import { readDriveBackupSettings } from '../data/driveBackupPrefs';

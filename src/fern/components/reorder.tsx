@@ -70,8 +70,7 @@ export function ReorderItemLabel({
 
 function moved<T>(list: readonly T[], from: number, to: number): T[] {
   const copy = [...list];
-  const [it] = copy.splice(from, 1);
-  copy.splice(to, 0, it);
+  copy.splice(to, 0, ...copy.splice(from, 1));
   return copy;
 }
 
@@ -115,12 +114,12 @@ function ReorderSheetBody<T>({
   const move = (translationY: number): void => {
     const d = drag.current;
     if (d == null) return;
-    const h = heights.current.get(keys[d.from]) ?? 0;
+    const h = heights.current.get(keys[d.from]!) ?? 0;
     let target = d.from;
     let acc = 0;
     if (translationY > 0) {
       for (let j = d.from + 1; j < keys.length; j++) {
-        const hj = heights.current.get(keys[j]) ?? 0;
+        const hj = heights.current.get(keys[j]!) ?? 0;
         if (translationY > acc + hj / 2) {
           target = j;
           acc += hj;
@@ -128,7 +127,7 @@ function ReorderSheetBody<T>({
       }
     } else {
       for (let j = d.from - 1; j >= 0; j--) {
-        const hj = heights.current.get(keys[j]) ?? 0;
+        const hj = heights.current.get(keys[j]!) ?? 0;
         if (-translationY > acc + hj / 2) {
           target = j;
           acc += hj;
@@ -150,7 +149,7 @@ function ReorderSheetBody<T>({
     setDragKey(null);
     if (d == null) return;
     if (d.target === d.from) {
-      offsets.get(keys[d.from])?.set(withTiming(0, { duration: 140 }));
+      offsets.get(keys[d.from]!)?.set(withTiming(0, { duration: 140 }));
       return;
     }
     setDrops((n) => n + 1);

@@ -162,9 +162,9 @@ function SheetWindow({
     },
   });
 
-  const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const scrim = useAnimatedStyle(() => ({ opacity: progress.get() }));
   const sheet = useAnimatedStyle(() => ({
-    transform: [{ translateY: interpolate(progress.value, [0, 1], [height, 0]) + drag.value }],
+    transform: [{ translateY: interpolate(progress.get(), [0, 1], [height, 0]) + drag.get() }],
   }));
 
   return (
@@ -327,10 +327,10 @@ function DialogWindow({
   // a text field in the dialog (type the name to delete) opens the keyboard over the window's lower part (edge-to-edge,
   // never resized): center the card in the space above it, or the confirm button sat under the keyboard
   const keyboard = useKeyboardInset(true);
-  const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const scrim = useAnimatedStyle(() => ({ opacity: progress.get() }));
   const card = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
+    opacity: progress.get(),
+    transform: [{ scale: interpolate(progress.get(), [0, 1], [0.94, 1]) }],
   }));
   return (
     <Modal
@@ -431,10 +431,10 @@ function ProgressDialogWindow({
   progress,
 }: ProgressDialogProps & OpenOverlay): ReactNode {
   const { colors, radius, space, elevation } = useFern();
-  const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const scrim = useAnimatedStyle(() => ({ opacity: progress.get() }));
   const card = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
+    opacity: progress.get(),
+    transform: [{ scale: interpolate(progress.get(), [0, 1], [0.94, 1]) }],
   }));
   return (
     <Modal

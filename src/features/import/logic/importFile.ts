@@ -100,7 +100,7 @@ export function fileName(uri: string): string | null {
     const slash = rest.indexOf('/', 2);
     rest = slash >= 0 ? rest.substring(slash) : '';
   }
-  rest = rest.split('#')[0].split('?')[0];
+  rest = rest.split('#')[0]!.split('?')[0]!;
   let path: string;
   try {
     path = decodeURIComponent(rest);

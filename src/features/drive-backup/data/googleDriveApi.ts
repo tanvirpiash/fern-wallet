@@ -7,6 +7,7 @@
  */
 import * as Crypto from 'expo-crypto';
 import type { File } from 'expo-file-system';
+import { strToU8 } from 'fflate';
 
 export class DriveApiException extends Error {
   constructor(
@@ -81,7 +82,7 @@ async function send<T>(
   const controller = new AbortController();
   const bodyBytes = typeof body === 'string' ? body.length : (body?.length ?? 0);
   const response = await timed(
-    fetch(url, { method, headers, body: body as BodyInit | undefined, signal: controller.signal }),
+    fetch(url, { method, headers, body, signal: controller.signal }),
     requestTimeoutMs(bodyBytes),
     url,
     controller,
@@ -164,14 +165,13 @@ export async function listFiles(accessToken: string): Promise<DriveFileDto[]> {
 
 /** The multipart/related upload body: JSON metadata part, then the zip bytes. */
 export function multipartBody(boundary: string, name: string, bytes: Uint8Array): Uint8Array {
-  const utf8 = new TextEncoder();
   const metadata = JSON.stringify({ name, parents: [APP_DATA_FOLDER] });
   const parts = [
-    utf8.encode(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`),
-    utf8.encode(`${metadata}\r\n`),
-    utf8.encode(`--${boundary}\r\nContent-Type: application/zip\r\n\r\n`),
+    strToU8(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`),
+    strToU8(`${metadata}\r\n`),
+    strToU8(`--${boundary}\r\nContent-Type: application/zip\r\n\r\n`),
     bytes,
-    utf8.encode(`\r\n--${boundary}--\r\n`),
+    strToU8(`\r\n--${boundary}--\r\n`),
   ];
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let offset = 0;

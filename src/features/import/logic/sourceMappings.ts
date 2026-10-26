@@ -314,9 +314,9 @@ function financisto(): RowMapping {
       const list: ImportedTransaction[] = [];
       let i = 0;
       while (i < transactions.length) {
-        const t = transactions[i++];
+        const t = transactions[i++]!;
         if (t.type === TransactionType.TRANSFER && i < transactions.length) {
-          const t2 = transactions[i++];
+          const t2 = transactions[i++]!;
           list.push({ ...t, type: TransactionType.TRANSFER, toAccountId: t2.accountId, toAmount: t2.amount });
           mergedCount++;
         } else {

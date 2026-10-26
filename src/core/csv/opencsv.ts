@@ -200,7 +200,7 @@ export class CSVReader {
       this.linesRead = Math.min(this.skipLines, this.lines.length);
       this.linesSkipped = true;
     }
-    const nextLine = this.linesRead < this.lines.length ? this.lines[this.linesRead++] : null;
+    const nextLine = this.linesRead < this.lines.length ? this.lines[this.linesRead++]! : null;
     if (nextLine != null) {
       for (const validator of this.lineValidators) validator.validate(nextLine);
     }

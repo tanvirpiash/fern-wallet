@@ -134,7 +134,7 @@ describe('CSV importer', () => {
       const rows = trimmedRows(parseCsv(readCsvResource('manual.csv')));
 
       // when
-      const result = await importMappedCsv(rows, MAPPED_CASES[name], noProgress);
+      const result = await importMappedCsv(rows, MAPPED_CASES[name]!, noProgress);
 
       // then
       expect({ result, wallet: await dumpWallet() }).toEqual(golden[`manual.csv#${name}`]);
@@ -142,15 +142,15 @@ describe('CSV importer', () => {
 
     it('lists the rows that failed (1-based, header = row 1)', async () => {
       const rows = trimmedRows(parseCsv(readCsvResource('manual.csv')));
-      const result = await importMappedCsv(rows, MAPPED_CASES.monthFirst, noProgress);
+      const result = await importMappedCsv(rows, MAPPED_CASES.monthFirst!, noProgress);
       expect(result.failedRows.map((it) => it.index)).toEqual([3, 5, 6, 7, 8]);
-      expect(result.failedRows[0].content).toEqual(rows[2].values);
+      expect(result.failedRows[0]?.content).toEqual(rows[2]?.values);
     });
   });
 
   it('app exports list the rows that failed (Kotlin never did)', async () => {
     const csv = readCsvResource('original-app-v1.csv');
-    const result = await importSourceCsv(csv, sourceMapping(ImportType.ORIGINAL_APP, csv.split('\n')[0]), noProgress);
+    const result = await importSourceCsv(csv, sourceMapping(ImportType.ORIGINAL_APP, csv.split('\n')[0]!), noProgress);
     expect(result.rowsFound - result.transactionsImported).toBe(3);
     expect(result.failedRows.map((it) => it.index)).toEqual([6, 7, 11]);
   });

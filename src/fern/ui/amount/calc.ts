@@ -45,7 +45,7 @@ export function hasOperator(expr: string): boolean {
 
 function currentNumber(expr: string): string {
   let i = expr.length;
-  while (i > 0 && !isOperator(expr[i - 1])) i--;
+  while (i > 0 && !isOperator(expr[i - 1]!)) i--;
   return expr.slice(i);
 }
 
@@ -103,7 +103,7 @@ export function pressKey(expr: string, key: AmountKey, maxDecimals = 2): string 
     case 'divide': {
       if (expr === '') return expr;
       let base = expr;
-      const last = base[base.length - 1];
+      const last = base[base.length - 1]!;
       if (isOperator(last)) base = base.slice(0, -1);
       else if (last === '.') base = base.slice(0, -1);
       return base + OPS[key];
@@ -131,7 +131,7 @@ const MAX_RESULT = new D(10).pow(15);
 /** The exact decimal result of `a op b op c…` (× ÷ before + −), or null when invalid / too big. */
 function evaluateDecimal(expr: string): Dec | null {
   let e = expr;
-  while (e.length > 0 && (isOperator(e[e.length - 1]) || e[e.length - 1] === '.')) e = e.slice(0, -1);
+  while (e.length > 0 && (isOperator(e[e.length - 1]!) || e[e.length - 1] === '.')) e = e.slice(0, -1);
   if (e === '') return null;
   const nums: Dec[] = [];
   const ops: string[] = [];
@@ -152,25 +152,25 @@ function evaluateDecimal(expr: string): Dec | null {
   }
   if (!push()) return null;
 
-  // × ÷ first
-  const terms: Dec[] = [nums[0]];
+  // × ÷ first (nums has one number more than ops)
+  const terms: Dec[] = [nums[0]!];
   const addOps: string[] = [];
   for (let i = 0; i < ops.length; i++) {
-    const op = ops[i];
-    const n = nums[i + 1];
+    const op = ops[i]!;
+    const n = nums[i + 1]!;
     const last = terms.length - 1;
-    if (op === '×') terms[last] = terms[last].times(n);
+    if (op === '×') terms[last] = terms[last]!.times(n);
     else if (op === '÷') {
       if (n.isZero()) return null;
-      terms[last] = terms[last].dividedBy(n);
+      terms[last] = terms[last]!.dividedBy(n);
     } else {
       addOps.push(op);
       terms.push(n);
     }
   }
-  let result = terms[0];
+  let result = terms[0]!;
   for (let i = 0; i < addOps.length; i++) {
-    result = addOps[i] === '+' ? result.plus(terms[i + 1]) : result.minus(terms[i + 1]);
+    result = addOps[i] === '+' ? result.plus(terms[i + 1]!) : result.minus(terms[i + 1]!);
   }
   return result.abs().greaterThanOrEqualTo(MAX_RESULT) ? null : result;
 }
@@ -228,7 +228,7 @@ export function formatExpression(expr: string, decimalSep = '.', groupingSep = '
   const flush = (): void => {
     if (buf === '') return;
     const negative = buf.startsWith('-');
-    const [int, dec] = (negative ? buf.slice(1) : buf).split('.');
+    const [int = '', dec] = (negative ? buf.slice(1) : buf).split('.');
     out += (negative ? '−' : '') + groupInt(int, groupingSep) + (dec !== undefined ? decimalSep + dec : '');
     buf = '';
   };

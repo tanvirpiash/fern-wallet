@@ -56,8 +56,8 @@ export type MappingField = keyof ColumnMappings;
 /** `"""…""".trimIndent()` */
 function trimIndent(s: string): string {
   const lines = s.split('\n');
-  if (lines.length > 0 && lines[0].trim() === '') lines.shift();
-  if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+  if (lines[0]?.trim() === '') lines.shift();
+  if (lines.at(-1)?.trim() === '') lines.pop();
   const indents = lines.filter((l) => l.trim() !== '').map((l) => l.length - l.trimStart().length);
   const minIndent = indents.length > 0 ? Math.min(...indents) : 0;
   return lines.map((l) => l.slice(minIndent)).join('\n');

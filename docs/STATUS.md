@@ -96,22 +96,35 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - Not checked on a device yet: native date/time pickers with `timeZoneName: 'UTC'` in time mode; the keyboard inset
   over sheets and the Edit transaction screen; Drive auto-backup and reminder headless starts; shared-interval
   rescheduling of background tasks.
-- Drive auto-backup can't wait for "battery not low" (no `expo-battery`).
+- Drive auto-backup can't wait for "battery not low": expo-background-task's worker has only a network constraint.
+- The daily reminder refresh (`reminderRefreshTask.ts`) needs no network, but expo-background-task runs all tasks in
+  one network-constrained worker: a phone that stays offline doesn't refresh (the schedule covers 14 evenings).
+- Not checked on a device yet (best-practices batch 5): the APK without storage / media / screen-capture-detection
+  permissions (export, backup, CSV import, app lock's secure window); the folder picker opening in the last export
+  folder; Drive connect with the Drive box unticked (toast, then a fresh account chooser on the next tap).
 - EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
   `accessibilityRole`).
 
 ## Next steps
 
-1. Best-practices batch 5 (`docs/work-items/best-practices.md`: permissions, unused deps, signing-plugin / CI
-   guards, typed routes, TS strictness, leftovers). Batches 1–4 are done and committed on `master` (`816eff8`,
-   `21ceefb`, `fa237f7`, `226a209`) but NOT pushed and not released yet (v1.5.1 has none of them).
-2. Push + release the next version (tag `v<version>`), then the device check: the upgrade from v1.4.1 (data,
-   settings, app lock, Drive, old-named backup restore from file and Drive) plus every "Not checked on a device
-   yet" item under Open issues (batches 1–4: share sheet, error view, lock cover / secure window, native taps in
-   lists, tabs, big imports, TalkBack).
+1. Push + release the next version (tag `v<version>`; ask the user first). The best-practices pass
+   (`docs/work-items/best-practices.md`, batches 1–5) is done and committed on `master` but NOT pushed and not
+   released (v1.5.1 has none of it). The first push runs the new CI steps (expo-doctor, install check, SHA-pinned
+   actions, APK certificate / permission check): watch that run.
+2. The device check: the upgrade from v1.4.1 (data, settings, app lock, Drive, old-named backup restore from file
+   and Drive) plus every "Not checked on a device yet" item under Open issues (batches 1–5: share sheet, error view,
+   lock cover / secure window, native taps in lists, tabs, big imports, TalkBack, permissions, folder picker, Drive
+   consent).
 3. Walk the older open device checks above.
 
 ## Log
+
+- 2026-10-26: best-practices batch 5 (config, deps, CI, types): storage / media / screen-capture-detection permissions
+  blocked, the redundant `permissions` list removed (USE_FINGERPRINT kept for Android 9 biometrics); expo-clipboard,
+  expo-intent-launcher, expo-web-browser, react-dom removed; signing plugin throws on a template mismatch; CI runs
+  expo-doctor + install check, pins actions to SHAs, checks the APK certificate SHA-1 and blocked permissions;
+  route-file test instead of typed routes; `noUncheckedIndexedAccess`; no DOM lib; shared values via get/set;
+  background-task comments corrected; folder picker starts in the last export folder; Drive consent asked once.
 
 - 2026-10-26: best-practices batch 4 (accessibility): rows / cards without title-only labels (`InTappable`: an amount
   in a row describes itself), display-only `Switch` in switch rows, `expanded` on due sections, header roles on screen /
