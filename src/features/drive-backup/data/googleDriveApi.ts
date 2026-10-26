@@ -193,7 +193,7 @@ export async function upload(accessToken: string, name: string, file: File): Pro
       ]),
       accessToken,
       contentType: `multipart/related; boundary=${boundary}`,
-      body: multipartBody(boundary, name, file.bytesSync()),
+      body: multipartBody(boundary, name, await file.bytes()),
     },
     (response) => response.json(),
   );
@@ -211,7 +211,7 @@ export async function download(accessToken: string, fileId: string, destination:
   );
   const bytes = new Uint8Array(body);
   if (!destination.exists) destination.create({ intermediates: true });
-  destination.writeSync(bytes);
+  await destination.write(bytes);
 }
 
 export async function deleteFile(accessToken: string, fileId: string): Promise<void> {

@@ -204,9 +204,11 @@ describe('settings actions', () => {
     expect(prefs.has(PrefKey.dataBackupCompleted)).toBe(false);
   });
 
-  it('CSV export: creates the file, exports, shares it as text/csv', async () => {
+  it('CSV export: creates the file, exports with progress, shares it as text/csv', async () => {
     files.createFile.mockResolvedValueOnce({ uri: 'content://export', name: 'export.file' });
-    await exportToCsv();
+    const progress: boolean[] = [];
+    await exportToCsv((p) => progress.push(p));
+    expect(progress).toEqual([true, false]);
     expect(files.createFile).toHaveBeenCalledWith(
       expect.stringMatching(/^FernWalletExport_\d{8}-\d{4}\.csv$/),
       'application/csv',

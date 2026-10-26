@@ -99,7 +99,7 @@ function withLock<T>(block: () => Promise<T>): Promise<T> {
 /**
  * `files/drive_backup` for the zip being uploaded / downloaded (deleted right after). Kotlin used
  * `noBackupFilesDir`, but expo-file-system may only write in `files/` and `cache/` (anything else: "Missing 'WRITE'
- * permission"); not the cache dir: the backup export/import wipes it. Android auto-backup is off (`allowBackup`).
+ * permission"); not the cache dir, which Android may clear any time. Android auto-backup is off (`allowBackup`).
  */
 function workDir(): Directory {
   const dir = new Directory(Paths.document, 'drive_backup');

@@ -11,6 +11,7 @@ import { importFinished, importSkip } from '@fern/features/onboarding/logic/onbo
 import { useBackHandler } from '@fern/navigation/routing';
 import { importFile } from '../logic/importFile';
 import type { ImportType } from '../logic/importType';
+import { yieldToUi } from '@fern/core/scheduling';
 
 export enum ImportStep {
   IMPORT_FROM = 'IMPORT_FROM',
@@ -48,6 +49,8 @@ export function useImportScreen(launchedFromOnboarding: boolean) {
     const fileUri = await pickFile();
     if (fileUri == null) return;
     setImportStep(ImportStep.LOADING);
+    // the progress step is on screen before the file is read and parsed
+    await yieldToUi();
     let result: ImportResult;
     try {
       result = await importFile(fileUri, importType, (progressPercent) =>

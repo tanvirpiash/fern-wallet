@@ -128,13 +128,21 @@ export async function setLockApp(enabled: boolean): Promise<void> {
 const CREATE_FILE_MIME_TYPE = 'application/csv';
 
 /**
- * Lets the user create a CSV file with every transaction, then shares it. A failed write says so and shares nothing
- * (Kotlin ignored it and shared the empty file).
+ * Lets the user create a CSV file with every transaction, then shares it. `onProgress` brackets the export (like
+ * `backupData`: a progress dialog, no second export meanwhile). A failed write says so and shares nothing (Kotlin
+ * ignored it and shared the empty file).
  */
-export async function exportToCsv(): Promise<void> {
+export async function exportToCsv(onProgress: (exporting: boolean) => void = () => undefined): Promise<void> {
   const file = await createFile(`FernWalletExport_${fileTimestampNow()}.csv`, CREATE_FILE_MIME_TYPE);
   if (file == null) return;
-  if (!(await exportCsvToFile(file.uri))) {
+  onProgress(true);
+  let written: boolean;
+  try {
+    written = await exportCsvToFile(file.uri);
+  } finally {
+    onProgress(false);
+  }
+  if (!written) {
     showToast(t('export_failed', t('export_write_failed')));
     return;
   }

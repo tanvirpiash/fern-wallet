@@ -97,7 +97,7 @@ describe('CSV import edge cases', () => {
       return file;
     };
     const forScreen = picked('a.csv');
-    filePicked(forScreen.uri);
+    await filePicked(forScreen.uri);
     expect(useCsvImport.getState().csv).toHaveLength(2);
     expect(forScreen.exists).toBe(false);
 
@@ -107,27 +107,27 @@ describe('CSV import edge cases', () => {
 
     const outside = new File(Paths.document, 'mine.csv');
     outside.create({ overwrite: true });
-    filePicked(outside.uri);
+    await filePicked(outside.uri);
     expect(outside.exists).toBe(true);
   });
 
-  it('a UTF-8 BOM is not part of the first column name (also without TextDecoder, like Hermes)', () => {
+  it('a UTF-8 BOM is not part of the first column name (also without TextDecoder, like Hermes)', async () => {
     const uri = tempFile('bom.csv', new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('Date,Amount\n')]));
-    expect(readTextFile(uri, 'UTF-8')).toBe('Date,Amount\n');
+    expect(await readTextFile(uri, 'UTF-8')).toBe('Date,Amount\n');
     vi.stubGlobal('TextDecoder', undefined);
-    expect(readTextFile(uri, 'UTF-8')).toBe('Date,Amount\n');
+    expect(await readTextFile(uri, 'UTF-8')).toBe('Date,Amount\n');
   });
 
-  it('a file with a UTF-16 BOM is read as UTF-16 when UTF-8 is asked for (the manual import of a Fern export)', () => {
+  it('a file with a UTF-16 BOM is read as UTF-16 when UTF-8 is asked for (the manual import of a Fern export)', async () => {
     const utf16be = new Uint8Array([0xfe, 0xff, 0, 0x44, 0, 0x61, 0, 0x74, 0, 0x65, 0, 0x0a]);
     const utf16le = new Uint8Array([0xff, 0xfe, 0x44, 0, 0x61, 0, 0x74, 0, 0x65, 0, 0x0a, 0]);
-    expect(readTextFile(tempFile('be.csv', utf16be), 'UTF-8')).toBe('Date\n');
-    expect(readTextFile(tempFile('le.csv', utf16le), 'UTF-8')).toBe('Date\n');
+    expect(await readTextFile(tempFile('be.csv', utf16be), 'UTF-8')).toBe('Date\n');
+    expect(await readTextFile(tempFile('le.csv', utf16le), 'UTF-8')).toBe('Date\n');
   });
 
   it('a ;-separated file with decimal commas is read as columns (amounts keep their decimals)', async () => {
     const uri = tempFile('semi.csv', 'Date;Account;Type;Amount\n15/01/2023 10:00;Cash;Expense;12,50\n');
-    filePicked(uri);
+    await filePicked(uri);
     const { csv } = useCsvImport.getState();
     expect(csv!.map((it) => it.values)).toEqual([
       ['Date', 'Account', 'Type', 'Amount'],
@@ -144,7 +144,7 @@ describe('CSV import edge cases', () => {
       'Date,Account,Type,Amount,To,To amount,Category,Title\r\n' +
         '15/01/2023 10:00,Cash,Expense,"1,234.50",,,Food,"Lunch, ""big""\r\nsecond line"\r\n',
     );
-    filePicked(uri);
+    await filePicked(uri);
     const { csv } = useCsvImport.getState();
     expect(csv).toHaveLength(2);
     await importMappedCsv(csv!, MAPPINGS, noProgress);

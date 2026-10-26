@@ -109,9 +109,7 @@ export function useCsvScreen(launchedFromOnboarding: boolean) {
     pickFile: (): void => {
       runAction(
         'read CSV file',
-        pickFile().then((uri) => {
-          if (uri != null) filePicked(uri);
-        }),
+        pickFile().then((uri) => (uri != null ? filePicked(uri) : undefined)),
       );
     },
     mapColumn,

@@ -8,6 +8,20 @@ import * as Sharing from 'expo-sharing';
 import { t } from '@fern/core/i18n';
 import { showToast } from '@fern/core/toast';
 
+/**
+ * Deletes the file picker's copy of a picked file (`pickFile` copies it into the cache folder) once it was read: it
+ * holds the user's financial data. Files outside the cache folder are never touched.
+ */
+export function discardPickedCopy(uri: string): void {
+  try {
+    if (!uri.startsWith(Paths.cache.uri)) return;
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // ignored
+  }
+}
+
 /** Lets the user pick a file (copied to the app cache); resolves its URI. */
 export async function pickFile(mimeType = '*/*'): Promise<string | null> {
   try {

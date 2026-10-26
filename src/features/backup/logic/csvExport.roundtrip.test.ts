@@ -133,7 +133,7 @@ async function importAsApp(csv: string): Promise<void> {
 /** Imports `csv` (as the UTF-16 file the app writes) with the manual column mapping; `failed` rows may fail. */
 async function importManually(csv: string, failed = 0): Promise<void> {
   useCsvImport.setState({ status: { _tag: 'Idle' }, csv: null, columns: null, mappings: INITIAL_MAPPINGS });
-  filePicked(tempFile('fern-export-manual.csv', encodeUtf16(csv)));
+  await filePicked(tempFile('fern-export-manual.csv', encodeUtf16(csv)));
   const rows = useCsvImport.getState().csv;
   expect(rows?.[0]?.values[0]).toBe('Date');
   const result = await importMappedCsv(rows!, FERN_EXPORT_MAPPINGS, () => undefined);

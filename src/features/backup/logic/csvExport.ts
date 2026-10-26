@@ -29,6 +29,7 @@ import * as transactionsTable from '@fern/features/transactions/data/transaction
 import { type Transaction, TransactionType } from '@fern/features/transactions/data/transactions';
 import { toRepositoryForm } from '@fern/features/transactions/logic/transactionRules';
 import { encodeUtf16 } from './textEncoding';
+import { yieldToUi } from '@fern/core/scheduling';
 
 export const CSV_COLUMNS: readonly string[] = [
   'Date',
@@ -190,10 +191,11 @@ export async function exportCsv(transactions?: readonly Transaction[], zone: Zon
  */
 export async function exportCsvToFile(fileUri: string, transactions?: readonly Transaction[]): Promise<boolean> {
   const csv = await exportCsv(transactions);
+  await yieldToUi();
   try {
     const file = new File(fileUri);
     if (!file.exists) file.create({ intermediates: true });
-    file.writeSync(encodeUtf16(csv));
+    await file.write(encodeUtf16(csv));
     return true;
   } catch (e) {
     console.warn('[csv] export write failed', e);

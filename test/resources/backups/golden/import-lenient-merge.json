@@ -2,7 +2,7 @@
   "result": {
     "rowsFound": 2,
     "transactionsImported": 2,
-    "accountsImported": 7,
+    "accountsImported": 6,
     "categoriesImported": 2,
     "failedRows": []
   },
@@ -48,17 +48,6 @@
         "isSynced": 1,
         "isDeleted": 0,
         "id": "a0000000-0000-0000-0000-000000000092"
-      },
-      {
-        "name": "Cash",
-        "currency": "EUR",
-        "color": 1,
-        "icon": null,
-        "orderNum": 0,
-        "includeInBalance": 1,
-        "isSynced": 1,
-        "isDeleted": 0,
-        "id": "aaaaaaaa-0000-0000-0000-00000000000a"
       },
       {
         "name": "Spacey icon",

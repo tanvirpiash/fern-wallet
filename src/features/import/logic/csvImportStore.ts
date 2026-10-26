@@ -10,7 +10,8 @@ import type { Charset } from '@fern/features/backup/logic/textEncoding';
 import { DateMetadata, INITIAL_MAPPINGS, type ColumnMappings, type CsvRow, type MappingField } from './columnMapping';
 import { fileDayMonthOrder } from './csvDates';
 import { importMappedCsv } from './csvImporter';
-import { discardPickedCopy, readTextFile } from './importFile';
+import { discardPickedCopy } from '@fern/core/files';
+import { readFileBytes, textLines } from './importFile';
 
 export type CsvImportStatus =
   | { readonly _tag: 'Idle' }
@@ -40,20 +41,21 @@ export const useCsvImport = create<CsvImportState>(() => ({
  * `;`-separated (`,` → space, `;` → `,`).
  * Values are trimmed.
  */
-export function filePicked(uri: string): void {
-  readCsv(uri, false);
-  const columnsSize = useCsvImport.getState().columns?.values.length ?? null;
-  if (columnsSize != null && columnsSize < 3) readCsv(uri, true);
+export async function filePicked(uri: string): Promise<void> {
+  const bytes = await readFileBytes(uri);
   discardPickedCopy(uri);
+  readCsv(bytes, false);
+  const columnsSize = useCsvImport.getState().columns?.values.length ?? null;
+  if (columnsSize != null && columnsSize < 3) readCsv(bytes, true);
   const csv = useCsvImport.getState().csv;
   useCsvImport.setState({
     csv: csv != null ? csv.map((row) => ({ values: row.values.map((it) => it.trim()) })) : null,
   });
 }
 
-function readCsv(uri: string, normalizeCsv: boolean): void {
+function readCsv(bytes: Uint8Array | null, normalizeCsv: boolean): void {
   try {
-    const csv = processFile(uri, normalizeCsv);
+    const csv = bytes != null ? processFile(bytes, normalizeCsv) : null;
     useCsvImport.setState({ csv, columns: csv?.[0] ?? null });
   } catch (e) {
     console.error(e);
@@ -61,9 +63,9 @@ function readCsv(uri: string, normalizeCsv: boolean): void {
 }
 
 /** UTF-8 first; a file that doesn't parse is read again as UTF-16. */
-function processFile(uri: string, normalizeCsv: boolean, charset: Charset = 'UTF-8'): CsvRow[] | null {
+function processFile(bytes: Uint8Array, normalizeCsv: boolean, charset: Charset = 'UTF-8'): CsvRow[] | null {
   try {
-    const fileContent = readTextFile(uri, charset);
+    const fileContent = textLines(bytes, charset);
     if (fileContent == null) return null;
     const finalCsv = normalizeCsv ? fileContent.replaceAll(',', ' ').replaceAll(';', ',') : fileContent;
     // a tab-separated file is read with tabs (NOTE: Kotlin only knew `,` and the `;` rewrite above)
@@ -71,7 +73,7 @@ function processFile(uri: string, normalizeCsv: boolean, charset: Charset = 'UTF
     const parsed = parseCsv(finalCsv, 0, separator).map((values) => ({ values }));
     return parsed.length > 0 ? parsed : null;
   } catch {
-    return charset !== 'UTF-16' ? processFile(uri, normalizeCsv, 'UTF-16') : null;
+    return charset !== 'UTF-16' ? processFile(bytes, normalizeCsv, 'UTF-16') : null;
   }
 }
 

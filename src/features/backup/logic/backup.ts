@@ -11,8 +11,10 @@
  * synced). Every write announces its table, so queries and the legacy repositories' caches refresh on their own.
  */
 import { unzipSync, zipSync } from 'fflate';
-import { Directory, File, Paths } from 'expo-file-system';
+import { File } from 'expo-file-system';
 import { type Db, transaction } from '@fern/core/db/database';
+import { discardPickedCopy } from '@fern/core/files';
+import { yieldToUi } from '@fern/core/scheduling';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import * as accountsTable from '@fern/features/accounts/data/accounts';
 import { toAccountRow, type Account } from '@fern/features/accounts/data/accounts';
@@ -52,8 +54,15 @@ function sharedPrefsData(): Record<string, string> {
   };
 }
 
-/** Everything that goes into a backup (deleted rows of the tables that soft-delete are left out). */
+/**
+ * Everything that goes into a backup (deleted rows of the tables that soft-delete are left out), read in one database
+ * transaction: a write meanwhile (a save while a Drive backup runs) can't leave the tables out of step.
+ */
 export async function readBackupData(): Promise<BackupData> {
+  return transaction((tx) => readBackupDataIn(tx));
+}
+
+async function readBackupDataIn(tx: Db): Promise<BackupData> {
   const [
     accounts,
     budgets,
@@ -66,17 +75,17 @@ export async function readBackupData(): Promise<BackupData> {
     tags,
     tagAssociations,
   ] = await Promise.all([
-    accountsTable.findAll(),
-    budgetsTable.findAll(),
-    categoriesTable.findAll(),
-    loanRecordsTable.findAll(),
-    loansTable.findAll(),
-    plannedTable.findAll(),
-    settingsTable.findAll(),
+    accountsTable.findAll(false, tx),
+    budgetsTable.findAll(tx),
+    categoriesTable.findAll(false, tx),
+    loanRecordsTable.findAll(tx),
+    loansTable.findAll(tx),
+    plannedTable.findAll(tx),
+    settingsTable.findAll(tx),
     // the skipped occurrences of recurring rules too (deleted rows: hidden on import, keep the rule from regenerating them)
-    (async () => [...(await transactionsTable.findAll()), ...(await transactionsTable.findAllSkippedPlanned())])(),
-    tagsTable.findAll(),
-    tagsTable.findAllAssociations(),
+    (async () => [...(await transactionsTable.findAll(tx)), ...(await transactionsTable.findAllSkippedPlanned(tx))])(),
+    tagsTable.findAll(tx),
+    tagsTable.findAllAssociations(tx),
   ]);
   return {
     accounts,
@@ -103,20 +112,22 @@ function backupEntryName(): string {
   return `data${Math.floor(Math.random() * Number.MAX_SAFE_INTEGER)}.json`;
 }
 
-/** The backup zip's bytes: one `data<n>.json` entry with the UTF-16 JSON (fflate defaults, like before). */
+/**
+ * The backup zip's bytes: one `data<n>.json` entry with the UTF-16 JSON (fflate defaults, like before). The steps run
+ * one after the other with the UI getting a turn in between (a progress dialog stays responsive).
+ */
 export async function createBackupZip(): Promise<Uint8Array> {
   const json = await generateBackupJson();
-  return zipSync({ [backupEntryName()]: encodeUtf16(json) });
+  await yieldToUi();
+  const utf16 = encodeUtf16(json);
+  await yieldToUi();
+  return zipSync({ [backupEntryName()]: utf16 });
 }
 
-/**
- * Writes the backup zip to `zipFileUri` (`file://` or `content://`), then empties the cache directory like Kotlin
- * (`cacheDir.deleteRecursively()` after its temp files). Throws when the data can't be written.
- */
+/** Writes the backup zip to `zipFileUri` (`file://` or `content://`, off the JS thread). Throws when it can't. */
 export async function exportBackup(zipFileUri: string): Promise<void> {
   const bytes = await createBackupZip();
-  new File(zipFileUri).writeSync(bytes);
-  clearCacheDir();
+  await new File(zipFileUri).write(bytes);
 }
 
 // ---------------------------------------------------------------- import
@@ -167,24 +178,23 @@ export async function importBackupOrThrow(
   fileUri: string,
   onProgress: BackupProgress = noProgress,
 ): Promise<ImportResult> {
-  let bytes: Uint8Array | null = null;
-  const readBytes = (): Uint8Array => (bytes ??= new File(fileUri).bytesSync());
-  let json: string | null;
+  let json: string | null = null;
   try {
-    json = readBackupZip(readBytes(), onProgress);
-  } catch {
+    const bytes = await new File(fileUri).bytes();
+    await yieldToUi();
     try {
-      json = decodeBackupText(readBytes());
+      json = readBackupZip(bytes, onProgress);
     } catch {
-      json = null;
+      json = decodeBackupText(bytes);
     }
-  }
-  try {
-    return await importBackupJson(json ?? '', onProgress);
+  } catch {
+    json = null;
   } finally {
-    // also after a failed import: the picked file's copy in the cache must not stay behind
-    clearCacheDir();
+    // the picked file's copy in the cache isn't needed any more (it holds financial data); nothing else is deleted
+    discardPickedCopy(fileUri);
   }
+  await yieldToUi();
+  return importBackupJson(json ?? '', onProgress);
 }
 
 /**
@@ -194,11 +204,12 @@ export async function importBackupOrThrow(
  * imported (none "not recognized").
  */
 export async function importBackupJson(json: string, onProgress: BackupProgress = noProgress): Promise<ImportResult> {
+  // parsed once (Kotlin parsed it, replaced the merged ids in the text and parsed it again)
+  const decoded = decodeBackupJson(json);
   const { data, counts } = await transaction(async (tx) => {
-    const merged = await mergeExistingAccountsAndCategories(json, tx);
-    const backup = decodeBackupJson(merged.json);
+    const merged = await mergeExistingAccountsAndCategories(decoded, tx);
     onProgress(0.4);
-    return { data: backup, counts: await insertData(backup, merged, onProgress, tx) };
+    return { data: merged.data, counts: await insertData(merged.data, merged, onProgress, tx) };
   });
   for (const key of RESTORED_PREFS) {
     const value = data.sharedPrefs[key];
@@ -248,26 +259,44 @@ function nameMatches<T extends NamedRow>(existing: readonly T[], backup: readonl
   return matches;
 }
 
-/** The backup JSON with merged ids replaced, and the existing accounts / categories they merged into (by id). */
+/** The backup with merged ids replaced, and the existing accounts / categories they merged into (by id). */
 interface MergedBackup {
-  readonly json: string;
+  readonly data: BackupData;
   readonly accounts: ReadonlyMap<string, Account>;
   readonly categories: ReadonlyMap<string, Category>;
 }
 
 /**
- * Kotlin `accommodateExistingAccountsAndCategories`: replaces (as text, every occurrence) the ids of backup accounts
- * and categories that match an existing one by name (`nameMatches`; Kotlin: the exact name) by the existing id, so
- * their transactions, budgets, … follow. Throws when the JSON isn't valid.
+ * `value` with every occurrence of the `ids` keys in its strings replaced (plain objects and arrays are walked; other
+ * objects, e.g. dates, are kept as they are) — what replacing them in the JSON text did, without parsing it again.
  */
-async function mergeExistingAccountsAndCategories(json: string, tx: Db): Promise<MergedBackup> {
-  const data = decodeBackupJson(json);
+function replaceIds<T>(value: T, ids: ReadonlyMap<string, string>): T {
+  const walk = (it: unknown): unknown => {
+    if (typeof it === 'string') {
+      let out = it;
+      for (const [from, to] of ids) if (out.includes(from)) out = out.split(from).join(to);
+      return out;
+    }
+    if (Array.isArray(it)) return it.map(walk);
+    if (it != null && typeof it === 'object' && Object.getPrototypeOf(it) === Object.prototype) {
+      return Object.fromEntries(Object.entries(it).map(([key, x]) => [key, walk(x)]));
+    }
+    return it;
+  };
+  return walk(value) as T;
+}
+
+/**
+ * Kotlin `accommodateExistingAccountsAndCategories`: replaces (every occurrence) the ids of backup accounts and
+ * categories that match an existing one by name (`nameMatches`; Kotlin: the exact name) by the existing id, so their
+ * transactions, budgets, … follow.
+ */
+async function mergeExistingAccountsAndCategories(data: BackupData, tx: Db): Promise<MergedBackup> {
   const accountMatches = nameMatches(await accountsTable.findAll(false, tx), data.accounts);
   const categoryMatches = nameMatches(await categoriesTable.findAll(false, tx), data.categories);
-  let out = json;
-  for (const [from, to] of [...accountMatches, ...categoryMatches]) out = out.split(from).join(to.id);
+  const ids = new Map(Array.from([...accountMatches, ...categoryMatches], ([from, to]) => [from, to.id]));
   return {
-    json: out,
+    data: ids.size > 0 ? replaceIds(data, ids) : data,
     accounts: new Map(Array.from(accountMatches.values(), (it) => [it.id, it])),
     categories: new Map(Array.from(categoryMatches.values(), (it) => [it.id, it])),
   };
@@ -387,24 +416,4 @@ async function insertData(
     tagsTable.saveAssociations(data.tagAssociations, tx),
   ]);
   return counts;
-}
-
-/**
- * Kotlin `context.cacheDir.deleteRecursively()`: Android recreates the cache dir on the next `getCacheDir()`, Expo
- * doesn't, so only its contents are deleted. Failures are ignored.
- */
-function clearCacheDir(): void {
-  try {
-    const cacheDir = new Directory(Paths.cache);
-    if (!cacheDir.exists) return;
-    for (const it of cacheDir.list()) {
-      try {
-        it.delete();
-      } catch {
-        // ignored
-      }
-    }
-  } catch {
-    // ignored
-  }
 }

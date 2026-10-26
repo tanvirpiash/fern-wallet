@@ -54,6 +54,7 @@ import {
 } from './parseFields';
 import type { RowMapping } from './sourceMappings';
 import { currencyInfo } from '@fern/core/money/currency';
+import { yieldToUi } from '@fern/core/scheduling';
 
 export type { NamedItem };
 
@@ -121,6 +122,20 @@ interface ImportRowsOptions<Row> {
  * leaves no accounts, categories or transactions behind (Kotlin kept what it had saved so far), and screens refresh
  * once at the end instead of once per row.
  */
+/** Rows between two turns of the UI during an import (its progress moves, touches are handled). */
+const ROWS_PER_STEP = 200;
+
+/** `onProgress` only when the whole percent changes (a state update per row re-rendered the screen per row). */
+function percentReporter(onProgress: ProgressListener): ProgressListener {
+  let last = -1;
+  return (progressPercent) => {
+    const percent = Math.floor(progressPercent * 100);
+    if (percent === last) return;
+    last = percent;
+    onProgress(progressPercent);
+  };
+}
+
 export function importRows<Row>(rows: readonly Row[], options: ImportRowsOptions<Row>): Promise<ImportResult> {
   return transaction((tx) => importRowsNow(rows, options, tx));
 }
@@ -131,6 +146,7 @@ async function importRowsNow<Row>(
   tx: Db,
 ): Promise<ImportResult> {
   const rowsCount = rows.length;
+  const onProgress = percentReporter(options.onProgress);
   const context = await createImportContext(tx);
   const initialAccountsCount = context.accountsCount();
   const initialCategoriesCount = context.categoriesCount();
@@ -142,7 +158,8 @@ async function importRowsNow<Row>(
   const knownIds = options.idOf != null ? new Set(await findAllTransactionIds(tx)) : new Set<string>();
   for (const [index, row] of rows.entries()) {
     const progressPercent = rowsCount > 0 ? index / rowsCount : 0.0;
-    options.onProgress(progressPercent / 2);
+    onProgress(progressPercent / 2);
+    if (index > 0 && index % ROWS_PER_STEP === 0) await yieldToUi();
 
     const id = options.idOf?.(row) ?? null;
     if (id != null) {
@@ -166,7 +183,8 @@ async function importRowsNow<Row>(
 
   for (const [index, transaction] of transactions.entries()) {
     const progressPercent = rowsCount > 0 ? index / transactions.length : 0.0;
-    options.onProgress(0.5 + progressPercent / 2);
+    onProgress(0.5 + progressPercent / 2);
+    if (index > 0 && index % ROWS_PER_STEP === 0) await yieldToUi();
     await saveTransaction(transaction, tx);
   }
 

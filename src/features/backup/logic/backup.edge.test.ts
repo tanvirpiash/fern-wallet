@@ -333,14 +333,17 @@ describe('backup import edge cases', () => {
     expect(Date.now() - started).toBeLessThan(15_000);
   });
 
-  it('empties the cache folder after an import but never touches files/', async () => {
+  it("deletes the picked file's copy after an import, and nothing else (other caches, files/)", async () => {
     const picked = new File(Paths.cache, 'DocumentPicker', 'picked.zip');
     picked.create({ intermediates: true, overwrite: true });
     picked.write(zipSync({ 'data1.json': encodeUtf16(backupJson()) }));
+    const otherCache = new File(Paths.cache, 'http-cache', 'entry');
+    otherCache.create({ intermediates: true, overwrite: true });
     const kept = new File(Paths.document, 'keep.txt');
     kept.create({ overwrite: true });
     expect((await importBackup(picked.uri)).transactionsImported).toBe(1);
-    expect(new Directory(Paths.cache).list()).toEqual([]);
+    expect(picked.exists).toBe(false);
+    expect(otherCache.exists).toBe(true);
     expect(kept.exists).toBe(true);
 
     // also when the picked file isn't a backup (its copy must not stay behind)

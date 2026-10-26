@@ -82,6 +82,8 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Open issues
 
+- Not checked on a device yet (best-practices batch 3): a big backup / restore / CSV import / export keeps the screen
+  responsive (progress moves); Settings → Export to CSV shows the progress dialog.
 - Not checked on a device yet (best-practices batch 2): `Tappable` on gesture-handler's `Touchable` (native ripple and
   press-scale; a scroll that takes over the touch must cancel the press in every list); the amount sheet opening after
   Edit transaction's slide; both Main tabs kept mounted; the database in WAL mode.
@@ -107,6 +109,11 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Log
 
+- 2026-10-26: best-practices batch 3 (big files): async file reads / writes everywhere (backup, restore, CSV import /
+  export, Drive), the UI gets a turn between the heavy steps and every 200 rows, progress updated per whole percent,
+  backup read in one transaction (consistent), restore parses the JSON once (merged ids replaced on the data: an
+  upper-case id no longer creates a duplicate account — `import-lenient-merge.json` golden updated), only the picked
+  file's copy is deleted (not the whole cache), CSV export with progress dialog and one export at a time.
 - 2026-10-26: best-practices batch 2 (slow taps): rates sync once per start (unchanged rates not written), native
   `Touchable` for every tap, closed sheets / dialogs mount nothing heavy, title suggestions debounced + grouped queries,
   search loads once and filters in memory, history tags in one query, per-computation rate cache, covered screens and

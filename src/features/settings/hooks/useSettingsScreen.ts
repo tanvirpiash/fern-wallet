@@ -81,8 +81,13 @@ export function useSettingsScreen() {
     setTimeZone: (id: string | null) => setTimeZone(id),
     setToggle: (toggle: keyof SettingsToggles, value: boolean) =>
       toggle === 'lockApp' ? void setLockApp(value).catch(logFailure('lock app')) : setToggle(toggle, value),
-    exportToCsv: () => void exportToCsv().catch(logFailure('CSV export')),
-    backupData: () => void backupData(setExporting).catch(logFailure('backup')),
+    // one export at a time: the progress dialog covers the screen while one runs
+    exportToCsv: () => {
+      if (!exporting) void exportToCsv(setExporting).catch(logFailure('CSV export'));
+    },
+    backupData: () => {
+      if (!exporting) void backupData(setExporting).catch(logFailure('backup'));
+    },
     deleteAllUserData: () => void deleteAllUserData().catch(logFailure('delete all data')),
   };
 }

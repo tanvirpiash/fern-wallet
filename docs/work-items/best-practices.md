@@ -60,12 +60,13 @@ the items here. Device-only checks go to STATUS "Open issues". User decisions in
 
 ## Batch 3 — big files off the JS thread
 
-- [ ] Backup / restore / CSV import / export: async `File.bytes()` / `write()`, yield between phases and every N rows,
+- [x] Backup / restore / CSV import / export: async `File.bytes()` / `write()`, yield between phases and every N rows,
       parse the backup JSON once (no text-level id remapping).
-- [ ] Drive upload / download via `File.upload` / `downloadFileAsync` (no base64 / heap copies).
-- [ ] Settings → Export to CSV: progress dialog + busy guard.
-- [ ] Backup reads in one transaction (consistent snapshot).
-- [ ] `clearCacheDir` deletes only our own temp files.
+- [x] Drive upload / download: async `bytes()` / `write()` (the global `fetch` is `expo/fetch`, which sends binary
+      bodies natively — no base64; native `File.upload` not needed).
+- [x] Settings → Export to CSV: progress dialog + busy guard.
+- [x] Backup reads in one transaction (consistent snapshot).
+- [x] `clearCacheDir` deletes only our own temp files.
 
 ## Batch 4 — accessibility
 

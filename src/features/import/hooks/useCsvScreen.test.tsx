@@ -13,7 +13,10 @@ import { useCsvImport } from '../logic/csvImportStore';
 import { useCsvScreen } from './useCsvScreen';
 
 const files = vi.hoisted(() => ({ pickFile: vi.fn(async (): Promise<string | null> => null) }));
-vi.mock('@fern/core/files', () => files);
+vi.mock('@fern/core/files', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@fern/core/files')>()),
+  ...files,
+}));
 
 type Screen = ReturnType<typeof useCsvScreen>;
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
