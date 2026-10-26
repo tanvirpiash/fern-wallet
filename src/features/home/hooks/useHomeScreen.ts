@@ -14,7 +14,7 @@ import { Routes } from '@fern/navigation/Screens';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
 import { fetchAccountBalances } from '@fern/features/accounts/hooks/accountBalancesQuery';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { selectMainTab } from '@fern/features/main/hooks/useMainTab';
 import { PLANNED_PAYMENT_RULES_TABLE } from '@fern/features/planned/data/plannedPaymentRules';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
@@ -35,6 +35,14 @@ import {
 import { loadHome } from '../logic/loadHome';
 import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 import { actionFailed } from '@fern/core/failures';
+import { PrefKey } from '@fern/core/storage/prefs';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const HOME_SETTINGS: readonly string[] = [
+  PrefKey.hideCurrentBalance,
+  PrefKey.hideIncome,
+  `*${PrefKey.cardDismissedSuffix}`,
+];
 
 const TABLES = [
   ACCOUNTS_TABLE,
@@ -42,7 +50,7 @@ const TABLES = [
   TRANSACTIONS_TABLE,
   PLANNED_PAYMENT_RULES_TABLE,
   SETTINGS_TABLE,
-  EXCHANGE_RATES_TABLE,
+  RATES_IN_USE_TABLE,
   TAGS_TABLE,
   TAGS_ASSOCIATION_TABLE,
 ];
@@ -99,7 +107,7 @@ export function useHomeScreen() {
 
   const data = useScreenQuery({
     queryKey: ['home', period, startDayOfMonth],
-    meta: { tables: TABLES, settings: true, now: true },
+    meta: { tables: TABLES, settings: HOME_SETTINGS, now: true },
     queryFn: async () => loadHome(period, startDayOfMonth, await fetchAccountBalances()),
     // a period change keeps showing the previous period until the new one is loaded (no loading flash)
     placeholderData: keepPreviousData,

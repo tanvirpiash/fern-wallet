@@ -10,13 +10,16 @@ import type { Category } from '@fern/features/categories/data/categories';
 import { setSelectedPeriod, stepSelectedMonth, useAppContext } from '@fern/core/appContext';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { useAllAccounts } from '@fern/features/reports/hooks/useReportScreen';
 import { findFirst, SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import { toRange, type TimePeriod } from '@fern/core/time/period';
 import type { PieChartStatisticScreen } from '@fern/navigation/Screens';
 import { type CategoryAmount, loadPieChart } from '../logic/pieChart';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const PIE_CHART_SETTINGS: readonly string[] = [];
 
 /** Highlighted category first, otherwise by amount (Kotlin `onCategoryClicked` re-sorting). */
 function ordered(amounts: readonly CategoryAmount[], selected: Category | null): readonly CategoryAmount[] {
@@ -46,8 +49,8 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
     queryKey: ['pieChart', screenKey, period, startDayOfMonth, baseCurrency],
     enabled: baseCurrency != null,
     meta: {
-      tables: [TRANSACTIONS_TABLE, ACCOUNTS_TABLE, CATEGORIES_TABLE, EXCHANGE_RATES_TABLE],
-      settings: true,
+      tables: [TRANSACTIONS_TABLE, ACCOUNTS_TABLE, CATEGORIES_TABLE, RATES_IN_USE_TABLE],
+      settings: PIE_CHART_SETTINGS,
     },
     queryFn: async () => {
       // the opening screen's own "transfers as income / expense" (the account screen: the setting; the report: its

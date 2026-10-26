@@ -18,7 +18,7 @@ import { LOANS_TABLE } from '@fern/features/loans/data/loans';
 import { t } from '@fern/core/i18n';
 import { showToast } from '@fern/core/toast';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { PLANNED_PAYMENT_RULES_TABLE } from '@fern/features/planned/data/plannedPaymentRules';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@fern/features/tags/data/tags';
@@ -38,6 +38,10 @@ import {
 import { useShowAccountColors } from './useShowAccountColors';
 import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 import { useHoldBack } from '@fern/navigation/routing';
+import { PrefKey } from '@fern/core/storage/prefs';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const TRANSACTIONS_SETTINGS: readonly string[] = [PrefKey.transfersAsIncomeExpense];
 
 const TABLES = [
   ACCOUNTS_TABLE,
@@ -45,7 +49,7 @@ const TABLES = [
   TRANSACTIONS_TABLE,
   PLANNED_PAYMENT_RULES_TABLE,
   SETTINGS_TABLE,
-  EXCHANGE_RATES_TABLE,
+  RATES_IN_USE_TABLE,
   TAGS_TABLE,
   TAGS_ASSOCIATION_TABLE,
 ];
@@ -105,7 +109,7 @@ export function useTransactionsScreen(target: TransactionsTarget) {
       period,
       startDayOfMonth,
     ],
-    meta: { tables: TABLES, settings: true },
+    meta: { tables: TABLES, settings: TRANSACTIONS_SETTINGS },
     queryFn: () => loadTransactionsScreen(target, period, startDayOfMonth),
     // a period change keeps showing the previous period until the new one is loaded (no loading flash)
     placeholderData: keepPreviousData,

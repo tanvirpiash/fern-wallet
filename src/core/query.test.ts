@@ -13,7 +13,7 @@ const insertCategory = (id: string, db: Db = appDb) =>
   );
 
 /** An active query (like a mounted screen) reading `tables`; returns its latest data. */
-function observe<T>(key: string, meta: { tables?: string[]; settings?: boolean }, queryFn: () => Promise<T>) {
+function observe<T>(key: string, meta: { tables?: string[]; settings?: string[] }, queryFn: () => Promise<T>) {
   const observer = new QueryObserver(queryClient, { queryKey: [key], meta, queryFn });
   const unsubscribe = observer.subscribe(() => undefined);
   return { data: () => observer.getCurrentResult().data, unsubscribe };
@@ -71,16 +71,30 @@ describe('query invalidation (@fern/core/query)', () => {
     ids.unsubscribe();
   });
 
-  it('settings changes refetch settings queries; the time zone / clearing everything refetch all', async () => {
+  it('a settings change refetches the queries that read it; the time zone / clearing everything refetch all', async () => {
     let settingsReads = 0;
+    let otherReads = 0;
     let tableReads = 0;
-    const s = observe('s', { settings: true }, async () => ++settingsReads);
+    const s = observe(
+      's',
+      { settings: [PrefKey.hideCurrentBalance, 'some_flag', `*${PrefKey.cardDismissedSuffix}`] },
+      async () => ++settingsReads,
+    );
+    const o = observe('o', { settings: [PrefKey.hideIncome] }, async () => ++otherReads);
     const t = observe('t', { tables: ['accounts'] }, async () => ++tableReads);
-    await vi.waitFor(() => expect([s.data(), t.data()]).toEqual([1, 1]));
+    await vi.waitFor(() => expect([s.data(), o.data(), t.data()]).toEqual([1, 1, 1]));
     prefs.setBoolean(PrefKey.hideCurrentBalance, true);
+    await vi.waitFor(() => expect(s.data()).toBe(2));
     appDataStore.update({ some_flag: true });
     await vi.waitFor(() => expect(s.data()).toBe(3));
-    expect(t.data()).toBe(1);
+    prefs.setBoolean(`budgets${PrefKey.cardDismissedSuffix}`, true);
+    await vi.waitFor(() => expect(s.data()).toBe(4));
+    // a data store write that leaves the flag as it is, and keys nobody reads, refetch nothing
+    appDataStore.update({ some_flag: true, other_flag: 1 });
+    prefs.setBoolean(PrefKey.lockApp, true);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect([s.data(), o.data(), t.data()]).toEqual([4, 1, 1]);
+    o.unsubscribe();
     prefs.setString(PrefKey.timeZone, 'Asia/Dhaka');
     await vi.waitFor(() => expect(t.data()).toBe(2));
     prefs.clear();

@@ -14,7 +14,7 @@ import { type FromToTimeRange, rangeFrom, rangeTo } from '@fern/core/time/period
 import * as accounts from '@fern/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
 import { findAllCategories, type Category } from '@fern/features/categories/logic/categories';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import {
   accountAmountInBaseCurrency,
   accountCurrencies,
@@ -33,7 +33,7 @@ export const PLANNED_PAYMENTS_TABLES = [
   accounts.ACCOUNTS_TABLE,
   CATEGORIES_TABLE,
   settings.SETTINGS_TABLE,
-  EXCHANGE_RATES_TABLE,
+  RATES_IN_USE_TABLE,
 ] as const;
 
 export interface PlannedPayments {

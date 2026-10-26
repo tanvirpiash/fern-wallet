@@ -6,13 +6,17 @@ import { useScreenQuery } from '@fern/core/screenQuery';
 import { useRef, useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import { BUDGETS_TABLE, type Budget } from '../data/budgets';
 import { createBudget, deleteBudget, editBudget, reorderBudgets, type CreateBudgetData } from '../logic/budgetActions';
 import { totalRemainingBudgetText, type DisplayBudget } from '../logic/budgetTotals';
 import { loadBudgetsOverview, type BudgetCategory } from '../logic/loadBudgets';
+import { PrefKey } from '@fern/core/storage/prefs';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const BUDGETS_SETTINGS: readonly string[] = [PrefKey.startDateOfMonth];
 
 /** What the budget sheet edits (Kotlin `BudgetModalData`); a new `id` per opening. */
 export interface BudgetModal {
@@ -32,16 +36,9 @@ export function useBudgetsScreen() {
   const overview = useScreenQuery({
     queryKey: ['budgetsOverview'],
     meta: {
-      tables: [
-        BUDGETS_TABLE,
-        CATEGORIES_TABLE,
-        ACCOUNTS_TABLE,
-        TRANSACTIONS_TABLE,
-        SETTINGS_TABLE,
-        EXCHANGE_RATES_TABLE,
-      ],
+      tables: [BUDGETS_TABLE, CATEGORIES_TABLE, ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, RATES_IN_USE_TABLE],
       // the month's start day
-      settings: true,
+      settings: BUDGETS_SETTINGS,
     },
     queryFn: loadBudgetsOverview,
   }).data;

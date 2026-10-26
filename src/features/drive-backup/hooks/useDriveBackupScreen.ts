@@ -30,6 +30,10 @@ import {
   type DriveBackup,
   type DriveBackupError,
 } from '../logic/driveBackup';
+import { DriveBackupKeys } from '../data/driveBackupPrefs';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const DRIVE_BACKUP_SETTINGS: readonly string[] = Object.values(DriveBackupKeys);
 
 export type ConnectionUi =
   | { readonly kind: 'disconnected' }
@@ -94,7 +98,7 @@ export function restoredFromOnboarding(r: ImportResult): void {
 export function useDriveBackupScreen(launchedFromOnboarding = false) {
   const settings = useScreenQuery({
     queryKey: ['driveBackupSettings'],
-    meta: { settings: true },
+    meta: { settings: DRIVE_BACKUP_SETTINGS },
     queryFn: readDriveBackupSettings,
   }).data;
   const [backups, setBackups] = useState<readonly DriveBackupItemUi[]>([]);

@@ -7,11 +7,15 @@ import { useScreenQuery } from '@fern/core/screenQuery';
 import { useRef, useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
 import { fetchAccountBalances } from '@fern/features/accounts/hooks/accountBalancesQuery';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import type { TimePeriod } from '@fern/core/time/period';
 import { loadBalance, selectedPeriod, startDayOfMonth, stepMonth } from '../logic/balance';
+import { PrefKey } from '@fern/core/storage/prefs';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const BALANCE_SETTINGS: readonly string[] = [PrefKey.startDateOfMonth];
 
 /** One Kotlin `start(timePeriod)`: the period and the months-ahead count at that moment. */
 interface Start {
@@ -26,8 +30,8 @@ export function useBalanceScreen() {
   const data = useScreenQuery({
     queryKey: ['balance', start.seq],
     meta: {
-      tables: [ACCOUNTS_TABLE, TRANSACTIONS_TABLE, EXCHANGE_RATES_TABLE, SETTINGS_TABLE],
-      settings: true,
+      tables: [ACCOUNTS_TABLE, TRANSACTIONS_TABLE, RATES_IN_USE_TABLE, SETTINGS_TABLE],
+      settings: BALANCE_SETTINGS,
       now: true,
     },
     queryFn: async () => loadBalance(start.period, start.numberOfMonthsAhead, await fetchAccountBalances()),

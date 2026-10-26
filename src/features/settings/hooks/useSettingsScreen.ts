@@ -21,6 +21,20 @@ import {
   type SettingsToggles,
 } from '../logic/settingsActions';
 import { readTimeZoneChoice, setTimeZone } from '../logic/timeZones';
+import { PrefKey } from '@fern/core/storage/prefs';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const SETTINGS_TOGGLES_SETTINGS: readonly string[] = [
+  PrefKey.lockApp,
+  PrefKey.showNotifications,
+  PrefKey.hideCurrentBalance,
+  PrefKey.hideIncome,
+  PrefKey.transfersAsIncomeExpense,
+];
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const START_DAY_SETTINGS: readonly string[] = [PrefKey.startDateOfMonth];
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const TIME_ZONE_SETTINGS: readonly string[] = [PrefKey.timeZone];
 
 const logFailure =
   (what: string) =>
@@ -40,17 +54,17 @@ export function useSettingsScreen() {
   }).data;
   const toggles = useScreenQuery({
     queryKey: ['settingsToggles'],
-    meta: { settings: true },
+    meta: { settings: SETTINGS_TOGGLES_SETTINGS },
     queryFn: readToggles,
   }).data;
   const startDateOfMonth = useScreenQuery({
     queryKey: ['startDayOfMonth'],
-    meta: { settings: true },
+    meta: { settings: START_DAY_SETTINGS },
     queryFn: readStartDayOfMonth,
   }).data;
   const timeZone = useScreenQuery({
     queryKey: ['timeZone'],
-    meta: { settings: true },
+    meta: { settings: TIME_ZONE_SETTINGS },
     queryFn: () => readTimeZoneChoice(),
   }).data;
   const [exporting, setExporting] = useState(false);

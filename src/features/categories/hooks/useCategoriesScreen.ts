@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useScreenQuery } from '@fern/core/screenQuery';
 import { useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import { CATEGORIES_TABLE } from '../data/categories';
@@ -21,6 +21,16 @@ import {
 import { readCategoriesDisplaySettings, type CategoriesDisplaySettings } from '../logic/displaySettings';
 import { loadCategoriesWithStats, type CategoriesWithStats } from '../logic/loadCategories';
 import { SORT_ORDERS, SortOrder } from '../logic/sortOrder';
+import { PrefKey } from '@fern/core/storage/prefs';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const CATEGORIES_SETTINGS: readonly string[] = [PrefKey.startDateOfMonth];
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const CATEGORIES_DISPLAY_SETTINGS: readonly string[] = [
+  PrefKey.categorySortOrder,
+  'feature_compact_category_ui',
+  'feature_search_categories',
+];
 
 const CATEGORIES_KEY = ['categoriesWithStats'] as const;
 const DISPLAY_KEY = ['categoriesDisplaySettings'] as const;
@@ -35,16 +45,16 @@ export function useCategoriesScreen() {
   const data = useScreenQuery({
     queryKey: CATEGORIES_KEY,
     meta: {
-      tables: [CATEGORIES_TABLE, ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, EXCHANGE_RATES_TABLE],
+      tables: [CATEGORIES_TABLE, ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, RATES_IN_USE_TABLE],
       // this month starts on the "start day of month" setting
-      settings: true,
+      settings: CATEGORIES_SETTINGS,
     },
     queryFn: loadCategoriesWithStats,
   }).data;
   const display =
     useScreenQuery({
       queryKey: DISPLAY_KEY,
-      meta: { settings: true },
+      meta: { settings: CATEGORIES_DISPLAY_SETTINGS },
       queryFn: async () => readCategoriesDisplaySettings(),
     }).data ?? null;
 

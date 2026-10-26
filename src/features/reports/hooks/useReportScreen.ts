@@ -17,7 +17,7 @@ import { appDataStore } from '@fern/core/storage/jsonStore';
 import type { Category } from '@fern/features/categories/data/categories';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { findFirst, SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@fern/features/tags/data/tags';
 import { TRANSACTIONS_TABLE, TransactionType } from '@fern/features/transactions/data/transactions';
@@ -37,10 +37,18 @@ import {
 import { type ReportFilter, validate } from '../logic/reportFilter';
 import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const SHOW_ACCOUNT_COLORS_SETTINGS: readonly string[] = ['feature_show_account_color'];
+
 /** Kotlin `tagSearchDebounceTimeInMills` */
 const TAG_SEARCH_DEBOUNCE_MS = 500;
 /** Kotlin `Features.showAccountColorsInTransactions` (data store key `feature_<key>`) */
 const SHOW_ACCOUNT_COLORS_KEY = 'feature_show_account_color';
+
+/** The "show account colors" switch (data store). */
+export function readShowAccountColors(): boolean {
+  return appDataStore.get<boolean>(SHOW_ACCOUNT_COLORS_KEY) ?? false;
+}
 
 /** The "Unspecified" pseudo category (a new id per screen, like the Kotlin VM's). */
 function unspecifiedCategory(): Category {
@@ -142,15 +150,15 @@ export function useReportScreen() {
   const showAccountColors =
     useScreenQuery({
       queryKey: ['feature', SHOW_ACCOUNT_COLORS_KEY],
-      meta: { settings: true },
-      queryFn: () => appDataStore.get<boolean>(SHOW_ACCOUNT_COLORS_KEY) ?? false,
+      meta: { settings: SHOW_ACCOUNT_COLORS_SETTINGS },
+      queryFn: readShowAccountColors,
     }).data ?? false;
 
   const { filter, revision, cleared } = applied;
   const reportQuery = useScreenQuery({
     queryKey: ['report', revision, baseCurrency, startDayOfMonth, unspecified.id],
     enabled: filter != null && !cleared && baseCurrency != null,
-    meta: { tables: [TRANSACTIONS_TABLE, ACCOUNTS_TABLE, EXCHANGE_RATES_TABLE, TAGS_TABLE, TAGS_ASSOCIATION_TABLE] },
+    meta: { tables: [TRANSACTIONS_TABLE, ACCOUNTS_TABLE, RATES_IN_USE_TABLE, TAGS_TABLE, TAGS_ASSOCIATION_TABLE] },
     queryFn: async () => {
       const f = filter!;
       return buildReport({

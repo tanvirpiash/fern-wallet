@@ -233,6 +233,11 @@ export interface Db {
   executeMany(table: string, sql: string, rows: readonly SQLiteBindValue[][]): Promise<void>;
   /** Deletes every row of `tables`, all or nothing. */
   clearTables(tables: readonly string[]): Promise<void>;
+  /**
+   * Announces `tables` as written without a statement: names that stand for part of a table, which only its writer
+   * can tell changed (exchange rates' "rates in use"). In a transaction, announced with its other tables at the end.
+   */
+  touched(tables: readonly string[]): void;
   /** Runs `fn` in one transaction; on a transaction's handle `fn` simply becomes part of that transaction. */
   transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T>;
 }
@@ -489,6 +494,10 @@ function transactionHandle(state: { open: boolean; readonly tables: Set<string> 
       await step(() => rawClearTables(tables));
       wrote(tables);
     },
+    touched(tables) {
+      assertOpen();
+      wrote(tables);
+    },
     async transaction(fn) {
       assertOpen();
       return fn(handle);
@@ -574,6 +583,9 @@ export const appDb: Db = {
   },
   async clearTables(tables) {
     await appDb.transaction((tx) => tx.clearTables(tables));
+  },
+  touched(tables) {
+    announce(tables);
   },
   /** Runs `fn(tx)` in one transaction (all or nothing), after earlier writes; its tables are announced once it ended. */
   async transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {

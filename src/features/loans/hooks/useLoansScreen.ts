@@ -7,7 +7,7 @@ import { useScreenQuery } from '@fern/core/screenQuery';
 import type { LocalDateTime } from '@js-joda/core';
 import { useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
 import { LOANS_TABLE } from '../data/loans';
@@ -20,6 +20,10 @@ import { pickLoanDate, pickLoanTime } from './loanDateTime';
 import { nowInstant, toUTC } from '@fern/core/time/clock';
 import { defaultFiatCurrencyCode } from '@fern/core/money/currency';
 import { runAction } from '@fern/core/failures';
+import { PrefKey } from '@fern/core/storage/prefs';
+
+/** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
+export const LOANS_SETTINGS: readonly string[] = [PrefKey.lastSelectedAccountId];
 
 export enum LoanTab {
   PENDING = 'PENDING',
@@ -36,8 +40,8 @@ export function useLoansScreen() {
     queryKey: ['loans'],
     // amounts are converted to the base currency: exchange rates too
     meta: {
-      tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE, EXCHANGE_RATES_TABLE],
-      settings: true,
+      tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE, RATES_IN_USE_TABLE],
+      settings: LOANS_SETTINGS,
     },
     queryFn: loadLoans,
   });

@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { ACCOUNTS_TABLE, findAll as findAllAccounts } from '@fern/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
 import { findAllCategories } from '@fern/features/categories/logic/categories';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { findFirst as findSettings, SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TAGS_ASSOCIATION_TABLE, TAGS_TABLE } from '@fern/features/tags/data/tags';
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
@@ -41,7 +41,7 @@ export function useSearchScreen() {
         TRANSACTIONS_TABLE,
         ACCOUNTS_TABLE,
         SETTINGS_TABLE,
-        EXCHANGE_RATES_TABLE,
+        RATES_IN_USE_TABLE,
         TAGS_TABLE,
         TAGS_ASSOCIATION_TABLE,
       ],

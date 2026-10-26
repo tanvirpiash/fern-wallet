@@ -48,9 +48,15 @@ ms). In the app the all-time balance scan is cached on top of that.
 - [x] **Loans**: loan details checks the record transactions in one query; the loans list reads all records once.
 - [x] **Bulk writes**: `executeMany` turns a single-row INSERT into multi-row statements (≤ 900 parameters each).
 - [x] Category / unspecified per-row account and rate lookups: covered by the read cache.
-- Not done (not worth it after the above): `meta.settings` per key (a needless Home refetch now costs ~11 small
-  reads, and a missed key would leave stale UI); narrowing the rate sync's refetches (balances don't read rates any
-  more); planned-rule / CSV-import account validation per row (cached outside transactions; CSV import in batch 2).
+- [x] **Settings per key** (user, 2026-10-26: "do them too"): `meta.settings` lists the keys a query reads (`*suffix`
+      for a family, e.g. Home's dismissed cards); a change refetches only the queries listing it (data store changes are
+      diffed per key). `test/settingKeys.test.ts` runs every such loader on a seeded database, records the prefs / data
+      store keys it reads (and the app-wide start day) and fails on a key its query doesn't list.
+- [x] **Rate sync reloads only what it affects**: converting screens read `RATES_IN_USE_TABLE` (base currency → a
+      currency an account uses) instead of `exchange_rates`; the exchange rates data module announces it (`Db.touched`)
+      only when a written / deleted rate is one of those, codes as stored or normalized. Only that module writes the
+      table (`test/exchangeRateWrites.test.ts`). The Exchange rates screen still reloads for every rate.
+- Not done: planned-rule / CSV-import account validation per row (cached outside transactions; CSV import in batch 2).
 
 ## Batch 2 — JS computation (identical results)
 

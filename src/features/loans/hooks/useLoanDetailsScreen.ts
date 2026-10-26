@@ -8,7 +8,7 @@ import type { LocalDateTime } from '@js-joda/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
-import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
+import { RATES_IN_USE_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
 import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import type { CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
@@ -41,14 +41,7 @@ export function useLoanDetailsScreen(loanId: string) {
   const data = useScreenQuery({
     queryKey: ['loanDetails', loanId],
     meta: {
-      tables: [
-        SETTINGS_TABLE,
-        ACCOUNTS_TABLE,
-        LOANS_TABLE,
-        LOAN_RECORDS_TABLE,
-        TRANSACTIONS_TABLE,
-        EXCHANGE_RATES_TABLE,
-      ],
+      tables: [SETTINGS_TABLE, ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE, TRANSACTIONS_TABLE, RATES_IN_USE_TABLE],
     },
     queryFn: () => loadLoanDetails(loanId),
   }).data;
