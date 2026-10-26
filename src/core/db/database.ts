@@ -259,7 +259,28 @@ async function rawExecute(sql: string, params: Params): Promise<string | null> {
   return WRITE_TABLE_RE.exec(sql)?.[1] ?? null;
 }
 
+/** `INSERT … VALUES (?,…,?) …`: the part before the row's placeholders, the placeholders, the rest (`ON CONFLICT …`). */
+const SINGLE_ROW_INSERT_RE = /^(\s*(?:INSERT|REPLACE)\b[\s\S]*?\bVALUES\s*)(\(\s*\?(?:\s*,\s*\?)*\s*\))([\s\S]*)$/i;
+/** Bound parameters per statement (SQLite's limit is far higher; small statements prepare fast). */
+const MAX_PARAMS_PER_STATEMENT = 900;
+
+/**
+ * Runs a single-row `INSERT … VALUES (?, …)` for every row as multi-row statements (`VALUES (…),(…)`): one native
+ * call per chunk instead of per row (a backup restore writes thousands). Same result as row by row — a later row
+ * conflicting with an earlier one of the same statement is handled in order. Other statements run row by row.
+ */
 async function rawExecuteMany(sql: string, rows: readonly SQLiteBindValue[][]): Promise<void> {
+  const insert = SINGLE_ROW_INSERT_RE.exec(sql);
+  const width = rows[0]?.length ?? 0;
+  if (insert != null && width > 0 && rows.every((r) => r.length === width)) {
+    const [, head, placeholders, tail] = insert as unknown as [string, string, string, string];
+    const perStatement = Math.max(1, Math.floor(MAX_PARAMS_PER_STATEMENT / width));
+    for (let i = 0; i < rows.length; i += perStatement) {
+      const chunk = rows.slice(i, i + perStatement);
+      await getDb().runAsync(`${head}${Array(chunk.length).fill(placeholders).join(',')}${tail}`, chunk.flat());
+    }
+    return;
+  }
   const stmt = await getDb().prepareAsync(sql);
   try {
     for (const r of rows) await stmt.executeAsync(r);

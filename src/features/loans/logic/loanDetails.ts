@@ -79,14 +79,14 @@ export async function loadLoanDetails(loanId: string): Promise<LoanDetailsData> 
     selectedLoanAccount != null ? (selectedLoanAccount.currency ?? defaultCurrency) : defaultCurrency;
 
   const records = await loanRecordsData.findAllByLoanId(loanId);
+  const withTransaction = await transactions.findLoanRecordTransactions(records.map((it) => it.id));
   const displayLoanRecords: DisplayLoanRecord[] = [];
   for (const record of records) {
-    const transaction = await transactions.findLoanRecordTransaction(record.id);
     const account = record.accountId != null ? (accounts.find((it) => it.id === record.accountId) ?? null) : null;
     displayLoanRecords.push({
       loanRecord: record,
       account,
-      loanRecordTransaction: transaction != null,
+      loanRecordTransaction: withTransaction.has(record.id),
       loanRecordCurrencyCode: account?.currency ?? defaultCurrency,
       loanCurrencyCode: selectedLoanAccount?.currency ?? defaultCurrency,
     });

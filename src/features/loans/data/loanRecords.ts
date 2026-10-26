@@ -92,7 +92,7 @@ function toLoanRecords(rows: readonly LoanRecordRow[]): LoanRecord[] {
 
 export async function findAll(db: Db = appDb): Promise<LoanRecord[]> {
   return toLoanRecords(
-    await db.queryAll<LoanRecordRow>('SELECT * FROM loan_records WHERE isDeleted = 0 ORDER BY dateTime DESC'),
+    await db.queryAll<LoanRecordRow>('SELECT * FROM loan_records WHERE isDeleted = 0 ORDER BY dateTime DESC, rowid'),
   );
 }
 
@@ -117,7 +117,7 @@ export async function findById(id: string, db: Db = appDb): Promise<LoanRecord |
 export async function findAllByLoanId(loanId: string, db: Db = appDb): Promise<LoanRecord[]> {
   return toLoanRecords(
     await db.queryAll<LoanRecordRow>(
-      'SELECT * FROM loan_records WHERE loanId = :loanId AND isDeleted = 0 ORDER BY dateTime DESC',
+      'SELECT * FROM loan_records WHERE loanId = :loanId AND isDeleted = 0 ORDER BY dateTime DESC, rowid',
       { loanId },
     ),
   );

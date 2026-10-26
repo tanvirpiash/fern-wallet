@@ -25,37 +25,32 @@ Baseline, 50k transactions, desktop interpreter:
 Each batch: fix + tests, `bun run typecheck && bun run lint && bun run format:check && bun run test`, bench before /
 after, commit, tick here. Unless a line says otherwise, results stay identical (same values, scale, order).
 
-## Batch 1 — data loading (biggest; identical results)
+## Batch 1 — data loading (done 2026-10-26)
 
-- [ ] **All-time balances rebuilt per account, 2–3× per load** (`accounts/logic/balance.ts:60,108,152`,
-      `accountsTab.ts:40-45`, `loadHome.ts:87`, Balance screen): 2 full `SELECT *` per account, rows → 3 `Instant`s →
-      `Money`; Home's key has the period, so every month swipe redoes it. → one narrow query
-      (`accountId, toAccountId, type, amount, toAmount, dateTime, dueDate`) + one pass → a balance map, shared by Home,
-      Accounts tab, Balance, account detail, adjust balance. Keep `allTimeRange()` (= up to now) and today's quirks
-      (raw `toAccountId` membership; `accountId == toAccountId` counts twice) unless decision D2 says otherwise.
-      Measured: `walletBalance` 1.07 s / 117 queries → ~0.15 s.
-- [ ] **Context re-read per call** (`transactionRules.ts:91-93` `mapRows` → accounts + settings every call;
-      `exchangeRates.ts:20,77,109`; `findSettings()` in sub-loaders): Home makes 19 accounts + 18 settings queries.
-      → each loader builds `{ baseCurrency, accountsById, rates }` once and passes it down (Home ~96 → ~10 statements).
-- [ ] **Per-row lookups on category / unspecified detail** (`loadTransactionsScreen.ts:232-240`: `findAccountById` per
-      row; `convertAmount` / `amountInBaseCurrency` → `findRate` per call, uncached): 13,658 queries for one all-time
-      category. → accounts map + per-load rate memo (also Planned payments, Balance's planned amount, Loans).
-- [ ] **Report loads the whole table, filters in JS** (`report.ts:124-125`, export `:186` loads it again): range (+
-      types) in SQL — `(dateTime BETWEEN :from AND :to) OR (dateTime IS NULL AND dueDate BETWEEN :from AND :to)` with
-      the same `ORDER BY`; tags only for the candidate ids (keep their order); export via `findByIds`.
-- [ ] **Account detail / Home read the same month twice** (`loadTransactionsScreen.ts:180-197`, `loadHome.ts:86-94`):
-      income / expense from the history's rows; one due query split into upcoming / overdue.
-- [ ] **Loans N+1**: `loanDetails.ts:84` (full-table scan per record → one `SELECT loanRecordId … WHERE loanId`),
-      `loanList.ts:138,149` (records and rate per loan → one read grouped in JS).
-- [ ] **`settings: true` refetches on any settings key** (`core/query.ts:52-60`; e.g. dismissing a Home card reloads
-      all of Home): `meta.settings` = the keys read (`prefs.subscribe` passes the key).
-- [ ] **Daily rate sync reloads every money screen at start** (`syncExchangeRates.ts:23-32`; ~300 rates change daily,
-      even for one-currency users): after the balance map, keep native-currency sums out of queries that read
-      `exchange_rates`, or announce changed currencies and refetch only queries that read them. Abort the superseded
-      fetch.
-- [ ] Bulk writes: `executeMany` awaits one native call per row (`database.ts:250`) → multi-row `VALUES` in chunks
-      (restore, CSV import); planned-rule generation (`plannedPaymentsGenerator.ts:95,102`) and CSV import validate the
-      account once instead of per row.
+Measured with `scripts/tmp/perfaudit` (10k rows, statements per load): Home 96 → 11, Accounts tab 125 → 2, account
+screen 21 → 6, category / unspecified screen 123 → 7–8, Balance 39 → 2, report 19 → 3, loan details 35 → 4 (23 → 4
+ms). In the app the all-time balance scan is cached on top of that.
+
+- [x] **Shared lookups cached until a write to their table** (`core/db/readCache.ts`): valid accounts, account rows,
+      the settings row, the base currency, the exchange rates. Keyed by a per-table write version the database bumps
+      before any change listener runs (a refetch on that change already reads again); only `appDb` reads (a
+      transaction sees its own writes). Replaces passing a context through every loader.
+- [x] **All-time balances**: one narrow scan (`accountBalances`, one pass) instead of 2 full reads per account 2–3×
+      per load; shared by Home, Accounts tab and Balance as one cached query (`accountBalancesQuery`, D5:
+      `meta.now` queries refetch on resume, everything on a new day). D2 fixed (only transfers count in their
+      destination; balance and month lists).
+- [x] **Indexes** (D1, `core/db/fernIndexes.ts`, created at open, ignored by the Room schema check). Every
+      transactions `ORDER BY` ends with `rowid` and the tag joins order by tag id, so rows with the same time keep the
+      order they had (an index scan returns ties differently; no golden changed).
+- [x] **Month income / expense**: Home and Accounts tab from one month read for all accounts; the account screen
+      from the rows it shows (no second read).
+- [x] **Report** reads only its period (`dateTime`, else `dueDate`, both ends included) and exports by id.
+- [x] **Loans**: loan details checks the record transactions in one query; the loans list reads all records once.
+- [x] **Bulk writes**: `executeMany` turns a single-row INSERT into multi-row statements (≤ 900 parameters each).
+- [x] Category / unspecified per-row account and rate lookups: covered by the read cache.
+- Not done (not worth it after the above): `meta.settings` per key (a needless Home refetch now costs ~11 small
+  reads, and a missed key would leave stale UI); narrowing the rate sync's refetches (balances don't read rates any
+  more); planned-rule / CSV-import account validation per row (cached outside transactions; CSV import in batch 2).
 
 ## Batch 2 — JS computation (identical results)
 

@@ -527,6 +527,23 @@ export async function findLoanRecordTransaction(loanRecordId: string, db: Db = a
   });
 }
 
+/** `findLoanRecordTransaction` of many records at once: each record id → its first row. */
+export async function findLoanRecordTransactions(
+  loanRecordIds: readonly string[],
+  db: Db = appDb,
+): Promise<Map<string, Transaction>> {
+  const out = new Map<string, Transaction>();
+  for (let i = 0; i < loanRecordIds.length; i += 500) {
+    const rows = await findMany(
+      db,
+      'SELECT * FROM transactions WHERE isDeleted = 0 AND loanRecordId IN (:ids) ORDER BY rowid',
+      { ids: loanRecordIds.slice(i, i + 500) },
+    );
+    for (const row of rows) if (row.loanRecordId != null && !out.has(row.loanRecordId)) out.set(row.loanRecordId, row);
+  }
+  return out;
+}
+
 export async function findAllByLoanId(loanId: string, db: Db = appDb): Promise<Transaction[]> {
   return findMany(db, 'SELECT * FROM transactions WHERE isDeleted = 0 AND loanId = :loanId', { loanId });
 }

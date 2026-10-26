@@ -130,12 +130,19 @@ export async function loadLoans(): Promise<LoansData> {
   const owed: number[] = [];
   const all: DisplayLoan[] = [];
   const missing: MissingRates = new Set();
+  // every record once, by loan (`findAll` and `findAllByLoanId` share the order)
+  const recordsByLoan = new Map<string, LoanRecord[]>();
+  for (const record of await loanRecordsData.findAll()) {
+    const list = recordsByLoan.get(record.loanId);
+    if (list != null) list.push(record);
+    else recordsByLoan.set(record.loanId, [record]);
+  }
   for (const loan of await loansData.findAll()) {
     const accountCurrency =
       loan.accountId != null ? (accounts.find((it) => it.id === loan.accountId)?.currency ?? null) : null;
     const currCode = accountCurrency ?? defaultCurrency;
     const records = await recordsInLoanCurrency(
-      await loanRecordsData.findAllByLoanId(loan.id),
+      recordsByLoan.get(loan.id) ?? [],
       currCode,
       accounts,
       defaultCurrency,
