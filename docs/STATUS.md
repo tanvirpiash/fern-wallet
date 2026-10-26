@@ -32,6 +32,8 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **Device builds come from GitHub Releases only (user, 2026-10-26):** the user installs only the release APKs, never
   CI artifacts or local builds; a device check of a change happens after it is released.
 - **Scope (user, 2026-10-26):** work only inside this folder and `kotlin-reference/`; temporary files in `scripts/tmp/`.
+- **Release APKs are arm64-v8a only (user, 2026-10-26):** x86_64 (emulators, Chromebooks) dropped to halve the native
+  build; it was only kept for the removed emulator walk.
 - **No emulator walk in CI (user, 2026-10-26):** the walk job and `scripts/e2e/` are removed entirely (not even a
   manual run); a tag publishes the GitHub Release right after the APK build.
 - **Kotlin is the functional reference, not the correctness reference (user, 2026-10-25):** what a feature does and
@@ -107,10 +109,8 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Push + release the next version (tag `v<version>`; ask the user first). The best-practices pass
-   (`docs/work-items/best-practices.md`, batches 1–5) is done and committed on `master` but NOT pushed and not
-   released (v1.5.1 has none of it). The first push runs the new CI steps (expo-doctor, install check, SHA-pinned
-   actions, APK certificate / permission check): watch that run.
+1. v1.6.1 tagged 2026-10-26 (the best-practices pass, batches 1–5; arm64-only APK): check that CI published the
+   release (first run of the fixed APK certificate / permission check).
 2. The device check: the upgrade from v1.4.1 (data, settings, app lock, Drive, old-named backup restore from file
    and Drive) plus every "Not checked on a device yet" item under Open issues (batches 1–5: share sheet, error view,
    lock cover / secure window, native taps in lists, tabs, big imports, TalkBack, permissions, folder picker, Drive
@@ -119,6 +119,9 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Log
 
+- 2026-10-26: v1.6.0 got no GitHub Release: the new APK certificate check expected a `Signer #1` label (the APK has
+  a v3.1 block: `Signer (minSdkVersion=…)`); fixed. Release APKs built for arm64-v8a only (Gradle took 27 min for two
+  ABIs). Re-released as v1.6.1.
 - 2026-10-26: CI emulator walk removed entirely (job, `e2e` input, `scripts/e2e/`); it had been kept as a manual
   opt-in, which the user never wanted.
 - 2026-10-26: best-practices batch 5 (config, deps, CI, types): storage / media / screen-capture-detection permissions
