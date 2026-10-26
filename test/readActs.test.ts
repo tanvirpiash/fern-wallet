@@ -31,7 +31,7 @@ import {
   walletIncomeExpense,
   type WalletBalanceInput,
 } from '@fern/features/accounts/logic/balance';
-import { categoryIncomeWithAccountFilters } from '@fern/features/categories/logic/categoryIncome';
+import { categoriesIncomeWithAccountFilters } from '@fern/features/categories/logic/categoryIncome';
 import { findAllCategories } from '@fern/features/categories/logic/categories';
 import { overdueTransactions, upcomingTransactions } from '@fern/features/home/logic/dueTransactions';
 import { getBaseCurrency } from '@fern/features/settings/logic/currency';
@@ -239,7 +239,7 @@ describe('read Acts → plain functions', () => {
             await rec(
               r,
               `LegacyCategoryIncomeWithAccountFiltersAct ${baseCurrency} ${name} ${category?.id ?? 'unspecified'}`,
-              () => categoryIncomeWithAccountFilters(legacy, accounts, category?.id ?? null, baseCurrency),
+              () => categoriesIncomeWithAccountFilters(legacy, accounts, baseCurrency)(category?.id ?? null),
             );
           }
         }

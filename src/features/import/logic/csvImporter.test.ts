@@ -202,11 +202,11 @@ describe('CSV importer', () => {
     expect([result.transactionsImported, (result.duplicateRows ?? []).map((it) => it.index)]).toEqual([1, [3]]);
   });
 
-  it('reports progress: mapping is the first half, saving the second', async () => {
+  it('reports progress: mapping is the first half (per row), saving the second (per chunk of 200 rows)', async () => {
     const progress: number[] = [];
     const csv = readCsvResource('ktw-money-manager.csv');
     await importSourceCsv(csv, sourceMapping(ImportType.KTW_MONEY_MANAGER, null), (p) => progress.push(p));
-    expect(progress).toEqual([0, 1 / 6, 2 / 6, 0.5, 0.5 + 1 / 6, 0.5 + 2 / 6]);
+    expect(progress).toEqual([0, 1 / 6, 2 / 6, 0.5]);
   });
 
   it('a date no pattern parses fails the row (Kotlin dated it one year before now)', async () => {

@@ -6,6 +6,7 @@ import {
   flexibleDigits,
   inferDayMonthOrder,
   localeDayMonthOrder,
+  mayParse,
   orderedPatterns,
   parseCsvDate,
   parseMoment,
@@ -52,5 +53,33 @@ describe('CSV dates', () => {
     expect(parseMoment('2023-01-15T14:30:00+01:00')?.toString()).toBe('2023-01-15T13:30:00Z');
     expect(parseMoment('2023-01-15T14:30:00Z')?.toString()).toBe('2023-01-15T14:30:00Z');
     expect(parseMoment('2023-01-15T14:30:00')).toBeNull();
+  });
+});
+
+describe('mayParse (skips patterns whose separators the text lacks)', () => {
+  it('needs every literal of the pattern in the text', () => {
+    expect(mayParse('15/01/2023 14:30', 'dd/MM/yyyy HH:mm')).toBe(true);
+    expect(mayParse('2023-01-15T14:30:00', 'dd/MM/yyyy HH:mm')).toBe(false);
+    expect(mayParse('15/01/2023', 'dd/MM/yyyy HH:mm')).toBe(false);
+    expect(mayParse('5 Mar 2024 2:30 pm', 'd MMM yyyy h:mm a')).toBe(true);
+  });
+
+  it('quoted text is a literal; optional sections are not checked', () => {
+    expect(mayParse('2023-01-15T14:30', "yyyy-MM-dd'T'HH:mm")).toBe(true);
+    expect(mayParse('2023-01-15 14:30', "yyyy-MM-dd'T'HH:mm")).toBe(false);
+    expect(mayParse('2023-01-15', 'yyyy-MM-dd[ HH:mm]')).toBe(true);
+  });
+
+  it('a text a pattern parses always passes', () => {
+    const cases: [string, string][] = [
+      ['15/01/2023 14:30', 'dd/MM/yyyy HH:mm'],
+      ['1/2/2023 9:05 AM', 'd/M/yyyy h:mm a'],
+      ['2023-15-01 14:30:00', 'yyyy-dd-MM HH:mm:ss'],
+      ['01-15-2023', 'MM-dd-yyyy'],
+    ];
+    for (const [text, pattern] of cases) {
+      expect(() => parseCsvDate(text, pattern), pattern).not.toThrow();
+      expect(mayParse(text, pattern), pattern).toBe(true);
+    }
   });
 });

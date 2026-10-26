@@ -1,7 +1,7 @@
 /**
  * Loads the Categories screen data (Kotlin `CategoriesViewModel.initialise` + `loadCategories`): every category with
  * its income/expenses in the current month (start day from the app context), over all accounts, in the base currency.
- * The month's transactions are `transactionsOfAccounts`, the stats `categoryIncomeWithAccountFilters`.
+ * The month's transactions are `transactionsOfAccounts`, the stats `categoriesIncomeWithAccountFilters`.
  */
 import { useAppContext } from '@fern/core/appContext';
 import { missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
@@ -11,7 +11,7 @@ import { currentMonthPeriod, toRange } from '@fern/core/time/period';
 import { transactionsOfAccounts } from '@fern/features/transactions/logic/history';
 import { findAll as findAllCategories, type Category } from '../data/categories';
 import { validCategories } from './categories';
-import { categoryIncomeWithAccountFilters } from './categoryIncome';
+import { categoriesIncomeWithAccountFilters } from './categoryIncome';
 import type { CategoryData } from './categoryList';
 
 export interface CategoriesWithStats {
@@ -40,15 +40,10 @@ async function monthlyStats(
   const range = toRange(currentMonthPeriod(startDayOfMonth), startDayOfMonth);
   const transactions = await transactionsOfAccounts(range, new Set(accounts.map((it) => it.id)));
 
+  const incomeOf = categoriesIncomeWithAccountFilters(transactions, accounts, baseCurrency, missing);
   return Promise.all(
     categories.map(async (category): Promise<CategoryData> => {
-      const { income, expense } = await categoryIncomeWithAccountFilters(
-        transactions,
-        accounts,
-        category.id,
-        baseCurrency,
-        missing,
-      );
+      const { income, expense } = await incomeOf(category.id);
       return {
         category,
         monthlyBalance: income.minus(expense).toNumber(),

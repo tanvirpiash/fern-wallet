@@ -74,7 +74,8 @@ describe('useImportScreen', () => {
     await act(async () => screen.current().uploadFile());
     await vi.waitFor(() => expect(screen.current().importStep).toBe(ImportStep.RESULT));
     expect(screen.current().importResult).toMatchObject({ rowsFound: 4, transactionsImported: 3 });
-    expect(screen.current().importProgressPercent).toBe(83);
+    // the last progress before the result: the start of saving (rows are saved in chunks of 200)
+    expect(screen.current().importProgressPercent).toBe(50);
     expect(await queryAll('SELECT id FROM transactions')).toHaveLength(3);
 
     // back from the result: the app list again

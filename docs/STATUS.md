@@ -114,7 +114,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 1. v1.6.1 released 2026-10-26 (the best-practices pass, batches 1–5; arm64-only APK; CI 24 min): install it for the
    device check (step 3).
-2. Performance work (`docs/work-items/performance.md`): batch 1 (data loading) done; batch 2 (JS computation) next.
+2. Performance work (`docs/work-items/performance.md`): batches 1–2 done; batch 3 (lists and rendering) next.
 3. The device check on a fresh install (no upgrade check: backward compatibility is off), incl. importing a backup of
    the original app, plus every "Not checked on a device yet" item under Open issues (batches 1–5: share sheet, error view,
    lock cover / secure window, native taps in lists, tabs, big imports, TalkBack, permissions, folder picker, Drive

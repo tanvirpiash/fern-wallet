@@ -24,12 +24,26 @@ export interface BudgetTransaction {
   readonly missingRateCurrency?: string | null;
 }
 
+/** Each budget's account / category filters, parsed once (every budget is checked against every transaction). */
+const filtersOf = new WeakMap<
+  Budget,
+  { readonly accounts: ReadonlySet<string>; readonly categories: ReadonlySet<string> }
+>();
+
+function filters(budget: Budget) {
+  let parsed = filtersOf.get(budget);
+  if (parsed == null) {
+    parsed = { accounts: new Set(parseAccountIds(budget)), categories: new Set(parseCategoryIds(budget)) };
+    filtersOf.set(budget, parsed);
+  }
+  return parsed;
+}
+
 /** Whether the budget counts the transaction: in its accounts and categories (no filter = all). */
 export function budgetIncludes(budget: Budget, it: BudgetTransaction): boolean {
-  const accountsFilter = parseAccountIds(budget);
-  const categoryFilter = parseCategoryIds(budget);
-  if (accountsFilter.length !== 0 && !accountsFilter.includes(it.accountId)) return false;
-  return categoryFilter.length === 0 || (it.categoryId != null && categoryFilter.includes(it.categoryId));
+  const { accounts, categories } = filters(budget);
+  if (accounts.size !== 0 && !accounts.has(it.accountId)) return false;
+  return categories.size === 0 || (it.categoryId != null && categories.has(it.categoryId));
 }
 
 /**

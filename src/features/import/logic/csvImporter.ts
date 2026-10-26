@@ -19,6 +19,7 @@ import {
   fileDayMonthOrder,
   inferDayMonthOrder,
   orderedPatterns,
+  mayParse,
   parseCsvDate,
   parseMoment,
 } from './csvDates';
@@ -36,7 +37,7 @@ import {
   loadAccounts,
   loadBaseCurrency,
   loadCategories,
-  saveTransaction,
+  saveTransactions,
   type NamedItem,
 } from './importStore';
 import {
@@ -55,6 +56,7 @@ import {
 import type { RowMapping } from './sourceMappings';
 import { currencyInfo } from '@fern/core/money/currency';
 import { yieldToUi } from '@fern/core/scheduling';
+import { validAccountsById } from '@fern/features/accounts/logic/accounts';
 
 export type { NamedItem };
 
@@ -181,11 +183,12 @@ async function importRowsNow<Row>(
   }
   const { transactions, mergedCount } = options.join?.(mapped) ?? { transactions: mapped, mergedCount: 0 };
 
-  for (const [index, transaction] of transactions.entries()) {
-    const progressPercent = rowsCount > 0 ? index / transactions.length : 0.0;
-    onProgress(0.5 + progressPercent / 2);
-    if (index > 0 && index % ROWS_PER_STEP === 0) await yieldToUi();
-    await saveTransaction(transaction, tx);
+  // the valid accounts once (the mapping created the import's own), then the rows in chunks
+  const accounts = await validAccountsById(tx);
+  for (let index = 0; index < transactions.length; index += ROWS_PER_STEP) {
+    onProgress(0.5 + (rowsCount > 0 ? index / transactions.length : 0.0) / 2);
+    if (index > 0) await yieldToUi();
+    await saveTransactions(transactions.slice(index, index + ROWS_PER_STEP), (id) => accounts.has(id), tx);
   }
 
   return {
@@ -302,8 +305,15 @@ export async function importSourceCsv(
   const order = fileDayMonthOrder(
     rows.flatMap((row) => [extract(row, rowMapping.date), extract(row, rowMapping.dueDate)]),
   );
+  // a file repeats its dates: each one is worked out once (mapping, order and today stay the same during an import)
+  const dates = new Map<string | null, ReturnType<typeof mapDate>>();
+  const dateOf = (text: string | null) => {
+    let date = dates.get(text);
+    if (date === undefined) dates.set(text, (date = mapDate(rowMapping, text, order)));
+    return date;
+  };
   return importRows(rows, {
-    mapRow: (row, context) => mapSourceRow(row, rowMapping, order, context),
+    mapRow: (row, context) => mapSourceRow(row, rowMapping, dateOf, context),
     content: (row) => row,
     join: rowMapping.joinTransactions,
     onProgress,
@@ -322,7 +332,7 @@ function csvTransactionId(row: readonly string[], m: RowMapping): string | null 
 async function mapSourceRow(
   row: readonly string[],
   m: RowMapping,
-  order: DayMonthOrder,
+  dateOf: (text: string | null) => ReturnType<typeof mapDate>,
   context: ImportContext,
 ): Promise<ImportedTransaction | null> {
   const type = mapType(row, m);
@@ -348,15 +358,13 @@ async function mapSourceRow(
 
   const toAmount = type === TransactionType.TRANSFER ? mapAmount(extract(row, m.toAmount)) : null;
 
-  const dateTime = mapDate(
-    m,
+  const dateTime = dateOf(
     m.timeOnly != null
       ? // date and time are separate columns: join them with a space
         `${extract(row, m.date)} ${extract(row, m.timeOnly)}`
       : extract(row, m.date),
-    order,
   );
-  const dueDate = mapDate(m, extract(row, m.dueDate), order);
+  const dueDate = dateOf(extract(row, m.dueDate));
   // a date that doesn't parse (or an impossible day: 31/04) fails the row
   if (dateTime === INVALID_DATE || dueDate === INVALID_DATE) return null;
   // Cannot save transactions without any date
@@ -514,6 +522,7 @@ function mapDate(m: RowMapping, dateString: string | null, order: DayMonthOrder)
       ...orderedPatterns(SUPPORTED_DATE_ONLY_PATTERNS, it),
     ]),
   ]) {
+    if (!mayParse(dateString, pattern)) continue;
     try {
       return toInstant(parseCsvDate(dateString, pattern));
     } catch {

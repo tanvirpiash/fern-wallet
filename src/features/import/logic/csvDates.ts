@@ -78,15 +78,62 @@ const hasTime = (pattern: string): boolean => /[Hhkm]/.test(pattern);
 const twoDigitYear = (pattern: string): boolean => /(^|[^y])yy([^y]|$)/.test(pattern);
 
 /**
+ * Whether `text` can parse with `pattern` as far as a cheap check tells: every literal of the pattern (separators,
+ * quoted text) must be in the text, or a strict parse fails anyway. Lets an import skip most of the ~30 patterns per
+ * row without building a parse and catching its exception. Patterns with optional sections, padding or reserved
+ * characters aren't checked (true).
+ */
+export function mayParse(text: string, pattern: string): boolean {
+  let literals = patternLiterals.get(pattern);
+  if (literals === undefined) {
+    literals = literalsOf(pattern);
+    patternLiterals.set(pattern, literals);
+  }
+  return literals == null || literals.every((it) => text.includes(it));
+}
+
+const patternLiterals = new Map<string, readonly string[] | null>();
+
+function literalsOf(pattern: string): readonly string[] | null {
+  if (/[[\]{}#p]/.test(pattern)) return null;
+  const out = new Set<string>();
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern.charAt(i);
+    if (c === "'") {
+      // quoted text ('' = a quote)
+      const end = pattern.indexOf("'", i + 1);
+      if (end < 0) return null;
+      out.add(end === i + 1 ? "'" : pattern.slice(i + 1, end));
+      i = end;
+    } else if (!/[A-Za-z]/.test(c)) {
+      out.add(c);
+    }
+  }
+  return [...out];
+}
+
+/** The strict js-joda formatter of each pattern, built once (an import tries ~30 patterns per row). */
+const strictFormatters = new Map<string, ReturnType<ReturnType<typeof DateTimeFormatter.ofPattern>['toJoda']>>();
+
+function strictFormatter(pattern: string) {
+  let formatter = strictFormatters.get(pattern);
+  if (formatter == null) {
+    // STRICT needs the proleptic year (`u`): `y` (year of era) without an era doesn't resolve
+    formatter = DateTimeFormatter.ofPattern(pattern.replace(/y/g, 'u'))
+      .toJoda()
+      .withResolverStyle(ResolverStyle.STRICT);
+    strictFormatters.set(pattern, formatter);
+  }
+  return formatter;
+}
+
+/**
  * Parses `text` with a java.time `pattern`, strictly (an impossible day throws instead of moving to the month's
  * last day). A date without time is 12:00; a 2-digit year is in the nearest century. NOTE: Kotlin resolved SMART
  * (31/04 → 30/04), read "99" as 2099 and put a date-only value of the manual import at 00:00.
  */
 export function parseCsvDate(text: string, pattern: string): LocalDateTime {
-  // STRICT needs the proleptic year (`u`): `y` (year of era) without an era doesn't resolve
-  const formatter = DateTimeFormatter.ofPattern(pattern.replace(/y/g, 'u'))
-    .toJoda()
-    .withResolverStyle(ResolverStyle.STRICT);
+  const formatter = strictFormatter(pattern);
   const parsed = hasTime(pattern)
     ? LocalDateTime.parse(text, formatter)
     : LocalDate.parse(text, formatter).atTime(12, 0);

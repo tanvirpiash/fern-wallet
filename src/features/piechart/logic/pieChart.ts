@@ -5,7 +5,7 @@
  *
  * The composition (usable accounts, per-category amounts, transfers category, total) over the period's transactions
  * of the accounts (`transactionsOfAccounts`), the totals (`itemsIncomeExpense`) and the category amounts
- * (`categoryIncomeWithAccountFilters`); the categories are the valid ones (`findAllCategories`). Amounts stay `Money`
+ * (`categoriesIncomeWithAccountFilters`); the categories are the valid ones (`findAllCategories`). Amounts stay `Money`
  * (Kotlin `BigDecimal`) until the result, like Kotlin.
  *
  * NOTE: the "Account transfers" slice is shown only when transfers count as income / expenses
@@ -19,7 +19,7 @@ import { Money } from '@fern/core/money/decimal';
 import { exchangeOrZero, missingCurrencies, type MissingRates, newRateCache } from '@fern/core/money/exchange';
 import type { Account } from '@fern/features/accounts/data/accounts';
 import type { Category } from '@fern/features/categories/data/categories';
-import { categoryIncomeWithAccountFilters } from '@fern/features/categories/logic/categoryIncome';
+import { categoriesIncomeWithAccountFilters } from '@fern/features/categories/logic/categoryIncome';
 import { ARGB_RED_LIGHT } from '@fern/core/colors';
 import { loadCategories, loadAccounts } from '@fern/features/reports/logic/reportData';
 import { transactionsOfAccounts } from '@fern/features/transactions/logic/history';
@@ -108,22 +108,25 @@ async function categoryAmounts(
   const withAssociated = input.existingTransactions.length !== 0;
   // null = the unspecified category
   const categories: readonly (Category | null)[] = [...(await loadCategories()), null];
+  const incomeOf = categoriesIncomeWithAccountFilters(transactions, accountsUsed, input.baseCurrency);
+  // the chart's type of every category (any account), grouped once
+  const ofType = new Map<string | null, TransactionItem[]>();
+  if (withAssociated) {
+    for (const it of transactions) {
+      if (it.type !== input.type) continue;
+      const group = ofType.get(it.categoryId);
+      if (group == null) ofType.set(it.categoryId, [it]);
+      else group.push(it);
+    }
+  }
   const amounts: CategoryAmount[] = [];
   for (const category of categories) {
-    const incomeExpense = await categoryIncomeWithAccountFilters(
-      transactions,
-      accountsUsed,
-      category?.id ?? null,
-      input.baseCurrency,
-    );
-    const amount = amountOf(input.type, incomeExpense);
+    const amount = amountOf(input.type, await incomeOf(category?.id ?? null));
     if (amount === 0.0) continue;
     amounts.push({
       category,
       amount,
-      associatedTransactions: withAssociated
-        ? transactions.filter((it) => it.type === input.type && it.categoryId === (category?.id ?? null))
-        : [],
+      associatedTransactions: withAssociated ? (ofType.get(category?.id ?? null) ?? []) : [],
       isCategoryUnspecified: category == null,
     });
   }

@@ -32,15 +32,25 @@ export function matchesSearch(transaction: Transaction, normalizedQuery: string)
 export interface SearchSource {
   readonly transactions: readonly Transaction[];
   readonly tagIds: ReadonlyMap<string, readonly string[]>;
+  /** each transaction's title and description in lower case, made once (a search per keystroke went through all) */
+  readonly lowerCaseTexts: readonly (readonly [string | null, string | null])[];
 }
 
 export async function loadSearchSource(): Promise<SearchSource> {
-  return { transactions: await findAllTransactions(), tagIds: await allTransactionTagIds() };
+  const transactions = await findAllTransactions();
+  return {
+    transactions,
+    tagIds: await allTransactionTagIds(),
+    lowerCaseTexts: transactions.map((it) => [it.title?.toLowerCase() ?? null, it.description?.toLowerCase() ?? null]),
+  };
 }
 
-/** The matching transactions of `source` with date dividers. */
+/** The matching transactions of `source` (`matchesSearch`) with date dividers. */
 export function searchIn(source: SearchSource, normalizedQuery: string, baseCurrency: string): Promise<HistoryItem[]> {
-  const matching = source.transactions.filter((it) => matchesSearch(it, normalizedQuery));
+  const matching = source.transactions.filter((_, index) => {
+    const [title, description] = source.lowerCaseTexts[index] ?? [null, null];
+    return title?.includes(normalizedQuery) === true || description?.includes(normalizedQuery) === true;
+  });
   return withDateDividers(matching, baseCurrency, source.tagIds);
 }
 

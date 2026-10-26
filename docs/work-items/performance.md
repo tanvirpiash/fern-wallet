@@ -58,24 +58,31 @@ ms). In the app the all-time balance scan is cached on top of that.
       table (`test/exchangeRateWrites.test.ts`). The Exchange rates screen still reloads for every rate.
 - Not done: planned-rule / CSV-import account validation per row (cached outside transactions; CSV import in batch 2).
 
-## Batch 2 — JS computation (identical results)
+## Batch 2 — JS computation (done 2026-10-26)
 
-- [ ] **Exact sums without decimal.js per row** (`core/money/decimal.ts` `Money.of` = doubleToString + regex + parse;
-      `incomeExpense.ts:110-113,146-150` adds `+ZERO` three times per row): an `ExactSum` accumulator on safe
-      integers at the running max scale (falls back to `Money`); same value, scale and `toString()` (3,000 random
-      lists checked; 50k values 289 → 37 ms). Foreign rows keep per-row conversion (`divPrecise` rounds per row).
-- [ ] **Day grouping via `atZone` per row** (`history.ts:72,107`): epoch day from `offsetOfEpochMilli` (what
-      `LocalDateTime.ofEpochSecond` does), `LocalDate` once per group; 742 → 43 ms / 50k, identical incl. DST.
-      `isDueUpcoming` / `isDueOverdue` (`period.ts:165-177`): `startOfDay(now)` once per load / row.
-- [ ] **`transactionItem` builds two `Money` to validate** (`transactionItem.ts:35-36`, 349 ms / 50k): call
-      `Money.of` only for a non-finite amount (keeps the pinned exception text).
-- [ ] **Pie chart / Categories tab: categories × transactions** (`pieChart.ts:112-125`, `categoryIncome.ts:19-24`):
-      one pass grouping by category, one rate cache (3.1 s all time).
-- [ ] **CSV import dates** (`csvDates.ts:87`, `csvImporter.ts:510-524`: ~30 patterns per row, a new formatter per
-      try, exceptions on misses; 94% of the import): cache formatters per (pattern, locale), memoize `mapDate` per
-      string within an import. Not "last pattern first" (would change ambiguous rows).
-- [ ] Budgets parse their id lists per budget × transaction (`budgetTotals.ts:29-56`) → Sets once per budget; Search
-      lowercases titles once in `loadSearchSource`.
+Measured with `scripts/tmp/perf-audit` (50k rows, V8 `--jitless`), after batch 1 → after batch 2: report (all time)
+3254 → 1640 ms, pie chart from the report 2705 → 1112 ms, search blank query 1061 → 417 ms, "title 1" 268 → 141 ms,
+wallet balance 508 → 373 ms, Home 550 → 391 ms, Accounts tab 536 → 373 ms; CSV import of 3,000 Fern rows 6018 → 1791
+ms. No golden or snapshot changed.
+
+- [x] **`MoneySum`** (`core/money/decimal.ts`): sums `Money.of` values as one safe integer at the running scale (same
+      value and scale as `Money.sum`; property-tested, 3,000 runs); amounts it can't hold exactly (exponent forms, > 15
+      digits, overflow) and converted `Money` go through `Money` beside it. Used for balances, account / wallet income
+      and expenses, report and pie totals (`calcTrnsIncomeExpense`, `itemsIncomeExpense`), history day and due totals
+      (`sumInBaseCurrency`); amounts already in the base currency skip conversion (`sameCurrency`: `exchange` returns
+      them as they are). `exactSum` uses it too.
+- [x] **Day grouping** by epoch day (`epochDays`: the zone's offset at the instant + epoch seconds, one `LocalDate` per
+      day; outside JS's date range the old conversion, so clamping / throwing stay); property-tested against
+      `toLocalDate` in DST and extreme-offset zones. `isDueUpcoming` / `isDueOverdue`: start of the day cached per day.
+- [x] **`transactionItem`** builds a decimal only for a non-finite amount (the pinned exception text stays).
+- [x] **Pie chart / Categories**: transactions grouped by category once (`categoriesIncomeWithAccountFilters`).
+- [x] **CSV import**: strict formatters cached per pattern, each date string parsed once per import, patterns whose
+      literals the text lacks skipped without a parse (`mayParse`); rows saved in chunks of 200 with one valid-accounts
+      read (progress of the saving half moves per chunk now).
+- [x] Budgets parse their account / category filters once (per budget object); Search lower-cases titles and
+      descriptions once per load.
+- Left (structural): every read builds 3 js-joda `Instant`s per row (`toTransaction`, ~0.5 s for 50k rows on the
+  interpreter); the all-time report / search still read every row.
 
 ## Batch 3 — lists and rendering
 

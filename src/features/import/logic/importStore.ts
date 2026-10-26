@@ -12,7 +12,8 @@ import { findAll as findAllAccounts, findMaxOrderNum } from '@fern/features/acco
 import { saveAccount } from '@fern/features/accounts/logic/accounts';
 import { findAllCategories, findMaxCategoryOrderNum, saveCategory } from '@fern/features/categories/logic/categories';
 import { findFirst as findSettings } from '@fern/features/settings/data/settings';
-import { writeTransaction } from '@fern/features/transactions/logic/transactionRules';
+import { saveMany as saveTransactionRows } from '@fern/features/transactions/data/transactions';
+import { toRepositoryForm, type Transaction } from '@fern/features/transactions/logic/transactionRules';
 import type { ImportedTransaction } from './csvImporter';
 
 /** An account or category as the importer matches it (by name, ignoring case). */
@@ -106,31 +107,38 @@ export async function createCategory(data: NewCategory, db: Db): Promise<NamedIt
 }
 
 /**
- * Saves an imported transaction like the Kotlin importers (legacy transaction → entity → domain → repository):
- * one the domain rejects (e.g. a transfer to the same account) is skipped silently.
+ * Saves imported transactions like the Kotlin importers (legacy transaction → entity → domain → repository): one the
+ * domain rejects (e.g. a transfer to the same account) is skipped silently. `isValidAccount`: the accounts the
+ * domain accepts, read once for all of them (the import created its accounts before).
  */
-export async function saveTransaction(transaction: ImportedTransaction, db: Db): Promise<void> {
-  await writeTransaction(
-    {
-      accountId: transaction.accountId,
-      type: transaction.type,
-      amount: transaction.amount,
-      toAccountId: transaction.toAccountId,
-      toAmount: transaction.toAmount,
-      title: transaction.title,
-      description: transaction.description,
-      dateTime: transaction.dateTime,
-      categoryId: transaction.categoryId,
-      dueDate: transaction.dueDate,
-      recurringRuleId: null,
-      paidForDateTime: null,
-      attachmentUrl: null,
-      loanId: null,
-      loanRecordId: null,
-      isSynced: false,
-      isDeleted: false,
-      id: transaction.id,
-    },
-    db,
-  );
+export async function saveTransactions(
+  transactions: readonly ImportedTransaction[],
+  isValidAccount: (id: string) => boolean,
+  db: Db,
+): Promise<void> {
+  const rows = transactions.flatMap((it) => toRepositoryForm(transactionOf(it), isValidAccount) ?? []);
+  if (rows.length > 0) await saveTransactionRows(rows, db);
+}
+
+function transactionOf(transaction: ImportedTransaction): Transaction {
+  return {
+    accountId: transaction.accountId,
+    type: transaction.type,
+    amount: transaction.amount,
+    toAccountId: transaction.toAccountId,
+    toAmount: transaction.toAmount,
+    title: transaction.title,
+    description: transaction.description,
+    dateTime: transaction.dateTime,
+    categoryId: transaction.categoryId,
+    dueDate: transaction.dueDate,
+    recurringRuleId: null,
+    paidForDateTime: null,
+    attachmentUrl: null,
+    loanId: null,
+    loanRecordId: null,
+    isSynced: false,
+    isDeleted: false,
+    id: transaction.id,
+  };
 }

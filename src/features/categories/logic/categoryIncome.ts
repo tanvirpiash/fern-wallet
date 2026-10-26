@@ -9,17 +9,25 @@ import type { Account } from '@fern/features/accounts/data/accounts';
 import { itemsIncomeExpense, type IncomeExpenseTransferPair } from '@fern/features/transactions/logic/incomeExpense';
 import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
 
-export function categoryIncomeWithAccountFilters(
+/**
+ * Each category's income / expenses among `transactions` (of the filter accounts, when there are any): the
+ * transactions are grouped by category once (in order), not filtered again for every category.
+ */
+export function categoriesIncomeWithAccountFilters(
   transactions: readonly TransactionItem[],
   accountFilterList: readonly Account[],
-  categoryId: string | null,
   baseCurrency: string,
   missing?: MissingRates,
-): Promise<IncomeExpenseTransferPair> {
+): (categoryId: string | null) => Promise<IncomeExpenseTransferPair> {
   const accountFilterSet = new Set(accountFilterList.map((it) => it.id));
-  const ofCategory = transactions
-    .filter((it) => it.categoryId === categoryId)
-    .filter((it) => accountFilterSet.size === 0 || accountFilterSet.has(it.accountId));
+  const byCategory = new Map<string | null, TransactionItem[]>();
+  for (const it of transactions) {
+    if (accountFilterSet.size !== 0 && !accountFilterSet.has(it.accountId)) continue;
+    const group = byCategory.get(it.categoryId);
+    if (group == null) byCategory.set(it.categoryId, [it]);
+    else group.push(it);
+  }
   // the categories show income / expenses only: transfers without a rate aren't reported
-  return itemsIncomeExpense(ofCategory, accountFilterList, baseCurrency, missing, undefined);
+  return (categoryId) =>
+    itemsIncomeExpense(byCategory.get(categoryId) ?? [], accountFilterList, baseCurrency, missing, undefined);
 }
