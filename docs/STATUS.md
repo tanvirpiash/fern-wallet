@@ -36,12 +36,15 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
   GitHub Release right after the APK build. The walk runs only as a manual "Run workflow" with `e2e` ticked.
 - **Kotlin is the functional reference, not the correctness reference (user, 2026-10-25):** what a feature does and
   the data formats (schema, backup JSON, CSV, `BigDecimal` money rules) follow the Kotlin app; an edge case that is
-  wrong for users is a bug and gets fixed with a test even if Kotlin has it.
+  wrong for users is a bug and gets fixed with a test even if Kotlin has it. **(user, 2026-10-26):** code written only
+  to match the Kotlin implementation isn't the source of truth either: a better Expo / React way replaces it.
 - **Edge-case product choices (user, 2026-10-25):** amounts with no exchange rate are left out of totals + a warning
   linking to Exchange rates (never counted 1:1); each currency shows/enters its own decimals (JPY 0, KWD 3, crypto
   its own); the calculator keypad rounds half up (conversions stay HALF_EVEN); deleting an account turns its
   transfers with other accounts into an expense/income on the other account; deleting an account with loans first
   asks where to move them; CSV export writes each currency's decimals and the DST fall-back hour with its UTC offset.
+- **Exchange rates sync (user, 2026-10-26):** once per app start (Main), when the base currency changes in Settings /
+  onboarding, and on the Exchange rates screen; no periodic re-sync; only changed rates are written.
 - **Explicit Save in edit mode (user, 2026-10-25):** editing a transaction / planned payment keeps changes in the form
   until Save; back with unsaved changes asks "Discard changes?".
 - **One time zone for every date (user, 2026-10-25):** Settings → App settings → "Time zone" (`PrefKey.timeZone`,
@@ -79,6 +82,9 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Open issues
 
+- Not checked on a device yet (best-practices batch 2): `Tappable` on gesture-handler's `Touchable` (native ripple and
+  press-scale; a scroll that takes over the touch must cancel the press in every list); the amount sheet opening after
+  Edit transaction's slide; both Main tabs kept mounted; the database in WAL mode.
 - Not checked on a device yet (best-practices batch 1): the share sheet after Export to CSV / Backup data / report
   export (cache copy of the picked-folder file); the navigation bar following the app theme; the away cover and the
   always-secure window with the lock on; a screen's error view (`ScreenError`).
@@ -101,6 +107,11 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Log
 
+- 2026-10-26: best-practices batch 2 (slow taps): rates sync once per start (unchanged rates not written), native
+  `Touchable` for every tap, closed sheets / dialogs mount nothing heavy, title suggestions debounced + grouped queries,
+  search loads once and filters in memory, history tags in one query, per-computation rate cache, covered screens and
+  the hidden tab don't refetch (`useScreenQuery`), tabs stay mounted, Edit transaction loads in one update, balance tap
+  without a DB read, lighter icon grid / progress bars / skeletons, DECIMAL128 conversions, cached `Intl`, WAL.
 - 2026-10-26: best-practices batch 1 (`docs/work-items/best-practices.md`): share after export, error boundaries +
   allow-listed deep links, CSV double import, import stuck on LOADING, new day / device zone on resume, loans refresh
   on rate changes, failed writes shown (`runAction`), deletes can't pop two screens, theme read during start, navigation

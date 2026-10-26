@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { onTablesChanged } from '@fern/core/db/database';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
 import { findAllRates, saveRate } from '../data/exchangeRates';
 import { syncExchangeRates } from './syncExchangeRates';
@@ -27,6 +28,23 @@ describe('syncExchangeRates', () => {
     expect(rates.every((r) => r.baseCurrency === 'USD' && !r.manualOverride)).toBe(true);
     expect(rates.find((r) => r.currency === 'EUR')?.rate).toBeCloseTo(1 / 1.087412, 10);
     expect(rates.find((r) => r.currency === 'USD')?.rate).toBe(1);
+  });
+
+  it('an unchanged download writes nothing (no screen reloads its totals); a changed rate is written', async () => {
+    await syncExchangeRates('USD');
+    const changed: string[][] = [];
+    const off = onTablesChanged((tables) => changed.push([...tables]));
+    await syncExchangeRates('USD');
+    expect(changed).toEqual([]);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(EUR_RATES.replace('1.087412', '1.1'), { status: 200 })),
+    );
+    await syncExchangeRates('USD');
+    expect(changed).toEqual([['exchange_rates']]);
+    expect((await findAllRates()).find((r) => r.currency === 'EUR')?.rate).toBeCloseTo(1 / 1.1, 10);
+    off();
   });
 
   it('keeps manual overrides', async () => {

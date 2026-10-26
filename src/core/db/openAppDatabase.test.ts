@@ -51,9 +51,12 @@ describe('openAppDatabase (app start, headless tasks)', () => {
     removeDatabaseFile();
   });
 
-  it('first start: creates the database at version 130', async () => {
+  it('first start: creates the database at version 130, in WAL mode', async () => {
     await openAppDatabase();
     expect(await queryScalar<number>('PRAGMA user_version')).toBe(130);
+    // write-ahead log, synced at checkpoints (1 = NORMAL)
+    expect(await queryScalar<string>('PRAGMA journal_mode')).toBe('wal');
+    expect(await queryScalar<number>('PRAGMA synchronous')).toBe(1);
   });
 
   it.each(Array.from({ length: 130 - 106 + 1 }, (_, i) => 106 + i))(

@@ -22,17 +22,25 @@ interface NumberSymbols {
   readonly decimal: string;
 }
 
+/** per language tag: every amount on screen is formatted with them, and building an `Intl.NumberFormat` is slow */
+const symbolsCache = new Map<string, NumberSymbols>();
+
 function numberSymbols(locale: Locale = Locale.getDefault()): NumberSymbols {
+  const tag = locale.toLanguageTag();
+  const cached = symbolsCache.get(tag);
+  if (cached !== undefined) return cached;
   let grouping = ',';
   let decimal = '.';
   try {
-    const parts = new Intl.NumberFormat(locale.toLanguageTag(), { useGrouping: true }).formatToParts(1234567.891);
+    const parts = new Intl.NumberFormat(tag, { useGrouping: true }).formatToParts(1234567.891);
     grouping = parts.find((p) => p.type === 'group')?.value ?? ',';
     decimal = parts.find((p) => p.type === 'decimal')?.value ?? '.';
   } catch {
     // keep the defaults
   }
-  return { grouping, decimal };
+  const symbols = { grouping, decimal };
+  symbolsCache.set(tag, symbols);
+  return symbols;
 }
 
 /** The app locale's decimal separator (Kotlin `localDecimalSeparator()`). */

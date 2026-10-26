@@ -9,7 +9,7 @@
  * "accounts changed", the base currency) live in a ref; what the screen renders lives in state mirrored by a ref, so
  * an action always sees the latest values (like the VM's `mutableStateOf` reads).
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { Instant, LocalDateTime } from '@js-joda/core';
@@ -74,6 +74,8 @@ import { actionFailed, runAction } from '@fern/core/failures';
 
 /** Kotlin `tagSearchDebounceTimeInMills` */
 const TAG_SEARCH_DEBOUNCE_MS = 500;
+/** Title suggestions wait for a pause in typing (each lookup reads the database). */
+const TITLE_SUGGESTIONS_DEBOUNCE_MS = 250;
 
 /** What the screen shows (Kotlin `EditTransactionViewState`, minus the lists that are queries here). */
 export interface EditTransactionState {
@@ -179,13 +181,13 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
   const sortCategoriesAscending = useFeature(FeatureFlags.sortCategoriesAscending);
 
   const accountList =
-    useQuery({
+    useScreenQuery({
       queryKey: ['editTransaction', 'accounts'],
       meta: { tables: [accounts.ACCOUNTS_TABLE] },
       queryFn: () => accounts.findAll(),
     }).data ?? [];
   const categories =
-    useQuery({
+    useScreenQuery({
       queryKey: ['editTransaction', 'categories', sortCategoriesAscending],
       meta: { tables: [CATEGORIES_TABLE] },
       queryFn: () => loadSortedCategories(sortCategoriesAscending),
@@ -202,6 +204,15 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     tagSearch: 0,
   });
   const tagSearchTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const titleSuggestionsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** the latest title-suggestions lookup: an older, slower one doesn't overwrite its result */
+  const titleSuggestionsRequest = useRef(0);
+  useEffect(
+    () => () => {
+      if (titleSuggestionsTimer.current != null) clearTimeout(titleSuggestionsTimer.current);
+    },
+    [],
+  );
   // What is stored (after loading / each save) or the new transaction's defaults; null until loaded.
   const saved = useRef<{ state: EditTransactionState; title: string | null } | null>(null);
   const differsFromSaved = (s: EditTransactionState): boolean =>
@@ -252,9 +263,7 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         return;
       }
 
-      // reset()
       f.loaded = null;
-      update({ initialTitle: null, description: null, dueDate: null, category: null, hasChanges: false });
 
       const id = screen.initialTransactionId;
       const loaded =
@@ -266,7 +275,8 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
         );
       if (!active) return;
       f.loaded = loaded;
-      update({ tags: await tagList, transactionAssociatedTags: await associatedTagIds(loaded.id) });
+      const tags = await tagList;
+      const transactionAssociatedTags = await associatedTagIds(loaded.id);
 
       // display(transaction)
       const account = await accounts.findById(loaded.accountId);
@@ -278,7 +288,11 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       if (!active) return;
       f.title = loaded.title;
       f.paidHistory = loaded.paidForDateTime;
+      // one update with everything: the screen renders the loaded form once, while it slides in
       update({
+        tags,
+        transactionAssociatedTags,
+        hasChanges: false,
         transactionType: loaded.type,
         initialTitle: loaded.title,
         dateTime: loaded.dateTime,
@@ -422,14 +436,22 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
     set({ customExchangeRateState: next.state });
   };
 
+  /** Looks up title suggestions after a pause in typing; nothing while the setting is off (they aren't shown). */
   const updateTitleSuggestions = (forTitle?: string | null): void => {
+    if (!showTitleSuggestions) return;
     const title = forTitle === undefined ? loadedTransaction().title : forTitle;
-    const s = stateRef.current;
-    launch(
-      (async () => {
-        set({ titleSuggestions: await suggestTitles(title, s.category?.id ?? null, s.account?.id ?? null) });
-      })(),
-    );
+    if (titleSuggestionsTimer.current != null) clearTimeout(titleSuggestionsTimer.current);
+    titleSuggestionsTimer.current = setTimeout(() => {
+      titleSuggestionsTimer.current = null;
+      const request = ++titleSuggestionsRequest.current;
+      const s = stateRef.current;
+      launch(
+        (async () => {
+          const titleSuggestions = await suggestTitles(title, s.category?.id ?? null, s.account?.id ?? null);
+          if (request === titleSuggestionsRequest.current) set({ titleSuggestions });
+        })(),
+      );
+    }, TITLE_SUGGESTIONS_DEBOUNCE_MS);
   };
 
   const updateDateTime = (newDateTime: LocalDateTime): void => {

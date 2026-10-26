@@ -2,7 +2,7 @@
  * Exchange rates screen state: the base currency's rates split into manual overrides and automatic ones, filtered by
  * the search; actions to override, add and remove rates. Syncs the automatic rates when the screen opens.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { useEffect, useState } from 'react';
 import { currencyCode, isPositiveNumber } from '@fern/core/money/currency';
 import { showToast } from '@fern/core/toast';
@@ -20,7 +20,7 @@ export interface RateUi {
 
 export function useBaseCurrency(): string | null {
   return (
-    useQuery({ queryKey: ['baseCurrency'], meta: { tables: [SETTINGS_TABLE] }, queryFn: () => getBaseCurrency() })
+    useScreenQuery({ queryKey: ['baseCurrency'], meta: { tables: [SETTINGS_TABLE] }, queryFn: () => getBaseCurrency() })
       .data ?? null
   );
 }
@@ -40,7 +40,7 @@ const toUi = (r: ExchangeRate): RateUi => ({ from: r.baseCurrency, to: r.currenc
 export function useExchangeRatesScreen() {
   const [query, setQuery] = useState('');
   const baseCurrency = useBaseCurrency();
-  const rates = useQuery({
+  const rates = useScreenQuery({
     queryKey: ['exchangeRates'],
     meta: { tables: [EXCHANGE_RATES_TABLE] },
     queryFn: () => findAllRates(),

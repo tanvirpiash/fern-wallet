@@ -1,9 +1,10 @@
 /**
  * Refreshes the automatic exchange rates for `baseCurrency` (Kotlin `SyncExchangeRatesUseCase`): fetches EUR rates,
- * converts them to the base currency and saves every rate the user hasn't overridden.
+ * converts them to the base currency and saves every rate the user hasn't overridden. Only rates that changed are
+ * written: an unchanged download writes nothing, so no screen reloads its totals for it.
  */
 import { currencyCode, isPositiveNumber } from '@fern/core/money/currency';
-import { findManualOverrides, saveRates, type ExchangeRate } from '../data/exchangeRates';
+import { findAllRates, saveRates, type ExchangeRate } from '../data/exchangeRates';
 import { fetchEurRates } from '../data/remoteRates';
 
 export async function syncExchangeRates(baseCurrency: string): Promise<void> {
@@ -18,12 +19,15 @@ export async function syncExchangeRates(baseCurrency: string): Promise<void> {
   const eurToBase = eurRates.get(baseCurrency);
   if (eurToBase == null) throw new Error(`EUR to ${baseCurrency} rate not found.`);
 
-  const overridden = new Set((await findManualOverrides()).map((it) => `${it.baseCurrency}/${it.currency}`));
+  const stored = new Map(
+    (await findAllRates()).filter((it) => it.baseCurrency === baseCurrency).map((it) => [it.currency, it]),
+  );
   const rates: ExchangeRate[] = [];
   for (const [currency, eurRate] of eurRates) {
     const rate = eurRate / eurToBase;
-    if (!isPositiveNumber(rate) || overridden.has(`${baseCurrency}/${currency}`)) continue;
+    const current = stored.get(currency);
+    if (!isPositiveNumber(rate) || current?.manualOverride === true || current?.rate === rate) continue;
     rates.push({ baseCurrency, currency, rate, manualOverride: false });
   }
-  await saveRates(rates);
+  if (rates.length > 0) await saveRates(rates);
 }

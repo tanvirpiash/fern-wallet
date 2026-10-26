@@ -2,7 +2,7 @@
  * Settings screen state: the settings row (currency, name, theme), the switches, the start day of the month and the
  * time zone (stored settings), the export progress; the actions of `logic/settingsActions` / `logic/timeZones`.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import * as Application from 'expo-application';
 import { useState } from 'react';
 import { findFirst, SETTINGS_TABLE, Theme } from '../data/settings';
@@ -33,18 +33,22 @@ export function appVersionLabel(): string {
 }
 
 export function useSettingsScreen() {
-  const settings = useQuery({
+  const settings = useScreenQuery({
     queryKey: ['settings'],
     meta: { tables: [SETTINGS_TABLE] },
     queryFn: () => findFirst(),
   }).data;
-  const toggles = useQuery({ queryKey: ['settingsToggles'], meta: { settings: true }, queryFn: readToggles }).data;
-  const startDateOfMonth = useQuery({
+  const toggles = useScreenQuery({
+    queryKey: ['settingsToggles'],
+    meta: { settings: true },
+    queryFn: readToggles,
+  }).data;
+  const startDateOfMonth = useScreenQuery({
     queryKey: ['startDayOfMonth'],
     meta: { settings: true },
     queryFn: readStartDayOfMonth,
   }).data;
-  const timeZone = useQuery({
+  const timeZone = useScreenQuery({
     queryKey: ['timeZone'],
     meta: { settings: true },
     queryFn: () => readTimeZoneChoice(),

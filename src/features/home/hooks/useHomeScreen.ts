@@ -3,7 +3,8 @@
  * reads and on settings changes), the app-wide period (read whenever the tab is shown), the temporary balance /
  * income reveal, the sections' expanded flags, the sheets, and the actions.
  */
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
@@ -21,7 +22,6 @@ import { TRANSACTIONS_TABLE, TransactionType } from '@fern/features/transactions
 import { useShowAccountColors } from '@fern/features/transactions/hooks/useShowAccountColors';
 import { type CustomerJourneyCard, dismissCustomerJourneyCard } from '../logic/customerJourney';
 import {
-  hasTransactions,
   initHomePeriod,
   payOrGet,
   setBuffer,
@@ -96,7 +96,7 @@ export function useHomeScreen() {
     setPeriod(appPeriod);
   }
 
-  const data = useQuery({
+  const data = useScreenQuery({
     queryKey: ['home', period, startDayOfMonth],
     meta: { tables: TABLES, settings: true },
     queryFn: () => loadHome(period, startDayOfMonth),
@@ -163,16 +163,9 @@ export function useHomeScreen() {
         revealBalance();
         return;
       }
-      void hasTransactions()
-        .then((has) => {
-          if (has) {
-            router.push(Routes.balance);
-          } else {
-            selectMainTab('accounts');
-            router.push(Routes.main);
-          }
-        })
-        .catch(logFailure('balance click'));
+      // decided from the loaded data (it reloads on every transaction write): no database read before navigating
+      if (data?.hasTransactions !== false) router.push(Routes.balance);
+      else selectMainTab('accounts');
     },
     /** Kotlin `HiddenIncomeClick` (5 s), else the income pie chart */
     onIncomeClick: () => {

@@ -2,7 +2,7 @@
  * Planned payments list state (Kotlin `PlannedPaymentsViewModel`): one-time and recurring rules with their totals,
  * plus the sections' expanded flags.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { router } from 'expo-router';
 import { create } from 'zustand';
 import { Routes } from '@fern/navigation/Screens';
@@ -29,7 +29,7 @@ const EMPTY: PlannedPayments = {
 };
 
 export function usePlannedPaymentsScreen() {
-  const query = useQuery({
+  const query = useScreenQuery({
     queryKey: ['planned', 'plannedPayments'],
     meta: { tables: PLANNED_PAYMENTS_TABLES },
     queryFn: loadPlannedPayments,

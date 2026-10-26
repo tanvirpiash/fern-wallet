@@ -12,7 +12,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 /** Height (dp) the keyboard covers at the bottom of the window; 0 while it's hidden or `active` is false. */
 export function useKeyboardInset(active = true): number {
   const insets = useSafeAreaInsets();
-  const [height, setHeight] = useState(0);
+  // a keyboard already open (e.g. a sheet opening over a focused field) counts from the start
+  const [height, setHeight] = useState(() => (active ? (Keyboard.metrics()?.height ?? 0) : 0));
   useEffect(() => {
     if (!active) return;
     const show = Keyboard.addListener('keyboardDidShow', (e) => setHeight(e.endCoordinates.height));

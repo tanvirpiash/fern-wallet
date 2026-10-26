@@ -57,6 +57,23 @@ export function useFocusEffect(effect: () => void | (() => void)): void {
   useEffect(effect, [effect]);
 }
 
+/** Tests: whether the screen counts as focused (`useIsFocused`; re-render to apply a change). */
+export const focusStub = { focused: true };
+
+export function useIsFocused(): boolean {
+  return focusStub.focused;
+}
+
+/** The screen's navigation object: its opening transition has already ended (listeners hear it at once). */
+export function useNavigation() {
+  return {
+    addListener: (type: string, listener: (e: { data: { closing: boolean } }) => void) => {
+      if (type === 'transitionEnd') listener({ data: { closing: false } });
+      return () => {};
+    },
+  };
+}
+
 export function useNavigationContainerRef(): { isReady(): boolean } {
   return { isReady: () => true };
 }

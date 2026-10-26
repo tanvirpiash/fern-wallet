@@ -3,7 +3,7 @@
  * sheets, the delete dialog and the "recalculating" overlay; actions to edit / delete the loan, add / edit / delete
  * records and create an account from a sheet.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import type { LocalDateTime } from '@js-joda/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -38,7 +38,7 @@ function launch(work: Promise<unknown>): void {
 
 export function useLoanDetailsScreen(loanId: string) {
   const holdBack = useHoldBack();
-  const data = useQuery({
+  const data = useScreenQuery({
     queryKey: ['loanDetails', loanId],
     meta: {
       tables: [

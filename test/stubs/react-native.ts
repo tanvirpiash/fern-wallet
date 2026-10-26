@@ -129,6 +129,7 @@ export const Keyboard = {
   addListener: (_type: string, _handler: unknown) => subscription(),
   dismiss: () => {},
   isVisible: () => false,
+  metrics: (): { height: number } | undefined => undefined,
 };
 
 export const Linking = {

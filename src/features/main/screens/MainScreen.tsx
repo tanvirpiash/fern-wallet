@@ -5,13 +5,15 @@
  * shortcuts: up → expense, up-left → income, up-right → transfer. State: `useMainScreen`.
  */
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { ShownContext } from '@fern/core/screenQuery';
 import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { t } from '@fern/core/i18n';
 import { AccountEditSheet } from '@fern/fern/components';
-import { BottomNav, Icons, useFern, FadeInView } from '@fern/fern/ui';
+import { BottomNav, Icons, useFern } from '@fern/fern/ui';
 import { Routes } from '@fern/navigation/Screens';
 import { AccountsTab } from '@fern/features/accounts/screens/AccountsTab';
 import { HomeTab } from '@fern/features/home/screens/HomeTab';
@@ -35,9 +37,12 @@ export function MainScreen(): ReactNode {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <GestureDetector gesture={tabSwipe}>
         <View style={{ flex: 1 }} collapsable={false}>
-          <FadeInView key={tab} duration={motion.fast} style={{ flex: 1 }}>
-            {tab === 'home' ? <HomeTab /> : <AccountsTab onAddAccount={() => s.setAccountSheetVisible(true)} />}
-          </FadeInView>
+          <TabPane shown={tab === 'home'} duration={motion.fast}>
+            <HomeTab />
+          </TabPane>
+          <TabPane shown={tab === 'accounts'} duration={motion.fast}>
+            <AccountsTab onAddAccount={() => s.setAccountSheetVisible(true)} />
+          </TabPane>
         </View>
       </GestureDetector>
 
@@ -79,5 +84,22 @@ export function MainScreen(): ReactNode {
         onCreate={s.createAccount}
       />
     </View>
+  );
+}
+
+/**
+ * One tab, kept mounted while the other is shown (switching rebuilt the whole tab each time): hidden with
+ * `display: none`, its queries wait until it shows again (`ShownContext`), and it fades in when shown.
+ */
+function TabPane({ shown, duration, children }: { shown: boolean; duration: number; children: ReactNode }): ReactNode {
+  const opacity = useSharedValue(shown ? 1 : 0);
+  useEffect(() => {
+    opacity.set(shown ? withTiming(1, { duration }) : 0);
+  }, [shown, duration, opacity]);
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  return (
+    <ShownContext value={shown}>
+      <Animated.View style={[{ flex: 1 }, !shown && { display: 'none' }, fade]}>{children}</Animated.View>
+    </ShownContext>
   );
 }

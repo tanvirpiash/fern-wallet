@@ -1,8 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
+import * as exchangeRates from '@fern/features/exchange-rates/data/exchangeRates';
 import { saveRates } from '@fern/features/exchange-rates/data/exchangeRates';
 import { Money } from './decimal';
-import { exchange, exchangeOrZero, missingCurrencies, type MissingRates } from './exchange';
+import { exchange, exchangeOrZero, missingCurrencies, type MissingRates, newRateCache } from './exchange';
 
 const to2 = (m: Money | null): string | null => (m == null ? null : m.toNumber().toFixed(2));
 
@@ -17,6 +18,20 @@ describe('exchange edge cases', () => {
     ]);
   });
   afterAll(() => closeInMemoryDatabase());
+
+  it('a rate cache reads each rate once for a whole computation (one query per amount made totals slow)', async () => {
+    const findRate = vi.spyOn(exchangeRates, 'findRate');
+    const rates = newRateCache();
+    let total = Money.ZERO;
+    for (const amount of [1, 2, 3, 4]) {
+      total = total.plus(
+        await exchangeOrZero({ baseCurrency: 'USD', fromCurrency: 'EUR' }, Money.of(amount), undefined, rates),
+      );
+    }
+    expect(to2(total)).toBe('10.87');
+    expect(findRate).toHaveBeenCalledTimes(1);
+    findRate.mockRestore();
+  });
 
   it('to the base currency keeps the precision (Kotlin `/` kept the amount scale: 10.0 JPY → 0.1 USD)', async () => {
     expect(to2(await exchange({ baseCurrency: 'USD', fromCurrency: 'JPY' }, Money.of(10)))).toBe('0.07');

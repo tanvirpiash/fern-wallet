@@ -17,6 +17,8 @@ import { Decimal } from 'decimal.js';
 import { doubleToString } from '@fern/core/doubleToString';
 
 const D = Decimal.clone({ precision: 1000, toExpNeg: -1e9, toExpPos: 1e9 });
+/** `MathContext.DECIMAL128`: 34 significant digits, HALF_EVEN, one rounding (dividing at 1000 digits first was slow). */
+const D128 = Decimal.clone({ precision: 34, rounding: Decimal.ROUND_HALF_EVEN, toExpNeg: -1e9, toExpPos: 1e9 });
 type Dec = InstanceType<typeof D>;
 
 /** The scale of a decimal literal ("1.50" → 2, "1E+3" → -3, "1.0E10" → -9), like `BigDecimal(String)`. */
@@ -91,7 +93,7 @@ export class Money {
    */
   divPrecise(other: Money): Money {
     if (other.value.isZero()) throw new Error('ArithmeticException: / by zero');
-    const quotient = this.value.dividedBy(other.value).toSignificantDigits(34, Decimal.ROUND_HALF_EVEN);
+    const quotient = new D(new D128(this.value).dividedBy(other.value));
     return new Money(quotient, Math.max(this.scale, quotient.decimalPlaces()));
   }
 

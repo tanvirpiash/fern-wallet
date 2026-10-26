@@ -426,32 +426,31 @@ export async function countHappenedTransactions(db: Db = appDb): Promise<number>
 
 // Smart title suggestions
 
-export async function findAllByTitleMatchingPattern(pattern: string, db: Db = appDb): Promise<Transaction[]> {
-  return findMany(db, 'SELECT * FROM transactions WHERE title LIKE :pattern AND isDeleted = 0', { pattern });
+/** A title as stored, how many live transactions use it and when it was last used (epoch millis; title suggestions). */
+export interface TitleUsage {
+  readonly title: string;
+  readonly uses: number;
+  readonly lastUsed: number;
 }
 
-export async function countByTitleMatchingPattern(pattern: string, db: Db = appDb): Promise<number> {
-  return count(db, 'SELECT COUNT(*) FROM transactions WHERE title LIKE :pattern AND isDeleted = 0', { pattern });
+const TITLE_USAGE = `SELECT title, COUNT(*) AS uses, MAX(COALESCE(dateTime, dueDate, 0)) AS lastUsed FROM transactions
+  WHERE isDeleted = 0 AND title IS NOT NULL AND TRIM(title) != ''`;
+
+/** The titles starting with `prefix` (SQLite LIKE: ASCII case-insensitive), with their use. */
+export async function titleUsagesStartingWith(prefix: string, db: Db = appDb): Promise<TitleUsage[]> {
+  return db.queryAll<TitleUsage>(`${TITLE_USAGE} AND title LIKE :pattern GROUP BY title`, {
+    pattern: `${prefix}%`,
+  });
 }
 
-export async function findAllByCategory(categoryId: string, db: Db = appDb): Promise<Transaction[]> {
-  return findMany(
-    db,
-    'SELECT * FROM transactions WHERE isDeleted = 0 AND (categoryId = :categoryId) ORDER BY dateTime DESC',
-    { categoryId },
-  );
+/** The titles used in a category, with their use. */
+export async function titleUsagesInCategory(categoryId: string, db: Db = appDb): Promise<TitleUsage[]> {
+  return db.queryAll<TitleUsage>(`${TITLE_USAGE} AND categoryId = :categoryId GROUP BY title`, { categoryId });
 }
 
-export async function countByTitleMatchingPatternAndCategoryId(
-  pattern: string,
-  categoryId: string,
-  db: Db = appDb,
-): Promise<number> {
-  return count(
-    db,
-    'SELECT COUNT(*) FROM transactions WHERE title LIKE :pattern AND categoryId = :categoryId AND isDeleted = 0',
-    { pattern, categoryId },
-  );
+/** The titles used in an account, with their use. */
+export async function titleUsagesInAccount(accountId: string, db: Db = appDb): Promise<TitleUsage[]> {
+  return db.queryAll<TitleUsage>(`${TITLE_USAGE} AND accountId = :accountId GROUP BY title`, { accountId });
 }
 
 export async function findAllByAccount(accountId: string, db: Db = appDb): Promise<Transaction[]> {
@@ -461,18 +460,6 @@ export async function findAllByAccount(accountId: string, db: Db = appDb): Promi
     {
       accountId,
     },
-  );
-}
-
-export async function countByTitleMatchingPatternAndAccountId(
-  pattern: string,
-  accountId: string,
-  db: Db = appDb,
-): Promise<number> {
-  return count(
-    db,
-    'SELECT COUNT(*) FROM transactions WHERE title LIKE :pattern AND accountId = :accountId AND isDeleted = 0',
-    { pattern, accountId },
   );
 }
 

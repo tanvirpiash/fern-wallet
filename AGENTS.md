@@ -36,7 +36,8 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
   it, and never import from it. The Kotlin app is the **functional reference** (read-only) for what a feature does, and data stays
   compatible: same tables/values, backup JSON and CSV formats, money with Java `BigDecimal` scale / HALF_EVEN rules.
   It is **not** the reference for correctness (user decision 2026-10-25): an edge case that is wrong for users is a
-  bug and gets fixed (with a test) even if Kotlin behaves the same. The code does not mirror the Kotlin structure. Conventions: `docs/EXPO_NATIVE.md`; decisions, open issues
+  bug and gets fixed (with a test) even if Kotlin behaves the same. Nor for implementation (user, 2026-10-26): code
+  that only mirrors how Kotlin did it gives way to a better Expo / React approach. The code does not mirror the Kotlin structure. Conventions: `docs/EXPO_NATIVE.md`; decisions, open issues
   and next steps: `docs/STATUS.md` (read it first in a new session); the porting history is archived unchanged in
   `docs/history/`.
 - Layout (everything lives here):

@@ -20,6 +20,7 @@ import { findAllCategories, type Category } from '@fern/features/categories/logi
 import { findFirst as findSettings, type Theme } from '@fern/features/settings/data/settings';
 import { type CustomerJourneyCard, loadCustomerJourneyCards } from './customerJourney';
 import { overdueTransactions, upcomingTransactions, type DueTransactions } from './dueTransactions';
+import { hasTransactions } from './homeActions';
 
 /** An upcoming / overdue section: its planned payments and totals (positive numbers). */
 export interface HomeDueSection {
@@ -50,6 +51,8 @@ export interface HomeData {
   readonly customerJourneyCards: readonly CustomerJourneyCard[];
   /** currencies left out of the balance / income / expenses / day totals (no exchange rate), sorted */
   readonly missingCurrencies: readonly string[];
+  /** any (not deleted) transaction, planned ones included: a balance tap opens the Balance screen, else Accounts */
+  readonly hasTransactions: boolean;
 }
 
 /** The period's UTC range (Kotlin `toRange(period, startDayOfMonth, …).toUTCCloseTimeRange()`). */
@@ -109,5 +112,6 @@ export async function loadHome(period: TimePeriod, startDayOfMonth: number): Pro
     hideIncome,
     customerJourneyCards: await loadCustomerJourneyCards(),
     missingCurrencies: missingCurrencies(missing),
+    hasTransactions: await hasTransactions(),
   };
 }

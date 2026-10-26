@@ -59,7 +59,9 @@ export function openAppDatabase(): Promise<SQLiteDatabase> {
     try {
       const name = await moveOldDatabaseFile(databasesDirectory(), DB_NAME);
       db = await openDatabaseAsync(name, {}, databasesDirectory());
-      await db.execAsync('PRAGMA foreign_keys = OFF;');
+      // WAL + NORMAL (Android's and Room's default): a write no longer fsyncs a rollback journal several times, and
+      // reads don't wait for its journal; a crash keeps every commit (only a power cut may lose the last one)
+      await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = OFF;');
       prepareDatabase(db);
       database = db;
       return db;

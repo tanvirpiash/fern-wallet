@@ -60,12 +60,17 @@ export async function withDateDividers(
 ): Promise<HistoryItem[]> {
   if (transactions.length === 0) return [];
   const exchangeToBase = baseCurrencyExchanger(baseCurrency, missing);
+  // every row's tags in one read (one query per row made long histories slow)
+  const tagsById = new Map(
+    (await findTagsByIds([...new Set(transactions.flatMap((it) => tagIds?.get(it.id) ?? []))])).map((it) => [
+      it.id,
+      it,
+    ]),
+  );
+  const tagsOf = (id: string) => (tagIds?.get(id) ?? []).flatMap((tagId) => tagsById.get(tagId) ?? []);
   const out: HistoryItem[] = [];
   for (const [date, group] of sortedDateGroups(transactions, (it) => trnTime(it).atZone(zone()).toLocalDate())) {
-    const items: TransactionItem[] = [];
-    for (const it of group) {
-      items.push(transactionItem(it, await findTagsByIds(tagIds?.get(it.id) ?? [])));
-    }
+    const items = group.map((it): TransactionItem => transactionItem(it, tagsOf(it.id)));
     const income = await sumInBaseCurrency(
       group.filter((it) => it.type === TransactionType.INCOME),
       exchangeToBase,

@@ -3,17 +3,15 @@
  */
 import { createContext, type ReactNode } from 'react';
 import {
-  Pressable,
   Text,
   View,
   type AccessibilityRole,
-  type GestureResponderEvent,
   type Insets,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { createAnimatedComponent, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Touchable } from 'react-native-gesture-handler';
 import type { FernIcon } from './icons';
 import { useFern } from './theme/FernTheme';
 import { tileRadius, type FernColors, type FernType, type space as spaceScale } from './theme/tokens';
@@ -207,8 +205,8 @@ export function Divider({ inset = 0, style }: { inset?: number; style?: StylePro
 // ---------------------------------------------------------------- pressables
 
 export interface TappableProps {
-  onPress?: (e: GestureResponderEvent) => void;
-  onLongPress?: (e: GestureResponderEvent) => void;
+  onPress?: () => void;
+  onLongPress?: () => void;
   disabled?: boolean;
   /** shrink slightly while pressed (default true) */
   scale?: boolean;
@@ -224,9 +222,15 @@ export interface TappableProps {
   children?: ReactNode;
 }
 
-const AnimatedPressable = createAnimatedComponent(Pressable);
+/** React Native's `Pressable` long-press delay (gesture-handler's `Touchable` defaults to 600 ms). */
+const LONG_PRESS_MS = 500;
 
-/** The one pressable: Android ripple + spring press-scale. Everything tappable builds on it. */
+/**
+ * The one pressable: Android ripple + press-scale. Everything tappable builds on it. It is gesture-handler's
+ * `Touchable`: the ripple and the scale are drawn natively from the touch itself. (RN `Pressable` starts its ripple
+ * from JavaScript, so any busy moment on the JS thread delayed the feedback of every tap.) A scroll that takes over
+ * the touch cancels the press.
+ */
 export function Tappable({
   onPress,
   onLongPress,
@@ -242,28 +246,23 @@ export function Tappable({
   children,
 }: TappableProps): ReactNode {
   const { colors, motion } = useFern();
-  const s = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
-    <AnimatedPressable
+    <Touchable
       onPress={onPress}
       onLongPress={onLongPress}
+      delayLongPress={LONG_PRESS_MS}
       disabled={disabled}
       hitSlop={hitSlop}
+      accessible
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ disabled, ...accessibilityState }}
-      android_ripple={{ color: rippleColor ?? colors.ripple, borderless: borderless ?? false, foreground: true }}
-      onPressIn={() => {
-        if (scale) s.set(withSpring(motion.pressScale, motion.spring.snappy));
-      }}
-      onPressOut={() => {
-        if (scale) s.set(withSpring(1, motion.spring.snappy));
-      }}
-      style={[{ overflow: borderless ? 'visible' : 'hidden' }, style, animated]}
+      androidRipple={{ color: rippleColor ?? colors.ripple, borderless: borderless ?? false, foreground: true }}
+      activeScale={scale ? motion.pressScale : 1}
+      style={[{ overflow: borderless ? 'visible' : 'hidden' }, style]}
     >
       {children}
-    </AnimatedPressable>
+    </Touchable>
   );
 }
 

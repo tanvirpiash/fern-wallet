@@ -230,11 +230,23 @@ function isoCodes(): Set<string> {
   return isoCache;
 }
 
+/** `Intl.DisplayNames` per language tag (the currency picker names ~180 currencies at once). */
+const displayNamesCache = new Map<string, Intl.DisplayNames | null>();
+
 /** A fiat currency's name in the app locale (the code when the runtime has none). */
 function displayName(code: string): string {
+  const tag = Locale.getDefault().toLanguageTag();
+  let names = displayNamesCache.get(tag);
+  if (names === undefined) {
+    try {
+      names = new Intl.DisplayNames([tag], { type: 'currency' });
+    } catch {
+      names = null;
+    }
+    displayNamesCache.set(tag, names);
+  }
   try {
-    const names = new Intl.DisplayNames([Locale.getDefault().toLanguageTag()], { type: 'currency' });
-    return names.of(code) ?? code;
+    return names?.of(code) ?? code;
   } catch {
     return code;
   }

@@ -47,6 +47,7 @@ import { nowInstant, toLocalDateTime } from '@fern/core/time/clock';
 import { formatDateTime, formatInstant, formatTime } from '@fern/core/time/format';
 import { formatAmount } from '@fern/core/money/format';
 import { formatRate, RATE_DECIMALS } from '@fern/features/exchange-rates/screens/ExchangeRatesSheets';
+import { useAfterOpenTransition } from '@fern/navigation/routing';
 
 type Picker = 'amount' | 'account' | 'toAccount' | 'category' | 'tags' | 'description' | 'exchangeRate' | null;
 
@@ -67,8 +68,12 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
   const loan = state.displayLoanHelper;
   const kind = KIND[type];
 
-  // Kotlin `onScreenStart { if (initialTransactionId == null) amountModalShown = true }`
-  const [open, setOpen] = useState<Picker>(editMode ? null : 'amount');
+  // a new transaction starts with the amount (Kotlin `onScreenStart`), once the screen has slid in: a sheet's window
+  // opening during the slide made both stutter
+  const [open, setOpen] = useState<Picker>(null);
+  useAfterOpenTransition(() => {
+    if (!editMode) setOpen((current) => current ?? 'amount');
+  });
   // Kotlin `categoryModalData`; the data stays while the sheet animates out
   const [categoryModal, setCategoryModal] = useState<{ readonly category: Category | null } | null>(null);
   const [categoryModalVisible, setCategoryModalVisible] = useState(false);

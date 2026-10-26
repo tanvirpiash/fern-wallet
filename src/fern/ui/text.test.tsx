@@ -35,8 +35,8 @@ const style = (node: ReactTestInstance): Record<string, unknown> => StyleSheet.f
 /** the host Text whose content is `text` */
 const textNode = (r: ReactTestRenderer, text: string): ReactTestInstance =>
   r.root.find((n) => is(n, 'Text') && n.props.children === text);
-/** the pressable (host Pressable) holding the control */
-const pressable = (r: ReactTestRenderer): ReactTestInstance => r.root.findAll((n) => is(n, 'Pressable'))[0]!;
+/** the pressable (host Touchable) holding the control */
+const pressable = (r: ReactTestRenderer): ReactTestInstance => r.root.findAll((n) => is(n, 'Touchable'))[0]!;
 
 describe('long labels stay inside their control', () => {
   it('Chip: never wider than its row, the label ends in "…", grows with the font', async () => {

@@ -3,9 +3,8 @@
  * the tables they read — Kotlin reloaded on `DataObserver` account writes), the feature flags of the tab, the reorder
  * sheet and the reorder action.
  */
-import { useQuery } from '@tanstack/react-query';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useScreenQuery } from '@fern/core/screenQuery';
+import { useState } from 'react';
 import { useAppContext } from '@fern/core/appContext';
 import type { AccountTabItem } from '../logic/accountsTab';
 import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
@@ -18,18 +17,11 @@ import { loadAccountsTab, reorderAccounts } from '../logic/accountsTab';
 
 const TABLES = [ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, EXCHANGE_RATES_TABLE];
 
-const readStartDayOfMonth = (): number => useAppContext.getState().startDayOfMonth;
-
 export function useAccountsTab() {
-  // the app context's start day of the month (Home puts the stored one there), read whenever the tab is shown
-  const [startDayOfMonth, setStartDayOfMonth] = useState(readStartDayOfMonth);
-  useFocusEffect(
-    useCallback(() => {
-      setStartDayOfMonth(readStartDayOfMonth());
-    }, []),
-  );
+  // the app context's start day of the month (Home puts the stored one there)
+  const startDayOfMonth = useAppContext((s) => s.startDayOfMonth);
 
-  const data = useQuery({
+  const data = useScreenQuery({
     queryKey: ['accountsTab', startDayOfMonth],
     meta: { tables: TABLES, settings: true },
     queryFn: () => loadAccountsTab(startDayOfMonth),

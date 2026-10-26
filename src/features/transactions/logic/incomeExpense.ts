@@ -13,7 +13,7 @@
  * - an account not in `accounts` means the base currency (`trnCurrency`).
  */
 import { Money } from '@fern/core/money/decimal';
-import { exchangeOrZero, type MissingRates } from '@fern/core/money/exchange';
+import { exchangeOrZero, type MissingRates, newRateCache } from '@fern/core/money/exchange';
 import { findById as findAccountRow, type Account } from '@fern/features/accounts/data/accounts';
 import type { TransactionItem } from './transactionItem';
 import { TransactionType, type Transaction } from './transactionRules';
@@ -58,6 +58,7 @@ export function baseCurrencyExchanger(
   missing?: MissingRates,
 ): (accountId: string, amount: Money) => Promise<Money> {
   const currencies = new Map<string, string | null>();
+  const rates = newRateCache();
   return async (accountId, amount) => {
     let fromCurrency = currencies.get(accountId);
     if (fromCurrency === undefined) {
@@ -65,7 +66,7 @@ export function baseCurrencyExchanger(
       fromCurrency = account != null ? (account.currency ?? baseCurrency) : null;
       currencies.set(accountId, fromCurrency);
     }
-    return exchangeOrZero({ baseCurrency, fromCurrency }, amount, missing);
+    return exchangeOrZero({ baseCurrency, fromCurrency }, amount, missing, rates);
   };
 }
 
@@ -91,11 +92,13 @@ export async function calcTrnsIncomeExpense(
   missing?: MissingRates,
   transfersMissing: MissingRates | undefined = missing,
 ): Promise<IncomeExpenseTransferPair> {
+  const rates = newRateCache();
   const inBaseNoting = (t: Transaction, noteIn: MissingRates | undefined) =>
     exchangeOrZero(
       { baseCurrency, fromCurrency: trnCurrency(t.accountId, accounts, baseCurrency) },
       trnValue(t),
       noteIn,
+      rates,
     );
   const inBase = (t: Transaction) => inBaseNoting(t, missing);
   const transferInBase = (t: Transaction) => inBaseNoting(t, transfersMissing);
@@ -125,11 +128,13 @@ export async function itemsIncomeExpense(
   missing?: MissingRates,
   transfersMissing: MissingRates | undefined = missing,
 ): Promise<IncomeExpenseTransferPair> {
+  const rates = newRateCache();
   const inBaseNoting = (accountId: string, amount: number, noteIn: MissingRates | undefined) =>
     exchangeOrZero(
       { baseCurrency, fromCurrency: trnCurrency(accountId, accounts, baseCurrency) },
       Money.of(amount),
       noteIn,
+      rates,
     );
   const inBase = (accountId: string, amount: number) => inBaseNoting(accountId, amount, missing);
   const transferInBase = (accountId: string, amount: number) => inBaseNoting(accountId, amount, transfersMissing);

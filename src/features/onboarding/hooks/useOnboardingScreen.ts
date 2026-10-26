@@ -3,7 +3,8 @@
  * accounts with balances and the categories created so far (Query, refetched on every write), the suggestions; the
  * step actions and the back handling (Kotlin `OnboardingViewModel` + `OnboardingRouter`).
  */
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useColorScheme } from 'react-native';
@@ -102,8 +103,8 @@ export function useOnboardingScreen() {
   const [categorySuggestionList, setCategorySuggestions] = useState<readonly CreateCategoryData[]>([]);
   const stepAction = useStepAction();
 
-  const accounts = useQuery({ ...ACCOUNTS_QUERY, enabled: step === OnboardingStep.ACCOUNTS }).data ?? [];
-  const categories = useQuery({ ...CATEGORIES_QUERY, enabled: step === OnboardingStep.CATEGORIES }).data ?? [];
+  const accounts = useScreenQuery({ ...ACCOUNTS_QUERY, enabled: step === OnboardingStep.ACCOUNTS }).data ?? [];
+  const categories = useScreenQuery({ ...CATEGORIES_QUERY, enabled: step === OnboardingStep.CATEGORIES }).data ?? [];
 
   /** The accounts step's data: the accounts (loaded first, like Kotlin) and the suggestions. */
   const loadAccountsStep = useCallback(

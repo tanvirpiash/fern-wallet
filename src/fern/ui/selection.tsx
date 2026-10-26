@@ -1,7 +1,7 @@
 /**
  * Fern selection controls: Chip, Segmented, Switch, Checkbox, Radio, RadioRow, SwitchRow.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, useRef } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import type { FernIcon } from './icons';
@@ -126,10 +126,19 @@ export function Segmented<T extends string>({
   const pad = space.xs;
   const segW = width > 0 ? (width - pad * 2) / options.length : 0;
   const x = useSharedValue(0);
+  // the first measured position is set, not animated (the thumb slid in from the left on every mount); a later
+  // choice or width change springs
+  const placed = useRef(false);
   useEffect(() => {
-    x.set(withSpring(index * segW, motion.spring.snappy));
+    if (segW === 0) return;
+    if (placed.current) {
+      x.set(withSpring(index * segW, motion.spring.snappy));
+    } else {
+      x.set(index * segW);
+      placed.current = true;
+    }
   }, [index, segW, x, motion.spring.snappy]);
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
 
   return (
     <View

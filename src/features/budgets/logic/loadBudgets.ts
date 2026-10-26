@@ -5,7 +5,7 @@
  * the expenses converted to the base currency (`exchange`).
  */
 import { setStartDayOfMonth } from '@fern/core/appContext';
-import { exchange, recordMissingRate } from '@fern/core/money/exchange';
+import { exchange, recordMissingRate, newRateCache } from '@fern/core/money/exchange';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { findAll as findAllAccounts, type Account } from '@fern/features/accounts/data/accounts';
 import { findAll as findAllCategories } from '@fern/features/categories/data/categories';
@@ -88,16 +88,17 @@ async function monthTransactions(
 
   const { from, to } = toClosedRange(timeRange);
   const transactions: BudgetTransaction[] = [];
+  const rates = newRateCache();
   for (const it of await findTransactionsBetween(from, to)) {
     let baseAmount: number | null = null;
     let missingRateCurrency: string | null = null;
     if (it.type === TransactionType.EXPENSE) {
       const data = { baseCurrency, fromCurrency: trnCurrency(it.accountId, accounts, baseCurrency) };
-      const exchanged = await exchange(data, trnValue(it));
+      const exchanged = await exchange(data, trnValue(it), rates);
       if (exchanged == null) {
         // an expense without an exchange rate is left out of the spent amounts
         const missing = new Set<string>();
-        await recordMissingRate(missing, data, trnValue(it));
+        await recordMissingRate(missing, data, trnValue(it), rates);
         missingRateCurrency = [...missing][0] ?? null;
       }
       baseAmount = exchanged?.toNumber() ?? null;

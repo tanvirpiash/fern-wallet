@@ -5,7 +5,7 @@
  * Launched from onboarding ("Restore from Google Drive"): a successful restore hands back to onboarding like a backup
  * file import (`importFinished`) and closes the screen.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { router } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { t } from '@fern/core/i18n';
@@ -92,7 +92,7 @@ export function restoredFromOnboarding(r: ImportResult): void {
 }
 
 export function useDriveBackupScreen(launchedFromOnboarding = false) {
-  const settings = useQuery({
+  const settings = useScreenQuery({
     queryKey: ['driveBackupSettings'],
     meta: { settings: true },
     queryFn: readDriveBackupSettings,

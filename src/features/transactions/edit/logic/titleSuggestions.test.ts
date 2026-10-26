@@ -1,4 +1,7 @@
-/** Kotlin `SmartTitleSuggestionsLogic` behaviour (expected values worked out from the Kotlin algorithm). */
+/**
+ * Title suggestions (Kotlin `SmartTitleSuggestionsLogic`, except that stored spellings of one shown title count
+ * together: "lunch" and "lunch " are both "Lunch").
+ */
 import { Instant } from '@js-joda/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { transaction } from '../../../../../test/featureFixtures';
@@ -44,9 +47,9 @@ describe('suggestTitles', () => {
     expect(await suggestTitles('Lunch', null, null)).toEqual(['Lunch Box']);
   });
 
-  it('category only: newest first among equally used titles (exact-title counts)', async () => {
-    expect(await suggestTitles(null, C, null)).toEqual(['Dinner', 'Coffee', 'Lunch Box', 'Lunch']);
-    expect(await suggestTitles('', C, null)).toEqual(['Dinner', 'Coffee', 'Lunch Box', 'Lunch']);
+  it('category only: most used first ("lunch" + "lunch " = 2 uses), newest first among equally used', async () => {
+    expect(await suggestTitles(null, C, null)).toEqual(['Dinner', 'Lunch', 'Coffee', 'Lunch Box']);
+    expect(await suggestTitles('', C, null)).toEqual(['Dinner', 'Lunch', 'Coffee', 'Lunch Box']);
   });
 
   it('account titles only while there are fewer than 10 suggestions', async () => {

@@ -29,7 +29,8 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
 - **Settings:** `@fern/core/storage/prefs` (`prefs.getBoolean(PrefKey.x, false)`) and
   `@fern/core/storage/jsonStore` (`appDataStore`) — same keys/format as before (existing installs).
 - **Screen state:** one `useXxxScreen()` hook per screen (`src/features/<f>/hooks/`):
-  - DB-backed data → TanStack Query: `useQuery({ queryKey, meta: { tables: ['accounts', …] }, queryFn })`. Every
+  - DB-backed data → TanStack Query: `useScreenQuery({ queryKey, meta: { tables: ['accounts', …] }, queryFn })`
+    (`@fern/core/screenQuery`: `useQuery` that waits while its screen is covered or its tab hidden). Every
     write to a listed table refetches the query (`@fern/core/query`), so screens never refresh by hand. Settings-backed
     queries: `meta: { settings: true }`. `staleTime` is Infinity (invalidation-driven).
   - UI-local state (search text, open sheets, form drafts) → `useState` / `useReducer` in the hook.

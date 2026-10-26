@@ -13,7 +13,9 @@ import { findAll as findAllTransactions } from '@fern/features/transactions/data
 import { onMainBackPressed, selectMainTab, useMainTab } from '../hooks/useMainTab';
 import { createAccount, startMain } from './mainActions';
 
-vi.mock('@fern/features/exchange-rates/logic/syncExchangeRates', () => ({ syncExchangeRates: vi.fn() }));
+vi.mock('@fern/features/exchange-rates/logic/syncExchangeRates', () => ({
+  syncExchangeRates: vi.fn(async (_currency: string) => undefined),
+}));
 
 describe('main tab', () => {
   beforeEach(() => selectMainTab('home'));
@@ -49,6 +51,13 @@ describe('main logic', () => {
     await startMain();
     expect(syncExchangeRates).toHaveBeenCalledWith('EUR');
     expect(useAppContext.getState().dataBackupCompleted).toBe(true);
+
+    // back on Main: the failed sync is tried again; once it worked, never again in this app session
+    await startMain();
+    expect(syncExchangeRates).toHaveBeenCalledTimes(2);
+    await startMain();
+    await startMain();
+    expect(syncExchangeRates).toHaveBeenCalledTimes(2);
   });
 
   it('creates an account with its initial balance', async () => {

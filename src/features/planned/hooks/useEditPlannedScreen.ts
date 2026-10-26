@@ -4,7 +4,7 @@
  * closes (user decision 2026-10-25: explicit save; Kotlin saved each change of an existing rule right away). Back
  * with unsaved changes asks "Discard changes?"; discarding leaves the stored rule and its payments as they were.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { LocalDateTime } from '@js-joda/core';
@@ -92,18 +92,18 @@ export function useEditPlannedScreen(screen: EditPlannedScreen) {
   const createFlow = !editMode;
 
   const accountList =
-    useQuery({
+    useScreenQuery({
       queryKey: ['planned', 'accounts'],
       meta: { tables: [accounts.ACCOUNTS_TABLE] },
       queryFn: () => accounts.findAll(),
     }).data ?? [];
   const categories =
-    useQuery({
+    useScreenQuery({
       queryKey: ['planned', 'categories'],
       meta: { tables: [CATEGORIES_TABLE] },
       queryFn: () => findAllCategories(),
     }).data ?? [];
-  const baseCurrency = useQuery({
+  const baseCurrency = useScreenQuery({
     queryKey: ['planned', 'baseCurrency'],
     meta: { tables: [settings.SETTINGS_TABLE] },
     queryFn: async () => (await settings.findFirst()).currency,

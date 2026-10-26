@@ -3,7 +3,7 @@
  * paid-off visibility, the reorder sheet and the "Add loan" sheet; actions to add and reorder loans and to create an
  * account from the loan sheet.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import type { LocalDateTime } from '@js-joda/core';
 import { useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
@@ -32,7 +32,7 @@ function launch(work: Promise<unknown>): void {
 }
 
 export function useLoansScreen() {
-  const query = useQuery({
+  const query = useScreenQuery({
     queryKey: ['loans'],
     // amounts are converted to the base currency: exchange rates too
     meta: {

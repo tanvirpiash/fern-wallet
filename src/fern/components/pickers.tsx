@@ -231,7 +231,11 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
           data={items}
           keyExtractor={(it) => it.key}
           keyboardShouldPersistTaps="handled"
+          // rows of SVG icons: render about two screens around the visible one (the default 21 kept the JS thread
+          // busy mounting hundreds of icons after the sheet opened)
           initialNumToRender={12}
+          windowSize={5}
+          maxToRenderPerBatch={6}
           ListEmptyComponent={
             <EmptyState
               icon={Icons.Search}

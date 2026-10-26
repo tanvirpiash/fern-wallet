@@ -34,29 +34,29 @@ the items here. Device-only checks go to STATUS "Open issues". User decisions in
 
 ## Batch 2 — slow taps / JS thread
 
-- [ ] **Exchange-rate sync on every Main focus** (`useMainScreen` → `startMain` → fetch + ~300-row upsert →
-      every totals query refetches): once per start / older than 12 h, skip unchanged rows, after the transition.
-- [ ] **`Tappable` on gesture-handler `Touchable`** (native ripple + `activeScale`, no JS round trip, no reanimated
+- [x] **Exchange-rate sync on every Main focus**: once per app start (user decision), only changed rates written.
+- [x] **`Tappable` on gesture-handler `Touchable`** (native ripple + `activeScale`, no JS round trip, no reanimated
       mapper per row). Device check inside lists.
-- [ ] **Hidden sheets/dialogs run all hooks** (gesture handler + animated styles + a presence animation on mount):
+- [x] **Hidden sheets/dialogs run all hooks** (gesture handler + animated styles + a presence animation on mount):
       thin outer gate, body mounted only while shown (Edit transaction mounts ~19 overlays).
-- [ ] **Title suggestions**: skip when the setting is off, debounce + sequence guard, one `GROUP BY` count query.
-- [ ] **Search**: debounce / `useDeferredValue`, filter one cached list, no blank-query full load on open.
-- [ ] **Per-row queries in history building** (`findTagsByIds` per row, `findRate` per amount): batch tags, cache
+- [x] **Title suggestions**: skip when the setting is off, debounce + sequence guard, one `GROUP BY` count query.
+- [x] **Search**: debounce / `useDeferredValue`, filter one cached list, no blank-query full load on open.
+- [x] **Per-row queries in history building** (`findTagsByIds` per row, `findRate` per amount): batch tags, cache
       rates per load.
-- [ ] **Covered screens refetch on every write**: `subscribed: isFocused` for heavy screen queries.
-- [ ] **Main tabs remount on switch** (`FadeInView key={tab}`): keep both mounted.
-- [ ] **Edit transaction start**: one state update instead of three; open the amount sheet after `transitionEnd`.
-- [ ] **Home balance tap awaits a DB query before navigating** (`hasTransactions()`).
-- [ ] **IconPicker grid**: `windowSize` / batch size, `getItemLayout`.
-- [ ] **ProgressBar animates `width`**: animate `scaleX` with `transformOrigin: 'left'`.
-- [ ] **Skeletons: one pulse per list**, not one endless animation per block.
-- [ ] **Segmented thumb slides in on mount**: set without animation on first layout.
-- [ ] **ReorderRow re-sends gesture config each render**: stable per-row callbacks.
-- [ ] **Keyboard inset**: start from `Keyboard.metrics()`, subscribe only where needed.
-- [ ] **Money division at 1000 digits** (`decimal.ts`): DECIMAL128 (34) for `divPrecise`, bounded precision for `div`.
-- [ ] **`Intl` objects rebuilt per format call** (`format.ts`, `currency.ts`): cache per language.
-- [ ] **SQLite WAL + `synchronous = NORMAL`** at open.
+- [x] **Covered screens refetch on every write**: `subscribed: isFocused` for heavy screen queries.
+- [x] **Main tabs remount on switch** (`FadeInView key={tab}`): keep both mounted.
+- [x] **Edit transaction start**: one state update instead of three; open the amount sheet after `transitionEnd`.
+- [x] **Home balance tap awaits a DB query before navigating** (`hasTransactions()`).
+- [x] **IconPicker grid**: `windowSize` / batch size (no `getItemLayout`: title rows change height with the font size).
+- [x] **ProgressBar animates `width`**: animate `scaleX` with `transformOrigin: 'left'`.
+- [x] **Skeletons: one pulse per list**, not one endless animation per block.
+- [x] **Segmented thumb slides in on mount**: set without animation on first layout.
+- [x] **ReorderRow re-sends gesture config each render**: stable per-row callbacks.
+- [x] **Keyboard inset**: start from `Keyboard.metrics()`, subscribe only where needed.
+- [x] **Money division at 1000 digits** (`decimal.ts`): `divPrecise` (every conversion) divides at DECIMAL128 directly;
+      `div` keeps 1000 digits (an exact HALF_EVEN to a scale needs them; rarely on a hot path).
+- [x] **`Intl` objects rebuilt per format call** (`format.ts`, `currency.ts`): cache per language.
+- [x] **SQLite WAL + `synchronous = NORMAL`** at open.
 
 ## Batch 3 — big files off the JS thread
 

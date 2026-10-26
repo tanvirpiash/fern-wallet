@@ -8,7 +8,13 @@
  */
 import type { Instant } from '@js-joda/core';
 import { Money } from '@fern/core/money/decimal';
-import { exchange, missingCurrencies, recordMissingRate, type MissingRates } from '@fern/core/money/exchange';
+import {
+  exchange,
+  missingCurrencies,
+  recordMissingRate,
+  type MissingRates,
+  newRateCache,
+} from '@fern/core/money/exchange';
 import type { Account } from '@fern/features/accounts/data/accounts';
 import { findByAllAssociatedIdForTagId } from '@fern/features/tags/data/tags';
 import {
@@ -139,15 +145,16 @@ async function matchingTransactions(query: ReportQuery, missing?: MissingRates):
   let byAmount = candidates;
   if (filter.minAmount != null || filter.maxAmount != null) {
     byAmount = [];
+    const rates = newRateCache();
     for (const it of candidates) {
       const data = {
         baseCurrency,
         // Kotlin `trnCurrency`: the account's currency, else the base currency
         fromCurrency: accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
       };
-      const exchanged = it.amount === 0 ? Money.ZERO : await exchange(data, Money.of(it.amount));
+      const exchanged = it.amount === 0 ? Money.ZERO : await exchange(data, Money.of(it.amount), rates);
       if (exchanged == null) {
-        await recordMissingRate(missing, data, it.amount);
+        await recordMissingRate(missing, data, it.amount, rates);
         continue;
       }
       const amount = exchanged.toNumber();

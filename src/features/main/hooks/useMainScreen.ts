@@ -2,7 +2,7 @@
  * Main screen state (Kotlin `MainViewModel`): the selected tab, the base currency for the new-account sheet, the add
  * menu / new-account sheet, back handling, and the start that runs whenever the screen is shown.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useBackHandler } from '@fern/navigation/routing';
@@ -20,7 +20,7 @@ const logFailure =
 export function useMainScreen() {
   const tab = useMainTab((s) => s.tab);
   const currency =
-    useQuery({ queryKey: ['baseCurrency'], meta: { tables: [SETTINGS_TABLE] }, queryFn: () => getBaseCurrency() })
+    useScreenQuery({ queryKey: ['baseCurrency'], meta: { tables: [SETTINGS_TABLE] }, queryFn: () => getBaseCurrency() })
       .data ?? '';
 
   const [addMenuVisible, setAddMenuVisible] = useState(false);

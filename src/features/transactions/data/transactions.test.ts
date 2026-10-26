@@ -154,21 +154,29 @@ describe('transactions data', () => {
       const byRule = ids(await transactions.findAllByRecurringRuleId('rr'));
       expect(byRule[0]).toBe('t7');
       expect(byRule.slice(1).sort()).toEqual(['t4', 't5']);
-      expect(ids(await transactions.findAllByCategory('cat1'))).toEqual(['t7', 't1', 't4']);
       expect(ids(await transactions.findByIds(['t1', 't6'])).sort()).toEqual(['t1', 't6']);
       expect(await transactions.findByIds([])).toEqual([]);
       expect(ids(await transactions.findByIsSyncedAndIsDeleted(true))).toEqual(['t8']);
       expect(ids(await transactions.findByIsSyncedAndIsDeleted(false, true))).toEqual(['t6']);
     });
 
-    it('counts and title patterns (LIKE is case-insensitive)', async () => {
+    it('counts and title usages (one row per stored title; LIKE is case-insensitive)', async () => {
       expect(await transactions.countHappenedTransactions()).toBe(5);
-      expect(ids(await transactions.findAllByTitleMatchingPattern('%coffee%')).sort()).toEqual(['t1', 't7']);
-      expect(await transactions.countByTitleMatchingPattern('%coffee%')).toBe(2);
-      expect(await transactions.countByTitleMatchingPattern('Sal%')).toBe(1);
-      expect(await transactions.countByTitleMatchingPatternAndCategoryId('%coffee%', 'cat1')).toBe(2);
-      expect(await transactions.countByTitleMatchingPatternAndAccountId('%coffee%', 'acc1')).toBe(1);
-      expect(await transactions.countByTitleMatchingPatternAndAccountId('%nothing%', 'acc1')).toBe(0);
+      const titles = (usages: readonly transactions.TitleUsage[]) => usages.map((it) => [it.title, it.uses]).sort();
+      expect(titles(await transactions.titleUsagesStartingWith('COFFEE'))).toEqual([
+        ['Coffee shop', 1],
+        ['coffee beans', 1],
+      ]);
+      expect(titles(await transactions.titleUsagesStartingWith('Sal'))).toEqual([['Salary', 1]]);
+      expect(titles(await transactions.titleUsagesInCategory('cat1'))).toEqual([
+        ['Coffee shop', 1],
+        ['coffee beans', 1],
+      ]);
+      expect(titles(await transactions.titleUsagesInAccount('acc1'))).toEqual([
+        ['Coffee shop', 1],
+        ['Salary', 1],
+      ]);
+      expect(await transactions.titleUsagesStartingWith('nothing')).toEqual([]);
     });
 
     it('loan transactions', async () => {

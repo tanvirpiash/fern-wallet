@@ -2,7 +2,8 @@
  * Currency exchange (Kotlin `ExchangeAct` + the pure `exchange` / `validExchangeRate`): converts an amount with the
  * stored rates `baseCurrency → currency` (`exchange_rates`). Codes are normalized like everywhere else (trimmed,
  * upper-case: an account stored as " gbp " uses the GBP rates — Kotlin used them as given and found none); a blank
- * code fails. The rates are read per lookup.
+ * code fails. The rates are read per lookup; a computation over many amounts passes a `RateCache` (`newRateCache()`)
+ * so each rate is read once.
  *
  *   from == to         → the amount
  *   from == base       → amount × rate(base → to)
@@ -32,13 +33,25 @@ export interface ExchangeData {
 /** The normalized code (trimmed, upper-case), or null when blank. */
 const validCurrency = (code: string | null): string | null => (code != null ? currencyCode(code) : null);
 
-/** Kotlin `validExchangeRate`: the stored rate if it is > 0, as `Double.toBigDecimal()`. */
-async function validRate(baseCurrency: string, currency: string): Promise<Money | null> {
-  const rate = await findRate(baseCurrency, currency);
-  return rate != null && rate > 0 ? Money.of(rate) : null;
+/** The rates one computation read (`base/currency` → rate): a total over many amounts reads each rate once. */
+export type RateCache = Map<string, Promise<Money | null>>;
+
+export function newRateCache(): RateCache {
+  return new Map();
 }
 
-export async function exchange(data: ExchangeData, amount: Money): Promise<Money | null> {
+/** Kotlin `validExchangeRate`: the stored rate if it is > 0, as `Double.toBigDecimal()`. */
+function validRate(baseCurrency: string, currency: string, rates?: RateCache): Promise<Money | null> {
+  const key = `${baseCurrency}/${currency}`;
+  let rate = rates?.get(key);
+  if (rate === undefined) {
+    rate = findRate(baseCurrency, currency).then((it) => (it != null && it > 0 ? Money.of(it) : null));
+    rates?.set(key, rate);
+  }
+  return rate;
+}
+
+export async function exchange(data: ExchangeData, amount: Money, rates?: RateCache): Promise<Money | null> {
   if (amount.equals(Money.ZERO)) return Money.ZERO;
 
   const fromCurrency = validCurrency(data.fromCurrency);
@@ -51,17 +64,17 @@ export async function exchange(data: ExchangeData, amount: Money): Promise<Money
   const baseCurrency = validCurrency(data.baseCurrency);
   if (baseCurrency == null) return null;
   if (baseCurrency === fromCurrency) {
-    const rateFromTo = await validRate(fromCurrency, toCurrency);
+    const rateFromTo = await validRate(fromCurrency, toCurrency, rates);
     return rateFromTo != null ? amount.times(rateFromTo) : null;
   }
   if (baseCurrency === toCurrency) {
     // e.g. 10 EUR → BGN with rate (BGN → EUR) ≈ 0.51: 10 / 0.51 ≈ 19.67 BGN
-    const rateToFrom = await validRate(toCurrency, fromCurrency);
+    const rateToFrom = await validRate(toCurrency, fromCurrency, rates);
     return rateToFrom != null ? amount.divPrecise(rateToFrom) : null;
   }
-  const rateBaseFrom = await validRate(baseCurrency, fromCurrency);
+  const rateBaseFrom = await validRate(baseCurrency, fromCurrency, rates);
   if (rateBaseFrom == null) return null;
-  const rateBaseTo = await validRate(baseCurrency, toCurrency);
+  const rateBaseTo = await validRate(baseCurrency, toCurrency, rates);
   if (rateBaseTo == null) return null;
   return amount.divPrecise(rateBaseFrom).times(rateBaseTo);
 }
@@ -78,13 +91,14 @@ export function missingCurrencies(missing: ReadonlySet<string>): string[] {
  * Which currency of a failed conversion has no rate (null when there's nothing a rate could fix: a blank / unknown
  * code, e.g. a transaction of a deleted account).
  */
-async function currencyWithoutRate(data: ExchangeData): Promise<string | null> {
+async function currencyWithoutRate(data: ExchangeData, rates?: RateCache): Promise<string | null> {
   const fromCurrency = validCurrency(data.fromCurrency);
   const toCurrency = validCurrency(data.toCurrency ?? data.baseCurrency);
   const baseCurrency = validCurrency(data.baseCurrency);
   if (fromCurrency == null || toCurrency == null || baseCurrency == null) return null;
-  if (fromCurrency !== baseCurrency && (await validRate(baseCurrency, fromCurrency)) == null) return fromCurrency;
-  if (toCurrency !== baseCurrency && (await validRate(baseCurrency, toCurrency)) == null) return toCurrency;
+  if (fromCurrency !== baseCurrency && (await validRate(baseCurrency, fromCurrency, rates)) == null)
+    return fromCurrency;
+  if (toCurrency !== baseCurrency && (await validRate(baseCurrency, toCurrency, rates)) == null) return toCurrency;
   return null;
 }
 
@@ -99,11 +113,12 @@ export async function recordMissingRate(
   missing: MissingRates | undefined,
   data: ExchangeData,
   amount: Money | number,
+  rates?: RateCache,
 ): Promise<void> {
   if (missing == null) return;
   const zero = typeof amount === 'number' ? amount === 0 : amount.compareTo(Money.ZERO) === 0;
   if (zero) return;
-  const currency = await currencyWithoutRate(data);
+  const currency = await currencyWithoutRate(data, rates);
   if (currency != null) noteMissingRate(missing, currency);
 }
 
@@ -111,9 +126,14 @@ export async function recordMissingRate(
  * `exchange(…).orZero()` / `getOrNull() ?: BigDecimal.ZERO`: an amount that can't be converted is left out of the
  * total (0); its currency goes into `missing`.
  */
-export async function exchangeOrZero(data: ExchangeData, amount: Money, missing?: MissingRates): Promise<Money> {
-  const result = await exchange(data, amount);
+export async function exchangeOrZero(
+  data: ExchangeData,
+  amount: Money,
+  missing?: MissingRates,
+  rates?: RateCache,
+): Promise<Money> {
+  const result = await exchange(data, amount, rates);
   if (result != null) return result;
-  await recordMissingRate(missing, data, amount);
+  await recordMissingRate(missing, data, amount, rates);
   return Money.ZERO;
 }

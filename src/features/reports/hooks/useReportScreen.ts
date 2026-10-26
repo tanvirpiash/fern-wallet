@@ -6,7 +6,8 @@
  * The report is a query keyed by each "Apply" (Kotlin recomputed on every apply), so writes to the transactions
  * (pay/skip, edits elsewhere) rebuild it like Kotlin's refresh after pay/skip.
  */
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { useEffect, useState } from 'react';
 import { createFile, type CreatedFile, shareFile } from '@fern/core/files';
 import { t } from '@fern/core/i18n';
@@ -78,7 +79,7 @@ async function writeReport(
 
 /** All accounts (Kotlin `AccountsAct`), shared with the pie chart screen. */
 export function useAllAccounts() {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['reportAccounts'],
     meta: { tables: [ACCOUNTS_TABLE] },
     queryFn: loadAccounts,
@@ -119,19 +120,19 @@ export function useReportScreen() {
     return () => clearTimeout(timer);
   }, [tagSearch, tagQuery]);
 
-  const baseCurrency = useQuery({
+  const baseCurrency = useScreenQuery({
     queryKey: ['report', 'baseCurrency'],
     meta: { tables: [SETTINGS_TABLE] },
     queryFn: async () => (await findFirst()).currency,
   }).data;
   const allAccounts = useAllAccounts();
-  const categories = useQuery({
+  const categories = useScreenQuery({
     queryKey: ['report', 'categories', unspecified.id],
     meta: { tables: [CATEGORIES_TABLE] },
     queryFn: async () => [unspecified, ...(await loadCategories())],
     structuralSharing: false,
   }).data;
-  const allTags = useQuery({
+  const allTags = useScreenQuery({
     queryKey: ['report', 'tags', tagQuery],
     meta: { tables: [TAGS_TABLE] },
     queryFn: () => searchTags(tagQuery),
@@ -139,14 +140,14 @@ export function useReportScreen() {
     placeholderData: keepPreviousData,
   }).data;
   const showAccountColors =
-    useQuery({
+    useScreenQuery({
       queryKey: ['feature', SHOW_ACCOUNT_COLORS_KEY],
       meta: { settings: true },
       queryFn: () => appDataStore.get<boolean>(SHOW_ACCOUNT_COLORS_KEY) ?? false,
     }).data ?? false;
 
   const { filter, revision, cleared } = applied;
-  const reportQuery = useQuery({
+  const reportQuery = useScreenQuery({
     queryKey: ['report', revision, baseCurrency, startDayOfMonth, unspecified.id],
     enabled: filter != null && !cleared && baseCurrency != null,
     meta: { tables: [TRANSACTIONS_TABLE, ACCOUNTS_TABLE, EXCHANGE_RATES_TABLE, TAGS_TABLE, TAGS_ASSOCIATION_TABLE] },

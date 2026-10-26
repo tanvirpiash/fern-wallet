@@ -8,7 +8,14 @@
  * - Kotlin `resetBackStack(); navigateTo(X)` → `resetTo(href)`.
  * - Kotlin `nav.onBackPressed[screen] = { … }` → `useBackHandler(() => …)` in the screen (active while focused).
  */
-import { type Href, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import {
+  type Href,
+  type NativeStackNavigationProp,
+  router,
+  useFocusEffect,
+  useLocalSearchParams,
+  useNavigation,
+} from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 
@@ -150,6 +157,26 @@ export function useBackHandler(onBack: () => boolean): void {
  *   await holdBack(deleteAccount(id));
  *   router.back();
  */
+/**
+ * Runs `onOpened` once, when the screen's opening slide has finished (later `transitionEnd`s, e.g. a screen above it
+ * closing, are ignored). For work that would compete with the slide, like opening a sheet's window.
+ */
+export function useAfterOpenTransition(onOpened: () => void): void {
+  const navigation = useNavigation<NativeStackNavigationProp<Record<string, object | undefined>>>();
+  const latest = useRef(onOpened);
+  useEffect(() => {
+    latest.current = onOpened;
+  });
+  useEffect(() => {
+    let done = false;
+    return navigation.addListener('transitionEnd', (e) => {
+      if (done || e.data.closing) return;
+      done = true;
+      latest.current();
+    });
+  }, [navigation]);
+}
+
 export function useHoldBack(): <T>(work: Promise<T>) => Promise<T> {
   const running = useRef(0);
   useBackHandler(() => running.current > 0);

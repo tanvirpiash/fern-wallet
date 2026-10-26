@@ -2,7 +2,8 @@
  * Categories screen state: the categories with this month's numbers, sorted by the saved sort order and filtered by
  * the search; the reorder / sort / create sheets; actions to reorder, sort and create.
  */
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
 import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
@@ -31,7 +32,7 @@ export function useCategoriesScreen() {
   const [sortModalVisible, setSortModalVisible] = useState(false);
   const [categoryModalVisible, setCategoryModalVisible] = useState(false);
 
-  const data = useQuery({
+  const data = useScreenQuery({
     queryKey: CATEGORIES_KEY,
     meta: {
       tables: [CATEGORIES_TABLE, ACCOUNTS_TABLE, TRANSACTIONS_TABLE, SETTINGS_TABLE, EXCHANGE_RATES_TABLE],
@@ -41,7 +42,7 @@ export function useCategoriesScreen() {
     queryFn: loadCategoriesWithStats,
   }).data;
   const display =
-    useQuery({
+    useScreenQuery({
       queryKey: DISPLAY_KEY,
       meta: { settings: true },
       queryFn: async () => readCategoriesDisplaySettings(),

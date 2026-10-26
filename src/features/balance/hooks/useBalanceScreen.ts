@@ -3,7 +3,7 @@
  * step a month back / ahead. Stepping ahead also counts the months ahead, which multiplies the planned payments
  * (Kotlin `numberOfMonthsAhead`).
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { useRef, useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
 import { EXCHANGE_RATES_TABLE } from '@fern/features/exchange-rates/data/exchangeRates';
@@ -22,7 +22,7 @@ interface Start {
 export function useBalanceScreen() {
   const numberOfMonthsAhead = useRef(1);
   const [start, setStart] = useState<Start>(() => ({ seq: 0, period: selectedPeriod(), numberOfMonthsAhead: 1 }));
-  const data = useQuery({
+  const data = useScreenQuery({
     queryKey: ['balance', start.seq],
     meta: { tables: [ACCOUNTS_TABLE, TRANSACTIONS_TABLE, EXCHANGE_RATES_TABLE, SETTINGS_TABLE], settings: true },
     queryFn: () => loadBalance(start.period, start.numberOfMonthsAhead),

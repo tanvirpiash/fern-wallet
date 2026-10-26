@@ -16,7 +16,7 @@ import * as Crypto from 'expo-crypto';
 import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { t } from '@fern/core/i18n';
 import { Money } from '@fern/core/money/decimal';
-import { exchangeOrZero, missingCurrencies, type MissingRates } from '@fern/core/money/exchange';
+import { exchangeOrZero, missingCurrencies, type MissingRates, newRateCache } from '@fern/core/money/exchange';
 import type { Account } from '@fern/features/accounts/data/accounts';
 import type { Category } from '@fern/features/categories/data/categories';
 import { categoryIncomeWithAccountFilters } from '@fern/features/categories/logic/categoryIncome';
@@ -179,12 +179,14 @@ async function chartMissingCurrencies(
   accountsUsed: readonly Account[],
 ): Promise<string[]> {
   const missing: MissingRates = new Set();
+  const rates = newRateCache();
   const hasAccount = (id: string | null) => accountsUsed.some((it) => it.id === id);
   const note = (accountId: string, amount: number) =>
     exchangeOrZero(
       { baseCurrency: input.baseCurrency, fromCurrency: trnCurrency(accountId, accountsUsed, input.baseCurrency) },
       Money.of(amount),
       missing,
+      rates,
     );
   for (const t of transactions) {
     if (t.type === input.type) {

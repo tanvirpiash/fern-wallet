@@ -2,7 +2,7 @@
  * Budgets screen state: the budgets of the current month with their spending and totals; the reorder and budget
  * sheets; actions to create, edit, delete and reorder.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { useRef, useState } from 'react';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
 import { CATEGORIES_TABLE } from '@fern/features/categories/data/categories';
@@ -29,7 +29,7 @@ export function useBudgetsScreen() {
   const [budgetModal, setBudgetModal] = useState<BudgetModal | null>(null);
   const modalId = useRef(0);
 
-  const overview = useQuery({
+  const overview = useScreenQuery({
     queryKey: ['budgetsOverview'],
     meta: {
       tables: [

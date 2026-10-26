@@ -9,7 +9,7 @@
  *                                          color={d.account.color} title={d.account.name} />}
  *     onReordered={(reorderedList) => onEvent(OnReorder({ reorderedList }))} />
  */
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode, useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -253,33 +253,43 @@ function ReorderRow({
     };
   }, [registry, itemKey, offset]);
 
+  // The parent hands new callbacks on every render (they close over the order): the gesture calls the latest ones
+  // through stable functions, so its config isn't sent to the native handler again on each render.
+  const latest = useRef({ onDragStart, onDragMove, onDragEnd });
+  useEffect(() => {
+    latest.current = { onDragStart, onDragMove, onDragEnd };
+  });
+  const dragStarted = (): void => latest.current.onDragStart();
+  const dragMoved = (translationY: number): void => latest.current.onDragMove(translationY);
+  const dragEnded = (): void => latest.current.onDragEnd();
+
   const pan = usePanGesture({
     activeOffsetY: [-4, 4],
     onActivate: () => {
       'worklet';
       active.set(1);
       dragY.set(0);
-      scheduleOnRN(onDragStart);
+      scheduleOnRN(dragStarted);
     },
     onUpdate: (e) => {
       'worklet';
       dragY.set(e.translationY);
-      scheduleOnRN(onDragMove, e.translationY);
+      scheduleOnRN(dragMoved, e.translationY);
     },
     onFinalize: () => {
       'worklet';
-      if (active.value === 1) {
+      if (active.get() === 1) {
         // stay where dropped until the list re-renders in the new order
-        offset.set(dragY.value);
+        offset.set(dragY.get());
         active.set(0);
-        scheduleOnRN(onDragEnd);
+        scheduleOnRN(dragEnded);
       }
     },
   });
 
   const animated = useAnimatedStyle(() => ({
-    transform: [{ translateY: active.value === 1 ? dragY.value : offset.value }],
-    zIndex: active.value === 1 ? 10 : 0,
+    transform: [{ translateY: active.get() === 1 ? dragY.get() : offset.get() }],
+    zIndex: active.get() === 1 ? 10 : 0,
   }));
 
   return (

@@ -53,7 +53,10 @@ function useGate(visible: boolean): { shown: boolean; gated: boolean } {
   return { shown: visible && !gated, gated };
 }
 
-/** Keeps the overlay mounted while it animates out; `progress` goes 0 → 1 → 0. */
+/**
+ * Keeps the overlay mounted while it animates out; `progress` goes 0 → 1 → 0. A closed overlay that was never shown
+ * starts no animation (a screen mounts many of them).
+ */
 function usePresence(visible: boolean, duration: number): { mounted: boolean; progress: SharedValue<number> } {
   const [mounted, setMounted] = useState(visible);
   // mount immediately when shown (state adjusted during render, React's documented pattern)
@@ -62,15 +65,22 @@ function usePresence(visible: boolean, duration: number): { mounted: boolean; pr
   useEffect(() => {
     if (visible) {
       progress.set(withTiming(1, { duration, easing: Easing.out(Easing.cubic) }));
-    } else {
+    } else if (mounted) {
       progress.set(
         withTiming(0, { duration: duration * 0.8, easing: Easing.in(Easing.cubic) }, (done) => {
           if (done) scheduleOnRN(setMounted, false);
         }),
       );
     }
-  }, [visible, duration, progress]);
+  }, [visible, mounted, duration, progress]);
   return { mounted, progress };
+}
+
+/** What the window of an open overlay gets from its outer part (which alone runs while it is closed). */
+interface OpenOverlay {
+  /** visible (false while it animates out) */
+  readonly shown: boolean;
+  readonly progress: SharedValue<number>;
 }
 
 // ---------------------------------------------------------------- Sheet
@@ -94,8 +104,20 @@ export interface SheetProps {
 const DISMISS_DISTANCE = 120;
 const DISMISS_VELOCITY = 900;
 
-export function Sheet({
-  visible,
+/**
+ * A bottom sheet. Closed, it is only this outer part (a screen mounts many sheets): the window with its gesture,
+ * animations and keyboard handling mounts when it opens.
+ */
+export function Sheet(props: SheetProps): ReactNode {
+  const { motion } = useFern();
+  const { shown, gated } = useGate(props.visible);
+  const { mounted, progress } = usePresence(shown, motion.slow);
+  useRegisterOverlay(mounted && !gated);
+  if (!mounted || gated) return null;
+  return <SheetWindow {...props} shown={shown} progress={progress} />;
+}
+
+function SheetWindow({
   onDismiss,
   title,
   subtitle,
@@ -104,16 +126,16 @@ export function Sheet({
   scroll = true,
   dismissible = true,
   children,
-}: SheetProps): ReactNode {
+  shown,
+  progress,
+}: SheetProps & OpenOverlay): ReactNode {
   const { colors, radius, space, motion, elevation } = useFern();
   const insets = useSafeAreaInsets();
-  const { shown, gated } = useGate(visible);
-  const { mounted, progress } = usePresence(shown, motion.slow);
   const [height, setHeight] = useState(Dimensions.get('window').height);
   // the Modal window's height (edge-to-edge: the whole screen; RN's Modal window doesn't resize for the IME)
   const [areaHeight, setAreaHeight] = useState(Dimensions.get('window').height);
   const drag = useSharedValue(0);
-  const keyboard = useKeyboardInset(mounted);
+  const keyboard = useKeyboardInset(true);
   // The sheet sits on the keyboard, so it may only be as tall as the space above it, below the status bar: a
   // window-relative 92% pushed the title and the first fields of tall sheets off the top of the screen.
   const maxHeight =
@@ -145,8 +167,6 @@ export function Sheet({
     transform: [{ translateY: interpolate(progress.value, [0, 1], [height, 0]) + drag.value }],
   }));
 
-  useRegisterOverlay(mounted && !gated);
-  if (!mounted || gated) return null;
   return (
     <Modal
       transparent
@@ -274,9 +294,17 @@ export interface DialogProps {
   children?: ReactNode;
 }
 
-/** Confirmations only (delete, restore, discard). Forms go in a `Sheet`. */
-export function Dialog({
-  visible,
+/** Confirmations only (delete, restore, discard). Forms go in a `Sheet`. Closed, only this outer part runs. */
+export function Dialog(props: DialogProps): ReactNode {
+  const { motion } = useFern();
+  const { shown, gated } = useGate(props.visible);
+  const { mounted, progress } = usePresence(shown, motion.base);
+  useRegisterOverlay(mounted && !gated);
+  if (!mounted || gated) return null;
+  return <DialogWindow {...props} shown={shown} progress={progress} />;
+}
+
+function DialogWindow({
   onDismiss,
   title,
   message,
@@ -287,20 +315,18 @@ export function Dialog({
   loading,
   confirmDisabled,
   children,
-}: DialogProps): ReactNode {
-  const { colors, radius, space, motion, elevation } = useFern();
-  const { shown, gated } = useGate(visible);
-  const { mounted, progress } = usePresence(shown, motion.base);
+  shown,
+  progress,
+}: DialogProps & OpenOverlay): ReactNode {
+  const { colors, radius, space, elevation } = useFern();
   // a text field in the dialog (type the name to delete) opens the keyboard over the window's lower part (edge-to-edge,
   // never resized): center the card in the space above it, or the confirm button sat under the keyboard
-  const keyboard = useKeyboardInset(mounted);
+  const keyboard = useKeyboardInset(true);
   const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
   const card = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
   }));
-  useRegisterOverlay(mounted && !gated);
-  if (!mounted || gated) return null;
   return (
     <Modal
       transparent
@@ -371,28 +397,35 @@ export function Dialog({
  * report generation). No buttons; the scrim doesn't close it and hardware back does nothing unless `onRequestClose`
  * is given. Spinners are only for blocking work like this.
  */
-export function ProgressDialog({
-  visible,
-  title,
-  message,
-  onRequestClose,
-}: {
+export function ProgressDialog(props: ProgressDialogProps): ReactNode {
+  const { motion } = useFern();
+  const { shown, gated } = useGate(props.visible);
+  const { mounted, progress } = usePresence(shown, motion.base);
+  useRegisterOverlay(mounted && !gated);
+  if (!mounted || gated) return null;
+  return <ProgressDialogWindow {...props} shown={shown} progress={progress} />;
+}
+
+interface ProgressDialogProps {
   visible: boolean;
   title: string;
   message?: string;
   /** hardware back while it shows (default: ignored) */
   onRequestClose?: () => void;
-}): ReactNode {
-  const { colors, radius, space, motion, elevation } = useFern();
-  const { shown, gated } = useGate(visible);
-  const { mounted, progress } = usePresence(shown, motion.base);
+}
+
+function ProgressDialogWindow({
+  title,
+  message,
+  onRequestClose,
+  progress,
+}: ProgressDialogProps & OpenOverlay): ReactNode {
+  const { colors, radius, space, elevation } = useFern();
   const scrim = useAnimatedStyle(() => ({ opacity: progress.value }));
   const card = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ scale: interpolate(progress.value, [0, 1], [0.94, 1]) }],
   }));
-  useRegisterOverlay(mounted && !gated);
-  if (!mounted || gated) return null;
   return (
     <Modal
       transparent

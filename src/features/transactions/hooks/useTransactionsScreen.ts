@@ -3,7 +3,8 @@
  * payments for the route's account / category (keyed by the route params, so a pushed Transactions screen shows its
  * own data), the period (app-wide selected period), the screen's dialogs, and its actions.
  */
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { stepSelectedMonth, useAppContext } from '@fern/core/appContext';
@@ -97,7 +98,7 @@ export function useTransactionsScreen(target: TransactionsTarget) {
   const showAccountColors = useShowAccountColors();
 
   const { accountId, categoryId, unspecifiedCategory, accountIdFilterList, transactions } = target;
-  const query = useQuery({
+  const query = useScreenQuery({
     queryKey: [
       'transactionsScreen',
       { accountId, categoryId, unspecifiedCategory, accountIdFilterList, payload: payloadId(transactions) },
@@ -113,7 +114,7 @@ export function useTransactionsScreen(target: TransactionsTarget) {
   const account: Account | null = data?.account ?? null;
   const category: Category | null = data?.category ?? null;
   // deleting an account that has loans asks first where they move (user decision 2026-10-25)
-  const loanMove = useQuery({
+  const loanMove = useScreenQuery({
     queryKey: ['loanMoveOptions', accountId],
     meta: { tables: [ACCOUNTS_TABLE, LOANS_TABLE, LOAN_RECORDS_TABLE, SETTINGS_TABLE] },
     queryFn: () => loanMoveOptions(accountId!),

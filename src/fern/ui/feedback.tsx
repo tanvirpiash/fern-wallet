@@ -1,7 +1,7 @@
 /**
  * Fern feedback: EmptyState, Banner, Skeleton (+ `SkeletonRow` / `SkeletonList`), Spinner, ProgressBar.
  */
-import { useEffect, type ReactNode } from 'react';
+import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -158,6 +158,32 @@ export function Banner({
 
 // ---------------------------------------------------------------- Skeleton / Spinner
 
+/** Inside a `Pulse`: skeleton blocks stay still, the pulse animates them all at once. */
+const InPulse = createContext(false);
+
+type PulseProps = { style?: StyleProp<ViewStyle>; children?: ReactNode } & Pick<
+  React.ComponentProps<typeof View>,
+  'accessible' | 'accessibilityRole' | 'accessibilityLabel'
+>;
+
+/** One pulsing view for every skeleton block inside (one animation instead of one per block). */
+function Pulse(props: PulseProps): ReactNode {
+  return use(InPulse) ? <View {...props} /> : <PulsingView {...props} />;
+}
+
+function PulsingView({ children, style, ...rest }: PulseProps): ReactNode {
+  const o = useSharedValue(0.55);
+  useEffect(() => {
+    o.set(withRepeat(withSequence(withTiming(1, { duration: 700 }), withTiming(0.55, { duration: 700 })), -1));
+  }, [o]);
+  const pulse = useAnimatedStyle(() => ({ opacity: o.get() }));
+  return (
+    <Animated.View {...rest} style={[style, pulse]}>
+      <InPulse value>{children}</InPulse>
+    </Animated.View>
+  );
+}
+
 /** Pulsing placeholder block (loading state in the shape of the content). */
 export function Skeleton({
   width = '100%',
@@ -171,16 +197,10 @@ export function Skeleton({
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
   const { colors, radius } = useFern();
-  const o = useSharedValue(0.55);
-  useEffect(() => {
-    o.set(withRepeat(withSequence(withTiming(1, { duration: 700 }), withTiming(0.55, { duration: 700 })), -1));
-  }, [o]);
-  const pulse = useAnimatedStyle(() => ({ opacity: o.value }));
-  return (
-    <Animated.View
-      style={[{ width, height, borderRadius: r ?? radius.s, backgroundColor: colors.surfaceAlt }, pulse, style]}
-    />
+  const block = (
+    <View style={[{ width, height, borderRadius: r ?? radius.s, backgroundColor: colors.surfaceAlt }, style]} />
   );
+  return use(InPulse) ? block : <Pulse>{block}</Pulse>;
 }
 
 export interface SkeletonRowProps {
@@ -270,28 +290,29 @@ export function SkeletonRow({
               borderColor: colors.border,
               borderRadius: radius.l,
               padding: space.l,
-              gap: space.m,
             }
           : { paddingHorizontal: space.l, paddingVertical: space.m, minHeight: 60, justifyContent: 'center' },
         style,
       ]}
     >
-      {row}
-      {card && stats && (
-        <>
-          <Skeleton width="45%" height={24} />
-          <View style={{ flexDirection: 'row', gap: space.l }}>
-            <View style={{ flex: 1, gap: space.xs }}>
-              <Skeleton width="60%" height={10} />
-              <Skeleton width="45%" height={13} />
+      <Pulse style={{ gap: space.m }}>
+        {row}
+        {card && stats && (
+          <>
+            <Skeleton width="45%" height={24} />
+            <View style={{ flexDirection: 'row', gap: space.l }}>
+              <View style={{ flex: 1, gap: space.xs }}>
+                <Skeleton width="60%" height={10} />
+                <Skeleton width="45%" height={13} />
+              </View>
+              <View style={{ flex: 1, gap: space.xs }}>
+                <Skeleton width="60%" height={10} />
+                <Skeleton width="45%" height={13} />
+              </View>
             </View>
-            <View style={{ flex: 1, gap: space.xs }}>
-              <Skeleton width="60%" height={10} />
-              <Skeleton width="45%" height={13} />
-            </View>
-          </View>
-        </>
-      )}
+          </>
+        )}
+      </Pulse>
     </View>
   );
 }
@@ -321,7 +342,6 @@ export function SkeletonList({
       accessibilityRole="progressbar"
       accessibilityLabel="Loading"
       style={[
-        { gap: card ? space.s : 0 },
         inCard && {
           backgroundColor: colors.surface,
           borderWidth: 1,
@@ -332,12 +352,14 @@ export function SkeletonList({
         style,
       ]}
     >
-      {keys.map((i) => (
-        <View key={i} importantForAccessibility="no-hide-descendants">
-          {inCard && i > 0 && <Divider inset={skeletonInset(row.leading, space)} />}
-          <SkeletonRow {...row} />
-        </View>
-      ))}
+      <Pulse style={{ gap: card ? space.s : 0 }}>
+        {keys.map((i) => (
+          <View key={i} importantForAccessibility="no-hide-descendants">
+            {inCard && i > 0 && <Divider inset={skeletonInset(row.leading, space)} />}
+            <SkeletonRow {...row} />
+          </View>
+        ))}
+      </Pulse>
     </View>
   );
 }
@@ -376,16 +398,26 @@ export function ProgressBar({
   useEffect(() => {
     w.set(withSpring(Math.min(1, p), motion.spring.gentle));
   }, [p, w, motion.spring.gentle]);
-  const fill = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
+  // The fill is as wide as the track and slides in from the left (clipped): animating its width laid the screen out
+  // again on every frame. Hidden until the track is measured.
+  const [trackWidth, setTrackWidth] = useState(0);
+  const fill = useAnimatedStyle(() => ({ transform: [{ translateX: (w.get() - 1) * trackWidth }] }));
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+      onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
       style={[{ height, borderRadius: height / 2, backgroundColor: colors.surfaceAlt, overflow: 'hidden' }, style]}
     >
       <Animated.View
         style={[
-          { height, borderRadius: height / 2, backgroundColor: over ? colors.danger : (color ?? colors[tone]) },
+          {
+            height,
+            width: '100%',
+            borderRadius: height / 2,
+            backgroundColor: over ? colors.danger : (color ?? colors[tone]),
+            opacity: trackWidth > 0 ? 1 : 0,
+          },
           fill,
         ]}
       />

@@ -3,7 +3,8 @@
  * report's transactions), month navigation and the period picker, and the highlighted category.
  */
 import * as Crypto from 'expo-crypto';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useScreenQuery } from '@fern/core/screenQuery';
 import { useState } from 'react';
 import type { Category } from '@fern/features/categories/data/categories';
 import { setSelectedPeriod, stepSelectedMonth, useAppContext } from '@fern/core/appContext';
@@ -33,7 +34,7 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
   const [selected, setSelected] = useState<Category | null>(null);
   const [periodModal, setPeriodModal] = useState<TimePeriod | null>(null);
 
-  const baseCurrency = useQuery({
+  const baseCurrency = useScreenQuery({
     queryKey: ['pieChart', 'baseCurrency'],
     meta: { tables: [SETTINGS_TABLE] },
     queryFn: async () => (await findFirst()).currency,
@@ -41,7 +42,7 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
   const accounts = useAllAccounts();
 
   const accountIdFilterList = screen.accountList;
-  const chart = useQuery({
+  const chart = useScreenQuery({
     queryKey: ['pieChart', screenKey, period, startDayOfMonth, baseCurrency],
     enabled: baseCurrency != null,
     meta: {
