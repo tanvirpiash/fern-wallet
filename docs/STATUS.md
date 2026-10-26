@@ -102,13 +102,14 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. When CI has published v1.5.1: device check of the upgrade from v1.4.1 (before: v1.4.1 with data, app lock, a
-   time zone, Drive connected, one Drive backup + one backup zip file; then install v1.5.1 from Releases over it): all
-   data, settings, app lock, Drive connection and backups must survive; the v1.4.1-named backup restores from a file
-   and from Drive. Also: the new launcher / themed icon and splash, and whether taps feel faster (React Compiler).
-   A problem → fix → v1.5.2.
-2. Best-practices pass (`docs/work-items/best-practices.md`): batches 1–5, then the decisions listed there.
-3. Walk the open device checks above on a real device.
+1. Best-practices batch 5 (`docs/work-items/best-practices.md`: permissions, unused deps, signing-plugin / CI
+   guards, typed routes, TS strictness, leftovers). Batches 1–4 are done and committed on `master` (`816eff8`,
+   `21ceefb`, `fa237f7`, `226a209`) but NOT pushed and not released yet (v1.5.1 has none of them).
+2. Push + release the next version (tag `v<version>`), then the device check: the upgrade from v1.4.1 (data,
+   settings, app lock, Drive, old-named backup restore from file and Drive) plus every "Not checked on a device
+   yet" item under Open issues (batches 1–4: share sheet, error view, lock cover / secure window, native taps in
+   lists, tabs, big imports, TalkBack).
+3. Walk the older open device checks above.
 
 ## Log
 
