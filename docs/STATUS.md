@@ -32,8 +32,8 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **Device builds come from GitHub Releases only (user, 2026-10-26):** the user installs only the release APKs, never
   CI artifacts or local builds; a device check of a change happens after it is released.
 - **Scope (user, 2026-10-26):** work only inside this folder and `kotlin-reference/`; temporary files in `scripts/tmp/`.
-- **No emulator walk in CI (user, 2026-10-26):** neither master pushes nor `v*` tags run it; a tag publishes the
-  GitHub Release right after the APK build. The walk runs only as a manual "Run workflow" with `e2e` ticked.
+- **No emulator walk in CI (user, 2026-10-26):** the walk job and `scripts/e2e/` are removed entirely (not even a
+  manual run); a tag publishes the GitHub Release right after the APK build.
 - **Kotlin is the functional reference, not the correctness reference (user, 2026-10-25):** what a feature does and
   the data formats (schema, backup JSON, CSV, `BigDecimal` money rules) follow the Kotlin app; an edge case that is
   wrong for users is a bug and gets fixed with a test even if Kotlin has it. **(user, 2026-10-26):** code written only
@@ -119,6 +119,8 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Log
 
+- 2026-10-26: CI emulator walk removed entirely (job, `e2e` input, `scripts/e2e/`); it had been kept as a manual
+  opt-in, which the user never wanted.
 - 2026-10-26: best-practices batch 5 (config, deps, CI, types): storage / media / screen-capture-detection permissions
   blocked, the redundant `permissions` list removed (USE_FINGERPRINT kept for Android 9 biometrics); expo-clipboard,
   expo-intent-launcher, expo-web-browser, react-dom removed; signing plugin throws on a template mismatch; CI runs
