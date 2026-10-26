@@ -33,6 +33,12 @@ export interface ExchangeData {
 /** The normalized code (trimmed, upper-case), or null when blank. */
 const validCurrency = (code: string | null): string | null => (code != null ? currencyCode(code) : null);
 
+/** Whether `exchange` would return an amount as it is: both codes valid and the same once normalized. */
+export function sameCurrency(a: string | null, b: string | null): boolean {
+  const from = validCurrency(a);
+  return from != null && from === validCurrency(b);
+}
+
 /** The rates one computation read (`base/currency` → rate): a total over many amounts reads each rate once. */
 export type RateCache = Map<string, Promise<Money | null>>;
 

@@ -12,8 +12,8 @@
  *   currency (`transferIncome`), not the destination amount; the items variant uses the destination amount/currency.
  * - an account not in `accounts` means the base currency (`trnCurrency`).
  */
-import { Money } from '@fern/core/money/decimal';
-import { exchangeOrZero, type MissingRates, newRateCache } from '@fern/core/money/exchange';
+import { Money, MoneySum } from '@fern/core/money/decimal';
+import { exchangeOrZero, type MissingRates, newRateCache, sameCurrency } from '@fern/core/money/exchange';
 import { findById as findAccountRow, type Account } from '@fern/features/accounts/data/accounts';
 import type { TransactionItem } from './transactionItem';
 import { TransactionType, type Transaction } from './transactionRules';
@@ -53,31 +53,53 @@ export function trnCurrency(accountId: string, accounts: readonly Account[], bas
  * account converts to zero). The returned function remembers the accounts it looked up (one computation). An amount
  * without an exchange rate converts to zero (left out) and its currency goes into `missing`.
  */
-export function baseCurrencyExchanger(
-  baseCurrency: string,
-  missing?: MissingRates,
-): (accountId: string, amount: Money) => Promise<Money> {
+export interface BaseCurrencyExchanger {
+  (accountId: string, amount: Money): Promise<Money>;
+  /** Whether the account's amounts are in the base currency already (converting returns them as they are). */
+  readonly inBase?: (accountId: string) => Promise<boolean>;
+}
+
+export function baseCurrencyExchanger(baseCurrency: string, missing?: MissingRates): BaseCurrencyExchanger {
   const currencies = new Map<string, string | null>();
   const rates = newRateCache();
-  return async (accountId, amount) => {
+  const currencyOf = async (accountId: string) => {
     let fromCurrency = currencies.get(accountId);
     if (fromCurrency === undefined) {
       const account = await findAccountRow(accountId);
       fromCurrency = account != null ? (account.currency ?? baseCurrency) : null;
       currencies.set(accountId, fromCurrency);
     }
-    return exchangeOrZero({ baseCurrency, fromCurrency }, amount, missing, rates);
+    return fromCurrency;
   };
+  const exchanger = async (accountId: string, amount: Money) =>
+    exchangeOrZero({ baseCurrency, fromCurrency: await currencyOf(accountId) }, amount, missing, rates);
+  return Object.assign(exchanger, {
+    inBase: async (accountId: string) => sameCurrency(await currencyOf(accountId), baseCurrency),
+  });
+}
+
+/**
+ * Adds an account's `amount` in the base currency to `sum`: as it is when it's in the base currency already (no
+ * decimal.js per amount), else converted.
+ */
+export async function addInBaseCurrency(
+  sum: MoneySum,
+  exchangeToBase: BaseCurrencyExchanger,
+  accountId: string,
+  amount: number,
+): Promise<void> {
+  if ((await exchangeToBase.inBase?.(accountId)) === true) sum.add(amount);
+  else sum.addMoney(await exchangeToBase(accountId, Money.of(amount)));
 }
 
 /** Kotlin `sumTrns(transactions, ::exchangeInBaseCurrency, arg)`: ZERO + each amount in the base currency. */
 export async function sumInBaseCurrency(
-  transactions: readonly Transaction[],
-  exchangeToBase: (accountId: string, amount: Money) => Promise<Money>,
+  transactions: readonly Pick<Transaction, 'accountId' | 'amount'>[],
+  exchangeToBase: BaseCurrencyExchanger,
 ): Promise<Money> {
-  let sum = Money.ZERO;
-  for (const t of transactions) sum = sum.plus(await exchangeToBase(t.accountId, trnValue(t)));
-  return sum;
+  const sum = new MoneySum();
+  for (const t of transactions) await addInBaseCurrency(sum, exchangeToBase, t.accountId, t.amount);
+  return sum.toMoney();
 }
 
 /**
@@ -100,19 +122,31 @@ export async function calcTrnsIncomeExpense(
       noteIn,
       rates,
     );
-  const inBase = (t: Transaction) => inBaseNoting(t, missing);
-  const transferInBase = (t: Transaction) => inBaseNoting(t, transfersMissing);
-  const hasAccount = (id: string | null) => accounts.some((it) => it.id === id);
+  const accountIds = new Set(accounts.map((it) => it.id));
+  // amounts already in the base currency are added as they are (converting returns them unchanged)
+  const add = async (sum: MoneySum, t: Transaction, noteIn: MissingRates | undefined) => {
+    if (sameCurrency(trnCurrency(t.accountId, accounts, baseCurrency), baseCurrency)) sum.add(t.amount);
+    else sum.addMoney(await inBaseNoting(t, noteIn));
+  };
 
-  let { income, expense, transferIncome, transferExpense } = ZERO_INCOME_EXPENSE;
+  const income = new MoneySum();
+  const expense = new MoneySum();
+  const transferIncome = new MoneySum();
+  const transferExpense = new MoneySum();
   for (const t of transactions) {
-    const transfer = t.type === TransactionType.TRANSFER;
-    income = income.plus(t.type === TransactionType.INCOME ? await inBase(t) : Money.ZERO);
-    expense = expense.plus(t.type === TransactionType.EXPENSE ? await inBase(t) : Money.ZERO);
-    transferIncome = transferIncome.plus(transfer && hasAccount(t.toAccountId) ? await transferInBase(t) : Money.ZERO);
-    transferExpense = transferExpense.plus(transfer && hasAccount(t.accountId) ? await transferInBase(t) : Money.ZERO);
+    if (t.type === TransactionType.INCOME) await add(income, t, missing);
+    else if (t.type === TransactionType.EXPENSE) await add(expense, t, missing);
+    else if (t.type === TransactionType.TRANSFER) {
+      if (t.toAccountId != null && accountIds.has(t.toAccountId)) await add(transferIncome, t, transfersMissing);
+      if (accountIds.has(t.accountId)) await add(transferExpense, t, transfersMissing);
+    }
   }
-  return { income, expense, transferIncome, transferExpense };
+  return {
+    income: income.toMoney(),
+    expense: expense.toMoney(),
+    transferIncome: transferIncome.toMoney(),
+    transferExpense: transferExpense.toMoney(),
+  };
 }
 
 /**
@@ -136,23 +170,31 @@ export async function itemsIncomeExpense(
       noteIn,
       rates,
     );
-  const inBase = (accountId: string, amount: number) => inBaseNoting(accountId, amount, missing);
-  const transferInBase = (accountId: string, amount: number) => inBaseNoting(accountId, amount, transfersMissing);
-  const hasAccount = (id: string | null) => accounts.some((it) => it.id === id);
+  const accountIds = new Set(accounts.map((it) => it.id));
+  // amounts already in the base currency are added as they are (converting returns them unchanged)
+  const add = async (sum: MoneySum, accountId: string, amount: number, noteIn: MissingRates | undefined) => {
+    if (sameCurrency(trnCurrency(accountId, accounts, baseCurrency), baseCurrency)) sum.add(amount);
+    else sum.addMoney(await inBaseNoting(accountId, amount, noteIn));
+  };
 
-  let { income, expense, transferIncome, transferExpense } = ZERO_INCOME_EXPENSE;
+  const income = new MoneySum();
+  const expense = new MoneySum();
+  const transferIncome = new MoneySum();
+  const transferExpense = new MoneySum();
   for (const t of transactions) {
-    const transfer = t.type === TransactionType.TRANSFER;
-    income = income.plus(t.type === TransactionType.INCOME ? await inBase(t.accountId, t.amount) : Money.ZERO);
-    expense = expense.plus(t.type === TransactionType.EXPENSE ? await inBase(t.accountId, t.amount) : Money.ZERO);
-    transferIncome = transferIncome.plus(
-      transfer && hasAccount(t.toAccountId)
-        ? await transferInBase(t.toAccountId ?? t.accountId, t.toAmount)
-        : Money.ZERO,
-    );
-    transferExpense = transferExpense.plus(
-      transfer && hasAccount(t.accountId) ? await transferInBase(t.accountId, t.amount) : Money.ZERO,
-    );
+    if (t.type === TransactionType.INCOME) await add(income, t.accountId, t.amount, missing);
+    else if (t.type === TransactionType.EXPENSE) await add(expense, t.accountId, t.amount, missing);
+    else if (t.type === TransactionType.TRANSFER) {
+      if (t.toAccountId != null && accountIds.has(t.toAccountId)) {
+        await add(transferIncome, t.toAccountId, t.toAmount, transfersMissing);
+      }
+      if (accountIds.has(t.accountId)) await add(transferExpense, t.accountId, t.amount, transfersMissing);
+    }
   }
-  return { income, expense, transferIncome, transferExpense };
+  return {
+    income: income.toMoney(),
+    expense: expense.toMoney(),
+    transferIncome: transferIncome.toMoney(),
+    transferExpense: transferExpense.toMoney(),
+  };
 }

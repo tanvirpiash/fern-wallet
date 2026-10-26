@@ -31,9 +31,11 @@ export interface DateDivider {
 export type HistoryItem = DateDivider | TransactionItem;
 
 export function transactionItem(t: Transaction, tags: readonly Tag[] = []): TransactionItem {
-  // Kotlin `amount.toBigDecimal()` / `(toAmount ?: amount).toBigDecimal()`: throw on a non-finite amount
-  Money.of(t.amount);
-  Money.of(t.toAmount ?? t.amount);
+  // Kotlin `amount.toBigDecimal()` / `(toAmount ?: amount).toBigDecimal()`: throw on a non-finite amount (only
+  // then: building the decimal for every row cost more than the rest of the item)
+  if (!Number.isFinite(t.amount)) Money.of(t.amount);
+  const toAmount = t.toAmount ?? t.amount;
+  if (!Number.isFinite(toAmount)) Money.of(toAmount);
   return {
     _tag: 'Transaction',
     accountId: t.accountId,

@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
-import { Instant, LocalDateTime, ZoneOffset } from '@js-joda/core';
+import { Instant, LocalDateTime, ZoneId, ZoneOffset } from '@js-joda/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { resetClock, setClock, toLocalDate, toLocalDateTime, toUTC } from './clock';
+import { epochDays, resetClock, setClock, toLocalDate, toLocalDateTime, toUTC } from './clock';
 
 // region Kotest Arbs
 /** Kotest `Arb.zoneOffset()`: any offset in -18:00..+18:00 (second precision). */
@@ -124,6 +124,34 @@ describe('clock: conversion properties', () => {
         // Then
         // No crashes
       }),
+    );
+  });
+});
+
+describe('epochDays', () => {
+  afterEach(() => resetClock());
+
+  it("is toLocalDate's epoch day in any zone, around DST changes and beyond the fast path's range", () => {
+    const zones = [
+      'UTC',
+      'America/New_York',
+      'Europe/Berlin',
+      'Asia/Dhaka',
+      'Australia/Lord_Howe',
+      'Pacific/Kiritimati',
+    ];
+    const instant = fc.oneof(
+      arbInstantBetween(Instant.parse('1900-01-01T00:00:00Z'), Instant.parse('2100-01-01T00:00:00Z')),
+      fc.integer({ min: -8.7e12, max: 8.7e12 }).map((s) => Instant.ofEpochSecond(s)),
+      fc.constantFrom(Instant.parse('2024-03-10T06:59:59Z'), Instant.parse('2024-03-10T07:00:00Z'), Instant.EPOCH),
+    );
+    fc.assert(
+      fc.property(fc.constantFrom(...zones), fc.array(instant, { maxLength: 20 }), (zoneId, instants) => {
+        setClock({ zone: ZoneId.of(zoneId) });
+        const dayOf = epochDays();
+        return instants.every((it) => dayOf(it) === toLocalDate(it).toEpochDay());
+      }),
+      { numRuns: 500 },
     );
   });
 });

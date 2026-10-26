@@ -15,13 +15,12 @@
  * - `walletIncomeExpense` converts with the account's currency as stored.
  */
 import { appDb, type Db } from '@fern/core/db/database';
-import { Money } from '@fern/core/money/decimal';
+import { Money, MoneySum } from '@fern/core/money/decimal';
 import { currencyCode, isPositiveNumber } from '@fern/core/money/currency';
 import { exchange, exchangeOrZero, recordMissingRate, type MissingRates } from '@fern/core/money/exchange';
 import { allTimeRange, type ClosedTimeRange } from '@fern/core/time/period';
 import { notBlankTrimmed } from '@fern/core/values';
 import type { IncomeExpensePair } from '@fern/features/transactions/logic/incomeExpense';
-import { trnToValue, trnValue } from '@fern/features/transactions/logic/incomeExpense';
 import {
   findAccountBalanceRowsBetween,
   findBalanceRowsBetween,
@@ -46,30 +45,31 @@ export type AccountBalances = ReadonlyMap<string, Money>;
  * the destination account (rows the repository mapping rejects are left out, like everywhere).
  */
 export function balancesOf(rows: readonly BalanceRow[], isValidAccount: (id: string) => boolean): Map<string, Money> {
-  const balances = new Map<string, Money>();
-  const add = (accountId: string, value: Money) =>
-    balances.set(accountId, (balances.get(accountId) ?? Money.ZERO).plus(value));
+  const sums = new Map<string, MoneySum>();
+  const of = (accountId: string) => {
+    let sum = sums.get(accountId);
+    if (sum == null) sums.set(accountId, (sum = new MoneySum()));
+    return sum;
+  };
   for (const row of rows) {
     if (accountsAndAmountRejection(row, isValidAccount) != null) continue;
-    const amount = Money.of(row.amount);
     switch (row.type) {
       case TransactionType.INCOME:
-        add(row.accountId, amount);
+        of(row.accountId).add(row.amount);
         break;
       case TransactionType.EXPENSE:
-        add(row.accountId, amount.negate());
+        of(row.accountId).subtract(row.amount);
         break;
       case TransactionType.TRANSFER:
-        add(row.accountId, amount.negate());
+        of(row.accountId).subtract(row.amount);
         // repository form: an invalid destination amount is the amount
-        add(
-          row.toAccountId as string,
-          row.toAmount != null && isPositiveNumber(row.toAmount) ? Money.of(row.toAmount) : amount,
+        of(row.toAccountId as string).add(
+          row.toAmount != null && isPositiveNumber(row.toAmount) ? row.toAmount : row.amount,
         );
         break;
     }
   }
-  return balances;
+  return new Map([...sums].map(([accountId, sum]) => [accountId, sum.toMoney()]));
 }
 
 /** Every account's all-time balance (up to now): one scan of the dated rows. */
@@ -123,17 +123,19 @@ export function incomeExpenseOf(
   accountId: string,
   includeTransfersInCalc = false,
 ): IncomeExpensePair {
-  const own = (t: Transaction, type: TransactionType) => t.accountId === accountId && t.type === type;
-  const income = Money.sum(transactions, (t) => (own(t, TransactionType.INCOME) ? trnValue(t) : Money.ZERO));
-  const expense = Money.sum(transactions, (t) => (own(t, TransactionType.EXPENSE) ? trnValue(t) : Money.ZERO));
-  const transferIncome = Money.sum(transactions, (t) =>
-    t.type === TransactionType.TRANSFER && t.toAccountId === accountId ? trnToValue(t) : Money.ZERO,
-  );
-  const transferExpense = Money.sum(transactions, (t) => (own(t, TransactionType.TRANSFER) ? trnValue(t) : Money.ZERO));
-  return {
-    income: income.plus(includeTransfersInCalc ? transferIncome : Money.ZERO),
-    expense: expense.plus(includeTransfersInCalc ? transferExpense : Money.ZERO),
-  };
+  const income = new MoneySum();
+  const expense = new MoneySum();
+  for (const t of transactions) {
+    const own = t.accountId === accountId;
+    if (own && t.type === TransactionType.INCOME) income.add(t.amount);
+    else if (own && t.type === TransactionType.EXPENSE) expense.add(t.amount);
+    else if (t.type === TransactionType.TRANSFER && includeTransfersInCalc) {
+      // transfers in count as income, transfers out as expenses
+      if (t.toAccountId === accountId) income.add(t.toAmount ?? t.amount);
+      if (own) expense.add(t.amount);
+    }
+  }
+  return { income: income.toMoney(), expense: expense.toMoney() };
 }
 
 /** The transactions of each account among `transactions` (its own, then the transfers to it), like `accountTransactions`. */
@@ -249,9 +251,15 @@ export async function walletIncomeExpense(
   const inRange = byAccount(await findTransactionsBetween(range.from, range.to));
   for (const account of accounts.filter((it) => it.includeInBalance)) {
     const transactions = inRange(account.id);
-    const own = (t: Transaction, type: TransactionType) => t.accountId === account.id && t.type === type;
-    const accIncome = Money.sum(transactions, (t) => (own(t, TransactionType.INCOME) ? trnValue(t) : Money.ZERO));
-    const accExpense = Money.sum(transactions, (t) => (own(t, TransactionType.EXPENSE) ? trnValue(t) : Money.ZERO));
+    const income_ = new MoneySum();
+    const expense_ = new MoneySum();
+    for (const t of transactions) {
+      if (t.accountId !== account.id) continue;
+      if (t.type === TransactionType.INCOME) income_.add(t.amount);
+      else if (t.type === TransactionType.EXPENSE) expense_.add(t.amount);
+    }
+    const accIncome = income_.toMoney();
+    const accExpense = expense_.toMoney();
     const fromCurrency = account.currency ?? baseCurrency;
     income = income.plus(await exchangeOrZero({ baseCurrency, fromCurrency }, accIncome, missing));
     expense = expense.plus(await exchangeOrZero({ baseCurrency, fromCurrency }, accExpense, missing));

@@ -136,5 +136,74 @@ export class Money {
 export function exactSum(values: Iterable<number>): number {
   const list = [...values];
   if (!list.every(Number.isFinite)) return list.reduce((a, b) => a + b, 0);
-  return Money.sum(list, Money.of).toNumber();
+  const sum = new MoneySum();
+  for (const value of list) sum.add(value);
+  return sum.toMoney().toNumber();
+}
+
+/**
+ * `Money.of(amount)` as an integer at its scale (`[units, scale]`), or null where that isn't exact: the exponent forms
+ * (below 0.001 or from 10^7 on), more than 15 digits.
+ */
+function unitsOf(amount: number): readonly [number, number] | null {
+  // `Double.toString`: an integer below 10^7 is "N.0" (scale 1)
+  if (Number.isInteger(amount)) return Math.abs(amount) < 1e7 ? [amount * 10, 1] : null;
+  const abs = Math.abs(amount);
+  if (abs < 1e-3 || abs >= 1e7) return null;
+  const text = String(amount); // plain here: what `doubleToString` returns
+  const dot = text.indexOf('.');
+  const digits = text.length - (amount < 0 ? 2 : 1);
+  if (dot < 0 || digits > 15) return null;
+  return [Number(text.slice(0, dot) + text.slice(dot + 1)), text.length - dot - 1];
+}
+
+/**
+ * `Money.sum` of many amounts without decimal.js per amount: the same value and scale (exact sums don't depend on the
+ * order; the scale is the largest). Amounts are kept as one safe integer at the running scale; one that can't be (see
+ * `unitsOf`, or the integer would overflow) and `Money` values (converted amounts) are summed as `Money` beside it.
+ */
+export class MoneySum {
+  private units = 0;
+  private scale = 0;
+  private rest: Money | null = null;
+
+  /** Adds `Money.of(amount)`. */
+  add(amount: number): void {
+    this.addSigned(amount, 1);
+  }
+
+  /** Subtracts `Money.of(amount)`. */
+  subtract(amount: number): void {
+    this.addSigned(amount, -1);
+  }
+
+  addMoney(value: Money): void {
+    this.rest = (this.rest ?? Money.ZERO).plus(value);
+  }
+
+  private addSigned(amount: number, sign: 1 | -1): void {
+    const parsed = unitsOf(amount);
+    if (parsed != null) {
+      const [units, scale] = parsed;
+      const target = Math.max(scale, this.scale);
+      const current = this.units * 10 ** (target - this.scale);
+      const next = current + sign * units * 10 ** (target - scale);
+      if (Number.isSafeInteger(current) && Number.isSafeInteger(next)) {
+        this.units = next;
+        this.scale = target;
+        return;
+      }
+    }
+    const money = Money.of(amount);
+    this.addMoney(sign < 0 ? money.negate() : money);
+  }
+
+  toMoney(): Money {
+    const negative = this.units < 0;
+    const digits = String(Math.abs(this.units)).padStart(this.scale + 1, '0');
+    const point = digits.length - this.scale;
+    const text = `${negative ? '-' : ''}${digits.slice(0, point)}${this.scale > 0 ? `.${digits.slice(point)}` : ''}`;
+    const fast = Money.parse(text);
+    return this.rest != null ? fast.plus(this.rest) : fast;
+  }
 }

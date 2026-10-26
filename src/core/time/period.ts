@@ -7,7 +7,7 @@
  *   const { from, to } = toRange(period, startDayOfMonth)
  *   toDisplayShort(period, startDayOfMonth)                  // "March" / "Mar, 2021" / "Mar 5 - Apr 4"
  */
-import { LocalTime, type Instant, type LocalDate, type LocalDateTime } from '@js-joda/core';
+import { LocalTime, type Instant, type LocalDate, type LocalDateTime, type ZoneId } from '@js-joda/core';
 import { t } from '@fern/core/i18n';
 import { IntervalType } from '@fern/features/planned/data/plannedPaymentRules';
 import {
@@ -171,9 +171,24 @@ export function isDueOverdue(dueDate: Instant, now: Instant = nowInstant()): boo
   return dueDate.isBefore(startOfDay(now));
 }
 
+/** The day `startOfDay` worked out last: its 00:00, the next day's 00:00 and the zone (rows ask for it one by one). */
+let lastDay: { readonly zone: ZoneId; readonly start: Instant; readonly end: Instant } | null = null;
+
 /** 00:00 of the instant's day in the app zone. */
 function startOfDay(instant: Instant): Instant {
-  return toUTC(toLocalDate(instant).atStartOfDay());
+  const current = zone();
+  if (
+    lastDay != null &&
+    lastDay.zone === current &&
+    !instant.isBefore(lastDay.start) &&
+    instant.isBefore(lastDay.end)
+  ) {
+    return lastDay.start;
+  }
+  const date = toLocalDate(instant);
+  const start = toUTC(date.atStartOfDay());
+  lastDay = { zone: current, start, end: toUTC(date.plusDays(1).atStartOfDay()) };
+  return start;
 }
 
 /** Within the (safe) ends, both included — like the database reads (`dateTime >= from AND dateTime <= to`). */

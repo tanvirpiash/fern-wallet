@@ -14,14 +14,13 @@
  *   only — transactions without a date are left out;
  * - a transaction whose account doesn't exist adds 0 to its day's totals.
  */
-import type { Instant, LocalDate } from '@js-joda/core';
-import { Money } from '@fern/core/money/decimal';
+import { type Instant, LocalDate } from '@js-joda/core';
 import type { MissingRates } from '@fern/core/money/exchange';
-import { INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, toLocalDate, zone } from '@fern/core/time/clock';
+import { epochDays, INSTANT_MAX_SAFE, INSTANT_MIN_SAFE, zone } from '@fern/core/time/clock';
 import type { ClosedTimeRange, FromToTimeRange } from '@fern/core/time/period';
 import { findTagsByIds } from '@fern/features/tags/logic/tags';
 import { findAllBetween } from '../data/transactions';
-import { baseCurrencyExchanger, sumInBaseCurrency } from './incomeExpense';
+import { baseCurrencyExchanger, sumInBaseCurrency, type BaseCurrencyExchanger } from './incomeExpense';
 import { transactionItem, type HistoryItem, type TransactionItem } from './transactionItem';
 import { findTransactionsBetween, TransactionType, transactionTagIds, type Transaction } from './transactionRules';
 
@@ -30,21 +29,19 @@ export type { DateDivider, HistoryItem } from './transactionItem';
 /** The domain `time` of a transaction in repository form: its date, else its due date. */
 export const trnTime = (t: Transaction): Instant => (t.dateTime ?? t.dueDate)!;
 
-/** `groupBy { date }.filterKeys { it != null }`, newest day first. */
-function sortedDateGroups<T>(items: readonly T[], dateOf: (it: T) => LocalDate | null): [LocalDate, T[]][] {
-  const groups = new Map<string, [LocalDate, T[]]>();
+/** `groupBy { date }.filterKeys { it != null }` by epoch day (`epochDays`), newest day first. */
+function sortedDateGroups<T>(items: readonly T[], dayOf: (it: T) => number | null): [LocalDate, T[]][] {
+  const groups = new Map<number, T[]>();
   for (const it of items) {
-    const date = dateOf(it);
-    if (date == null) continue;
-    const key = date.toString();
-    let group = groups.get(key);
-    if (group === undefined) {
-      group = [date, []];
-      groups.set(key, group);
-    }
-    group[1].push(it);
+    const day = dayOf(it);
+    if (day == null) continue;
+    const group = groups.get(day);
+    if (group === undefined) groups.set(day, [it]);
+    else group.push(it);
   }
-  return [...groups.values()].sort(([a], [b]) => b.compareTo(a));
+  return [...groups]
+    .sort(([a], [b]) => b - a)
+    .map(([day, group]): [LocalDate, T[]] => [LocalDate.ofEpochDay(day), group]);
 }
 
 /**
@@ -69,7 +66,9 @@ export async function withDateDividers(
   );
   const tagsOf = (id: string) => (tagIds?.get(id) ?? []).flatMap((tagId) => tagsById.get(tagId) ?? []);
   const out: HistoryItem[] = [];
-  for (const [date, group] of sortedDateGroups(transactions, (it) => trnTime(it).atZone(zone()).toLocalDate())) {
+  // Kotlin's `atZone(…).toLocalDate()`: no clamping, an instant out of the date range throws
+  const dayOf = epochDays((instant) => instant.atZone(zone()).toLocalDate());
+  for (const [date, group] of sortedDateGroups(transactions, (it) => dayOf(trnTime(it)))) {
     const items = group.map((it): TransactionItem => transactionItem(it, tagsOf(it.id)));
     const income = await sumInBaseCurrency(
       group.filter((it) => it.type === TransactionType.INCOME),
@@ -95,17 +94,14 @@ export async function withDateDividers(
 export async function itemsWithDateDividers(
   transactions: readonly TransactionItem[],
   baseCurrency: string,
-  exchangeToBase: (accountId: string, amount: Money) => Promise<Money> = baseCurrencyExchanger(baseCurrency),
+  exchangeToBase: BaseCurrencyExchanger = baseCurrencyExchanger(baseCurrency),
 ): Promise<HistoryItem[]> {
   if (transactions.length === 0) return [];
-  const sum = async (list: readonly TransactionItem[]) => {
-    let total = Money.ZERO;
-    for (const it of list) total = total.plus(await exchangeToBase(it.accountId, Money.of(it.amount)));
-    return total;
-  };
+  const sum = (list: readonly TransactionItem[]) => sumInBaseCurrency(list, exchangeToBase);
   const out: HistoryItem[] = [];
+  const dayOf = epochDays();
   for (const [date, group] of sortedDateGroups(transactions, (it) =>
-    it.dateTime != null ? toLocalDate(it.dateTime) : null,
+    it.dateTime != null ? dayOf(it.dateTime) : null,
   )) {
     const income = await sum(group.filter((it) => it.type === TransactionType.INCOME));
     const expenses = await sum(group.filter((it) => it.type === TransactionType.EXPENSE));

@@ -186,6 +186,24 @@ export function toLocalDateTime(instant: Instant): LocalDateTime {
 }
 
 /** The instant's date in the app zone; instants beyond `LocalDate`'s range clamp to the safe bounds (UTC). */
+/**
+ * The app-zone day of instants as epoch day numbers, for code that dates many instants at once (history grouping):
+ * `toLocalDate(instant).toEpochDay()` without building date objects per instant — the zone's offset at the instant
+ * added to its epoch seconds (what js-joda does). Outside JS's date range `slow` dates it (`toLocalDate`'s clamping by
+ * default).
+ */
+export function epochDays(slow: (instant: Instant) => LocalDate = toLocalDate): (instant: Instant) => number {
+  const rules = zone().rules();
+  return (instant) => {
+    const seconds = instant.epochSecond();
+    if (Math.abs(seconds) > MAX_DATE_SECONDS) return slow(instant).toEpochDay();
+    return Math.floor((seconds + rules.offsetOfInstant(instant).totalSeconds()) / 86_400);
+  };
+}
+
+/** JS's `Date` range in seconds: well inside `LocalDate`'s range and exact in a double. */
+const MAX_DATE_SECONDS = 8.64e12;
+
 export function toLocalDate(instant: Instant): LocalDate {
   try {
     return instant.atZone(zone()).toLocalDate();
