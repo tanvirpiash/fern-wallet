@@ -70,7 +70,7 @@ Each step: one commit, gates green (`bun run typecheck`, `bun run lint`, `bun ru
 - `git grep -i ivy` returns only the documented allowlist.
 - An install upgraded from v1.4.1 keeps all data, settings, app lock, Drive connection and backups (migration tests +
   one device check); old `IvyWalletBackup_*.zip` backups (local and Drive) still restore; Ivy CSV files still import.
-- CI walk green on a tag; STATUS.md updated (decision + log line).
+- CI green (checks + APK build) on a tag; STATUS.md updated (decision + log line).
 
 ## Not in scope
 

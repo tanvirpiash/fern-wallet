@@ -31,8 +31,9 @@ Conventions: `docs/porting/PORTING.md` · File map: `docs/porting/PKGMAP.tsv` ·
 - **Item icons = Lucide for all + more (user, 2026-10-25):** every category/account/loan icon is drawn as a Lucide
   glyph (one size per tile; the Kotlin vector artwork had different margins). Stored values unchanged (Kotlin names
   map to glyphs); ~240 extra icons stored as `lucide:<glyph>` (Kotlin Ivy shows its fallback for them — accepted).
-- **Emulator walk = release gate (user, 2026-10-25):** runs on `v*` tags (GitHub Release only after a green walk)
-  and on manual "Run workflow" (`e2e` input); branch pushes build the APK without a walk.
+- **No emulator walk in CI (user, 2026-10-26; replaces "walk = release gate" of 2026-10-25):** neither master pushes
+  nor `v*` tags run it; a tag publishes the GitHub Release right after the APK build. The walk stays available only
+  as a manual "Run workflow" with the `e2e` input ticked (default off).
 - **UI consistency decisions (user, 2026-10-25):** form field labels in normal case everywhere (uppercase only for
   section headers); delete in description/edit sheets = trash icon in the sheet header; Reports Fab extended with
   "Filter" label like every other screen.
