@@ -10,7 +10,8 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 ## Current state (2026-10-26)
 
-- **v1.4.1** is the latest GitHub Release (`fern-wallet-v1.4.1.apk`, release-signed).
+- **v1.4.1** is the latest published GitHub Release (`fern-wallet-v1.4.1.apk`, release-signed); tag `v1.5.0` pushed
+  2026-10-26 (Fern everywhere), CI building its release.
 - **Fern everywhere done (2026-10-26):** no name of the original app in tracked names or contents outside the allowlist in
   `test/naming.test.ts` (the test fails on anything new). One-time moves on the first start after the update, each
   tested for interruption: database file → `fernwallet.db` (`src/core/db/databaseFileMove.ts`, SQLite copy +
@@ -27,6 +28,9 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
   (`ImportType.ORIGINAL_APP`, its Play id); the project lives in `/home/tanvir/fern-wallet`; the porting history is
   archived as-is in `docs/history/`. Only the Expo app matters for data compatibility: renaming the database file
   is fine even though the Kotlin build can't open it any more.
+- **Device builds come from GitHub Releases only (user, 2026-10-26):** the user installs only the release APKs, never
+  CI artifacts or local builds; a device check of a change happens after it is released.
+- **Scope (user, 2026-10-26):** work only inside this folder and `kotlin-reference/`; temporary files in `scripts/tmp/`.
 - **No emulator walk in CI (user, 2026-10-26):** neither master pushes nor `v*` tags run it; a tag publishes the
   GitHub Release right after the APK build. The walk runs only as a manual "Run workflow" with `e2e` ticked.
 - **Kotlin is the functional reference, not the correctness reference (user, 2026-10-25):** what a feature does and
@@ -78,14 +82,15 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Device check of the upgrade from v1.4.1 (install v1.4.1, add data, set app lock / time zone / Drive, then install
-   the new build): all data, settings, app lock, Drive connection and backups must survive; a backup zip with the v1.4.1 name
-   restores from a file and from Drive.
-2. Release the next version (tag `v<version>` on master; CI publishes the GitHub Release).
-3. Walk the open device checks above on a real device.
+1. When CI has published v1.5.0: device check of the upgrade from v1.4.1 (before: v1.4.1 with data, app lock, a
+   time zone, Drive connected, one Drive backup + one backup zip file; then install v1.5.0 from Releases over it): all
+   data, settings, app lock, Drive connection and backups must survive; the v1.4.1-named backup restores from a file
+   and from Drive. A problem → fix → v1.5.1.
+2. Walk the open device checks above on a real device.
 
 ## Log
 
+- 2026-10-26: v1.5.0 tagged (Fern everywhere); the upgrade check moved after the release (Releases-only installs).
 - 2026-10-26: Fern everywhere (commits `21afd9c`…): alias, identifiers, file names, stored-name moves, exported file
   names, 112 unused English texts deleted (test: every key is used), docs moved (live docs to `docs/`, history to
   `docs/history/`), naming guard test, project moved to `/home/tanvir/fern-wallet`. CI walk removed from pushes/tags.
