@@ -4,7 +4,7 @@
  * `src/`, e.g. the import-source logos) to `assets/drawable/`. Category / account icons are Lucide glyphs
  * (`src/fern/ui/itemIcons.ts`), so no vector drawables are generated any more.
  *
- *   bun scripts/gen-resources.mjs <path-to-kotlin-project>   (or KOTLIN_APP_DIR=<path>)
+ *   bun scripts/gen-resources.mjs [path-to-kotlin-project]   (default: KOTLIN_APP_DIR, else the `kotlin-reference` link)
  *
  * Resource precedence mirrors the Android resource merger: a module overrides the modules it
  * depends on. Order in MODULE_PRIORITY is lowest -> highest.
@@ -13,8 +13,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const kotlinDir = process.argv[2] ?? process.env.KOTLIN_APP_DIR;
-if (!kotlinDir) throw new Error('usage: bun scripts/gen-resources.mjs <path-to-kotlin-project>');
+const LINK = path.join(ROOT, 'kotlin-reference');
+const kotlinDir = process.argv[2] ?? process.env.KOTLIN_APP_DIR ?? (fs.existsSync(LINK) ? LINK : null);
+if (!kotlinDir)
+  throw new Error('usage: bun scripts/gen-resources.mjs <path-to-kotlin-project> (or create kotlin-reference/)');
 const SRC = path.resolve(kotlinDir);
 const OUT_ASSETS = path.join(ROOT, 'assets');
 

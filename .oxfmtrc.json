@@ -5,5 +5,5 @@
   "semi": true,
   "singleQuote": true,
   "trailingComma": "all",
-  "ignorePatterns": ["android/**", "ios/**", "dist/**", "**/*.md", "test/resources/**"]
+  "ignorePatterns": ["android/**", "ios/**", "dist/**", "kotlin-reference/**", "**/*.md", "test/resources/**"]
 }

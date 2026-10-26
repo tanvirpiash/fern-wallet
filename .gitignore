@@ -44,6 +44,9 @@ yarn-error.*
 # the debug signing key is public (same as ../debug.jks) and needed by CI
 !credentials/debug.jks
 
+# local symlink to the Kotlin reference checkout (see AGENTS.md)
+/kotlin-reference
+
 # scratch
 scripts/tmp/
 .claude/worktrees/

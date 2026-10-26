@@ -5,7 +5,7 @@
 > 1–9, every earlier decision in its original wording) is archived unchanged in `docs/history/`.
 
 Expo app: **`/home/tanvir/fern-wallet`** (git `master`, remote `origin` = `git@github.com:tanvirahmed-apex/fern-expo.git`,
-private) · Kotlin functional reference: a separate read-only checkout (path in `AGENTS.md`) · Conventions:
+private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink to the read-only checkout, see `AGENTS.md`) · Conventions:
 `docs/EXPO_NATIVE.md` · UI: `docs/DESIGN.md`, `docs/COMPONENTS.md`.
 
 ## Current state (2026-10-26)

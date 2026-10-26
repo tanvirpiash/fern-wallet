@@ -3,14 +3,16 @@
  * Converts Room's exported schema JSON (shared/data/core/schemas/<db>/<version>.json) into the TS constants the app
  * needs: the current schema (create statements + identity hash, `openAppDatabase`) and 122 (the 121 → 122 table
  * rebuild in `migrations.ts`). Migration tests read the JSON files directly (test/resources/room-schemas).
- *   bun scripts/gen-room-schema.mjs <path-to-kotlin-project>   (or KOTLIN_APP_DIR=<path>)
+ *   bun scripts/gen-room-schema.mjs [path-to-kotlin-project]   (default: KOTLIN_APP_DIR, else the `kotlin-reference` link)
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const kotlinDir = process.argv[2] ?? process.env.KOTLIN_APP_DIR;
-if (!kotlinDir) throw new Error('usage: bun scripts/gen-room-schema.mjs <path-to-kotlin-project>');
+const LINK = path.join(ROOT, 'kotlin-reference');
+const kotlinDir = process.argv[2] ?? process.env.KOTLIN_APP_DIR ?? (fs.existsSync(LINK) ? LINK : null);
+if (!kotlinDir)
+  throw new Error('usage: bun scripts/gen-room-schema.mjs <path-to-kotlin-project> (or create kotlin-reference/)');
 const SRC = path.resolve(kotlinDir);
 const dir = path.join(SRC, 'shared/data/core/schemas');
 const dbDir = path.join(dir, fs.readdirSync(dir)[0]);

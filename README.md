@@ -1,7 +1,7 @@
 # Fern Wallet
 
 Fern Wallet is a personal finance app for Android, built with Expo / React Native. It re-implements an open-source
-Kotlin wallet app (the functional reference, a separate checkout outside this repo).
+Kotlin wallet app (the functional reference: a separate checkout, linked locally as `kotlin-reference/`).
 
 - **Same data.** The app uses the same SQLite schema (opened in Room's `databases/` dir) and the same backup
   format as the Kotlin app, so you can restore a backup from one app in the other.
@@ -64,11 +64,12 @@ bunx expo prebuild --platform android --clean
 Use bun only (no npm/npx/yarn): add dependencies with `bunx expo install <package>`, and after any dependency
 change check `bun install --frozen-lockfile` (what CI runs).
 
-Generators (rerun when the Kotlin side changes):
+Generators (rerun when the Kotlin side changes; the Kotlin checkout defaults to the untracked `kotlin-reference/`
+symlink, see AGENTS.md):
 
-- `bun scripts/gen-resources.mjs <kotlin-dir>`: copies the bitmaps `src/` requires (import-source logos, `assets/drawable/`)
+- `bun scripts/gen-resources.mjs [kotlin-dir]`: copies the bitmaps `src/` requires (import-source logos, `assets/drawable/`)
   from the Kotlin resources. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`).
-- `bun scripts/gen-room-schema.mjs <kotlin-dir>`: regenerates the Room schema constants (`src/core/db/schema/`) from the
+- `bun scripts/gen-room-schema.mjs [kotlin-dir]`: regenerates the Room schema constants (`src/core/db/schema/`) from the
   exported Room JSON.
 - `bun scripts/dead-files.mjs "$PWD"`: lists source files nothing imports (and the ones only tests import).
 
