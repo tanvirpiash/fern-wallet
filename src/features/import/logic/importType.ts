@@ -25,14 +25,15 @@ interface ImportTypeInfo {
   readonly appId: string;
   /** name in the "import from" list */
   readonly listName: string;
-  readonly logo: ImageSourcePropType;
+  /** null = no logo (the original app's isn't shipped): a neutral wallet glyph */
+  readonly logo: ImageSourcePropType | null;
 }
 
 const INFO: Record<ImportType, ImportTypeInfo> = {
   [ImportType.ORIGINAL_APP]: {
     appId: 'com.ivy.wallet',
     listName: 'Ivy Wallet',
-    logo: require('../../../../assets/drawable/original_app_logo.png'),
+    logo: null,
   },
   [ImportType.MONEY_MANAGER]: {
     appId: 'com.realbyteapps.moneymanagerfree',
@@ -94,6 +95,6 @@ export function importTypeAppName(type: ImportType): string {
   return INFO[type].listName;
 }
 
-export function importTypeLogo(type: ImportType): ImageSourcePropType {
+export function importTypeLogo(type: ImportType): ImageSourcePropType | null {
   return INFO[type].logo;
 }

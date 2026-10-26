@@ -10,8 +10,12 @@ describe('Metro asset requires', () => {
     expect(importTypeLogo(ImportType.BLUE_COINS)).toEqual({
       uri: expect.stringMatching(/^file:\/\/.*\/assets\/drawable\/bluecoins\.png$/),
     });
-    for (const type of IMPORT_TYPES) {
+    for (const type of IMPORT_TYPES.filter((t) => t !== ImportType.ORIGINAL_APP)) {
       expect(importTypeLogo(type)).toEqual({ uri: expect.stringMatching(/\/assets\/drawable\/\w+\.png$/) });
     }
+  });
+
+  it("the original app has no logo (its old logo isn't shipped)", () => {
+    expect(importTypeLogo(ImportType.ORIGINAL_APP)).toBeNull();
   });
 });

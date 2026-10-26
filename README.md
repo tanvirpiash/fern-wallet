@@ -71,6 +71,8 @@ symlink, see AGENTS.md):
   from the Kotlin resources. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`).
 - `bun scripts/gen-room-schema.mjs [kotlin-dir]`: regenerates the Room schema constants (`src/core/db/schema/`) from the
   exported Room JSON.
+- `bun scripts/gen-app-icon.mjs`: draws the launcher icon (adaptive + themed), splash and notification icon in `assets/`
+  from the Lucide `leaf` glyph (the in-app `BrandMark`) in the theme's primary colors.
 - `bun scripts/dead-files.mjs "$PWD"`: lists source files nothing imports (and the ones only tests import).
 
 To check config and dependency versions, run `bunx expo-doctor` and `bunx expo install --check`. The

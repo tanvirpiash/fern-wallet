@@ -28,11 +28,6 @@ const ALLOWLIST: readonly Allowed[] = [
     why: 'the Import screen names the other app files come from: its Play id and label (user decision 2026-10-26)',
   },
   {
-    file: /^scripts\/gen-resources\.mjs$/,
-    text: /'ivywallet_logo\.png'/g,
-    why: "the Kotlin checkout's file name of that app's logo (copied as original_app_logo.png)",
-  },
-  {
     file: /^src\/core\/db\/databaseFileMove\.ts$/,
     text: /'ivywallet\.db'/g,
     why: 'the database file name up to v1.4.1, moved once on start',

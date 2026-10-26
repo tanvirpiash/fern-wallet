@@ -60,6 +60,8 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
 - Generated from the Kotlin checkout: the bitmaps `src/` requires in `assets/drawable/` (import-source logos;
   `bun scripts/gen-resources.mjs`) and Room schemas `src/core/db/schema/` (`bun scripts/gen-room-schema.mjs`), both
   reading `kotlin-reference/` unless given another path; then `bun run format`. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
+- App icon, splash and notification icon (`assets/*.png`): drawn from the Lucide `leaf` glyph by
+  `bun scripts/gen-app-icon.mjs` (colors from `src/fern/ui/theme/tokens.ts`; keep `app.json` in sync).
 - Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`); characterization snapshots / golden files
   (`test/readActs.test.ts`, `test/resources/**`, `src/features/*/logic/__snapshots__/`) pin the Kotlin behaviour —
   a change there needs a reason. Dead code: `bun scripts/dead-files.mjs "$PWD"` (0 dead, 0 test-only).
