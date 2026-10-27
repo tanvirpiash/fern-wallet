@@ -1,0 +1,19 @@
+/**
+ * Expo UI's Jetpack Compose views (`@expo/ui/jetpack-compose`): Material 3 switches, loading indicators, snackbars,
+ * dialogs, bottom sheets and pickers, drawn natively. Loaded the first time a component needs them, not when the app
+ * starts (the package's index brings in every component). Metro bundles each `require`d module; `require` runs it
+ * on the first call (tests: static imports through the stubs, vitest.config.mts).
+ */
+type Compose = typeof import('@expo/ui/jetpack-compose');
+type ComposeModifiers = typeof import('@expo/ui/jetpack-compose/modifiers');
+
+let views: Compose | null = null;
+let modifiers: ComposeModifiers | null = null;
+
+export function composeViews(): Compose {
+  return (views ??= require('@expo/ui/jetpack-compose') as Compose);
+}
+
+export function composeModifiers(): ComposeModifiers {
+  return (modifiers ??= require('@expo/ui/jetpack-compose/modifiers') as ComposeModifiers);
+}

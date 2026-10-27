@@ -33,17 +33,15 @@ function nativeAssets(): Plugin {
  * modules, Expo UI's Compose views. On Node they must still go through the aliases (react-native-svg / Expo UI stubs),
  * so each such `require` becomes a static import here.
  */
-const lazyRequire = /\brequire\(\s*'(lucide-react-native\/icons\/[\w-]+|@expo\/ui\/jetpack-compose)'\s*\)/g;
+const lazyRequire =
+  /\brequire\(\s*'(lucide-react-native\/icons\/[\w-]+|@expo\/ui\/jetpack-compose(?:\/modifiers)?)'\s*\)/g;
 
 function lazyRequires(): Plugin {
   return {
     name: 'fern-test-lazy-requires',
     enforce: 'pre',
     transform(code, id) {
-      if (
-        !code.includes("require('lucide-react-native/icons/") &&
-        !code.includes("require('@expo/ui/jetpack-compose')")
-      )
+      if (!code.includes("require('lucide-react-native/icons/") && !code.includes("require('@expo/ui/jetpack-compose"))
         return null;
       const imports: string[] = [];
       const out = code.replace(lazyRequire, (_match, request: string) => {
@@ -92,6 +90,7 @@ export default defineConfig({
       { find: /^react-native-gesture-handler$/, replacement: stub('react-native-gesture-handler.ts') },
       { find: /^react-native-worklets$/, replacement: stub('react-native-worklets.ts') },
       { find: /^@expo\/ui\/jetpack-compose$/, replacement: stub('expo-ui-compose.ts') },
+      { find: /^@expo\/ui\/jetpack-compose\/modifiers$/, replacement: stub('expo-ui-compose-modifiers.ts') },
       { find: /^@react-native-google-signin\/google-signin$/, replacement: stub('google-signin.ts') },
     ],
   },

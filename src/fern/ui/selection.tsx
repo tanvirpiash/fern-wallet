@@ -3,10 +3,11 @@
  */
 import { useEffect, useState, type ReactNode, useRef } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { ListRow } from './lists';
+import { composeViews } from './compose';
 import { FText, Icon, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
 
@@ -222,21 +223,26 @@ export function Switch({
    */
   display?: boolean;
 }): ReactNode {
-  const { colors, motion, radius } = useFern();
-  const p = useSharedValue(value ? 1 : 0);
-  useEffect(() => {
-    p.set(withSpring(value ? 1 : 0, motion.spring.snappy));
-  }, [value, p, motion.spring.snappy]);
-  const off = colors.borderStrong;
-  const on = colors.primary;
-  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(p.get(), [0, 1], [off, on]) }));
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: 2 + p.get() * 20 }] }));
+  const { colors } = useFern();
+  const { Host, Switch: MaterialSwitch } = composeViews();
+  // Material 3's switch (Expo UI, Compose), shown only: the touch, the role and the label stay on this component
+  // (or on the row), so screen readers read the setting as before
   const knob = (
-    <Animated.View style={[{ width: 48, height: 28, borderRadius: radius.pill, justifyContent: 'center' }, track]}>
-      <Animated.View
-        style={[{ width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.knob }, thumb]}
+    <Host matchContents>
+      <MaterialSwitch
+        value={value}
+        colors={{
+          checkedTrackColor: colors.primary,
+          checkedBorderColor: colors.primary,
+          checkedThumbColor: colors.knob,
+          checkedIconColor: colors.primary,
+          uncheckedTrackColor: colors.surfaceAlt,
+          uncheckedBorderColor: colors.borderStrong,
+          uncheckedThumbColor: colors.borderStrong,
+          uncheckedIconColor: colors.surfaceAlt,
+        }}
       />
-    </Animated.View>
+    </Host>
   );
   if (display) {
     return (

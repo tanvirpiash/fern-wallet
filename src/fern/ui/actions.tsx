@@ -2,9 +2,10 @@
  * Fern actions: Button, IconButton, Fab.
  */
 import type { ReactNode } from 'react';
-import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import type { FernIcon } from './icons';
 import { FText, Icon, Tappable } from './primitives';
+import { Spinner } from './spinner';
 import { useFern } from './theme/FernTheme';
 import type { FernColors } from './theme/tokens';
 
@@ -95,7 +96,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={c.fg} />
+        <Spinner size="small" color={c.fg} />
       ) : (
         <>
           {icon && <Icon icon={icon} size={ICON[size]} color={c.fg} />}

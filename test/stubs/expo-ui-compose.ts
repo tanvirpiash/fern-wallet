@@ -7,3 +7,5 @@ import { host } from './host';
 export const Host = host('Host');
 export const DatePickerDialog = host('DatePickerDialog');
 export const TimePickerDialog = host('TimePickerDialog');
+export const Switch = host('Switch');
+export const LoadingIndicator = host('LoadingIndicator');

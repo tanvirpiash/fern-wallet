@@ -2,7 +2,7 @@
  * Fern feedback: EmptyState, Banner, Skeleton (+ `SkeletonRow` / `SkeletonList`), Spinner, ProgressBar.
  */
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -364,10 +364,7 @@ export function SkeletonList({
   );
 }
 
-export function Spinner({ size = 'large', color }: { size?: 'small' | 'large'; color?: string }): ReactNode {
-  const { colors } = useFern();
-  return <ActivityIndicator size={size} color={color ?? colors.primary} />;
-}
+export { Spinner } from './spinner';
 
 // ---------------------------------------------------------------- ProgressBar
 

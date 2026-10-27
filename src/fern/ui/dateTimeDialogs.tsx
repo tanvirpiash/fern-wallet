@@ -13,15 +13,8 @@ import {
   useDateTimeRequest,
   type DateTimeRequest,
 } from '@fern/core/time/pickers';
+import { composeViews } from './compose';
 import { useFern } from './theme/FernTheme';
-
-type Compose = typeof import('@expo/ui/jetpack-compose');
-let compose: Compose | null = null;
-
-/** Expo UI's Compose views, loaded with the first dialog (the package's index brings in every component). */
-function composeViews(): Compose {
-  return (compose ??= require('@expo/ui/jetpack-compose') as Compose);
-}
 
 /** A new dialog per request (the Compose dialogs take their initial value once). */
 const requestKeys = new WeakMap<DateTimeRequest, number>();
