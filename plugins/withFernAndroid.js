@@ -51,10 +51,8 @@ function shortcutsXml(pkg, ns, scheme) {
 function tileServiceKotlin(pkg) {
   return `package ${pkg}
 
-import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
-import android.os.Build
 import android.service.quicksettings.TileService
 
 /** Port of the Kotlin app's PaymentTileService: tapping the tile opens the app. */
@@ -64,18 +62,12 @@ class PaymentTileService : TileService() {
         startRootActivity()
     }
 
-    @SuppressLint("StartActivityAndCollapseDeprecated")
+    // minSdk 34: the PendingIntent overload (Android 14) is always there
     private fun startRootActivity() {
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-            startActivityAndCollapse(pi)
-        } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(intent)
-        }
+        startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE))
     }
 }
 `;

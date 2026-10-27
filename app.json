@@ -32,7 +32,7 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 28,
+            "minSdkVersion": 34,
             "buildArchs": ["arm64-v8a"],
             "extraProguardRules": "# AGP 9 / R8 full mode strips the no-arg constructor of Room databases instantiated by reflection\n# (WorkManager WorkDatabase_Impl -> crash at process start, see expo/expo#51337).\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
           }
