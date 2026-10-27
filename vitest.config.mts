@@ -28,10 +28,34 @@ function nativeAssets(): Plugin {
   };
 }
 
+/**
+ * Item icons load their Lucide module on first use (`require` inside a function: Metro runs it on the call). On Node the
+ * module must still go through the aliases above (react-native-svg stub), so each such `require` becomes a static
+ * import here.
+ */
+const lucideRequire = /\brequire\(\s*'(lucide-react-native\/icons\/[\w-]+)'\s*\)/g;
+
+function lucideRequires(): Plugin {
+  return {
+    name: 'fern-test-lucide-requires',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!code.includes("require('lucide-react-native/icons/")) return null;
+      const imports: string[] = [];
+      const out = code.replace(lucideRequire, (_match, request: string) => {
+        const name = `__lucide${imports.length}`;
+        imports.push(`import * as ${name} from '${request}';`);
+        return name;
+      });
+      return { code: `${imports.join('\n')}\n${out}`, map: null };
+    },
+  };
+}
+
 // Unit tests run on Node; native Expo / React Native modules are replaced by small stubs in test/stubs
 // (PORTING.md §9). Keep this list in sync with the packages `src/` imports.
 export default defineConfig({
-  plugins: [nativeAssets()],
+  plugins: [nativeAssets(), lucideRequires()],
   define: {
     __DEV__: 'true',
   },

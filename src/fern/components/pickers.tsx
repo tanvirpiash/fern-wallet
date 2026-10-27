@@ -209,7 +209,9 @@ function iconItems(sections: readonly IconSection[]): IconItem[] {
   });
 }
 
-const ALL_ICON_ITEMS: readonly IconItem[] = iconItems(ICON_SECTIONS);
+let allIconItems: readonly IconItem[] | null = null;
+/** Every section's rows, built the first time the picker shows them (not when the app starts). */
+const allIconRows = (): readonly IconItem[] => (allIconItems ??= iconItems(ICON_SECTIONS));
 
 export interface IconPickerProps {
   visible: boolean;
@@ -233,7 +235,7 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
   // the field shows each key at once; the grid follows in a render React can interrupt with the next key
   const listQuery = useDeferredValue(query);
   const items = useMemo(
-    () => (isBlank(listQuery) ? ALL_ICON_ITEMS : iconItems(searchIconSections(listQuery))),
+    () => (isBlank(listQuery) ? allIconRows() : iconItems(searchIconSections(listQuery))),
     [listQuery],
   );
   // each opening starts with an empty search (state adjusted during render, like `useOpenSession`)

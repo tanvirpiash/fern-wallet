@@ -6,1042 +6,548 @@
  *   Lucide doesn't draw, to generic ones). The Kotlin app still draws its own artwork for these.
  * - `lucide:<glyph>` (e.g. `lucide:shopping-cart`): Fern-only extra icons. Classic names never contain `:`, so these can't
  *   collide; the Kotlin app shows its fallback icon for them.
- * Deep imports keep the bundle small (Metro has no tree shaking): a glyph must be imported here to be drawable. Check
+ * Deep requires keep the bundle small (Metro has no tree shaking): a glyph must be listed here to be drawable. Check
  * that `node_modules/lucide-react-native/dist/esm/icons/<name>.mjs` exists (some `.d.ts` names are stale aliases).
  */
 import type { LucideIcon } from 'lucide-react-native';
-import AccessibilityIcon from 'lucide-react-native/icons/accessibility';
-import ActivityIcon from 'lucide-react-native/icons/activity';
-import AirVentIcon from 'lucide-react-native/icons/air-vent';
-import AlarmClockIcon from 'lucide-react-native/icons/alarm-clock';
-import AmbulanceIcon from 'lucide-react-native/icons/ambulance';
-import AnchorIcon from 'lucide-react-native/icons/anchor';
-import AntennaIcon from 'lucide-react-native/icons/antenna';
-import AppWindowIcon from 'lucide-react-native/icons/app-window';
-import AppleIcon from 'lucide-react-native/icons/apple';
-import ArchiveIcon from 'lucide-react-native/icons/archive';
-import ArmchairIcon from 'lucide-react-native/icons/armchair';
-import ArrowLeftRightIcon from 'lucide-react-native/icons/arrow-left-right';
-import AtomIcon from 'lucide-react-native/icons/atom';
-import AudioLinesIcon from 'lucide-react-native/icons/audio-lines';
-import AwardIcon from 'lucide-react-native/icons/award';
-import BabyIcon from 'lucide-react-native/icons/baby';
-import BackpackIcon from 'lucide-react-native/icons/backpack';
-import BadgeCheckIcon from 'lucide-react-native/icons/badge-check';
-import BadgeDollarSignIcon from 'lucide-react-native/icons/badge-dollar-sign';
-import BadgePercentIcon from 'lucide-react-native/icons/badge-percent';
-import BaggageClaimIcon from 'lucide-react-native/icons/baggage-claim';
-import BalloonIcon from 'lucide-react-native/icons/balloon';
-import BananaIcon from 'lucide-react-native/icons/banana';
-import BandageIcon from 'lucide-react-native/icons/bandage';
-import BangladeshiTakaIcon from 'lucide-react-native/icons/bangladeshi-taka';
-import BanknoteIcon from 'lucide-react-native/icons/banknote';
-import BanknoteArrowDownIcon from 'lucide-react-native/icons/banknote-arrow-down';
-import BanknoteArrowUpIcon from 'lucide-react-native/icons/banknote-arrow-up';
-import BarcodeIcon from 'lucide-react-native/icons/barcode';
-import BathIcon from 'lucide-react-native/icons/bath';
-import BatteryChargingIcon from 'lucide-react-native/icons/battery-charging';
-import BatteryFullIcon from 'lucide-react-native/icons/battery-full';
-import BatteryMediumIcon from 'lucide-react-native/icons/battery-medium';
-import BedIcon from 'lucide-react-native/icons/bed';
-import BedDoubleIcon from 'lucide-react-native/icons/bed-double';
-import BeefIcon from 'lucide-react-native/icons/beef';
-import BeerIcon from 'lucide-react-native/icons/beer';
-import BellIcon from 'lucide-react-native/icons/bell';
-import BicepsFlexedIcon from 'lucide-react-native/icons/biceps-flexed';
-import BikeIcon from 'lucide-react-native/icons/bike';
-import BinocularsIcon from 'lucide-react-native/icons/binoculars';
-import BirdIcon from 'lucide-react-native/icons/bird';
-import BirdhouseIcon from 'lucide-react-native/icons/birdhouse';
-import BitcoinIcon from 'lucide-react-native/icons/bitcoin';
-import BlocksIcon from 'lucide-react-native/icons/blocks';
-import BluetoothIcon from 'lucide-react-native/icons/bluetooth';
-import BoneIcon from 'lucide-react-native/icons/bone';
-import BookIcon from 'lucide-react-native/icons/book';
-import BookHeartIcon from 'lucide-react-native/icons/book-heart';
-import BookOpenIcon from 'lucide-react-native/icons/book-open';
-import BookmarkIcon from 'lucide-react-native/icons/bookmark';
-import BoomBoxIcon from 'lucide-react-native/icons/boom-box';
-import BotIcon from 'lucide-react-native/icons/bot';
-import BoxIcon from 'lucide-react-native/icons/box';
-import BracesIcon from 'lucide-react-native/icons/braces';
-import BrainIcon from 'lucide-react-native/icons/brain';
-import BriefcaseIcon from 'lucide-react-native/icons/briefcase';
-import BriefcaseBusinessIcon from 'lucide-react-native/icons/briefcase-business';
-import BriefcaseMedicalIcon from 'lucide-react-native/icons/briefcase-medical';
-import BroccoliIcon from 'lucide-react-native/icons/broccoli';
-import BroomIcon from 'lucide-react-native/icons/broom';
-import BrushIcon from 'lucide-react-native/icons/brush';
-import BrushCleaningIcon from 'lucide-react-native/icons/brush-cleaning';
-import BugIcon from 'lucide-react-native/icons/bug';
-import BuildingIcon from 'lucide-react-native/icons/building';
-import BuildingComplexIcon from 'lucide-react-native/icons/building-complex';
-import BusIcon from 'lucide-react-native/icons/bus';
-import BusFrontIcon from 'lucide-react-native/icons/bus-front';
-import CakeIcon from 'lucide-react-native/icons/cake';
-import CakeSliceIcon from 'lucide-react-native/icons/cake-slice';
-import CalculatorIcon from 'lucide-react-native/icons/calculator';
-import CalendarIcon from 'lucide-react-native/icons/calendar';
-import CalendarCheckIcon from 'lucide-react-native/icons/calendar-check';
-import CalendarDaysIcon from 'lucide-react-native/icons/calendar-days';
-import CalendarHeartIcon from 'lucide-react-native/icons/calendar-heart';
-import CalendarSyncIcon from 'lucide-react-native/icons/calendar-sync';
-import CameraIcon from 'lucide-react-native/icons/camera';
-import CandyIcon from 'lucide-react-native/icons/candy';
-import CandyCaneIcon from 'lucide-react-native/icons/candy-cane';
-import CaptionsIcon from 'lucide-react-native/icons/captions';
-import CarIcon from 'lucide-react-native/icons/car';
-import CarBatteryIcon from 'lucide-react-native/icons/car-battery';
-import CarFrontIcon from 'lucide-react-native/icons/car-front';
-import CarTaxiFrontIcon from 'lucide-react-native/icons/car-taxi-front';
-import CaravanIcon from 'lucide-react-native/icons/caravan';
-import CarrotIcon from 'lucide-react-native/icons/carrot';
-import CastIcon from 'lucide-react-native/icons/cast';
-import CastleIcon from 'lucide-react-native/icons/castle';
-import CatIcon from 'lucide-react-native/icons/cat';
-import ChartBarIcon from 'lucide-react-native/icons/chart-bar';
-import ChartCandlestickIcon from 'lucide-react-native/icons/chart-candlestick';
-import ChartColumnIcon from 'lucide-react-native/icons/chart-column';
-import ChartLineIcon from 'lucide-react-native/icons/chart-line';
-import ChartNoAxesColumnIncreasingIcon from 'lucide-react-native/icons/chart-no-axes-column-increasing';
-import ChartPieIcon from 'lucide-react-native/icons/chart-pie';
-import ChefHatIcon from 'lucide-react-native/icons/chef-hat';
-import ChessKnightIcon from 'lucide-react-native/icons/chess-knight';
-import ChurchIcon from 'lucide-react-native/icons/church';
-import CigaretteIcon from 'lucide-react-native/icons/cigarette';
-import CircleIcon from 'lucide-react-native/icons/circle';
-import CircleDollarSignIcon from 'lucide-react-native/icons/circle-dollar-sign';
-import CircleParkingIcon from 'lucide-react-native/icons/circle-parking';
-import CirclePlayIcon from 'lucide-react-native/icons/circle-play';
-import CitrusIcon from 'lucide-react-native/icons/citrus';
-import ClapperboardIcon from 'lucide-react-native/icons/clapperboard';
-import ClipboardIcon from 'lucide-react-native/icons/clipboard';
-import ClipboardListIcon from 'lucide-react-native/icons/clipboard-list';
-import ClockIcon from 'lucide-react-native/icons/clock';
-import CloudIcon from 'lucide-react-native/icons/cloud';
-import CloudLightningIcon from 'lucide-react-native/icons/cloud-lightning';
-import CloudRainIcon from 'lucide-react-native/icons/cloud-rain';
-import CloudSnowIcon from 'lucide-react-native/icons/cloud-snow';
-import CloudSunIcon from 'lucide-react-native/icons/cloud-sun';
-import CloverIcon from 'lucide-react-native/icons/clover';
-import CodeIcon from 'lucide-react-native/icons/code';
-import CodeXmlIcon from 'lucide-react-native/icons/code-xml';
-import CoffeeIcon from 'lucide-react-native/icons/coffee';
-import CogIcon from 'lucide-react-native/icons/cog';
-import CoinsIcon from 'lucide-react-native/icons/coins';
-import CompassIcon from 'lucide-react-native/icons/compass';
-import ComponentIcon from 'lucide-react-native/icons/component';
-import ConciergeBellIcon from 'lucide-react-native/icons/concierge-bell';
-import ConstructionIcon from 'lucide-react-native/icons/construction';
-import ContactIcon from 'lucide-react-native/icons/contact';
-import CookieIcon from 'lucide-react-native/icons/cookie';
-import CookingPotIcon from 'lucide-react-native/icons/cooking-pot';
-import CpuIcon from 'lucide-react-native/icons/cpu';
-import CreditCardIcon from 'lucide-react-native/icons/credit-card';
-import CreditCardCheckIcon from 'lucide-react-native/icons/credit-card-check';
-import CreditCardMinusIcon from 'lucide-react-native/icons/credit-card-minus';
-import CreditCardPlusIcon from 'lucide-react-native/icons/credit-card-plus';
-import CreditCardReaderIcon from 'lucide-react-native/icons/credit-card-reader';
-import CroissantIcon from 'lucide-react-native/icons/croissant';
-import CrossIcon from 'lucide-react-native/icons/cross';
-import CrownIcon from 'lucide-react-native/icons/crown';
-import CupSodaIcon from 'lucide-react-native/icons/cup-soda';
-import CupcakeIcon from 'lucide-react-native/icons/cupcake';
-import CurrencyIcon from 'lucide-react-native/icons/currency';
-import DatabaseIcon from 'lucide-react-native/icons/database';
-import DessertIcon from 'lucide-react-native/icons/dessert';
-import DiamondIcon from 'lucide-react-native/icons/diamond';
-import DicesIcon from 'lucide-react-native/icons/dices';
-import Disc3Icon from 'lucide-react-native/icons/disc-3';
-import DnaIcon from 'lucide-react-native/icons/dna';
-import DogIcon from 'lucide-react-native/icons/dog';
-import DollarSignIcon from 'lucide-react-native/icons/dollar-sign';
-import DonutIcon from 'lucide-react-native/icons/donut';
-import DoorOpenIcon from 'lucide-react-native/icons/door-open';
-import DramaIcon from 'lucide-react-native/icons/drama';
-import DrillIcon from 'lucide-react-native/icons/drill';
-import DropletIcon from 'lucide-react-native/icons/droplet';
-import DropletsIcon from 'lucide-react-native/icons/droplets';
-import DrumIcon from 'lucide-react-native/icons/drum';
-import DrumstickIcon from 'lucide-react-native/icons/drumstick';
-import DumbbellIcon from 'lucide-react-native/icons/dumbbell';
-import EarthIcon from 'lucide-react-native/icons/earth';
-import EggIcon from 'lucide-react-native/icons/egg';
-import EggFriedIcon from 'lucide-react-native/icons/egg-fried';
-import EighthNotesIcon from 'lucide-react-native/icons/eighth-notes';
-import EuroIcon from 'lucide-react-native/icons/euro';
-import EvChargerIcon from 'lucide-react-native/icons/ev-charger';
-import EyeIcon from 'lucide-react-native/icons/eye';
-import FaceGrinningIcon from 'lucide-react-native/icons/face-grinning';
-import FaceNeutralIcon from 'lucide-react-native/icons/face-neutral';
-import FaceSlightlyFrowningIcon from 'lucide-react-native/icons/face-slightly-frowning';
-import FaceSlightlySmilingIcon from 'lucide-react-native/icons/face-slightly-smiling';
-import FactoryIcon from 'lucide-react-native/icons/factory';
-import FanIcon from 'lucide-react-native/icons/fan';
-import FeatherIcon from 'lucide-react-native/icons/feather';
-import FerrisWheelIcon from 'lucide-react-native/icons/ferris-wheel';
-import FileSpreadsheetIcon from 'lucide-react-native/icons/file-spreadsheet';
-import FileTextIcon from 'lucide-react-native/icons/file-text';
-import FilmIcon from 'lucide-react-native/icons/film';
-import FingerprintPatternIcon from 'lucide-react-native/icons/fingerprint-pattern';
-import FishIcon from 'lucide-react-native/icons/fish';
-import FishSymbolIcon from 'lucide-react-native/icons/fish-symbol';
-import FishingRodIcon from 'lucide-react-native/icons/fishing-rod';
-import FlagIcon from 'lucide-react-native/icons/flag';
-import FlameIcon from 'lucide-react-native/icons/flame';
-import FlaskConicalIcon from 'lucide-react-native/icons/flask-conical';
-import FlowerIcon from 'lucide-react-native/icons/flower';
-import Flower2Icon from 'lucide-react-native/icons/flower-2';
-import FolderIcon from 'lucide-react-native/icons/folder';
-import FolderHeartIcon from 'lucide-react-native/icons/folder-heart';
-import FolderSyncIcon from 'lucide-react-native/icons/folder-sync';
-import FootprintsIcon from 'lucide-react-native/icons/footprints';
-import FrameIcon from 'lucide-react-native/icons/frame';
-import FuelIcon from 'lucide-react-native/icons/fuel';
-import GamepadIcon from 'lucide-react-native/icons/gamepad';
-import Gamepad2Icon from 'lucide-react-native/icons/gamepad-2';
-import GamepadDirectionalIcon from 'lucide-react-native/icons/gamepad-directional';
-import GaugeIcon from 'lucide-react-native/icons/gauge';
-import GavelIcon from 'lucide-react-native/icons/gavel';
-import GemIcon from 'lucide-react-native/icons/gem';
-import GhostIcon from 'lucide-react-native/icons/ghost';
-import GiftIcon from 'lucide-react-native/icons/gift';
-import GlassWaterIcon from 'lucide-react-native/icons/glass-water';
-import GlassesIcon from 'lucide-react-native/icons/glasses';
-import GlobeIcon from 'lucide-react-native/icons/globe';
-import GoalIcon from 'lucide-react-native/icons/goal';
-import GraduationCapIcon from 'lucide-react-native/icons/graduation-cap';
-import GroceriesIcon from 'lucide-react-native/icons/groceries';
-import GuitarIcon from 'lucide-react-native/icons/guitar';
-import HamburgerIcon from 'lucide-react-native/icons/hamburger';
-import HammerIcon from 'lucide-react-native/icons/hammer';
-import HandCoinsIcon from 'lucide-react-native/icons/hand-coins';
-import HandHeartIcon from 'lucide-react-native/icons/hand-heart';
-import HandHelpingIcon from 'lucide-react-native/icons/hand-helping';
-import HandPlatterIcon from 'lucide-react-native/icons/hand-platter';
-import HandbagIcon from 'lucide-react-native/icons/handbag';
-import HandshakeIcon from 'lucide-react-native/icons/handshake';
-import HardDriveIcon from 'lucide-react-native/icons/hard-drive';
-import HardHatIcon from 'lucide-react-native/icons/hard-hat';
-import HashIcon from 'lucide-react-native/icons/hash';
-import HatGlassesIcon from 'lucide-react-native/icons/hat-glasses';
-import HeadphonesIcon from 'lucide-react-native/icons/headphones';
-import HeadsetIcon from 'lucide-react-native/icons/headset';
-import HeartIcon from 'lucide-react-native/icons/heart';
-import HeartHandshakeIcon from 'lucide-react-native/icons/heart-handshake';
-import HeartPlusIcon from 'lucide-react-native/icons/heart-plus';
-import HeartPulseIcon from 'lucide-react-native/icons/heart-pulse';
-import HeaterIcon from 'lucide-react-native/icons/heater';
-import HelicopterIcon from 'lucide-react-native/icons/helicopter';
-import HexagonIcon from 'lucide-react-native/icons/hexagon';
-import HikingStickIcon from 'lucide-react-native/icons/hiking-stick';
-import HospitalIcon from 'lucide-react-native/icons/hospital';
-import HotelIcon from 'lucide-react-native/icons/hotel';
-import HourglassIcon from 'lucide-react-native/icons/hourglass';
-import HouseIcon from 'lucide-react-native/icons/house';
-import HouseHeartIcon from 'lucide-react-native/icons/house-heart';
-import HouseWifiIcon from 'lucide-react-native/icons/house-wifi';
-import HousesIcon from 'lucide-react-native/icons/houses';
-import IceCreamConeIcon from 'lucide-react-native/icons/ice-cream-cone';
-import IdCardIcon from 'lucide-react-native/icons/id-card';
-import ImageIcon from 'lucide-react-native/icons/image';
-import InboxIcon from 'lucide-react-native/icons/inbox';
-import IndianRupeeIcon from 'lucide-react-native/icons/indian-rupee';
-import InfinityIcon from 'lucide-react-native/icons/infinity';
-import IvBagIcon from 'lucide-react-native/icons/iv-bag';
-import JapaneseYenIcon from 'lucide-react-native/icons/japanese-yen';
-import JoystickIcon from 'lucide-react-native/icons/joystick';
-import KanbanIcon from 'lucide-react-native/icons/kanban';
-import KayakIcon from 'lucide-react-native/icons/kayak';
-import KazakhTengeIcon from 'lucide-react-native/icons/kazakh-tenge';
-import KeyIcon from 'lucide-react-native/icons/key';
-import KeyRoundIcon from 'lucide-react-native/icons/key-round';
-import KeyboardIcon from 'lucide-react-native/icons/keyboard';
-import LampIcon from 'lucide-react-native/icons/lamp';
-import LampDeskIcon from 'lucide-react-native/icons/lamp-desk';
-import LandmarkIcon from 'lucide-react-native/icons/landmark';
-import LanguagesIcon from 'lucide-react-native/icons/languages';
-import LaptopIcon from 'lucide-react-native/icons/laptop';
-import LayersIcon from 'lucide-react-native/icons/layers';
-import LayoutGridIcon from 'lucide-react-native/icons/layout-grid';
-import LayoutTemplateIcon from 'lucide-react-native/icons/layout-template';
-import LeafIcon from 'lucide-react-native/icons/leaf';
-import LeafyGreenIcon from 'lucide-react-native/icons/leafy-green';
-import LibraryIcon from 'lucide-react-native/icons/library';
-import LifeBuoyIcon from 'lucide-react-native/icons/life-buoy';
-import LightbulbIcon from 'lucide-react-native/icons/lightbulb';
-import LinkIcon from 'lucide-react-native/icons/link';
-import Link2Icon from 'lucide-react-native/icons/link-2';
-import ListTodoIcon from 'lucide-react-native/icons/list-todo';
-import LockIcon from 'lucide-react-native/icons/lock';
-import LuggageIcon from 'lucide-react-native/icons/luggage';
-import MailIcon from 'lucide-react-native/icons/mail';
-import MailOpenIcon from 'lucide-react-native/icons/mail-open';
-import MailPenIcon from 'lucide-react-native/icons/mail-pen';
-import MailSearchIcon from 'lucide-react-native/icons/mail-search';
-import MailboxIcon from 'lucide-react-native/icons/mailbox';
-import MapIcon from 'lucide-react-native/icons/map';
-import MapPinIcon from 'lucide-react-native/icons/map-pin';
-import MapPinSearchIcon from 'lucide-react-native/icons/map-pin-search';
-import MapPinnedIcon from 'lucide-react-native/icons/map-pinned';
-import MartiniIcon from 'lucide-react-native/icons/martini';
-import MedalIcon from 'lucide-react-native/icons/medal';
-import MegaphoneIcon from 'lucide-react-native/icons/megaphone';
-import MessageCircleIcon from 'lucide-react-native/icons/message-circle';
-import MessageCircleHeartIcon from 'lucide-react-native/icons/message-circle-heart';
-import MessageCircleMoreIcon from 'lucide-react-native/icons/message-circle-more';
-import MessageSquareDotIcon from 'lucide-react-native/icons/message-square-dot';
-import MessageSquareMoreIcon from 'lucide-react-native/icons/message-square-more';
-import MessageSquareTextIcon from 'lucide-react-native/icons/message-square-text';
-import MessagesSquareIcon from 'lucide-react-native/icons/messages-square';
-import MicIcon from 'lucide-react-native/icons/mic';
-import MicVocalIcon from 'lucide-react-native/icons/mic-vocal';
-import MicrochipIcon from 'lucide-react-native/icons/microchip';
-import MicroscopeIcon from 'lucide-react-native/icons/microscope';
-import MicrowaveIcon from 'lucide-react-native/icons/microwave';
-import MilkIcon from 'lucide-react-native/icons/milk';
-import MirrorRoundIcon from 'lucide-react-native/icons/mirror-round';
-import MonitorIcon from 'lucide-react-native/icons/monitor';
-import MonitorPlayIcon from 'lucide-react-native/icons/monitor-play';
-import MonitorSmartphoneIcon from 'lucide-react-native/icons/monitor-smartphone';
-import MoonIcon from 'lucide-react-native/icons/moon';
-import MosqueIcon from 'lucide-react-native/icons/mosque';
-import MotorbikeIcon from 'lucide-react-native/icons/motorbike';
-import MountainIcon from 'lucide-react-native/icons/mountain';
-import MountainSnowIcon from 'lucide-react-native/icons/mountain-snow';
-import MouseIcon from 'lucide-react-native/icons/mouse';
-import NetworkIcon from 'lucide-react-native/icons/network';
-import NewspaperIcon from 'lucide-react-native/icons/newspaper';
-import NotebookIcon from 'lucide-react-native/icons/notebook';
-import NotebookPenIcon from 'lucide-react-native/icons/notebook-pen';
-import NotebookTabsIcon from 'lucide-react-native/icons/notebook-tabs';
-import OmegaIcon from 'lucide-react-native/icons/omega';
-import OrigamiIcon from 'lucide-react-native/icons/origami';
-import PackageIcon from 'lucide-react-native/icons/package';
-import PackageCheckIcon from 'lucide-react-native/icons/package-check';
-import PackageOpenIcon from 'lucide-react-native/icons/package-open';
-import PaintBucketIcon from 'lucide-react-native/icons/paint-bucket';
-import PaintRollerIcon from 'lucide-react-native/icons/paint-roller';
-import PaletteIcon from 'lucide-react-native/icons/palette';
-import PandaIcon from 'lucide-react-native/icons/panda';
-import PaperBagIcon from 'lucide-react-native/icons/paper-bag';
-import PaperclipIcon from 'lucide-react-native/icons/paperclip';
-import ParkingMeterIcon from 'lucide-react-native/icons/parking-meter';
-import PartyPopperIcon from 'lucide-react-native/icons/party-popper';
-import PawPrintIcon from 'lucide-react-native/icons/paw-print';
-import PenIcon from 'lucide-react-native/icons/pen';
-import PenToolIcon from 'lucide-react-native/icons/pen-tool';
-import PencilIcon from 'lucide-react-native/icons/pencil';
-import PencilRulerIcon from 'lucide-react-native/icons/pencil-ruler';
-import PercentIcon from 'lucide-react-native/icons/percent';
-import PerfumeBottleIcon from 'lucide-react-native/icons/perfume-bottle';
-import PersonStandingIcon from 'lucide-react-native/icons/person-standing';
-import PhilippinePesoIcon from 'lucide-react-native/icons/philippine-peso';
-import PhoneIcon from 'lucide-react-native/icons/phone';
-import PhoneCallIcon from 'lucide-react-native/icons/phone-call';
-import PianoIcon from 'lucide-react-native/icons/piano';
-import PiggyBankIcon from 'lucide-react-native/icons/piggy-bank';
-import PillIcon from 'lucide-react-native/icons/pill';
-import PillBottleIcon from 'lucide-react-native/icons/pill-bottle';
-import PinIcon from 'lucide-react-native/icons/pin';
-import PizzaIcon from 'lucide-react-native/icons/pizza';
-import PlaneIcon from 'lucide-react-native/icons/plane';
-import PlaneLandingIcon from 'lucide-react-native/icons/plane-landing';
-import PlaneTakeoffIcon from 'lucide-react-native/icons/plane-takeoff';
-import PlantPotIcon from 'lucide-react-native/icons/plant-pot';
-import PlayIcon from 'lucide-react-native/icons/play';
-import PlayingCardsIcon from 'lucide-react-native/icons/playing-cards';
-import PlugIcon from 'lucide-react-native/icons/plug';
-import PlugZapIcon from 'lucide-react-native/icons/plug-zap';
-import PodiumIcon from 'lucide-react-native/icons/podium';
-import PopcornIcon from 'lucide-react-native/icons/popcorn';
-import PoundSterlingIcon from 'lucide-react-native/icons/pound-sterling';
-import PowerIcon from 'lucide-react-native/icons/power';
-import PresentationIcon from 'lucide-react-native/icons/presentation';
-import PrinterIcon from 'lucide-react-native/icons/printer';
-import PuzzleIcon from 'lucide-react-native/icons/puzzle';
-import QrCodeIcon from 'lucide-react-native/icons/qr-code';
-import RabbitIcon from 'lucide-react-native/icons/rabbit';
-import RadarIcon from 'lucide-react-native/icons/radar';
-import RadioIcon from 'lucide-react-native/icons/radio';
-import RainbowIcon from 'lucide-react-native/icons/rainbow';
-import ReceiptIcon from 'lucide-react-native/icons/receipt';
-import ReceiptCentIcon from 'lucide-react-native/icons/receipt-cent';
-import ReceiptEuroIcon from 'lucide-react-native/icons/receipt-euro';
-import ReceiptTextIcon from 'lucide-react-native/icons/receipt-text';
-import RectangleEllipsisIcon from 'lucide-react-native/icons/rectangle-ellipsis';
-import RecycleIcon from 'lucide-react-native/icons/recycle';
-import RefreshCcwIcon from 'lucide-react-native/icons/refresh-ccw';
-import RefrigeratorIcon from 'lucide-react-native/icons/refrigerator';
-import RibbonIcon from 'lucide-react-native/icons/ribbon';
-import RoadIcon from 'lucide-react-native/icons/road';
-import RocketIcon from 'lucide-react-native/icons/rocket';
-import RollerCoasterIcon from 'lucide-react-native/icons/roller-coaster';
-import RoseIcon from 'lucide-react-native/icons/rose';
-import RouteIcon from 'lucide-react-native/icons/route';
-import RouterIcon from 'lucide-react-native/icons/router';
-import RssIcon from 'lucide-react-native/icons/rss';
-import RugbyBallIcon from 'lucide-react-native/icons/rugby-ball';
-import RussianRubleIcon from 'lucide-react-native/icons/russian-ruble';
-import SailboatIcon from 'lucide-react-native/icons/sailboat';
-import SaladIcon from 'lucide-react-native/icons/salad';
-import SandwichIcon from 'lucide-react-native/icons/sandwich';
-import SatelliteDishIcon from 'lucide-react-native/icons/satellite-dish';
-import SaudiRiyalIcon from 'lucide-react-native/icons/saudi-riyal';
-import ScaleIcon from 'lucide-react-native/icons/scale';
-import ScanBarcodeIcon from 'lucide-react-native/icons/scan-barcode';
-import SchoolIcon from 'lucide-react-native/icons/school';
-import ScissorsIcon from 'lucide-react-native/icons/scissors';
-import ScissorsLineDashedIcon from 'lucide-react-native/icons/scissors-line-dashed';
-import ScooterIcon from 'lucide-react-native/icons/scooter';
-import SearchIcon from 'lucide-react-native/icons/search';
-import SendIcon from 'lucide-react-native/icons/send';
-import ServerIcon from 'lucide-react-native/icons/server';
-import Settings2Icon from 'lucide-react-native/icons/settings-2';
-import ShapesIcon from 'lucide-react-native/icons/shapes';
-import Share2Icon from 'lucide-react-native/icons/share-2';
-import ShellIcon from 'lucide-react-native/icons/shell';
-import ShieldIcon from 'lucide-react-native/icons/shield';
-import ShieldCheckIcon from 'lucide-react-native/icons/shield-check';
-import ShieldHouseIcon from 'lucide-react-native/icons/shield-house';
-import ShieldKeyholeIcon from 'lucide-react-native/icons/shield-keyhole';
-import ShieldPlusIcon from 'lucide-react-native/icons/shield-plus';
-import ShieldUserIcon from 'lucide-react-native/icons/shield-user';
-import ShipIcon from 'lucide-react-native/icons/ship';
-import ShirtIcon from 'lucide-react-native/icons/shirt';
-import ShoppingBagIcon from 'lucide-react-native/icons/shopping-bag';
-import ShoppingBasketIcon from 'lucide-react-native/icons/shopping-basket';
-import ShoppingCartIcon from 'lucide-react-native/icons/shopping-cart';
-import ShovelIcon from 'lucide-react-native/icons/shovel';
-import ShowerHeadIcon from 'lucide-react-native/icons/shower-head';
-import SigmaIcon from 'lucide-react-native/icons/sigma';
-import SignpostIcon from 'lucide-react-native/icons/signpost';
-import SlidersHorizontalIcon from 'lucide-react-native/icons/sliders-horizontal';
-import SmartphoneIcon from 'lucide-react-native/icons/smartphone';
-import SmartphoneChargingIcon from 'lucide-react-native/icons/smartphone-charging';
-import SnowflakeIcon from 'lucide-react-native/icons/snowflake';
-import SoapDispenserDropletIcon from 'lucide-react-native/icons/soap-dispenser-droplet';
-import SofaIcon from 'lucide-react-native/icons/sofa';
-import SolarPanelIcon from 'lucide-react-native/icons/solar-panel';
-import SoupIcon from 'lucide-react-native/icons/soup';
-import SparklesIcon from 'lucide-react-native/icons/sparkles';
-import SpeakerIcon from 'lucide-react-native/icons/speaker';
-import SplineIcon from 'lucide-react-native/icons/spline';
-import SportShoeIcon from 'lucide-react-native/icons/sport-shoe';
-import SprayCanIcon from 'lucide-react-native/icons/spray-can';
-import SproutIcon from 'lucide-react-native/icons/sprout';
-import SquareIcon from 'lucide-react-native/icons/square';
-import SquareCodeIcon from 'lucide-react-native/icons/square-code';
-import SquarePenIcon from 'lucide-react-native/icons/square-pen';
-import SquirrelIcon from 'lucide-react-native/icons/squirrel';
-import StarIcon from 'lucide-react-native/icons/star';
-import StethoscopeIcon from 'lucide-react-native/icons/stethoscope';
-import StickyNoteIcon from 'lucide-react-native/icons/sticky-note';
-import StoreIcon from 'lucide-react-native/icons/store';
-import SunIcon from 'lucide-react-native/icons/sun';
-import SunsetIcon from 'lucide-react-native/icons/sunset';
-import SwatchBookIcon from 'lucide-react-native/icons/swatch-book';
-import SwissFrancIcon from 'lucide-react-native/icons/swiss-franc';
-import SwordsIcon from 'lucide-react-native/icons/swords';
-import SyringeIcon from 'lucide-react-native/icons/syringe';
-import TabletIcon from 'lucide-react-native/icons/tablet';
-import TabletSmartphoneIcon from 'lucide-react-native/icons/tablet-smartphone';
-import TabletsIcon from 'lucide-react-native/icons/tablets';
-import TagIcon from 'lucide-react-native/icons/tag';
-import TagsIcon from 'lucide-react-native/icons/tags';
-import TargetIcon from 'lucide-react-native/icons/target';
-import TelescopeIcon from 'lucide-react-native/icons/telescope';
-import TentIcon from 'lucide-react-native/icons/tent';
-import TentTreeIcon from 'lucide-react-native/icons/tent-tree';
-import TerminalIcon from 'lucide-react-native/icons/terminal';
-import TextAlignCenterIcon from 'lucide-react-native/icons/text-align-center';
-import TextAlignEndIcon from 'lucide-react-native/icons/text-align-end';
-import TextAlignJustifyCenterIcon from 'lucide-react-native/icons/text-align-justify-center';
-import TextAlignStartIcon from 'lucide-react-native/icons/text-align-start';
-import TheaterIcon from 'lucide-react-native/icons/theater';
-import ThermometerIcon from 'lucide-react-native/icons/thermometer';
-import ThumbsDownIcon from 'lucide-react-native/icons/thumbs-down';
-import ThumbsUpIcon from 'lucide-react-native/icons/thumbs-up';
-import TicketIcon from 'lucide-react-native/icons/ticket';
-import TicketPercentIcon from 'lucide-react-native/icons/ticket-percent';
-import TicketsIcon from 'lucide-react-native/icons/tickets';
-import TicketsPlaneIcon from 'lucide-react-native/icons/tickets-plane';
-import TimerIcon from 'lucide-react-native/icons/timer';
-import ToiletIcon from 'lucide-react-native/icons/toilet';
-import ToothbrushIcon from 'lucide-react-native/icons/toothbrush';
-import ToyBrickIcon from 'lucide-react-native/icons/toy-brick';
-import TractorIcon from 'lucide-react-native/icons/tractor';
-import TrafficConeIcon from 'lucide-react-native/icons/traffic-cone';
-import TrainFrontIcon from 'lucide-react-native/icons/train-front';
-import TramFrontIcon from 'lucide-react-native/icons/tram-front';
-import TrashIcon from 'lucide-react-native/icons/trash';
-import TreeDeciduousIcon from 'lucide-react-native/icons/tree-deciduous';
-import TreePalmIcon from 'lucide-react-native/icons/tree-palm';
-import TreePineIcon from 'lucide-react-native/icons/tree-pine';
-import TreesIcon from 'lucide-react-native/icons/trees';
-import TrendingDownIcon from 'lucide-react-native/icons/trending-down';
-import TrendingUpIcon from 'lucide-react-native/icons/trending-up';
-import TriangleIcon from 'lucide-react-native/icons/triangle';
-import TrophyIcon from 'lucide-react-native/icons/trophy';
-import TruckIcon from 'lucide-react-native/icons/truck';
-import TruckElectricIcon from 'lucide-react-native/icons/truck-electric';
-import TubeLotionIcon from 'lucide-react-native/icons/tube-lotion';
-import TurkishLiraIcon from 'lucide-react-native/icons/turkish-lira';
-import TurtleIcon from 'lucide-react-native/icons/turtle';
-import TvIcon from 'lucide-react-native/icons/tv';
-import TvMinimalPlayIcon from 'lucide-react-native/icons/tv-minimal-play';
-import TypeIcon from 'lucide-react-native/icons/type';
-import UmbrellaIcon from 'lucide-react-native/icons/umbrella';
-import UniversityIcon from 'lucide-react-native/icons/university';
-import UserIcon from 'lucide-react-native/icons/user';
-import UserRoundIcon from 'lucide-react-native/icons/user-round';
-import UserSearchIcon from 'lucide-react-native/icons/user-search';
-import UsersIcon from 'lucide-react-native/icons/users';
-import UsersRoundIcon from 'lucide-react-native/icons/users-round';
-import UtensilsIcon from 'lucide-react-native/icons/utensils';
-import UtensilsCrossedIcon from 'lucide-react-native/icons/utensils-crossed';
-import VanIcon from 'lucide-react-native/icons/van';
-import VaultIcon from 'lucide-react-native/icons/vault';
-import VideoIcon from 'lucide-react-native/icons/video';
-import VolleyballIcon from 'lucide-react-native/icons/volleyball';
-import Volume2Icon from 'lucide-react-native/icons/volume-2';
-import WalletIcon from 'lucide-react-native/icons/wallet';
-import WalletCardsIcon from 'lucide-react-native/icons/wallet-cards';
-import WalletMinimalIcon from 'lucide-react-native/icons/wallet-minimal';
-import WandSparklesIcon from 'lucide-react-native/icons/wand-sparkles';
-import WashingMachineIcon from 'lucide-react-native/icons/washing-machine';
-import WatchIcon from 'lucide-react-native/icons/watch';
-import WavesHorizontalIcon from 'lucide-react-native/icons/waves-horizontal';
-import WavesLadderIcon from 'lucide-react-native/icons/waves-ladder';
-import WebcamIcon from 'lucide-react-native/icons/webcam';
-import WeightIcon from 'lucide-react-native/icons/weight';
-import WheatIcon from 'lucide-react-native/icons/wheat';
-import WhistleIcon from 'lucide-react-native/icons/whistle';
-import WifiIcon from 'lucide-react-native/icons/wifi';
-import WindIcon from 'lucide-react-native/icons/wind';
-import WineIcon from 'lucide-react-native/icons/wine';
-import WorkflowIcon from 'lucide-react-native/icons/workflow';
-import WrenchIcon from 'lucide-react-native/icons/wrench';
-import ZapIcon from 'lucide-react-native/icons/zap';
 
-/** Every glyph an item icon can resolve to, by Lucide name. */
-export const ITEM_GLYPHS = {
-  accessibility: AccessibilityIcon,
-  activity: ActivityIcon,
-  'air-vent': AirVentIcon,
-  'alarm-clock': AlarmClockIcon,
-  ambulance: AmbulanceIcon,
-  anchor: AnchorIcon,
-  antenna: AntennaIcon,
-  'app-window': AppWindowIcon,
-  apple: AppleIcon,
-  archive: ArchiveIcon,
-  armchair: ArmchairIcon,
-  'arrow-left-right': ArrowLeftRightIcon,
-  atom: AtomIcon,
-  'audio-lines': AudioLinesIcon,
-  award: AwardIcon,
-  baby: BabyIcon,
-  backpack: BackpackIcon,
-  'badge-check': BadgeCheckIcon,
-  'badge-dollar-sign': BadgeDollarSignIcon,
-  'badge-percent': BadgePercentIcon,
-  'baggage-claim': BaggageClaimIcon,
-  balloon: BalloonIcon,
-  banana: BananaIcon,
-  bandage: BandageIcon,
-  'bangladeshi-taka': BangladeshiTakaIcon,
-  banknote: BanknoteIcon,
-  'banknote-arrow-down': BanknoteArrowDownIcon,
-  'banknote-arrow-up': BanknoteArrowUpIcon,
-  barcode: BarcodeIcon,
-  bath: BathIcon,
-  'battery-charging': BatteryChargingIcon,
-  'battery-full': BatteryFullIcon,
-  'battery-medium': BatteryMediumIcon,
-  bed: BedIcon,
-  'bed-double': BedDoubleIcon,
-  beef: BeefIcon,
-  beer: BeerIcon,
-  bell: BellIcon,
-  'biceps-flexed': BicepsFlexedIcon,
-  bike: BikeIcon,
-  binoculars: BinocularsIcon,
-  bird: BirdIcon,
-  birdhouse: BirdhouseIcon,
-  bitcoin: BitcoinIcon,
-  blocks: BlocksIcon,
-  bluetooth: BluetoothIcon,
-  bone: BoneIcon,
-  book: BookIcon,
-  'book-heart': BookHeartIcon,
-  'book-open': BookOpenIcon,
-  bookmark: BookmarkIcon,
-  'boom-box': BoomBoxIcon,
-  bot: BotIcon,
-  box: BoxIcon,
-  braces: BracesIcon,
-  brain: BrainIcon,
-  briefcase: BriefcaseIcon,
-  'briefcase-business': BriefcaseBusinessIcon,
-  'briefcase-medical': BriefcaseMedicalIcon,
-  broccoli: BroccoliIcon,
-  broom: BroomIcon,
-  brush: BrushIcon,
-  'brush-cleaning': BrushCleaningIcon,
-  bug: BugIcon,
-  building: BuildingIcon,
-  'building-complex': BuildingComplexIcon,
-  bus: BusIcon,
-  'bus-front': BusFrontIcon,
-  cake: CakeIcon,
-  'cake-slice': CakeSliceIcon,
-  calculator: CalculatorIcon,
-  calendar: CalendarIcon,
-  'calendar-check': CalendarCheckIcon,
-  'calendar-days': CalendarDaysIcon,
-  'calendar-heart': CalendarHeartIcon,
-  'calendar-sync': CalendarSyncIcon,
-  camera: CameraIcon,
-  candy: CandyIcon,
-  'candy-cane': CandyCaneIcon,
-  captions: CaptionsIcon,
-  car: CarIcon,
-  'car-battery': CarBatteryIcon,
-  'car-front': CarFrontIcon,
-  'car-taxi-front': CarTaxiFrontIcon,
-  caravan: CaravanIcon,
-  carrot: CarrotIcon,
-  cast: CastIcon,
-  castle: CastleIcon,
-  cat: CatIcon,
-  'chart-bar': ChartBarIcon,
-  'chart-candlestick': ChartCandlestickIcon,
-  'chart-column': ChartColumnIcon,
-  'chart-line': ChartLineIcon,
-  'chart-no-axes-column-increasing': ChartNoAxesColumnIncreasingIcon,
-  'chart-pie': ChartPieIcon,
-  'chef-hat': ChefHatIcon,
-  'chess-knight': ChessKnightIcon,
-  church: ChurchIcon,
-  cigarette: CigaretteIcon,
-  circle: CircleIcon,
-  'circle-dollar-sign': CircleDollarSignIcon,
-  'circle-parking': CircleParkingIcon,
-  'circle-play': CirclePlayIcon,
-  citrus: CitrusIcon,
-  clapperboard: ClapperboardIcon,
-  clipboard: ClipboardIcon,
-  'clipboard-list': ClipboardListIcon,
-  clock: ClockIcon,
-  cloud: CloudIcon,
-  'cloud-lightning': CloudLightningIcon,
-  'cloud-rain': CloudRainIcon,
-  'cloud-snow': CloudSnowIcon,
-  'cloud-sun': CloudSunIcon,
-  clover: CloverIcon,
-  code: CodeIcon,
-  'code-xml': CodeXmlIcon,
-  coffee: CoffeeIcon,
-  cog: CogIcon,
-  coins: CoinsIcon,
-  compass: CompassIcon,
-  component: ComponentIcon,
-  'concierge-bell': ConciergeBellIcon,
-  construction: ConstructionIcon,
-  contact: ContactIcon,
-  cookie: CookieIcon,
-  'cooking-pot': CookingPotIcon,
-  cpu: CpuIcon,
-  'credit-card': CreditCardIcon,
-  'credit-card-check': CreditCardCheckIcon,
-  'credit-card-minus': CreditCardMinusIcon,
-  'credit-card-plus': CreditCardPlusIcon,
-  'credit-card-reader': CreditCardReaderIcon,
-  croissant: CroissantIcon,
-  cross: CrossIcon,
-  crown: CrownIcon,
-  'cup-soda': CupSodaIcon,
-  cupcake: CupcakeIcon,
-  currency: CurrencyIcon,
-  database: DatabaseIcon,
-  dessert: DessertIcon,
-  diamond: DiamondIcon,
-  dices: DicesIcon,
-  'disc-3': Disc3Icon,
-  dna: DnaIcon,
-  dog: DogIcon,
-  'dollar-sign': DollarSignIcon,
-  donut: DonutIcon,
-  'door-open': DoorOpenIcon,
-  drama: DramaIcon,
-  drill: DrillIcon,
-  droplet: DropletIcon,
-  droplets: DropletsIcon,
-  drum: DrumIcon,
-  drumstick: DrumstickIcon,
-  dumbbell: DumbbellIcon,
-  earth: EarthIcon,
-  egg: EggIcon,
-  'egg-fried': EggFriedIcon,
-  'eighth-notes': EighthNotesIcon,
-  euro: EuroIcon,
-  'ev-charger': EvChargerIcon,
-  eye: EyeIcon,
-  'face-grinning': FaceGrinningIcon,
-  'face-neutral': FaceNeutralIcon,
-  'face-slightly-frowning': FaceSlightlyFrowningIcon,
-  'face-slightly-smiling': FaceSlightlySmilingIcon,
-  factory: FactoryIcon,
-  fan: FanIcon,
-  feather: FeatherIcon,
-  'ferris-wheel': FerrisWheelIcon,
-  'file-spreadsheet': FileSpreadsheetIcon,
-  'file-text': FileTextIcon,
-  film: FilmIcon,
-  'fingerprint-pattern': FingerprintPatternIcon,
-  fish: FishIcon,
-  'fish-symbol': FishSymbolIcon,
-  'fishing-rod': FishingRodIcon,
-  flag: FlagIcon,
-  flame: FlameIcon,
-  'flask-conical': FlaskConicalIcon,
-  flower: FlowerIcon,
-  'flower-2': Flower2Icon,
-  folder: FolderIcon,
-  'folder-heart': FolderHeartIcon,
-  'folder-sync': FolderSyncIcon,
-  footprints: FootprintsIcon,
-  frame: FrameIcon,
-  fuel: FuelIcon,
-  gamepad: GamepadIcon,
-  'gamepad-2': Gamepad2Icon,
-  'gamepad-directional': GamepadDirectionalIcon,
-  gauge: GaugeIcon,
-  gavel: GavelIcon,
-  gem: GemIcon,
-  ghost: GhostIcon,
-  gift: GiftIcon,
-  'glass-water': GlassWaterIcon,
-  glasses: GlassesIcon,
-  globe: GlobeIcon,
-  goal: GoalIcon,
-  'graduation-cap': GraduationCapIcon,
-  groceries: GroceriesIcon,
-  guitar: GuitarIcon,
-  hamburger: HamburgerIcon,
-  hammer: HammerIcon,
-  'hand-coins': HandCoinsIcon,
-  'hand-heart': HandHeartIcon,
-  'hand-helping': HandHelpingIcon,
-  'hand-platter': HandPlatterIcon,
-  handbag: HandbagIcon,
-  handshake: HandshakeIcon,
-  'hard-drive': HardDriveIcon,
-  'hard-hat': HardHatIcon,
-  hash: HashIcon,
-  'hat-glasses': HatGlassesIcon,
-  headphones: HeadphonesIcon,
-  headset: HeadsetIcon,
-  heart: HeartIcon,
-  'heart-handshake': HeartHandshakeIcon,
-  'heart-plus': HeartPlusIcon,
-  'heart-pulse': HeartPulseIcon,
-  heater: HeaterIcon,
-  helicopter: HelicopterIcon,
-  hexagon: HexagonIcon,
-  'hiking-stick': HikingStickIcon,
-  hospital: HospitalIcon,
-  hotel: HotelIcon,
-  hourglass: HourglassIcon,
-  house: HouseIcon,
-  'house-heart': HouseHeartIcon,
-  'house-wifi': HouseWifiIcon,
-  houses: HousesIcon,
-  'ice-cream-cone': IceCreamConeIcon,
-  'id-card': IdCardIcon,
-  image: ImageIcon,
-  inbox: InboxIcon,
-  'indian-rupee': IndianRupeeIcon,
-  infinity: InfinityIcon,
-  'iv-bag': IvBagIcon,
-  'japanese-yen': JapaneseYenIcon,
-  joystick: JoystickIcon,
-  kanban: KanbanIcon,
-  kayak: KayakIcon,
-  'kazakh-tenge': KazakhTengeIcon,
-  key: KeyIcon,
-  'key-round': KeyRoundIcon,
-  keyboard: KeyboardIcon,
-  lamp: LampIcon,
-  'lamp-desk': LampDeskIcon,
-  landmark: LandmarkIcon,
-  languages: LanguagesIcon,
-  laptop: LaptopIcon,
-  layers: LayersIcon,
-  'layout-grid': LayoutGridIcon,
-  'layout-template': LayoutTemplateIcon,
-  leaf: LeafIcon,
-  'leafy-green': LeafyGreenIcon,
-  library: LibraryIcon,
-  'life-buoy': LifeBuoyIcon,
-  lightbulb: LightbulbIcon,
-  link: LinkIcon,
-  'link-2': Link2Icon,
-  'list-todo': ListTodoIcon,
-  lock: LockIcon,
-  luggage: LuggageIcon,
-  mail: MailIcon,
-  'mail-open': MailOpenIcon,
-  'mail-pen': MailPenIcon,
-  'mail-search': MailSearchIcon,
-  mailbox: MailboxIcon,
-  map: MapIcon,
-  'map-pin': MapPinIcon,
-  'map-pin-search': MapPinSearchIcon,
-  'map-pinned': MapPinnedIcon,
-  martini: MartiniIcon,
-  medal: MedalIcon,
-  megaphone: MegaphoneIcon,
-  'message-circle': MessageCircleIcon,
-  'message-circle-heart': MessageCircleHeartIcon,
-  'message-circle-more': MessageCircleMoreIcon,
-  'message-square-dot': MessageSquareDotIcon,
-  'message-square-more': MessageSquareMoreIcon,
-  'message-square-text': MessageSquareTextIcon,
-  'messages-square': MessagesSquareIcon,
-  mic: MicIcon,
-  'mic-vocal': MicVocalIcon,
-  microchip: MicrochipIcon,
-  microscope: MicroscopeIcon,
-  microwave: MicrowaveIcon,
-  milk: MilkIcon,
-  'mirror-round': MirrorRoundIcon,
-  monitor: MonitorIcon,
-  'monitor-play': MonitorPlayIcon,
-  'monitor-smartphone': MonitorSmartphoneIcon,
-  moon: MoonIcon,
-  mosque: MosqueIcon,
-  motorbike: MotorbikeIcon,
-  mountain: MountainIcon,
-  'mountain-snow': MountainSnowIcon,
-  mouse: MouseIcon,
-  network: NetworkIcon,
-  newspaper: NewspaperIcon,
-  notebook: NotebookIcon,
-  'notebook-pen': NotebookPenIcon,
-  'notebook-tabs': NotebookTabsIcon,
-  omega: OmegaIcon,
-  origami: OrigamiIcon,
-  package: PackageIcon,
-  'package-check': PackageCheckIcon,
-  'package-open': PackageOpenIcon,
-  'paint-bucket': PaintBucketIcon,
-  'paint-roller': PaintRollerIcon,
-  palette: PaletteIcon,
-  panda: PandaIcon,
-  'paper-bag': PaperBagIcon,
-  paperclip: PaperclipIcon,
-  'parking-meter': ParkingMeterIcon,
-  'party-popper': PartyPopperIcon,
-  'paw-print': PawPrintIcon,
-  pen: PenIcon,
-  'pen-tool': PenToolIcon,
-  pencil: PencilIcon,
-  'pencil-ruler': PencilRulerIcon,
-  percent: PercentIcon,
-  'perfume-bottle': PerfumeBottleIcon,
-  'person-standing': PersonStandingIcon,
-  'philippine-peso': PhilippinePesoIcon,
-  phone: PhoneIcon,
-  'phone-call': PhoneCallIcon,
-  piano: PianoIcon,
-  'piggy-bank': PiggyBankIcon,
-  pill: PillIcon,
-  'pill-bottle': PillBottleIcon,
-  pin: PinIcon,
-  pizza: PizzaIcon,
-  plane: PlaneIcon,
-  'plane-landing': PlaneLandingIcon,
-  'plane-takeoff': PlaneTakeoffIcon,
-  'plant-pot': PlantPotIcon,
-  play: PlayIcon,
-  'playing-cards': PlayingCardsIcon,
-  plug: PlugIcon,
-  'plug-zap': PlugZapIcon,
-  podium: PodiumIcon,
-  popcorn: PopcornIcon,
-  'pound-sterling': PoundSterlingIcon,
-  power: PowerIcon,
-  presentation: PresentationIcon,
-  printer: PrinterIcon,
-  puzzle: PuzzleIcon,
-  'qr-code': QrCodeIcon,
-  rabbit: RabbitIcon,
-  radar: RadarIcon,
-  radio: RadioIcon,
-  rainbow: RainbowIcon,
-  receipt: ReceiptIcon,
-  'receipt-cent': ReceiptCentIcon,
-  'receipt-euro': ReceiptEuroIcon,
-  'receipt-text': ReceiptTextIcon,
-  'rectangle-ellipsis': RectangleEllipsisIcon,
-  recycle: RecycleIcon,
-  'refresh-ccw': RefreshCcwIcon,
-  refrigerator: RefrigeratorIcon,
-  ribbon: RibbonIcon,
-  road: RoadIcon,
-  rocket: RocketIcon,
-  'roller-coaster': RollerCoasterIcon,
-  rose: RoseIcon,
-  route: RouteIcon,
-  router: RouterIcon,
-  rss: RssIcon,
-  'rugby-ball': RugbyBallIcon,
-  'russian-ruble': RussianRubleIcon,
-  sailboat: SailboatIcon,
-  salad: SaladIcon,
-  sandwich: SandwichIcon,
-  'satellite-dish': SatelliteDishIcon,
-  'saudi-riyal': SaudiRiyalIcon,
-  scale: ScaleIcon,
-  'scan-barcode': ScanBarcodeIcon,
-  school: SchoolIcon,
-  scissors: ScissorsIcon,
-  'scissors-line-dashed': ScissorsLineDashedIcon,
-  scooter: ScooterIcon,
-  search: SearchIcon,
-  send: SendIcon,
-  server: ServerIcon,
-  'settings-2': Settings2Icon,
-  shapes: ShapesIcon,
-  'share-2': Share2Icon,
-  shell: ShellIcon,
-  shield: ShieldIcon,
-  'shield-check': ShieldCheckIcon,
-  'shield-house': ShieldHouseIcon,
-  'shield-keyhole': ShieldKeyholeIcon,
-  'shield-plus': ShieldPlusIcon,
-  'shield-user': ShieldUserIcon,
-  ship: ShipIcon,
-  shirt: ShirtIcon,
-  'shopping-bag': ShoppingBagIcon,
-  'shopping-basket': ShoppingBasketIcon,
-  'shopping-cart': ShoppingCartIcon,
-  shovel: ShovelIcon,
-  'shower-head': ShowerHeadIcon,
-  sigma: SigmaIcon,
-  signpost: SignpostIcon,
-  'sliders-horizontal': SlidersHorizontalIcon,
-  smartphone: SmartphoneIcon,
-  'smartphone-charging': SmartphoneChargingIcon,
-  snowflake: SnowflakeIcon,
-  'soap-dispenser-droplet': SoapDispenserDropletIcon,
-  sofa: SofaIcon,
-  'solar-panel': SolarPanelIcon,
-  soup: SoupIcon,
-  sparkles: SparklesIcon,
-  speaker: SpeakerIcon,
-  spline: SplineIcon,
-  'sport-shoe': SportShoeIcon,
-  'spray-can': SprayCanIcon,
-  sprout: SproutIcon,
-  square: SquareIcon,
-  'square-code': SquareCodeIcon,
-  'square-pen': SquarePenIcon,
-  squirrel: SquirrelIcon,
-  star: StarIcon,
-  stethoscope: StethoscopeIcon,
-  'sticky-note': StickyNoteIcon,
-  store: StoreIcon,
-  sun: SunIcon,
-  sunset: SunsetIcon,
-  'swatch-book': SwatchBookIcon,
-  'swiss-franc': SwissFrancIcon,
-  swords: SwordsIcon,
-  syringe: SyringeIcon,
-  tablet: TabletIcon,
-  'tablet-smartphone': TabletSmartphoneIcon,
-  tablets: TabletsIcon,
-  tag: TagIcon,
-  tags: TagsIcon,
-  target: TargetIcon,
-  telescope: TelescopeIcon,
-  tent: TentIcon,
-  'tent-tree': TentTreeIcon,
-  terminal: TerminalIcon,
-  'text-align-center': TextAlignCenterIcon,
-  'text-align-end': TextAlignEndIcon,
-  'text-align-justify-center': TextAlignJustifyCenterIcon,
-  'text-align-start': TextAlignStartIcon,
-  theater: TheaterIcon,
-  thermometer: ThermometerIcon,
-  'thumbs-down': ThumbsDownIcon,
-  'thumbs-up': ThumbsUpIcon,
-  ticket: TicketIcon,
-  'ticket-percent': TicketPercentIcon,
-  tickets: TicketsIcon,
-  'tickets-plane': TicketsPlaneIcon,
-  timer: TimerIcon,
-  toilet: ToiletIcon,
-  toothbrush: ToothbrushIcon,
-  'toy-brick': ToyBrickIcon,
-  tractor: TractorIcon,
-  'traffic-cone': TrafficConeIcon,
-  'train-front': TrainFrontIcon,
-  'tram-front': TramFrontIcon,
-  trash: TrashIcon,
-  'tree-deciduous': TreeDeciduousIcon,
-  'tree-palm': TreePalmIcon,
-  'tree-pine': TreePineIcon,
-  trees: TreesIcon,
-  'trending-down': TrendingDownIcon,
-  'trending-up': TrendingUpIcon,
-  triangle: TriangleIcon,
-  trophy: TrophyIcon,
-  truck: TruckIcon,
-  'truck-electric': TruckElectricIcon,
-  'tube-lotion': TubeLotionIcon,
-  'turkish-lira': TurkishLiraIcon,
-  turtle: TurtleIcon,
-  tv: TvIcon,
-  'tv-minimal-play': TvMinimalPlayIcon,
-  type: TypeIcon,
-  umbrella: UmbrellaIcon,
-  university: UniversityIcon,
-  user: UserIcon,
-  'user-round': UserRoundIcon,
-  'user-search': UserSearchIcon,
-  users: UsersIcon,
-  'users-round': UsersRoundIcon,
-  utensils: UtensilsIcon,
-  'utensils-crossed': UtensilsCrossedIcon,
-  van: VanIcon,
-  vault: VaultIcon,
-  video: VideoIcon,
-  volleyball: VolleyballIcon,
-  'volume-2': Volume2Icon,
-  wallet: WalletIcon,
-  'wallet-cards': WalletCardsIcon,
-  'wallet-minimal': WalletMinimalIcon,
-  'wand-sparkles': WandSparklesIcon,
-  'washing-machine': WashingMachineIcon,
-  watch: WatchIcon,
-  'waves-horizontal': WavesHorizontalIcon,
-  'waves-ladder': WavesLadderIcon,
-  webcam: WebcamIcon,
-  weight: WeightIcon,
-  wheat: WheatIcon,
-  whistle: WhistleIcon,
-  wifi: WifiIcon,
-  wind: WindIcon,
-  wine: WineIcon,
-  workflow: WorkflowIcon,
-  wrench: WrenchIcon,
-  zap: ZapIcon,
-} as const satisfies Record<string, LucideIcon>;
+/**
+ * Every glyph an item icon can resolve to, by Lucide name: its module, loaded the first time the glyph is drawn (a
+ * cold start used to evaluate all of them before the first frame). Metro bundles each `require`d module; `require`
+ * runs it on the first call.
+ */
+const ITEM_GLYPH_MODULES = {
+  accessibility: () => require('lucide-react-native/icons/accessibility'),
+  activity: () => require('lucide-react-native/icons/activity'),
+  'air-vent': () => require('lucide-react-native/icons/air-vent'),
+  'alarm-clock': () => require('lucide-react-native/icons/alarm-clock'),
+  ambulance: () => require('lucide-react-native/icons/ambulance'),
+  anchor: () => require('lucide-react-native/icons/anchor'),
+  antenna: () => require('lucide-react-native/icons/antenna'),
+  'app-window': () => require('lucide-react-native/icons/app-window'),
+  apple: () => require('lucide-react-native/icons/apple'),
+  archive: () => require('lucide-react-native/icons/archive'),
+  armchair: () => require('lucide-react-native/icons/armchair'),
+  'arrow-left-right': () => require('lucide-react-native/icons/arrow-left-right'),
+  atom: () => require('lucide-react-native/icons/atom'),
+  'audio-lines': () => require('lucide-react-native/icons/audio-lines'),
+  award: () => require('lucide-react-native/icons/award'),
+  baby: () => require('lucide-react-native/icons/baby'),
+  backpack: () => require('lucide-react-native/icons/backpack'),
+  'badge-check': () => require('lucide-react-native/icons/badge-check'),
+  'badge-dollar-sign': () => require('lucide-react-native/icons/badge-dollar-sign'),
+  'badge-percent': () => require('lucide-react-native/icons/badge-percent'),
+  'baggage-claim': () => require('lucide-react-native/icons/baggage-claim'),
+  balloon: () => require('lucide-react-native/icons/balloon'),
+  banana: () => require('lucide-react-native/icons/banana'),
+  bandage: () => require('lucide-react-native/icons/bandage'),
+  'bangladeshi-taka': () => require('lucide-react-native/icons/bangladeshi-taka'),
+  banknote: () => require('lucide-react-native/icons/banknote'),
+  'banknote-arrow-down': () => require('lucide-react-native/icons/banknote-arrow-down'),
+  'banknote-arrow-up': () => require('lucide-react-native/icons/banknote-arrow-up'),
+  barcode: () => require('lucide-react-native/icons/barcode'),
+  bath: () => require('lucide-react-native/icons/bath'),
+  'battery-charging': () => require('lucide-react-native/icons/battery-charging'),
+  'battery-full': () => require('lucide-react-native/icons/battery-full'),
+  'battery-medium': () => require('lucide-react-native/icons/battery-medium'),
+  bed: () => require('lucide-react-native/icons/bed'),
+  'bed-double': () => require('lucide-react-native/icons/bed-double'),
+  beef: () => require('lucide-react-native/icons/beef'),
+  beer: () => require('lucide-react-native/icons/beer'),
+  bell: () => require('lucide-react-native/icons/bell'),
+  'biceps-flexed': () => require('lucide-react-native/icons/biceps-flexed'),
+  bike: () => require('lucide-react-native/icons/bike'),
+  binoculars: () => require('lucide-react-native/icons/binoculars'),
+  bird: () => require('lucide-react-native/icons/bird'),
+  birdhouse: () => require('lucide-react-native/icons/birdhouse'),
+  bitcoin: () => require('lucide-react-native/icons/bitcoin'),
+  blocks: () => require('lucide-react-native/icons/blocks'),
+  bluetooth: () => require('lucide-react-native/icons/bluetooth'),
+  bone: () => require('lucide-react-native/icons/bone'),
+  book: () => require('lucide-react-native/icons/book'),
+  'book-heart': () => require('lucide-react-native/icons/book-heart'),
+  'book-open': () => require('lucide-react-native/icons/book-open'),
+  bookmark: () => require('lucide-react-native/icons/bookmark'),
+  'boom-box': () => require('lucide-react-native/icons/boom-box'),
+  bot: () => require('lucide-react-native/icons/bot'),
+  box: () => require('lucide-react-native/icons/box'),
+  braces: () => require('lucide-react-native/icons/braces'),
+  brain: () => require('lucide-react-native/icons/brain'),
+  briefcase: () => require('lucide-react-native/icons/briefcase'),
+  'briefcase-business': () => require('lucide-react-native/icons/briefcase-business'),
+  'briefcase-medical': () => require('lucide-react-native/icons/briefcase-medical'),
+  broccoli: () => require('lucide-react-native/icons/broccoli'),
+  broom: () => require('lucide-react-native/icons/broom'),
+  brush: () => require('lucide-react-native/icons/brush'),
+  'brush-cleaning': () => require('lucide-react-native/icons/brush-cleaning'),
+  bug: () => require('lucide-react-native/icons/bug'),
+  building: () => require('lucide-react-native/icons/building'),
+  'building-complex': () => require('lucide-react-native/icons/building-complex'),
+  bus: () => require('lucide-react-native/icons/bus'),
+  'bus-front': () => require('lucide-react-native/icons/bus-front'),
+  cake: () => require('lucide-react-native/icons/cake'),
+  'cake-slice': () => require('lucide-react-native/icons/cake-slice'),
+  calculator: () => require('lucide-react-native/icons/calculator'),
+  calendar: () => require('lucide-react-native/icons/calendar'),
+  'calendar-check': () => require('lucide-react-native/icons/calendar-check'),
+  'calendar-days': () => require('lucide-react-native/icons/calendar-days'),
+  'calendar-heart': () => require('lucide-react-native/icons/calendar-heart'),
+  'calendar-sync': () => require('lucide-react-native/icons/calendar-sync'),
+  camera: () => require('lucide-react-native/icons/camera'),
+  candy: () => require('lucide-react-native/icons/candy'),
+  'candy-cane': () => require('lucide-react-native/icons/candy-cane'),
+  captions: () => require('lucide-react-native/icons/captions'),
+  car: () => require('lucide-react-native/icons/car'),
+  'car-battery': () => require('lucide-react-native/icons/car-battery'),
+  'car-front': () => require('lucide-react-native/icons/car-front'),
+  'car-taxi-front': () => require('lucide-react-native/icons/car-taxi-front'),
+  caravan: () => require('lucide-react-native/icons/caravan'),
+  carrot: () => require('lucide-react-native/icons/carrot'),
+  cast: () => require('lucide-react-native/icons/cast'),
+  castle: () => require('lucide-react-native/icons/castle'),
+  cat: () => require('lucide-react-native/icons/cat'),
+  'chart-bar': () => require('lucide-react-native/icons/chart-bar'),
+  'chart-candlestick': () => require('lucide-react-native/icons/chart-candlestick'),
+  'chart-column': () => require('lucide-react-native/icons/chart-column'),
+  'chart-line': () => require('lucide-react-native/icons/chart-line'),
+  'chart-no-axes-column-increasing': () => require('lucide-react-native/icons/chart-no-axes-column-increasing'),
+  'chart-pie': () => require('lucide-react-native/icons/chart-pie'),
+  'chef-hat': () => require('lucide-react-native/icons/chef-hat'),
+  'chess-knight': () => require('lucide-react-native/icons/chess-knight'),
+  church: () => require('lucide-react-native/icons/church'),
+  cigarette: () => require('lucide-react-native/icons/cigarette'),
+  circle: () => require('lucide-react-native/icons/circle'),
+  'circle-dollar-sign': () => require('lucide-react-native/icons/circle-dollar-sign'),
+  'circle-parking': () => require('lucide-react-native/icons/circle-parking'),
+  'circle-play': () => require('lucide-react-native/icons/circle-play'),
+  citrus: () => require('lucide-react-native/icons/citrus'),
+  clapperboard: () => require('lucide-react-native/icons/clapperboard'),
+  clipboard: () => require('lucide-react-native/icons/clipboard'),
+  'clipboard-list': () => require('lucide-react-native/icons/clipboard-list'),
+  clock: () => require('lucide-react-native/icons/clock'),
+  cloud: () => require('lucide-react-native/icons/cloud'),
+  'cloud-lightning': () => require('lucide-react-native/icons/cloud-lightning'),
+  'cloud-rain': () => require('lucide-react-native/icons/cloud-rain'),
+  'cloud-snow': () => require('lucide-react-native/icons/cloud-snow'),
+  'cloud-sun': () => require('lucide-react-native/icons/cloud-sun'),
+  clover: () => require('lucide-react-native/icons/clover'),
+  code: () => require('lucide-react-native/icons/code'),
+  'code-xml': () => require('lucide-react-native/icons/code-xml'),
+  coffee: () => require('lucide-react-native/icons/coffee'),
+  cog: () => require('lucide-react-native/icons/cog'),
+  coins: () => require('lucide-react-native/icons/coins'),
+  compass: () => require('lucide-react-native/icons/compass'),
+  component: () => require('lucide-react-native/icons/component'),
+  'concierge-bell': () => require('lucide-react-native/icons/concierge-bell'),
+  construction: () => require('lucide-react-native/icons/construction'),
+  contact: () => require('lucide-react-native/icons/contact'),
+  cookie: () => require('lucide-react-native/icons/cookie'),
+  'cooking-pot': () => require('lucide-react-native/icons/cooking-pot'),
+  cpu: () => require('lucide-react-native/icons/cpu'),
+  'credit-card': () => require('lucide-react-native/icons/credit-card'),
+  'credit-card-check': () => require('lucide-react-native/icons/credit-card-check'),
+  'credit-card-minus': () => require('lucide-react-native/icons/credit-card-minus'),
+  'credit-card-plus': () => require('lucide-react-native/icons/credit-card-plus'),
+  'credit-card-reader': () => require('lucide-react-native/icons/credit-card-reader'),
+  croissant: () => require('lucide-react-native/icons/croissant'),
+  cross: () => require('lucide-react-native/icons/cross'),
+  crown: () => require('lucide-react-native/icons/crown'),
+  'cup-soda': () => require('lucide-react-native/icons/cup-soda'),
+  cupcake: () => require('lucide-react-native/icons/cupcake'),
+  currency: () => require('lucide-react-native/icons/currency'),
+  database: () => require('lucide-react-native/icons/database'),
+  dessert: () => require('lucide-react-native/icons/dessert'),
+  diamond: () => require('lucide-react-native/icons/diamond'),
+  dices: () => require('lucide-react-native/icons/dices'),
+  'disc-3': () => require('lucide-react-native/icons/disc-3'),
+  dna: () => require('lucide-react-native/icons/dna'),
+  dog: () => require('lucide-react-native/icons/dog'),
+  'dollar-sign': () => require('lucide-react-native/icons/dollar-sign'),
+  donut: () => require('lucide-react-native/icons/donut'),
+  'door-open': () => require('lucide-react-native/icons/door-open'),
+  drama: () => require('lucide-react-native/icons/drama'),
+  drill: () => require('lucide-react-native/icons/drill'),
+  droplet: () => require('lucide-react-native/icons/droplet'),
+  droplets: () => require('lucide-react-native/icons/droplets'),
+  drum: () => require('lucide-react-native/icons/drum'),
+  drumstick: () => require('lucide-react-native/icons/drumstick'),
+  dumbbell: () => require('lucide-react-native/icons/dumbbell'),
+  earth: () => require('lucide-react-native/icons/earth'),
+  egg: () => require('lucide-react-native/icons/egg'),
+  'egg-fried': () => require('lucide-react-native/icons/egg-fried'),
+  'eighth-notes': () => require('lucide-react-native/icons/eighth-notes'),
+  euro: () => require('lucide-react-native/icons/euro'),
+  'ev-charger': () => require('lucide-react-native/icons/ev-charger'),
+  eye: () => require('lucide-react-native/icons/eye'),
+  'face-grinning': () => require('lucide-react-native/icons/face-grinning'),
+  'face-neutral': () => require('lucide-react-native/icons/face-neutral'),
+  'face-slightly-frowning': () => require('lucide-react-native/icons/face-slightly-frowning'),
+  'face-slightly-smiling': () => require('lucide-react-native/icons/face-slightly-smiling'),
+  factory: () => require('lucide-react-native/icons/factory'),
+  fan: () => require('lucide-react-native/icons/fan'),
+  feather: () => require('lucide-react-native/icons/feather'),
+  'ferris-wheel': () => require('lucide-react-native/icons/ferris-wheel'),
+  'file-spreadsheet': () => require('lucide-react-native/icons/file-spreadsheet'),
+  'file-text': () => require('lucide-react-native/icons/file-text'),
+  film: () => require('lucide-react-native/icons/film'),
+  'fingerprint-pattern': () => require('lucide-react-native/icons/fingerprint-pattern'),
+  fish: () => require('lucide-react-native/icons/fish'),
+  'fish-symbol': () => require('lucide-react-native/icons/fish-symbol'),
+  'fishing-rod': () => require('lucide-react-native/icons/fishing-rod'),
+  flag: () => require('lucide-react-native/icons/flag'),
+  flame: () => require('lucide-react-native/icons/flame'),
+  'flask-conical': () => require('lucide-react-native/icons/flask-conical'),
+  flower: () => require('lucide-react-native/icons/flower'),
+  'flower-2': () => require('lucide-react-native/icons/flower-2'),
+  folder: () => require('lucide-react-native/icons/folder'),
+  'folder-heart': () => require('lucide-react-native/icons/folder-heart'),
+  'folder-sync': () => require('lucide-react-native/icons/folder-sync'),
+  footprints: () => require('lucide-react-native/icons/footprints'),
+  frame: () => require('lucide-react-native/icons/frame'),
+  fuel: () => require('lucide-react-native/icons/fuel'),
+  gamepad: () => require('lucide-react-native/icons/gamepad'),
+  'gamepad-2': () => require('lucide-react-native/icons/gamepad-2'),
+  'gamepad-directional': () => require('lucide-react-native/icons/gamepad-directional'),
+  gauge: () => require('lucide-react-native/icons/gauge'),
+  gavel: () => require('lucide-react-native/icons/gavel'),
+  gem: () => require('lucide-react-native/icons/gem'),
+  ghost: () => require('lucide-react-native/icons/ghost'),
+  gift: () => require('lucide-react-native/icons/gift'),
+  'glass-water': () => require('lucide-react-native/icons/glass-water'),
+  glasses: () => require('lucide-react-native/icons/glasses'),
+  globe: () => require('lucide-react-native/icons/globe'),
+  goal: () => require('lucide-react-native/icons/goal'),
+  'graduation-cap': () => require('lucide-react-native/icons/graduation-cap'),
+  groceries: () => require('lucide-react-native/icons/groceries'),
+  guitar: () => require('lucide-react-native/icons/guitar'),
+  hamburger: () => require('lucide-react-native/icons/hamburger'),
+  hammer: () => require('lucide-react-native/icons/hammer'),
+  'hand-coins': () => require('lucide-react-native/icons/hand-coins'),
+  'hand-heart': () => require('lucide-react-native/icons/hand-heart'),
+  'hand-helping': () => require('lucide-react-native/icons/hand-helping'),
+  'hand-platter': () => require('lucide-react-native/icons/hand-platter'),
+  handbag: () => require('lucide-react-native/icons/handbag'),
+  handshake: () => require('lucide-react-native/icons/handshake'),
+  'hard-drive': () => require('lucide-react-native/icons/hard-drive'),
+  'hard-hat': () => require('lucide-react-native/icons/hard-hat'),
+  hash: () => require('lucide-react-native/icons/hash'),
+  'hat-glasses': () => require('lucide-react-native/icons/hat-glasses'),
+  headphones: () => require('lucide-react-native/icons/headphones'),
+  headset: () => require('lucide-react-native/icons/headset'),
+  heart: () => require('lucide-react-native/icons/heart'),
+  'heart-handshake': () => require('lucide-react-native/icons/heart-handshake'),
+  'heart-plus': () => require('lucide-react-native/icons/heart-plus'),
+  'heart-pulse': () => require('lucide-react-native/icons/heart-pulse'),
+  heater: () => require('lucide-react-native/icons/heater'),
+  helicopter: () => require('lucide-react-native/icons/helicopter'),
+  hexagon: () => require('lucide-react-native/icons/hexagon'),
+  'hiking-stick': () => require('lucide-react-native/icons/hiking-stick'),
+  hospital: () => require('lucide-react-native/icons/hospital'),
+  hotel: () => require('lucide-react-native/icons/hotel'),
+  hourglass: () => require('lucide-react-native/icons/hourglass'),
+  house: () => require('lucide-react-native/icons/house'),
+  'house-heart': () => require('lucide-react-native/icons/house-heart'),
+  'house-wifi': () => require('lucide-react-native/icons/house-wifi'),
+  houses: () => require('lucide-react-native/icons/houses'),
+  'ice-cream-cone': () => require('lucide-react-native/icons/ice-cream-cone'),
+  'id-card': () => require('lucide-react-native/icons/id-card'),
+  image: () => require('lucide-react-native/icons/image'),
+  inbox: () => require('lucide-react-native/icons/inbox'),
+  'indian-rupee': () => require('lucide-react-native/icons/indian-rupee'),
+  infinity: () => require('lucide-react-native/icons/infinity'),
+  'iv-bag': () => require('lucide-react-native/icons/iv-bag'),
+  'japanese-yen': () => require('lucide-react-native/icons/japanese-yen'),
+  joystick: () => require('lucide-react-native/icons/joystick'),
+  kanban: () => require('lucide-react-native/icons/kanban'),
+  kayak: () => require('lucide-react-native/icons/kayak'),
+  'kazakh-tenge': () => require('lucide-react-native/icons/kazakh-tenge'),
+  key: () => require('lucide-react-native/icons/key'),
+  'key-round': () => require('lucide-react-native/icons/key-round'),
+  keyboard: () => require('lucide-react-native/icons/keyboard'),
+  lamp: () => require('lucide-react-native/icons/lamp'),
+  'lamp-desk': () => require('lucide-react-native/icons/lamp-desk'),
+  landmark: () => require('lucide-react-native/icons/landmark'),
+  languages: () => require('lucide-react-native/icons/languages'),
+  laptop: () => require('lucide-react-native/icons/laptop'),
+  layers: () => require('lucide-react-native/icons/layers'),
+  'layout-grid': () => require('lucide-react-native/icons/layout-grid'),
+  'layout-template': () => require('lucide-react-native/icons/layout-template'),
+  leaf: () => require('lucide-react-native/icons/leaf'),
+  'leafy-green': () => require('lucide-react-native/icons/leafy-green'),
+  library: () => require('lucide-react-native/icons/library'),
+  'life-buoy': () => require('lucide-react-native/icons/life-buoy'),
+  lightbulb: () => require('lucide-react-native/icons/lightbulb'),
+  link: () => require('lucide-react-native/icons/link'),
+  'link-2': () => require('lucide-react-native/icons/link-2'),
+  'list-todo': () => require('lucide-react-native/icons/list-todo'),
+  lock: () => require('lucide-react-native/icons/lock'),
+  luggage: () => require('lucide-react-native/icons/luggage'),
+  mail: () => require('lucide-react-native/icons/mail'),
+  'mail-open': () => require('lucide-react-native/icons/mail-open'),
+  'mail-pen': () => require('lucide-react-native/icons/mail-pen'),
+  'mail-search': () => require('lucide-react-native/icons/mail-search'),
+  mailbox: () => require('lucide-react-native/icons/mailbox'),
+  map: () => require('lucide-react-native/icons/map'),
+  'map-pin': () => require('lucide-react-native/icons/map-pin'),
+  'map-pin-search': () => require('lucide-react-native/icons/map-pin-search'),
+  'map-pinned': () => require('lucide-react-native/icons/map-pinned'),
+  martini: () => require('lucide-react-native/icons/martini'),
+  medal: () => require('lucide-react-native/icons/medal'),
+  megaphone: () => require('lucide-react-native/icons/megaphone'),
+  'message-circle': () => require('lucide-react-native/icons/message-circle'),
+  'message-circle-heart': () => require('lucide-react-native/icons/message-circle-heart'),
+  'message-circle-more': () => require('lucide-react-native/icons/message-circle-more'),
+  'message-square-dot': () => require('lucide-react-native/icons/message-square-dot'),
+  'message-square-more': () => require('lucide-react-native/icons/message-square-more'),
+  'message-square-text': () => require('lucide-react-native/icons/message-square-text'),
+  'messages-square': () => require('lucide-react-native/icons/messages-square'),
+  mic: () => require('lucide-react-native/icons/mic'),
+  'mic-vocal': () => require('lucide-react-native/icons/mic-vocal'),
+  microchip: () => require('lucide-react-native/icons/microchip'),
+  microscope: () => require('lucide-react-native/icons/microscope'),
+  microwave: () => require('lucide-react-native/icons/microwave'),
+  milk: () => require('lucide-react-native/icons/milk'),
+  'mirror-round': () => require('lucide-react-native/icons/mirror-round'),
+  monitor: () => require('lucide-react-native/icons/monitor'),
+  'monitor-play': () => require('lucide-react-native/icons/monitor-play'),
+  'monitor-smartphone': () => require('lucide-react-native/icons/monitor-smartphone'),
+  moon: () => require('lucide-react-native/icons/moon'),
+  mosque: () => require('lucide-react-native/icons/mosque'),
+  motorbike: () => require('lucide-react-native/icons/motorbike'),
+  mountain: () => require('lucide-react-native/icons/mountain'),
+  'mountain-snow': () => require('lucide-react-native/icons/mountain-snow'),
+  mouse: () => require('lucide-react-native/icons/mouse'),
+  network: () => require('lucide-react-native/icons/network'),
+  newspaper: () => require('lucide-react-native/icons/newspaper'),
+  notebook: () => require('lucide-react-native/icons/notebook'),
+  'notebook-pen': () => require('lucide-react-native/icons/notebook-pen'),
+  'notebook-tabs': () => require('lucide-react-native/icons/notebook-tabs'),
+  omega: () => require('lucide-react-native/icons/omega'),
+  origami: () => require('lucide-react-native/icons/origami'),
+  package: () => require('lucide-react-native/icons/package'),
+  'package-check': () => require('lucide-react-native/icons/package-check'),
+  'package-open': () => require('lucide-react-native/icons/package-open'),
+  'paint-bucket': () => require('lucide-react-native/icons/paint-bucket'),
+  'paint-roller': () => require('lucide-react-native/icons/paint-roller'),
+  palette: () => require('lucide-react-native/icons/palette'),
+  panda: () => require('lucide-react-native/icons/panda'),
+  'paper-bag': () => require('lucide-react-native/icons/paper-bag'),
+  paperclip: () => require('lucide-react-native/icons/paperclip'),
+  'parking-meter': () => require('lucide-react-native/icons/parking-meter'),
+  'party-popper': () => require('lucide-react-native/icons/party-popper'),
+  'paw-print': () => require('lucide-react-native/icons/paw-print'),
+  pen: () => require('lucide-react-native/icons/pen'),
+  'pen-tool': () => require('lucide-react-native/icons/pen-tool'),
+  pencil: () => require('lucide-react-native/icons/pencil'),
+  'pencil-ruler': () => require('lucide-react-native/icons/pencil-ruler'),
+  percent: () => require('lucide-react-native/icons/percent'),
+  'perfume-bottle': () => require('lucide-react-native/icons/perfume-bottle'),
+  'person-standing': () => require('lucide-react-native/icons/person-standing'),
+  'philippine-peso': () => require('lucide-react-native/icons/philippine-peso'),
+  phone: () => require('lucide-react-native/icons/phone'),
+  'phone-call': () => require('lucide-react-native/icons/phone-call'),
+  piano: () => require('lucide-react-native/icons/piano'),
+  'piggy-bank': () => require('lucide-react-native/icons/piggy-bank'),
+  pill: () => require('lucide-react-native/icons/pill'),
+  'pill-bottle': () => require('lucide-react-native/icons/pill-bottle'),
+  pin: () => require('lucide-react-native/icons/pin'),
+  pizza: () => require('lucide-react-native/icons/pizza'),
+  plane: () => require('lucide-react-native/icons/plane'),
+  'plane-landing': () => require('lucide-react-native/icons/plane-landing'),
+  'plane-takeoff': () => require('lucide-react-native/icons/plane-takeoff'),
+  'plant-pot': () => require('lucide-react-native/icons/plant-pot'),
+  play: () => require('lucide-react-native/icons/play'),
+  'playing-cards': () => require('lucide-react-native/icons/playing-cards'),
+  plug: () => require('lucide-react-native/icons/plug'),
+  'plug-zap': () => require('lucide-react-native/icons/plug-zap'),
+  podium: () => require('lucide-react-native/icons/podium'),
+  popcorn: () => require('lucide-react-native/icons/popcorn'),
+  'pound-sterling': () => require('lucide-react-native/icons/pound-sterling'),
+  power: () => require('lucide-react-native/icons/power'),
+  presentation: () => require('lucide-react-native/icons/presentation'),
+  printer: () => require('lucide-react-native/icons/printer'),
+  puzzle: () => require('lucide-react-native/icons/puzzle'),
+  'qr-code': () => require('lucide-react-native/icons/qr-code'),
+  rabbit: () => require('lucide-react-native/icons/rabbit'),
+  radar: () => require('lucide-react-native/icons/radar'),
+  radio: () => require('lucide-react-native/icons/radio'),
+  rainbow: () => require('lucide-react-native/icons/rainbow'),
+  receipt: () => require('lucide-react-native/icons/receipt'),
+  'receipt-cent': () => require('lucide-react-native/icons/receipt-cent'),
+  'receipt-euro': () => require('lucide-react-native/icons/receipt-euro'),
+  'receipt-text': () => require('lucide-react-native/icons/receipt-text'),
+  'rectangle-ellipsis': () => require('lucide-react-native/icons/rectangle-ellipsis'),
+  recycle: () => require('lucide-react-native/icons/recycle'),
+  'refresh-ccw': () => require('lucide-react-native/icons/refresh-ccw'),
+  refrigerator: () => require('lucide-react-native/icons/refrigerator'),
+  ribbon: () => require('lucide-react-native/icons/ribbon'),
+  road: () => require('lucide-react-native/icons/road'),
+  rocket: () => require('lucide-react-native/icons/rocket'),
+  'roller-coaster': () => require('lucide-react-native/icons/roller-coaster'),
+  rose: () => require('lucide-react-native/icons/rose'),
+  route: () => require('lucide-react-native/icons/route'),
+  router: () => require('lucide-react-native/icons/router'),
+  rss: () => require('lucide-react-native/icons/rss'),
+  'rugby-ball': () => require('lucide-react-native/icons/rugby-ball'),
+  'russian-ruble': () => require('lucide-react-native/icons/russian-ruble'),
+  sailboat: () => require('lucide-react-native/icons/sailboat'),
+  salad: () => require('lucide-react-native/icons/salad'),
+  sandwich: () => require('lucide-react-native/icons/sandwich'),
+  'satellite-dish': () => require('lucide-react-native/icons/satellite-dish'),
+  'saudi-riyal': () => require('lucide-react-native/icons/saudi-riyal'),
+  scale: () => require('lucide-react-native/icons/scale'),
+  'scan-barcode': () => require('lucide-react-native/icons/scan-barcode'),
+  school: () => require('lucide-react-native/icons/school'),
+  scissors: () => require('lucide-react-native/icons/scissors'),
+  'scissors-line-dashed': () => require('lucide-react-native/icons/scissors-line-dashed'),
+  scooter: () => require('lucide-react-native/icons/scooter'),
+  search: () => require('lucide-react-native/icons/search'),
+  send: () => require('lucide-react-native/icons/send'),
+  server: () => require('lucide-react-native/icons/server'),
+  'settings-2': () => require('lucide-react-native/icons/settings-2'),
+  shapes: () => require('lucide-react-native/icons/shapes'),
+  'share-2': () => require('lucide-react-native/icons/share-2'),
+  shell: () => require('lucide-react-native/icons/shell'),
+  shield: () => require('lucide-react-native/icons/shield'),
+  'shield-check': () => require('lucide-react-native/icons/shield-check'),
+  'shield-house': () => require('lucide-react-native/icons/shield-house'),
+  'shield-keyhole': () => require('lucide-react-native/icons/shield-keyhole'),
+  'shield-plus': () => require('lucide-react-native/icons/shield-plus'),
+  'shield-user': () => require('lucide-react-native/icons/shield-user'),
+  ship: () => require('lucide-react-native/icons/ship'),
+  shirt: () => require('lucide-react-native/icons/shirt'),
+  'shopping-bag': () => require('lucide-react-native/icons/shopping-bag'),
+  'shopping-basket': () => require('lucide-react-native/icons/shopping-basket'),
+  'shopping-cart': () => require('lucide-react-native/icons/shopping-cart'),
+  shovel: () => require('lucide-react-native/icons/shovel'),
+  'shower-head': () => require('lucide-react-native/icons/shower-head'),
+  sigma: () => require('lucide-react-native/icons/sigma'),
+  signpost: () => require('lucide-react-native/icons/signpost'),
+  'sliders-horizontal': () => require('lucide-react-native/icons/sliders-horizontal'),
+  smartphone: () => require('lucide-react-native/icons/smartphone'),
+  'smartphone-charging': () => require('lucide-react-native/icons/smartphone-charging'),
+  snowflake: () => require('lucide-react-native/icons/snowflake'),
+  'soap-dispenser-droplet': () => require('lucide-react-native/icons/soap-dispenser-droplet'),
+  sofa: () => require('lucide-react-native/icons/sofa'),
+  'solar-panel': () => require('lucide-react-native/icons/solar-panel'),
+  soup: () => require('lucide-react-native/icons/soup'),
+  sparkles: () => require('lucide-react-native/icons/sparkles'),
+  speaker: () => require('lucide-react-native/icons/speaker'),
+  spline: () => require('lucide-react-native/icons/spline'),
+  'sport-shoe': () => require('lucide-react-native/icons/sport-shoe'),
+  'spray-can': () => require('lucide-react-native/icons/spray-can'),
+  sprout: () => require('lucide-react-native/icons/sprout'),
+  square: () => require('lucide-react-native/icons/square'),
+  'square-code': () => require('lucide-react-native/icons/square-code'),
+  'square-pen': () => require('lucide-react-native/icons/square-pen'),
+  squirrel: () => require('lucide-react-native/icons/squirrel'),
+  star: () => require('lucide-react-native/icons/star'),
+  stethoscope: () => require('lucide-react-native/icons/stethoscope'),
+  'sticky-note': () => require('lucide-react-native/icons/sticky-note'),
+  store: () => require('lucide-react-native/icons/store'),
+  sun: () => require('lucide-react-native/icons/sun'),
+  sunset: () => require('lucide-react-native/icons/sunset'),
+  'swatch-book': () => require('lucide-react-native/icons/swatch-book'),
+  'swiss-franc': () => require('lucide-react-native/icons/swiss-franc'),
+  swords: () => require('lucide-react-native/icons/swords'),
+  syringe: () => require('lucide-react-native/icons/syringe'),
+  tablet: () => require('lucide-react-native/icons/tablet'),
+  'tablet-smartphone': () => require('lucide-react-native/icons/tablet-smartphone'),
+  tablets: () => require('lucide-react-native/icons/tablets'),
+  tag: () => require('lucide-react-native/icons/tag'),
+  tags: () => require('lucide-react-native/icons/tags'),
+  target: () => require('lucide-react-native/icons/target'),
+  telescope: () => require('lucide-react-native/icons/telescope'),
+  tent: () => require('lucide-react-native/icons/tent'),
+  'tent-tree': () => require('lucide-react-native/icons/tent-tree'),
+  terminal: () => require('lucide-react-native/icons/terminal'),
+  'text-align-center': () => require('lucide-react-native/icons/text-align-center'),
+  'text-align-end': () => require('lucide-react-native/icons/text-align-end'),
+  'text-align-justify-center': () => require('lucide-react-native/icons/text-align-justify-center'),
+  'text-align-start': () => require('lucide-react-native/icons/text-align-start'),
+  theater: () => require('lucide-react-native/icons/theater'),
+  thermometer: () => require('lucide-react-native/icons/thermometer'),
+  'thumbs-down': () => require('lucide-react-native/icons/thumbs-down'),
+  'thumbs-up': () => require('lucide-react-native/icons/thumbs-up'),
+  ticket: () => require('lucide-react-native/icons/ticket'),
+  'ticket-percent': () => require('lucide-react-native/icons/ticket-percent'),
+  tickets: () => require('lucide-react-native/icons/tickets'),
+  'tickets-plane': () => require('lucide-react-native/icons/tickets-plane'),
+  timer: () => require('lucide-react-native/icons/timer'),
+  toilet: () => require('lucide-react-native/icons/toilet'),
+  toothbrush: () => require('lucide-react-native/icons/toothbrush'),
+  'toy-brick': () => require('lucide-react-native/icons/toy-brick'),
+  tractor: () => require('lucide-react-native/icons/tractor'),
+  'traffic-cone': () => require('lucide-react-native/icons/traffic-cone'),
+  'train-front': () => require('lucide-react-native/icons/train-front'),
+  'tram-front': () => require('lucide-react-native/icons/tram-front'),
+  trash: () => require('lucide-react-native/icons/trash'),
+  'tree-deciduous': () => require('lucide-react-native/icons/tree-deciduous'),
+  'tree-palm': () => require('lucide-react-native/icons/tree-palm'),
+  'tree-pine': () => require('lucide-react-native/icons/tree-pine'),
+  trees: () => require('lucide-react-native/icons/trees'),
+  'trending-down': () => require('lucide-react-native/icons/trending-down'),
+  'trending-up': () => require('lucide-react-native/icons/trending-up'),
+  triangle: () => require('lucide-react-native/icons/triangle'),
+  trophy: () => require('lucide-react-native/icons/trophy'),
+  truck: () => require('lucide-react-native/icons/truck'),
+  'truck-electric': () => require('lucide-react-native/icons/truck-electric'),
+  'tube-lotion': () => require('lucide-react-native/icons/tube-lotion'),
+  'turkish-lira': () => require('lucide-react-native/icons/turkish-lira'),
+  turtle: () => require('lucide-react-native/icons/turtle'),
+  tv: () => require('lucide-react-native/icons/tv'),
+  'tv-minimal-play': () => require('lucide-react-native/icons/tv-minimal-play'),
+  type: () => require('lucide-react-native/icons/type'),
+  umbrella: () => require('lucide-react-native/icons/umbrella'),
+  university: () => require('lucide-react-native/icons/university'),
+  user: () => require('lucide-react-native/icons/user'),
+  'user-round': () => require('lucide-react-native/icons/user-round'),
+  'user-search': () => require('lucide-react-native/icons/user-search'),
+  users: () => require('lucide-react-native/icons/users'),
+  'users-round': () => require('lucide-react-native/icons/users-round'),
+  utensils: () => require('lucide-react-native/icons/utensils'),
+  'utensils-crossed': () => require('lucide-react-native/icons/utensils-crossed'),
+  van: () => require('lucide-react-native/icons/van'),
+  vault: () => require('lucide-react-native/icons/vault'),
+  video: () => require('lucide-react-native/icons/video'),
+  volleyball: () => require('lucide-react-native/icons/volleyball'),
+  'volume-2': () => require('lucide-react-native/icons/volume-2'),
+  wallet: () => require('lucide-react-native/icons/wallet'),
+  'wallet-cards': () => require('lucide-react-native/icons/wallet-cards'),
+  'wallet-minimal': () => require('lucide-react-native/icons/wallet-minimal'),
+  'wand-sparkles': () => require('lucide-react-native/icons/wand-sparkles'),
+  'washing-machine': () => require('lucide-react-native/icons/washing-machine'),
+  watch: () => require('lucide-react-native/icons/watch'),
+  'waves-horizontal': () => require('lucide-react-native/icons/waves-horizontal'),
+  'waves-ladder': () => require('lucide-react-native/icons/waves-ladder'),
+  webcam: () => require('lucide-react-native/icons/webcam'),
+  weight: () => require('lucide-react-native/icons/weight'),
+  wheat: () => require('lucide-react-native/icons/wheat'),
+  whistle: () => require('lucide-react-native/icons/whistle'),
+  wifi: () => require('lucide-react-native/icons/wifi'),
+  wind: () => require('lucide-react-native/icons/wind'),
+  wine: () => require('lucide-react-native/icons/wine'),
+  workflow: () => require('lucide-react-native/icons/workflow'),
+  wrench: () => require('lucide-react-native/icons/wrench'),
+  zap: () => require('lucide-react-native/icons/zap'),
+} satisfies Record<string, () => unknown>;
 
-export type ItemGlyphName = keyof typeof ITEM_GLYPHS;
+export type ItemGlyphName = keyof typeof ITEM_GLYPH_MODULES;
+
+/** Every glyph name (the picker's list, tests). */
+export const ITEM_GLYPH_NAMES = Object.keys(ITEM_GLYPH_MODULES) as readonly ItemGlyphName[];
+
+const loadedGlyphs = new Map<ItemGlyphName, LucideIcon>();
+
+/** The Lucide component of a glyph (its module runs on the first call). */
+export function itemGlyph(name: ItemGlyphName): LucideIcon {
+  let glyph = loadedGlyphs.get(name);
+  if (glyph == null) {
+    glyph = (ITEM_GLYPH_MODULES[name]() as { default: LucideIcon }).default;
+    loadedGlyphs.set(name, glyph);
+  }
+  return glyph;
+}
 
 /** Prefix of the Fern-only icon values: `lucide:<glyph>`. */
 export const LUCIDE_ICON_PREFIX = 'lucide:';
@@ -1450,7 +956,7 @@ export function itemGlyphName(iconName: string | null): ItemGlyphName | null {
   const name = iconName.replaceAll(' ', '').trim().toLowerCase();
   if (name.startsWith(LUCIDE_ICON_PREFIX)) {
     const glyph = name.slice(LUCIDE_ICON_PREFIX.length);
-    return has(ITEM_GLYPHS, glyph) ? glyph : null;
+    return has(ITEM_GLYPH_MODULES, glyph) ? glyph : null;
   }
   if (has(CUSTOM_ICON_GLYPHS, name)) return CUSTOM_ICON_GLYPHS[name]!;
   if (has(VUE_ICON_GLYPHS, name)) return VUE_ICON_GLYPHS[name]!;
@@ -1460,5 +966,5 @@ export function itemGlyphName(iconName: string | null): ItemGlyphName | null {
 /** The Lucide component of a stored icon value (see `itemGlyphName`), null when unknown. */
 export function itemIconGlyph(iconName: string | null): LucideIcon | null {
   const glyph = itemGlyphName(iconName);
-  return glyph == null ? null : ITEM_GLYPHS[glyph];
+  return glyph == null ? null : itemGlyph(glyph);
 }

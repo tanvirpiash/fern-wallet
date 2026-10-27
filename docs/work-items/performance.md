@@ -153,8 +153,10 @@ Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app mod
 - [ ] Splash fades for 400 ms with an accelerating curve → `SplashScreen.setOptions({ duration: 150 })`.
 - [ ] Fonts loaded at runtime gate the splash; `Manrope_400Regular` unused → embed via the `expo-font` plugin, drop
       `useFonts` and the 400 weight.
-- [ ] 513 item-icon modules evaluated at the root (`itemIcons.ts:13-527`, via the `@fern/fern/ui` barrel) → lazy
-      `require` per glyph; `ALL_ICON_ITEMS` computed on first use.
+- [x] **Item icons load on first draw**: `ITEM_GLYPH_MODULES` maps each glyph to `() => require(…)` (Metro bundles
+      every listed module and runs it on the call; cached per glyph); tests turn those requires into static imports
+      (vitest plugin: the react-native-svg stub). The icon picker's rows are built when it first shows. Cold start:
+      559 → 97 Lucide modules evaluated, 131 → 61 ms (jitless); the export still bundles all 559.
 - [ ] Main imports backup / CSV / Drive / Google Sign-In / fflate via `homeActions.ts:10` → `settingsActions.ts`:
       move `switchTheme` to its own module; heavy actions via `await import()`.
 - [ ] Home data starts after the first frame and its loader awaits step by step → prefetch Home's query right after

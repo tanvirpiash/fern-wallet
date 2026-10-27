@@ -10,9 +10,10 @@ import { iconAsset } from '@fern/core/values';
 import { ICON_SECTIONS, iconLabel, searchIconSections } from '@fern/fern/components/data/icons';
 import { ItemIcon } from '@fern/fern/ui';
 import {
-  ITEM_GLYPHS,
+  ITEM_GLYPH_NAMES,
   CUSTOM_ICON_GLYPHS,
   VUE_ICON_GLYPHS,
+  itemGlyph,
   itemGlyphName,
   itemIconGlyph,
   LUCIDE_ICON_PREFIX,
@@ -35,16 +36,19 @@ const extras = pickerIcons.filter((icon) => icon.startsWith(LUCIDE_ICON_PREFIX))
 
 describe('item icon glyphs', () => {
   it('every glyph is the Lucide icon of its name', async () => {
-    for (const [name, component] of Object.entries(ITEM_GLYPHS)) {
+    expect(ITEM_GLYPH_NAMES).toHaveLength(513);
+    for (const name of ITEM_GLYPH_NAMES) {
       const module = (await import(`lucide-react-native/icons/${name}`)) as { default: unknown };
-      expect(component, name).toBe(module.default);
+      expect(itemGlyph(name), name).toBe(module.default);
+      // loaded once
+      expect(itemGlyph(name), name).toBe(itemGlyph(name));
     }
   });
 
   it('maps every classic icon name to its own glyph', () => {
     expect(CUSTOM_NAMES).toHaveLength(80);
     expect(Object.keys(CUSTOM_ICON_GLYPHS).sort()).toEqual([...CUSTOM_NAMES].sort());
-    for (const name of CUSTOM_NAMES) expect(itemIconGlyph(name), name).toBe(ITEM_GLYPHS[CUSTOM_ICON_GLYPHS[name]!]);
+    for (const name of CUSTOM_NAMES) expect(itemIconGlyph(name), name).toBe(itemGlyph(CUSTOM_ICON_GLYPHS[name]!));
     expect(new Set(Object.values(CUSTOM_ICON_GLYPHS)).size).toBe(80);
     for (const [a, b] of [
       ['food2', 'fooddrink'],
@@ -104,7 +108,7 @@ describe('icon picker sections', () => {
     for (const name of customValues) expect(name).not.toContain(':');
     for (const icon of extras) {
       expect(icon).toMatch(/^lucide:[a-z0-9]+(-[a-z0-9]+)*$/);
-      expect(Object.hasOwn(ITEM_GLYPHS, icon.slice(LUCIDE_ICON_PREFIX.length)), icon).toBe(true);
+      expect(ITEM_GLYPH_NAMES, icon).toContain(icon.slice(LUCIDE_ICON_PREFIX.length));
       // stored as picked (Kotlin `IconAsset` rules: trimmed, lower case, no spaces)
       expect(iconAsset(icon)).toBe(icon);
     }
