@@ -104,8 +104,10 @@ heights), and counted View / Text renders. Home this month: 457 items, 99 cells 
       category / account / budget / loan / planned cards and the Categories / Exchange rates search header — with
       `strictMode` and shared data their cells already skip unless their item changed (the compiler keeps the list
       items while the data is the same).
-- [ ] **Default windowing on history lists** (`transactions.tsx:646`: windowSize 21 → keeps mounting batches after
-      first paint): `windowSize` ~7–9, `initialNumToRender` ~8, `maxToRenderPerBatch` ~5–8.
+- [x] **History list windowing** (`TransactionHistoryList`: Home, Transactions, Search, Report): `windowSize` 21 → 9
+      (4 screens ahead instead of 10), `maxToRenderPerBatch` 10 → 8; `initialNumToRender` stays 10 (8 rows of 76 dp
+      don't fill a list-only screen on the first frame). Home: filling the window 143 → 50 ms render, 99 → 43 cells
+      mounted; one edit 9 → 6 ms. Blank space during a very fast fling: check on the device.
 - [ ] Pickers render every row in a ScrollView (`pickers.tsx:459,555`, `tags.tsx:106`; the category picker opens
       during the amount flow) → FlatList like `CurrencyPicker`, `useDeferredValue` on the query; IconPicker search
       deferred; per-row `accounts.find` / `categories.find` → Maps (`transactions.tsx:196-198`).

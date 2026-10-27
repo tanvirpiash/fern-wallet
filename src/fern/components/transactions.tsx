@@ -672,6 +672,10 @@ export function TransactionHistoryList({
         )
       }
       keyboardShouldPersistTaps="handled"
+      // the default window (21 screens: 10 below the first one at the top) kept mounting rows in batches long after
+      // the first paint; 9 keeps 4 screens ahead. The first render still fills a list-only screen (10 rows).
+      windowSize={9}
+      maxToRenderPerBatch={8}
       {...flatListProps}
       contentContainerStyle={[
         { paddingHorizontal: space.gutter, paddingBottom: bottomInset ?? space.fabClearance },
