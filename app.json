@@ -85,7 +85,8 @@
         {
           "sitemap": false
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "reactCompiler": true

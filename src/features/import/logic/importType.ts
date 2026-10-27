@@ -2,7 +2,10 @@
  * The apps a CSV / backup file can come from (Kotlin `ImportType`), in the Kotlin order (the list shows them so).
  * The values are the Kotlin enum names (UI keys only, never stored).
  */
-import type { ImageSourcePropType } from 'react-native';
+import type { ImageProps } from 'expo-image';
+
+/** a bundled logo (`require('….png')`) */
+type Logo = NonNullable<ImageProps['source']>;
 
 export enum ImportType {
   ORIGINAL_APP = 'ORIGINAL_APP',
@@ -26,7 +29,7 @@ interface ImportTypeInfo {
   /** name in the "import from" list */
   readonly listName: string;
   /** null = no logo (the original app's isn't shipped): a neutral wallet glyph */
-  readonly logo: ImageSourcePropType | null;
+  readonly logo: Logo | null;
 }
 
 const INFO: Record<ImportType, ImportTypeInfo> = {
@@ -95,6 +98,6 @@ export function importTypeAppName(type: ImportType): string {
   return INFO[type].listName;
 }
 
-export function importTypeLogo(type: ImportType): ImageSourcePropType | null {
+export function importTypeLogo(type: ImportType): Logo | null {
   return INFO[type].logo;
 }

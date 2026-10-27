@@ -1,5 +1,5 @@
 /** Opening an import source's store page and the instructions' help links. */
-import { Linking } from 'react-native';
+import * as Linking from 'expo-linking';
 import { showToast } from '@fern/core/toast';
 
 /** The app's Play Store page (store app, else the web page). */

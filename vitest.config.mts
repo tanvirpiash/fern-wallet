@@ -72,6 +72,7 @@ export default defineConfig({
       { find: /^expo-file-system$/, replacement: stub('expo-file-system.ts') },
       { find: /^expo-application$/, replacement: stub('expo-application.ts') },
       { find: /^expo-linking$/, replacement: stub('expo-linking.ts') },
+      { find: /^expo-image$/, replacement: stub('expo-image.ts') },
       { find: /^expo-router$/, replacement: stub('expo-router.ts') },
       { find: /^expo-local-authentication$/, replacement: stub('expo-local-authentication.ts') },
       { find: /^expo-background-task$/, replacement: stub('expo-background-task.ts') },
