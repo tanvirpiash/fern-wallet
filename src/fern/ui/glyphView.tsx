@@ -36,3 +36,21 @@ export function NodeView({ children }: { children: ReactNode }): ReactNode {
     </RNHostView>
   );
 }
+
+/**
+ * React Native content inside a Compose slot that may hold its own controls (a row's trailing button): touches reach
+ * it. Compose views inside it (Fern buttons) are hosts of their own, which is fine here (`RNHostView` resets nesting).
+ */
+export function HostedContent({ children, hidden }: { children: ReactNode; hidden?: boolean }): ReactNode {
+  const { RNHostView } = composeViews();
+  return (
+    <RNHostView matchContents>
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center' }}
+        importantForAccessibility={hidden ? 'no-hide-descendants' : undefined}
+      >
+        {children}
+      </View>
+    </RNHostView>
+  );
+}

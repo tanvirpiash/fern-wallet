@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Category } from '@fern/features/categories/data/categories';
-import { Card, FText, ItemIcon, ListRow, MoneyText, useFern, type MoneyKind } from '@fern/fern/ui';
+import { Card, FText, ItemIcon, ListRow, MoneyText, moneySpoken, useFern, type MoneyKind } from '@fern/fern/ui';
 import { t } from '@fern/core/i18n';
 
 /** The monthly numbers of a `CategoryData` (pass the `CategoryData` itself). */
@@ -103,6 +103,12 @@ export function CategoryRow({
       subtitle={subtitle}
       leading={icon}
       trailing={amount}
+      // the month's balance is read with the row (Compose can't merge the amount view into it)
+      trailingLabel={
+        trailing == null && stats != null
+          ? moneySpoken(Math.abs(stats.monthlyBalance), currency, { kind: balanceKind(stats.monthlyBalance) })
+          : undefined
+      }
       selected={selected}
       onPress={onPress}
       onLongPress={onLongPress}

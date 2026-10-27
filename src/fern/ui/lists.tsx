@@ -30,6 +30,9 @@ import {
   type ColorRef,
   InTappable,
 } from './primitives';
+import { composeModifiers, composeTextStyle, composeViews } from './compose';
+import { HostedContent } from './glyphView';
+import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 import { tileRadius, type FernType } from './theme/tokens';
 
@@ -97,6 +100,19 @@ export function ItemIcon({
 // ---------------------------------------------------------------- MoneyText
 
 export type { MoneyKind } from './moneyText';
+
+/** What a screen reader says for an amount ("minus 12.50 USD"; "Hidden amount"), as `MoneyText` describes itself. */
+export function moneySpoken(
+  amount: number,
+  currency: string,
+  options: { kind?: MoneyKind; showSign?: boolean; compact?: boolean; hidden?: boolean } = {},
+): string {
+  if (options.hidden) return 'Hidden amount';
+  const kind = options.kind ?? 'neutral';
+  const showSign = options.showSign ?? (kind === 'income' || kind === 'expense');
+  const { sign, number } = moneyParts(amount, currency, { kind, showSign, compact: options.compact });
+  return `${sign === '−' ? 'minus ' : ''}${number} ${currency}`;
+}
 export type MoneySize = 'XL' | 'L' | 'M' | 'S';
 
 const MONEY_VARIANT: Record<MoneySize, FernType> = { XL: 'amountXL', L: 'amountL', M: 'amountM', S: 'amountS' };
@@ -156,7 +172,7 @@ export function MoneyText({
   return (
     <View
       accessible={!inRow}
-      accessibilityLabel={hidden ? 'Hidden amount' : `${sign === '−' ? 'minus ' : ''}${number} ${currency}`}
+      accessibilityLabel={moneySpoken(amount, currency, { kind, showSign: showSignProp, compact, hidden })}
       style={[
         {
           flexDirection: 'row',
@@ -201,6 +217,12 @@ export interface ListRowProps {
   trailing?: ReactNode;
   /** short value text on the right (settings values) */
   value?: string;
+  /**
+   * What the trailing content says (e.g. `moneySpoken(…)` of an amount): read with the row as one element. Compose
+   * can't merge the React Native trailing content into the row's description, so without it that content is read
+   * on its own (right for controls).
+   */
+  trailingLabel?: string;
   chevron?: boolean;
   destructive?: boolean;
   /**
@@ -218,6 +240,12 @@ export interface ListRowProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/**
+ * Material 3's list item (Expo UI, Compose): the title (one line by default, ending in "…") and subtitle in Manrope,
+ * React Native content leading (icon tile, item icon, avatar) and trailing (value, amount, controls, ✓ when selected,
+ * chevron). Pressing goes through the item; a switch / checkbox / radio row reports its role and state natively, a
+ * picker row its selection.
+ */
 export function ListRow({
   title,
   titleLines = 1,
@@ -226,6 +254,7 @@ export function ListRow({
   icon,
   trailing,
   value,
+  trailingLabel,
   chevron,
   destructive,
   selected,
@@ -236,69 +265,86 @@ export function ListRow({
   accessibilityState,
   style,
 }: ListRowProps): ReactNode {
-  const { colors, radius, space } = useFern();
-  // In a card the row is full-bleed (the card clips its corners); on its own it is rounded like a card, so the pressed
-  // ripple and the `selected` tint never paint square corners.
-  const inCard = use(CardContext);
-  const body = (
-    <>
-      {leading}
-      {icon && !leading && <IconTile icon={icon} tone={destructive ? 'danger' : 'neutral'} />}
-      <View style={{ flex: 1, gap: space.xxs }}>
-        <FText variant="bodyStrong" color={destructive ? 'danger' : 'text'} numberOfLines={titleLines}>
-          {title}
-        </FText>
-        {subtitle ? (
-          <FText variant="caption" color="textMuted" numberOfLines={2}>
-            {subtitle}
-          </FText>
-        ) : null}
-      </View>
-      {value != null && (
-        <FText variant="label" color="textMuted" numberOfLines={1} style={{ maxWidth: '40%' }}>
-          {value}
-        </FText>
-      )}
-      {trailing}
-      {selected && <Icon icon={Icons.Check} size={20} color="primary" strokeWidth={2.6} />}
-      {chevron && <Icon icon={Icons.ChevronRight} size={18} color="textSubtle" />}
-    </>
-  );
-  const rowStyle: StyleProp<ViewStyle> = [
-    {
-      minHeight: 60,
-      paddingHorizontal: space.l,
-      paddingVertical: space.m,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: space.m,
-      borderRadius: inCard ? 0 : radius.l,
-      opacity: disabled ? 0.45 : 1,
-    },
-    selected && { backgroundColor: colors.primarySoft },
-    style,
-  ];
-  const a11yState = selected != null ? { selected, ...accessibilityState } : accessibilityState;
-  if (onPress || onLongPress) {
-    return (
-      <Tappable
-        onPress={onPress}
-        onLongPress={onLongPress}
-        disabled={disabled}
-        scale={false}
-        accessibilityRole={accessibilityRole}
-        accessibilityState={a11yState}
-        style={rowStyle}
-      >
-        {body}
-      </Tappable>
-    );
-  }
-  // never flattened: the `selected` tint arrives later on a view that started without a background (Android dropped
-  // the rounded corners of such views → square highlight)
+  const { colors, type } = useFern();
+  const views = composeViews();
+  const m = composeModifiers();
+  const checked = accessibilityState?.checked ?? false;
+  const press = (): void => onPress?.();
+  const interaction =
+    disabled || (onPress == null && onLongPress == null)
+      ? []
+      : accessibilityRole === 'switch' || accessibilityRole === 'checkbox'
+        ? [m.toggleable(checked, press, { role: accessibilityRole })]
+        : accessibilityRole === 'radio'
+          ? [m.selectable(checked, press, 'radioButton')]
+          : selected != null
+            ? [m.selectable(selected, press)]
+            : onLongPress != null
+              ? [m.combinedClickable({ onClick: onPress, onLongClick: onLongPress })]
+              : [m.clickable(press)];
+  const lead = leading ?? (icon ? <IconTile icon={icon} tone={destructive ? 'danger' : 'neutral'} /> : null);
+  const hasTrailing = value != null || trailing != null || selected === true || chevron === true;
   return (
-    <View collapsable={false} style={rowStyle}>
-      {body}
+    <View style={[{ opacity: disabled ? 0.45 : 1 }, style]}>
+      <MaterialHost matchContents={{ vertical: true }}>
+        <views.ListItem
+          colors={{ containerColor: selected ? colors.primarySoft : 'transparent' }}
+          modifiers={[
+            m.fillMaxWidth(),
+            ...interaction,
+            // the row reads its whole content (batch 4): title, subtitle, value and the trailing content's words
+            ...(value != null || trailingLabel != null
+              ? [
+                  m.semantics({
+                    contentDescription: [title, subtitle, value, trailingLabel].filter((it) => it).join(', '),
+                  }),
+                ]
+              : []),
+          ]}
+        >
+          <views.ListItem.HeadlineContent>
+            <views.Text
+              maxLines={titleLines}
+              overflow="ellipsis"
+              color={destructive ? colors.danger : colors.text}
+              style={composeTextStyle(type.bodyStrong)}
+            >
+              {title}
+            </views.Text>
+          </views.ListItem.HeadlineContent>
+          {subtitle ? (
+            <views.ListItem.SupportingContent>
+              <views.Text
+                maxLines={2}
+                overflow="ellipsis"
+                color={colors.textMuted}
+                style={composeTextStyle(type.caption)}
+              >
+                {subtitle}
+              </views.Text>
+            </views.ListItem.SupportingContent>
+          ) : null}
+          {lead != null && (
+            <views.ListItem.LeadingContent>
+              <HostedContent>{lead}</HostedContent>
+            </views.ListItem.LeadingContent>
+          )}
+          {hasTrailing && (
+            <views.ListItem.TrailingContent>
+              <HostedContent hidden={trailingLabel != null}>
+                {value != null && (
+                  <FText variant="label" color="textMuted" numberOfLines={1}>
+                    {value}
+                  </FText>
+                )}
+                {trailing}
+                {selected && <Icon icon={Icons.Check} size={20} color="primary" strokeWidth={2.6} />}
+                {chevron && <Icon icon={Icons.ChevronRight} size={18} color="textSubtle" />}
+              </HostedContent>
+            </views.ListItem.TrailingContent>
+          )}
+        </views.ListItem>
+      </MaterialHost>
     </View>
   );
 }

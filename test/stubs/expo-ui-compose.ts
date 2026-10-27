@@ -66,6 +66,15 @@ export const RNHostView = host('RNHostView');
 export const Text = host('Text.Compose');
 export const TextButton = host('TextButton');
 export const Card = host('Card');
+export const OutlinedCard = host('OutlinedCard');
+export const HorizontalDivider = host('HorizontalDivider');
+export const ListItem = Object.assign(host('ListItem'), {
+  HeadlineContent: host('ListItem.HeadlineContent'),
+  SupportingContent: host('ListItem.SupportingContent'),
+  LeadingContent: host('ListItem.LeadingContent'),
+  TrailingContent: host('ListItem.TrailingContent'),
+  OverlineContent: host('ListItem.OverlineContent'),
+});
 export const Column = host('Column');
 export const BasicAlertDialog = host('BasicAlertDialog');
 export const AlertDialog = Object.assign(host('AlertDialog'), {

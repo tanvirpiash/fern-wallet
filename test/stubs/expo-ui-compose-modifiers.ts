@@ -14,3 +14,5 @@ export const defaultMinSize = modifier('defaultMinSize', 'options');
 export const semantics = modifier('semantics', 'params');
 export const clickable = modifier('clickable', 'handler', 'options');
 export const combinedClickable = modifier('combinedClickable', 'handler', 'options');
+export const selectable = modifier('selectable', 'selected', 'handler', 'role');
+export const toggleable = modifier('toggleable', 'value', 'handler', 'options');

@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Card, FText, Icon, Icons, ItemIcon, ListRow, MoneyText, useFern } from '@fern/fern/ui';
+import { Card, FText, Icon, Icons, ItemIcon, ListRow, MoneyText, moneySpoken, useFern } from '@fern/fern/ui';
 import type { Account } from '@fern/features/accounts/data/accounts';
 import type { AccountTabItem } from '@fern/features/accounts/logic/accountsTab';
 import { t } from '@fern/core/i18n';
@@ -150,6 +150,17 @@ export function AccountRow({
       subtitle={sub}
       leading={<ItemIcon iconName={account.icon ?? 'account'} color={account.color} />}
       trailing={right}
+      // the balance is read with the row (Compose can't merge the amount views into it)
+      trailingLabel={
+        trailing == null && balance != null
+          ? [
+              moneySpoken(balance, currency, { hidden: hideBalance }),
+              ...(currency !== baseCurrency && balanceBaseCurrency != null
+                ? [moneySpoken(balanceBaseCurrency, baseCurrency, { hidden: hideBalance })]
+                : []),
+            ].join(', ')
+          : undefined
+      }
       selected={selected}
       onPress={onPress}
       onLongPress={onLongPress}

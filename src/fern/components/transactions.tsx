@@ -427,7 +427,6 @@ export function DueSectionHeader({
       <Card
         tone={upcoming ? 'accent' : 'danger'}
         onPress={() => onExpandedChange(!expanded)}
-        scale={false}
         accessibilityLabel={`${title}, ${count}`}
         accessibilityState={{ expanded }}
         style={{
