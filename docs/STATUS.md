@@ -41,6 +41,9 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **Device builds come from GitHub Releases only (user, 2026-10-26):** the user installs only the release APKs, never
   CI artifacts or local builds; a device check of a change happens after it is released.
 - **Scope (user, 2026-10-26):** work only inside this folder and `kotlin-reference/`; temporary files in `scripts/tmp/`.
+- **Expo's own implementations (user, 2026-10-27):** whatever can move to an Expo module or an Expo UI (Material 3
+  Compose) view does — sheets, dialogs, snackbars, switches, spinners, controls, text inputs, screen structure;
+  Lucide icons stay. Plan and progress: `docs/work-items/expo-ui.md`.
 - **Date / time dialogs are Expo UI's (user, 2026-10-27):** Material 3 Compose `DatePickerDialog` / `TimePickerDialog`
   (`@expo/ui/jetpack-compose`, like the Kotlin app's Compose pickers), tinted with the app theme; replaces
   `@react-native-community/datetimepicker`. `pickDate` / `pickTime` unchanged for callers (a request store + the
@@ -148,9 +151,10 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Ask the user about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
+1. Continue `docs/work-items/expo-ui.md` (Expo UI migration, part by part).
+2. Ask the user about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
    install: importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
-2. Walk the older open device checks above.
+3. Walk the older open device checks above.
 
 Measuring (all local, gitignored): `scripts/tmp/startup-bench/` (cold start: `modules` / `start` / `icons` /
 `homeload` benches with `--config scripts/tmp/startup-bench/vitest.config.mts`, `tz*.mjs` under `node --jitless`,
