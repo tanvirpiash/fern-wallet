@@ -12,7 +12,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Fab, IconButton } from './actions';
+import { IconButton } from './actions';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { FText, Icon, Tappable } from './primitives';
@@ -313,7 +313,7 @@ export function BottomNav<T extends string>({
       {centerAction && (
         <GestureDetector gesture={swipe}>
           <View style={{ width: 84, alignItems: 'center' }} collapsable={false}>
-            <Fab
+            <CenterAction
               icon={centerAction.icon}
               label={centerAction.label}
               onPress={centerAction.onPress}
@@ -324,6 +324,47 @@ export function BottomNav<T extends string>({
         </GestureDetector>
       )}
       {tab(items[1])}
+    </View>
+  );
+}
+
+/**
+ * The bottom bar's center button: tap, long press and swipe (Kotlin's add button). Not Material's FAB: a Compose
+ * FAB takes no long press (its own click would fire too), so this stays a Fern view in the FAB's shape and colors.
+ */
+function CenterAction({
+  icon,
+  label,
+  onPress,
+  onLongPress,
+  style,
+}: {
+  icon: FernIcon;
+  label: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+}): ReactNode {
+  const { colors, radius, elevation } = useFern();
+  return (
+    <View style={style}>
+      <Tappable
+        onPress={onPress}
+        onLongPress={onLongPress}
+        accessibilityLabel={label}
+        rippleColor={colors.rippleOnPrimary}
+        style={{
+          height: 60,
+          width: 60,
+          borderRadius: radius.l,
+          backgroundColor: colors.primary,
+          alignItems: 'center',
+          justifyContent: 'center',
+          ...elevation.float,
+        }}
+      >
+        <Icon icon={icon} size={24} color={colors.onPrimary} strokeWidth={2.4} />
+      </Tappable>
     </View>
   );
 }

@@ -14,6 +14,7 @@ import {
   type DateTimeRequest,
 } from '@fern/core/time/pickers';
 import { composeViews } from './compose';
+import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 
 /** A new dialog per request (the Compose dialogs take their initial value once). */
@@ -32,10 +33,10 @@ export function DateTimeDialogs(): ReactNode {
   const request = useDateTimeRequest((s) => s.request);
   const { colors } = useFern();
   if (request == null) return null;
-  const { Host, DatePickerDialog, TimePickerDialog } = composeViews();
+  const { DatePickerDialog, TimePickerDialog } = composeViews();
   const cancel = (): void => request.answer(null);
   return (
-    <Host key={keyOf(request)} style={styles.host}>
+    <MaterialHost key={keyOf(request)} style={styles.host}>
       {request.kind === 'date' ? (
         <DatePickerDialog
           initialDate={encodeDay(request.initial).toISOString()}
@@ -87,7 +88,7 @@ export function DateTimeDialogs(): ReactNode {
           }}
         />
       )}
-    </Host>
+    </MaterialHost>
   );
 }
 

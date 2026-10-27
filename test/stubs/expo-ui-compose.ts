@@ -9,6 +9,21 @@ export const Host = host('Host');
 export const DatePickerDialog = host('DatePickerDialog');
 export const TimePickerDialog = host('TimePickerDialog');
 export const Switch = host('Switch');
+export const Spacer = host('Spacer');
+export const Button = host('Button');
+export const FilledTonalButton = host('FilledTonalButton');
+export const OutlinedButton = host('OutlinedButton');
+export const IconButton = host('IconButton');
+export const FilledIconButton = host('FilledIconButton');
+export const FilledTonalIconButton = host('FilledTonalIconButton');
+export const OutlinedIconButton = host('OutlinedIconButton');
+export const FloatingActionButton = Object.assign(host('FloatingActionButton'), {
+  Icon: host('FloatingActionButton.Icon'),
+});
+export const ExtendedFloatingActionButton = Object.assign(host('ExtendedFloatingActionButton'), {
+  Icon: host('ExtendedFloatingActionButton.Icon'),
+  Text: host('ExtendedFloatingActionButton.Text'),
+});
 export const RNHostView = host('RNHostView');
 export const Text = host('Text.Compose');
 export const TextButton = host('TextButton');

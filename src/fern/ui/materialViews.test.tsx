@@ -2,7 +2,8 @@
 import type { ReactElement } from 'react';
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button } from './actions';
+import { Button, Fab, IconButton } from './actions';
+import { Icons } from './icons';
 import { Spinner } from './feedback';
 import { Switch, SwitchRow } from './selection';
 
@@ -42,7 +43,48 @@ describe('Material 3 views', () => {
     const r = await render(<Spinner />);
     expect(all(r, 'LoadingIndicator')[0]!.props.modifiers).toEqual([{ $type: 'size', width: 48, height: 48 }]);
     await act(async () => r.update(<Button label="Save" onPress={() => undefined} loading />));
-    expect(all(r, 'LoadingIndicator')[0]!.props.modifiers).toEqual([{ $type: 'size', width: 24, height: 24 }]);
+    expect(all(r, 'LoadingIndicator')[0]!.props.modifiers).toEqual([{ $type: 'size', width: 22, height: 22 }]);
+    expect(all(r, 'Button')[0]!.props.enabled).toBe(false);
+  });
+
+  it('Button: the Material 3 kind per variant, the label read; disabled; a press calls onPress', async () => {
+    let pressed = 0;
+    const kinds = {
+      primary: 'Button',
+      secondary: 'OutlinedButton',
+      tonal: 'FilledTonalButton',
+      ghost: 'TextButton',
+      danger: 'Button',
+    } as const;
+    const r = await render(<Button label="Save" onPress={() => pressed++} />);
+    for (const [variant, kind] of Object.entries(kinds)) {
+      await act(async () =>
+        r.update(<Button label="Save" variant={variant as keyof typeof kinds} onPress={() => pressed++} />),
+      );
+      const button = all(r, kind)[0]!;
+      expect(button.props.modifiers).toContainEqual({ $type: 'semantics', params: { contentDescription: 'Save' } });
+      expect(button.props.enabled).toBe(true);
+      await act(async () => button.props.onClick());
+    }
+    expect(pressed).toBe(5);
+    await act(async () => r.update(<Button label="Save" onPress={() => undefined} disabled />));
+    expect(all(r, 'Button')[0]!.props.enabled).toBe(false);
+  });
+
+  it('IconButton is read by its label; Fab: extended shows its label', async () => {
+    const r = await render(<IconButton icon={Icons.Add} label="Add" variant="tonal" onPress={() => undefined} />);
+    expect(all(r, 'FilledTonalIconButton')[0]!.props.modifiers).toContainEqual({
+      $type: 'semantics',
+      params: { contentDescription: 'Add' },
+    });
+    await act(async () => r.update(<Fab icon={Icons.Add} label="Add account" extended onPress={() => undefined} />));
+    const fab = all(r, 'ExtendedFloatingActionButton')[0]!;
+    expect(fab.findAll((n) => (n.type as unknown) === 'Text.Compose')[0]!.props.children).toBe('Add account');
+    await act(async () => r.update(<Fab icon={Icons.Add} label="Add" onPress={() => undefined} />));
+    expect(all(r, 'FloatingActionButton')[0]!.props.modifiers).toContainEqual({
+      $type: 'semantics',
+      params: { contentDescription: 'Add' },
+    });
   });
 });
 

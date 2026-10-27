@@ -8,6 +8,7 @@ import type { SnackbarHostRef } from '@expo/ui/jetpack-compose';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setToastHandler } from '@fern/core/toast';
 import { composeModifiers, composeViews } from './compose';
+import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 
 export function Snackbars(): ReactNode {
@@ -20,9 +21,9 @@ export function Snackbars(): ReactNode {
     });
     return () => setToastHandler(null);
   }, []);
-  const { Host, Snackbar, SnackbarHost } = composeViews();
+  const { Snackbar, SnackbarHost } = composeViews();
   return (
-    <Host
+    <MaterialHost
       matchContents={{ vertical: true }}
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + space.fabClearance - space.xl }}
@@ -30,6 +31,6 @@ export function Snackbars(): ReactNode {
       <SnackbarHost ref={host} modifiers={[composeModifiers().padding(space.gutter, 0, space.gutter, 0)]}>
         <Snackbar containerColor={colors.text} contentColor={colors.bg} actionContentColor={colors.primarySoft} />
       </SnackbarHost>
-    </Host>
+    </MaterialHost>
   );
 }

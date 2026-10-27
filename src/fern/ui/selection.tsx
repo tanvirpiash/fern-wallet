@@ -9,6 +9,7 @@ import { Icons } from './icons';
 import { ListRow } from './lists';
 import { composeViews } from './compose';
 import { FText, Icon, Tappable } from './primitives';
+import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 
 // ---------------------------------------------------------------- Chip
@@ -224,11 +225,11 @@ export function Switch({
   display?: boolean;
 }): ReactNode {
   const { colors } = useFern();
-  const { Host, Switch: MaterialSwitch } = composeViews();
+  const { Switch: MaterialSwitch } = composeViews();
   // Material 3's switch (Expo UI, Compose), shown only: the touch, the role and the label stay on this component
   // (or on the row), so screen readers read the setting as before
   const knob = (
-    <Host matchContents>
+    <MaterialHost matchContents>
       <MaterialSwitch
         value={value}
         colors={{
@@ -242,7 +243,7 @@ export function Switch({
           uncheckedIconColor: colors.surfaceAlt,
         }}
       />
-    </Host>
+    </MaterialHost>
   );
   if (display) {
     return (

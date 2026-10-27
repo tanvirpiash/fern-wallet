@@ -55,11 +55,13 @@ describe('long labels stay inside their control', () => {
     expect(style(textNode(r, LONG)).flexShrink).toBe(1);
   });
 
-  it('Button: label shrinks, height is a minimum', async () => {
+  it('Button: label on one line ending in "…", height is a minimum (Material 3 button)', async () => {
     const r = await render(<Button label={LONG} onPress={() => undefined} fullWidth />);
-    expect(style(pressable(r))).toMatchObject({ minHeight: 48 });
-    expect(style(pressable(r)).height).toBeUndefined();
-    expect(style(textNode(r, LONG))).toMatchObject({ flexShrink: 1 });
+    const button = r.root.find((n) => is(n, 'Button'));
+    expect(button.props.modifiers).toContainEqual({ $type: 'defaultMinSize', options: { minHeight: 48 } });
+    expect(button.props.modifiers).toContainEqual({ $type: 'fillMaxWidth', fraction: undefined });
+    const label = r.root.find((n) => is(n, 'Text.Compose') && n.props.children === LONG);
+    expect(label.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
   });
 
   it('Segmented: option labels shrink', async () => {

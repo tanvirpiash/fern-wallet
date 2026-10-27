@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { composeModifiers, composeTextStyle, composeViews } from './compose';
 import { useKeyboardInset, useRegisterOverlay } from './keyboard';
 import { FText } from './primitives';
+import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 
 // ---------------------------------------------------------------- OverlayGate
@@ -115,9 +116,9 @@ function SheetWindow({
     if (!shown) hideSheet(sheet.current, onClosed);
   }, [shown, onClosed]);
 
-  const { Host, ModalBottomSheet, RNHostView } = composeViews();
+  const { ModalBottomSheet, RNHostView } = composeViews();
   return (
-    <Host style={{ position: 'absolute', width }} pointerEvents="none">
+    <MaterialHost style={{ position: 'absolute', width }} pointerEvents="none">
       <ModalBottomSheet
         ref={sheet}
         // a swipe, back or a tap outside: the sheet is already gone; while it animates out nothing more happens
@@ -202,7 +203,7 @@ function SheetWindow({
           </View>
         </RNHostView>
       </ModalBottomSheet>
-    </Host>
+    </MaterialHost>
   );
 }
 
@@ -264,10 +265,10 @@ function DialogWindow({
   children,
 }: DialogProps): ReactNode {
   const { colors, space, type } = useFern();
-  const { Host, AlertDialog, LoadingIndicator, RNHostView, Text, TextButton } = composeViews();
+  const { AlertDialog, LoadingIndicator, RNHostView, Text, TextButton } = composeViews();
   const button = composeTextStyle(type.label);
   return (
-    <Host style={styles.anchor} pointerEvents="none">
+    <MaterialHost style={styles.anchor} pointerEvents="none">
       <AlertDialog
         onDismissRequest={onDismiss}
         colors={{
@@ -320,7 +321,7 @@ function DialogWindow({
           </TextButton>
         </AlertDialog.DismissButton>
       </AlertDialog>
-    </Host>
+    </MaterialHost>
   );
 }
 
@@ -348,10 +349,10 @@ interface ProgressDialogProps {
 
 function ProgressDialogWindow({ title, message, onRequestClose }: ProgressDialogProps): ReactNode {
   const { colors, space, type } = useFern();
-  const { Host, BasicAlertDialog, Card, Column, LoadingIndicator, Text } = composeViews();
+  const { BasicAlertDialog, Card, Column, LoadingIndicator, Text } = composeViews();
   const { paddingAll } = composeModifiers();
   return (
-    <Host style={styles.anchor} pointerEvents="none">
+    <MaterialHost style={styles.anchor} pointerEvents="none">
       <BasicAlertDialog
         onDismissRequest={() => onRequestClose?.()}
         properties={{ dismissOnBackPress: onRequestClose != null, dismissOnClickOutside: false }}
@@ -372,7 +373,7 @@ function ProgressDialogWindow({ title, message, onRequestClose }: ProgressDialog
           </Column>
         </Card>
       </BasicAlertDialog>
-    </Host>
+    </MaterialHost>
   );
 }
 
