@@ -68,5 +68,32 @@ AGENTS.md, commit. Nothing here can be seen on this machine: every part is on th
       with a search glyph and a Compose clear button (Expo UI's SearchBar / DockedSearchBar take no value, so they
       can't be cleared from code). `inputRef` is Compose's `TextFieldRef` (`TextFieldHandle`). The amount keypad is
       not a text field (unchanged).
-- [ ] Screen structure: TopBar, Main's bottom tabs, Card, ListRow, Divider. Watch: a Compose `Host` per list row —
-      check scrolling on the device (FlatList rows).
+- [x] Screen structure: Divider → `HorizontalDivider`; Card → filled / outlined Compose card (React Native content;
+      `style` split into placement on the card and layout inside; press / long press via `clickable` /
+      `combinedClickable`; a card with an `accessibilityState` is one React Native element with that state; Material's
+      card shape); ListRow → `ListItem` (Manrope headline / supporting text, React Native leading / trailing content,
+      `toggleable` / `selectable` semantics for switch / checkbox / radio / picker rows; `trailingLabel` lets a row read
+      its trailing amount — Compose can't merge React Native content into its description); TopBar → `TopAppBar`
+      (Compose back button, React Native actions / custom title content; large title and `bottom` below; titles
+      inside the bar are no longer marked as headings — Compose `Text` has no heading role here); BottomNav →
+      `NavigationBar` + `NavigationBarItem`s (tab role and selection); its center action stays a Fern view (tap, long
+      press, swipe) between them, no longer raised above the bar.
+
+Migration done 2026-10-27 (nothing seen on a device yet).
+
+## Consequences to check on the device
+
+- Cold start: Main's first render now loads Expo UI (88 modules, 165 KB of source in the bundle; bundle 6.60 → 6.71
+  MB) — part of batch 4's saving is spent here; measure with a start trace.
+- Scrolling with a Compose `Host` per list row (rows, cards, progress bars, buttons in rows): if heavy, Expo UI's
+  `LazyColumn.Items` (Compose list, recycled rows) or FlashList (D3) are the options.
+- Touches through hosted content: a tap on a glyph inside a button / chip / icon button presses it; buttons inside
+  cards and rows (Drive backup's Restore, the exchange-rate reset) press only themselves; the bottom bar's center swipe.
+- Sheets: the keyboard over a sheet's text field (the window lifts the sheet; the body scrolls), drag to dismiss, a list
+  inside a sheet scrolls, the exit animation; dialogs with a text field.
+- Text fields: typing, a reset from outside (clear search, form reset), the title focus after the amount on Edit
+  transaction / Edit planned, decimal keyboards, IME actions.
+- TalkBack: rows read title, subtitle and amount once; switch / radio rows report role and state; tabs; icon buttons
+  read their labels; card states (expanded upcoming / overdue); titles in the top bar (no heading role now).
+- Colors in light / dark / AMOLED (Material roles from the Fern palette), Manrope in Compose text, snackbars above
+  FABs and the bottom bar.

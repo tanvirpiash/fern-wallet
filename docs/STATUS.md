@@ -115,6 +115,9 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - Not checked on a device yet (best-practices batch 1): the share sheet after Export to CSV / Backup data / report
   export (cache copy of the picked-folder file); the navigation bar following the app theme; the away cover and the
   always-secure window with the lock on; a screen's error view (`ScreenError`).
+- Not checked on a device yet (Expo UI migration, 2026-10-27; needs the native rebuild): everything listed under
+  "Consequences to check on the device" in `docs/work-items/expo-ui.md` (cold start with Compose on Main, scrolling,
+  touches through hosted content, sheets and the keyboard, text fields, TalkBack, colors).
 - Not checked on a device yet (Expo UI pickers; needs the native rebuild): the date dialog opens on the right day and
   answers the tapped day, the time dialog on the right time (12/24 h from the device), both in the app's colors (light,
   dark, AMOLED), above an open sheet; cancel changes nothing; the transaction, planned payment, loan and period
@@ -151,10 +154,9 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Continue `docs/work-items/expo-ui.md` (Expo UI migration, part by part).
-2. Ask the user about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
+1. Ask the user about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
    install: importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
-3. Walk the older open device checks above.
+2. Walk the older open device checks above.
 
 Measuring (all local, gitignored): `scripts/tmp/startup-bench/` (cold start: `modules` / `start` / `icons` /
 `homeload` benches with `--config scripts/tmp/startup-bench/vitest.config.mts`, `tz*.mjs` under `node --jitless`,
@@ -167,6 +169,9 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-27: migrated to Expo's own implementations (user): Expo UI (Material 3 Compose) sheets, dialogs, snackbars,
+  switches, spinners, buttons, chips, segmented buttons, checkboxes, radios, progress bars, text fields, top bar,
+  navigation bar, cards, list rows, dividers; `expo-linking`, `expo-image`. Lucide icons stay. Committed, not pushed.
 - 2026-10-27: date / time pickers switched to Expo UI's Material 3 Compose dialogs (user); the community picker
   removed. Committed, not pushed.
 - 2026-10-27: performance batch 4 (cold start + legacy removal) committed, not pushed: upgrade code removed, time

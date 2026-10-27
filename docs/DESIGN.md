@@ -4,6 +4,12 @@ The Fresh UI for Fern Wallet. Every screen and sheet is built from this system. 
 legacy UI (deleted in iteration 9) and never by copying a Kotlin layout.
 Kotlin screens are only a functional reference: what a screen shows and what it does.
 
+**Since 2026-10-27 (user decision) the components are Expo UI's Material 3 Compose views** — sheets, dialogs,
+snackbars, buttons, chips, segmented buttons, switches, checkboxes, radios, progress, text fields, top bar, navigation
+bar, cards, list rows, dividers — colored from the Fern palette (`MaterialHost`) with Manrope text and Lucide icons
+(`docs/work-items/expo-ui.md`). Where this document describes a component's drawing, Material 3 now decides; its
+direction, spacing, color and type tokens still apply.
+
 Code: `src/fern/ui/**` (import from the barrel `@fern/fern/ui`). Live catalogue: `src/fern/showcase/DesignShowcase.tsx`
 (dev builds: open `fernwallet://showcase`).
 
