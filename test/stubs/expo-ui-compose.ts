@@ -40,3 +40,29 @@ export function SnackbarHost({
   }));
   return createElement('SnackbarHost', props, children);
 }
+
+/**
+ * Tests: the bottom sheets' `hide()` calls. A hide stays pending (the sheet animates out) until `finishHides()`.
+ */
+export const sheetStub = {
+  hides: 0,
+  pending: [] as (() => void)[],
+  finishHides(): void {
+    for (const resolve = sheetStub.pending.splice(0); resolve.length > 0;) resolve.shift()!();
+  },
+};
+export function ModalBottomSheet({
+  ref,
+  children,
+  ...props
+}: { ref?: Ref<unknown>; children?: ReactNode } & Record<string, unknown>): ReactNode {
+  useImperativeHandle(ref, () => ({
+    hide: () => {
+      sheetStub.hides++;
+      return new Promise<void>((resolve) => sheetStub.pending.push(resolve));
+    },
+    expand: async () => {},
+    partialExpand: async () => {},
+  }));
+  return createElement('ModalBottomSheet', props, children);
+}

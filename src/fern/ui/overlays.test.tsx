@@ -1,6 +1,7 @@
 /**
- * Overlay layout and interaction decisions that only show on a device: the keyboard (edge-to-edge windows are never
- * resized), touches while an overlay animates out (double taps) and overlays hidden by an `OverlayGate`.
+ * Overlay decisions that only show on a device: the keyboard (edge-to-edge windows are never resized), touches while
+ * a sheet animates out (double taps), dismissing, and overlays hidden by an `OverlayGate`. Sheets and dialogs are
+ * Expo UI's Compose views (stubbed as host elements).
  */
 import type { ReactElement } from 'react';
 import { Keyboard, StyleSheet, TextInput } from 'react-native';
@@ -9,18 +10,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Screen } from './navigation';
 import { Dialog, OverlayGate, ProgressDialog, Sheet } from './overlays';
 import { palettes } from './theme/tokens';
+import { sheetStub } from '../../../test/stubs/expo-ui-compose';
 
 vi.mock('react-native-safe-area-context', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-native-safe-area-context')>()),
   useSafeAreaInsets: () => ({ top: 24, bottom: 24, left: 0, right: 0 }),
 }));
-
-// Exit animations never finish here (the stub finishes them at once): a closed overlay stays mounted, as it does
-// while it animates out on a device.
-vi.mock('react-native-reanimated', async (importOriginal) => {
-  const original = await importOriginal<typeof import('react-native-reanimated')>();
-  return { ...original, withTiming: <T,>(toValue: T) => toValue };
-});
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -55,48 +50,71 @@ async function render(node: ReactElement): Promise<ReactTestRenderer> {
 /** host elements of the stubs are named after the component (`'View'`, `'Modal'`, …) */
 const is = (node: ReactTestInstance, name: string): boolean => (node.type as unknown) === name;
 const style = (node: ReactTestInstance): Record<string, unknown> => StyleSheet.flatten(node.props.style);
-const modals = (r: ReactTestRenderer): ReactTestInstance[] => r.root.findAll((n) => is(n, 'Modal'));
-/** every open overlay: sheets (Modal), dialogs (Compose AlertDialog / BasicAlertDialog) */
+/** every open overlay: sheets (Compose ModalBottomSheet), dialogs (Compose AlertDialog / BasicAlertDialog) */
 const overlays = (r: ReactTestRenderer): ReactTestInstance[] =>
-  r.root.findAll((n) => is(n, 'Modal') || is(n, 'AlertDialog') || is(n, 'BasicAlertDialog'));
-/** The sheet's panel: the absolutely positioned view with the max height. */
-const sheetPanel = (r: ReactTestRenderer): ReactTestInstance =>
-  r.root.find((n) => is(n, 'Animated.View') && style(n).maxHeight != null);
+  r.root.findAll((n) => is(n, 'ModalBottomSheet') || is(n, 'AlertDialog') || is(n, 'BasicAlertDialog'));
+/** The sheet's React Native content: the view with the max height inside the Compose sheet. */
+const sheetContent = (r: ReactTestRenderer): ReactTestInstance =>
+  r.root.find((n) => is(n, 'View') && style(n).maxHeight != null);
+const bottomSheets = (r: ReactTestRenderer): ReactTestInstance[] => r.root.findAll((n) => is(n, 'ModalBottomSheet'));
 
-describe('Sheet', () => {
-  it('sits on the keyboard and fits between it and the status bar', async () => {
+describe('Sheet (Material 3 modal bottom sheet, Expo UI)', () => {
+  beforeEach(() => {
+    sheetStub.hides = 0;
+    sheetStub.pending.length = 0;
+  });
+
+  it('its content fits between the keyboard and the status bar (the window keeps the sheet above the keyboard)', async () => {
     const r = await render(
       <Sheet visible onDismiss={() => undefined} title="New account">
         <TextInput />
       </Sheet>,
     );
-    // window 891 dp (stub): 92% while the keyboard is hidden
-    expect(style(sheetPanel(r))).toMatchObject({ bottom: 0, maxHeight: Math.round(891 * 0.92) });
-
+    // window 891 dp (stub): 92% minus the navigation bar (24) and the drag handle (48)
+    expect(style(sheetContent(r)).maxHeight).toBe(Math.round(891 * 0.92) - 24 - 48);
     await act(async () => emit('keyboardDidShow', 300));
-    // keyboard 300 + nav bar 24 = 324 covered; max = 891 − 324 − status bar 24 − 8
-    expect(style(sheetPanel(r))).toMatchObject({ bottom: 324, maxHeight: 891 - 324 - 24 - 8 });
-
+    // keyboard 300 + nav bar 24 = 324 covered; max = 891 − 324 − status bar 24 − 8 − drag handle 48
+    expect(style(sheetContent(r)).maxHeight).toBe(891 - 324 - 24 - 8 - 48);
     await act(async () => emit('keyboardDidHide', 0));
-    expect(style(sheetPanel(r))).toMatchObject({ bottom: 0 });
+    expect(style(sheetContent(r)).maxHeight).toBe(Math.round(891 * 0.92) - 24 - 48);
   });
 
-  it('takes no touches while it animates out (a double tap on Save saved twice)', async () => {
+  it('closing plays its exit, taking no touches meanwhile (a double tap on Save saved twice), then unmounts', async () => {
     const sheet = (visible: boolean) => <Sheet visible={visible} onDismiss={() => undefined} title="Edit" />;
     const r = await render(sheet(true));
-    const root = () => r.root.find((n) => is(n, 'GestureHandlerRootView'));
-    expect(root().props.pointerEvents).toBe('auto');
+    expect(sheetContent(r).props.pointerEvents).toBe('auto');
     await act(async () => r.update(sheet(false)));
-    expect(modals(r)).toHaveLength(1); // still animating out
-    expect(root().props.pointerEvents).toBe('none');
+    expect(sheetStub.hides).toBe(1);
+    expect(bottomSheets(r)).toHaveLength(1); // still animating out
+    expect(sheetContent(r).props.pointerEvents).toBe('none');
+    await act(async () => sheetStub.finishHides());
+    expect(bottomSheets(r)).toHaveLength(0);
   });
 
-  it('hardware back while it animates out does not dismiss again', async () => {
+  it('swipe / back / a tap outside dismiss it once; not while it animates out; not when not dismissible', async () => {
     const onDismiss = vi.fn();
     const r = await render(<Sheet visible onDismiss={onDismiss} />);
+    expect(bottomSheets(r)[0]!.props).toMatchObject({
+      sheetGesturesEnabled: true,
+      properties: { shouldDismissOnBackPress: true, shouldDismissOnClickOutside: true },
+    });
+    await act(async () => bottomSheets(r)[0]!.props.onDismissRequest());
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    // the Compose sheet closed itself; `visible` is still true (the parent may ask first): it shows again
+    expect(bottomSheets(r)).toHaveLength(1);
+
     await act(async () => r.update(<Sheet visible={false} onDismiss={onDismiss} />));
-    await act(async () => modals(r)[0]!.props.onRequestClose());
-    expect(onDismiss).not.toHaveBeenCalled();
+    await act(async () => r.update(<Sheet visible onDismiss={onDismiss} />));
+    await act(async () => r.update(<Sheet visible={false} onDismiss={onDismiss} />));
+    await act(async () => bottomSheets(r)[0]!.props.onDismissRequest());
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    await act(async () => r.update(<Sheet visible dismissible={false} onDismiss={onDismiss} />));
+    expect(bottomSheets(r)[0]!.props).toMatchObject({
+      sheetGesturesEnabled: false,
+      showDragHandle: false,
+      properties: { shouldDismissOnBackPress: false, shouldDismissOnClickOutside: false },
+    });
   });
 });
 
@@ -209,12 +227,12 @@ describe('Screen under an overlay', () => {
     await act(async () => r.update(page(true)));
     await act(async () => emit('keyboardDidShow', 300));
     expect(style(screenRoot(r)).paddingBottom).toBe(0);
-    expect(style(sheetPanel(r)).bottom).toBe(324); // the sheet sits on it
+    expect(style(sheetContent(r)).maxHeight).toBe(891 - 324 - 24 - 8 - 48); // the sheet's own keyboard
     await act(async () => emit('keyboardDidHide', 0));
 
     // the sheet's window is gone (here: hidden by a gate, which removes it at once): the screen's keyboard again
     await act(async () => r.update(page(true, true)));
-    expect(modals(r)).toHaveLength(0);
+    expect(overlays(r)).toHaveLength(0);
     await act(async () => emit('keyboardDidShow', 300));
     expect(style(screenRoot(r)).paddingBottom).toBe(324);
   });

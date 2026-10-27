@@ -160,7 +160,7 @@ function ScreenStack(): ReactNode {
 }
 
 /**
- * A screen's sheets and dialogs show only while it is the focused screen: they are RN `Modal`s (own windows), so one
+ * A screen's sheets and dialogs show only while it is the focused screen: they are windows of their own, so one
  * left open stayed on top of a screen pushed over its screen (e.g. a deep link to "add expense" while the
  * "New account" sheet was open) and didn't come back intact. They reappear when the screen is shown again.
  */

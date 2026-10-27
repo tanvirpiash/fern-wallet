@@ -1,28 +1,20 @@
 /**
- * Fern overlays: Sheet (bottom sheet), Dialog and ProgressDialog. All render in an RN `Modal` (own window, React context kept),
- * close on hardware back, and animate in/out themselves — keep them mounted and drive them with `visible`.
+ * Fern overlays: Sheet (bottom sheet), Dialog and ProgressDialog — Material 3's modal bottom sheet and dialogs (Expo UI,
+ * Compose; each its own window, React context kept), closed by hardware back where allowed. Keep them mounted and drive
+ * them with `visible`.
  *
  *   <Sheet visible={open} onDismiss={() => setOpen(false)} title="New category"
  *          footer={<Button label="Save" onPress={save} fullWidth />}>
  *     …form…
  *   </Sheet>
  */
-import { createContext, use, useEffect, useState, type ReactNode } from 'react';
-import { Dimensions, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useKeyboardInset, useRegisterOverlay } from './keyboard';
-import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
-import Animated, {
-  Easing,
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
+import type { ModalBottomSheetRef } from '@expo/ui/jetpack-compose';
+import { createContext, use, useEffect, useRef, useState, type Context, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, useWindowDimensions, View, VirtualizedList } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { scheduleOnRN } from 'react-native-worklets';
 import { composeModifiers, composeTextStyle, composeViews } from './compose';
+import { useKeyboardInset, useRegisterOverlay } from './keyboard';
 import { FText } from './primitives';
 import { useFern } from './theme/FernTheme';
 
@@ -31,8 +23,8 @@ import { useFern } from './theme/FernTheme';
 const OverlaysHidden = createContext(false);
 
 /**
- * Hides every `Sheet` / `Dialog` / `ProgressDialog` below it while `hidden`. They are RN `Modal`s, i.e. windows of
- * their own above the app's window: without this, an open sheet stayed on top of the app lock screen (readable and
+ * Hides every `Sheet` / `Dialog` / `ProgressDialog` below it while `hidden`. They are windows of their own above the
+ * app's window (Compose sheets and dialogs): without this, an open sheet stayed on top of the app lock screen (readable and
  * usable while locked) and of a screen pushed over its own screen (a deep link while a sheet was open). Hidden
  * overlays come back when `hidden` turns false (their `visible` prop is untouched). Gates nest: hidden if any is.
  * Used by the app lock gate (locked) and the root stack's screen layout (screen not focused).
@@ -44,42 +36,12 @@ export function OverlayGate({ hidden, children }: { hidden: boolean; children?: 
 
 /**
  * `shown`: `visible` and no `OverlayGate` above hides overlays. `gated`: a gate hides it — it leaves at once, without
- * the exit animation: its screen is about to be frozen (covered), and a Modal window left in a frozen tree stayed on
+ * the exit animation: its screen is about to be frozen (covered), and a window left in a frozen tree stayed on
  * top of the new screen.
  */
 function useGate(visible: boolean): { shown: boolean; gated: boolean } {
   const gated = use(OverlaysHidden);
   return { shown: visible && !gated, gated };
-}
-
-/**
- * Keeps the overlay mounted while it animates out; `progress` goes 0 → 1 → 0. A closed overlay that was never shown
- * starts no animation (a screen mounts many of them).
- */
-function usePresence(visible: boolean, duration: number): { mounted: boolean; progress: SharedValue<number> } {
-  const [mounted, setMounted] = useState(visible);
-  // mount immediately when shown (state adjusted during render, React's documented pattern)
-  if (visible && !mounted) setMounted(true);
-  const progress = useSharedValue(0);
-  useEffect(() => {
-    if (visible) {
-      progress.set(withTiming(1, { duration, easing: Easing.out(Easing.cubic) }));
-    } else if (mounted) {
-      progress.set(
-        withTiming(0, { duration: duration * 0.8, easing: Easing.in(Easing.cubic) }, (done) => {
-          if (done) scheduleOnRN(setMounted, false);
-        }),
-      );
-    }
-  }, [visible, mounted, duration, progress]);
-  return { mounted, progress };
-}
-
-/** What the window of an open overlay gets from its outer part (which alone runs while it is closed). */
-interface OpenOverlay {
-  /** visible (false while it animates out) */
-  readonly shown: boolean;
-  readonly progress: SharedValue<number>;
 }
 
 // ---------------------------------------------------------------- Sheet
@@ -100,20 +62,29 @@ export interface SheetProps {
   children?: ReactNode;
 }
 
-const DISMISS_DISTANCE = 120;
-const DISMISS_VELOCITY = 900;
+/** Material 3's drag handle: 22 dp above and below a 4 dp bar */
+const DRAG_HANDLE = 48;
 
 /**
- * A bottom sheet. Closed, it is only this outer part (a screen mounts many sheets): the window with its gesture,
- * animations and keyboard handling mounts when it opens.
+ * A bottom sheet: Material 3's modal bottom sheet (Expo UI, Compose; its own window, which keeps its content above the
+ * keyboard and the navigation bar) with the Fern header, body and footer inside. Closed, it is only this outer part (a
+ * screen mounts many sheets); `visible` → false plays the sheet's own exit before it unmounts, a gate removes it at
+ * once.
  */
 export function Sheet(props: SheetProps): ReactNode {
-  const { motion } = useFern();
   const { shown, gated } = useGate(props.visible);
-  const { mounted, progress } = usePresence(shown, motion.slow);
-  useRegisterOverlay(mounted && !gated);
-  if (!mounted || gated) return null;
-  return <SheetWindow {...props} shown={shown} progress={progress} />;
+  // on screen: shown, or animating out
+  const [open, setOpen] = useState(shown);
+  if (shown && !open) setOpen(true);
+  if (gated && open) setOpen(false);
+  useRegisterOverlay(open);
+  if (!open) return null;
+  return <SheetWindow {...props} shown={shown} onClosed={() => setOpen(false)} />;
+}
+
+/** Plays the sheet's exit, then `done` (also when it can't: the sheet is gone either way). */
+function hideSheet(sheet: ModalBottomSheetRef | null, done: () => void): void {
+  void (sheet?.hide() ?? Promise.resolve()).catch(() => undefined).finally(done);
 }
 
 function SheetWindow({
@@ -126,158 +97,128 @@ function SheetWindow({
   dismissible = true,
   children,
   shown,
-  progress,
-}: SheetProps & OpenOverlay): ReactNode {
-  const { colors, radius, space, motion, elevation } = useFern();
+  onClosed,
+}: SheetProps & { shown: boolean; onClosed: () => void }): ReactNode {
+  const { colors, space } = useFern();
   const insets = useSafeAreaInsets();
-  const [height, setHeight] = useState(Dimensions.get('window').height);
-  // the Modal window's height (edge-to-edge: the whole screen; RN's Modal window doesn't resize for the IME)
-  const [areaHeight, setAreaHeight] = useState(Dimensions.get('window').height);
-  const drag = useSharedValue(0);
+  const { width, height } = useWindowDimensions();
   const keyboard = useKeyboardInset(true);
-  // The sheet sits on the keyboard, so it may only be as tall as the space above it, below the status bar: a
-  // window-relative 92% pushed the title and the first fields of tall sheets off the top of the screen.
-  const maxHeight =
-    keyboard > 0 ? Math.max(0, areaHeight - keyboard - insets.top - space.s) : Math.round(areaHeight * 0.92);
+  const sheet = useRef<ModalBottomSheetRef>(null);
+  // the window keeps the sheet above the keyboard: the content is at most as tall as the space left above it
+  const maxHeight = Math.max(
+    0,
+    (keyboard > 0 ? height - keyboard - insets.top - space.s : Math.round(height * 0.92) - insets.bottom) -
+      (dismissible ? DRAG_HANDLE : 0),
+  );
 
   useEffect(() => {
-    if (shown) drag.set(0);
-  }, [shown, drag]);
+    if (!shown) hideSheet(sheet.current, onClosed);
+  }, [shown, onClosed]);
 
-  const pan = usePanGesture({
-    enabled: dismissible,
-    activeOffsetY: 8,
-    onUpdate: (e) => {
-      'worklet';
-      drag.set(Math.max(0, e.translationY));
-    },
-    onDeactivate: (e) => {
-      'worklet';
-      if (e.translationY > DISMISS_DISTANCE || e.velocityY > DISMISS_VELOCITY) {
-        scheduleOnRN(onDismiss);
-      } else {
-        drag.set(withSpring(0, motion.spring.snappy));
-      }
-    },
-  });
-
-  const scrim = useAnimatedStyle(() => ({ opacity: progress.get() }));
-  const sheet = useAnimatedStyle(() => ({
-    transform: [{ translateY: interpolate(progress.get(), [0, 1], [height, 0]) + drag.get() }],
-  }));
-
+  const { Host, ModalBottomSheet, RNHostView } = composeViews();
   return (
-    <Modal
-      transparent
-      visible
-      statusBarTranslucent
-      navigationBarTranslucent
-      animationType="none"
-      onRequestClose={() => {
-        if (dismissible && shown) onDismiss();
-      }}
-    >
-      {/* No touches while it animates out: a second tap on Save / Add during the exit animation saved twice. */}
-      <GestureHandlerRootView
-        style={StyleSheet.absoluteFill}
-        pointerEvents={shown ? 'auto' : 'none'}
-        onLayout={(e) => setAreaHeight(e.nativeEvent.layout.height)}
+    <Host style={{ position: 'absolute', width }} pointerEvents="none">
+      <ModalBottomSheet
+        ref={sheet}
+        // a swipe, back or a tap outside: the sheet is already gone; while it animates out nothing more happens
+        onDismissRequest={() => {
+          onClosed();
+          if (shown) onDismiss();
+        }}
+        skipPartiallyExpanded
+        containerColor={colors.surfaceRaised}
+        contentColor={colors.text}
+        scrimColor={colors.scrim}
+        showDragHandle={dismissible}
+        sheetGesturesEnabled={dismissible}
+        properties={{ shouldDismissOnBackPress: dismissible, shouldDismissOnClickOutside: dismissible }}
       >
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={dismissible ? onDismiss : undefined}
-            accessibilityLabel="Close"
-            accessibilityRole="button"
-          />
-        </Animated.View>
-        <Animated.View
-          onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
-          style={[
-            {
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: keyboard,
-              maxHeight,
-              backgroundColor: colors.surfaceRaised,
-              borderTopLeftRadius: radius.xl,
-              borderTopRightRadius: radius.xl,
-              ...elevation.overlay,
-            },
-            sheet,
-          ]}
-        >
-          <GestureDetector gesture={pan}>
-            <View style={{ paddingTop: space.s, paddingHorizontal: space.gutter }}>
-              <View
-                style={{
-                  alignSelf: 'center',
-                  width: 40,
-                  height: 4,
-                  borderRadius: radius.pill,
-                  backgroundColor: colors.borderStrong,
-                  marginBottom: space.m,
-                }}
-              />
-              {(title != null || headerAction) && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingBottom: space.m }}>
-                  <View style={{ flex: 1, gap: space.xxs }}>
-                    {title != null && (
-                      <FText variant="h2" accessibilityRole="header">
-                        {title}
-                      </FText>
-                    )}
-                    {subtitle != null && (
-                      <FText variant="body" color="textMuted">
-                        {subtitle}
-                      </FText>
-                    )}
-                  </View>
-                  {headerAction}
+        <RNHostView matchContents>
+          {/* No touches while it animates out: a second tap on Save / Add during the exit saved twice. */}
+          <View style={{ width, maxHeight }} pointerEvents={shown ? 'auto' : 'none'}>
+            <SheetScrollContextReset>
+              <GestureHandlerRootView style={{ flexShrink: 1 }}>
+                <View
+                  style={{
+                    paddingTop: dismissible ? 0 : space.l,
+                    paddingHorizontal: space.gutter,
+                  }}
+                >
+                  {(title != null || headerAction) && (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingBottom: space.m }}>
+                      <View style={{ flex: 1, gap: space.xxs }}>
+                        {title != null && (
+                          <FText variant="h2" accessibilityRole="header">
+                            {title}
+                          </FText>
+                        )}
+                        {subtitle != null && (
+                          <FText variant="body" color="textMuted">
+                            {subtitle}
+                          </FText>
+                        )}
+                      </View>
+                      {headerAction}
+                    </View>
+                  )}
                 </View>
-              )}
-            </View>
-          </GestureDetector>
-          {scroll ? (
-            <ScrollView
-              style={{ flexGrow: 0 }}
-              contentContainerStyle={{
-                paddingHorizontal: space.gutter,
-                paddingBottom: footer ? space.l : insets.bottom + space.xl,
-              }}
-              keyboardShouldPersistTaps="handled"
-            >
-              {children}
-            </ScrollView>
-          ) : (
-            <View
-              style={{
-                paddingHorizontal: space.gutter,
-                paddingBottom: footer ? space.l : insets.bottom + space.xl,
-                flexShrink: 1,
-              }}
-            >
-              {children}
-            </View>
-          )}
-          {footer && (
-            <View
-              style={{
-                paddingHorizontal: space.gutter,
-                paddingTop: space.m,
-                paddingBottom: (keyboard > 0 ? 0 : insets.bottom) + space.m,
-                borderTopWidth: 1,
-                borderTopColor: colors.border,
-              }}
-            >
-              {footer}
-            </View>
-          )}
-        </Animated.View>
-      </GestureHandlerRootView>
-    </Modal>
+                {scroll ? (
+                  <ScrollView
+                    style={{ flexGrow: 0 }}
+                    contentContainerStyle={{
+                      paddingHorizontal: space.gutter,
+                      paddingBottom: footer ? space.l : space.xl,
+                    }}
+                    keyboardShouldPersistTaps="handled"
+                  >
+                    {children}
+                  </ScrollView>
+                ) : (
+                  <View
+                    style={{
+                      paddingHorizontal: space.gutter,
+                      paddingBottom: footer ? space.l : space.xl,
+                      flexShrink: 1,
+                    }}
+                  >
+                    {children}
+                  </View>
+                )}
+                {footer && (
+                  <View
+                    style={{
+                      paddingHorizontal: space.gutter,
+                      paddingTop: space.m,
+                      paddingBottom: space.m,
+                      borderTopWidth: 1,
+                      borderTopColor: colors.border,
+                    }}
+                  >
+                    {footer}
+                  </View>
+                )}
+              </GestureHandlerRootView>
+            </SheetScrollContextReset>
+          </View>
+        </RNHostView>
+      </ModalBottomSheet>
+    </Host>
   );
+}
+
+const VirtualizedListContext = (VirtualizedList as unknown as { contextType?: Context<unknown> }).contextType;
+const ScrollViewContext = (ScrollView as unknown as { Context?: Context<unknown> }).Context;
+
+/**
+ * A sheet's lists aren't nested in the screen's (React Native's `Modal` does the same; Expo UI's community bottom
+ * sheet too): inside a screen's FlatList a sheet's FlatList would render as a plain view and not scroll.
+ */
+function SheetScrollContextReset({ children }: { children: ReactNode }): ReactNode {
+  let node = children;
+  if (ScrollViewContext) node = <ScrollViewContext.Provider value={null}>{node}</ScrollViewContext.Provider>;
+  if (VirtualizedListContext)
+    node = <VirtualizedListContext.Provider value={null}>{node}</VirtualizedListContext.Provider>;
+  return node;
 }
 
 // ---------------------------------------------------------------- Dialog

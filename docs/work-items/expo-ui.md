@@ -49,7 +49,11 @@ AGENTS.md, commit. Nothing here can be seen on this machine: every part is on th
       React Native content in an `RNHostView`; loading = `LoadingIndicator` in the confirm button); ProgressDialog →
       `BasicAlertDialog` + `Card` + `LoadingIndicator` (no outside tap; back only with `onRequestClose`). Mounted
       while shown (no exit animation); the window handles a text field's keyboard.
-- [ ] Sheet → Compose `ModalBottomSheet` (`RNHostView` around the React Native content; keyboard, drag, gating).
+- [x] Sheet → Compose `ModalBottomSheet` (Material drag handle, app colors; swipe / back / outside tap only when
+      `dismissible`) with Fern's header / body / footer as React Native content (`RNHostView`, gesture-handler root,
+      scroll contexts reset like RN `Modal`). The window keeps the sheet above the keyboard and the navigation bar; the
+      content's max height leaves room for the keyboard. Closing plays the sheet's exit (`hide()`), no touches
+      meanwhile; a gate removes it at once; a user dismissal with `visible` still true shows it again.
 - [ ] Controls: Button / IconButton / Fab, Checkbox, Radio, Chip, Segmented, ProgressBar.
 - [ ] Text inputs: text fields, SearchField.
 - [ ] Screen structure: TopBar, Main's bottom tabs, Card, ListRow, Divider. Watch: a Compose `Host` per list row —
