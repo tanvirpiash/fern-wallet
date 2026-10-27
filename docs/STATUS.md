@@ -10,7 +10,10 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 ## Current state (2026-10-27)
 
-- **v1.7.1** (2026-10-27) is the latest release (tag pushed; CI builds the APK and publishes the GitHub Release):
+- **v1.7.2** (2026-10-27) is the latest release (tag pushed; CI builds the APK and publishes the GitHub Release):
+  v1.7.1 with Fern's own React Native components back (Expo UI only for the date / time pickers; below). Install it
+  fresh; nothing of it is checked on a device yet.
+- **v1.7.1** (2026-10-27):
   v1.7.0 + the fixes after its first device run (below). Install it fresh like v1.7.0; nothing of it is checked on a
   device yet.
 - **v1.7.0** (2026-10-27):
@@ -42,7 +45,7 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
   date / time picker dialogs stay Expo UI's (through `MaterialHost`: palette seeded from Fern, no surface tint). With
   it the Compose-only fixes of v1.7.1 are gone (generated glyphs, Card `actions`, label chips, the touch guards);
   kept: the data fixes, the permission guard, TalkBack long press on `Tappable`, and new: a dialog's `Modal` has its
-  own gesture-handler root (its buttons got no tap without it; `overlays.test.tsx`). Not released yet.
+  own gesture-handler root (its buttons got no tap without it; `overlays.test.tsx`). Released as v1.7.2.
 - Performance work: `docs/work-items/performance.md` (batches 1–4 done); Expo UI migration:
   `docs/work-items/expo-ui.md` (done, then the UI part undone).
 - **No upgrade path (batch 4, user decision 2026-10-26):** a new install creates the database; a database of another
@@ -182,7 +185,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
   `accessibilityRole`).
 
-- Not checked on a device yet (next release, the Fern components back): every tap in sheets and dialogs (dialog
+- Not checked on a device yet (v1.7.2, the Fern components back): every tap in sheets and dialogs (dialog
   buttons in their own gesture-handler root), nested pressables (Pay / Skip in a row, a card's buttons and chips —
   gesture-handler gives the inner one the touch), TalkBack long press on rows / cards, the date / time dialogs'
   colors with a colorful wallpaper.
@@ -191,7 +194,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Release the Fern components back (user says when), then the device check on a fresh install: importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
+1. Device check of v1.7.2 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
 2. Walk the older open device checks above.
 
 Measuring (all local, gitignored): `scripts/tmp/startup-bench/` (cold start: `modules` / `start` / `icons` /
@@ -207,7 +210,8 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 - 2026-10-27: Expo UI components undone (user, after v1.7.1 on the device: "without Expo UI the full implementation
   looks very clean"): `src/fern/ui/**` and the screens the migration touched back to before part 1; the date / time
-  pickers stay Expo UI's; a dialog's `Modal` gets its own gesture-handler root. Not released yet.
+  pickers stay Expo UI's; a dialog's `Modal` gets its own gesture-handler root. In-app messages stay Android toasts
+  (user: Expo UI snackbars not needed). **v1.7.2** tagged and pushed (user).
 - 2026-10-27: v1.7.0 on the device: no tap registered on the onboarding path screen (Expo UI's `RNHostView` takes
   every touch on hosted React Native content). Fixed at the cause and the v1.5.1..v1.7.0 change audited; the
   confirmed findings fixed with tests (see Current state). **v1.7.1** tagged and pushed (user).
