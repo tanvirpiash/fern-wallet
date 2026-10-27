@@ -8,13 +8,17 @@ Expo app: **`/home/tanvir/fern-wallet`** (git `master`, remote `origin` = `git@g
 private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink to the read-only checkout, see `AGENTS.md`) · Conventions:
 `docs/EXPO_NATIVE.md` · UI: `docs/DESIGN.md`, `docs/COMPONENTS.md`.
 
-## Current state (2026-10-26)
+## Current state (2026-10-27)
 
-- **v1.6.1** (2026-10-26) is the latest GitHub Release: the best-practices pass (`docs/work-items/best-practices.md`,
-  batches 1–5), arm64-only APK. v1.4.1 is the last release checked on a device. v1.6.0 is a tag without a release (its
-  APK check failed; fixed in v1.6.1).
-- **`master` = v1.6.1 + performance batches 1–4** (`docs/work-items/performance.md`, all done), not released (user:
-  no tag yet); batches 1–2 pushed 2026-10-26; batches 3–4, minSdk 34, Expo UI pickers and the Expo UI migration pushed 2026-10-27 (no tag, no release).
+- **v1.7.0** (2026-10-27) is the latest release (tag pushed; CI builds the APK and publishes the GitHub Release):
+  the start crash of v1.6.1 on Android 14+ fixed (`DETECT_SCREEN_CAPTURE` no longer blocked), performance batches 1–4,
+  minimum Android 14, Expo UI everywhere (Material 3 Compose views, Expo UI date / time pickers), `expo-image`,
+  `expo-linking`. Install it fresh (no upgrade path from older Fern versions; uninstall first, then import a backup).
+  Nothing of it is checked on a device yet: see Open issues. v1.4.1 is the last release checked on a device; v1.6.1
+  doesn't open on Android 14+.
+
+- Performance work: `docs/work-items/performance.md` (batches 1–4 done); Expo UI migration:
+  `docs/work-items/expo-ui.md` (done).
 - **No upgrade path (batch 4, user decision 2026-10-26):** a new install creates the database; a database of another
   version fails the start with a reinstall message; the old file name / settings names / Room bookkeeping / migrations
   are gone. Install the next release fresh (uninstall first), then import a backup.
@@ -154,8 +158,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Ask the user about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
-   install: importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
+1. Device check of v1.7.0 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
 2. Walk the older open device checks above.
 
 Measuring (all local, gitignored): `scripts/tmp/startup-bench/` (cold start: `modules` / `start` / `icons` /
@@ -169,6 +172,7 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-27: **v1.7.0** tagged and pushed (user): the v1.6.1 start-crash fix, performance batches 1–4, Expo UI.
 - 2026-10-27: **v1.6.1 doesn't open on Android 14+** (user report): app.json blocked `DETECT_SCREEN_CAPTURE`, but
   expo-screen-capture (app lock) calls `Activity.registerScreenCaptureCallback` when its module is created, which
   throws a SecurityException without it — at every start. Carried into master (with minSdk 34: every device). Fixed:

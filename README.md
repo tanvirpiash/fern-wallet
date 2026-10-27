@@ -149,7 +149,8 @@ manually. It has three jobs:
    `./gradlew assembleRelease` (ABI `arm64-v8a` only: phones; emulators and Chromebooks need x86_64), and uploads the APK as a workflow
    artifact (kept 30 days). The artifact name says whether it's `signed` or `debugkey`. Before the upload it checks
    the APK: its certificate SHA-1 must be the release key's (or the debug key's without the secrets), and it must not
-   request a permission `app.json` blocks (`android.blockedPermissions`).
+   request a permission `app.json` blocks (`android.blockedPermissions`), and it must have `DETECT_SCREEN_CAPTURE`
+   (expo-screen-capture registers a screen capture callback at start on Android 14+; without it v1.6.1 crashed).
 3. **release** (tags only): publishes a GitHub Release with the APK attached.
 
 Third-party actions are pinned to commit SHAs, with the version in a comment; update both together.
