@@ -7,3 +7,4 @@ export const padding = (start: number, top: number, end: number, bottom: number)
   end,
   bottom,
 });
+export const paddingAll = (all: number) => ({ $type: 'paddingAll', all });

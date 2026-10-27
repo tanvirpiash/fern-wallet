@@ -22,8 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Button } from './actions';
-import { Spinner } from './feedback';
+import { composeModifiers, composeTextStyle, composeViews } from './compose';
 import { FText } from './primitives';
 import { useFern } from './theme/FernTheme';
 
@@ -299,14 +298,16 @@ export interface DialogProps {
   children?: ReactNode;
 }
 
-/** Confirmations only (delete, restore, discard). Forms go in a `Sheet`. Closed, only this outer part runs. */
+/**
+ * Confirmations only (delete, restore, discard). Forms go in a `Sheet`. Material 3's dialog (Expo UI, Compose, its own
+ * window: back and a tap outside dismiss it, the keyboard of a text field in it is handled by the window). Closed, only
+ * this outer part runs.
+ */
 export function Dialog(props: DialogProps): ReactNode {
-  const { motion } = useFern();
-  const { shown, gated } = useGate(props.visible);
-  const { mounted, progress } = usePresence(shown, motion.base);
-  useRegisterOverlay(mounted && !gated);
-  if (!mounted || gated) return null;
-  return <DialogWindow {...props} shown={shown} progress={progress} />;
+  const { shown } = useGate(props.visible);
+  useRegisterOverlay(shown);
+  if (!shown) return null;
+  return <DialogWindow {...props} />;
 }
 
 function DialogWindow({
@@ -320,100 +321,80 @@ function DialogWindow({
   loading,
   confirmDisabled,
   children,
-  shown,
-  progress,
-}: DialogProps & OpenOverlay): ReactNode {
-  const { colors, radius, space, elevation } = useFern();
-  // a text field in the dialog (type the name to delete) opens the keyboard over the window's lower part (edge-to-edge,
-  // never resized): center the card in the space above it, or the confirm button sat under the keyboard
-  const keyboard = useKeyboardInset(true);
-  const scrim = useAnimatedStyle(() => ({ opacity: progress.get() }));
-  const card = useAnimatedStyle(() => ({
-    opacity: progress.get(),
-    transform: [{ scale: interpolate(progress.get(), [0, 1], [0.94, 1]) }],
-  }));
+}: DialogProps): ReactNode {
+  const { colors, space, type } = useFern();
+  const { Host, AlertDialog, LoadingIndicator, RNHostView, Text, TextButton } = composeViews();
+  const button = composeTextStyle(type.label);
   return (
-    <Modal
-      transparent
-      visible
-      statusBarTranslucent
-      navigationBarTranslucent
-      animationType="none"
-      onRequestClose={() => {
-        if (shown) onDismiss();
-      }}
-    >
-      {/* No touches while it animates out: a second tap on the confirm button confirmed twice. */}
-      <View style={StyleSheet.absoluteFill} pointerEvents={shown ? 'box-none' : 'none'}>
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={onDismiss}
-            accessibilityLabel="Close"
-            accessibilityRole="button"
-          />
-        </Animated.View>
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            { alignItems: 'center', justifyContent: 'center', padding: space.xxl, paddingBottom: space.xxl + keyboard },
-          ]}
-          pointerEvents="box-none"
-        >
-          <Animated.View
-            accessibilityRole="alert"
-            style={[
-              {
-                width: '100%',
-                maxWidth: 360,
-                backgroundColor: colors.surfaceRaised,
-                borderRadius: radius.xl,
-                padding: space.xxl,
-                gap: space.m,
-                ...elevation.overlay,
-              },
-              card,
-            ]}
-          >
-            <FText variant="h3">{title}</FText>
-            {message && (
-              <FText variant="body" color="textMuted">
-                {message}
-              </FText>
+    <Host style={styles.anchor} pointerEvents="none">
+      <AlertDialog
+        onDismissRequest={onDismiss}
+        colors={{
+          containerColor: colors.surfaceRaised,
+          titleContentColor: colors.text,
+          textContentColor: colors.textMuted,
+        }}
+      >
+        <AlertDialog.Title>
+          <Text style={composeTextStyle(type.h3)}>{title}</Text>
+        </AlertDialog.Title>
+        {(message != null || children != null) && (
+          <AlertDialog.Text>
+            {children == null ? (
+              <Text style={composeTextStyle(type.body)}>{message}</Text>
+            ) : (
+              // a form in the dialog (type the name to delete): React Native views in the Compose window
+              <RNHostView matchContents={{ vertical: true }}>
+                <View style={{ gap: space.m }}>
+                  {message != null && (
+                    <FText variant="body" color="textMuted">
+                      {message}
+                    </FText>
+                  )}
+                  {children}
+                </View>
+              </RNHostView>
             )}
-            {children}
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: space.s, marginTop: space.s }}>
-              <Button label={cancelLabel} onPress={onDismiss} variant="ghost" size="s" />
-              <Button
-                label={confirmLabel}
-                onPress={onConfirm}
-                variant={destructive ? 'danger' : 'primary'}
-                size="s"
-                loading={loading}
-                disabled={confirmDisabled}
-              />
-            </View>
-          </Animated.View>
-        </View>
-      </View>
-    </Modal>
+          </AlertDialog.Text>
+        )}
+        <AlertDialog.ConfirmButton>
+          <TextButton
+            onClick={onConfirm}
+            enabled={!loading && !confirmDisabled}
+            colors={{
+              contentColor: destructive ? colors.danger : colors.primary,
+              disabledContentColor: colors.textSubtle,
+            }}
+          >
+            {loading ? (
+              <LoadingIndicator color={colors.primary} modifiers={[composeModifiers().size(20, 20)]} />
+            ) : (
+              <Text style={button}>{confirmLabel}</Text>
+            )}
+          </TextButton>
+        </AlertDialog.ConfirmButton>
+        <AlertDialog.DismissButton>
+          <TextButton onClick={onDismiss} colors={{ contentColor: colors.textMuted }}>
+            <Text style={button}>{cancelLabel}</Text>
+          </TextButton>
+        </AlertDialog.DismissButton>
+      </AlertDialog>
+    </Host>
   );
 }
 
 // ---------------------------------------------------------------- ProgressDialog
 
 /**
- * Blocking "please wait" card for long, non-cancellable work (Kotlin `ProgressModal`: export, loan recalculation,
- * report generation). No buttons; the scrim doesn't close it and hardware back does nothing unless `onRequestClose`
- * is given. Spinners are only for blocking work like this.
+ * Blocking "please wait" dialog for long, non-cancellable work (Kotlin `ProgressModal`: export, loan recalculation,
+ * report generation): Material 3's basic dialog with a loading indicator, no buttons; a tap outside doesn't close it
+ * and hardware back does nothing unless `onRequestClose` is given. Spinners are only for blocking work like this.
  */
 export function ProgressDialog(props: ProgressDialogProps): ReactNode {
-  const { motion } = useFern();
-  const { shown, gated } = useGate(props.visible);
-  const { mounted, progress } = usePresence(shown, motion.base);
-  useRegisterOverlay(mounted && !gated);
-  if (!mounted || gated) return null;
-  return <ProgressDialogWindow {...props} shown={shown} progress={progress} />;
+  const { shown } = useGate(props.visible);
+  useRegisterOverlay(shown);
+  if (!shown) return null;
+  return <ProgressDialogWindow {...props} />;
 }
 
 interface ProgressDialogProps {
@@ -424,58 +405,37 @@ interface ProgressDialogProps {
   onRequestClose?: () => void;
 }
 
-function ProgressDialogWindow({
-  title,
-  message,
-  onRequestClose,
-  progress,
-}: ProgressDialogProps & OpenOverlay): ReactNode {
-  const { colors, radius, space, elevation } = useFern();
-  const scrim = useAnimatedStyle(() => ({ opacity: progress.get() }));
-  const card = useAnimatedStyle(() => ({
-    opacity: progress.get(),
-    transform: [{ scale: interpolate(progress.get(), [0, 1], [0.94, 1]) }],
-  }));
+function ProgressDialogWindow({ title, message, onRequestClose }: ProgressDialogProps): ReactNode {
+  const { colors, space, type } = useFern();
+  const { Host, BasicAlertDialog, Card, Column, LoadingIndicator, Text } = composeViews();
+  const { paddingAll } = composeModifiers();
   return (
-    <Modal
-      transparent
-      visible
-      statusBarTranslucent
-      navigationBarTranslucent
-      animationType="none"
-      onRequestClose={() => onRequestClose?.()}
-    >
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]} />
-      <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: space.xxl }]}>
-        <Animated.View
-          accessibilityRole="progressbar"
-          accessibilityLabel={title}
-          accessibilityLiveRegion="polite"
-          style={[
-            {
-              width: '100%',
-              maxWidth: 360,
-              backgroundColor: colors.surfaceRaised,
-              borderRadius: radius.xl,
-              padding: space.xxl,
-              gap: space.l,
-              alignItems: 'center',
-              ...elevation.overlay,
-            },
-            card,
-          ]}
-        >
-          <Spinner />
-          <FText variant="h3" align="center">
-            {title}
-          </FText>
-          {message != null && (
-            <FText variant="body" color="textMuted" align="center">
-              {message}
-            </FText>
-          )}
-        </Animated.View>
-      </View>
-    </Modal>
+    <Host style={styles.anchor} pointerEvents="none">
+      <BasicAlertDialog
+        onDismissRequest={() => onRequestClose?.()}
+        properties={{ dismissOnBackPress: onRequestClose != null, dismissOnClickOutside: false }}
+      >
+        <Card colors={{ containerColor: colors.surfaceRaised, contentColor: colors.text }}>
+          <Column
+            horizontalAlignment="center"
+            verticalArrangement={{ spacedBy: space.l }}
+            modifiers={[paddingAll(space.xxl)]}
+          >
+            <LoadingIndicator color={colors.primary} />
+            <Text style={{ ...composeTextStyle(type.h3), textAlign: 'center' }}>{title}</Text>
+            {message != null && (
+              <Text color={colors.textMuted} style={{ ...composeTextStyle(type.body), textAlign: 'center' }}>
+                {message}
+              </Text>
+            )}
+          </Column>
+        </Card>
+      </BasicAlertDialog>
+    </Host>
   );
 }
+
+const styles = StyleSheet.create({
+  // a Compose dialog is a window of its own; the host only attaches it
+  anchor: { position: 'absolute', width: 0, height: 0 },
+});

@@ -9,6 +9,19 @@ export const Host = host('Host');
 export const DatePickerDialog = host('DatePickerDialog');
 export const TimePickerDialog = host('TimePickerDialog');
 export const Switch = host('Switch');
+export const RNHostView = host('RNHostView');
+export const Text = host('Text.Compose');
+export const TextButton = host('TextButton');
+export const Card = host('Card');
+export const Column = host('Column');
+export const BasicAlertDialog = host('BasicAlertDialog');
+export const AlertDialog = Object.assign(host('AlertDialog'), {
+  Title: host('AlertDialog.Title'),
+  Text: host('AlertDialog.Text'),
+  ConfirmButton: host('AlertDialog.ConfirmButton'),
+  DismissButton: host('AlertDialog.DismissButton'),
+  Icon: host('AlertDialog.Icon'),
+});
 export const LoadingIndicator = host('LoadingIndicator');
 export const Snackbar = host('Snackbar');
 

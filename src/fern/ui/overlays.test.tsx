@@ -8,6 +8,7 @@ import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Screen } from './navigation';
 import { Dialog, OverlayGate, ProgressDialog, Sheet } from './overlays';
+import { palettes } from './theme/tokens';
 
 vi.mock('react-native-safe-area-context', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-native-safe-area-context')>()),
@@ -55,6 +56,9 @@ async function render(node: ReactElement): Promise<ReactTestRenderer> {
 const is = (node: ReactTestInstance, name: string): boolean => (node.type as unknown) === name;
 const style = (node: ReactTestInstance): Record<string, unknown> => StyleSheet.flatten(node.props.style);
 const modals = (r: ReactTestRenderer): ReactTestInstance[] => r.root.findAll((n) => is(n, 'Modal'));
+/** every open overlay: sheets (Modal), dialogs (Compose AlertDialog / BasicAlertDialog) */
+const overlays = (r: ReactTestRenderer): ReactTestInstance[] =>
+  r.root.findAll((n) => is(n, 'Modal') || is(n, 'AlertDialog') || is(n, 'BasicAlertDialog'));
 /** The sheet's panel: the absolutely positioned view with the max height. */
 const sheetPanel = (r: ReactTestRenderer): ReactTestInstance =>
   r.root.find((n) => is(n, 'Animated.View') && style(n).maxHeight != null);
@@ -96,38 +100,64 @@ describe('Sheet', () => {
   });
 });
 
-describe('Dialog', () => {
-  const dialog = (visible = true) => (
+describe('Dialog (Material 3, Expo UI)', () => {
+  const calls: string[] = [];
+  const dialog = (props: Partial<Parameters<typeof Dialog>[0]> = {}) => (
     <Dialog
-      visible={visible}
-      onDismiss={() => undefined}
+      visible
+      onDismiss={() => calls.push('dismiss')}
       title="Confirm deletion"
+      message="Delete the account?"
       confirmLabel="Delete"
-      onConfirm={() => undefined}
-    >
-      <TextInput />
-    </Dialog>
+      onConfirm={() => calls.push('confirm')}
+      destructive
+      {...props}
+    />
   );
-  /** The full-window view that centers the card. */
-  const centering = (r: ReactTestRenderer): ReactTestInstance =>
-    r.root.find((n) => is(n, 'View') && style(n).justifyContent === 'center' && style(n).position === 'absolute');
-
-  it('centers the card above the keyboard (its text field opened the keyboard over the confirm button)', async () => {
-    const r = await render(dialog());
-    expect(style(centering(r)).paddingBottom).toBe(24);
-    await act(async () => emit('keyboardDidShow', 300));
-    expect(style(centering(r)).paddingBottom).toBe(24 + 324);
-    await act(async () => emit('keyboardDidHide', 0));
-    expect(style(centering(r)).paddingBottom).toBe(24);
+  const button = (r: ReactTestRenderer, slot: string): ReactTestInstance =>
+    r.root.find((n) => is(n, slot)).find((n) => is(n, 'TextButton'));
+  const texts = (r: ReactTestRenderer): string[] =>
+    r.root.findAll((n) => is(n, 'Text.Compose')).map((n) => String(n.props.children));
+  beforeEach(() => {
+    calls.length = 0;
   });
 
-  it('takes no touches while it animates out (a double tap confirmed twice)', async () => {
+  it('title, message, a red confirm for deletes and cancel; back / a tap outside dismiss it; closed: nothing', async () => {
     const r = await render(dialog());
-    // the outermost view in the Modal (tree order: the first host View with pointerEvents)
-    const layer = () => r.root.findAll((n) => is(n, 'View') && n.props.pointerEvents != null)[0]!;
-    expect(layer().props.pointerEvents).toBe('box-none');
-    await act(async () => r.update(dialog(false)));
-    expect(layer().props.pointerEvents).toBe('none');
+    expect(texts(r)).toEqual(['Confirm deletion', 'Delete the account?', 'Delete', 'Cancel']);
+    expect(button(r, 'AlertDialog.ConfirmButton').props.colors.contentColor).toBe(palettes.light.danger);
+    await act(async () => button(r, 'AlertDialog.ConfirmButton').props.onClick());
+    await act(async () => button(r, 'AlertDialog.DismissButton').props.onClick());
+    await act(async () => r.root.find((n) => is(n, 'AlertDialog')).props.onDismissRequest());
+    expect(calls).toEqual(['confirm', 'dismiss', 'dismiss']);
+    await act(async () => r.update(dialog({ visible: false })));
+    expect(r.root.findAll((n) => is(n, 'AlertDialog'))).toHaveLength(0);
+  });
+
+  it('a form inside (type the name to delete) is React Native content in the dialog; confirm waits; loading', async () => {
+    const r = await render(dialog({ children: <TextInput />, confirmDisabled: true }));
+    const host = r.root.find((n) => is(n, 'RNHostView'));
+    expect(host.findAll((n) => is(n, 'TextInput'))).toHaveLength(1);
+    expect(host.findAll((n) => is(n, 'Text') && n.props.children === 'Delete the account?')).toHaveLength(1);
+    expect(button(r, 'AlertDialog.ConfirmButton').props.enabled).toBe(false);
+    await act(async () => r.update(dialog({ children: <TextInput />, loading: true })));
+    expect(button(r, 'AlertDialog.ConfirmButton').props.enabled).toBe(false);
+    expect(button(r, 'AlertDialog.ConfirmButton').findAll((n) => is(n, 'LoadingIndicator'))).toHaveLength(1);
+  });
+
+  it('ProgressDialog: no buttons, a tap outside never closes it, back only with onRequestClose', async () => {
+    const back: string[] = [];
+    const r = await render(<ProgressDialog visible title="Exporting" message="Please wait" />);
+    const basic = () => r.root.find((n) => is(n, 'BasicAlertDialog'));
+    expect(basic().props.properties).toEqual({ dismissOnBackPress: false, dismissOnClickOutside: false });
+    expect(r.root.findAll((n) => is(n, 'TextButton'))).toHaveLength(0);
+    expect(r.root.findAll((n) => is(n, 'LoadingIndicator'))).toHaveLength(1);
+    await act(async () =>
+      r.update(<ProgressDialog visible title="Exporting" onRequestClose={() => back.push('back')} />),
+    );
+    expect(basic().props.properties.dismissOnBackPress).toBe(true);
+    await act(async () => basic().props.onDismissRequest());
+    expect(back).toEqual(['back']);
   });
 });
 
@@ -143,15 +173,15 @@ describe('OverlayGate', () => {
   );
 
   it('hides open sheets and dialogs (app locked / screen covered) and shows them again; gates nest', async () => {
-    // no exit animation: the Modal windows leave in the same commit (before the covered screen is frozen)
+    // no exit animation: the windows leave in the same commit (before the covered screen is frozen)
     const r = await render(tree(false));
-    expect(modals(r)).toHaveLength(3);
+    expect(overlays(r)).toHaveLength(3);
     await act(async () => r.update(tree(true)));
-    expect(modals(r)).toHaveLength(0);
+    expect(overlays(r)).toHaveLength(0);
     await act(async () => r.update(tree(false)));
-    expect(modals(r)).toHaveLength(3);
+    expect(overlays(r)).toHaveLength(3);
     await act(async () => r.update(tree(false, true)));
-    expect(modals(r)).toHaveLength(0);
+    expect(overlays(r)).toHaveLength(0);
   });
 });
 

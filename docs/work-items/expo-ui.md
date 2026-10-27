@@ -21,6 +21,22 @@ resolves custom names through React Native's font manager); a snackbar's message
 Each part: change + tests (stubs render host elements; behavior tests where the component has logic), the checks of
 AGENTS.md, commit. Nothing here can be seen on this machine: every part is on the device checklist (STATUS).
 
+## Expo UI facts (58.0.23, checked in the source)
+
+- Compose views render only Compose children; React Native views go inside through `RNHostView` (`matchContents`
+  sizes it to its content; set once on mount). A `Host` directly inside another `Host`'s Compose content warns (wrap it
+  in `RNHostView`). Each `Host` is its own `ComposeView`.
+- Labels are Compose `Text` children (`style.fontFamily` takes `Manrope_*` by name); buttons (`Button`,
+  `FilledTonalButton`, `OutlinedButton`, `ElevatedButton`, `TextButton`), chips, FABs, segmented buttons and nav items
+  have no label prop. `Card` and `ListItem` have no click handler (`clickable` modifier).
+- `TextField` / `OutlinedTextField`: the text is an `ObservableState` from `useNativeState` (or the field's own state);
+  no string `value` / `defaultValue`; JS writes are asynchronous; ref `setText` / `clear` / `focus` / `blur` /
+  `setSelection`; submit through `keyboardActions`. A `Host` counts as one input for React Native (keyboard dismiss
+  works; a tap elsewhere in the same host keeps the keyboard).
+- Dialogs have no `visible` prop: mounted = shown. `DialogProperties`: `dismissOnBackPress`, `dismissOnClickOutside`.
+- Lists: `LazyColumn` + `LazyColumn.Items` recycle rows (Compose); nothing documents the cost of a `Host` per
+  React Native list row.
+
 ## Parts
 
 - [x] Date / time dialogs → Compose `DatePickerDialog` / `TimePickerDialog` (`DateTimeDialogs`).
@@ -29,7 +45,10 @@ AGENTS.md, commit. Nothing here can be seen on this machine: every part is on th
 - [x] Toasts → Compose `SnackbarHost` (`Snackbars` in the root layout; Android toast before it mounts). A message
       raised while a sheet / dialog stays open draws behind it (app window) until it closes.
 - [x] `Linking` → `expo-linking`; `Image` → `expo-image` (import-source logos).
-- [ ] Dialog / ProgressDialog → Compose `AlertDialog` / `BasicAlertDialog`.
+- [x] Dialog → Compose `AlertDialog` (title / message as Compose `Text` in Manrope, `TextButton`s; a form inside is
+      React Native content in an `RNHostView`; loading = `LoadingIndicator` in the confirm button); ProgressDialog →
+      `BasicAlertDialog` + `Card` + `LoadingIndicator` (no outside tap; back only with `onRequestClose`). Mounted
+      while shown (no exit animation); the window handles a text field's keyboard.
 - [ ] Sheet → Compose `ModalBottomSheet` (`RNHostView` around the React Native content; keyboard, drag, gating).
 - [ ] Controls: Button / IconButton / Fab, Checkbox, Radio, Chip, Segmented, ProgressBar.
 - [ ] Text inputs: text fields, SearchField.

@@ -17,3 +17,18 @@ export function composeViews(): Compose {
 export function composeModifiers(): ComposeModifiers {
   return (modifiers ??= require('@expo/ui/jetpack-compose/modifiers') as ComposeModifiers);
 }
+
+/** A Fern type style for a Compose `Text` (Manrope by name: Compose resolves it through React Native's font manager). */
+export function composeTextStyle(style: {
+  fontFamily?: string;
+  fontSize?: number;
+  lineHeight?: number;
+  letterSpacing?: number;
+}): { fontFamily?: string; fontSize?: number; lineHeight?: number; letterSpacing?: number } {
+  return {
+    fontFamily: style.fontFamily,
+    fontSize: style.fontSize,
+    lineHeight: style.lineHeight,
+    letterSpacing: style.letterSpacing,
+  };
+}
