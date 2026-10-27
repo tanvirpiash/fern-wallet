@@ -7,7 +7,7 @@
  * Functional reference: Kotlin `CurrencyModal`/`CurrencyPicker`, `ChooseIconModal`, the color picker,
  * EditTransaction `ChooseAccount`/`ChooseCategoryModal`.
  */
-import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { useDeferredValue, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { FlatList, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Account } from '@fern/features/accounts/data/accounts';
 import type { Category } from '@fern/features/categories/data/categories';
@@ -39,6 +39,19 @@ import { t } from '@fern/core/i18n';
 import { type CurrencyInfo, availableCurrencies } from '@fern/core/money/currency';
 
 /** Picker sheets with long lists get a fixed body height so they don't jump while filtering. */
+/** The `gap` between picker rows (a FlatList separator). */
+function RowGap(): ReactNode {
+  const { space } = useFern();
+  return <View style={{ height: space.xxs }} />;
+}
+
+/**
+ * A picker sheet's list (`<Sheet scroll={false}>`): as tall as its rows, scrolling inside the sheet. The first render
+ * has enough rows (≥ 60 dp each) to fill the tallest sheet, so it opens at its final height instead of growing with
+ * later batches; about three screens stay mounted.
+ */
+const SHEET_LIST = { style: { flexGrow: 0 }, initialNumToRender: 15, windowSize: 5 } as const;
+
 function useListHeight(fraction = 0.62): number {
   const { height } = useWindowDimensions();
   return Math.round(height * fraction);
@@ -102,7 +115,9 @@ export function CurrencyList({
   const { space } = useFern();
   const [query, setQuery] = useState('');
   const all = useMemo(() => availableCurrencies(), []);
-  const items = useMemo(() => currencyItems(all, query), [all, query]);
+  // the field shows each key at once; the list follows in a render React can interrupt with the next key
+  const listQuery = useDeferredValue(query);
+  const items = useMemo(() => currencyItems(all, listQuery), [all, listQuery]);
   return (
     <View style={[{ flex: 1, gap: space.s }, style]}>
       {searchable && <SearchField value={query} onChangeText={setQuery} placeholder={t('search_currency')} />}
@@ -131,7 +146,7 @@ export function CurrencyList({
         ListEmptyComponent={
           <EmptyState
             icon={Icons.Search}
-            title={`No currency matches “${query}”`}
+            title={`No currency matches “${listQuery}”`}
             style={{ paddingVertical: space.xxl }}
           />
         }
@@ -215,7 +230,12 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
   const { colors, radius, space } = useFern();
   const height = useListHeight(0.7);
   const [query, setQuery] = useState('');
-  const items = useMemo(() => (isBlank(query) ? ALL_ICON_ITEMS : iconItems(searchIconSections(query))), [query]);
+  // the field shows each key at once; the grid follows in a render React can interrupt with the next key
+  const listQuery = useDeferredValue(query);
+  const items = useMemo(
+    () => (isBlank(listQuery) ? ALL_ICON_ITEMS : iconItems(searchIconSections(listQuery))),
+    [listQuery],
+  );
   // each opening starts with an empty search (state adjusted during render, like `useOpenSession`)
   const [wasVisible, setWasVisible] = useState(visible);
   if (visible !== wasVisible) {
@@ -241,7 +261,7 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
           ListEmptyComponent={
             <EmptyState
               icon={Icons.Search}
-              title={t('no_icon_matches', query.trim())}
+              title={t('no_icon_matches', listQuery.trim())}
               style={{ paddingVertical: space.xxl }}
             />
           }
@@ -526,7 +546,8 @@ export function CategoryPicker({
 }: CategoryPickerProps): ReactNode {
   const { space } = useFern();
   const [query, setQuery] = useState('');
-  const q = toLowerCaseLocal(query.trim());
+  // the field shows each key at once; the rows follow in a render React can interrupt with the next key
+  const q = toLowerCaseLocal(useDeferredValue(query).trim());
   const shown = q === '' ? categories : categories.filter((c) => toLowerCaseLocal(c.name).includes(q));
   return (
     <Sheet
@@ -549,14 +570,23 @@ export function CategoryPicker({
           />
         ) : undefined
       }
+      scroll={false}
     >
-      <View style={{ gap: space.xxs }}>
-        {categories.length > 8 && (
-          <SearchField value={query} onChangeText={setQuery} style={{ marginBottom: space.s }} />
-        )}
-        {shown.map((c) => (
+      {/* a FlatList: opening the sheet (in the amount flow of a new transaction) mounts the first rows, not all */}
+      <FlatList
+        strictMode
+        {...SHEET_LIST}
+        data={shown}
+        keyExtractor={(c) => c.id}
+        keyboardShouldPersistTaps="handled"
+        ItemSeparatorComponent={RowGap}
+        ListHeaderComponent={
+          categories.length > 8 ? (
+            <SearchField value={query} onChangeText={setQuery} style={{ marginBottom: space.s + space.xxs }} />
+          ) : undefined
+        }
+        renderItem={({ item: c }) => (
           <CategoryRow
-            key={c.id}
             category={c}
             selected={c.id === selectedId}
             onPress={() => {
@@ -566,21 +596,23 @@ export function CategoryPicker({
             }}
             onLongPress={onEdit ? () => onEdit(c) : undefined}
           />
-        ))}
-        {onAddNew && (
-          <>
-            {shown.length > 0 && <Divider style={{ marginVertical: space.xs }} />}
-            <ListRow
-              title={t('add_category')}
-              icon={Icons.Add}
-              onPress={() => {
-                onDismiss();
-                onAddNew();
-              }}
-            />
-          </>
         )}
-      </View>
+        ListFooterComponent={
+          onAddNew ? (
+            <View style={{ gap: space.xxs, paddingTop: shown.length > 0 ? space.xxs : 0 }}>
+              {shown.length > 0 && <Divider style={{ marginVertical: space.xs }} />}
+              <ListRow
+                title={t('add_category')}
+                icon={Icons.Add}
+                onPress={() => {
+                  onDismiss();
+                  onAddNew();
+                }}
+              />
+            </View>
+          ) : undefined
+        }
+      />
     </Sheet>
   );
 }

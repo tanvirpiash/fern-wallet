@@ -108,9 +108,14 @@ heights), and counted View / Text renders. Home this month: 457 items, 99 cells 
       (4 screens ahead instead of 10), `maxToRenderPerBatch` 10 → 8; `initialNumToRender` stays 10 (8 rows of 76 dp
       don't fill a list-only screen on the first frame). Home: filling the window 143 → 50 ms render, 99 → 43 cells
       mounted; one edit 9 → 6 ms. Blank space during a very fast fling: check on the device.
-- [ ] Pickers render every row in a ScrollView (`pickers.tsx:459,555`, `tags.tsx:106`; the category picker opens
-      during the amount flow) → FlatList like `CurrencyPicker`, `useDeferredValue` on the query; IconPicker search
-      deferred; per-row `accounts.find` / `categories.find` → Maps (`transactions.tsx:196-198`).
+- [x] **Pickers.** The category picker (opens in a new transaction's amount flow) is a FlatList in the sheet
+      (`scroll={false}`; search field in the header, "Add category" in the footer: looks the same): the first render
+      has 15 rows (enough for the tallest sheet, so it opens at its final height), about 3 screens stay mounted. Open
+      with 100 categories 65 → 13 ms first frame (26 ms with the later batches), 30 categories 19 → 12 ms; a key in
+      its search 4 → 9 ms (filtering shifts the rows' indexes). Category, icon and currency searches filter a
+      `useDeferredValue` of the text: the field updates first, the list in an interruptible render (icon picker:
+      13–37 → 1 ms before the field shows the key). Per-row `find` → Maps: part 1. Not changed: the account picker
+      (20 accounts: no gain, 12 → 12 ms first frame), the tag picker (wrapping chips: a list would change the layout).
 - [ ] Import result "Show all" failed rows (`ImportResultView.tsx`) renders all of them → FlatList or a cap.
 - [ ] `MoneyText` shrink-to-fit on every amount (Android binary-searches the font size per amount): only where an
       amount can overflow (headlines, long strings, big font scale); rows give the amount `flexShrink: 0`. Needs a
