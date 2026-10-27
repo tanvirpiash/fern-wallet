@@ -10,14 +10,17 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 ## Current state (2026-10-27)
 
-- **v1.7.0** (2026-10-27) is the latest release (tag pushed; CI builds the APK and publishes the GitHub Release):
+- **v1.7.1** (2026-10-27) is the latest release (tag pushed; CI builds the APK and publishes the GitHub Release):
+  v1.7.0 + the fixes after its first device run (below). Install it fresh like v1.7.0; nothing of it is checked on a
+  device yet.
+- **v1.7.0** (2026-10-27):
   the start crash of v1.6.1 on Android 14+ fixed (`DETECT_SCREEN_CAPTURE` no longer blocked), performance batches 1–4,
   minimum Android 14, Expo UI everywhere (Material 3 Compose views, Expo UI date / time pickers), `expo-image`,
   `expo-linking`. Install it fresh (no upgrade path from older Fern versions; uninstall first, then import a backup).
   Nothing of it is checked on a device yet: see Open issues. v1.4.1 is the last release checked on a device; v1.6.1
   doesn't open on Android 14+.
 
-- **After the first device run of v1.7.0 (2026-10-27, in the working tree, for the next release):** no tap registered
+- **After the first device run of v1.7.0 (2026-10-27, released as v1.7.1):** no tap registered
   on the onboarding path screen. Fixed at the cause, then the whole v1.5.1..v1.7.0 change audited (Compose ↔ React
   Native interop, gesture-handler, Android config, the performance batches' data paths) and every confirmed finding
   fixed with a test:
@@ -173,7 +176,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
   `accessibilityRole`).
 
-- Not checked on a device yet (v1.7.0 fixes above; next release): taps on cards, rows, glyph buttons, chips, the
+- Not checked on a device yet (v1.7.1, the v1.7.0 fixes above): taps on cards, rows, glyph buttons, chips, the
   back button and nav icons; Pay / Skip; the rate override's ×; Compose glyphs drawn (shape, color; loaded once on
   first draw); label chips; nav bar / sheet / dialog colors with a colorful wallpaper; reorder drag in its sheet;
   TalkBack long press; digits-only fields.
@@ -186,7 +189,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Device check of v1.7.0 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
+1. Device check of v1.7.1 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
 2. Walk the older open device checks above.
 
 Measuring (all local, gitignored): `scripts/tmp/startup-bench/` (cold start: `modules` / `start` / `icons` /
@@ -202,8 +205,7 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 - 2026-10-27: v1.7.0 on the device: no tap registered on the onboarding path screen (Expo UI's `RNHostView` takes
   every touch on hosted React Native content). Fixed at the cause and the v1.5.1..v1.7.0 change audited; the
-  confirmed findings fixed with tests (see Current state). Not committed / released yet (user: release after the
-  audit fixes).
+  confirmed findings fixed with tests (see Current state). **v1.7.1** tagged and pushed (user).
 - 2026-10-27: **v1.7.0** tagged and pushed (user): the v1.6.1 start-crash fix, performance batches 1–4, Expo UI.
 - 2026-10-27: **v1.6.1 doesn't open on Android 14+** (user report): app.json blocked `DETECT_SCREEN_CAPTURE`, but
   expo-screen-capture (app lock) calls `Activity.registerScreenCaptureCallback` when its module is created, which
