@@ -116,7 +116,9 @@ heights), and counted View / Text renders. Home this month: 457 items, 99 cells 
       `useDeferredValue` of the text: the field updates first, the list in an interruptible render (icon picker:
       13–37 → 1 ms before the field shows the key). Per-row `find` → Maps: part 1. Not changed: the account picker
       (20 accounts: no gain, 12 → 12 ms first frame), the tag picker (wrapping chips: a list would change the layout).
-- [ ] Import result "Show all" failed rows (`ImportResultView.tsx`) renders all of them → FlatList or a cap.
+- [x] **Import result "Show all"**: the screen is one FlatList (counts in the header, failed rows as `GroupedRow`s,
+      the manual-import card in the footer; looks the same). 5,000 failed rows: "Show all" 879 → 6 ms first frame
+      (48 ms with the batches), 9,983 → 327 views.
 - [ ] `MoneyText` shrink-to-fit on every amount (Android binary-searches the font size per amount): only where an
       amount can overflow (headlines, long strings, big font scale); rows give the amount `flexShrink: 0`. Needs a
       guard for the "amounts are never cut" rule.

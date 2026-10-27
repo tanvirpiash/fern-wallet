@@ -5,16 +5,17 @@
 // "Already up to date" instead of "Failure".
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { isAlreadyUpToDate, type ImportResult } from '@fern/features/backup/logic/importResult';
 import {
   Button,
   Card,
   Divider,
   FText,
+  GroupedRow,
+  groupPosition,
   Icon,
   Icons,
-  ListGroup,
   Screen,
   SectionHeader,
   TopBar,
@@ -51,9 +52,33 @@ export function ImportResultView({
   const upToDate = isAlreadyUpToDate(result);
   const failedRows = showAllFailed ? result.failedRows : result.failedRows.slice(0, FAILED_ROWS_PREVIEW);
 
+  const header = (
+    <View>
+      {upToDate ? <UpToDate /> : <ImportCounts result={result} />}
+
+      {duplicates > 0 && (
+        <Card style={{ gap: space.s, marginTop: space.m }}>
+          <FText variant="body" color="textMuted">
+            {t('rows_already_imported', duplicates)}
+          </FText>
+        </Card>
+      )}
+
+      {result.failedRows.length > 0 && (
+        <SectionHeader
+          title={`Failed rows (${result.failedRows.length})`}
+          action={
+            result.failedRows.length > FAILED_ROWS_PREVIEW ? (showAllFailed ? 'Show less' : 'Show all') : undefined
+          }
+          onAction={() => setShowAllFailed(!showAllFailed)}
+        />
+      )}
+    </View>
+  );
+
   return (
     <Screen
-      scroll
+      padded={false}
       topBar={<TopBar onBack={onBack} />}
       footer={
         <View style={{ gap: space.s }}>
@@ -70,54 +95,40 @@ export function ImportResultView({
         </View>
       }
     >
-      {upToDate ? <UpToDate /> : <ImportCounts result={result} />}
-
-      {duplicates > 0 && (
-        <Card style={{ gap: space.s, marginTop: space.m }}>
-          <FText variant="body" color="textMuted">
-            {t('rows_already_imported', duplicates)}
-          </FText>
-        </Card>
-      )}
-
-      {result.failedRows.length > 0 && (
-        <>
-          <SectionHeader
-            title={`Failed rows (${result.failedRows.length})`}
-            action={
-              result.failedRows.length > FAILED_ROWS_PREVIEW ? (showAllFailed ? 'Show less' : 'Show all') : undefined
-            }
-            onAction={() => setShowAllFailed(!showAllFailed)}
-          />
-          <ListGroup inset={space.l}>
-            {failedRows.map((row, i) => (
-              <View
-                key={`${row.index}:${i}`}
-                style={{ flexDirection: 'row', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.m }}
-              >
-                <FText variant="amountS" color="textSubtle" style={{ minWidth: 40 }}>
-                  {`#${row.index}`}
-                </FText>
-                <FText variant="caption" color="textMuted" numberOfLines={2} style={{ flex: 1 }}>
-                  {row.content.join(', ')}
-                </FText>
-              </View>
-            ))}
-          </ListGroup>
-        </>
-      )}
-
-      {!isManualCsvImport && !upToDate && (
-        <Card tone="alt" style={{ gap: space.m, marginTop: space.xxl }}>
-          <FText variant="body">{t('csv_import_failed')}</FText>
-          <Button
-            label={t('manual_csv_import')}
-            icon={Icons.List}
-            onPress={() => router.push(Routes.csv.href({ launchedFromOnboarding }))}
-            variant="secondary"
-          />
-        </Card>
-      )}
+      {/* one list: "Show all" of a big file's failed rows mounts the rows on screen, not thousands of them */}
+      <FlatList
+        strictMode
+        data={failedRows}
+        keyExtractor={(row, i) => `${row.index}:${i}`}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.xxl }}
+        ListHeaderComponent={header}
+        renderItem={({ item: row, index }) => (
+          <GroupedRow position={groupPosition(index, failedRows.length)} dividerInset={space.l}>
+            <View style={{ flexDirection: 'row', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.m }}>
+              <FText variant="amountS" color="textSubtle" style={{ minWidth: 40 }}>
+                {`#${row.index}`}
+              </FText>
+              <FText variant="caption" color="textMuted" numberOfLines={2} style={{ flex: 1 }}>
+                {row.content.join(', ')}
+              </FText>
+            </View>
+          </GroupedRow>
+        )}
+        ListFooterComponent={
+          !isManualCsvImport && !upToDate ? (
+            <Card tone="alt" style={{ gap: space.m, marginTop: space.xxl }}>
+              <FText variant="body">{t('csv_import_failed')}</FText>
+              <Button
+                label={t('manual_csv_import')}
+                icon={Icons.List}
+                onPress={() => router.push(Routes.csv.href({ launchedFromOnboarding }))}
+                variant="secondary"
+              />
+            </Card>
+          ) : undefined
+        }
+      />
     </Screen>
   );
 }
