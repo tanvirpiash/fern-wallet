@@ -169,6 +169,11 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-27: **v1.6.1 doesn't open on Android 14+** (user report): app.json blocked `DETECT_SCREEN_CAPTURE`, but
+  expo-screen-capture (app lock) calls `Activity.registerScreenCaptureCallback` when its module is created, which
+  throws a SecurityException without it — at every start. Carried into master (with minSdk 34: every device). Fixed:
+  the permission is no longer blocked; CI fails an APK without it; `test/permissions.test.ts`. Not confirmed with a
+  device log (no phone connected).
 - 2026-10-27: migrated to Expo's own implementations (user): Expo UI (Material 3 Compose) sheets, dialogs, snackbars,
   switches, spinners, buttons, chips, segmented buttons, checkboxes, radios, progress bars, text fields, top bar,
   navigation bar, cards, list rows, dividers; `expo-linking`, `expo-image`. Lucide icons stay. Pushed (no tag).

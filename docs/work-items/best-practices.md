@@ -77,7 +77,9 @@ the items here. Device-only checks go to STATUS "Open issues". User decisions in
 
 ## Batch 5 — config, deps, CI, types
 
-- [x] `blockedPermissions`: storage / media permissions (Expo template, expo-file-system, expo-screen-capture) and
+- [x] (Corrected 2026-10-27: `DETECT_SCREEN_CAPTURE` must not be blocked — expo-screen-capture registers a screen
+      capture callback when its module is created on Android 14+, which throws without it: v1.6.1 crashed at start.)
+      `blockedPermissions`: storage / media permissions (Expo template, expo-file-system, expo-screen-capture) and
       `DETECT_SCREEN_CAPTURE` (only `preventScreenCaptureAsync` is used) blocked; the `permissions` list removed (every
       entry came from a module: notifications, local-authentication, haptics, WorkManager, the template).
       **`USE_FINGERPRINT` kept:** minSdk is 28, and androidx.biometric checks / falls back to `FingerprintManager` on
