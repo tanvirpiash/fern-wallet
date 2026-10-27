@@ -150,9 +150,8 @@ export const palettes: Readonly<Record<FernMode, FernColors>> = { light, dark, a
 
 // ---------------------------------------------------------------- type
 
-/** Font family per weight (Manrope; loaded in the app root via `fernFontAssets`). */
+/** Font family per weight: Manrope, embedded at build time (`expo-font` plugin in app.json; on Android the file name is the family). */
 export const fontFamily = {
-  regular: 'Manrope_400Regular',
   medium: 'Manrope_500Medium',
   semibold: 'Manrope_600SemiBold',
   bold: 'Manrope_700Bold',

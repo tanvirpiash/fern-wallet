@@ -96,8 +96,8 @@ export default defineConfig({
     environment: 'node',
     server: {
       deps: {
-        // ESM font packages that `require('./Font.ttf')`: inline them so `nativeAssets` rewrites the require.
-        inline: [/@expo-google-fonts\//, /lucide-react-native/],
+        // lucide's ESM icons import react-native-svg: inline them so the stub alias applies.
+        inline: [/lucide-react-native/],
       },
     },
   },

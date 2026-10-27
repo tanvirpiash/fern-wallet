@@ -26,3 +26,4 @@ export async function preventAutoHideAsync(): Promise<boolean> {
 }
 export async function hideAsync(): Promise<void> {}
 export function hide(): void {}
+export function setOptions(_options: { duration?: number; fade?: boolean }): void {}

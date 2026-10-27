@@ -1,5 +1,4 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { useFonts } from 'expo-font';
 import { type ErrorBoundaryProps, Stack, useIsFocused } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { type ReactNode, useEffect } from 'react';
@@ -13,18 +12,19 @@ import { AppLockGate } from '@fern/features/app-lock/AppLockGate';
 import { EmptyState, Icons, OverlayGate, useFern } from '@fern/fern/ui';
 import { FernRoot } from '@fern/fern/ui/FernRoot';
 import { fernModeOf } from '@fern/fern/ui/theme/FernTheme';
-import { fernFontAssets } from '@fern/fern/ui/theme/fonts';
 import { ScreenError } from '@fern/navigation/ScreenError';
 
-// Keep the native splash screen until the app has started and the fonts are loaded.
+// Keep the native splash screen until the app has started (the fonts are embedded: `expo-font` plugin in app.json);
+// then a short fade (default 400 ms).
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+SplashScreen.setOptions({ duration: 150 });
 
 /** A deep link straight to a screen (e.g. add transaction) keeps Main below it, so back lands on Main. */
 export const unstable_settings = { anchor: 'main' };
 
 /**
- * Root layout: the app start (`@fern/core/startup`: database, followers, reminders) and the fonts behind the splash
- * screen, then the providers (safe area, Fern theme from the settings / system, app lock) around the screen stack.
+ * Root layout: the app start (`@fern/core/startup`: database, followers, reminders) behind the splash screen, then
+ * the providers (safe area, Fern theme from the settings / system, app lock) around the screen stack.
  * One route file per screen (paths and arguments: `Routes` in src/navigation/Screens.ts); covered screens are frozen.
  * Deep links are mapped to routes in `+native-intent.tsx`. A failed start (e.g. the database can't be opened) shows
  * an error with "Try again" instead of the splash screen.
@@ -35,18 +35,14 @@ export const unstable_settings = { anchor: 'main' };
  */
 export default function RootLayout(): ReactNode {
   const start = useAppStarted();
-  const [fontsLoaded, fontError] = useFonts(fernFontAssets);
-  const fontsSettled = fontsLoaded || fontError != null;
-  const ready = start.status === 'started' && fontsSettled;
-  const failed = start.status === 'failed' && fontsSettled;
+  const ready = start.status === 'started';
+  const failed = start.status === 'failed';
 
   useEffect(() => {
     if (ready || failed) SplashScreen.hideAsync().catch(() => undefined);
   }, [ready, failed]);
 
-  if (start.status === 'failed') {
-    return failed ? <StartFailed start={start} /> : null;
-  }
+  if (start.status === 'failed') return <StartFailed start={start} />;
 
   return (
     <QueryClientProvider client={queryClient}>

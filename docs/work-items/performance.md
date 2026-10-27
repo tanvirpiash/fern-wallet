@@ -150,9 +150,10 @@ Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app mod
       `tzdb.generated.ts` (`scripts/gen-tzdb.mjs`, from the installed package). Same zone list and rules as the full
       build (`zoneRules.test.ts`: every zone and link, 1850–2250 and DST gaps / overlaps; the data equals the
       package's). Start: 207 → 21 ms (+ ≈ 3 ms on the first lookups), jitless.
-- [ ] Splash fades for 400 ms with an accelerating curve → `SplashScreen.setOptions({ duration: 150 })`.
-- [ ] Fonts loaded at runtime gate the splash; `Manrope_400Regular` unused → embed via the `expo-font` plugin, drop
-      `useFonts` and the 400 weight.
+- [x] **Splash fade 400 → 150 ms** (`SplashScreen.setOptions({ duration: 150 })`, module scope, SDK 58 docs).
+- [x] **Fonts embedded at build time** (`expo-font` plugin, the four weights the type scale uses; on Android the file
+      name is the family, so tokens and styles are unchanged; `test/fonts.test.ts`): no `useFonts`, the splash waits
+      only for the app start; Manrope 400 dropped (unused). Needs a native rebuild (dev build too).
 - [x] **Item icons load on first draw**: `ITEM_GLYPH_MODULES` maps each glyph to `() => require(…)` (Metro bundles
       every listed module and runs it on the call; cached per glyph); tests turn those requires into static imports
       (vitest plugin: the react-native-svg stub). The icon picker's rows are built when it first shows. Cold start:
@@ -167,7 +168,8 @@ Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app mod
       scheduling, the refresh registration and the permission prompt wait for `requestIdleCallback`; the theme is
       read once (the layout's effect skips the system theme the start read). Test: `startupHome.test.tsx`. Already
       gone with part 1: legacy cleanup, storage-key scans, identity hash. The overlap is native: check on the device.
-- [ ] Dev showcase ships in release (`src/app/showcase.tsx`) → `__DEV__ ? require(…) : () => null`.
+- [x] **Dev showcase out of release**: the route `require`s it behind `__DEV__` (Metro folds it and drops the module).
+      Export: 6.68 → 6.60 MB bytecode, 2,846 → 2,822 modules (with parts 2–4), no font modules / assets.
 - [ ] Measure first: Main served at `/` (skips the index → `/main` redirect); Metro `inlineRequires`.
 
 ## Decisions (user, 2026-10-26)
