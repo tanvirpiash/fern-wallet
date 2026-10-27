@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, Fab, IconButton } from './actions';
+import { BottomNav } from './navigation';
 import { Icons } from './icons';
 import { ProgressBar, Spinner } from './feedback';
 import { SearchField, TextField } from './inputs';
@@ -225,5 +226,31 @@ describe('Material 3 text fields (controlled over native state)', () => {
     await act(async () => clear.props.onClick());
     expect(value).toBe('');
     expect(text.get()).toBe('');
+  });
+});
+
+describe('Material 3 screen structure', () => {
+  it('BottomNav: two navigation bar items (the selected one marked) around the center action; a tap selects', async () => {
+    let selected = 'home';
+    const r = await render(
+      <BottomNav
+        items={[
+          { key: 'home', label: 'Home', icon: Icons.Home },
+          { key: 'accounts', label: 'Accounts', icon: Icons.Accounts },
+        ]}
+        selected="home"
+        onSelect={(key) => (selected = key)}
+        centerAction={{ icon: Icons.Add, label: 'Add', onPress: () => undefined }}
+      />,
+    );
+    const items = all(r, 'NavigationBarItem');
+    expect(items.map((it) => it.props.selected)).toEqual([true, false]);
+    await act(async () => items[1]!.props.onClick());
+    expect(selected).toBe('accounts');
+    // the center action is React Native content between the items
+    const bar = all(r, 'NavigationBar')[0]!;
+    const name = (c: ReactTestInstance | string): string =>
+      typeof c === 'string' ? c : ((c.type as { displayName?: string }).displayName ?? String(c.type));
+    expect(bar.children.map(name)).toEqual(['NavigationBarItem', 'RNHostView', 'NavigationBarItem']);
   });
 });

@@ -16,6 +16,9 @@ import { IconButton } from './actions';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { FText, Icon, Tappable } from './primitives';
+import { composeModifiers, composeTextStyle, composeViews } from './compose';
+import { GlyphView, HostedContent } from './glyphView';
+import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 
 // ---------------------------------------------------------------- Screen
@@ -124,42 +127,64 @@ export function TopBar({
   /** extra row under the bar, inside it (step progress, tabs, filters) */
   bottom?: ReactNode;
 }): ReactNode {
-  const { colors, space } = useFern();
-  const insets = useSafeAreaInsets();
+  const { colors, space, type } = useFern();
+  const views = composeViews();
+  const bar = transparent ? 'transparent' : colors.bg;
+  // Material 3's top app bar (Expo UI, Compose; it pads for the status bar). Back is a Compose icon button; the
+  // title (or `content`, e.g. a search field) and the actions are in its slots; a large title and `bottom` follow.
   return (
-    <View
-      style={{
-        paddingTop: insets.top,
-        backgroundColor: transparent ? 'transparent' : colors.bg,
-        borderBottomWidth: border ? 1 : 0,
-        borderBottomColor: colors.border,
-      }}
-    >
-      <View
-        // min: title + subtitle at a large font scale are taller than 56 dp (they ran into the content below)
-        style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.s, gap: space.xs }}
-      >
-        {/* no back button: the title starts on the screen gutter like the content */}
-        {onBack ? (
-          <IconButton icon={backIcon} label="Back" onPress={onBack} />
-        ) : (
-          <View style={{ width: space.gutter - space.s - space.xs * 2 }} />
-        )}
-        <View style={{ flex: 1, paddingHorizontal: space.xs }}>
-          {content}
-          {content == null && !large && title != null && (
-            <FText variant="h3" numberOfLines={1} accessibilityRole="header">
-              {title}
-            </FText>
+    <View style={{ backgroundColor: bar, borderBottomWidth: border ? 1 : 0, borderBottomColor: colors.border }}>
+      <MaterialHost matchContents={{ vertical: true }}>
+        <views.TopAppBar
+          colors={{
+            containerColor: bar,
+            titleContentColor: colors.text,
+            navigationIconContentColor: colors.text,
+            actionIconContentColor: colors.text,
+          }}
+        >
+          <views.TopAppBar.Title>
+            {content != null ? (
+              <views.RNHostView matchContents={{ vertical: true }}>
+                <View>{content}</View>
+              </views.RNHostView>
+            ) : !large && title != null ? (
+              <views.Column>
+                <views.Text maxLines={1} overflow="ellipsis" style={composeTextStyle(type.h3)}>
+                  {title}
+                </views.Text>
+                {subtitle != null && (
+                  <views.Text
+                    maxLines={1}
+                    overflow="ellipsis"
+                    color={colors.textMuted}
+                    style={composeTextStyle(type.caption)}
+                  >
+                    {subtitle}
+                  </views.Text>
+                )}
+              </views.Column>
+            ) : null}
+          </views.TopAppBar.Title>
+          {onBack != null && (
+            <views.TopAppBar.NavigationIcon>
+              <views.IconButton
+                onClick={onBack}
+                modifiers={[composeModifiers().semantics({ contentDescription: 'Back' })]}
+              >
+                <GlyphView icon={backIcon} size={22} color={colors.text} />
+              </views.IconButton>
+            </views.TopAppBar.NavigationIcon>
           )}
-          {content == null && !large && subtitle != null && (
-            <FText variant="caption" color="textMuted" numberOfLines={1}>
-              {subtitle}
-            </FText>
+          {actions != null && (
+            <views.TopAppBar.Actions>
+              <HostedContent>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>{actions}</View>
+              </HostedContent>
+            </views.TopAppBar.Actions>
           )}
-        </View>
-        {actions && <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>{actions}</View>}
-      </View>
+        </views.TopAppBar>
+      </MaterialHost>
       {large && title != null && (
         <View style={{ paddingHorizontal: space.gutter, paddingBottom: space.m, gap: space.xs }}>
           <FText variant="h1" accessibilityRole="header">
@@ -256,75 +281,55 @@ export function BottomNav<T extends string>({
   centerAction?: BottomNavCenterAction;
 }): ReactNode {
   const swipe = useCenterSwipe(centerAction);
-  const { colors, radius, space } = useFern();
-  const insets = useSafeAreaInsets();
+  const { colors, type } = useFern();
+  const views = composeViews();
+  // Material 3's navigation bar (Expo UI, Compose; it pads for the navigation bar; items report tab role and
+  // selection). The center action stays a Fern view (tap, long press, swipe shortcuts) between the two items.
   const tab = (item: BottomNavItem<T>): ReactNode => {
     const active = item.key === selected;
     return (
-      <Tappable
+      <views.NavigationBarItem
         key={item.key}
-        onPress={() => onSelect(item.key)}
-        scale={false}
-        accessibilityRole="tab"
-        accessibilityLabel={item.label}
-        accessibilityState={{ selected: active }}
-        style={{ flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: space.xs }}
+        selected={active}
+        onClick={() => onSelect(item.key)}
+        colors={{
+          selectedIconColor: colors.onPrimarySoft,
+          selectedIndicatorColor: colors.primarySoft,
+          selectedTextColor: colors.text,
+          unselectedIconColor: colors.textMuted,
+          unselectedTextColor: colors.textMuted,
+        }}
       >
-        {/* Never flattened: a View that starts transparent is optimized away, and when the tab becomes active its
-            new native view got the background without the rounded corners (square pill on Accounts). */}
-        <View
-          collapsable={false}
-          style={{
-            width: 56,
-            height: 30,
-            borderRadius: radius.pill,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: active ? colors.primarySoft : 'transparent',
-          }}
-        >
-          <Icon
-            icon={item.icon}
-            size={22}
-            color={active ? 'onPrimarySoft' : 'textMuted'}
-            strokeWidth={active ? 2.4 : 2}
-          />
-        </View>
-        <FText variant="caption" color={active ? 'text' : 'textMuted'}>
-          {item.label}
-        </FText>
-      </Tappable>
+        <views.NavigationBarItem.Icon>
+          <GlyphView icon={item.icon} size={22} color={active ? colors.onPrimarySoft : colors.textMuted} />
+        </views.NavigationBarItem.Icon>
+        <views.NavigationBarItem.Label>
+          <views.Text style={composeTextStyle(type.caption)}>{item.label}</views.Text>
+        </views.NavigationBarItem.Label>
+      </views.NavigationBarItem>
     );
   };
   return (
-    <View
-      accessibilityRole="tablist"
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: colors.surface,
-        borderTopWidth: 1,
-        borderTopColor: colors.border,
-        paddingBottom: insets.bottom,
-        paddingHorizontal: space.m,
-      }}
-    >
-      {tab(items[0])}
-      {centerAction && (
-        <GestureDetector gesture={swipe}>
-          <View style={{ width: 84, alignItems: 'center' }} collapsable={false}>
-            <CenterAction
-              icon={centerAction.icon}
-              label={centerAction.label}
-              onPress={centerAction.onPress}
-              onLongPress={centerAction.onLongPress}
-              style={{ marginTop: -28 }}
-            />
-          </View>
-        </GestureDetector>
-      )}
-      {tab(items[1])}
-    </View>
+    <MaterialHost matchContents={{ vertical: true }}>
+      <views.NavigationBar containerColor={colors.surface}>
+        {tab(items[0])}
+        {centerAction && (
+          <views.RNHostView matchContents>
+            <GestureDetector gesture={swipe}>
+              <View collapsable={false}>
+                <CenterAction
+                  icon={centerAction.icon}
+                  label={centerAction.label}
+                  onPress={centerAction.onPress}
+                  onLongPress={centerAction.onLongPress}
+                />
+              </View>
+            </GestureDetector>
+          </views.RNHostView>
+        )}
+        {tab(items[1])}
+      </views.NavigationBar>
+    </MaterialHost>
   );
 }
 

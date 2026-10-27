@@ -67,6 +67,17 @@ export const Text = host('Text.Compose');
 export const TextButton = host('TextButton');
 export const Card = host('Card');
 export const OutlinedCard = host('OutlinedCard');
+export const TopAppBar = Object.assign(host('TopAppBar'), {
+  Title: host('TopAppBar.Title'),
+  NavigationIcon: host('TopAppBar.NavigationIcon'),
+  Actions: host('TopAppBar.Actions'),
+});
+export const NavigationBar = host('NavigationBar');
+export const NavigationBarItem = Object.assign(host('NavigationBarItem'), {
+  Icon: host('NavigationBarItem.Icon'),
+  SelectedIcon: host('NavigationBarItem.SelectedIcon'),
+  Label: host('NavigationBarItem.Label'),
+});
 export const HorizontalDivider = host('HorizontalDivider');
 export const ListItem = Object.assign(host('ListItem'), {
   HeadlineContent: host('ListItem.HeadlineContent'),

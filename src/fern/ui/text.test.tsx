@@ -75,11 +75,12 @@ describe('long labels stay inside their control', () => {
     expect(label.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
   });
 
-  it('TopBar: title on one line, the bar grows with the font (title + subtitle)', async () => {
+  it('TopBar: title and subtitle on one line each, ending in "…" (Material 3 top app bar)', async () => {
     const r = await render(<TopBar title={LONG} subtitle="Base currency USD" onBack={() => undefined} />);
-    expect(textNode(r, LONG).props.numberOfLines).toBe(1);
-    const bar = r.root.find((n) => is(n, 'View') && style(n).minHeight === 56);
-    expect(style(bar).height).toBeUndefined();
+    const title = r.root.find((n) => is(n, 'Text.Compose') && n.props.children === LONG);
+    expect(title.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
+    const back = r.root.find((n) => is(n, 'TopAppBar.NavigationIcon')).find((n) => is(n, 'IconButton'));
+    expect(back.props.modifiers).toContainEqual({ $type: 'semantics', params: { contentDescription: 'Back' } });
   });
 });
 
