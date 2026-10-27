@@ -9,7 +9,7 @@ const stub = (file: string) => path.resolve(root, 'test/stubs', file);
  * Metro bundles `require('./x.png')` / `require('./font.ttf')` as asset ids; Node would try to execute the binary.
  * Each asset `require` becomes `{ uri: 'file:///abs/path' }` (a valid RN image / expo-font source).
  */
-const assetExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ttf', 'otf'];
+const assetExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ttf', 'otf', 'xml'];
 const assetRequire = new RegExp(String.raw`\brequire\(\s*(['"])([^'"]+\.(?:${assetExtensions.join('|')}))\1\s*\)`, 'g');
 
 function nativeAssets(): Plugin {

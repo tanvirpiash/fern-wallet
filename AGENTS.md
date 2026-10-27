@@ -63,6 +63,10 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
   reading `kotlin-reference/` unless given another path; then `bun run format`. The time-zone data
   `src/core/time/tzdb.generated.ts` comes from the installed `@js-joda/timezone` (`bun scripts/gen-tzdb.mjs` after
   updating it; `zoneRules.test.ts` fails while they differ). Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
+- Glyphs inside Compose controls (buttons, chips, top / bottom bar, text fields): one vector drawable per `Icons`
+  glyph in `assets/glyphs/` + `src/fern/ui/glyphs.generated.ts`, by `bun scripts/gen-glyphs.mjs` (Lucide's filled
+  outlines from the matching `lucide-static` release; rerun after changing `src/fern/ui/icons.ts`, then
+  `bun run format`). A Compose control's tap area must hold Compose content only (`composeTouch.test.tsx`).
 - App icon, splash and notification icon (`assets/*.png`): drawn from the Lucide `leaf` glyph by
   `bun scripts/gen-app-icon.mjs` (colors from `src/fern/ui/theme/tokens.ts`; keep `app.json` in sync).
 - Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`); characterization snapshots / golden files

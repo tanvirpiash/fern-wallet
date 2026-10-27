@@ -255,6 +255,14 @@ let writeQueue: Promise<unknown> = Promise.resolve();
  */
 let transactionWaitLimitMs = 10_000;
 
+/**
+ * The running transaction makes progress without a statement (it maps rows in JavaScript between batches): an
+ * `appDb` call waiting for it is not waiting on a deadlock. Call it where such a transaction yields.
+ */
+export function transactionProgress(): void {
+  if (running != null) running.lastActivity = Date.now();
+}
+
 /** Dev / tests: V8's async stack traces show whether a call comes from inside the transaction's function. */
 let detectByStack =
   (globalThis as { __DEV__?: boolean }).__DEV__ === true ||

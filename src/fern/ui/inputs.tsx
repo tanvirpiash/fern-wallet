@@ -5,7 +5,7 @@
  * reset, "clear search").
  */
 import type { TextFieldKeyboardActions, TextFieldKeyboardOptions, TextFieldRef } from '@expo/ui/jetpack-compose';
-import { useEffect, useRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   View,
   type KeyboardTypeOptions,
@@ -18,6 +18,7 @@ import { GlyphView } from './glyphView';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { MaterialHost } from './materialHost';
+import { useOutsideTappable } from './primitives';
 import { useFern } from './theme/FernTheme';
 
 /** What a screen can do with a field (`inputRef`): focus it (e.g. the title after the amount). */
@@ -98,19 +99,24 @@ function submitAction(action: ImeAction, submit: (() => void) | undefined): Text
 }
 
 /**
- * The text a Compose field shows for a controlled `value`: native state seeded with it, written again only when
- * `value` differs from what the field last reported (an outside change).
+ * The text a Compose field shows for a controlled `value`: native state seeded with it, written again whenever
+ * `value` differs from what the field last reported — an outside change (a reset), or an edit the screen didn't take
+ * (a digits-only field ignoring "."). The field shows each keystroke natively before it's reported, so every report
+ * is checked after the screen's update, also when `value` stayed the same.
  */
 function useFieldText(value: string, onChangeText: (v: string) => void) {
   const text = useComposeState(value);
   const reported = useRef(value);
+  // a report renders the field again (also when `value` stays the same), so the check below runs after each one
+  const [, setReports] = useState(0);
   useEffect(() => {
     if (value === reported.current) return;
     reported.current = value;
     text.set(value);
-  }, [value, text]);
+  });
   const onValueChange = (v: string): void => {
     reported.current = v;
+    setReports((n) => n + 1);
     onChangeText(v);
   };
   /** empties the field itself too (a button outside the text) */
@@ -141,6 +147,7 @@ export function TextField({
   inputRef,
   style,
 }: TextFieldProps): ReactNode {
+  useOutsideTappable('TextField');
   const { colors, type } = useFern();
   const views = composeViews();
   const field = useFieldText(value, onChangeText);
@@ -208,6 +215,7 @@ export function SearchField({
   autoFocus?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
+  useOutsideTappable('SearchField');
   const { colors, type } = useFern();
   const views = composeViews();
   const field = useFieldText(value, onChangeText);

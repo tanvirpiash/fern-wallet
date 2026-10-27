@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../test/db/inMemoryDb';
 import { appDb, type Db, queryColumn, transaction } from './db/database';
 import { Money } from './money/decimal';
-import { connectQueryInvalidation, queryClient, shareEqual, sharePrevious } from './query';
+import { connectQueryInvalidation, queryClient, readSettled, shareEqual, sharePrevious } from './query';
 import { resetClock, setClock } from './time/clock';
 import { appDataStore } from './storage/jsonStore';
 import { PrefKey, prefs } from './storage/prefs';
@@ -73,6 +73,48 @@ describe('query invalidation (@fern/core/query)', () => {
     });
     await vi.waitFor(() => expect(ids.data()).toEqual(['a', 'b']));
     ids.unsubscribe();
+  });
+
+  it('a shared read joined after a write includes it (readSettled): no balances from before the write', async () => {
+    // a slow scan (a big table) of a query read only with fetchQuery, like the shared account balances
+    const gates: (() => void)[] = [];
+    const slowCount = async (): Promise<number> => {
+      const rows = await queryColumn<string>('SELECT id FROM categories');
+      await new Promise<void>((resolve) => gates.push(resolve));
+      return rows.length;
+    };
+    const shared = {
+      queryKey: ['shared'],
+      meta: { tables: ['categories'] },
+      queryFn: () => readSettled(['categories'], slowCount),
+    };
+    await insertCategory('a');
+    const first = queryClient.fetchQuery(shared);
+    await vi.waitFor(() => expect(gates).toHaveLength(1));
+    // a write lands while the scan runs; the next reader joins the scan in flight
+    await insertCategory('b');
+    const joined = queryClient.fetchQuery(shared);
+    gates[0]!();
+    // the scan saw the write happen during it and reads again
+    await vi.waitFor(() => expect(gates).toHaveLength(2));
+    gates[1]!();
+    expect(await joined).toBe(2);
+    expect(await first).toBe(2);
+  });
+
+  it('a prefetch that overlapped a write is stale afterwards (it is read again when shown)', async () => {
+    let gate: () => void = () => undefined;
+    const ids = (): Promise<string[]> =>
+      queryColumn<string>('SELECT id FROM categories').then(
+        (rows) => new Promise<string[]>((resolve) => (gate = () => resolve(rows))),
+      );
+    const prefetch = queryClient.prefetchQuery({ queryKey: ['next'], meta: { tables: ['categories'] }, queryFn: ids });
+    await vi.waitFor(() => expect(queryClient.isFetching()).toBe(1));
+    await insertCategory('late');
+    gate();
+    await prefetch;
+    await vi.waitFor(() => expect(queryClient.getQueryState(['next'])?.isInvalidated).toBe(true));
+    expect(queryClient.getQueryData(['next'])).toEqual([]);
   });
 
   it('a settings change refetches the queries that read it; the time zone / clearing everything refetch all', async () => {

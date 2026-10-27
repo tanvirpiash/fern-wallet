@@ -29,7 +29,7 @@ import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@fern/fe
 import { ARGB_GREEN, ARGB_INDIGO_DARK, COLOR_PICKER_FREE_ARGB } from '@fern/core/colors';
 import { Money } from '@fern/core/money/decimal';
 import { detectCsvSeparator, parseCsv } from '@fern/core/csv/opencsv';
-import { type Db, transaction } from '@fern/core/db/database';
+import { type Db, transaction, transactionProgress } from '@fern/core/db/database';
 import type { ColumnMappings, CsvRow } from './columnMapping';
 import {
   createAccount,
@@ -161,7 +161,11 @@ async function importRowsNow<Row>(
   for (const [index, row] of rows.entries()) {
     const progressPercent = rowsCount > 0 ? index / rowsCount : 0.0;
     onProgress(progressPercent / 2);
-    if (index > 0 && index % ROWS_PER_STEP === 0) await yieldToUi();
+    if (index > 0 && index % ROWS_PER_STEP === 0) {
+      // mapping runs no statement for long stretches: the transaction is busy, not stuck
+      transactionProgress();
+      await yieldToUi();
+    }
 
     const id = options.idOf?.(row) ?? null;
     if (id != null) {

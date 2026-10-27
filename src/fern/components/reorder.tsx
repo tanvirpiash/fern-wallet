@@ -168,6 +168,8 @@ function ReorderSheetBody<T>({
       onDismiss={onDismiss}
       title={title ?? t('reorder')}
       scroll={false}
+      // the rows take vertical drags: the sheet's own drag would take a row's drag over
+      draggable={false}
       footer={
         <Button
           label={t('save')}

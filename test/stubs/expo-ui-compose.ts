@@ -11,6 +11,9 @@ export const TimePickerDialog = host('TimePickerDialog');
 export const Switch = host('Switch');
 export const Spacer = host('Spacer');
 export const Box = host('Box');
+export const Row = host('Row');
+export const Surface = host('Surface');
+export const Shape = { RoundedCorner: host('Shape.RoundedCorner') };
 function TextFieldView({
   ref,
   children,
@@ -52,6 +55,7 @@ export const Button = host('Button');
 export const FilledTonalButton = host('FilledTonalButton');
 export const OutlinedButton = host('OutlinedButton');
 export const IconButton = host('IconButton');
+export const Icon = host('Icon');
 export const FilledIconButton = host('FilledIconButton');
 export const FilledTonalIconButton = host('FilledTonalIconButton');
 export const OutlinedIconButton = host('OutlinedIconButton');
@@ -66,7 +70,6 @@ export const RNHostView = host('RNHostView');
 export const Text = host('Text.Compose');
 export const TextButton = host('TextButton');
 export const Card = host('Card');
-export const OutlinedCard = host('OutlinedCard');
 export const TopAppBar = Object.assign(host('TopAppBar'), {
   Title: host('TopAppBar.Title'),
   NavigationIcon: host('TopAppBar.NavigationIcon'),
@@ -79,13 +82,6 @@ export const NavigationBarItem = Object.assign(host('NavigationBarItem'), {
   Label: host('NavigationBarItem.Label'),
 });
 export const HorizontalDivider = host('HorizontalDivider');
-export const ListItem = Object.assign(host('ListItem'), {
-  HeadlineContent: host('ListItem.HeadlineContent'),
-  SupportingContent: host('ListItem.SupportingContent'),
-  LeadingContent: host('ListItem.LeadingContent'),
-  TrailingContent: host('ListItem.TrailingContent'),
-  OverlineContent: host('ListItem.OverlineContent'),
-});
 export const Column = host('Column');
 export const BasicAlertDialog = host('BasicAlertDialog');
 export const AlertDialog = Object.assign(host('AlertDialog'), {

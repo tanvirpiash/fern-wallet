@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { t } from '@fern/core/i18n';
-import { Card, Chip, ColorDot, FText, MoneyText, ProgressBar, useFern } from '@fern/fern/ui';
+import { Card, Chip, FText, MoneyText, ProgressBar, useFern } from '@fern/fern/ui';
 import { determineBudgetType, parseCategoryIds } from '../logic/budgetIds';
 import { budgetProgress, type DisplayBudget } from '../logic/budgetTotals';
 import type { BudgetCategory } from '../logic/loadBudgets';
@@ -82,7 +82,7 @@ export function BudgetCard({
       {budgetCategories.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           {budgetCategories.map((c) => (
-            <Chip key={c.id} label={c.name} leading={<ColorDot color={c.color} />} />
+            <Chip key={c.id} label={c.name} dot={c.color} />
           ))}
         </View>
       )}

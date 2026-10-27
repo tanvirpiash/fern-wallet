@@ -185,37 +185,43 @@ function RateRow({
   const rateText = formatRate(rate.rate);
   return (
     <GroupedRow position={pos} dividerInset={space.l}>
-      <Tappable
-        onPress={onPress}
-        scale={false}
-        accessibilityLabel={`1 ${rate.from} = ${rateText} ${rate.to}`}
-        style={{
-          minHeight: 60, // = ListRow
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: space.m,
-          paddingLeft: space.l,
-          paddingRight: onRemove ? space.xs : space.l,
-          paddingVertical: space.m,
-        }}
-      >
-        <View style={{ flex: 1, gap: space.xxs }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-            <FText variant="bodyStrong">{rate.from}</FText>
-            <Icon icon={Icons.ArrowRight} size={14} color="textSubtle" />
-            <FText variant="bodyStrong">{rate.to}</FText>
+      {/* the × beside the row's press, not inside it: a Compose button inside a Tappable never gets its tap */}
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Tappable
+          onPress={onPress}
+          scale={false}
+          accessibilityLabel={`1 ${rate.from} = ${rateText} ${rate.to}`}
+          style={{
+            flex: 1,
+            minHeight: 60, // = ListRow
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.m,
+            paddingLeft: space.l,
+            paddingRight: onRemove ? space.m : space.l,
+            paddingVertical: space.m,
+          }}
+        >
+          <View style={{ flex: 1, gap: space.xxs }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+              <FText variant="bodyStrong">{rate.from}</FText>
+              <Icon icon={Icons.ArrowRight} size={14} color="textSubtle" />
+              <FText variant="bodyStrong">{rate.to}</FText>
+            </View>
+            <FText variant="caption" color="textMuted" numberOfLines={1}>
+              {`1 ${rate.from} = ${rateText} ${rate.to}`}
+            </FText>
           </View>
-          <FText variant="caption" color="textMuted" numberOfLines={1}>
-            {`1 ${rate.from} = ${rateText} ${rate.to}`}
+          <FText variant="amountM" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {rateText}
           </FText>
-        </View>
-        <FText variant="amountM" numberOfLines={1} style={{ flexShrink: 1 }}>
-          {rateText}
-        </FText>
+        </Tappable>
         {onRemove && (
-          <IconButton icon={Icons.Close} label={`Remove ${rate.from} → ${rate.to} override`} onPress={onRemove} />
+          <View style={{ paddingRight: space.xs }}>
+            <IconButton icon={Icons.Close} label={`Remove ${rate.from} → ${rate.to} override`} onPress={onRemove} />
+          </View>
         )}
-      </Tappable>
+      </View>
     </GroupedRow>
   );
 }

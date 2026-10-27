@@ -302,23 +302,32 @@ export const TransactionRow = memo(function TransactionRow({
             )}
           </View>
         </View>
-        {planned && (onPayOrGet || onSkip) && (
-          <View style={{ flexDirection: 'row', gap: space.s, paddingLeft: 44 + space.m }}>
-            {onSkip && (
-              <Button label={t('skip')} variant="secondary" size="s" onPress={() => onSkip(trn)} style={{ flex: 1 }} />
-            )}
-            {onPayOrGet && (
-              <Button
-                label={isExpense ? t('pay') : t('get')}
-                variant="primary"
-                size="s"
-                onPress={() => onPayOrGet(trn)}
-                style={{ flex: 1 }}
-              />
-            )}
-          </View>
-        )}
       </Tappable>
+      {/* beside the row's press, not inside it: a Compose button inside a Tappable never gets its tap */}
+      {planned && (onPayOrGet || onSkip) && (
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: space.s,
+            paddingLeft: space.l + 44 + space.m,
+            paddingRight: space.l,
+            paddingBottom: space.m,
+          }}
+        >
+          {onSkip && (
+            <Button label={t('skip')} variant="secondary" size="s" onPress={() => onSkip(trn)} style={{ flex: 1 }} />
+          )}
+          {onPayOrGet && (
+            <Button
+              label={isExpense ? t('pay') : t('get')}
+              variant="primary"
+              size="s"
+              onPress={() => onPayOrGet(trn)}
+              style={{ flex: 1 }}
+            />
+          )}
+        </View>
+      )}
     </GroupedRow>
   );
 });
@@ -427,6 +436,7 @@ export function DueSectionHeader({
       <Card
         tone={upcoming ? 'accent' : 'danger'}
         onPress={() => onExpandedChange(!expanded)}
+        scale={false}
         accessibilityLabel={`${title}, ${count}`}
         accessibilityState={{ expanded }}
         style={{

@@ -11,6 +11,7 @@ import {
   queryColumn,
   transaction,
   TransactionMisuseError,
+  transactionProgress,
 } from './database';
 
 const insertTag = (id: string, db: Db = appDb) =>
@@ -213,6 +214,17 @@ describe('database writes', () => {
       await delay(5);
       expect(await tagCount()).toBe(6); // waited ~240 ms, more than the limit
       await long;
+      // nor one busy in JavaScript between its statements that reports it (an import mapping rows)
+      const busy = transaction(async (tx) => {
+        await insertTag('m', tx);
+        for (let i = 0; i < 6; i++) {
+          await delay(40);
+          transactionProgress();
+        }
+      });
+      await delay(5);
+      expect(await tagCount()).toBe(7);
+      await busy;
     } finally {
       configureTransactionChecks({ waitLimitMs: 1_500, detectByStack: true });
       errors.mockRestore();

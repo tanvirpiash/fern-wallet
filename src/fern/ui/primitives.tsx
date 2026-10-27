@@ -1,11 +1,12 @@
 /**
  * Fern primitives: text, icons, layout helpers, pressables, cards and user-color helpers.
  */
-import { createContext, type ReactNode } from 'react';
+import { createContext, use, type ReactNode } from 'react';
 import {
   StyleSheet,
   Text,
   View,
+  type AccessibilityActionEvent,
   type AccessibilityRole,
   type Insets,
   type StyleProp,
@@ -251,6 +252,20 @@ export interface TappableProps {
  */
 export const InTappable = createContext(false);
 
+/**
+ * For the Compose controls that take a tap themselves (Button, IconButton, Fab, Chip, Segmented, text fields): inside
+ * a `Tappable` they never get it. Gesture-handler's button takes the touch from every child that isn't a
+ * gesture-handler button (`onInterceptTouchEvent` returns `isPressed`), so the `Tappable` fires instead. The control
+ * belongs next to the pressable part, not inside it; development builds and tests fail here.
+ */
+export function useOutsideTappable(control: string, interactive = true): void {
+  if (__DEV__ && interactive && use(InTappable)) {
+    throw new Error(`${control} inside a Tappable / tappable Card or ListRow never gets its tap: place it beside it`);
+  }
+}
+
+const LONG_PRESS_ACTIONS = [{ name: 'longpress' }] as const;
+
 /** React Native's `Pressable` long-press delay (gesture-handler's `Touchable` defaults to 600 ms). */
 const LONG_PRESS_MS = 500;
 
@@ -286,6 +301,16 @@ export function Tappable({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ disabled, ...accessibilityState }}
+      // TalkBack's long press (double-tap and hold): gesture-handler's button is long-clickable for a screen reader
+      // only with a "longpress" action, which it then performs as an accessibility action
+      accessibilityActions={onLongPress != null ? LONG_PRESS_ACTIONS : undefined}
+      onAccessibilityAction={
+        onLongPress != null
+          ? (e: AccessibilityActionEvent) => {
+              if (e.nativeEvent.actionName === 'longpress') onLongPress();
+            }
+          : undefined
+      }
       androidRipple={{ color: rippleColor ?? colors.ripple, borderless: borderless ?? false, foreground: true }}
       activeScale={scale ? motion.pressScale : 1}
       style={[{ overflow: borderless ? 'visible' : 'hidden' }, style]}
@@ -322,143 +347,121 @@ export interface CardProps {
    */
   tone?: CardTone;
   padding?: GapRef;
+  radius?: 'm' | 'l' | 'xl';
   onPress?: () => void;
   onLongPress?: () => void;
+  /** press-scale of a tappable card (default true) */
+  scale?: boolean;
   /** a static card read as one element by screen readers (with `accessibilityLabel`); tappable cards always are */
   accessible?: boolean;
   accessibilityLabel?: string;
   accessibilityState?: { selected?: boolean; checked?: boolean; expanded?: boolean };
   style?: StyleProp<ViewStyle>;
+  /**
+   * The card's controls (buttons, chips), under its content and outside its press: a Compose control inside the
+   * card's `Tappable` never gets its tap. `style`'s `gap` also spaces the content from them.
+   */
+  actions?: ReactNode;
   children?: ReactNode;
 }
 
-/** A tone's Material 3 card: kind (filled / outlined), container and content colors, border. */
-function cardTone(
-  colors: FernColors,
-  tone: CardTone,
-): { readonly outlined: boolean; readonly container: string; readonly content: string; readonly border?: string } {
+function cardToneStyle(colors: FernColors, tone: CardTone): ViewStyle {
   switch (tone) {
     case 'surface':
-      return { outlined: true, container: colors.surface, content: colors.text, border: colors.border };
+      return { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border };
     case 'alt':
-      return { outlined: false, container: colors.surfaceAlt, content: colors.text };
+      return { backgroundColor: colors.surfaceAlt };
     case 'soft':
-      return { outlined: false, container: colors.primarySoft, content: colors.onPrimarySoft };
+      return { backgroundColor: colors.primarySoft };
     case 'primary':
-      return { outlined: false, container: colors.primary, content: colors.onPrimary };
+      return { backgroundColor: colors.primary };
     case 'outline':
-      return { outlined: true, container: 'transparent', content: colors.text, border: colors.borderStrong };
+      return { borderWidth: 1, borderColor: colors.borderStrong };
     case 'income':
-      return { outlined: false, container: colors.incomeSoft, content: colors.text };
+      return { backgroundColor: colors.incomeSoft };
     case 'expense':
-      return { outlined: false, container: colors.expenseSoft, content: colors.text };
+      return { backgroundColor: colors.expenseSoft };
     case 'transfer':
-      return { outlined: false, container: colors.transferSoft, content: colors.text };
+      return { backgroundColor: colors.transferSoft };
     case 'accent':
-      return { outlined: false, container: colors.accentSoft, content: colors.onAccentSoft };
+      return { backgroundColor: colors.accentSoft };
     case 'danger':
-      return { outlined: false, container: colors.dangerSoft, content: colors.danger };
+      return { backgroundColor: colors.dangerSoft };
   }
-}
-
-/** Style keys that place the card (go on the card); the rest lays out its content (go inside). */
-const PLACEMENT = new Set([
-  'margin',
-  'marginTop',
-  'marginBottom',
-  'marginLeft',
-  'marginRight',
-  'marginHorizontal',
-  'marginVertical',
-  'marginStart',
-  'marginEnd',
-  'flex',
-  'flexGrow',
-  'flexShrink',
-  'flexBasis',
-  'alignSelf',
-  'width',
-  'minWidth',
-  'maxWidth',
-  'position',
-  'top',
-  'left',
-  'right',
-  'bottom',
-  'start',
-  'end',
-  'zIndex',
-]);
-
-function splitCardStyle(style: StyleProp<ViewStyle>): { outer: ViewStyle; inner: ViewStyle } {
-  const outer: Record<string, unknown> = {};
-  const inner: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(StyleSheet.flatten(style) ?? {})) {
-    (PLACEMENT.has(key) ? outer : inner)[key] = value;
-  }
-  return { outer: outer as ViewStyle, inner: inner as ViewStyle };
 }
 
 /**
- * Material 3's card (Expo UI, Compose; outlined for `surface` / `outline`, filled tints otherwise) with React Native
- * content: `style`'s placement (margins, flex, width) applies to the card, the rest (padding, gap, direction) lays out
- * its content. Tappable cards press through the card (`onPress`, `onLongPress`); a card with an
- * `accessibilityState` (expanded, selected) is read as one element with that state.
+ * The card surface (radius `l`, padding `l`). It always clips its children to its rounded corners (`overflow: hidden`),
+ * so full-bleed rows, ripples and images never paint square corners.
  */
 export function Card({
   tone = 'surface',
   padding = 'l',
+  radius: r = 'l',
   onPress,
   onLongPress,
+  scale,
   accessible,
   accessibilityLabel,
   accessibilityState,
   style,
+  actions,
   children,
 }: CardProps): ReactNode {
-  const { colors, space } = useFern();
-  const views = composeViews();
-  const { clickable, combinedClickable, fillMaxWidth, semantics } = composeModifiers();
-  const c = cardTone(colors, tone);
-  const { outer, inner } = splitCardStyle(style);
-  const pressable = onPress != null || onLongPress != null;
-  const press = pressable
-    ? [onLongPress != null ? combinedClickable({ onClick: onPress, onLongClick: onLongPress }) : clickable(onPress!)]
-    : [];
-  // one element for a screen reader, with a state the Compose card can't report (expanded, selected)
-  const ownA11y = accessibilityState != null || accessible === true;
-  const Kind = c.outlined ? views.OutlinedCard : views.Card;
+  const { colors, radius, space } = useFern();
+  const base: ViewStyle = {
+    borderRadius: radius[r],
+    padding: gapValue(space, padding),
+    overflow: 'hidden',
+    ...cardToneStyle(colors, tone),
+  };
+  const body = <CardContext value>{children}</CardContext>;
+  if ((onPress || onLongPress) && actions != null) {
+    // one card surface: the pressable content, then the controls beside the press (no press-scale: only part moves)
+    const p = gapValue(space, padding);
+    const { gap, ...placement } = StyleSheet.flatten(style) ?? {};
+    const spacing = typeof gap === 'number' ? gap : p;
+    return (
+      <View collapsable={false} style={[base, { padding: 0 }, placement]}>
+        <Tappable
+          onPress={onPress}
+          onLongPress={onLongPress}
+          scale={false}
+          accessibilityLabel={accessibilityLabel}
+          accessibilityState={accessibilityState}
+          style={{ padding: p, paddingBottom: 0, gap: spacing }}
+        >
+          {body}
+        </Tappable>
+        <View style={{ paddingHorizontal: p, paddingTop: spacing, paddingBottom: p }}>{actions}</View>
+      </View>
+    );
+  }
+  if (onPress || onLongPress) {
+    return (
+      <Tappable
+        onPress={onPress}
+        onLongPress={onLongPress}
+        scale={scale}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={accessibilityState}
+        style={[base, style]}
+      >
+        {body}
+      </Tappable>
+    );
+  }
+  // never flattened (a flattened view that later gets a background loses its rounded corners on Android)
   return (
     <View
-      style={outer}
-      accessible={ownA11y}
-      accessibilityRole={ownA11y && pressable ? 'button' : undefined}
-      accessibilityLabel={ownA11y ? accessibilityLabel : undefined}
+      collapsable={false}
+      accessible={accessible}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
-      accessibilityActions={ownA11y && pressable ? [{ name: 'activate' }] : undefined}
-      onAccessibilityAction={ownA11y && pressable ? () => onPress?.() : undefined}
-      importantForAccessibility={ownA11y ? 'yes' : undefined}
+      style={[base, style]}
     >
-      <MaterialHost matchContents={{ vertical: true }}>
-        <Kind
-          colors={{ containerColor: c.container, contentColor: c.content }}
-          border={c.border != null ? { width: 1, color: c.border } : undefined}
-          modifiers={[
-            fillMaxWidth(),
-            ...press,
-            ...(!ownA11y && accessibilityLabel != null ? [semantics({ contentDescription: accessibilityLabel })] : []),
-          ]}
-        >
-          <views.RNHostView matchContents={{ vertical: true }}>
-            <View
-              style={[{ padding: gapValue(space, padding) }, inner]}
-              importantForAccessibility={ownA11y ? 'no-hide-descendants' : undefined}
-            >
-              <CardContext value>{children}</CardContext>
-            </View>
-          </views.RNHostView>
-        </Kind>
-      </MaterialHost>
+      {body}
+      {actions}
     </View>
   );
 }

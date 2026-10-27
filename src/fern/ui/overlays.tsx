@@ -60,6 +60,11 @@ export interface SheetProps {
   scroll?: boolean;
   /** back/scrim/drag close it (default true) */
   dismissible?: boolean;
+  /**
+   * the sheet moves with a drag and shows the drag handle (default: `dismissible`). Off for content that takes
+   * vertical drags itself (reordering): the sheet's drag would take the gesture over; back / scrim still close it
+   */
+  draggable?: boolean;
   children?: ReactNode;
 }
 
@@ -96,6 +101,7 @@ function SheetWindow({
   footer,
   scroll = true,
   dismissible = true,
+  draggable = dismissible,
   children,
   shown,
   onClosed,
@@ -109,7 +115,7 @@ function SheetWindow({
   const maxHeight = Math.max(
     0,
     (keyboard > 0 ? height - keyboard - insets.top - space.s : Math.round(height * 0.92) - insets.bottom) -
-      (dismissible ? DRAG_HANDLE : 0),
+      (draggable ? DRAG_HANDLE : 0),
   );
 
   useEffect(() => {
@@ -130,8 +136,8 @@ function SheetWindow({
         containerColor={colors.surfaceRaised}
         contentColor={colors.text}
         scrimColor={colors.scrim}
-        showDragHandle={dismissible}
-        sheetGesturesEnabled={dismissible}
+        showDragHandle={draggable}
+        sheetGesturesEnabled={draggable}
         properties={{ shouldDismissOnBackPress: dismissible, shouldDismissOnClickOutside: dismissible }}
       >
         <RNHostView matchContents>
@@ -141,7 +147,7 @@ function SheetWindow({
               <GestureHandlerRootView style={{ flexShrink: 1 }}>
                 <View
                   style={{
-                    paddingTop: dismissible ? 0 : space.l,
+                    paddingTop: draggable ? 0 : space.l,
                     paddingHorizontal: space.gutter,
                   }}
                 >
@@ -285,16 +291,18 @@ function DialogWindow({
             {children == null ? (
               <Text style={composeTextStyle(type.body)}>{message}</Text>
             ) : (
-              // a form in the dialog (type the name to delete): React Native views in the Compose window
+              // a form in the dialog (type the name to delete): React Native views in the Compose window. That window
+              // has no gesture-handler root above it (the hosted view is a root of its own): without one here, a
+              // Tappable in it would never get a tap
               <RNHostView matchContents={{ vertical: true }}>
-                <View style={{ gap: space.m }}>
+                <GestureHandlerRootView style={{ gap: space.m }}>
                   {message != null && (
                     <FText variant="body" color="textMuted">
                       {message}
                     </FText>
                   )}
                   {children}
-                </View>
+                </GestureHandlerRootView>
               </RNHostView>
             )}
           </AlertDialog.Text>

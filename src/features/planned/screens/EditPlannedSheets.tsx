@@ -192,7 +192,8 @@ function DateRow({ date, onPick }: { date: LocalDateTime; onPick: () => void }):
           </FText>
         )}
       </View>
-      <IconButton icon={Icons.Calendar} label="Pick date" variant="tonal" onPress={onPick} />
+      {/* the row is the button: a tile, not a button inside it (a Compose button inside a Tappable never gets its tap) */}
+      <IconTile icon={Icons.Calendar} tone="primary" round />
     </Tappable>
   );
 }

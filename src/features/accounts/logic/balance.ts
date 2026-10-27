@@ -14,6 +14,7 @@
  *   account's normalized currency with the base currency as given;
  * - `walletIncomeExpense` converts with the account's currency as stored.
  */
+import type { Instant } from '@js-joda/core';
 import { appDb, type Db } from '@fern/core/db/database';
 import { Money, MoneySum } from '@fern/core/money/decimal';
 import { currencyCode, isPositiveNumber } from '@fern/core/money/currency';
@@ -24,6 +25,7 @@ import type { IncomeExpensePair } from '@fern/features/transactions/logic/income
 import {
   findAccountBalanceRowsBetween,
   findBalanceRowsBetween,
+  findFirstDateAfter,
   type BalanceRow,
 } from '@fern/features/transactions/data/transactions';
 import {
@@ -77,6 +79,22 @@ export async function accountBalances(db: Db = appDb): Promise<AccountBalances> 
   const range = allTimeRange();
   const [rows, accounts] = await Promise.all([findBalanceRowsBetween(range.from, range.to, db), validAccountsById(db)]);
   return balancesOf(rows, (id) => accounts.has(id));
+}
+
+/** `accountBalances` and until when they are current: the next dated row after now joins them then (null: none). */
+export interface CurrentBalances {
+  readonly balances: AccountBalances;
+  readonly until: Instant | null;
+}
+
+export async function currentAccountBalances(db: Db = appDb): Promise<CurrentBalances> {
+  const range = allTimeRange();
+  const [rows, accounts, until] = await Promise.all([
+    findBalanceRowsBetween(range.from, range.to, db),
+    validAccountsById(db),
+    findFirstDateAfter(range.to, db),
+  ]);
+  return { balances: balancesOf(rows, (id) => accounts.has(id)), until };
 }
 
 /** Kotlin `AccTrnsAct`: the account's transactions dated in `range`, then the transfers to it. */

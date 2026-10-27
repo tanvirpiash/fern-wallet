@@ -12,10 +12,10 @@ import { AmountSheet, FormLabel, useOpenSession } from '@fern/fern/components';
 import {
   Button,
   Chip,
-  ColorDot,
   Dialog,
   fieldHeight,
   FText,
+  Icon,
   IconButton,
   Icons,
   MoneyText,
@@ -147,7 +147,10 @@ function BudgetEditSheetBody({
                 </FText>
               )}
             </View>
-            <IconButton icon={Icons.Edit} label={t('set')} onPress={() => setAmountVisible(true)} />
+            {/* the field is the button: a glyph, not a button inside it (a Compose button inside a Tappable never gets its tap) */}
+            <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon icon={Icons.Edit} size={20} color="text" />
+            </View>
           </Tappable>
 
           <FormLabel>{determineBudgetType(categoryIds.length)}</FormLabel>
@@ -160,7 +163,7 @@ function BudgetEditSheetBody({
                   key={id}
                   label={category.name}
                   selected={selected}
-                  leading={<ColorDot color={category.color} />}
+                  dot={category.color}
                   onPress={() => toggle(id)}
                 />
               );

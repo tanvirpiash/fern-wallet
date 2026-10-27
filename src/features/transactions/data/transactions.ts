@@ -160,6 +160,15 @@ export async function findBalanceRowsBetween(
   );
 }
 
+/** The date of the first row dated after `after` (not deleted): where balances up to `after` stop being current. */
+export async function findFirstDateAfter(after: Instant, db: Db = appDb): Promise<Instant | null> {
+  return instantOrNull(
+    await db.queryScalar<number>('SELECT MIN(dateTime) FROM transactions WHERE isDeleted = 0 AND dateTime > :after', {
+      after: instantToEpochMilli(after),
+    }),
+  );
+}
+
 /** `findBalanceRowsBetween` of one account: its own rows and the transfers to it. */
 export async function findAccountBalanceRowsBetween(
   accountId: string,

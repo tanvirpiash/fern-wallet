@@ -6,8 +6,11 @@ Kotlin screens are only a functional reference: what a screen shows and what it 
 
 **Since 2026-10-27 (user decision) the components are Expo UI's Material 3 Compose views** — sheets, dialogs,
 snackbars, buttons, chips, segmented buttons, switches, checkboxes, radios, progress, text fields, top bar, navigation
-bar, cards, list rows, dividers — colored from the Fern palette (`MaterialHost`) with Manrope text and Lucide icons
-(`docs/work-items/expo-ui.md`). Where this document describes a component's drawing, Material 3 now decides; its
+bar, dividers — colored from the Fern palette (`MaterialHost`) with Manrope text and Lucide icons
+(`docs/work-items/expo-ui.md`). Cards and list rows stay Fern's React Native views: their content is React Native, and
+a Compose control's tap area holds Compose content only (Expo UI's `RNHostView` takes every touch on its React Native
+content; `src/fern/ui/glyphView.tsx`). Glyphs inside Compose controls are drawn by Compose (generated vector drawables,
+`bun scripts/gen-glyphs.mjs`). Where this document describes a component's drawing, Material 3 now decides; its
 direction, spacing, color and type tokens still apply.
 
 Code: `src/fern/ui/**` (import from the barrel `@fern/fern/ui`). Live catalogue: `src/fern/showcase/DesignShowcase.tsx`
@@ -144,7 +147,7 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
 | | `Badge` | small pill: `label`, `tone` (neutral/primary/accent/danger/income/expense/transfer), `size` `m` (26 dp, caption) / `s` (overline, type labels), `icon` or `leading`, optional `onPress` (48 dp hit slop) — tags, loan types, statuses |
 | | `Avatar` | round initial of `name`, or `icon` when blank (`size` dp, default 48) — profile |
 | | `Divider`, `Gap`, `Row`, `Col` | layout helpers (`Row gap="s"`) |
-| Surfaces | `Card` (`onPress`, `onLongPress`, `scale`, `tone`: surface/alt/soft/primary/outline + soft status tints income/expense/transfer/accent/danger, `accessible` + `accessibilityLabel` for a static card read as one element; always clips its children), `Tappable` (ripple + press scale, `hitSlop` number or per side) | tinted areas are `Card tone`, never a hand-made rounded View |
+| Surfaces | `Card` (`onPress`, `onLongPress`, `scale`, `actions` (its buttons / chips, outside its press), `tone`: surface/alt/soft/primary/outline + soft status tints income/expense/transfer/accent/danger, `accessible` + `accessibilityLabel` for a static card read as one element; always clips its children), `Tappable` (ripple + press scale, `hitSlop` number or per side) | tinted areas are `Card tone`, never a hand-made rounded View |
 | Actions | `Button` (`primary`/`secondary`/`tonal`/`ghost`/`danger`, sizes `s`/`m`/`l`, `icon`, `loading`, `fullWidth`) | one `primary` per screen area |
 | | `IconButton` (`plain`/`tonal`/`filled`/`outline`) | needs `label` (a11y) |
 | | `Fab` (round or extended) | screen's create action |
@@ -167,6 +170,12 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
 | Charts | `Donut` (segments, selection, `onLongPress(key)`, center label; a11y: one image with a "label n%" summary + a select action per segment), `Legend` (`total` optional), `percentOf(amount, total)` (Kotlin `PercentText`: 2 decimals via `R.string.percent`, `0%` for a 0 total; used by Legend, Donut summary and the reports) | pie/report |
 
 ### Patterns iteration 4 must follow
+- **One tap target per spot** (v1.7.0's device bugs): a Compose control's tap area holds Compose content only (Expo
+  UI's `RNHostView` takes every touch on React Native content), and a Compose control (Button, IconButton, Fab, Chip,
+  Segmented, text field) is never inside a React Native press (`Tappable`, a tappable `Card` / `ListRow`):
+  gesture-handler's button takes the touch from it. Put the control beside the press: a row's trailing control next
+  to its `Tappable`, a card's controls in `actions`. A glyph that repeats the row's own action is a glyph, not a
+  button. `useOutsideTappable` (render) and `test/pressableNesting.test.ts` (sources) fail on it.
 - **Screens**: `<Screen>` + `<TopBar title onBack={() => nav.back()} />`. Content scrolls under a fixed top bar.
   Primary action sits bottom-right as a `Fab`, or as a full-width `Button` in a bottom bar for forms.
 - **Editing**: create and edit forms open in a `Sheet`, never in a new full screen (except Edit Transaction and Edit

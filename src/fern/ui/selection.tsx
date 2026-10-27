@@ -7,20 +7,25 @@ import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { ListRow } from './lists';
 import { composeModifiers, composeTextStyle, composeViews } from './compose';
-import { GlyphView, NodeView } from './glyphView';
-import { Tappable } from './primitives';
+import { GlyphView } from './glyphView';
+import { argbToHex, Tappable, useOutsideTappable } from './primitives';
 import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 
 // ---------------------------------------------------------------- Chip
 
+/** Material 3's chip shape (8 dp corners), for a chip that is only a label. */
+const CHIP_CORNERS = { topStart: 8, topEnd: 8, bottomStart: 8, bottomEnd: 8 } as const;
+
 export interface ChipProps {
   label: string;
   selected?: boolean;
   onPress?: () => void;
-  /** a leading icon or a node (e.g. `<ColorDot />`) */
+  /** a leading icon, or a color dot (ARGB or hex: the account's / category's color) */
   icon?: FernIcon;
-  leading?: ReactNode;
+  dot?: number | string;
+  /** the dot's diameter (dp, default 10) */
+  dotSize?: number;
   /** small × to remove (filter chips) */
   onRemove?: () => void;
   /** a small ✎ that edits the item (tags) */
@@ -40,15 +45,17 @@ export function Chip({
   selected,
   onPress,
   icon,
-  leading,
+  dot,
+  dotSize = 10,
   onRemove,
   onEdit,
   accessibilityLabel,
   style,
 }: ChipProps): ReactNode {
+  useOutsideTappable('Chip', onPress != null || onRemove != null || onEdit != null);
   const { colors, type } = useFern();
   const views = composeViews();
-  const { clickable, semantics, size } = composeModifiers();
+  const { background, clip, clickable, height, padding, semantics, size, Shapes } = composeModifiers();
   const fg = selected ? colors.onPrimarySoft : colors.text;
   const text = (
     <views.Text maxLines={1} overflow="ellipsis" style={composeTextStyle(type.label)}>
@@ -56,8 +63,14 @@ export function Chip({
     </views.Text>
   );
   const lead =
-    leading != null ? (
-      <NodeView>{leading}</NodeView>
+    dot != null ? (
+      <views.Box
+        modifiers={[
+          size(dotSize, dotSize),
+          clip(Shapes.Circle),
+          background(typeof dot === 'number' ? argbToHex(dot) : dot),
+        ]}
+      />
     ) : icon ? (
       <GlyphView icon={selected ? Icons.Check : icon} size={16} color={fg} />
     ) : null;
@@ -73,7 +86,25 @@ export function Chip({
   return (
     <View style={[{ maxWidth: '100%', alignSelf: 'flex-start' }, style]}>
       <MaterialHost matchContents>
-        {onPress != null ? (
+        {onPress == null && onRemove == null ? (
+          // a label, not a button: Compose chips are always clickable (they ripple and read as a button)
+          <views.Surface
+            color="transparent"
+            contentColor={fg}
+            shape={views.Shape.RoundedCorner({ cornerRadii: CHIP_CORNERS })}
+            border={{ width: 1, color: colors.border }}
+            modifiers={description}
+          >
+            <views.Row
+              verticalAlignment="center"
+              horizontalArrangement={{ spacedBy: 8 }}
+              modifiers={[height(32), padding(lead != null ? 8 : 16, 0, 16, 0)]}
+            >
+              {lead}
+              {text}
+            </views.Row>
+          </views.Surface>
+        ) : onPress != null ? (
           <views.FilterChip selected={!!selected} onClick={onPress} modifiers={description}>
             <views.FilterChip.Label>{text}</views.FilterChip.Label>
             {lead != null && <views.FilterChip.LeadingIcon>{lead}</views.FilterChip.LeadingIcon>}
@@ -120,6 +151,7 @@ export function Segmented<T extends string>({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
+  useOutsideTappable('Segmented');
   const { type } = useFern();
   const views = composeViews();
   return (

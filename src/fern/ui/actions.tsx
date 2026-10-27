@@ -7,6 +7,7 @@ import { composeModifiers, composeTextStyle, composeViews } from './compose';
 import type { FernIcon } from './icons';
 import { GlyphView } from './glyphView';
 import { MaterialHost } from './materialHost';
+import { useOutsideTappable } from './primitives';
 import { useFern } from './theme/FernTheme';
 import type { FernColors } from './theme/tokens';
 
@@ -70,6 +71,7 @@ export function Button({
   fullWidth,
   style,
 }: ButtonProps): ReactNode {
+  useOutsideTappable('Button');
   const { colors, space, type } = useFern();
   const c = variantColors(colors, variant);
   const views = composeViews();
@@ -139,6 +141,9 @@ export interface IconButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/** The minimum touch target (dp). */
+const TOUCH = 48;
+
 /** Material 3's icon buttons (Expo UI, Compose): plain, filled tonal, filled, outlined; a Lucide glyph; `label` is read. */
 export function IconButton({
   icon,
@@ -150,6 +155,7 @@ export function IconButton({
   disabled,
   style,
 }: IconButtonProps): ReactNode {
+  useOutsideTappable('IconButton');
   const { colors } = useFern();
   const views = composeViews();
   const { semantics, size: sized } = composeModifiers();
@@ -162,18 +168,25 @@ export function IconButton({
           ? views.OutlinedIconButton
           : views.IconButton;
   const fg = color ?? (variant === 'filled' ? colors.onPrimary : colors.text);
+  // The touch target is 48 dp at every size: Android hands a view only the touches inside its bounds, so the host is
+  // 48 dp (the button centered in it) and gives the extra back to the layout, which sees `size`.
+  const outset = (TOUCH - size) / 2;
   return (
     <View style={style}>
-      <MaterialHost matchContents>
-        <Kind
-          onClick={onPress}
-          enabled={!disabled}
-          colors={{ contentColor: fg }}
-          modifiers={[sized(size, size), semantics({ contentDescription: label })]}
-        >
-          <GlyphView icon={icon} size={size >= 48 ? 22 : 20} color={fg} />
-        </Kind>
-      </MaterialHost>
+      <View style={{ margin: -outset }}>
+        <MaterialHost matchContents>
+          <views.Box modifiers={[sized(TOUCH, TOUCH)]} contentAlignment="center">
+            <Kind
+              onClick={onPress}
+              enabled={!disabled}
+              colors={{ contentColor: fg }}
+              modifiers={[sized(size, size), semantics({ contentDescription: label })]}
+            >
+              <GlyphView icon={icon} size={size >= 48 ? 22 : 20} color={fg} />
+            </Kind>
+          </views.Box>
+        </MaterialHost>
+      </View>
     </View>
   );
 }
@@ -191,6 +204,7 @@ export interface FabProps {
 
 /** Material 3's floating action button (Expo UI, Compose; extended: with its label), in the primary color. */
 export function Fab({ icon, label, onPress, extended, style }: FabProps): ReactNode {
+  useOutsideTappable('Fab');
   const { colors, type } = useFern();
   const views = composeViews();
   const description = [composeModifiers().semantics({ contentDescription: label })];

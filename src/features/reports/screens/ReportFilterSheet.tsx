@@ -9,7 +9,6 @@ import { AmountSheet, PeriodChooser, TagPicker, useOpenSession } from '@fern/fer
 import {
   Button,
   Chip,
-  ColorDot,
   Divider,
   FText,
   Icons,
@@ -213,7 +212,7 @@ function FilterSheetBody({
               <Chip
                 key={a.id}
                 label={a.name}
-                leading={<ColorDot color={a.color} />}
+                dot={a.color}
                 selected={isAccountSelected(a)}
                 onPress={() => toggleAccount(a)}
               />
@@ -235,7 +234,7 @@ function FilterSheetBody({
               <Chip
                 key={c.id}
                 label={c.name}
-                leading={<ColorDot color={c.color} />}
+                dot={c.color}
                 selected={isCategorySelected(c)}
                 onPress={() => toggleCategory(c)}
               />

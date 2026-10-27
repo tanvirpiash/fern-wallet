@@ -60,6 +60,18 @@ describe('main logic', () => {
     expect(syncExchangeRates).toHaveBeenCalledTimes(2);
   });
 
+  it('a restored backup with another base currency: back on Main, the rates of the new base are synced', async () => {
+    vi.mocked(syncExchangeRates).mockClear();
+    await startMain();
+    expect(syncExchangeRates).not.toHaveBeenCalled();
+    // the restore replaces the settings row (another base currency)
+    await settings.save({ ...(await settings.findFirst()), currency: 'USD' });
+    await startMain();
+    expect(syncExchangeRates).toHaveBeenCalledExactlyOnceWith('USD');
+    await startMain();
+    expect(syncExchangeRates).toHaveBeenCalledTimes(1);
+  });
+
   it('creates an account with its initial balance', async () => {
     await createAccount({
       name: 'Wallet',

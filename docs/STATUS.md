@@ -17,6 +17,23 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
   Nothing of it is checked on a device yet: see Open issues. v1.4.1 is the last release checked on a device; v1.6.1
   doesn't open on Android 14+.
 
+- **After the first device run of v1.7.0 (2026-10-27, in the working tree, for the next release):** no tap registered
+  on the onboarding path screen. Fixed at the cause, then the whole v1.5.1..v1.7.0 change audited (Compose ↔ React
+  Native interop, gesture-handler, Android config, the performance batches' data paths) and every confirmed finding
+  fixed with a test:
+  - Touches: no React Native content in a Compose tap area (glyphs drawn by Compose from generated drawables,
+    `bun scripts/gen-glyphs.mjs`; Card and ListRow React Native again; chip dots in Compose) and no Compose control
+    inside a React Native press (Pay / Skip, the rate override's ×, card buttons / chips beside the press; `Card`
+    `actions`); guards `composeTouch.test.tsx`, `test/pressableNesting.test.ts`, `useOutsideTappable`.
+  - Label-only chips aren't buttons; Material colors never from the wallpaper (seeded, no surface tint); icon buttons
+    touch 48 dp; TalkBack long press on rows / cards; Dialog content has a gesture-handler root; the reorder sheet
+    doesn't move with a row's drag (`Sheet draggable`); a digits-only field no longer shows a rejected character.
+  - Data: a shared balance read joined after a write includes it (`readSettled`), a fetch that overlapped a write is
+    stale afterwards (prefetches, first loads); balances count a transaction dated later today once its time comes;
+    rates sync for a restored backup's base currency; a busy CSV import no longer trips the transaction watchdog; a
+    hidden screen keeps its data when its query was collected.
+  - CI / tests: the APK must keep every permission the libraries use at runtime; blocking a permission a library
+    declares needs a reviewed reason (`test/permissions.test.ts`).
 - Performance work: `docs/work-items/performance.md` (batches 1–4 done); Expo UI migration:
   `docs/work-items/expo-ui.md` (done).
 - **No upgrade path (batch 4, user decision 2026-10-26):** a new install creates the database; a database of another
@@ -156,6 +173,17 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
   `accessibilityRole`).
 
+- Not checked on a device yet (v1.7.0 fixes above; next release): taps on cards, rows, glyph buttons, chips, the
+  back button and nav icons; Pay / Skip; the rate override's ×; Compose glyphs drawn (shape, color; loaded once on
+  first draw); label chips; nav bar / sheet / dialog colors with a colorful wallpaper; reorder drag in its sheet;
+  TalkBack long press; digits-only fields.
+- Open from the v1.7.0 audit (not changed): the daily reminder is an inexact alarm (no `SCHEDULE_EXACT_ALARM`; it can
+  come late in Doze — exact needs the permission + a one-time grant: user decision); a tall sheet may jump while the
+  keyboard opens (its `maxHeight` follows `keyboardDidShow`, after the animation); on Android 16 a ≥ 600 dp screen
+  ignores the portrait lock (layouts not made for landscape); the APK is arm64-only (32-bit-only phones can't
+  install it); the snackbar host keeps its last height (touches pass through it; only JS-responder views would be
+  blocked, none exist).
+
 ## Next steps
 
 1. Device check of v1.7.0 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
@@ -172,6 +200,10 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-27: v1.7.0 on the device: no tap registered on the onboarding path screen (Expo UI's `RNHostView` takes
+  every touch on hosted React Native content). Fixed at the cause and the v1.5.1..v1.7.0 change audited; the
+  confirmed findings fixed with tests (see Current state). Not committed / released yet (user: release after the
+  audit fixes).
 - 2026-10-27: **v1.7.0** tagged and pushed (user): the v1.6.1 start-crash fix, performance batches 1–4, Expo UI.
 - 2026-10-27: **v1.6.1 doesn't open on Android 14+** (user report): app.json blocked `DETECT_SCREEN_CAPTURE`, but
   expo-screen-capture (app lock) calls `Activity.registerScreenCaptureCallback` when its module is created, which

@@ -176,7 +176,11 @@ function StatCard({
   const { space } = useFern();
   const income = type === TransactionType.INCOME;
   return (
-    <Card onPress={onPress} style={{ flex: 1, gap: space.m }}>
+    <Card
+      onPress={onPress}
+      style={{ flex: 1, gap: space.m }}
+      actions={<Button label={addLabel} icon={Icons.Add} variant="tonal" size="s" onPress={onAdd} fullWidth />}
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <IconTile icon={income ? Icons.Income : Icons.Expense} tone={income ? 'income' : 'expense'} size="s" />
         <FText variant="overline" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>
@@ -189,7 +193,6 @@ function StatCard({
           {`${count} ${t('transactions')}`}
         </FText>
       </View>
-      <Button label={addLabel} icon={Icons.Add} variant="tonal" size="s" onPress={onAdd} fullWidth />
     </Card>
   );
 }

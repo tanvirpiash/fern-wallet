@@ -1,5 +1,5 @@
 /** Fern components drawn with Expo UI's Material 3 Compose views (stubbed as host elements). */
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, Fab, IconButton } from './actions';
@@ -26,6 +26,17 @@ const all = (r: ReactTestRenderer, name: string): ReactTestInstance[] =>
   r.root.findAll((n) => (n.type as unknown) === name);
 
 describe('Material 3 views', () => {
+  it('the Material palette comes from Fern, never from the wallpaper: seeded from primary, no surface tint', async () => {
+    const r = await render(<Button label="Save" onPress={() => undefined} />);
+    const host = all(r, 'Host')[0]!;
+    expect(host.props.seedColor).toBe(palettes.light.primary);
+    expect(host.props.colorOverrides).toMatchObject({
+      primary: palettes.light.primary,
+      surface: palettes.light.surface,
+      surfaceTint: '#00000000',
+    });
+  });
+
   it('Switch: the Compose switch shows the value only; the row keeps the touch and the switch role', async () => {
     let value = false;
     const r = await render(<SwitchRow title="Lock app" value={value} onChange={(v) => (value = v)} />);
@@ -113,7 +124,7 @@ describe('snackbars', () => {
 });
 
 describe('Material 3 controls', () => {
-  it('Chip: filter chip when selectable (check while selected), assist chip otherwise; × removes, ✎ edits', async () => {
+  it('Chip: filter chip when selectable (check while selected), assist chip when removable, a plain label otherwise; × removes, ✎ edits', async () => {
     const calls: string[] = [];
     const r = await render(
       <Chip
@@ -134,9 +145,15 @@ describe('Material 3 controls', () => {
         .handler!(),
     );
     expect(calls).toEqual(['press', 'edit']);
-    await act(async () => r.update(<Chip label="Food" />));
+    await act(async () => r.update(<Chip label="Food" onRemove={() => calls.push('remove')} />));
     expect(all(r, 'AssistChip')).toHaveLength(1);
     expect(all(r, 'FilterChip')).toHaveLength(0);
+    // a chip with nothing to do is a label: Compose chips always click (ripple, read as a button)
+    await act(async () => r.update(<Chip label="Food" dot={0xff2e9e6b} />));
+    expect(all(r, 'AssistChip')).toHaveLength(0);
+    const label = all(r, 'Surface')[0]!;
+    expect(label.props.onClick).toBeUndefined();
+    expect(label.props.modifiers).toContainEqual({ $type: 'semantics', params: { contentDescription: 'Food' } });
   });
 
   it('Segmented: one button per option, the chosen one selected; a tap chooses', async () => {
@@ -178,20 +195,55 @@ describe('Material 3 text fields (controlled over native state)', () => {
 
   it('starts with `value`, reports typing, takes an outside change (a reset) but not its own text back', async () => {
     const typed: string[] = [];
-    const ui = (value: string) => <TextField label="Title" value={value} onChangeText={(v) => typed.push(v)} />;
-    const r = await render(ui('Lunch'));
+    const resets: (() => void)[] = [];
+    function Title(): ReactElement {
+      const [value, setValue] = useState('Lunch');
+      useEffect(() => {
+        resets.push(() => setValue(''));
+      }, []);
+      return (
+        <TextField
+          label="Title"
+          value={value}
+          onChangeText={(v) => {
+            typed.push(v);
+            setValue(v);
+          }}
+        />
+      );
+    }
+    const r = await render(<Title />);
     const text = field(r).props.value as { get(): string; set(v: string): void };
     expect(text.get()).toBe('Lunch');
+    // the screen takes the typed text: nothing is written back (the cursor would jump)
+    const set = vi.spyOn(text, 'set');
     await act(async () => field(r).props.onValueChange('Lunch!'));
     expect(typed).toEqual(['Lunch!']);
-    // the parent echoes the typed text: nothing is written back (the cursor would jump)
-    const set = vi.spyOn(text, 'set');
-    await act(async () => r.update(ui('Lunch!')));
     expect(set).not.toHaveBeenCalled();
     // a reset from outside is written to the field
-    await act(async () => r.update(ui('')));
+    await act(async () => resets[0]!());
     expect(set).toHaveBeenCalledWith('');
     expect(text.get()).toBe('');
+  });
+
+  it('an edit the screen doesn\'t take (a digits-only field ignoring ".") is undone in the field', async () => {
+    function DigitsOnly(): ReactElement {
+      const [digits, setDigits] = useState('12');
+      return <TextField value={digits} onChangeText={(v) => setDigits(v.replace(/[^0-9]/g, ''))} />;
+    }
+    const r = await render(<DigitsOnly />);
+    const text = field(r).props.value as { get(): string; set(v: string): void };
+    // the native field already shows the keystroke when it reports it
+    await act(async () => {
+      text.set('12.');
+      field(r).props.onValueChange('12.');
+    });
+    expect(text.get()).toBe('12');
+    await act(async () => {
+      text.set('123');
+      field(r).props.onValueChange('123');
+    });
+    expect(text.get()).toBe('123');
   });
 
   it('keyboard type, capitalization and the submit action map to Compose; an error shows under the field', async () => {

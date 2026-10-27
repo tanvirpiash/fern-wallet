@@ -13,7 +13,7 @@
  */
 import { Temporal, TemporalAmount, ZoneId } from '@js-joda/core';
 import { QueryClient, type Query } from '@tanstack/react-query';
-import { onTablesChanged } from '@fern/core/db/database';
+import { onTablesChanged, tableVersion } from '@fern/core/db/database';
 import { appDataStore } from '@fern/core/storage/jsonStore';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { today, zone } from '@fern/core/time/clock';
@@ -138,6 +138,27 @@ export const queryClient = new QueryClient({
   },
 });
 
+/** The write counts of `tables`: differs once any of them was written. */
+function versionsOf(tables: readonly string[]): string {
+  return tables.map(tableVersion).join(',');
+}
+
+/** At most this many reads in a row of `readSettled` (writes arriving all the time, e.g. an import in batches). */
+const SETTLED_READS = 5;
+
+/**
+ * Runs `read` again while one of `tables` was written during it, so its result includes every write announced before
+ * it resolves. For a read many callers join (a shared query read with `fetchQuery`): one that joins after a write
+ * must not get data from before it.
+ */
+export async function readSettled<T>(tables: readonly string[], read: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    const before = versionsOf(tables);
+    const value = await read();
+    if (versionsOf(tables) === before || attempt >= SETTLED_READS) return value;
+  }
+}
+
 function readsAny(query: Query, tables: ReadonlySet<string>): boolean {
   return query.meta?.tables?.some((t) => tables.has(t.toLowerCase())) ?? false;
 }
@@ -165,6 +186,25 @@ export function connectQueryInvalidation(): void {
   bridged = true;
   onTablesChanged((tables) => {
     void queryClient.invalidateQueries({ predicate: (q) => readsAny(q, tables) });
+  });
+  // A write during a fetch: TanStack restarts the fetch of a shown query that has data, but a prefetch, a first load
+  // or a query read only through `fetchQuery` keeps its fetch, which then stores data from before the write as fresh
+  // (it clears the stale mark). Such a result is marked stale again (and refetched where shown).
+  const fetchStarts = new WeakMap<Query, string>();
+  queryClient.getQueryCache().subscribe((event) => {
+    if (event.type !== 'updated') return;
+    const tables = event.query.meta?.tables;
+    if (tables == null) return;
+    if (event.action.type === 'fetch') fetchStarts.set(event.query, versionsOf(tables));
+    else if (event.action.type === 'success') {
+      const started = fetchStarts.get(event.query);
+      fetchStarts.delete(event.query);
+      if (started != null && started !== versionsOf(tables)) {
+        const { queryKey } = event.query;
+        // after this update is done: not from inside the cache's own notification
+        void Promise.resolve().then(() => queryClient.invalidateQueries({ queryKey, exact: true }));
+      }
+    }
   });
   const settingsChanged = (keys: readonly string[]) => {
     if (keys.length === 0) return;
