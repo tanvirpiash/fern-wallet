@@ -158,6 +158,8 @@ describe('a refetch keeps what did not change (structural sharing)', () => {
     expect(Object.keys(shareEqual({ a: 1, b: 2 }, { a: 1 }) as object)).toEqual(['a']);
     expect(shareEqual([1, 2, 3], [1, 2])).toEqual([1, 2]);
     expect(shareEqual([{ x: 1 }, 2], [{ x: 1 }, 3])).toEqual([{ x: 1 }, 3]);
+    const proto = JSON.parse('{"__proto__": 1}') as object;
+    expect(shareEqual({}, proto)).toEqual(proto);
   });
 
   it('property: the result equals the new data; equal data gives the previous object', () => {

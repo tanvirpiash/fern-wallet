@@ -77,6 +77,13 @@ function shareArray(prev: readonly unknown[], next: readonly unknown[], depth: n
   return copy ?? prev;
 }
 
+/** `target[key] = value` as an own property, also for a `__proto__` key (parsed JSON may have one). */
+function setOwn(target: Record<string, unknown>, key: string, value: unknown): void {
+  if (key === '__proto__')
+    Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+  else target[key] = value;
+}
+
 function shareObject(
   prev: Readonly<Record<string, unknown>>,
   next: Readonly<Record<string, unknown>>,
@@ -90,15 +97,15 @@ function shareObject(
     const value = shareValue(p, next[key], depth);
     if (copy === null && (value !== p || (p === undefined && !Object.hasOwn(prev, key)))) {
       copy = {};
-      for (let j = 0; j < i; j++) copy[keys[j]!] = prev[keys[j]!];
+      for (let j = 0; j < i; j++) setOwn(copy, keys[j]!, prev[keys[j]!]);
     }
-    if (copy !== null) copy[key] = value;
+    if (copy !== null) setOwn(copy, key, value);
   }
   if (copy !== null) return copy;
   if (keys.length === Object.keys(prev).length) return prev;
   // `prev` has keys `next` doesn't: `next`'s keys with the (equal) values of `prev`
   const trimmed: Record<string, unknown> = {};
-  for (const key of keys) trimmed[key] = prev[key];
+  for (const key of keys) setOwn(trimmed, key, prev[key]);
   return trimmed;
 }
 
