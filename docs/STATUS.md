@@ -14,7 +14,7 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
   batches 1–5), arm64-only APK. v1.4.1 is the last release checked on a device. v1.6.0 is a tag without a release (its
   APK check failed; fixed in v1.6.1).
 - **`master` = v1.6.1 + performance batches 1–4** (`docs/work-items/performance.md`, all done), not released (user:
-  no tag yet); batches 1–2 pushed 2026-10-26; batches 3–4 and minSdk 34 committed 2026-10-27, **not pushed**.
+  no tag yet); batches 1–2 pushed 2026-10-26; batches 3–4, minSdk 34, Expo UI pickers and the Expo UI migration pushed 2026-10-27 (no tag, no release).
 - **No upgrade path (batch 4, user decision 2026-10-26):** a new install creates the database; a database of another
   version fails the start with a reinstall message; the old file name / settings names / Room bookkeeping / migrations
   are gone. Install the next release fresh (uninstall first), then import a backup.
@@ -171,9 +171,9 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 - 2026-10-27: migrated to Expo's own implementations (user): Expo UI (Material 3 Compose) sheets, dialogs, snackbars,
   switches, spinners, buttons, chips, segmented buttons, checkboxes, radios, progress bars, text fields, top bar,
-  navigation bar, cards, list rows, dividers; `expo-linking`, `expo-image`. Lucide icons stay. Committed, not pushed.
+  navigation bar, cards, list rows, dividers; `expo-linking`, `expo-image`. Lucide icons stay. Pushed (no tag).
 - 2026-10-27: date / time pickers switched to Expo UI's Material 3 Compose dialogs (user); the community picker
-  removed. Committed, not pushed.
+  removed. Pushed (no tag).
 - 2026-10-27: performance batch 4 (cold start + legacy removal) committed, not pushed: upgrade code removed, time
   zones unpacked lazily (js-joda kept after checking the alternatives), item icons on first draw, Main without the
   backup / Drive chain, database open during bundle load + Home prefetch + deferred native calls + one theme read,
