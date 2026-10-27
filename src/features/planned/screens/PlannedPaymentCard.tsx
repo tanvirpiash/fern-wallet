@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { TransactionType } from '@fern/features/transactions/data/transactions';
 import type { Category } from '@fern/features/categories/data/categories';
-import { Card, Chip, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@fern/fern/ui';
+import { Card, Chip, ColorDot, FText, Icon, Icons, ItemIcon, MoneyText, useFern } from '@fern/fern/ui';
 import type { Account } from '@fern/features/accounts/data/accounts';
 import { isNotNullOrBlank } from '@fern/core/text';
 import type { PlannedPaymentRule } from '../data/plannedPaymentRules';
@@ -41,21 +41,6 @@ export function PlannedPaymentCard({
       // Kotlin: the card only opens when its account still exists.
       onPress={account != null ? () => onPress(rule) : undefined}
       style={{ gap: space.m }}
-      actions={
-        // Kotlin hid the category/account buttons for transfers.
-        rule.type !== TransactionType.TRANSFER ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-            {category != null && (
-              <Chip label={category.name} dot={category.color} onPress={() => onCategoryPress(category)} />
-            )}
-            <Chip
-              label={account?.name ?? t('deleted')}
-              icon={Icons.Wallet}
-              onPress={account != null ? () => onAccountPress(account) : undefined}
-            />
-          </View>
-        ) : undefined
-      }
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <ItemIcon iconName={category?.icon ?? null} color={category?.color ?? null} size="m" fallback={Icons.Planned} />
@@ -72,6 +57,24 @@ export function PlannedPaymentCard({
         </View>
         <MoneyText amount={rule.amount} currency={currency} kind={moneyKind(rule.type)} size="M" align="right" />
       </View>
+
+      {/* Kotlin hid the category/account buttons for transfers. */}
+      {rule.type !== TransactionType.TRANSFER && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+          {category != null && (
+            <Chip
+              label={category.name}
+              leading={<ColorDot color={category.color} size={10} />}
+              onPress={() => onCategoryPress(category)}
+            />
+          )}
+          <Chip
+            label={account?.name ?? t('deleted')}
+            icon={Icons.Wallet}
+            onPress={account != null ? () => onAccountPress(account) : undefined}
+          />
+        </View>
+      )}
     </Card>
   );
 }

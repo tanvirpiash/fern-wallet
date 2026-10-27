@@ -1,7 +1,6 @@
 /**
- * How much of the window the soft keyboard covers, for edge-to-edge layouts (the app's window is edge-to-edge, so
- * Android never resizes it for the keyboard: `adjustResize` has no effect; Compose sheets and dialogs pad their own
- * windows for it).
+ * How much of the window the soft keyboard covers, for edge-to-edge layouts (the app and RN's Modal windows are
+ * edge-to-edge, so Android never resizes them for the keyboard: `adjustResize` has no effect).
  * RN's `keyboardDidShow` height leaves out the navigation bar, but the keyboard's inset starts at the screen bottom,
  * behind that bar — the emulator walk (run 37) measured the Add buttons exactly one nav-bar height (24 dp) under the
  * keyboard. So the covered height is the event height + the bottom safe-area inset.

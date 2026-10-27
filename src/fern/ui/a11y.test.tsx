@@ -51,7 +51,6 @@ describe('screen reader structure', () => {
     expect(touchables).toHaveLength(1);
     expect(touchables[0]!.props).toMatchObject({ accessibilityRole: 'switch', accessibilityState: { checked: true } });
   });
-
   it('a long press is reachable with TalkBack (gesture-handler needs the "longpress" action)', async () => {
     const calls: string[] = [];
     const r = await render(

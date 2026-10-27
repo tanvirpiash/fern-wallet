@@ -37,8 +37,14 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
     hidden screen keeps its data when its query was collected.
   - CI / tests: the APK must keep every permission the libraries use at runtime; blocking a permission a library
     declares needs a reviewed reason (`test/permissions.test.ts`).
+- **`master` after v1.7.1: the Expo UI components are undone (user decision 2026-10-27)** — the design system is
+  Fern's React Native views again (`src/fern/ui/**` as before Expo UI part 1, the look of v1.5.x / v1.6.x); only the
+  date / time picker dialogs stay Expo UI's (through `MaterialHost`: palette seeded from Fern, no surface tint). With
+  it the Compose-only fixes of v1.7.1 are gone (generated glyphs, Card `actions`, label chips, the touch guards);
+  kept: the data fixes, the permission guard, TalkBack long press on `Tappable`, and new: a dialog's `Modal` has its
+  own gesture-handler root (its buttons got no tap without it; `overlays.test.tsx`). Not released yet.
 - Performance work: `docs/work-items/performance.md` (batches 1–4 done); Expo UI migration:
-  `docs/work-items/expo-ui.md` (done).
+  `docs/work-items/expo-ui.md` (done, then the UI part undone).
 - **No upgrade path (batch 4, user decision 2026-10-26):** a new install creates the database; a database of another
   version fails the start with a reinstall message; the old file name / settings names / Room bookkeeping / migrations
   are gone. Install the next release fresh (uninstall first), then import a backup.
@@ -65,9 +71,10 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **Device builds come from GitHub Releases only (user, 2026-10-26):** the user installs only the release APKs, never
   CI artifacts or local builds; a device check of a change happens after it is released.
 - **Scope (user, 2026-10-26):** work only inside this folder and `kotlin-reference/`; temporary files in `scripts/tmp/`.
-- **Expo's own implementations (user, 2026-10-27):** whatever can move to an Expo module or an Expo UI (Material 3
-  Compose) view does — sheets, dialogs, snackbars, switches, spinners, controls, text inputs, screen structure;
-  Lucide icons stay. Plan and progress: `docs/work-items/expo-ui.md`.
+- **Expo's own implementations (user, 2026-10-27):** whatever can move to an Expo module does (expo-image,
+  expo-linking). **Not the UI components (user, 2026-10-27, after v1.7.1):** they stay Fern's React Native views
+  ("without Expo UI the full implementation looks very clean"); only the date / time picker dialogs are Expo UI's.
+  Background: `docs/work-items/expo-ui.md`.
 - **Date / time dialogs are Expo UI's (user, 2026-10-27):** Material 3 Compose `DatePickerDialog` / `TimePickerDialog`
   (`@expo/ui/jetpack-compose`, like the Kotlin app's Compose pickers), tinted with the app theme; replaces
   `@react-native-community/datetimepicker`. `pickDate` / `pickTime` unchanged for callers (a request store + the
@@ -91,6 +98,8 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
   asks where to move them; CSV export writes each currency's decimals and the DST fall-back hour with its UTC offset.
 - **Exchange rates sync (user, 2026-10-26):** once per app start (Main), when the base currency changes in Settings /
   onboarding, and on the Exchange rates screen; no periodic re-sync; only changed rates are written.
+- **Daily reminder is a plain notification (user, 2026-10-27):** an inexact alarm (no `SCHEDULE_EXACT_ALARM`, no
+  "Alarms & reminders" prompt); in Doze it may come late — fine ("it will be just a notification").
 - **Explicit Save in edit mode (user, 2026-10-25):** editing a transaction / planned payment keeps changes in the form
   until Save; back with unsaved changes asks "Discard changes?".
 - **One time zone for every date (user, 2026-10-25):** Settings → App settings → "Time zone" (`PrefKey.timeZone`,
@@ -139,9 +148,6 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - Not checked on a device yet (best-practices batch 1): the share sheet after Export to CSV / Backup data / report
   export (cache copy of the picked-folder file); the navigation bar following the app theme; the away cover and the
   always-secure window with the lock on; a screen's error view (`ScreenError`).
-- Not checked on a device yet (Expo UI migration, 2026-10-27; needs the native rebuild): everything listed under
-  "Consequences to check on the device" in `docs/work-items/expo-ui.md` (cold start with Compose on Main, scrolling,
-  touches through hosted content, sheets and the keyboard, text fields, TalkBack, colors).
 - Not checked on a device yet (Expo UI pickers; needs the native rebuild): the date dialog opens on the right day and
   answers the tapped day, the time dialog on the right time (12/24 h from the device), both in the app's colors (light,
   dark, AMOLED), above an open sheet; cancel changes nothing; the transaction, planned payment, loan and period
@@ -176,20 +182,16 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
   `accessibilityRole`).
 
-- Not checked on a device yet (v1.7.1, the v1.7.0 fixes above): taps on cards, rows, glyph buttons, chips, the
-  back button and nav icons; Pay / Skip; the rate override's ×; Compose glyphs drawn (shape, color; loaded once on
-  first draw); label chips; nav bar / sheet / dialog colors with a colorful wallpaper; reorder drag in its sheet;
-  TalkBack long press; digits-only fields.
-- Open from the v1.7.0 audit (not changed): the daily reminder is an inexact alarm (no `SCHEDULE_EXACT_ALARM`; it can
-  come late in Doze — exact needs the permission + a one-time grant: user decision); a tall sheet may jump while the
-  keyboard opens (its `maxHeight` follows `keyboardDidShow`, after the animation); on Android 16 a ≥ 600 dp screen
-  ignores the portrait lock (layouts not made for landscape); the APK is arm64-only (32-bit-only phones can't
-  install it); the snackbar host keeps its last height (touches pass through it; only JS-responder views would be
-  blocked, none exist).
+- Not checked on a device yet (next release, the Fern components back): every tap in sheets and dialogs (dialog
+  buttons in their own gesture-handler root), nested pressables (Pay / Skip in a row, a card's buttons and chips —
+  gesture-handler gives the inner one the touch), TalkBack long press on rows / cards, the date / time dialogs'
+  colors with a colorful wallpaper.
+- Open from the v1.7.0 audit (not changed): on Android 16 a ≥ 600 dp screen ignores the portrait lock (layouts not
+  made for landscape); the APK is arm64-only (32-bit-only phones can't install it).
 
 ## Next steps
 
-1. Device check of v1.7.1 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
+1. Release the Fern components back (user says when), then the device check on a fresh install: importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
 2. Walk the older open device checks above.
 
 Measuring (all local, gitignored): `scripts/tmp/startup-bench/` (cold start: `modules` / `start` / `icons` /
@@ -203,6 +205,9 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-27: Expo UI components undone (user, after v1.7.1 on the device: "without Expo UI the full implementation
+  looks very clean"): `src/fern/ui/**` and the screens the migration touched back to before part 1; the date / time
+  pickers stay Expo UI's; a dialog's `Modal` gets its own gesture-handler root. Not released yet.
 - 2026-10-27: v1.7.0 on the device: no tap registered on the onboarding path screen (Expo UI's `RNHostView` takes
   every touch on hosted React Native content). Fixed at the cause and the v1.5.1..v1.7.0 change audited; the
   confirmed findings fixed with tests (see Current state). **v1.7.1** tagged and pushed (user).

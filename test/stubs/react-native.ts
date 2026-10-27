@@ -17,7 +17,6 @@ export const Text = host('Text');
 export const TextInput = host('TextInput');
 export const Image = host('Image');
 export const ScrollView = host('ScrollView');
-export const VirtualizedList = host('VirtualizedList');
 export const Pressable = host('Pressable');
 export const Modal = host('Modal');
 export const Switch = host('Switch');
@@ -191,7 +190,6 @@ export default {
   Pressable,
   ScrollView,
   Share,
-  VirtualizedList,
   StyleSheet,
   Switch,
   Text,

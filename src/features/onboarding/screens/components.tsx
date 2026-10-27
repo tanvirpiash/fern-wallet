@@ -3,7 +3,7 @@
  */
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Button, Chip, FText, Icon, Icons, ProgressBar, TopBar, useFern, type FernIcon } from '@fern/fern/ui';
+import { Button, Chip, ColorDot, FText, Icon, Icons, ProgressBar, TopBar, useFern, type FernIcon } from '@fern/fern/ui';
 import { t } from '@fern/core/i18n';
 
 // ---------------------------------------------------------------- text helpers
@@ -43,7 +43,7 @@ export function BrandMark({ size = 96 }: { size?: number }): ReactNode {
 // ---------------------------------------------------------------- step progress
 
 function StepSegment({ state }: { state: 'done' | 'current' | 'todo' }): ReactNode {
-  return <ProgressBar progress={state === 'todo' ? 0 : 1} height={4} style={{ flex: 1 }} />;
+  return <ProgressBar progress={state === 'todo' ? 0 : 1} height={4} animateIn={false} style={{ flex: 1 }} />;
 }
 
 /** Segmented progress across the onboarding steps (`step` is 1-based). */
@@ -161,7 +161,12 @@ export function SuggestionChips({
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
       {suggestions.map((s) => (
-        <Chip key={s.key} label={s.name} dot={s.color} dotSize={12} onPress={() => onAdd(s.key)} />
+        <Chip
+          key={s.key}
+          label={s.name}
+          leading={<ColorDot color={s.color} size={12} />}
+          onPress={() => onAdd(s.key)}
+        />
       ))}
       <Button label={t('add_new')} icon={Icons.Add} onPress={onAddNew} variant="tonal" size="s" />
     </View>

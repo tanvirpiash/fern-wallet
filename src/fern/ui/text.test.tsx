@@ -35,13 +35,17 @@ const style = (node: ReactTestInstance): Record<string, unknown> => StyleSheet.f
 /** the host Text whose content is `text` */
 const textNode = (r: ReactTestRenderer, text: string): ReactTestInstance =>
   r.root.find((n) => is(n, 'Text') && n.props.children === text);
+/** the pressable (host Touchable) holding the control */
+const pressable = (r: ReactTestRenderer): ReactTestInstance => r.root.findAll((n) => is(n, 'Touchable'))[0]!;
 
 describe('long labels stay inside their control', () => {
-  it('Chip: never wider than its row, the label on one line ending in "…" (Material 3 chip)', async () => {
+  it('Chip: never wider than its row, the label ends in "…", grows with the font', async () => {
     const r = await render(<Chip label={`#${LONG}`} icon={Icons.Tag} onPress={() => undefined} />);
-    expect(style(r.root.findAll((n) => is(n, 'View'))[0]!)).toMatchObject({ maxWidth: '100%' });
-    const label = r.root.find((n) => is(n, 'Text.Compose') && n.props.children === `#${LONG}`);
-    expect(label.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
+    expect(style(pressable(r))).toMatchObject({ maxWidth: '100%', minHeight: 36 });
+    expect(style(pressable(r)).height).toBeUndefined();
+    const label = textNode(r, `#${LONG}`);
+    expect(label.props.numberOfLines).toBe(1);
+    expect(style(label).flexShrink).toBe(1);
   });
 
   it('Badge (tag names on a transaction): same', async () => {
@@ -51,16 +55,14 @@ describe('long labels stay inside their control', () => {
     expect(style(textNode(r, LONG)).flexShrink).toBe(1);
   });
 
-  it('Button: label on one line ending in "…", height is a minimum (Material 3 button)', async () => {
+  it('Button: label shrinks, height is a minimum', async () => {
     const r = await render(<Button label={LONG} onPress={() => undefined} fullWidth />);
-    const button = r.root.find((n) => is(n, 'Button'));
-    expect(button.props.modifiers).toContainEqual({ $type: 'defaultMinSize', options: { minHeight: 48 } });
-    expect(button.props.modifiers).toContainEqual({ $type: 'fillMaxWidth', fraction: undefined });
-    const label = r.root.find((n) => is(n, 'Text.Compose') && n.props.children === LONG);
-    expect(label.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
+    expect(style(pressable(r))).toMatchObject({ minHeight: 48 });
+    expect(style(pressable(r)).height).toBeUndefined();
+    expect(style(textNode(r, LONG))).toMatchObject({ flexShrink: 1 });
   });
 
-  it('Segmented: option labels on one line, ending in "…" (Material 3 segmented buttons)', async () => {
+  it('Segmented: option labels shrink', async () => {
     const r = await render(
       <Segmented
         value="a"
@@ -71,16 +73,14 @@ describe('long labels stay inside their control', () => {
         ]}
       />,
     );
-    const label = r.root.find((n) => is(n, 'Text.Compose') && n.props.children === 'Transfer');
-    expect(label.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
+    expect(style(textNode(r, 'Transfer')).flexShrink).toBe(1);
   });
 
-  it('TopBar: title and subtitle on one line each, ending in "…" (Material 3 top app bar)', async () => {
+  it('TopBar: title on one line, the bar grows with the font (title + subtitle)', async () => {
     const r = await render(<TopBar title={LONG} subtitle="Base currency USD" onBack={() => undefined} />);
-    const title = r.root.find((n) => is(n, 'Text.Compose') && n.props.children === LONG);
-    expect(title.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
-    const back = r.root.find((n) => is(n, 'TopAppBar.NavigationIcon')).find((n) => is(n, 'IconButton'));
-    expect(back.props.modifiers).toContainEqual({ $type: 'semantics', params: { contentDescription: 'Back' } });
+    expect(textNode(r, LONG).props.numberOfLines).toBe(1);
+    const bar = r.root.find((n) => is(n, 'View') && style(n).minHeight === 56);
+    expect(style(bar).height).toBeUndefined();
   });
 });
 

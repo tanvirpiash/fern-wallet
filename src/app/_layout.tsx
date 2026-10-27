@@ -12,7 +12,6 @@ import { AppLockGate } from '@fern/features/app-lock/AppLockGate';
 import { EmptyState, Icons, OverlayGate, useFern } from '@fern/fern/ui';
 import { DateTimeDialogs } from '@fern/fern/ui/dateTimeDialogs';
 import { FernRoot } from '@fern/fern/ui/FernRoot';
-import { Snackbars } from '@fern/fern/ui/snackbars';
 import { fernModeOf } from '@fern/fern/ui/theme/FernTheme';
 import { ScreenError } from '@fern/navigation/ScreenError';
 
@@ -56,7 +55,6 @@ export default function RootLayout(): ReactNode {
                 <ScreenStack />
               </AppLockGate>
               <DateTimeDialogs />
-              <Snackbars />
             </View>
           </ThemedRoot>
         </SafeAreaProvider>
@@ -160,7 +158,7 @@ function ScreenStack(): ReactNode {
 }
 
 /**
- * A screen's sheets and dialogs show only while it is the focused screen: they are windows of their own, so one
+ * A screen's sheets and dialogs show only while it is the focused screen: they are RN `Modal`s (own windows), so one
  * left open stayed on top of a screen pushed over its screen (e.g. a deep link to "add expense" while the
  * "New account" sheet was open) and didn't come back intact. They reappear when the screen is shown again.
  */

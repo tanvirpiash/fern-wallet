@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Button, Card, FText, IconButton, Icons, IconTile, Tappable, useFern, type FernIcon } from '@fern/fern/ui';
+import { Button, Card, FText, IconButton, Icons, IconTile, useFern, type FernIcon } from '@fern/fern/ui';
 import type { CustomerJourneyCard } from '../logic/customerJourney';
 
 const ICON_BY_ID: Readonly<Record<string, FernIcon>> = {
@@ -28,27 +28,18 @@ function JourneyCard({
   onAction: () => void;
   onDismiss: () => void;
 }): ReactNode {
-  const { radius, space } = useFern();
+  const { space } = useFern();
   const accent = ACCENT_IDS.has(card.id);
   return (
-    // the × and the call to action beside the card's press, not inside it: a Compose button inside a Tappable never
-    // gets its tap
-    <Card style={{ gap: space.m }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.s }}>
-        <Tappable
-          onPress={onAction}
-          scale={false}
-          accessibilityLabel={card.title}
-          style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: space.m, borderRadius: radius.m }}
-        >
-          <IconTile icon={ICON_BY_ID[card.id] ?? Icons.Sparkles} tone={accent ? 'accent' : 'primary'} />
-          <View style={{ flex: 1, gap: space.xs, paddingTop: space.xxs }}>
-            <FText variant="h3">{card.title}</FText>
-            <FText variant="body" color="textMuted">
-              {card.description}
-            </FText>
-          </View>
-        </Tappable>
+    <Card onPress={onAction} accessibilityLabel={card.title} style={{ gap: space.m }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m }}>
+        <IconTile icon={ICON_BY_ID[card.id] ?? Icons.Sparkles} tone={accent ? 'accent' : 'primary'} />
+        <View style={{ flex: 1, gap: space.xs, paddingTop: space.xxs }}>
+          <FText variant="h3">{card.title}</FText>
+          <FText variant="body" color="textMuted">
+            {card.description}
+          </FText>
+        </View>
         {card.hasDismiss && (
           <IconButton
             icon={Icons.Close}

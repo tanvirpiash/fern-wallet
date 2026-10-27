@@ -1,7 +1,7 @@
 // UI: Fresh UI (Fern). Kotlin `EditPlannedScreen` — the same create flow (Type → Amount → Category → Recurring rule
 // → Title), events and modals; a new full-screen form layout with the pickers in sheets. State: `useEditPlannedScreen`.
 import { useRef, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { View, type TextInputInstance } from 'react-native';
 import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { t } from '@fern/core/i18n';
 import { runAction } from '@fern/core/failures';
@@ -24,7 +24,6 @@ import {
   TextField,
   TopBar,
   useFern,
-  type TextFieldHandle,
 } from '@fern/fern/ui';
 import { formatDateOnly } from '@fern/core/time/format';
 import { isNotNullOrBlank } from '@fern/core/text';
@@ -52,7 +51,7 @@ export function EditPlannedScreen({ screen }: { screen: EditPlannedScreenArgs })
   const { colors, radius, space } = useFern();
 
   const title = state.title ?? '';
-  const titleRef = useRef<TextFieldHandle>(null);
+  const titleRef = useRef<TextInputInstance>(null);
   const focusTitle = (): void => {
     setTimeout(() => titleRef.current?.focus(), TITLE_FOCUS_DELAY_MS);
   };

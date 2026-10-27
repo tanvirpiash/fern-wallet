@@ -1,5 +1,11 @@
 # Work item: Expo's own implementations (2026-10-27)
 
+> **The UI part is undone (user decision 2026-10-27, after v1.7.1 on the device: "without Expo UI the full
+> implementation looks very clean").** Fern's components are its React Native views again (`src/fern/ui/**` as before
+> part 1); only the date / time picker dialogs stay Expo UI's (`dateTimeDialogs.tsx`, `MaterialHost`: palette seeded
+> from Fern, no surface tint). The Expo modules (expo-image, expo-linking) stay. The Expo UI facts below are kept as a
+> reference for any later use.
+
 User decisions (2026-10-27):
 
 - "Switch to Expo UI on the date / time picker" — done (`DateTimeDialogs`, `@expo/ui/jetpack-compose`).

@@ -3,7 +3,7 @@
 // `useEditTransactionScreen`.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Keyboard, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Keyboard, ScrollView, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import { t } from '@fern/core/i18n';
 import type { Category } from '@fern/features/categories/data/categories';
 import {
@@ -35,7 +35,6 @@ import {
   useFern,
   type FernIcon,
   type MoneyKind,
-  type TextFieldHandle,
 } from '@fern/fern/ui';
 import { Routes, type EditTransactionScreen as EditTransactionScreenData } from '@fern/navigation/Screens';
 import { useEditTransactionScreen } from '../hooks/useEditTransactionScreen';
@@ -96,7 +95,7 @@ export function EditTransactionScreen({ screen }: { screen: EditTransactionScree
   }
 
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const titleRef = useRef<TextFieldHandle>(null);
+  const titleRef = useRef<TextInputInstance>(null);
   const focusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {

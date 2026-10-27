@@ -2,7 +2,7 @@
  * Root wrapper for every Fern surface: gesture-handler root + theme + status/navigation bar styling (both follow the
  * app's theme, not the system's: a dark app theme on a light system gets light bar buttons).
  * The app root renders `<FernRoot mode={fernModeOf(theme, systemDark)}>…</FernRoot>` once, inside the
- * composition-local providers (sheets / dialogs are Compose windows, which keep React context).
+ * composition-local providers (sheets/dialogs use RN `Modal`, which keeps React context).
  */
 import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';

@@ -1,9 +1,8 @@
 /**
  * Fern primitives: text, icons, layout helpers, pressables, cards and user-color helpers.
  */
-import { createContext, use, type ReactNode } from 'react';
+import { createContext, type ReactNode } from 'react';
 import {
-  StyleSheet,
   Text,
   View,
   type AccessibilityActionEvent,
@@ -15,8 +14,6 @@ import {
 } from 'react-native';
 import { Touchable } from 'react-native-gesture-handler';
 import type { FernIcon } from './icons';
-import { composeModifiers, composeViews } from './compose';
-import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 import { tileRadius, type FernColors, type FernType, type space as spaceScale } from './theme/tokens';
 
@@ -209,21 +206,9 @@ export function Gap({ size, flex }: { size?: GapRef; flex?: boolean }): ReactNod
   return <View style={{ width: v, height: v }} />;
 }
 
-/** Material 3's horizontal divider (Expo UI, Compose), 1 dp in `border`, indented by `inset`. */
 export function Divider({ inset = 0, style }: { inset?: number; style?: StyleProp<ViewStyle> }): ReactNode {
   const { colors } = useFern();
-  const { HorizontalDivider } = composeViews();
-  return (
-    <View style={style}>
-      <MaterialHost matchContents={{ vertical: true }}>
-        <HorizontalDivider
-          thickness={1}
-          color={colors.border}
-          modifiers={inset > 0 ? [composeModifiers().padding(inset, 0, 0, 0)] : undefined}
-        />
-      </MaterialHost>
-    </View>
-  );
+  return <View style={[{ height: 1, backgroundColor: colors.border, marginLeft: inset }, style]} />;
 }
 
 // ---------------------------------------------------------------- pressables
@@ -251,18 +236,6 @@ export interface TappableProps {
  * it), so a part that would be its own element (an amount) only describes itself instead.
  */
 export const InTappable = createContext(false);
-
-/**
- * For the Compose controls that take a tap themselves (Button, IconButton, Fab, Chip, Segmented, text fields): inside
- * a `Tappable` they never get it. Gesture-handler's button takes the touch from every child that isn't a
- * gesture-handler button (`onInterceptTouchEvent` returns `isPressed`), so the `Tappable` fires instead. The control
- * belongs next to the pressable part, not inside it; development builds and tests fail here.
- */
-export function useOutsideTappable(control: string, interactive = true): void {
-  if (__DEV__ && interactive && use(InTappable)) {
-    throw new Error(`${control} inside a Tappable / tappable Card or ListRow never gets its tap: place it beside it`);
-  }
-}
 
 const LONG_PRESS_ACTIONS = [{ name: 'longpress' }] as const;
 
@@ -357,11 +330,6 @@ export interface CardProps {
   accessibilityLabel?: string;
   accessibilityState?: { selected?: boolean; checked?: boolean; expanded?: boolean };
   style?: StyleProp<ViewStyle>;
-  /**
-   * The card's controls (buttons, chips), under its content and outside its press: a Compose control inside the
-   * card's `Tappable` never gets its tap. `style`'s `gap` also spaces the content from them.
-   */
-  actions?: ReactNode;
   children?: ReactNode;
 }
 
@@ -405,7 +373,6 @@ export function Card({
   accessibilityLabel,
   accessibilityState,
   style,
-  actions,
   children,
 }: CardProps): ReactNode {
   const { colors, radius, space } = useFern();
@@ -416,27 +383,6 @@ export function Card({
     ...cardToneStyle(colors, tone),
   };
   const body = <CardContext value>{children}</CardContext>;
-  if ((onPress || onLongPress) && actions != null) {
-    // one card surface: the pressable content, then the controls beside the press (no press-scale: only part moves)
-    const p = gapValue(space, padding);
-    const { gap, ...placement } = StyleSheet.flatten(style) ?? {};
-    const spacing = typeof gap === 'number' ? gap : p;
-    return (
-      <View collapsable={false} style={[base, { padding: 0 }, placement]}>
-        <Tappable
-          onPress={onPress}
-          onLongPress={onLongPress}
-          scale={false}
-          accessibilityLabel={accessibilityLabel}
-          accessibilityState={accessibilityState}
-          style={{ padding: p, paddingBottom: 0, gap: spacing }}
-        >
-          {body}
-        </Tappable>
-        <View style={{ paddingHorizontal: p, paddingTop: spacing, paddingBottom: p }}>{actions}</View>
-      </View>
-    );
-  }
   if (onPress || onLongPress) {
     return (
       <Tappable
@@ -461,7 +407,6 @@ export function Card({
       style={[base, style]}
     >
       {body}
-      {actions}
     </View>
   );
 }

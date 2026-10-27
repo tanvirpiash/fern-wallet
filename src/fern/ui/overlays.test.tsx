@@ -1,7 +1,6 @@
 /**
- * Overlay decisions that only show on a device: the keyboard (edge-to-edge windows are never resized), touches while
- * a sheet animates out (double taps), dismissing, and overlays hidden by an `OverlayGate`. Sheets and dialogs are
- * Expo UI's Compose views (stubbed as host elements).
+ * Overlay layout and interaction decisions that only show on a device: the keyboard (edge-to-edge windows are never
+ * resized), touches while an overlay animates out (double taps) and overlays hidden by an `OverlayGate`.
  */
 import type { ReactElement } from 'react';
 import { Keyboard, StyleSheet, TextInput } from 'react-native';
@@ -9,13 +8,20 @@ import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Screen } from './navigation';
 import { Dialog, OverlayGate, ProgressDialog, Sheet } from './overlays';
-import { palettes } from './theme/tokens';
-import { sheetStub } from '../../../test/stubs/expo-ui-compose';
+import { Button } from './actions';
+import { FText } from './primitives';
 
 vi.mock('react-native-safe-area-context', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-native-safe-area-context')>()),
   useSafeAreaInsets: () => ({ top: 24, bottom: 24, left: 0, right: 0 }),
 }));
+
+// Exit animations never finish here (the stub finishes them at once): a closed overlay stays mounted, as it does
+// while it animates out on a device.
+vi.mock('react-native-reanimated', async (importOriginal) => {
+  const original = await importOriginal<typeof import('react-native-reanimated')>();
+  return { ...original, withTiming: <T,>(toValue: T) => toValue };
+});
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -50,132 +56,107 @@ async function render(node: ReactElement): Promise<ReactTestRenderer> {
 /** host elements of the stubs are named after the component (`'View'`, `'Modal'`, …) */
 const is = (node: ReactTestInstance, name: string): boolean => (node.type as unknown) === name;
 const style = (node: ReactTestInstance): Record<string, unknown> => StyleSheet.flatten(node.props.style);
-/** every open overlay: sheets (Compose ModalBottomSheet), dialogs (Compose AlertDialog / BasicAlertDialog) */
-const overlays = (r: ReactTestRenderer): ReactTestInstance[] =>
-  r.root.findAll((n) => is(n, 'ModalBottomSheet') || is(n, 'AlertDialog') || is(n, 'BasicAlertDialog'));
-/** The sheet's React Native content: the view with the max height inside the Compose sheet. */
-const sheetContent = (r: ReactTestRenderer): ReactTestInstance =>
-  r.root.find((n) => is(n, 'View') && style(n).maxHeight != null);
-const bottomSheets = (r: ReactTestRenderer): ReactTestInstance[] => r.root.findAll((n) => is(n, 'ModalBottomSheet'));
+const modals = (r: ReactTestRenderer): ReactTestInstance[] => r.root.findAll((n) => is(n, 'Modal'));
+/** The sheet's panel: the absolutely positioned view with the max height. */
+const sheetPanel = (r: ReactTestRenderer): ReactTestInstance =>
+  r.root.find((n) => is(n, 'Animated.View') && style(n).maxHeight != null);
 
-describe('Sheet (Material 3 modal bottom sheet, Expo UI)', () => {
-  beforeEach(() => {
-    sheetStub.hides = 0;
-    sheetStub.pending.length = 0;
-  });
-
-  it('its content fits between the keyboard and the status bar (the window keeps the sheet above the keyboard)', async () => {
+describe('Sheet', () => {
+  it('sits on the keyboard and fits between it and the status bar', async () => {
     const r = await render(
       <Sheet visible onDismiss={() => undefined} title="New account">
         <TextInput />
       </Sheet>,
     );
-    // window 891 dp (stub): 92% minus the navigation bar (24) and the drag handle (48)
-    expect(style(sheetContent(r)).maxHeight).toBe(Math.round(891 * 0.92) - 24 - 48);
+    // window 891 dp (stub): 92% while the keyboard is hidden
+    expect(style(sheetPanel(r))).toMatchObject({ bottom: 0, maxHeight: Math.round(891 * 0.92) });
+
     await act(async () => emit('keyboardDidShow', 300));
-    // keyboard 300 + nav bar 24 = 324 covered; max = 891 − 324 − status bar 24 − 8 − drag handle 48
-    expect(style(sheetContent(r)).maxHeight).toBe(891 - 324 - 24 - 8 - 48);
+    // keyboard 300 + nav bar 24 = 324 covered; max = 891 − 324 − status bar 24 − 8
+    expect(style(sheetPanel(r))).toMatchObject({ bottom: 324, maxHeight: 891 - 324 - 24 - 8 });
+
     await act(async () => emit('keyboardDidHide', 0));
-    expect(style(sheetContent(r)).maxHeight).toBe(Math.round(891 * 0.92) - 24 - 48);
+    expect(style(sheetPanel(r))).toMatchObject({ bottom: 0 });
   });
 
-  it('closing plays its exit, taking no touches meanwhile (a double tap on Save saved twice), then unmounts', async () => {
+  it('takes no touches while it animates out (a double tap on Save saved twice)', async () => {
     const sheet = (visible: boolean) => <Sheet visible={visible} onDismiss={() => undefined} title="Edit" />;
     const r = await render(sheet(true));
-    expect(sheetContent(r).props.pointerEvents).toBe('auto');
+    const root = () => r.root.find((n) => is(n, 'GestureHandlerRootView'));
+    expect(root().props.pointerEvents).toBe('auto');
     await act(async () => r.update(sheet(false)));
-    expect(sheetStub.hides).toBe(1);
-    expect(bottomSheets(r)).toHaveLength(1); // still animating out
-    expect(sheetContent(r).props.pointerEvents).toBe('none');
-    await act(async () => sheetStub.finishHides());
-    expect(bottomSheets(r)).toHaveLength(0);
+    expect(modals(r)).toHaveLength(1); // still animating out
+    expect(root().props.pointerEvents).toBe('none');
   });
 
-  it('swipe / back / a tap outside dismiss it once; not while it animates out; not when not dismissible', async () => {
+  it('hardware back while it animates out does not dismiss again', async () => {
     const onDismiss = vi.fn();
     const r = await render(<Sheet visible onDismiss={onDismiss} />);
-    expect(bottomSheets(r)[0]!.props).toMatchObject({
-      sheetGesturesEnabled: true,
-      properties: { shouldDismissOnBackPress: true, shouldDismissOnClickOutside: true },
-    });
-    await act(async () => bottomSheets(r)[0]!.props.onDismissRequest());
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-    // the Compose sheet closed itself; `visible` is still true (the parent may ask first): it shows again
-    expect(bottomSheets(r)).toHaveLength(1);
-
     await act(async () => r.update(<Sheet visible={false} onDismiss={onDismiss} />));
-    await act(async () => r.update(<Sheet visible onDismiss={onDismiss} />));
-    await act(async () => r.update(<Sheet visible={false} onDismiss={onDismiss} />));
-    await act(async () => bottomSheets(r)[0]!.props.onDismissRequest());
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-
-    await act(async () => r.update(<Sheet visible dismissible={false} onDismiss={onDismiss} />));
-    expect(bottomSheets(r)[0]!.props).toMatchObject({
-      sheetGesturesEnabled: false,
-      showDragHandle: false,
-      properties: { shouldDismissOnBackPress: false, shouldDismissOnClickOutside: false },
-    });
+    await act(async () => modals(r)[0]!.props.onRequestClose());
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 });
 
-describe('Dialog (Material 3, Expo UI)', () => {
-  const calls: string[] = [];
-  const dialog = (props: Partial<Parameters<typeof Dialog>[0]> = {}) => (
+describe('Dialog', () => {
+  const dialog = (visible = true) => (
     <Dialog
-      visible
-      onDismiss={() => calls.push('dismiss')}
+      visible={visible}
+      onDismiss={() => undefined}
       title="Confirm deletion"
-      message="Delete the account?"
       confirmLabel="Delete"
-      onConfirm={() => calls.push('confirm')}
-      destructive
-      {...props}
-    />
+      onConfirm={() => undefined}
+    >
+      <TextInput />
+    </Dialog>
   );
-  const button = (r: ReactTestRenderer, slot: string): ReactTestInstance =>
-    r.root.find((n) => is(n, slot)).find((n) => is(n, 'TextButton'));
-  const texts = (r: ReactTestRenderer): string[] =>
-    r.root.findAll((n) => is(n, 'Text.Compose')).map((n) => String(n.props.children));
-  beforeEach(() => {
-    calls.length = 0;
-  });
+  /** The full-window view that centers the card. */
+  const centering = (r: ReactTestRenderer): ReactTestInstance =>
+    r.root.find((n) => is(n, 'View') && style(n).justifyContent === 'center' && style(n).position === 'absolute');
 
-  it('title, message, a red confirm for deletes and cancel; back / a tap outside dismiss it; closed: nothing', async () => {
+  it('centers the card above the keyboard (its text field opened the keyboard over the confirm button)', async () => {
     const r = await render(dialog());
-    expect(texts(r)).toEqual(['Confirm deletion', 'Delete the account?', 'Delete', 'Cancel']);
-    expect(button(r, 'AlertDialog.ConfirmButton').props.colors.contentColor).toBe(palettes.light.danger);
-    await act(async () => button(r, 'AlertDialog.ConfirmButton').props.onClick());
-    await act(async () => button(r, 'AlertDialog.DismissButton').props.onClick());
-    await act(async () => r.root.find((n) => is(n, 'AlertDialog')).props.onDismissRequest());
-    expect(calls).toEqual(['confirm', 'dismiss', 'dismiss']);
-    await act(async () => r.update(dialog({ visible: false })));
-    expect(r.root.findAll((n) => is(n, 'AlertDialog'))).toHaveLength(0);
+    expect(style(centering(r)).paddingBottom).toBe(24);
+    await act(async () => emit('keyboardDidShow', 300));
+    expect(style(centering(r)).paddingBottom).toBe(24 + 324);
+    await act(async () => emit('keyboardDidHide', 0));
+    expect(style(centering(r)).paddingBottom).toBe(24);
   });
 
-  it('a form inside (type the name to delete) is React Native content in the dialog; confirm waits; loading', async () => {
-    const r = await render(dialog({ children: <TextInput />, confirmDisabled: true }));
-    const host = r.root.find((n) => is(n, 'RNHostView'));
-    expect(host.findAll((n) => is(n, 'TextInput'))).toHaveLength(1);
-    expect(host.findAll((n) => is(n, 'Text') && n.props.children === 'Delete the account?')).toHaveLength(1);
-    expect(button(r, 'AlertDialog.ConfirmButton').props.enabled).toBe(false);
-    await act(async () => r.update(dialog({ children: <TextInput />, loading: true })));
-    expect(button(r, 'AlertDialog.ConfirmButton').props.enabled).toBe(false);
-    expect(button(r, 'AlertDialog.ConfirmButton').findAll((n) => is(n, 'LoadingIndicator'))).toHaveLength(1);
+  it('takes no touches while it animates out (a double tap confirmed twice)', async () => {
+    const r = await render(dialog());
+    // the outermost view in the Modal (its gesture-handler root)
+    const layer = () => r.root.findAll((n) => is(n, 'GestureHandlerRootView'))[0]!;
+    expect(layer().props.pointerEvents).toBe('box-none');
+    await act(async () => r.update(dialog(false)));
+    expect(layer().props.pointerEvents).toBe('none');
   });
+});
 
-  it('ProgressDialog: no buttons, a tap outside never closes it, back only with onRequestClose', async () => {
-    const back: string[] = [];
-    const r = await render(<ProgressDialog visible title="Exporting" message="Please wait" />);
-    const basic = () => r.root.find((n) => is(n, 'BasicAlertDialog'));
-    expect(basic().props.properties).toEqual({ dismissOnBackPress: false, dismissOnClickOutside: false });
-    expect(r.root.findAll((n) => is(n, 'TextButton'))).toHaveLength(0);
-    expect(r.root.findAll((n) => is(n, 'LoadingIndicator'))).toHaveLength(1);
-    await act(async () =>
-      r.update(<ProgressDialog visible title="Exporting" onRequestClose={() => back.push('back')} />),
+describe('gesture-handler in overlay windows', () => {
+  it('a sheet and a dialog have their own gesture-handler root inside the Modal (else their buttons get no tap)', async () => {
+    const r = await render(
+      <>
+        <Sheet
+          visible
+          onDismiss={() => undefined}
+          title="Edit"
+          footer={<Button label="Save" onPress={() => undefined} />}
+        >
+          <FText>Body</FText>
+        </Sheet>
+        <Dialog visible onDismiss={() => undefined} title="Delete?" confirmLabel="Delete" onConfirm={() => undefined} />
+      </>,
     );
-    expect(basic().props.properties.dismissOnBackPress).toBe(true);
-    await act(async () => basic().props.onDismissRequest());
-    expect(back).toEqual(['back']);
+    const [sheet, dialog] = modals(r);
+    for (const modal of [sheet!, dialog!]) {
+      const root = modal.findAll((n) => is(n, 'GestureHandlerRootView'));
+      expect(root).toHaveLength(1);
+      // every pressable of the window is inside it
+      const pressables = modal.findAll((n) => is(n, 'Touchable'));
+      expect(pressables.length).toBeGreaterThan(0);
+      expect(root[0]!.findAll((n) => is(n, 'Touchable'))).toHaveLength(pressables.length);
+    }
   });
 });
 
@@ -191,15 +172,15 @@ describe('OverlayGate', () => {
   );
 
   it('hides open sheets and dialogs (app locked / screen covered) and shows them again; gates nest', async () => {
-    // no exit animation: the windows leave in the same commit (before the covered screen is frozen)
+    // no exit animation: the Modal windows leave in the same commit (before the covered screen is frozen)
     const r = await render(tree(false));
-    expect(overlays(r)).toHaveLength(3);
+    expect(modals(r)).toHaveLength(3);
     await act(async () => r.update(tree(true)));
-    expect(overlays(r)).toHaveLength(0);
+    expect(modals(r)).toHaveLength(0);
     await act(async () => r.update(tree(false)));
-    expect(overlays(r)).toHaveLength(3);
+    expect(modals(r)).toHaveLength(3);
     await act(async () => r.update(tree(false, true)));
-    expect(overlays(r)).toHaveLength(0);
+    expect(modals(r)).toHaveLength(0);
   });
 });
 
@@ -227,12 +208,12 @@ describe('Screen under an overlay', () => {
     await act(async () => r.update(page(true)));
     await act(async () => emit('keyboardDidShow', 300));
     expect(style(screenRoot(r)).paddingBottom).toBe(0);
-    expect(style(sheetContent(r)).maxHeight).toBe(891 - 324 - 24 - 8 - 48); // the sheet's own keyboard
+    expect(style(sheetPanel(r)).bottom).toBe(324); // the sheet sits on it
     await act(async () => emit('keyboardDidHide', 0));
 
     // the sheet's window is gone (here: hidden by a gate, which removes it at once): the screen's keyboard again
     await act(async () => r.update(page(true, true)));
-    expect(overlays(r)).toHaveLength(0);
+    expect(modals(r)).toHaveLength(0);
     await act(async () => emit('keyboardDidShow', 300));
     expect(style(screenRoot(r)).paddingBottom).toBe(324);
   });

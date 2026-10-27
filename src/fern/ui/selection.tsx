@@ -1,130 +1,97 @@
 /**
  * Fern selection controls: Chip, Segmented, Switch, Checkbox, Radio, RadioRow, SwitchRow.
  */
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, useRef } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { ListRow } from './lists';
-import { composeModifiers, composeTextStyle, composeViews } from './compose';
-import { GlyphView } from './glyphView';
-import { argbToHex, Tappable, useOutsideTappable } from './primitives';
-import { MaterialHost } from './materialHost';
+import { FText, Icon, Tappable } from './primitives';
 import { useFern } from './theme/FernTheme';
 
 // ---------------------------------------------------------------- Chip
-
-/** Material 3's chip shape (8 dp corners), for a chip that is only a label. */
-const CHIP_CORNERS = { topStart: 8, topEnd: 8, bottomStart: 8, bottomEnd: 8 } as const;
 
 export interface ChipProps {
   label: string;
   selected?: boolean;
   onPress?: () => void;
-  /** a leading icon, or a color dot (ARGB or hex: the account's / category's color) */
+  onLongPress?: () => void;
+  /** a leading icon or a node (e.g. `<ColorDot />`) */
   icon?: FernIcon;
-  dot?: number | string;
-  /** the dot's diameter (dp, default 10) */
-  dotSize?: number;
+  leading?: ReactNode;
   /** small × to remove (filter chips) */
   onRemove?: () => void;
-  /** a small ✎ that edits the item (tags) */
-  onEdit?: () => void;
   /** screen-reader label when it differs from the visible `label` (default: `label`) */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-/**
- * Material 3's chips (Expo UI, Compose): a filter chip when it can be selected (a check replaces the icon while
- * selected), an assist chip otherwise; the label in Manrope on one line (ends in "…"); a trailing × removes, ✎ edits.
- * Compose chips take no long press: actions on the item are trailing buttons.
- */
+const CHIP_HEIGHT = 36;
+
+/** 36 dp tall pill; the touch target is 48 dp (vertical hit slop). */
 export function Chip({
   label,
   selected,
   onPress,
+  onLongPress,
   icon,
-  dot,
-  dotSize = 10,
+  leading,
   onRemove,
-  onEdit,
   accessibilityLabel,
   style,
 }: ChipProps): ReactNode {
-  useOutsideTappable('Chip', onPress != null || onRemove != null || onEdit != null);
-  const { colors, type } = useFern();
-  const views = composeViews();
-  const { background, clip, clickable, height, padding, semantics, size, Shapes } = composeModifiers();
+  const { colors, radius, space, touch } = useFern();
   const fg = selected ? colors.onPrimarySoft : colors.text;
-  const text = (
-    <views.Text maxLines={1} overflow="ellipsis" style={composeTextStyle(type.label)}>
-      {label}
-    </views.Text>
-  );
-  const lead =
-    dot != null ? (
-      <views.Box
-        modifiers={[
-          size(dotSize, dotSize),
-          clip(Shapes.Circle),
-          background(typeof dot === 'number' ? argbToHex(dot) : dot),
-        ]}
-      />
-    ) : icon ? (
-      <GlyphView icon={selected ? Icons.Check : icon} size={16} color={fg} />
-    ) : null;
-  const trailing = (action: () => void, glyph: FernIcon, name: string) => (
-    <views.Box
-      modifiers={[size(24, 24), clickable(action), semantics({ contentDescription: `${name} ${label}` })]}
-      contentAlignment="center"
-    >
-      <GlyphView icon={glyph} size={14} color={fg} />
-    </views.Box>
-  );
-  const description = [semantics({ contentDescription: accessibilityLabel ?? label })];
+  const slop = (touch - CHIP_HEIGHT) / 2;
+  // the × is 14 dp + padding: its touch target is 48 dp tall too
+  const removeSlop = (touch - (14 + space.xs * 2)) / 2;
   return (
-    <View style={[{ maxWidth: '100%', alignSelf: 'flex-start' }, style]}>
-      <MaterialHost matchContents>
-        {onPress == null && onRemove == null ? (
-          // a label, not a button: Compose chips are always clickable (they ripple and read as a button)
-          <views.Surface
-            color="transparent"
-            contentColor={fg}
-            shape={views.Shape.RoundedCorner({ cornerRadii: CHIP_CORNERS })}
-            border={{ width: 1, color: colors.border }}
-            modifiers={description}
-          >
-            <views.Row
-              verticalAlignment="center"
-              horizontalArrangement={{ spacedBy: 8 }}
-              modifiers={[height(32), padding(lead != null ? 8 : 16, 0, 16, 0)]}
-            >
-              {lead}
-              {text}
-            </views.Row>
-          </views.Surface>
-        ) : onPress != null ? (
-          <views.FilterChip selected={!!selected} onClick={onPress} modifiers={description}>
-            <views.FilterChip.Label>{text}</views.FilterChip.Label>
-            {lead != null && <views.FilterChip.LeadingIcon>{lead}</views.FilterChip.LeadingIcon>}
-            {(onRemove != null || onEdit != null) && (
-              <views.FilterChip.TrailingIcon>
-                {onEdit != null ? trailing(onEdit, Icons.Edit, 'Edit') : trailing(onRemove!, Icons.Close, 'Remove')}
-              </views.FilterChip.TrailingIcon>
-            )}
-          </views.FilterChip>
-        ) : (
-          <views.AssistChip modifiers={description}>
-            <views.AssistChip.Label>{text}</views.AssistChip.Label>
-            {lead != null && <views.AssistChip.LeadingIcon>{lead}</views.AssistChip.LeadingIcon>}
-            {onRemove != null && (
-              <views.AssistChip.TrailingIcon>{trailing(onRemove, Icons.Close, 'Remove')}</views.AssistChip.TrailingIcon>
-            )}
-          </views.AssistChip>
-        )}
-      </MaterialHost>
-    </View>
+    <Tappable
+      onPress={onPress}
+      onLongPress={onLongPress}
+      disabled={!onPress && !onLongPress}
+      hitSlop={{ top: slop, bottom: slop }}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
+      style={[
+        {
+          // grows with a large font scale instead of clipping its label
+          minHeight: CHIP_HEIGHT,
+          paddingLeft: icon || leading ? space.m : space.l,
+          paddingRight: onRemove ? space.xs : space.l,
+          borderRadius: radius.pill,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: space.s,
+          backgroundColor: selected ? colors.primarySoft : colors.surface,
+          borderWidth: 1,
+          borderColor: selected ? colors.primarySoft : colors.border,
+          // a long label (a 100-character tag or title, no spaces) ends in "…" instead of running off the screen
+          maxWidth: '100%',
+        },
+        style,
+      ]}
+    >
+      {leading}
+      {icon && <Icon icon={selected ? Icons.Check : icon} size={16} color={fg} />}
+      <FText variant="label" color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
+        {label}
+      </FText>
+      {onRemove && (
+        <Tappable
+          onPress={onRemove}
+          borderless
+          hitSlop={{ top: removeSlop, bottom: removeSlop, left: space.xs, right: space.m }}
+          accessibilityLabel={`Remove ${label}`}
+          style={{ padding: space.xs }}
+        >
+          <Icon icon={Icons.Close} size={14} color={fg} />
+        </Tappable>
+      )}
+    </Tappable>
   );
 }
 
@@ -136,7 +103,6 @@ export interface SegmentedOption<T extends string> {
   readonly icon?: FernIcon;
 }
 
-/** Material 3's single-choice segmented buttons (Expo UI, Compose); labels in Manrope (Material shows no icons here). */
 export function Segmented<T extends string>({
   options,
   value,
@@ -151,29 +117,87 @@ export function Segmented<T extends string>({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
-  useOutsideTappable('Segmented');
-  const { type } = useFern();
-  const views = composeViews();
+  const { colors, radius, space, motion, touch } = useFern();
+  const [width, setWidth] = useState(0);
+  const index = Math.max(
+    0,
+    options.findIndex((o) => o.value === value),
+  );
+  const pad = space.xs;
+  const segW = width > 0 ? (width - pad * 2) / options.length : 0;
+  const x = useSharedValue(0);
+  // the first measured position is set, not animated (the thumb slid in from the left on every mount); a later
+  // choice or width change springs
+  const placed = useRef(false);
+  useEffect(() => {
+    if (segW === 0) return;
+    if (placed.current) {
+      x.set(withSpring(index * segW, motion.spring.snappy));
+    } else {
+      x.set(index * segW);
+      placed.current = true;
+    }
+  }, [index, segW, x, motion.spring.snappy]);
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+
   return (
-    <View style={style}>
-      <MaterialHost matchContents={{ vertical: true }}>
-        <views.SingleChoiceSegmentedButtonRow modifiers={[composeModifiers().fillMaxWidth()]}>
-          {options.map((o) => (
-            <views.SegmentedButton
-              key={o.value}
-              selected={o.value === value}
-              onClick={() => onChange(o.value)}
-              enabled={!disabled}
-            >
-              <views.SegmentedButton.Label>
-                <views.Text maxLines={1} overflow="ellipsis" style={composeTextStyle(type.label)}>
-                  {o.label}
-                </views.Text>
-              </views.SegmentedButton.Label>
-            </views.SegmentedButton>
-          ))}
-        </views.SingleChoiceSegmentedButtonRow>
-      </MaterialHost>
+    <View
+      accessibilityRole="tablist"
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={[
+        {
+          height: touch,
+          borderRadius: radius.pill,
+          backgroundColor: colors.surfaceAlt,
+          padding: pad,
+          flexDirection: 'row',
+          opacity: disabled ? 0.45 : 1,
+        },
+        style,
+      ]}
+    >
+      {segW > 0 && (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              top: pad,
+              left: pad,
+              bottom: pad,
+              width: segW,
+              borderRadius: radius.pill,
+              // flat with a hairline (no shadow: only floating things cast one)
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: colors.border,
+            },
+            thumb,
+          ]}
+        />
+      )}
+      {options.map((o) => {
+        const active = o.value === value;
+        const fg = active ? colors.text : colors.textMuted;
+        return (
+          <Tappable
+            key={o.value}
+            onPress={() => onChange(o.value)}
+            disabled={disabled}
+            scale={false}
+            hitSlop={{ top: pad, bottom: pad }}
+            rippleColor="transparent"
+            accessibilityRole="tab"
+            accessibilityLabel={o.label}
+            accessibilityState={{ selected: active }}
+            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s }}
+          >
+            {o.icon && <Icon icon={o.icon} size={16} color={fg} />}
+            <FText variant="label" color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
+              {o.label}
+            </FText>
+          </Tappable>
+        );
+      })}
     </View>
   );
 }
@@ -198,26 +222,21 @@ export function Switch({
    */
   display?: boolean;
 }): ReactNode {
-  const { colors } = useFern();
-  const { Switch: MaterialSwitch } = composeViews();
-  // Material 3's switch (Expo UI, Compose), shown only: the touch, the role and the label stay on this component
-  // (or on the row), so screen readers read the setting as before
+  const { colors, motion, radius } = useFern();
+  const p = useSharedValue(value ? 1 : 0);
+  useEffect(() => {
+    p.set(withSpring(value ? 1 : 0, motion.spring.snappy));
+  }, [value, p, motion.spring.snappy]);
+  const off = colors.borderStrong;
+  const on = colors.primary;
+  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(p.get(), [0, 1], [off, on]) }));
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: 2 + p.get() * 20 }] }));
   const knob = (
-    <MaterialHost matchContents>
-      <MaterialSwitch
-        value={value}
-        colors={{
-          checkedTrackColor: colors.primary,
-          checkedBorderColor: colors.primary,
-          checkedThumbColor: colors.knob,
-          checkedIconColor: colors.primary,
-          uncheckedTrackColor: colors.surfaceAlt,
-          uncheckedBorderColor: colors.borderStrong,
-          uncheckedThumbColor: colors.borderStrong,
-          uncheckedIconColor: colors.surfaceAlt,
-        }}
+    <Animated.View style={[{ width: 48, height: 28, borderRadius: radius.pill, justifyContent: 'center' }, track]}>
+      <Animated.View
+        style={[{ width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.knob }, thumb]}
       />
-    </MaterialHost>
+    </Animated.View>
   );
   if (display) {
     return (
@@ -261,16 +280,22 @@ export function Checkbox({
   label?: string;
   disabled?: boolean;
 }): ReactNode {
-  const { Checkbox: MaterialCheckbox } = composeViews();
-  // Material 3's checkbox, shown only: the touch, the role and the label stay here (or on the row)
-  const check = (
-    <MaterialHost matchContents>
-      <MaterialCheckbox value={checked} enabled={!disabled} />
-    </MaterialHost>
-  );
+  const { colors, radius } = useFern();
+  const box: ViewStyle = {
+    width: 24,
+    height: 24,
+    borderRadius: radius.xs,
+    borderWidth: checked ? 0 : 2,
+    borderColor: colors.borderStrong,
+    backgroundColor: checked ? colors.primary : 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: disabled ? 0.4 : 1,
+  };
+  const check = checked && <Icon icon={Icons.Check} size={16} color={colors.onPrimary} strokeWidth={3} />;
   if (!onChange) {
     return (
-      <View collapsable={false} pointerEvents="none" importantForAccessibility="no-hide-descendants">
+      <View collapsable={false} style={box} importantForAccessibility="no-hide-descendants">
         {check}
       </View>
     );
@@ -284,8 +309,9 @@ export function Checkbox({
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       accessibilityState={{ checked }}
+      style={box}
     >
-      <View pointerEvents="none">{check}</View>
+      {check}
     </Tappable>
   );
 }
@@ -300,16 +326,22 @@ export function Radio({
   onPress?: () => void;
   label?: string;
 }): ReactNode {
-  const { RadioButton } = composeViews();
-  // Material 3's radio button, shown only: the touch, the role and the label stay here (or on the row)
-  const dot = (
-    <MaterialHost matchContents>
-      <RadioButton selected={selected} />
-    </MaterialHost>
+  const { colors, radius } = useFern();
+  const ring: ViewStyle = {
+    width: 24,
+    height: 24,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: selected ? colors.primary : colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  };
+  const dot = selected && (
+    <View style={{ width: 12, height: 12, borderRadius: radius.pill, backgroundColor: colors.primary }} />
   );
   if (!onPress) {
     return (
-      <View collapsable={false} pointerEvents="none" importantForAccessibility="no-hide-descendants">
+      <View collapsable={false} style={ring} importantForAccessibility="no-hide-descendants">
         {dot}
       </View>
     );
@@ -322,8 +354,9 @@ export function Radio({
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
+      style={ring}
     >
-      <View pointerEvents="none">{dot}</View>
+      {dot}
     </Tappable>
   );
 }
