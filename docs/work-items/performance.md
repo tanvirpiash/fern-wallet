@@ -131,7 +131,7 @@ heights), and counted View / Text renders. Home this month: 457 items, 99 cells 
 
 Batch 3 done 2026-10-27. JS numbers above: desktop interpreter; the phone is roughly 2–4× slower.
 
-## Batch 4 — cold start
+## Batch 4 — cold start (done 2026-10-27)
 
 Measured with `scripts/tmp/startup-bench/` (local, gitignored): the production bundle (`expo export`, composition from
 its source map), the modules a cold start evaluates (index.ts, root layout, `/`, Main; React Compiler, `--jitless`),
@@ -170,7 +170,15 @@ Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app mod
       gone with part 1: legacy cleanup, storage-key scans, identity hash. The overlap is native: check on the device.
 - [x] **Dev showcase out of release**: the route `require`s it behind `__DEV__` (Metro folds it and drops the module).
       Export: 6.68 → 6.60 MB bytecode, 2,846 → 2,822 modules (with parts 2–4), no font modules / assets.
-- [ ] Measure first: Main served at `/` (skips the index → `/main` redirect); Metro `inlineRequires`.
+- [x] **Measured / left for the device**: Metro `inlineRequires` — Expo's default config sets it to `false` on purpose
+      (it changes when every module runs); try it only with a device start trace, release build with and without.
+      Main served at `/` (skips the index → `/main` redirect: one extra navigation in Expo Router) — not modeled by
+      the test stubs; same, device trace first. Neither changed.
+
+Batch 4 done 2026-10-27. Cold start, jitless: JS evaluated before the first screen ≈ 335 → 78 ms (app modules 175 →
+154, Lucide modules 559 → 97, 128 → 57 ms; time-zone data 207 → 21 ms); bundle 6.68 → 6.60 MB bytecode. The native
+parts (database open during bundle load, embedded fonts, 150 ms splash fade, deferred native calls, no per-start
+legacy work) only show on the device.
 
 ## Decisions (user, 2026-10-26)
 
