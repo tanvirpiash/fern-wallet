@@ -2,7 +2,7 @@
  * Settings screen actions (Kotlin `SettingsViewModel`). The settings row (currency, name, theme) is written here;
  * backup / CSV export go through `features/backup`; "delete all data" is `logout`.
  */
-import { setDataBackupCompleted, setTheme, updateStartDayOfMonth } from '@fern/core/appContext';
+import { setDataBackupCompleted, updateStartDayOfMonth } from '@fern/core/appContext';
 import { createFile, shareFile } from '@fern/core/files';
 import { t } from '@fern/core/i18n';
 import { currencyCode } from '@fern/core/money/currency';
@@ -14,22 +14,10 @@ import { exportBackup } from '@fern/features/backup/logic/backup';
 import { exportCsvToFile } from '@fern/features/backup/logic/csvExport';
 import { syncExchangeRates } from '@fern/features/exchange-rates/logic/syncExchangeRates';
 import { requestNotificationPermission } from '@fern/features/reminder/transactionReminder';
-import { findFirst, save, Theme } from '../data/settings';
+import { findFirst, save } from '../data/settings';
 import { logout } from './logout';
 
-/** The theme after `theme` when the user taps the theme row. */
-export function nextTheme(theme: Theme): Theme {
-  switch (theme) {
-    case Theme.LIGHT:
-      return Theme.DARK;
-    case Theme.DARK:
-      return Theme.AMOLED_DARK;
-    case Theme.AMOLED_DARK:
-      return Theme.AUTO;
-    case Theme.AUTO:
-      return Theme.LIGHT;
-  }
-}
+export { nextTheme, switchTheme } from './theme';
 
 /** Saves the base currency, then syncs the exchange rates for it (a failing sync keeps the stored rates). */
 export async function setCurrency(newCurrency: string): Promise<void> {
@@ -41,19 +29,6 @@ export async function setCurrency(newCurrency: string): Promise<void> {
 /** Saves the name as typed (no trim). */
 export async function setName(newName: string): Promise<void> {
   await save({ ...(await findFirst()), name: newName });
-}
-
-/**
- * Saves the next theme and applies it to the running app. Like the Kotlin `UpdateSettingsAct` (legacy model → new
- * entity), the obsolete sync columns are reset.
- */
-export async function switchTheme(): Promise<Theme> {
-  const settings = await findFirst();
-  const theme = nextTheme(settings.theme);
-  await save({ ...settings, theme, isSynced: false, isDeleted: false });
-  // the running theme (drives `FernRoot`)
-  setTheme(theme);
-  return theme;
 }
 
 /** 1..31; also restarts the selected period at the current month (app context). Invalid days are ignored. */

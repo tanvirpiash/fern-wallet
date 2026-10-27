@@ -7,7 +7,7 @@ import type { TimePeriod } from '@fern/core/time/period';
 import { findAll_LIMIT_1 } from '@fern/features/transactions/data/transactions';
 import { findFirst as findSettings, save as saveSettings } from '@fern/features/settings/data/settings';
 
-export { switchTheme } from '@fern/features/settings/logic/settingsActions';
+export { switchTheme } from '@fern/features/settings/logic/theme';
 export { payOrGet, skipTransaction, skipTransactions } from '@fern/features/transactions/logic/transactionsActions';
 
 export interface HomePeriod {

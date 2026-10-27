@@ -157,8 +157,9 @@ Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app mod
       every listed module and runs it on the call; cached per glyph); tests turn those requires into static imports
       (vitest plugin: the react-native-svg stub). The icon picker's rows are built when it first shows. Cold start:
       559 → 97 Lucide modules evaluated, 131 → 61 ms (jitless); the export still bundles all 559.
-- [ ] Main imports backup / CSV / Drive / Google Sign-In / fflate via `homeActions.ts:10` → `settingsActions.ts`:
-      move `switchTheme` to its own module; heavy actions via `await import()`.
+- [x] **Main no longer imports backup / CSV / Drive / Google Sign-In / fflate**: Home's theme switch lives in
+      `settings/logic/theme.ts` (it came from `settingsActions`, which imports the export / backup / logout → Drive
+      chain); the auto-backup task already loads its work with `import()`. Cold start: 171 → 155 app modules.
 - [ ] Home data starts after the first frame and its loader awaits step by step → prefetch Home's query right after
       the database opens; independent reads in `Promise.all`.
 - [ ] Start-time background work (reminder rescheduling, refresh registration, legacy cleanup) → `requestIdleCallback`
