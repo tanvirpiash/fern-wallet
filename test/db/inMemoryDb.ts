@@ -1,5 +1,5 @@
 /**
- * A fresh in-memory app database created from the current schema (no migrations), installed as the app database
+ * A fresh in-memory app database created from the current schema, installed as the app database
  * (`setDatabaseForTests`). Close it with `closeInMemoryDatabase()`.
  */
 import { openDatabaseSync } from 'expo-sqlite';

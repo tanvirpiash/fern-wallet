@@ -10,7 +10,6 @@ vi.mock('@fern/core/db/database', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@fern/core/db/database')>()),
   openAppDatabase: vi.fn(),
 }));
-vi.mock('@fern/core/background/legacyWorkCleanup', () => ({ cleanUpLegacyWork: () => Promise.resolve() }));
 
 async function render(): Promise<{ current: () => AppStart }> {
   let latest!: AppStart;

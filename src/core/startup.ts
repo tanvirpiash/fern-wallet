@@ -2,8 +2,7 @@
  * App start (UI process), run once by the root layout before the first screen renders:
  *  - app-wide followers: query invalidation on data / settings changes, the app gate, the app lock, reminder
  *    rescheduling;
- *  - one-time cleanup of the old WorkManager emulation's native registrations (background, failures only logged);
- *  - the database: opened (created / migrated) before anything reads it;
+ *  - the database: opened (created on the first start) before anything reads it;
  *  - reminders scheduled (once onboarding is done) and their daily background refresh registered; the notification
  *    permission asked once for users who finished onboarding without being asked (Kotlin upgraders), after unlocking.
  *
@@ -16,7 +15,6 @@ import { Appearance, useColorScheme } from 'react-native';
 import { Theme } from '@fern/features/settings/data/settings';
 import { initStartDayOfMonth, setTheme, useAppContext } from '@fern/core/appContext';
 import { followAppGate } from '@fern/core/appGate';
-import { cleanUpLegacyWork } from '@fern/core/background/legacyWorkCleanup';
 import { openAppDatabase, queryScalar } from '@fern/core/db/database';
 import { connectQueryInvalidation } from '@fern/core/query';
 import { followClockChanges } from '@fern/core/clockChanges';
@@ -47,7 +45,6 @@ async function runStart(): Promise<void> {
   followAppGate();
   followAppLock();
   followTransactionReminders(remindersEnabled);
-  cleanUpLegacyWork().catch((e: unknown) => console.warn('[startup] legacy work cleanup failed', e));
   await openAppDatabase();
   // the saved theme before the splash screen hides (the first frame would show the default light theme)
   await loadTheme(Appearance.getColorScheme() === 'dark').catch((e: unknown) =>

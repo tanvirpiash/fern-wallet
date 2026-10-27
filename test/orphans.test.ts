@@ -235,9 +235,7 @@ describe('deleting accounts / categories / everything', () => {
     prefs.setBoolean(PrefKey.onboardingCompleted, true);
     await logout();
     const tables = getDb()
-      .getAllSync<{ name: string }>(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'room_master_table'",
-      )
+      .getAllSync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
       .map((it) => it.name);
     for (const table of tables) expect([table, getDb().getAllSync(`SELECT * FROM ${table}`)]).toEqual([table, []]);
     expect(Array.from(prefs.entries())).toEqual([]);

@@ -43,10 +43,10 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
 - Layout (everything lives here):
   - `src/features/<f>/` — `data/` (one module per table: model, row mapping, verbatim SQL — THE model layer),
     `logic/` (plain functions), `hooks/` (one `useXxxScreen()` per screen), `screens/`.
-  - `src/core/` — expo-sqlite database + migrations (`db`), settings storage, i18n + locale, TanStack Query bridge
+  - `src/core/` — expo-sqlite database (`db`: created on the first start, no upgrades for now), settings storage, i18n + locale, TanStack Query bridge
     (`query`), app start (`startup`), app-wide zustand stores (`appContext`, `appGate`), money (`Money` decimal,
     currencies, amount texts), time (clock, periods, date texts, localized `DateTimeFormatter`), csv parser, files,
-    background work, plain value rules (`values`, `text`).
+    background task scheduling (`scheduling`), plain value rules (`values`, `text`).
   - `src/fern/` — the Fresh UI design system (`ui/`), shared domain components, showcase.
   - `src/app/` — Expo Router route files; `src/navigation/` — `Routes` + routing helpers.
 - Stack: plain TypeScript modules + `async`/`await` (no Effect, no DI, no MobX, no Compose emulation). DB-backed
@@ -59,7 +59,7 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
   `router.push(Routes.editTransaction.href({ … }))`). Deep links are mapped to routes in `src/app/+native-intent.tsx`.
 - Android only; Hermes (V1) engine.
 - Generated from the Kotlin checkout: the bitmaps `src/` requires in `assets/drawable/` (import-source logos;
-  `bun scripts/gen-resources.mjs`) and Room schemas `src/core/db/schema/` (`bun scripts/gen-room-schema.mjs`), both
+  `bun scripts/gen-resources.mjs`) and the schema `src/core/db/schema/` (the Kotlin app's tables, `bun scripts/gen-room-schema.mjs`), both
   reading `kotlin-reference/` unless given another path; then `bun run format`. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
 - App icon, splash and notification icon (`assets/*.png`): drawn from the Lucide `leaf` glyph by
   `bun scripts/gen-app-icon.mjs` (colors from `src/fern/ui/theme/tokens.ts`; keep `app.json` in sync).

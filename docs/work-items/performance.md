@@ -133,6 +133,18 @@ Batch 3 done 2026-10-27. JS numbers above: desktop interpreter; the phone is rou
 
 ## Batch 4 — cold start
 
+Measured with `scripts/tmp/startup-bench/` (local, gitignored): the production bundle (`expo export`, composition from
+its source map), the modules a cold start evaluates (index.ts, root layout, `/`, Main; React Compiler, `--jitless`),
+the database open and `startApp` on the `node:sqlite` stub, and the time-zone package in plain `node --jitless`.
+Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app modules + 559 Lucide icon modules
+(128 ms); `@js-joda/timezone` 207 ms at import; database open 0.6 ms (stub: no native round trips).
+
+- [x] **Legacy upgrade code removed** (user decision 2026-10-26): database file move, settings-key moves (4 key scans
+      per start), old background-work cleanup (native task lookups per start), Room bookkeeping (identity hash written
+      every start, schema check) and migrations 1→130 with their tests and 30 schema JSONs. A new database gets the
+      tables (Kotlin's schema 130, generated statements unchanged) and Fern's indexes in one transaction; a version-130
+      database opens as it is (no statement); any other version fails the start with "reinstall" (not upgraded). A
+      v1.6.1 database updated in place has no indexes (upgrades don't matter for now). Cold start: 175 → 169 app modules.
 - [ ] **`@js-joda/timezone` full database unpacked at import** (`clock.ts:25`, `dateTimeFormatter.ts:13`; 742 KB, 13.5%
       of the bundle, all 344 zones unpacked before the first lookup; ~230 ms jitless): lazy provider (register ids,
       unpack in `getRules`), or the 300-year build (357 KB, ~110 ms). Not lifetime-range (planned dates after 2041).

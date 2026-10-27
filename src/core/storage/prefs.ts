@@ -2,14 +2,12 @@
  * Key-value settings on `expo-sqlite/kv-store` (synchronous, persistent).
  *
  * Storage format (kept from earlier builds, so existing installs keep their settings): one kv-store item per key,
- * `prefs:<file>:<key>` → `{"t": type, "v": value}`; the type tag keeps ints, longs and floats apart. Items under the
- * names used up to v1.4.1 are moved once when this module loads (`storageKeyMove.ts`).
+ * `prefs:<file>:<key>` → `{"t": type, "v": value}`; the type tag keeps ints, longs and floats apart.
  *
  *   prefs.getBoolean(PrefKey.lockApp, false)     prefs.setBoolean(PrefKey.lockApp, true)
  *   const off = prefs.subscribe((key) => …)      // key = null after clear()
  */
 import Storage from 'expo-sqlite/kv-store';
-import { moveOldStorageKeys, PREFS_FILE } from './storageKeyMove';
 
 export type PrefType = 'i' | 'l' | 'f' | 's' | 'b' | 'ss';
 interface Stored {
@@ -149,7 +147,8 @@ function createPrefs(file: string): Prefs {
   };
 }
 
-moveOldStorageKeys();
+/** The app's settings file (`prefs:<file>:<key>` items). */
+const PREFS_FILE = 'fern_wallet_prefs';
 
 /** The app's settings (`fern_wallet_prefs`). */
 export const prefs: Prefs = prefsFile(PREFS_FILE);

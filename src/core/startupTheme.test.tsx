@@ -9,7 +9,6 @@ vi.mock('@fern/core/db/database', async (importOriginal) => ({
   openAppDatabase: vi.fn(),
   queryScalar: vi.fn(async () => 'DARK'),
 }));
-vi.mock('@fern/core/background/legacyWorkCleanup', () => ({ cleanUpLegacyWork: () => Promise.resolve() }));
 
 describe('app start', () => {
   it('loads the saved theme before it reports started (no light frame after the splash for a dark theme)', async () => {

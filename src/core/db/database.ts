@@ -1,10 +1,10 @@
 /**
- * The app database on expo-sqlite: `fernwallet.db` in the app's `databases/` directory (Room's directory), schema
- * version 130. Up to v1.4.1 the file had another name; the first start moves it (`databaseFileMove.ts`).
+ * The app database on expo-sqlite: `fernwallet.db` in the app's `databases/` directory, with the Kotlin app's tables
+ * (schema version 130) and Fern's indexes.
  *
- * - `openAppDatabase()` opens it once (idempotent) and brings it to the current schema: creates it on first start,
- *   otherwise walks `migrations` by `PRAGMA user_version`, then checks the tables against the schema. It also keeps
- *   Room's `room_master_table` identity hash (the schema stays Room-compatible).
+ * - `openAppDatabase()` opens it once (idempotent); the first start creates the tables and indexes. Databases of older
+ *   Fern builds aren't upgraded (user decision 2026-10-26: no backward compatibility for now; the Kotlin app's data
+ *   comes in through backup / CSV import).
  * - Queries keep the Kotlin app's SQL with `:name` parameters (a list argument expands to `(:ids_0, :ids_1, …)`).
  * - Writes are serialized and announce the tables they touch (`onTablesChanged`), which drives screen refreshes;
  *   a `transaction` announces its tables once it committed / rolled back.
@@ -15,25 +15,14 @@
  *   NOTE: expo-sqlite's `addDatabaseChangeListener` isn't used: it fires once per row (floods during a backup
  *   import) and SQLite's update hook skips `DELETE FROM t` without a WHERE clause.
  */
-import {
-  defaultDatabaseDirectory,
-  openDatabaseAsync,
-  openDatabaseSync,
-  type SQLiteBindValue,
-  type SQLiteDatabase,
-} from 'expo-sqlite';
-import { moveOldDatabaseFile } from './databaseFileMove';
-import { migrations as appMigrations, type Migration, type MigrationDb } from './migrations';
+import { defaultDatabaseDirectory, openDatabaseAsync, type SQLiteBindValue, type SQLiteDatabase } from 'expo-sqlite';
 import { schema130 } from './schema/schema130';
 import { FERN_INDEXES } from './fernIndexes';
-import { describeTable, readTableInfo, tableMatches } from './tableInfo';
 
 export interface DbSchema {
   readonly version: number;
-  readonly identityHash: string;
-  /** `CREATE TABLE IF NOT EXISTS …` statements from Room's exported schema JSON */
+  /** `CREATE TABLE IF NOT EXISTS …` statements from the Kotlin app's Room schema JSON */
   readonly createSql: readonly string[];
-  readonly tables: readonly { tableName: string; createSql: string; columns: readonly string[] }[];
 }
 
 export type Row = Record<string, unknown>;
@@ -52,14 +41,13 @@ export function databasesDirectory(): string {
 let database: SQLiteDatabase | null = null;
 let opening: Promise<SQLiteDatabase> | null = null;
 
-/** Opens the app database once and migrates it to `currentSchema`. */
+/** Opens the app database once (creating it on the first start). */
 export function openAppDatabase(): Promise<SQLiteDatabase> {
   if (database != null) return Promise.resolve(database);
   opening ??= (async () => {
     let db: SQLiteDatabase | null = null;
     try {
-      const name = await moveOldDatabaseFile(databasesDirectory(), DB_NAME);
-      db = await openDatabaseAsync(name, {}, databasesDirectory());
+      db = await openDatabaseAsync(DB_NAME, {}, databasesDirectory());
       // WAL + NORMAL (Android's and Room's default): a write no longer fsyncs a rollback journal several times, and
       // reads don't wait for its journal; a crash keeps every commit (only a power cut may lose the last one)
       await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = OFF;');
@@ -88,100 +76,23 @@ export function getDb(): SQLiteDatabase {
   return database;
 }
 
-class SchemaMismatchError extends Error {
-  override readonly name = 'SchemaMismatchError';
-}
-
 /**
- * Brings `db` to `schema.version` (synchronously, in one transaction): creates the tables on a new database,
- * otherwise runs the migration chain and validates the tables like Room's `onValidateSchema` (throws on a mismatch;
- * the transaction rolls back and the database keeps its old version).
+ * Creates the tables and indexes on a new database (one transaction); a database of the current version is used as it
+ * is. Any other version is from an older build, which isn't upgraded: the start fails with a message to reinstall.
  */
-export function prepareDatabase(
-  db: SQLiteDatabase,
-  schema: Omit<DbSchema, 'tables'> = currentSchema,
-  migrations: readonly Migration[] = appMigrations,
-): void {
+export function prepareDatabase(db: SQLiteDatabase): void {
   const version = db.getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
-  const writeIdentityHash = () => {
-    db.execSync('CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)');
-    db.runSync('INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, ?)', [schema.identityHash]);
-  };
-  if (version === schema.version) {
-    writeIdentityHash();
-    createFernIndexes(db, schema);
-    return;
+  if (version === currentSchema.version) return;
+  if (version !== 0) {
+    throw new Error(
+      `This database (version ${version}) is from an older build of the app, which isn't upgraded. Reinstall the app and import a backup.`,
+    );
   }
-  const migrationDb: MigrationDb = {
-    exec: (sql, args) => {
-      if (args && args.length > 0) db.runSync(sql, args);
-      else db.execSync(sql);
-    },
-    all: (sql, args) => db.getAllSync<Row>(sql, args ?? []),
-  };
   db.withTransactionSync(() => {
-    if (version === 0) {
-      const wasEmpty = hasEmptySchema(db);
-      for (const sql of schema.createSql) db.execSync(sql);
-      // a version-0 database that already had tables (pre-populated) must match the schema
-      if (!wasEmpty) assertSchema(db, schema, 'Pre-packaged database has an invalid schema');
-    } else {
-      let current = version;
-      while (current < schema.version) {
-        const step = migrations
-          .filter((m) => m.from === current && m.to <= schema.version)
-          .sort((a, b) => b.to - a.to)[0];
-        if (step == null) {
-          throw new Error(`A migration from ${current} to ${schema.version} was required but not found.`);
-        }
-        step.migrate(migrationDb);
-        current = step.to;
-      }
-      assertSchema(db, schema, "Migration didn't properly handle");
-    }
-    writeIdentityHash();
-    db.execSync(`PRAGMA user_version = ${schema.version}`);
-  });
-  createFernIndexes(db, schema);
-}
-
-/** The indexes behind the hot queries (`FERN_INDEXES`), created when missing (after the schema checks). */
-function createFernIndexes(db: SQLiteDatabase, schema: Omit<DbSchema, 'tables'>): void {
-  // only on the current schema (migration tests open older ones)
-  if (schema.version !== currentSchema.version) return;
-  db.withTransactionSync(() => {
+    for (const sql of currentSchema.createSql) db.execSync(sql);
     for (const sql of FERN_INDEXES) db.execSync(sql);
+    db.execSync(`PRAGMA user_version = ${currentSchema.version}`);
   });
-}
-
-function hasEmptySchema(db: SQLiteDatabase): boolean {
-  return (
-    (db.getFirstSync<{ n: number }>("SELECT count(*) AS n FROM sqlite_master WHERE name != 'android_metadata'")?.n ??
-      0) === 0
-  );
-}
-
-/** Compares every table with the one `schema.createSql` creates (on a scratch in-memory database). */
-function assertSchema(db: SQLiteDatabase, schema: Pick<DbSchema, 'createSql'>, message: string): void {
-  const scratch = openDatabaseSync(':memory:');
-  try {
-    for (const sql of schema.createSql) scratch.execSync(sql);
-    const tables = scratch
-      .getAllSync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table'")
-      .map((it) => it.name)
-      .filter((name) => !name.startsWith('sqlite_'));
-    for (const tableName of tables) {
-      const expected = readTableInfo(scratch, tableName);
-      const found = readTableInfo(db, tableName);
-      if (!tableMatches(expected, found)) {
-        throw new SchemaMismatchError(
-          `${message}: ${tableName}(${tableName}).\n Expected:\n${describeTable(expected)}\n Found:\n${describeTable(found)}`,
-        );
-      }
-    }
-  } finally {
-    scratch.closeSync();
-  }
 }
 
 // ---------------------------------------------------------------- parameters

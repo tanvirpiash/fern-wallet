@@ -28,16 +28,6 @@ const ALLOWLIST: readonly Allowed[] = [
     why: 'the Import screen names the other app files come from: its Play id and label (user decision 2026-10-26)',
   },
   {
-    file: /^src\/core\/db\/databaseFileMove\.ts$/,
-    text: /'ivywallet\.db'/g,
-    why: 'the database file name up to v1.4.1, moved once on start',
-  },
-  {
-    file: /^src\/core\/storage\/storageKeyMove(\.test)?\.ts$/,
-    text: /'prefs:ivy_wallet_prefs:'|'datastore:ivy_wallet_datastore_v1'/g,
-    why: 'the settings item names up to v1.4.1, moved once on start',
-  },
-  {
     file: /^src\/features\/drive-backup\/logic\/driveBackup\.edge\.test\.ts$/,
     text: /`IvyWalletBackup_\$\{i\}\.zip`/g,
     why: 'Drive backups uploaded up to v1.4.1 keep their old name and must still count and restore',
