@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, Fab, IconButton } from './actions';
 import { Icons } from './icons';
 import { ProgressBar, Spinner } from './feedback';
+import { SearchField, TextField } from './inputs';
 import { Checkbox, Chip, Radio, Segmented, Switch, SwitchRow } from './selection';
 import { palettes } from './theme/tokens';
 
@@ -168,5 +169,61 @@ describe('Material 3 controls', () => {
     const bar = all(r, 'LinearProgressIndicator')[0]!;
     expect(bar.props.progress).toBe(1);
     expect(bar.props.color).toBe(palettes.light.danger);
+  });
+});
+
+describe('Material 3 text fields (controlled over native state)', () => {
+  const field = (r: ReactTestRenderer): ReactTestInstance => all(r, 'TextField')[0]!;
+
+  it('starts with `value`, reports typing, takes an outside change (a reset) but not its own text back', async () => {
+    const typed: string[] = [];
+    const ui = (value: string) => <TextField label="Title" value={value} onChangeText={(v) => typed.push(v)} />;
+    const r = await render(ui('Lunch'));
+    const text = field(r).props.value as { get(): string; set(v: string): void };
+    expect(text.get()).toBe('Lunch');
+    await act(async () => field(r).props.onValueChange('Lunch!'));
+    expect(typed).toEqual(['Lunch!']);
+    // the parent echoes the typed text: nothing is written back (the cursor would jump)
+    const set = vi.spyOn(text, 'set');
+    await act(async () => r.update(ui('Lunch!')));
+    expect(set).not.toHaveBeenCalled();
+    // a reset from outside is written to the field
+    await act(async () => r.update(ui('')));
+    expect(set).toHaveBeenCalledWith('');
+    expect(text.get()).toBe('');
+  });
+
+  it('keyboard type, capitalization and the submit action map to Compose; an error shows under the field', async () => {
+    const submitted: string[] = [];
+    const r = await render(
+      <TextField
+        value=""
+        onChangeText={() => undefined}
+        keyboardType="decimal-pad"
+        autoCapitalize="words"
+        returnKeyType="next"
+        onSubmitEditing={() => submitted.push('next')}
+        error="Required"
+      />,
+    );
+    expect(field(r).props.keyboardOptions).toEqual({
+      keyboardType: 'decimal',
+      capitalization: 'words',
+      imeAction: 'next',
+    });
+    expect(field(r).props.isError).toBe(true);
+    await act(async () => field(r).props.keyboardActions.onNext('x'));
+    expect(submitted).toEqual(['next']);
+    expect(all(r, 'TextField.SupportingText')).toHaveLength(1);
+  });
+
+  it('SearchField: the clear button empties the field and reports ""', async () => {
+    let value = 'cof';
+    const r = await render(<SearchField value={value} onChangeText={(v) => (value = v)} />);
+    const text = field(r).props.value as { get(): string };
+    const clear = all(r, 'TextField.TrailingIcon')[0]!.find((n) => (n.type as unknown) === 'IconButton');
+    await act(async () => clear.props.onClick());
+    expect(value).toBe('');
+    expect(text.get()).toBe('');
   });
 });

@@ -4,6 +4,8 @@
  * starts (the package's index brings in every component). Metro bundles each `require`d module; `require` runs it
  * on the first call (tests: static imports through the stubs, vitest.config.mts).
  */
+import type { useNativeState } from '@expo/ui/jetpack-compose';
+
 type Compose = typeof import('@expo/ui/jetpack-compose');
 type ComposeModifiers = typeof import('@expo/ui/jetpack-compose/modifiers');
 
@@ -31,4 +33,12 @@ export function composeTextStyle(style: {
     lineHeight: style.lineHeight,
     letterSpacing: style.letterSpacing,
   };
+}
+
+/** Native state for a Compose view (Expo UI's `ObservableState`, e.g. a text field's text). */
+export type NativeState<T> = ReturnType<typeof useNativeState<T>>;
+
+/** Expo UI's `useNativeState` (native state for Compose views): the same hook every render. */
+export function useComposeState<T>(initial: T): NativeState<T> {
+  return composeViews().useNativeState(initial);
 }

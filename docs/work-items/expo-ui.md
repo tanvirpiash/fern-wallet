@@ -62,6 +62,11 @@ AGENTS.md, commit. Nothing here can be seen on this machine: every part is on th
       "long-press to edit" became a trailing ✎ (× still removes). Segmented → single-choice segmented buttons (no
       icons in Material's). Checkbox / Radio → Compose, display-only (touch and role stay on the Fern wrapper / row).
       ProgressBar → linear indicator (no grow-in animation).
-- [ ] Text inputs: text fields, SearchField.
+- [x] Text inputs: TextField → Material 3 filled text field (label floats inside, hint / error under it as supporting
+      text, Manrope, Lucide leading glyph); controlled like a `TextInput` over native state (`useComposeState`): seeded
+      with `value`, edits reported, written again only for an outside change (a reset). SearchField → the same field
+      with a search glyph and a Compose clear button (Expo UI's SearchBar / DockedSearchBar take no value, so they
+      can't be cleared from code). `inputRef` is Compose's `TextFieldRef` (`TextFieldHandle`). The amount keypad is
+      not a text field (unchanged).
 - [ ] Screen structure: TopBar, Main's bottom tabs, Card, ListRow, Divider. Watch: a Compose `Host` per list row —
       check scrolling on the device (FlatList rows).

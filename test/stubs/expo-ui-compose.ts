@@ -2,7 +2,7 @@
  * `@expo/ui/jetpack-compose` for unit tests (aliased in vitest.config.mts): the views the app uses, as host elements
  * (their props stay readable: `root.findByType('DatePickerDialog').props.onDateSelected(date)`).
  */
-import { createElement, useImperativeHandle, type ReactNode, type Ref } from 'react';
+import { createElement, useImperativeHandle, useState, type ReactNode, type Ref } from 'react';
 import { host } from './host';
 
 export const Host = host('Host');
@@ -11,6 +11,34 @@ export const TimePickerDialog = host('TimePickerDialog');
 export const Switch = host('Switch');
 export const Spacer = host('Spacer');
 export const Box = host('Box');
+function TextFieldView({
+  ref,
+  children,
+  ...props
+}: { ref?: Ref<unknown>; children?: ReactNode } & Record<string, unknown>): ReactNode {
+  useImperativeHandle(ref, () => ({ focus: async () => {}, blur: async () => {} }));
+  return createElement('TextField', props, children);
+}
+export const TextField = Object.assign(TextFieldView, {
+  Label: host('TextField.Label'),
+  Placeholder: host('TextField.Placeholder'),
+  LeadingIcon: host('TextField.LeadingIcon'),
+  TrailingIcon: host('TextField.TrailingIcon'),
+  SupportingText: host('TextField.SupportingText'),
+});
+/** Native state: a plain box (writes are applied at once here). */
+export function useNativeState<T>(initial: T): { get(): T; set(value: T): void } {
+  const [state] = useState(() => {
+    let current = initial;
+    return {
+      get: () => current,
+      set: (value: T) => {
+        current = value;
+      },
+    };
+  });
+  return state;
+}
 export const Checkbox = host('Checkbox');
 export const RadioButton = host('RadioButton');
 export const LinearProgressIndicator = host('LinearProgressIndicator');
