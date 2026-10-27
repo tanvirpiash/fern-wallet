@@ -43,7 +43,7 @@ export function BrandMark({ size = 96 }: { size?: number }): ReactNode {
 // ---------------------------------------------------------------- step progress
 
 function StepSegment({ state }: { state: 'done' | 'current' | 'todo' }): ReactNode {
-  return <ProgressBar progress={state === 'todo' ? 0 : 1} height={4} animateIn={false} style={{ flex: 1 }} />;
+  return <ProgressBar progress={state === 'todo' ? 0 : 1} height={4} style={{ flex: 1 }} />;
 }
 
 /** Segmented progress across the onboarding steps (`step` is 1-based). */

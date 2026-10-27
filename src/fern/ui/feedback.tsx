@@ -1,20 +1,21 @@
 /**
  * Fern feedback: EmptyState, Banner, Skeleton (+ `SkeletonRow` / `SkeletonList`), Spinner, ProgressBar.
  */
-import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, type ReactNode } from 'react';
 import { View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { Button } from './actions';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { Divider, FText, Icon, Tappable } from './primitives';
+import { composeModifiers, composeViews } from './compose';
+import { MaterialHost } from './materialHost';
 import { useFern } from './theme/FernTheme';
 import { tileRadius } from './theme/tokens';
 
@@ -376,7 +377,6 @@ export function ProgressBar({
   tone = 'primary',
   color,
   height = 8,
-  animateIn = true,
   style,
 }: {
   progress: number;
@@ -384,40 +384,28 @@ export function ProgressBar({
   /** fill color instead of `tone` (e.g. a category's own color via `argbToHex`); "over" still turns `danger` */
   color?: string;
   height?: number;
-  /** grow from 0 on mount (default); false = start at `progress` (bars re-mounted per step, e.g. onboarding) */
-  animateIn?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactNode {
-  const { colors, motion } = useFern();
+  const { colors } = useFern();
   const p = Number.isFinite(progress) ? Math.max(0, progress) : 0;
   const over = p > 1;
-  const w = useSharedValue(animateIn ? 0 : Math.min(1, p));
-  useEffect(() => {
-    w.set(withSpring(Math.min(1, p), motion.spring.gentle));
-  }, [p, w, motion.spring.gentle]);
-  // The fill is as wide as the track and slides in from the left (clipped): animating its width laid the screen out
-  // again on every frame. Hidden until the track is measured.
-  const [trackWidth, setTrackWidth] = useState(0);
-  const fill = useAnimatedStyle(() => ({ transform: [{ translateX: (w.get() - 1) * trackWidth }] }));
+  const { LinearProgressIndicator } = composeViews();
+  const { fillMaxWidth, height: tall } = composeModifiers();
+  // Material 3's linear indicator (Expo UI, Compose); the view around it is read as the progress bar
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
-      onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-      style={[{ height, borderRadius: height / 2, backgroundColor: colors.surfaceAlt, overflow: 'hidden' }, style]}
+      style={style}
     >
-      <Animated.View
-        style={[
-          {
-            height,
-            width: '100%',
-            borderRadius: height / 2,
-            backgroundColor: over ? colors.danger : (color ?? colors[tone]),
-            opacity: trackWidth > 0 ? 1 : 0,
-          },
-          fill,
-        ]}
-      />
+      <MaterialHost matchContents={{ vertical: true }}>
+        <LinearProgressIndicator
+          progress={Math.min(1, p)}
+          color={over ? colors.danger : (color ?? colors[tone])}
+          trackColor={colors.surfaceAlt}
+          modifiers={[fillMaxWidth(), tall(height)]}
+        />
+      </MaterialHost>
     </View>
   );
 }

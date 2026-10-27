@@ -299,7 +299,7 @@ function ShowcaseBody({ mode, onMode }: { mode: FernMode; onMode: (m: FernMode) 
                   selected={on}
                   leading={<ColorDot color={c.color} />}
                   onPress={() => setChips(on ? chips.filter((k) => k !== c.key) : [...chips, c.key])}
-                  onLongPress={() => setChips([c.key])}
+                  onEdit={() => setChips([c.key])}
                 />
               );
             })}

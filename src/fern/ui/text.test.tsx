@@ -35,17 +35,13 @@ const style = (node: ReactTestInstance): Record<string, unknown> => StyleSheet.f
 /** the host Text whose content is `text` */
 const textNode = (r: ReactTestRenderer, text: string): ReactTestInstance =>
   r.root.find((n) => is(n, 'Text') && n.props.children === text);
-/** the pressable (host Touchable) holding the control */
-const pressable = (r: ReactTestRenderer): ReactTestInstance => r.root.findAll((n) => is(n, 'Touchable'))[0]!;
 
 describe('long labels stay inside their control', () => {
-  it('Chip: never wider than its row, the label ends in "…", grows with the font', async () => {
+  it('Chip: never wider than its row, the label on one line ending in "…" (Material 3 chip)', async () => {
     const r = await render(<Chip label={`#${LONG}`} icon={Icons.Tag} onPress={() => undefined} />);
-    expect(style(pressable(r))).toMatchObject({ maxWidth: '100%', minHeight: 36 });
-    expect(style(pressable(r)).height).toBeUndefined();
-    const label = textNode(r, `#${LONG}`);
-    expect(label.props.numberOfLines).toBe(1);
-    expect(style(label).flexShrink).toBe(1);
+    expect(style(r.root.findAll((n) => is(n, 'View'))[0]!)).toMatchObject({ maxWidth: '100%' });
+    const label = r.root.find((n) => is(n, 'Text.Compose') && n.props.children === `#${LONG}`);
+    expect(label.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
   });
 
   it('Badge (tag names on a transaction): same', async () => {
@@ -64,7 +60,7 @@ describe('long labels stay inside their control', () => {
     expect(label.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
   });
 
-  it('Segmented: option labels shrink', async () => {
+  it('Segmented: option labels on one line, ending in "…" (Material 3 segmented buttons)', async () => {
     const r = await render(
       <Segmented
         value="a"
@@ -75,7 +71,8 @@ describe('long labels stay inside their control', () => {
         ]}
       />,
     );
-    expect(style(textNode(r, 'Transfer')).flexShrink).toBe(1);
+    const label = r.root.find((n) => is(n, 'Text.Compose') && n.props.children === 'Transfer');
+    expect(label.props).toMatchObject({ maxLines: 1, overflow: 'ellipsis' });
   });
 
   it('TopBar: title on one line, the bar grows with the font (title + subtitle)', async () => {

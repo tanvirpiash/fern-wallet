@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { composeModifiers, composeTextStyle, composeViews } from './compose';
 import type { FernIcon } from './icons';
+import { GlyphView } from './glyphView';
 import { MaterialHost } from './materialHost';
-import { Icon } from './primitives';
 import { useFern } from './theme/FernTheme';
 import type { FernColors } from './theme/tokens';
 
@@ -51,28 +51,6 @@ export interface ButtonProps {
   disabled?: boolean;
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
-}
-
-/** A Lucide glyph inside a Compose view (React Native content; touches go to the Compose control). */
-function GlyphView({
-  icon,
-  size,
-  color,
-  gap = 0,
-}: {
-  icon: FernIcon;
-  size: number;
-  color: string;
-  gap?: number;
-}): ReactNode {
-  const { RNHostView } = composeViews();
-  return (
-    <RNHostView matchContents modifiers={gap > 0 ? [composeModifiers().padding(0, 0, gap, 0)] : undefined}>
-      <View pointerEvents="none">
-        <Icon icon={icon} size={size} color={color} />
-      </View>
-    </RNHostView>
-  );
 }
 
 /**

@@ -112,7 +112,7 @@ export function TagPicker({
                 icon={Icons.Tag}
                 selected={on}
                 onPress={() => (on ? onDeselect(tag) : onSelect(tag))}
-                onLongPress={!selectOnly && (onEdit || onDelete) ? () => setEditor({ tag }) : undefined}
+                onEdit={!selectOnly && (onEdit || onDelete) ? () => setEditor({ tag }) : undefined}
               />
             );
           })}
@@ -120,7 +120,7 @@ export function TagPicker({
         {tags.length === 0 && <EmptyState icon={Icons.Tags} title="No tags" style={{ paddingVertical: space.xxl }} />}
         {!selectOnly && tags.length > 0 && (onEdit || onDelete) && (
           <FText variant="caption" color="textSubtle" style={{ marginTop: space.l }}>
-            Long-press a tag to rename or delete it.
+            Tap ✎ on a tag to rename or delete it.
           </FText>
         )}
       </Sheet>

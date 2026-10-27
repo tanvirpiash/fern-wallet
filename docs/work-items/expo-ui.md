@@ -54,7 +54,14 @@ AGENTS.md, commit. Nothing here can be seen on this machine: every part is on th
       scroll contexts reset like RN `Modal`). The window keeps the sheet above the keyboard and the navigation bar; the
       content's max height leaves room for the keyboard. Closing plays the sheet's exit (`hide()`), no touches
       meanwhile; a gate removes it at once; a user dismissal with `visible` still true shows it again.
-- [ ] Controls: Button / IconButton / Fab, Checkbox, Radio, Chip, Segmented, ProgressBar.
+- [x] Controls. `MaterialHost` gives every Compose view Material 3 roles from the Fern palette and the app's mode.
+      Button → filled / outlined / filled tonal / text button (Fern sizes as a minimum height, Manrope label on one
+      line, Lucide glyphs in an `RNHostView`); IconButton → icon buttons (label via `semantics`); Fab → FAB / extended
+      FAB. The bottom bar's center button stays a Fern view (tap + long press + swipe; a Compose FAB takes no long
+      press). Chip → filter chip (selectable) / assist chip; Compose chips take no long press, so the tag picker's
+      "long-press to edit" became a trailing ✎ (× still removes). Segmented → single-choice segmented buttons (no
+      icons in Material's). Checkbox / Radio → Compose, display-only (touch and role stay on the Fern wrapper / row).
+      ProgressBar → linear indicator (no grow-in animation).
 - [ ] Text inputs: text fields, SearchField.
 - [ ] Screen structure: TopBar, Main's bottom tabs, Card, ListRow, Divider. Watch: a Compose `Host` per list row —
       check scrolling on the device (FlatList rows).

@@ -10,6 +10,16 @@ export const DatePickerDialog = host('DatePickerDialog');
 export const TimePickerDialog = host('TimePickerDialog');
 export const Switch = host('Switch');
 export const Spacer = host('Spacer');
+export const Box = host('Box');
+export const Checkbox = host('Checkbox');
+export const RadioButton = host('RadioButton');
+export const LinearProgressIndicator = host('LinearProgressIndicator');
+export const SingleChoiceSegmentedButtonRow = host('SingleChoiceSegmentedButtonRow');
+export const SegmentedButton = Object.assign(host('SegmentedButton'), { Label: host('SegmentedButton.Label') });
+const chip = (name: string, ...slots: string[]) =>
+  Object.assign(host(name), Object.fromEntries(slots.map((slot) => [slot, host(`${name}.${slot}`)])));
+export const FilterChip = chip('FilterChip', 'Label', 'LeadingIcon', 'TrailingIcon');
+export const AssistChip = chip('AssistChip', 'Label', 'LeadingIcon', 'TrailingIcon');
 export const Button = host('Button');
 export const FilledTonalButton = host('FilledTonalButton');
 export const OutlinedButton = host('OutlinedButton');

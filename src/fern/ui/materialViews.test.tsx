@@ -4,8 +4,9 @@ import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, Fab, IconButton } from './actions';
 import { Icons } from './icons';
-import { Spinner } from './feedback';
-import { Switch, SwitchRow } from './selection';
+import { ProgressBar, Spinner } from './feedback';
+import { Checkbox, Chip, Radio, Segmented, Switch, SwitchRow } from './selection';
+import { palettes } from './theme/tokens';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let renderer: ReactTestRenderer | null = null;
@@ -106,5 +107,66 @@ describe('snackbars', () => {
     showToast('Later');
     expect(toast).toHaveBeenCalledWith('Later', ToastAndroid.LONG);
     expect(snackbarStub.shown).toEqual(['Saved']);
+  });
+});
+
+describe('Material 3 controls', () => {
+  it('Chip: filter chip when selectable (check while selected), assist chip otherwise; × removes, ✎ edits', async () => {
+    const calls: string[] = [];
+    const r = await render(
+      <Chip
+        label="#food"
+        icon={Icons.Tag}
+        selected
+        onPress={() => calls.push('press')}
+        onEdit={() => calls.push('edit')}
+      />,
+    );
+    const chip = all(r, 'FilterChip')[0]!;
+    expect(chip.props.selected).toBe(true);
+    await act(async () => chip.props.onClick());
+    const edit = all(r, 'Box')[0]!;
+    expect(edit.props.modifiers).toContainEqual({ $type: 'semantics', params: { contentDescription: 'Edit #food' } });
+    await act(async () =>
+      (edit.props.modifiers as { $type: string; handler?: () => void }[]).find((m) => m.$type === 'clickable')!
+        .handler!(),
+    );
+    expect(calls).toEqual(['press', 'edit']);
+    await act(async () => r.update(<Chip label="Food" />));
+    expect(all(r, 'AssistChip')).toHaveLength(1);
+    expect(all(r, 'FilterChip')).toHaveLength(0);
+  });
+
+  it('Segmented: one button per option, the chosen one selected; a tap chooses', async () => {
+    let value = 'a';
+    const r = await render(
+      <Segmented
+        value="a"
+        onChange={(v) => (value = v)}
+        options={[
+          { value: 'a', label: 'Expense' },
+          { value: 'b', label: 'Income' },
+        ]}
+      />,
+    );
+    const buttons = all(r, 'SegmentedButton');
+    expect(buttons.map((b) => b.props.selected)).toEqual([true, false]);
+    await act(async () => buttons[1]!.props.onClick());
+    expect(value).toBe('b');
+  });
+
+  it('Checkbox / Radio show Material 3 controls; ProgressBar: a linear indicator, danger when over', async () => {
+    const r = await render(<Checkbox checked label="Agree" onChange={() => undefined} />);
+    expect(all(r, 'Checkbox')[0]!.props.value).toBe(true);
+    expect(all(r, 'Checkbox')[0]!.props.onCheckedChange).toBeUndefined();
+    expect(r.root.find((n) => n.props.accessibilityRole === 'checkbox').props.accessibilityState).toEqual({
+      checked: true,
+    });
+    await act(async () => r.update(<Radio selected />));
+    expect(all(r, 'RadioButton')[0]!.props.selected).toBe(true);
+    await act(async () => r.update(<ProgressBar progress={1.3} />));
+    const bar = all(r, 'LinearProgressIndicator')[0]!;
+    expect(bar.props.progress).toBe(1);
+    expect(bar.props.color).toBe(palettes.light.danger);
   });
 });
