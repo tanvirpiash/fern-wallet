@@ -119,9 +119,11 @@ heights), and counted View / Text renders. Home this month: 457 items, 99 cells 
 - [x] **Import result "Show all"**: the screen is one FlatList (counts in the header, failed rows as `GroupedRow`s,
       the manual-import card in the footer; looks the same). 5,000 failed rows: "Show all" 879 → 6 ms first frame
       (48 ms with the batches), 9,983 → 327 views.
-- [ ] `MoneyText` shrink-to-fit on every amount (Android binary-searches the font size per amount): only where an
-      amount can overflow (headlines, long strings, big font scale); rows give the amount `flexShrink: 0`. Needs a
-      guard for the "amounts are never cut" rule.
+- [x] **`MoneyText` shrinks only when needed** (user, 2026-10-27): headlines (XL / L) always shrink to fit; row and
+      card amounts (M / S) keep their width (`flexShrink: 0`, the title gives way) and turn on Android's font-size
+      search only for a long text (≥ 10 characters, "−12,345.67") or a font scale above 1.3 — still never cut
+      (`text.test.tsx`). Home: 16 → 2 amounts with the search on the first render, 33 → 0 in the next batches (the
+      cost is native text layout: check on the device).
 - [ ] Measure first: rows mounting during the push slide (keep the skeleton until `useAfterOpenTransition`); Home bar
       collapse via `useAnimatedScrollHandler`; ReorderSheet drag target in the worklet; inline color row (51
       Touchables).
@@ -148,6 +150,8 @@ heights), and counted View / Text renders. Home this month: 457 items, 99 cells 
 - [ ] Measure first: Main served at `/` (skips the index → `/main` redirect); Metro `inlineRequires`.
 
 ## Decisions (user, 2026-10-26)
+
+- **MoneyText shrink-to-fit only where needed (user, 2026-10-27)** — see batch 3.
 
 Backward compatibility is off for now (STATUS): upgrades from older Fern versions need not work; importing the original app's data (backup and
 CSV) must.

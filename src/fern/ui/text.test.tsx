@@ -4,7 +4,7 @@
  * amounts shrink instead of being cut.
  */
 import type { ReactElement } from 'react';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Button } from './actions';
@@ -85,10 +85,34 @@ describe('long labels stay inside their control', () => {
 });
 
 describe('amounts', () => {
-  it('one line, shrink to fit instead of "1,234,5…"', async () => {
+  const valueText = (r: ReactTestRenderer, start: string): ReactTestInstance =>
+    r.root.find((n) => is(n, 'Text') && String(n.props.children).startsWith(start));
+  const shrinks = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5 };
+
+  it('one line, shrink to fit instead of "1,234,5…": headlines always', async () => {
     const r = await render(<MoneyText amount={123456789012.34} currency="USD" size="XL" />);
-    const value = r.root.find((n) => is(n, 'Text') && String(n.props.children).startsWith('123'));
-    expect(value.props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5 });
+    expect(valueText(r, '123').props).toMatchObject(shrinks);
+    await act(async () => r.update(<MoneyText amount={5} currency="USD" size="L" />));
+    expect(valueText(r, '5').props).toMatchObject(shrinks);
+  });
+
+  it('rows: a short amount keeps its width (no font-size search), a long one or a big font scale shrinks', async () => {
+    const r = await render(<MoneyText amount={1234.56} currency="USD" kind="expense" size="M" />);
+    const short = valueText(r, '−1,234.56');
+    expect(short.props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: false });
+    expect(style(short).flexShrink).toBe(0);
+    // "−12,345.67": 10 characters
+    await act(async () => r.update(<MoneyText amount={12345.67} currency="USD" kind="expense" size="S" />));
+    expect(valueText(r, '−12,345.67').props).toMatchObject(shrinks);
+    expect(style(valueText(r, '−12,345.67')).flexShrink).toBe(1);
+    const metrics = Dimensions.get('window') as { fontScale: number };
+    metrics.fontScale = 1.5;
+    try {
+      await act(async () => r.update(<MoneyText amount={1.5} currency="USD" size="M" />));
+      expect(valueText(r, '1.50').props).toMatchObject(shrinks);
+    } finally {
+      metrics.fontScale = 1;
+    }
   });
 });
 

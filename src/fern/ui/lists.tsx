@@ -4,7 +4,14 @@
  * FlatList).
  */
 import { Children, Fragment, isValidElement, use, type ReactNode } from 'react';
-import { PixelRatio, View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  PixelRatio,
+  useWindowDimensions,
+  View,
+  type AccessibilityRole,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import type { FernIcon } from './icons';
 import { Icons } from './icons';
 import { itemIconGlyph } from './itemIcons';
@@ -96,6 +103,15 @@ const MONEY_VARIANT: Record<MoneySize, FernType> = { XL: 'amountXL', L: 'amountL
 const CURRENCY_VARIANT: Record<MoneySize, FernType> = { XL: 'h3', L: 'label', M: 'caption', S: 'caption' };
 
 /**
+ * Whether an amount shrinks to fit its space (Android searches the font size on every layout of such a text).
+ * Headlines always do. Row / card amounts (M, S) keep their full size and the text next to them gives way; they shrink
+ * only when they could be wider than the row: a long text ("−12,345.67" and up) or a big font scale.
+ */
+function moneyShrinks(size: MoneySize, value: string, fontScale: number): boolean {
+  return size === 'XL' || size === 'L' || value.length >= 10 || fontScale > 1.3;
+}
+
+/**
  * An amount with its currency. `kind` sets sign and color (income `+`, expense `−`); `neutral` keeps the value's own
  * sign; an amount shown as zero has no sign (`moneyParts`). `hidden` masks it (hide-balance setting). `compact` shortens big amounts (≥ 100k) to `1.25m` / `350k`
  * (Kotlin `shortenBigNumbers`).
@@ -134,6 +150,7 @@ export function MoneyText({
   const ink: ColorRef = color ?? (colored && kind !== 'neutral' ? kind : 'text');
   const { sign, number } = moneyParts(amount, currency, { kind, showSign, compact });
   const value = hidden ? '••••' : `${sign}${number}`;
+  const shrinks = moneyShrinks(size, value, useWindowDimensions().fontScale);
   // its own element, except inside a tappable row or card: there it describes itself as part of the row
   const inRow = use(InTappable);
   return (
@@ -150,14 +167,15 @@ export function MoneyText({
         style,
       ]}
     >
-      {/* one line, never cut: a narrow row or a big font scale shrinks the digits instead ("1,234,5…" misread) */}
+      {/* one line, never cut ("1,234,5…" misread): an amount that could be wider than its row shrinks the digits,
+          the others keep their width (`moneyShrinks`) */}
       <FText
         variant={MONEY_VARIANT[size]}
         color={ink}
         numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.5}
-        style={{ flexShrink: 1 }}
+        adjustsFontSizeToFit={shrinks}
+        minimumFontScale={shrinks ? 0.5 : undefined}
+        style={{ flexShrink: shrinks ? 1 : 0 }}
       >
         {value}
       </FText>
