@@ -171,7 +171,7 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
   doesn't close on tap: rows show `selected`, a caveat about the pick is a warning `Banner` under the list, and a
   footer `Button` ("Next", disabled until something is picked) continues to the confirmation `Dialog`; with nothing
   to pick the sheet explains why (warning `Banner`) and the button stays disabled.
-  Date and time use the native Android picker through `pickDate(…)` / `pickTime(…)` of `@fern/core/time/pickers` (`DateTimePickerAndroid`), not a custom one.
+  Date and time use Expo UI's Material 3 dialogs (Compose `DatePickerDialog` / `TimePickerDialog`, in the app's colors) through `pickDate(…)` / `pickTime(…)` of `@fern/core/time/pickers`, not a custom one.
 - **Lists**: group with `SectionHeader`. Rows are `ListRow` or a domain row built from it (TransactionRow,
   AccountRow). Use `FlatList` for long lists (transactions), not `ScrollView`. Card groups: `ListGroup` for a fixed
   set of rows, `GroupedRow` + `groupPosition` when a FlatList renders the group row by row. Never re-create the

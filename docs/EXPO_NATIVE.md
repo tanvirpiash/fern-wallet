@@ -58,7 +58,9 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   columns are plain epoch millis. "Now", zone conversion, texts and periods are plain functions: `@fern/core/time/clock`
   (`nowInstant()`, `today()`, `toLocalDateTime(instant)`, `toUTC(localDateTime)`; tests pin it with `setClock`),
   `…/format` (`formatDateTime(dt, { weekDay, time })`), `…/period` (`TimePeriod`, `toRange`, `toDisplayShort`);
-  native dialogs are awaitable: `await pickDate({ initial })` / `pickTime()` (`…/pickers`, null = cancelled).
+  the date / time dialogs are awaitable: `await pickDate({ initial })` / `pickTime()` (`…/pickers`, null = cancelled;
+  Expo UI's Compose dialogs shown by `DateTimeDialogs` in the root layout; tests answer them with
+  `test/dateTimeDialogs.ts`).
 - **One time zone (user decision 2026-10-25):** `zone()` (clock) = the Settings "Time zone" (`PrefKey.timeZone`, IANA
   id) when set and valid, else the device's zone. Every conversion between an instant and a calendar day / time /
   day boundary goes through it (`today()`, `nowLocal()`, `toLocalDate`, `toUTC`, `startOfToday()`, periods,

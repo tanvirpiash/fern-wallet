@@ -10,6 +10,7 @@ import { t } from '@fern/core/i18n';
 import { type AppStart, useAppStarted, useAppTheme } from '@fern/core/startup';
 import { AppLockGate } from '@fern/features/app-lock/AppLockGate';
 import { EmptyState, Icons, OverlayGate, useFern } from '@fern/fern/ui';
+import { DateTimeDialogs } from '@fern/fern/ui/dateTimeDialogs';
 import { FernRoot } from '@fern/fern/ui/FernRoot';
 import { fernModeOf } from '@fern/fern/ui/theme/FernTheme';
 import { ScreenError } from '@fern/navigation/ScreenError';
@@ -53,6 +54,7 @@ export default function RootLayout(): ReactNode {
               <AppLockGate>
                 <ScreenStack />
               </AppLockGate>
+              <DateTimeDialogs />
             </View>
           </ThemedRoot>
         </SafeAreaProvider>

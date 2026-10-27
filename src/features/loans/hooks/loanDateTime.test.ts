@@ -1,38 +1,30 @@
 /**
- * Loan / loan record date and time picking (stubbed native dialogs): a new loan keeps the picked date when the time
+ * Loan / loan record date and time picking (dialogs answered as the user would): a new loan keeps the picked date when the time
  * is picked next (and vice versa); an existing loan's wall clock (`loans.dateTime`) is never shifted, also on DST days.
  */
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Instant, LocalDate, LocalDateTime, LocalTime, ZoneId } from '@js-joda/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resetClock, setClock, toLocalDateTime, toUTC } from '@fern/core/time/clock';
-import { decodeDay, decodeTime, encodeDay, encodeTime } from '@fern/core/time/pickers';
+import { answerDialogs } from '../../../../test/dateTimeDialogs';
 import type { Loan } from '../data/loans';
 import type { LoanRecord } from '../data/loanRecords';
 import { LoanModalData, LoanRecordModalData } from '../logic/modals';
 import { pickLoanDate, pickLoanTime, pickRecordDate, pickRecordTime } from './loanDateTime';
-
-type OpenProps = Parameters<typeof DateTimePickerAndroid.open>[0];
-const event = { nativeEvent: { timestamp: 0, utcOffset: 0 } } as never;
 
 const DHAKA = ZoneId.of('Asia/Dhaka');
 const LA = ZoneId.of('America/Los_Angeles');
 
 /** The next dialog answers with this day / time; records what it was opened with. */
 let answer: LocalDate | LocalTime | null = null;
-let shown: (LocalDate | LocalTime)[] = [];
+const shown: (LocalDate | LocalTime)[] = [];
+let stopAnswering = (): void => undefined;
 
 beforeEach(() => {
-  shown = [];
-  vi.spyOn(DateTimePickerAndroid, 'open').mockImplementation((props: OpenProps) => {
-    const value = props.value;
-    shown.push(props.mode === 'time' ? decodeTime(value) : decodeDay(value));
-    if (answer == null) props.onDismiss?.();
-    else props.onValueChange?.(event, answer instanceof LocalDate ? encodeDay(answer) : encodeTime(answer));
-  });
+  shown.length = 0;
+  stopAnswering = answerDialogs(() => answer, shown);
 });
 afterEach(() => {
-  vi.restoreAllMocks();
+  stopAnswering();
   resetClock();
   answer = null;
 });
@@ -80,7 +72,7 @@ describe('an existing loan: the stored wall clock', () => {
       setClock({ now: Instant.parse('2024-05-10T12:00:00Z'), zone });
       const modal = LoanModalData({ loan: loan(LocalDateTime.of(2024, 3, 10, 2, 30)), baseCurrency: 'USD' });
       const picked: LocalDateTime[] = [];
-      shown = [];
+      shown.length = 0;
       answer = LocalDate.of(2024, 3, 11);
       await pickLoanDate(modal, Instant.EPOCH, (dt) => picked.push(dt));
       answer = LocalTime.of(7, 5);

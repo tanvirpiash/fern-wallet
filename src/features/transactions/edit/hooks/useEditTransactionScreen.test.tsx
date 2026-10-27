@@ -5,12 +5,11 @@
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Instant, LocalDate, LocalTime, ZoneId } from '@js-joda/core';
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { resetClock, setClock } from '@fern/core/time/clock';
-import { encodeDay, encodeTime } from '@fern/core/time/pickers';
 import { ToastAndroid } from 'react-native';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { answerDialogs } from '../../../../../test/dateTimeDialogs';
 import { account, category, transaction } from '../../../../../test/featureFixtures';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../../test/db/inMemoryDb';
 import { routerStub } from '../../../../../test/stubs/expo-router';
@@ -88,6 +87,9 @@ describe('useEditTransactionScreen', () => {
 
   afterAll(() => closeInMemoryDatabase());
 
+  /** the date / time dialogs' answers, when a test sets them */
+  let stopAnswering = (): void => undefined;
+
   beforeEach(() => {
     routerStub.reset();
     routerStub.stack = ['/main', '/edit-transaction'];
@@ -99,6 +101,8 @@ describe('useEditTransactionScreen', () => {
     renderer = null;
     queryClient.clear();
     vi.restoreAllMocks();
+    stopAnswering();
+    stopAnswering = () => undefined;
     resetClock();
   });
 
@@ -362,10 +366,7 @@ describe('useEditTransactionScreen', () => {
     await transactions.save(t);
     const screen = await render(editScreen(t.id));
     let answer: LocalDate | null = null;
-    vi.spyOn(DateTimePickerAndroid, 'open').mockImplementation((props) => {
-      if (answer == null) props.onDismiss?.();
-      else props.onValueChange?.({ nativeEvent: { timestamp: 0, utcOffset: 0 } } as never, encodeDay(answer));
-    });
+    stopAnswering = answerDialogs(() => answer);
     await act(async () => screen.current().onChangeDueDate());
     await settle();
     expect(screen.current().dueDate).toEqual(due);
@@ -383,10 +384,7 @@ describe('useEditTransactionScreen', () => {
     await transactions.save(t);
     const screen = await render(editScreen(t.id));
     let answer: LocalDate | LocalTime = LocalDate.of(2024, 3, 10);
-    vi.spyOn(DateTimePickerAndroid, 'open').mockImplementation((props) => {
-      const value = answer instanceof LocalDate ? encodeDay(answer) : encodeTime(answer);
-      props.onValueChange?.({ nativeEvent: { timestamp: 0, utcOffset: 0 } } as never, value);
-    });
+    stopAnswering = answerDialogs(() => answer);
     await act(async () => screen.current().onChangeDate());
     await settle();
     // 13:00 PDT on Mar 10

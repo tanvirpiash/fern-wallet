@@ -29,21 +29,25 @@ function nativeAssets(): Plugin {
 }
 
 /**
- * Item icons load their Lucide module on first use (`require` inside a function: Metro runs it on the call). On Node the
- * module must still go through the aliases above (react-native-svg stub), so each such `require` becomes a static
- * import here.
+ * Modules the app loads on first use (`require` inside a function: Metro runs it on the call): item icons' Lucide
+ * modules, Expo UI's Compose views. On Node they must still go through the aliases (react-native-svg / Expo UI stubs),
+ * so each such `require` becomes a static import here.
  */
-const lucideRequire = /\brequire\(\s*'(lucide-react-native\/icons\/[\w-]+)'\s*\)/g;
+const lazyRequire = /\brequire\(\s*'(lucide-react-native\/icons\/[\w-]+|@expo\/ui\/jetpack-compose)'\s*\)/g;
 
-function lucideRequires(): Plugin {
+function lazyRequires(): Plugin {
   return {
-    name: 'fern-test-lucide-requires',
+    name: 'fern-test-lazy-requires',
     enforce: 'pre',
     transform(code, id) {
-      if (!code.includes("require('lucide-react-native/icons/")) return null;
+      if (
+        !code.includes("require('lucide-react-native/icons/") &&
+        !code.includes("require('@expo/ui/jetpack-compose')")
+      )
+        return null;
       const imports: string[] = [];
-      const out = code.replace(lucideRequire, (_match, request: string) => {
-        const name = `__lucide${imports.length}`;
+      const out = code.replace(lazyRequire, (_match, request: string) => {
+        const name = `__lazy${imports.length}`;
         imports.push(`import * as ${name} from '${request}';`);
         return name;
       });
@@ -55,7 +59,7 @@ function lucideRequires(): Plugin {
 // Unit tests run on Node; native Expo / React Native modules are replaced by small stubs in test/stubs
 // (PORTING.md §9). Keep this list in sync with the packages `src/` imports.
 export default defineConfig({
-  plugins: [nativeAssets(), lucideRequires()],
+  plugins: [nativeAssets(), lazyRequires()],
   define: {
     __DEV__: 'true',
   },
@@ -87,7 +91,7 @@ export default defineConfig({
       { find: /^react-native-reanimated$/, replacement: stub('react-native-reanimated.ts') },
       { find: /^react-native-gesture-handler$/, replacement: stub('react-native-gesture-handler.ts') },
       { find: /^react-native-worklets$/, replacement: stub('react-native-worklets.ts') },
-      { find: /^@react-native-community\/datetimepicker$/, replacement: stub('datetimepicker.ts') },
+      { find: /^@expo\/ui\/jetpack-compose$/, replacement: stub('expo-ui-compose.ts') },
       { find: /^@react-native-google-signin\/google-signin$/, replacement: stub('google-signin.ts') },
     ],
   },

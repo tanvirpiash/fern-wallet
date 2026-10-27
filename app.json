@@ -78,7 +78,6 @@
           "faceIDPermission": false
         }
       ],
-      "@react-native-community/datetimepicker",
       "@react-native-google-signin/google-signin",
       "./plugins/withFernAndroid.js",
       [

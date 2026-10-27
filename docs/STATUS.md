@@ -41,6 +41,10 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **Device builds come from GitHub Releases only (user, 2026-10-26):** the user installs only the release APKs, never
   CI artifacts or local builds; a device check of a change happens after it is released.
 - **Scope (user, 2026-10-26):** work only inside this folder and `kotlin-reference/`; temporary files in `scripts/tmp/`.
+- **Date / time dialogs are Expo UI's (user, 2026-10-27):** Material 3 Compose `DatePickerDialog` / `TimePickerDialog`
+  (`@expo/ui/jetpack-compose`, like the Kotlin app's Compose pickers), tinted with the app theme; replaces
+  `@react-native-community/datetimepicker`. `pickDate` / `pickTime` unchanged for callers (a request store + the
+  `DateTimeDialogs` host in the root layout); days travel as UTC midnights, times as wall-clock times in the device zone.
 - **js-joda stays; time zones unpacked lazily (user, 2026-10-27):** alternatives use `Intl` for zones (slower on
   Hermes) or only know the device zone; `src/core/time/zoneRules.ts` + generated data (`scripts/gen-tzdb.mjs`).
 - **Android 14+ only (user, 2026-10-27):** `minSdkVersion` 34 (`app.json`, expo-build-properties); was 28 (Android 9).
@@ -108,7 +112,11 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 - Not checked on a device yet (best-practices batch 1): the share sheet after Export to CSV / Backup data / report
   export (cache copy of the picked-folder file); the navigation bar following the app theme; the away cover and the
   always-secure window with the lock on; a screen's error view (`ScreenError`).
-- Not checked on a device yet: native date/time pickers with `timeZoneName: 'UTC'` in time mode; the keyboard inset
+- Not checked on a device yet (Expo UI pickers; needs the native rebuild): the date dialog opens on the right day and
+  answers the tapped day, the time dialog on the right time (12/24 h from the device), both in the app's colors (light,
+  dark, AMOLED), above an open sheet; cancel changes nothing; the transaction, planned payment, loan and period
+  pickers.
+- Not checked on a device yet: the keyboard inset
   over sheets and the Edit transaction screen; Drive auto-backup and reminder headless starts; shared-interval
   rescheduling of background tasks.
 - Drive auto-backup can't wait for "battery not low": expo-background-task's worker has only a network constraint.
@@ -135,15 +143,12 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
   the start (idle callback) and the notification prompt still once after unlocking; time zones / dates unchanged
   (lazy zone rules); item icons draw on first use; the "Time zone" sheet lists every zone. Device start trace for
   Metro `inlineRequires` and Main at `/` (left unchanged).
-- Open question for the user (2026-10-27): Expo UI (`@expo/ui`, SDK 58) has Material 3 Compose date / time dialogs
-  (`DatePickerDialog`, `TimePickerDialog`, `DateRangePickerDialog`; also a drop-in for the community picker, but its
-  `timeZoneName` is iOS-only). Switch from `@react-native-community/datetimepicker` (system dialogs)? Not decided.
 - EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
   `accessibilityRole`).
 
 ## Next steps
 
-1. Ask the user about the Expo UI date pickers (Open issues), then about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
+1. Ask the user about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
    install: importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
 2. Walk the older open device checks above.
 
@@ -158,6 +163,8 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-27: date / time pickers switched to Expo UI's Material 3 Compose dialogs (user); the community picker
+  removed. Committed, not pushed.
 - 2026-10-27: performance batch 4 (cold start + legacy removal) committed, not pushed: upgrade code removed, time
   zones unpacked lazily (js-joda kept after checking the alternatives), item icons on first draw, Main without the
   backup / Drive chain, database open during bundle load + Home prefetch + deferred native calls + one theme read,
