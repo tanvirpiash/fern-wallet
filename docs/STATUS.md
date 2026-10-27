@@ -39,6 +39,8 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **Device builds come from GitHub Releases only (user, 2026-10-26):** the user installs only the release APKs, never
   CI artifacts or local builds; a device check of a change happens after it is released.
 - **Scope (user, 2026-10-26):** work only inside this folder and `kotlin-reference/`; temporary files in `scripts/tmp/`.
+- **js-joda stays; time zones unpacked lazily (user, 2026-10-27):** alternatives use `Intl` for zones (slower on
+  Hermes) or only know the device zone; `src/core/time/zoneRules.ts` + generated data (`scripts/gen-tzdb.mjs`).
 - **Android 14+ only (user, 2026-10-27):** `minSdkVersion` 34 (`app.json`, expo-build-properties); was 28 (Android 9).
   Phones on Android 9–13 can't install or update the app. targetSdk / compileSdk stay React Native's defaults (36 / 37).
 - **Release APKs are arm64-v8a only (user, 2026-10-26):** x86_64 (emulators, Chromebooks) dropped to halve the native

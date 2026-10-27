@@ -8,9 +8,9 @@
  *   DateTimeFormatter.ofPattern('dd MMM, yyyy').format(localDate)                        // "05 Mar, 2024"
  *   LocalDate.parse(text, DateTimeFormatter.ofPattern('dd-MMM-yyyy').toJoda())
  *
- * Importing this module also loads the time-zone database (`@js-joda/timezone`) for named zones.
+ * Importing this module also installs the time-zone rules for named zones (`./zoneRules`).
  */
-import '@js-joda/timezone';
+import './zoneRules';
 import {
   ChronoField,
   DateTimeFormatter as JodaDateTimeFormatter,

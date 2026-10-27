@@ -22,7 +22,7 @@
  * Tests pin the clock and the zone with `setClock({ now, zone })` (wins over the setting) and undo it with
  * `resetClock()`.
  */
-import '@js-joda/timezone';
+import './zoneRules';
 import { DateTimeException, Instant, LocalDate, LocalDateTime, LocalTime, ZoneId, ZoneOffset } from '@js-joda/core';
 import { getCalendars } from 'expo-localization';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
@@ -67,7 +67,7 @@ export function parseZoneId(id: string | null | undefined): ZoneId | null {
 
 /**
  * The device zone read again by `refreshDeviceZone()`. js-joda's `ZoneId.systemDefault()` is the zone at app start
- * (`@js-joda/timezone` reads it once when it loads), so a device that moved to another zone needs a fresh read.
+ * (`./zoneRules` reads it once when it loads), so a device that moved to another zone needs a fresh read.
  */
 let refreshedDeviceZone: ZoneId | null = null;
 

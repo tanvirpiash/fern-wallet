@@ -60,7 +60,9 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
 - Android only; Hermes (V1) engine.
 - Generated from the Kotlin checkout: the bitmaps `src/` requires in `assets/drawable/` (import-source logos;
   `bun scripts/gen-resources.mjs`) and the schema `src/core/db/schema/` (the Kotlin app's tables, `bun scripts/gen-room-schema.mjs`), both
-  reading `kotlin-reference/` unless given another path; then `bun run format`. Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
+  reading `kotlin-reference/` unless given another path; then `bun run format`. The time-zone data
+  `src/core/time/tzdb.generated.ts` comes from the installed `@js-joda/timezone` (`bun scripts/gen-tzdb.mjs` after
+  updating it; `zoneRules.test.ts` fails while they differ). Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
 - App icon, splash and notification icon (`assets/*.png`): drawn from the Lucide `leaf` glyph by
   `bun scripts/gen-app-icon.mjs` (colors from `src/fern/ui/theme/tokens.ts`; keep `app.json` in sync).
 - Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`); characterization snapshots / golden files

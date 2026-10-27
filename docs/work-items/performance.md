@@ -145,9 +145,11 @@ Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app mod
       tables (Kotlin's schema 130, generated statements unchanged) and Fern's indexes in one transaction; a version-130
       database opens as it is (no statement); any other version fails the start with "reinstall" (not upgraded). A
       v1.6.1 database updated in place has no indexes (upgrades don't matter for now). Cold start: 175 → 169 app modules.
-- [ ] **`@js-joda/timezone` full database unpacked at import** (`clock.ts:25`, `dateTimeFormatter.ts:13`; 742 KB, 13.5%
-      of the bundle, all 344 zones unpacked before the first lookup; ~230 ms jitless): lazy provider (register ids,
-      unpack in `getRules`), or the 300-year build (357 KB, ~110 ms). Not lifetime-range (planned dates after 2041).
+- [x] **Time zones unpacked one at a time** (user, 2026-10-27; js-joda kept, see Decisions): `@js-joda/timezone`'s
+      empty build + `core/time/zoneRules.ts`, which hands it a zone's packed data on first use; the data is
+      `tzdb.generated.ts` (`scripts/gen-tzdb.mjs`, from the installed package). Same zone list and rules as the full
+      build (`zoneRules.test.ts`: every zone and link, 1850–2250 and DST gaps / overlaps; the data equals the
+      package's). Start: 207 → 21 ms (+ ≈ 3 ms on the first lookups), jitless.
 - [ ] Splash fades for 400 ms with an accelerating curve → `SplashScreen.setOptions({ duration: 150 })`.
 - [ ] Fonts loaded at runtime gate the splash; `Manrope_400Regular` unused → embed via the `expo-font` plugin, drop
       `useFonts` and the 400 weight.
@@ -167,6 +169,11 @@ Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app mod
 ## Decisions (user, 2026-10-26)
 
 - **MoneyText shrink-to-fit only where needed (user, 2026-10-27)** — see batch 3.
+- **Keep js-joda; time zones lazy (user, 2026-10-27).** Checked first: 50k instants → day in a named zone (jitless)
+  js-joda 138 ms, `Intl` (what Luxon / date-fns-tz / Day.js / the Temporal polyfills use for zones) 186 ms in Node —
+  slower still on Hermes, whose Android `Intl` calls into Java per call — and plain `Date` 25 ms but only in the
+  device zone (no "Time zone" setting). js-joda also carries the CSV import's Java date patterns and Java's month
+  math (goldens); its own start cost is ≈ 19 ms. The cost was the time-zone unpack: lazy provider (batch 4).
 
 Backward compatibility is off for now (STATUS): upgrades from older Fern versions need not work; importing the original app's data (backup and
 CSV) must.
