@@ -4,6 +4,7 @@
  * income reveal, the sections' expanded flags, the sheets, and the actions.
  */
 import { keepPreviousData } from '@tanstack/react-query';
+import { queryClient } from '@fern/core/query';
 import { useScreenQuery } from '@fern/core/screenQuery';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -54,6 +55,21 @@ const TABLES = [
   TAGS_TABLE,
   TAGS_ASSOCIATION_TABLE,
 ];
+
+/** Home's query for a period (the screen, and the prefetch at app start: `prefetchHome`). */
+export function homeQuery(period: TimePeriod, startDayOfMonth: number) {
+  return {
+    queryKey: ['home', period, startDayOfMonth],
+    meta: { tables: TABLES, settings: HOME_SETTINGS, now: true },
+    queryFn: async () => loadHome(period, startDayOfMonth, await fetchAccountBalances()),
+  };
+}
+
+/** Starts loading Home's data for the app-wide period (app start, right after the database opened). */
+export function prefetchHome(): Promise<void> {
+  const { period, startDayOfMonth } = initHomePeriod();
+  return queryClient.prefetchQuery(homeQuery(period, startDayOfMonth));
+}
 
 /** Kotlin: "Showing Balance for 5s" */
 const REVEAL_MS = 5000;
@@ -106,9 +122,7 @@ export function useHomeScreen() {
   }
 
   const data = useScreenQuery({
-    queryKey: ['home', period, startDayOfMonth],
-    meta: { tables: TABLES, settings: HOME_SETTINGS, now: true },
-    queryFn: async () => loadHome(period, startDayOfMonth, await fetchAccountBalances()),
+    ...homeQuery(period, startDayOfMonth),
     // a period change keeps showing the previous period until the new one is loaded (no loading flash)
     placeholderData: keepPreviousData,
   }).data;

@@ -2,9 +2,12 @@
  * App start (UI process), run once by the root layout before the first screen renders:
  *  - app-wide followers: query invalidation on data / settings changes, the app gate, the app lock, reminder
  *    rescheduling;
- *  - the database: opened (created on the first start) before anything reads it;
- *  - reminders scheduled (once onboarding is done) and their daily background refresh registered; the notification
- *    permission asked once for users who finished onboarding without being asked (Kotlin upgraders), after unlocking.
+ *  - the database: opened (created on the first start) before anything reads it (the open starts as the bundle loads:
+ *    `db/openAtLaunch`);
+ *  - the saved theme read, then Home's data prefetched (once onboarding is done) while Main mounts;
+ *  - when the JS thread is first idle: reminders scheduled (once onboarding is done) and their daily background refresh
+ *    registered; the notification permission asked once for users who finished onboarding without being asked
+ *    (Kotlin upgraders), after unlocking.
  *
  * Headless starts (background tasks, `index.ts` imports) don't run this: each task opens what it needs itself
  * (Drive auto-backup: `openAppDatabase()` in `runDriveAutoBackup`; reminder refresh: `reminderRefreshTask`). Opening is
@@ -20,6 +23,7 @@ import { connectQueryInvalidation } from '@fern/core/query';
 import { followClockChanges } from '@fern/core/clockChanges';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
 import { followAppLock, useAppLock } from '@fern/features/app-lock/appLock';
+import { prefetchHome } from '@fern/features/home/hooks/useHomeScreen';
 import { registerReminderRefresh } from '@fern/features/reminder/reminderRefreshTask';
 import {
   followTransactionReminders,
@@ -50,16 +54,21 @@ async function runStart(): Promise<void> {
   await loadTheme(Appearance.getColorScheme() === 'dark').catch((e: unknown) =>
     console.warn('[startup] theme load failed', e),
   );
-  if (remindersEnabled()) {
-    scheduleTransactionReminders().catch((e: unknown) => console.warn('[startup] reminder scheduling failed', e));
-    whenUnlocked(() =>
-      requestNotificationPermissionOnce().catch((e: unknown) =>
-        console.warn('[startup] notification permission request failed', e),
-      ),
-    );
-  }
-  // also before onboarding: the task does nothing until it's done
-  registerReminderRefresh().catch((e: unknown) => console.warn('[startup] reminder refresh registration failed', e));
+  // Main is the first screen: its data loads while the screen mounts (the screen's query finds it running)
+  if (remindersEnabled()) void prefetchHome();
+  // native calls the first screen doesn't need: after it, when the JS thread is idle
+  requestIdleCallback(() => {
+    if (remindersEnabled()) {
+      scheduleTransactionReminders().catch((e: unknown) => console.warn('[startup] reminder scheduling failed', e));
+      whenUnlocked(() =>
+        requestNotificationPermissionOnce().catch((e: unknown) =>
+          console.warn('[startup] notification permission request failed', e),
+        ),
+      );
+    }
+    // also before onboarding: the task does nothing until it's done
+    registerReminderRefresh().catch((e: unknown) => console.warn('[startup] reminder refresh registration failed', e));
+  });
 }
 
 /** Runs `work` now, or once the app is unlocked: no permission prompt over the lock screen / its system prompt. */
@@ -117,14 +126,20 @@ export function useAppTheme(): { theme: Theme; systemDark: boolean } {
   const systemDark = useColorScheme() === 'dark';
   const theme = useAppContext((s) => s.theme);
   useEffect(() => {
+    // the app start read it for this system theme already
+    if (systemDark === themeLoadedFor) return;
     loadTheme(systemDark).catch((e: unknown) => console.warn('[startup] theme load failed', e));
   }, [systemDark]);
   return { theme, systemDark };
 }
+
+/** The system theme the running theme was last read for (null: not read yet). */
+let themeLoadedFor: boolean | null = null;
 
 async function loadTheme(systemDark: boolean): Promise<void> {
   const saved = await queryScalar<string>('SELECT theme FROM settings LIMIT 1');
   const theme = (saved != null && (Object.values(Theme) as string[]).includes(saved) ? saved : null) as Theme | null;
   setTheme(theme ?? (systemDark ? Theme.DARK : Theme.LIGHT));
   initStartDayOfMonth();
+  themeLoadedFor = systemDark;
 }

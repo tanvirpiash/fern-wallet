@@ -7,6 +7,11 @@
 import { createElement, Fragment, type ReactNode } from 'react';
 import { host, subscription } from './host';
 
+// RN defines requestIdleCallback as a global (Libraries/Core/setUpTimers); here it runs on the next macrotask.
+globalThis.requestIdleCallback ??= (
+  callback: (deadline: { didTimeout: boolean; timeRemaining: () => number }) => void,
+) => setTimeout(() => callback({ didTimeout: false, timeRemaining: () => 50 }), 0) as unknown as number;
+
 export const View = host('View');
 export const Text = host('Text');
 export const TextInput = host('TextInput');

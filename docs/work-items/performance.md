@@ -160,12 +160,13 @@ Before: bundle 6.68 MB bytecode, 2,846 modules; cold start evaluates 175 app mod
 - [x] **Main no longer imports backup / CSV / Drive / Google Sign-In / fflate**: Home's theme switch lives in
       `settings/logic/theme.ts` (it came from `settingsActions`, which imports the export / backup / logout → Drive
       chain); the auto-backup task already loads its work with `import()`. Cold start: 171 → 155 app modules.
-- [ ] Home data starts after the first frame and its loader awaits step by step → prefetch Home's query right after
-      the database opens; independent reads in `Promise.all`.
-- [ ] Start-time background work (reminder rescheduling, refresh registration, legacy cleanup) → `requestIdleCallback`
-      (`InteractionManager` is gone in RN 0.88); legacy cleanup and storage-key moves once (a "done" flag; 4 full
-      key scans per start today); theme read twice at start; identity hash written only when it differs; start the
-      database open at module scope.
+- [x] **Start sequence**: the database open starts as the bundle loads (`index.ts` → `db/openAtLaunch`; `startApp` and
+      the tasks await the same open); after the theme, Home's query is prefetched with the screen's own options
+      (`homeQuery` / `prefetchHome`, onboarding done) while Main mounts; Home's independent reads run at once (modeled
+      one native worker, 3 ms per read: 37 → 34 ms at 10k rows; the database still runs them one by one); reminder
+      scheduling, the refresh registration and the permission prompt wait for `requestIdleCallback`; the theme is
+      read once (the layout's effect skips the system theme the start read). Test: `startupHome.test.tsx`. Already
+      gone with part 1: legacy cleanup, storage-key scans, identity hash. The overlap is native: check on the device.
 - [ ] Dev showcase ships in release (`src/app/showcase.tsx`) → `__DEV__ ? require(…) : () => null`.
 - [ ] Measure first: Main served at `/` (skips the index → `/main` redirect); Metro `inlineRequires`.
 

@@ -73,29 +73,31 @@ export async function loadHome(
   startDayOfMonth: number,
   balances?: AccountBalances,
 ): Promise<HomeData> {
-  const settings = await findSettings();
   const hideBalance = prefs.getBoolean(PrefKey.hideCurrentBalance, false);
   const hideIncome = prefs.getBoolean(PrefKey.hideIncome, false);
-  const baseCurrency = settings.currency;
   const range = homeRange(period, startDayOfMonth);
-
   // loadAppBaseData
-  const accounts = await findAllAccounts();
-  const categories = await findAllCategories();
+  const [settings, accounts, categories] = await Promise.all([findSettings(), findAllAccounts(), findAllCategories()]);
+  const baseCurrency = settings.currency;
 
-  // amounts without an exchange rate are left out of every total
+  // amounts without an exchange rate are left out of every total (the set is only added to: the order doesn't matter)
   const missing: MissingRates = new Set();
 
-  // loadIncomeExpenseBalance
-  const incomeExpense = await walletIncomeExpense(accounts, baseCurrency, range, missing);
-  const balance = await walletBalance({ baseCurrency, missing, balances });
-
-  // loadTrnHistory
-  const history = await historyWithDateDividers(range, baseCurrency, missing);
-
-  // loadDueTrns
-  const upcoming = await upcomingTransactions(range, baseCurrency, missing);
-  const overdue = await overdueTransactions(range.to, baseCurrency, missing);
+  // independent reads at once: the database works on the next one while JS processes the last one
+  const [incomeExpense, balance, history, upcoming, overdue, customerJourneyCards, anyTransactions] = await Promise.all(
+    [
+      // loadIncomeExpenseBalance
+      walletIncomeExpense(accounts, baseCurrency, range, missing),
+      walletBalance({ baseCurrency, missing, balances }),
+      // loadTrnHistory
+      historyWithDateDividers(range, baseCurrency, missing),
+      // loadDueTrns
+      upcomingTransactions(range, baseCurrency, missing),
+      overdueTransactions(range.to, baseCurrency, missing),
+      loadCustomerJourneyCards(),
+      hasTransactions(),
+    ],
+  );
 
   return {
     theme: settings.theme,
@@ -114,8 +116,8 @@ export async function loadHome(
     overdue: dueSection(overdue),
     hideBalance,
     hideIncome,
-    customerJourneyCards: await loadCustomerJourneyCards(),
+    customerJourneyCards,
     missingCurrencies: missingCurrencies(missing),
-    hasTransactions: await hasTransactions(),
+    hasTransactions: anyTransactions,
   };
 }
