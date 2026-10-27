@@ -84,7 +84,7 @@ ms. No golden or snapshot changed.
 - Left (structural): every read builds 3 js-joda `Instant`s per row (`toTransaction`, ~0.5 s for 50k rows on the
   interpreter); the all-time report / search still read every row.
 
-## Batch 3 — lists and rendering
+## Batch 3 — lists and rendering (done 2026-10-27)
 
 Measured with `scripts/tmp/render-bench/` (local, gitignored): the real screens on the 50k-row database, compiled by
 the React Compiler like the app build, V8 `--jitless`; React Native replaced by a FlatList that copies RN 0.88's cell
@@ -124,9 +124,12 @@ heights), and counted View / Text renders. Home this month: 457 items, 99 cells 
       search only for a long text (≥ 10 characters, "−12,345.67") or a font scale above 1.3 — still never cut
       (`text.test.tsx`). Home: 16 → 2 amounts with the search on the first render, 33 → 0 in the next batches (the
       cost is native text layout: check on the device).
-- [ ] Measure first: rows mounting during the push slide (keep the skeleton until `useAfterOpenTransition`); Home bar
-      collapse via `useAnimatedScrollHandler`; ReorderSheet drag target in the worklet; inline color row (51
-      Touchables).
+- [x] **Measured** (no change needed): a Home scroll event that keeps the bar renders nothing, a swap 2 ms (no cells)
+      — a `useAnimatedScrollHandler` wouldn't pay off; the inline color row (51 swatches) mounts in 6 ms. Left for the
+      device (native frame timing, not visible here): rows mounting during the push slide (the first render is 10
+      rows now) and the ReorderSheet drag target. FlashList (D3) only if scrolling is still heavy there.
+
+Batch 3 done 2026-10-27. JS numbers above: desktop interpreter; the phone is roughly 2–4× slower.
 
 ## Batch 4 — cold start
 

@@ -13,8 +13,9 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 - **v1.6.1** (2026-10-26) is the latest GitHub Release: the best-practices pass (`docs/work-items/best-practices.md`,
   batches 1–5), arm64-only APK. v1.4.1 is the last release checked on a device. v1.6.0 is a tag without a release (its
   APK check failed; fixed in v1.6.1).
-- **`master` = v1.6.1 + performance batches 1–2** (`docs/work-items/performance.md`), pushed 2026-10-26, **not
-  released** (user: no tag yet). Batches 3 (lists and rendering) and 4 (cold start + legacy code removal) are next.
+- **`master` = v1.6.1 + performance batches 1–3** (`docs/work-items/performance.md`), not released (user: no tag
+  yet); batches 1–2 pushed 2026-10-26, batch 3 and minSdk 34 committed 2026-10-27, **not pushed**. Batch 4 (cold
+  start + legacy code removal) is next — the user starts it.
 - **Fern everywhere done (2026-10-26):** no name of the original app in tracked names or contents outside the allowlist in
   `test/naming.test.ts` (the test fails on anything new). One-time moves on the first start after the update, each
   tested for interruption: database file → `fernwallet.db` (`src/core/db/databaseFileMove.ts`, SQLite copy +
@@ -118,33 +119,43 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
   switches each update the right screens); the daily rate sync doesn't reload Home for currencies no account uses;
   backup restore and CSV import (multi-row writes; import progress moves per 200 rows while saving); report, pie
   chart, search and long histories (same numbers, faster).
+- Not checked on a device yet (performance batch 3; after the next release): lists scroll and refresh as before with
+  `strictMode` + memo rows (a write updates only its row; "Today" / due colors after midnight and after a time-zone
+  change); history lists keep 4 screens ahead (blank space on a very fast fling?); the category picker opens at its
+  final height with many categories; picker searches with deferred filtering; Import result "Show all" with many failed
+  rows; amounts in rows without shrink-to-fit (never cut, also at font scale 1.3–2.0); rows mounting during the push
+  slide; ReorderSheet drag.
+- Open question for the user (2026-10-27): Expo UI (`@expo/ui`, SDK 58) has Material 3 Compose date / time dialogs
+  (`DatePickerDialog`, `TimePickerDialog`, `DateRangePickerDialog`; also a drop-in for the community picker, but its
+  `timeZoneName` is iOS-only). Switch from `@react-native-community/datetimepicker` (system dialogs)? Not decided.
 - EditTransaction amount area and InstructionsStep link cards use `Tappable` (Card has no `disabled` /
   `accessibilityRole`).
 
 ## Next steps
 
-1. **Performance batch 3 — lists and rendering** (`docs/work-items/performance.md` "Batch 3"): `strictMode` on the
-   FlatLists + `memo` on the row components (verified: RN 0.88 FlatList re-renders every mounted cell without
-   `strictMode`), structural sharing that keeps js-joda values (items stay the same objects after a refetch), stable
-   Home `onScroll`, smaller history windows, pickers as FlatLists, Import result "Show all" capped / virtualized,
-   per-row lookups as Maps, `MoneyText` shrink-to-fit only where needed (keep "amounts are never cut"). FlashList (D3)
-   only if scrolling is still heavy after this, on the device.
-2. **Performance batch 4 — cold start + legacy removal**: `@js-joda/timezone` unpacked lazily (or the 300-year build),
+1. **Wait for the user**, then **performance batch 4 — cold start + legacy removal**: `@js-joda/timezone` unpacked lazily (or the 300-year build),
    splash fade 150 ms, fonts embedded via the `expo-font` plugin (drop Manrope 400), item icons required lazily, Main
    without backup / Drive / Sign-In imports, Home prefetched after the database opens, start-time background work
    deferred, dev showcase out of release; remove the upgrade code (database file move, settings-key moves, legacy work
    cleanup, Room bookkeeping and migrations 1→130: fresh installs create the current schema; user decision).
-3. Then ask the user about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
+2. Ask the user about the Expo UI date pickers (Open issues), then about a release (`v1.7.0`; tags only when the user says) and the device check on a fresh
    install: importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
-4. Walk the older open device checks above.
+3. Walk the older open device checks above.
 
-Measuring: `scripts/tmp/perfaudit/` (statements per loader, 10k rows) and `scripts/tmp/perf-audit/` (50k rows,
-`--jitless`; `loaders.bench.test.ts`, `import.bench.test.ts`, results in `out.txt` / `import.txt`) are local,
-gitignored harnesses; run e.g. `bunx vitest run --config scripts/tmp/perf-audit/vitest.jitless.mts --root .
+Measuring: `scripts/tmp/perfaudit/` (statements per loader, 10k rows), `scripts/tmp/perf-audit/` (50k rows,
+`--jitless`; `loaders.bench.test.ts`, `import.bench.test.ts`, results in `out.txt` / `import.txt`) and
+`scripts/tmp/render-bench/` (rendering: real screens compiled by the React Compiler, a FlatList copying RN 0.88's cell
+memoization and windowing, counted views; `home` / `pickers` / `icons` / `importresult` / `share` benches, results in
+`out.txt`; run with `--config scripts/tmp/render-bench/vitest.config.mts`) are local, gitignored harnesses; run e.g. `bunx vitest run --config scripts/tmp/perf-audit/vitest.jitless.mts --root .
 scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-27: performance batch 3 (lists and rendering) committed, not pushed: `strictMode` on every FlatList + memo
+  history rows + structural sharing with js-joda values (Home refetch with the same data 26 → 0 ms render, bar swap 9 →
+  2 ms, one edit 24 → 6 ms), history windows 21 → 9 (99 → 43 rows mounted), category picker as a FlatList (100
+  categories 65 → 13 ms to open), deferred picker searches, Import result as one list (Show all of 5,000 rows 879 → 6
+  ms), MoneyText shrink-to-fit only where needed (user). Next: batch 4 when the user says.
 - 2026-10-27: minimum Android raised to 14 (minSdk 34, user); the payment tile's pre-Android-14 branch removed.
 - 2026-10-26: performance batches 1–2 pushed to `master` (no release): read cache, one-pass shared balances, indexes,
   balance bug (D2) fixed, settings / rate-sync refetch only what they affect, MoneySum, epoch-day grouping, CSV import
