@@ -86,13 +86,24 @@ ms. No golden or snapshot changed.
 
 ## Batch 3 — lists and rendering
 
-- [ ] **Every mounted row re-renders on any list render** (verified: RN 0.88 `FlatList` memoizes `renderItem` only
-      with `strictMode`, default false; `CellRenderer` is a PureComponent): `strictMode` on lists, `memo` on
-      `TransactionRow` / `DateDividerRow` / `DueSectionHeader` / category, account, budget, loan, planned cards.
-      Item identity: TanStack's structural sharing keeps only plain objects, js-joda values make every item new after
-      any refetch → `structuralSharing` that compares js-joda values with `.equals()` (or epoch millis in items).
-      Home's `onScroll` closes over `expanded` (`HomeTab.tsx:42-45`) → stable; Categories / Exchange rates search
-      field in `ListHeaderComponent` re-renders the list per keystroke.
+Measured with `scripts/tmp/render-bench/` (local, gitignored): the real screens on the 50k-row database, compiled by
+the React Compiler like the app build, V8 `--jitless`; React Native replaced by a FlatList that copies RN 0.88's cell
+memoization (`strictMode`, PureComponent cells) and windowing at offset 0 (`computeWindowedRenderLimits`, estimated row
+heights), and counted View / Text renders. Home this month: 457 items, 99 cells mounted by the default window.
+
+- [x] **Every mounted row re-rendered on any list render** (RN 0.88 `FlatList` memoizes `renderItem` only with
+      `strictMode`). `strictMode` on every FlatList (`test/lists.test.ts`); `TransactionRow` / `DateDividerRow` are
+      `memo` and get their account / to-account / category from Maps the list builds once (was `find` per row). A
+      refetch keeps unchanged objects: `sharePrevious` (`core/query.ts`, the query default) = TanStack's structural
+      sharing that also compares js-joda values (`equals`) and copies only what changed (135 ms for 50k rows vs 171 ms
+      for TanStack's, jitless; property-tested); not across a new day / zone (the React Compiler caches "Today", due
+      styles and zone dates per date object). Home's `onScroll` no longer reads `expanded`, and the list callbacks
+      take setters out of the hook's result (a call on `s` depended on the whole object, so the swap re-rendered every
+      cell). Home: refetch with the same data 26 → 0 ms render (99 → 0 cells), bar collapse 9 → 2 ms (99 → 0 cells),
+      one transaction edited 24 → 9 ms (rows skip; cells still run: new list items). Not done: `memo` on the
+      category / account / budget / loan / planned cards and the Categories / Exchange rates search header — with
+      `strictMode` and shared data their cells already skip unless their item changed (the compiler keeps the list
+      items while the data is the same).
 - [ ] **Default windowing on history lists** (`transactions.tsx:646`: windowSize 21 → keeps mounting batches after
       first paint): `windowSize` ~7–9, `initialNumToRender` ~8, `maxToRenderPerBatch` ~5–8.
 - [ ] Pickers render every row in a ScrollView (`pickers.tsx:459,555`, `tags.tsx:106`; the category picker opens

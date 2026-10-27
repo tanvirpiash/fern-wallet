@@ -63,6 +63,7 @@ export function BudgetsScreen(): ReactNode {
       fab={<Fab icon={Icons.Add} label={t('add_budget')} onPress={() => screen.openBudgetModal(null)} extended />}
     >
       <FlatList
+        strictMode
         data={screen.budgets}
         keyExtractor={(item) => item.budget.id}
         renderItem={renderItem}

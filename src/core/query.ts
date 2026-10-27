@@ -7,11 +7,16 @@
  * months and "today" of all date-based data move with it.
  *
  *   useQuery({ queryKey: ['accounts'], meta: { tables: ['accounts'] }, queryFn: loadAccounts })
+ *
+ * A refetch keeps the parts of the data that didn't change (same objects, so memoized rows skip rendering): TanStack's
+ * structural sharing, extended to js-joda values (`sharePrevious`).
  */
+import { Temporal, TemporalAmount, ZoneId } from '@js-joda/core';
 import { QueryClient, type Query } from '@tanstack/react-query';
 import { onTablesChanged } from '@fern/core/db/database';
 import { appDataStore } from '@fern/core/storage/jsonStore';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { today, zone } from '@fern/core/time/clock';
 
 export interface QueryMeta extends Record<string, unknown> {
   /** tables this query reads (lower-case) */
@@ -28,6 +33,91 @@ declare module '@tanstack/react-query' {
   }
 }
 
+/** js-joda values are immutable, so an equal one can stand in for the other. */
+function isJodaValue(value: object): value is { equals(other: unknown): boolean } {
+  return value instanceof Temporal || value instanceof TemporalAmount || value instanceof ZoneId;
+}
+
+function isPlainObject(value: object): boolean {
+  const proto: unknown = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+/**
+ * `next`, with every part equal to the same part of `prev` replaced by that part of `prev` (`prev` itself when all is
+ * equal): TanStack's `replaceEqualDeep`, plus js-joda values compared with `equals` (TanStack keeps only plain objects
+ * and arrays, so every transaction with an `Instant` was a new object after any refetch). Other class instances
+ * (`Money`, `Map`…) are taken from `next`. Copies only what changed.
+ */
+export function shareEqual(prev: unknown, next: unknown, depth = 0): unknown {
+  if (prev === next) return prev;
+  if (typeof prev !== 'object' || typeof next !== 'object' || prev === null || next === null || depth > 500)
+    return next;
+  if (Array.isArray(prev)) return Array.isArray(next) ? shareArray(prev, next, depth) : next;
+  if (isPlainObject(prev)) {
+    return isPlainObject(next)
+      ? shareObject(prev as Record<string, unknown>, next as Record<string, unknown>, depth)
+      : next;
+  }
+  return isJodaValue(prev) && prev.constructor === next.constructor && prev.equals(next) ? prev : next;
+}
+
+/** One value of `shareEqual`: a primitive or a different object of `next` without the recursive call. */
+function shareValue(p: unknown, n: unknown, depth: number): unknown {
+  return p === n ? p : typeof n === 'object' && n !== null ? shareEqual(p, n, depth + 1) : n;
+}
+
+function shareArray(prev: readonly unknown[], next: readonly unknown[], depth: number): unknown {
+  let copy: unknown[] | null = prev.length === next.length ? null : [];
+  for (let i = 0; i < next.length; i++) {
+    const value = shareValue(prev[i], next[i], depth);
+    if (copy === null && value !== prev[i]) copy = prev.slice(0, i);
+    if (copy !== null) copy.push(value);
+  }
+  return copy ?? prev;
+}
+
+function shareObject(
+  prev: Readonly<Record<string, unknown>>,
+  next: Readonly<Record<string, unknown>>,
+  depth: number,
+): unknown {
+  const keys = Object.keys(next);
+  let copy: Record<string, unknown> | null = null;
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
+    const p = prev[key];
+    const value = shareValue(p, next[key], depth);
+    if (copy === null && (value !== p || (p === undefined && !Object.hasOwn(prev, key)))) {
+      copy = {};
+      for (let j = 0; j < i; j++) copy[keys[j]!] = prev[keys[j]!];
+    }
+    if (copy !== null) copy[key] = value;
+  }
+  if (copy !== null) return copy;
+  if (keys.length === Object.keys(prev).length) return prev;
+  // `prev` has keys `next` doesn't: `next`'s keys with the (equal) values of `prev`
+  const trimmed: Record<string, unknown> = {};
+  for (const key of keys) trimmed[key] = prev[key];
+  return trimmed;
+}
+
+/** The day and zone each query result was loaded in. */
+const loadedIn = new WeakMap<object, string>();
+
+/**
+ * Query `structuralSharing`: `shareEqual(prev, next)` while the zone and today's date are the ones `prev` was loaded
+ * in. After a new day or zone the new data is kept whole, like before: what rows compute from a date during render
+ * ("Today", due styles, dates in the zone) is cached by the React Compiler per date object, so it must change.
+ */
+export function sharePrevious(prev: unknown, next: unknown): unknown {
+  const clock = `${zone().id()} ${today().toString()}`;
+  const shared =
+    typeof prev === 'object' && prev !== null && loadedIn.get(prev) === clock ? shareEqual(prev, next) : next;
+  if (typeof shared === 'object' && shared !== null) loadedIn.set(shared, clock);
+  return shared;
+}
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -35,6 +125,7 @@ export const queryClient = new QueryClient({
       networkMode: 'always',
       staleTime: Infinity,
       retry: false,
+      structuralSharing: sharePrevious,
     },
     mutations: { networkMode: 'always' },
   },

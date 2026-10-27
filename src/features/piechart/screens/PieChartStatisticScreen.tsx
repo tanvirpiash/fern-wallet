@@ -5,7 +5,6 @@ import type { ReactElement, ReactNode } from 'react';
 import { FlatList, View } from 'react-native';
 import { TransactionType } from '@fern/features/transactions/data/transactions';
 import { t } from '@fern/core/i18n';
-import type { Category } from '@fern/features/categories/data/categories';
 import { MissingRatesBanner, openTransaction, PeriodChooser, TransactionRow } from '@fern/fern/components';
 import {
   argbToHex,
@@ -199,14 +198,17 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
     </View>
   );
 
+  const accountsById = new Map(state.accounts.map((a) => [a.id, a]));
   const renderItem = ({ item }: { item: Item }): ReactElement => {
     if (item.kind === 'trn') {
-      const category: Category[] = selected != null ? [selected] : [];
+      const trn = item.trn;
       return (
         <TransactionRow
-          transaction={item.trn}
-          accounts={state.accounts}
-          categories={category}
+          transaction={trn}
+          account={accountsById.get(trn.accountId) ?? null}
+          toAccount={trn.toAccountId != null ? (accountsById.get(trn.toAccountId) ?? null) : null}
+          // the selected category's transactions: its name in the meta line
+          category={selected != null && trn.categoryId === selected.id ? selected : null}
           baseCurrency={state.baseCurrency}
           onPress={(t) => openTransaction(t)}
           groupPosition={item.pos}
@@ -297,6 +299,7 @@ export function PieChartStatisticScreen({ screen }: { screen: PieChartStatisticS
       }
     >
       <FlatList
+        strictMode
         data={items}
         keyExtractor={(it) => it.key}
         renderItem={renderItem}

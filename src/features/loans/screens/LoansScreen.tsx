@@ -84,6 +84,7 @@ export function LoansScreen(): ReactNode {
       fab={<Fab icon={Icons.Add} label={t('add_loan')} extended onPress={state.addLoan} />}
     >
       <FlatList
+        strictMode
         data={loans}
         keyExtractor={(it) => it.loan.id}
         ListHeaderComponent={header}

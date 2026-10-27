@@ -95,6 +95,11 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
   const dividers = history.filter(isDateDivider).map((d) => ({ date: d.date, income: d.income, expenses: d.expenses }));
   const rowsToday = history.slice(1, 3).filter(isTransaction);
   const rowsYesterday = history.slice(4, 6).filter(isTransaction);
+  const rowRefs = (t: TransactionItem) => ({
+    account: data.accounts.find((a) => a.id === t.accountId) ?? null,
+    toAccount: data.accounts.find((a) => a.id === t.toAccountId) ?? null,
+    category: data.categories.find((c) => c.id === t.categoryId) ?? null,
+  });
 
   return (
     <View>
@@ -114,8 +119,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
             <TransactionRow
               key={t.id}
               transaction={t}
-              accounts={data.accounts}
-              categories={data.categories}
+              {...rowRefs(t)}
               baseCurrency={data.baseCurrency}
               onPress={trnSay('Open')}
               onPayOrGet={trnSay('Pay')}
@@ -137,8 +141,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
             <TransactionRow
               key={t.id}
               transaction={t}
-              accounts={data.accounts}
-              categories={data.categories}
+              {...rowRefs(t)}
               baseCurrency={data.baseCurrency}
               onPress={trnSay('Open')}
               onPayOrGet={trnSay('Pay')}
@@ -151,8 +154,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
         <TransactionRow
           key={t.id}
           transaction={t}
-          accounts={data.accounts}
-          categories={data.categories}
+          {...rowRefs(t)}
           baseCurrency={data.baseCurrency}
           showAccountColor
           groupPosition={i === 0 ? 'first' : 'last'}
@@ -167,8 +169,7 @@ function DomainSections({ data }: { data: SampleData }): ReactNode {
         <TransactionRow
           key={t.id}
           transaction={t}
-          accounts={data.accounts}
-          categories={data.categories}
+          {...rowRefs(t)}
           baseCurrency={data.baseCurrency}
           groupPosition={i === 0 ? 'first' : 'last'}
           onPress={trnSay('Open')}

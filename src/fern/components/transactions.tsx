@@ -16,7 +16,7 @@
  *
  * Functional reference: Kotlin `LazyListScope.transactions(…)` + `TransactionCard` (legacy-code).
  */
-import type { ReactElement, ReactNode, Ref } from 'react';
+import { memo, type ReactElement, type ReactNode, type Ref } from 'react';
 import { FlatList, View, type FlatListProps, type StyleProp, type ViewStyle } from 'react-native';
 import { TransactionType } from '@fern/features/transactions/data/transactions';
 import type { Account } from '@fern/features/accounts/data/accounts';
@@ -58,9 +58,12 @@ import {
 
 export interface TransactionRowProps {
   transaction: TransactionItem;
-  /** all accounts (legacy model) — resolves account, to-account and currency */
-  accounts: readonly Account[];
-  categories: readonly Category[];
+  /** the transaction's account (null: deleted); its currency is the amount's */
+  account: Account | null;
+  /** a transfer's destination account (null: none or deleted) */
+  toAccount: Account | null;
+  /** the transaction's category (null: none, or not shown) */
+  category: Category | null;
   baseCurrency: string;
   /** `shouldShowAccountSpecificColorInTransactions`: account color dots next to account names */
   showAccountColor?: boolean;
@@ -176,11 +179,13 @@ function MetaName({
 /**
  * One transaction from the history (or an upcoming/overdue planned payment): category tile, title, account
  * (transfer: from → to), type-colored amount, due date + Skip / Pay·Get for planned payments, description and tags.
+ * Memoized: in a list it renders again only when one of its props changes (pass stable callbacks).
  */
-export function TransactionRow({
+export const TransactionRow = memo(function TransactionRow({
   transaction: trn,
-  accounts,
-  categories,
+  account,
+  toAccount,
+  category,
   baseCurrency,
   showAccountColor = false,
   onPress,
@@ -193,9 +198,6 @@ export function TransactionRow({
 }: TransactionRowProps): ReactNode {
   const { space } = useFern();
 
-  const account = accounts.find((a) => a.id === trn.accountId) ?? null;
-  const toAccount = trn.toAccountId != null ? (accounts.find((a) => a.id === trn.toAccountId) ?? null) : null;
-  const category = trn.categoryId != null ? (categories.find((c) => c.id === trn.categoryId) ?? null) : null;
   const currency = account?.currency ?? baseCurrency;
   const toCurrency = toAccount?.currency ?? baseCurrency;
 
@@ -319,7 +321,7 @@ export function TransactionRow({
       </Tappable>
     </GroupedRow>
   );
-}
+});
 
 // ---------------------------------------------------------------- DateDividerRow
 
@@ -333,8 +335,15 @@ export interface DateDividerRowProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Day header of the history: "Today · October 19." and the day's cashflow (income − expenses). */
-export function DateDividerRow({ date, income, expenses, baseCurrency, first, style }: DateDividerRowProps): ReactNode {
+/** Day header of the history: "Today · October 19." and the day's cashflow (income − expenses). Memoized. */
+export const DateDividerRow = memo(function DateDividerRow({
+  date,
+  income,
+  expenses,
+  baseCurrency,
+  first,
+  style,
+}: DateDividerRowProps): ReactNode {
   const { space } = useFern();
   const todayDate = today();
   const dayLabel = date.equals(todayDate)
@@ -372,7 +381,7 @@ export function DateDividerRow({ date, income, expenses, baseCurrency, first, st
       <MoneyText amount={income - expenses} currency={baseCurrency} size="S" color="textMuted" align="right" />
     </View>
   );
-}
+});
 
 // ---------------------------------------------------------------- DueSectionHeader
 
@@ -593,6 +602,8 @@ export function TransactionHistoryList({
   const up = upcoming ?? null;
   const over = overdue ?? null;
   const items = buildHistoryItems(history, up, over);
+  const accountsById = new Map(accounts.map((a) => [a.id, a]));
+  const categoriesById = new Map(categories.map((c) => [c.id, c]));
 
   const renderItem = ({ item }: { item: HistoryListItem }): ReactElement => {
     switch (item.kind) {
@@ -627,8 +638,9 @@ export function TransactionHistoryList({
         return (
           <TransactionRow
             transaction={item.trn}
-            accounts={accounts}
-            categories={categories}
+            account={accountsById.get(item.trn.accountId) ?? null}
+            toAccount={item.trn.toAccountId != null ? (accountsById.get(item.trn.toAccountId) ?? null) : null}
+            category={item.trn.categoryId != null ? (categoriesById.get(item.trn.categoryId) ?? null) : null}
             baseCurrency={baseCurrency}
             showAccountColor={showAccountColors}
             onPress={onTransactionPress}
@@ -645,6 +657,8 @@ export function TransactionHistoryList({
   return (
     <FlatList
       ref={listRef}
+      // cells render again only for a changed item or renderItem (RN re-renders every mounted cell otherwise)
+      strictMode
       data={items}
       keyExtractor={(it) => it.key}
       renderItem={renderItem}

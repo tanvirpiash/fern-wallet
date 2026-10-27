@@ -1,8 +1,12 @@
+import { Instant, LocalDate, ZoneId } from '@js-joda/core';
+import * as fc from 'fast-check';
 import { QueryObserver } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeInMemoryDatabase, openInMemoryDatabase } from '../../test/db/inMemoryDb';
 import { appDb, type Db, queryColumn, transaction } from './db/database';
-import { connectQueryInvalidation, queryClient } from './query';
+import { Money } from './money/decimal';
+import { connectQueryInvalidation, queryClient, shareEqual, sharePrevious } from './query';
+import { resetClock, setClock } from './time/clock';
 import { appDataStore } from './storage/jsonStore';
 import { PrefKey, prefs } from './storage/prefs';
 
@@ -101,5 +105,102 @@ describe('query invalidation (@fern/core/query)', () => {
     await vi.waitFor(() => expect(t.data()).toBe(3));
     s.unsubscribe();
     t.unsubscribe();
+  });
+});
+
+/** A deep copy that makes new js-joda values too (structuredClone drops their prototype). */
+function structuredCloneJoda(value: unknown): unknown {
+  if (value instanceof Instant) return Instant.ofEpochSecond(value.epochSecond(), value.nano());
+  if (Array.isArray(value)) return value.map(structuredCloneJoda);
+  if (typeof value === 'object' && value !== null)
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, structuredCloneJoda(v)]));
+  return value;
+}
+
+describe('a refetch keeps what did not change (structural sharing)', () => {
+  const trn = (id: string, amount = 5) => ({
+    id,
+    amount,
+    dateTime: Instant.parse('2026-10-20T09:00:00Z'),
+    tags: [{ id: 'tag', name: 'Food' }],
+  });
+  const load = () => ({ day: LocalDate.of(2026, 10, 20), trns: [trn('a'), trn('b')] });
+  afterEach(() => resetClock());
+
+  it('equal js-joda values, objects and arrays are the previous ones; the whole data when nothing changed', () => {
+    const prev = load();
+    expect(shareEqual(prev, load())).toBe(prev);
+  });
+
+  it('a changed row is new, the others and their parts are the previous objects', () => {
+    const prev = load();
+    const next = load();
+    next.trns[1] = trn('b', 6);
+    const shared = shareEqual(prev, next) as typeof prev;
+    expect(shared).not.toBe(prev);
+    expect(shared.day).toBe(prev.day);
+    expect(shared.trns[0]).toBe(prev.trns[0]);
+    expect(shared.trns[1]).not.toBe(prev.trns[1]);
+    expect(shared.trns[1]).toEqual(next.trns[1]);
+    expect(shared.trns[1]!.dateTime).toBe(prev.trns[1]!.dateTime);
+    expect(shared.trns[1]!.tags).toBe(prev.trns[1]!.tags);
+    expect(shared).toEqual(next);
+  });
+
+  it('takes values that are equal in another way from the new data: other classes, other js-joda types, extra keys', () => {
+    // Money equality is value and scale; a shown amount keeps the new data's own object
+    const money = { m: Money.of(1) };
+    expect(shareEqual(money, { m: Money.of(1) })).not.toBe(money);
+    const prev = { at: LocalDate.of(2026, 1, 1) };
+    expect(shareEqual(prev, { at: LocalDate.of(2026, 1, 2) })).toEqual({ at: LocalDate.of(2026, 1, 2) });
+    expect(shareEqual([1, 2], [1, 2, 3])).toEqual([1, 2, 3]);
+    expect(shareEqual({ a: 1 }, { a: 1, b: undefined })).toEqual({ a: 1, b: undefined });
+    expect(Object.keys(shareEqual({ a: 1, b: 2 }, { a: 1 }) as object)).toEqual(['a']);
+    expect(shareEqual([1, 2, 3], [1, 2])).toEqual([1, 2]);
+    expect(shareEqual([{ x: 1 }, 2], [{ x: 1 }, 3])).toEqual([{ x: 1 }, 3]);
+  });
+
+  it('property: the result equals the new data; equal data gives the previous object', () => {
+    const instant = fc.integer({ min: 0, max: 2_000_000_000 }).map((s) => Instant.ofEpochSecond(s));
+    const value = fc.letrec((tie) => ({
+      v: fc.oneof(
+        { depthSize: 'small' },
+        fc.jsonValue({ maxDepth: 1 }),
+        instant,
+        fc.array(tie('v'), { maxLength: 4 }),
+        fc.dictionary(fc.constantFrom('a', 'b', 'c'), tie('v'), { maxKeys: 3 }),
+      ),
+    })).v;
+    fc.assert(
+      fc.property(value, value, (prev, next) => {
+        expect(shareEqual(prev, next)).toEqual(next);
+        expect(shareEqual(prev, structuredCloneJoda(prev))).toBe(prev);
+      }),
+      { numRuns: 2000 },
+    );
+  });
+
+  it('after a new day or another zone the new data is kept whole (dates computed in render change with it)', () => {
+    setClock({ now: Instant.parse('2026-10-20T12:00:00Z'), zone: ZoneId.of('UTC') });
+    const first = sharePrevious(undefined, load());
+    expect(sharePrevious(first, load())).toBe(first);
+    setClock({ now: Instant.parse('2026-10-21T00:30:00Z') });
+    const nextDay = load();
+    expect(sharePrevious(first, nextDay)).toBe(nextDay);
+    expect(sharePrevious(nextDay, load())).toBe(nextDay);
+    setClock({ zone: ZoneId.of('Asia/Dhaka') });
+    const otherZone = load();
+    expect(sharePrevious(nextDay, otherZone)).toBe(otherZone);
+  });
+
+  it('is the query default: a refetch with the same rows gives the same data object', async () => {
+    const observer = new QueryObserver(queryClient, { queryKey: ['shared'], queryFn: async () => load() });
+    const unsubscribe = observer.subscribe(() => undefined);
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toBeDefined());
+    const before = observer.getCurrentResult().data;
+    await observer.refetch();
+    expect(observer.getCurrentResult().data).toBe(before);
+    unsubscribe();
+    queryClient.clear();
   });
 });

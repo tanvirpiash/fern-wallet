@@ -15,7 +15,8 @@ the API summary.
 ## Transactions (`transactions.tsx`)
 ```ts
 interface TransactionRowProps {
-  transaction: TransactionItem; accounts: readonly Account[]; categories: readonly Category[]; baseCurrency: string;
+  transaction: TransactionItem; baseCurrency: string;
+  account: Account | null; toAccount: Account | null; category: Category | null;  // resolved by the caller (null: deleted / none)
   showAccountColor?: boolean;                        // shouldShowAccountSpecificColorInTransactions
   onPress?: (t: TransactionItem) => void;            // only fires when the account still exists (Kotlin)
   onPayOrGet?: (t) => void; onSkip?: (t) => void;    // buttons shown when dueDate != null && dateTime == null
@@ -42,6 +43,8 @@ interface TransactionHistoryListProps {
   flatListProps?: Omit<FlatListProps<HistoryListItem>, 'data'|'renderItem'|'keyExtractor'>;
 }
 ```
+- `TransactionRow` and `DateDividerRow` are `memo` components: pass stable callbacks (a list's row renders again only
+  when one of its props changes).
 - `TransactionHistoryList` is a FlatList: use it inside `<Screen padded={false}>` (it adds the gutter). Each day's rows
   are grouped into one card under a date divider (`GroupedRow`); `EmptyState` when everything is empty, skeleton rows
   while `loading` (Home / Transactions: `s.loading`, i.e. the screen query has no data yet).

@@ -107,6 +107,7 @@ export function AccountsTab({
       }
     >
       <FlatList
+        strictMode
         data={state.accountsData}
         keyExtractor={(d) => d.account.id}
         renderItem={renderItem}

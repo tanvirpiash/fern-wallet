@@ -107,6 +107,7 @@ export function CurrencyList({
     <View style={[{ flex: 1, gap: space.s }, style]}>
       {searchable && <SearchField value={query} onChangeText={setQuery} placeholder={t('search_currency')} />}
       <FlatList
+        strictMode
         data={items}
         keyExtractor={(it) => it.key}
         keyboardShouldPersistTaps="handled"
@@ -227,6 +228,7 @@ export function IconPicker({ visible, onDismiss, selected, color, onSelect }: Ic
       <View style={{ height, flexShrink: 1, gap: space.s }}>
         <SearchField value={query} onChangeText={setQuery} placeholder={t('search_icons')} />
         <FlatList
+          strictMode
           style={{ flex: 1 }}
           data={items}
           keyExtractor={(it) => it.key}

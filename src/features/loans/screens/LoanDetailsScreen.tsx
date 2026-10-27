@@ -111,6 +111,7 @@ export function LoanDetailsScreen({ screen }: { screen: LoanDetailsScreenType })
       }
     >
       <FlatList
+        strictMode
         data={loan != null ? state.displayLoanRecords : []}
         keyExtractor={(it) => it.loanRecord.id}
         ListHeaderComponent={header}

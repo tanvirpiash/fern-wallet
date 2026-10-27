@@ -29,6 +29,9 @@ const COLLAPSE_AFTER_DP = 64;
 export function HomeTab(): ReactNode {
   const s = useHomeScreen();
   const { data } = s;
+  // called in the list's callbacks: a call on `s` (a new object whenever any of its values changes) would make
+  // them new on every change, and with them the whole list
+  const { setExpanded, setPeriodChooserVisible, setSkipAllVisible } = s;
   const { space } = useFern();
 
   const baseCurrency = data?.baseCurrency ?? '';
@@ -39,10 +42,10 @@ export function HomeTab(): ReactNode {
   const periodShort = toDisplayShort(s.period, s.startDayOfMonth);
   const periodLong = toDisplayLong(s.period, s.startDayOfMonth);
 
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>): void => {
-    const expanded = e.nativeEvent.contentOffset.y <= COLLAPSE_AFTER_DP;
-    if (expanded !== s.expanded) s.setExpanded(expanded);
-  };
+  // doesn't read `expanded`: the handler (and so the list's props) stays the same while the bar swaps; setting the
+  // value it already has renders nothing
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>): void =>
+    setExpanded(e.nativeEvent.contentOffset.y <= COLLAPSE_AFTER_DP);
 
   const header = (
     <View>
@@ -59,7 +62,7 @@ export function HomeTab(): ReactNode {
         onExpensesPress={s.onExpensesClick}
         onPreviousPeriod={s.previousMonth}
         onNextPeriod={s.nextMonth}
-        onChoosePeriod={() => s.setPeriodChooserVisible(true)}
+        onChoosePeriod={() => setPeriodChooserVisible(true)}
       />
       <MissingRatesBanner currencies={data?.missingCurrencies} style={{ marginBottom: space.xl }} />
       {cards.length > 0 && (
@@ -107,7 +110,7 @@ export function HomeTab(): ReactNode {
         onTransactionPress={(trn) => openTransaction(trn)}
         onPayOrGet={s.payOrGet}
         onSkip={s.skip}
-        onSkipAll={() => s.setSkipAllVisible(true)}
+        onSkipAll={() => setSkipAllVisible(true)}
         onUpcomingExpandedChange={s.setUpcomingExpanded}
         onOverdueExpandedChange={s.setOverdueExpanded}
         onAccountPress={(account) => openAccountTransactions(account.id)}

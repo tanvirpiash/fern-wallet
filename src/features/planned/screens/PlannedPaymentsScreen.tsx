@@ -91,6 +91,7 @@ export function PlannedPaymentsScreen(): ReactNode {
       }
     >
       <FlatList
+        strictMode
         data={items}
         keyExtractor={(it) => it.key}
         renderItem={renderItem}

@@ -172,6 +172,7 @@ function TimeZoneSheetBody({ visible, onDismiss, choice, onSelect }: TimeZoneShe
       <View style={{ height: Math.round(height * 0.62), flexShrink: 1, gap: space.s }}>
         <SearchField value={query} onChangeText={setQuery} placeholder={t('time_zone_search')} />
         <FlatList
+          strictMode
           data={items}
           keyExtractor={(it) => it.id}
           keyboardShouldPersistTaps="handled"

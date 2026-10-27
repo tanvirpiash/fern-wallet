@@ -33,6 +33,11 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
     (`@fern/core/screenQuery`: `useQuery` that waits while its screen is covered or its tab hidden). Every
     write to a listed table refetches the query (`@fern/core/query`), so screens never refresh by hand. Settings-backed
     queries: `meta: { settings: true }`. `staleTime` is Infinity (invalidation-driven).
+    A refetch keeps the objects that didn't change (structural sharing that also compares js-joda values;
+    `sharePrevious`), so memoized rows skip rendering; after a new day or zone the data is new as a whole.
+  - Lists: `FlatList` always sets `strictMode` (`test/lists.test.ts`); row components are `memo` with stable
+    callbacks that take the item (`onPress(trn)`), and a hook's setters are taken out of its result object before a
+    list callback calls them (a call on the object depends on the whole object).
   - UI-local state (search text, open sheets, form drafts) → `useState` / `useReducer` in the hook.
   - App-wide state → a small zustand store in `src/core/` (see `appGate.ts`).
   - Actions are plain `async` functions returned by the hook; validation failures → `showToast(msg)`

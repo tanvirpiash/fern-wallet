@@ -98,6 +98,7 @@ export function CategoriesScreen(): ReactNode {
       fab={<Fab icon={Icons.Add} label={t('add_category')} onPress={addCategory} extended />}
     >
       <FlatList
+        strictMode
         data={screen.loading ? [] : categories}
         keyExtractor={(item) => item.category.id}
         renderItem={renderItem}

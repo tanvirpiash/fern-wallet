@@ -127,6 +127,7 @@ export function ExchangeRatesScreen(): ReactNode {
       fab={<Fab icon={Icons.Add} label="Add rate" extended onPress={() => setAddOpen(true)} />}
     >
       <FlatList
+        strictMode
         data={items}
         keyExtractor={(it) => it.key}
         renderItem={renderItem}
