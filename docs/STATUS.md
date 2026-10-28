@@ -8,9 +8,15 @@ Expo app: **`/home/tanvir/fern-wallet`** (git `master`, remote `origin` = `git@g
 private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink to the read-only checkout, see `AGENTS.md`) · Conventions:
 `docs/EXPO_NATIVE.md` · UI: `docs/DESIGN.md`, `docs/COMPONENTS.md`.
 
-## Current state (2026-10-27)
+## Current state (2026-10-28)
 
-- **v1.7.2** (2026-10-27) is the latest release (tag pushed; CI builds the APK and publishes the GitHub Release):
+- **v1.8.0** (2026-10-28) is the latest release (`package.json` and `app.json` version 1.8.0; tag `v1.8.0`; CI builds the APK and
+  publishes the GitHub Release): v1.7.2 + the fixes of the 2026-10-27 / 2026-10-28 implementation audits (12, each with
+  a test), Advanced features' switches, a Report filter period no longer becomes Home's, Balance's start day, the pie
+  chart keeps its order when a category is highlighted, the press ripple takes the pressed thing's shape, the new
+  bottom navigation (dark bar, "+" in a notch), a correct ÷ on the amount keypad, Expo SDK 58 patch updates. Install
+  it fresh; nothing of it is checked on a device yet.
+- **v1.7.2** (2026-10-27):
   v1.7.1 with Fern's own React Native components back (Expo UI only for the date / time pickers; below). Install it
   fresh; nothing of it is checked on a device yet.
 - **v1.7.1** (2026-10-27):
@@ -198,7 +204,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Device check of v1.7.2 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
+1. Device check of v1.8.0 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
 2. Walk the older open device checks above.
 
 Measuring (all local, gitignored): `scripts/tmp/startup-bench/` (cold start: `modules` / `start` / `icons` /
