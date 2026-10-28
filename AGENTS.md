@@ -69,6 +69,16 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
   (`test/readActs.test.ts`, `test/resources/**`, `src/features/*/logic/__snapshots__/`) pin the Kotlin behaviour —
   a change there needs a reason. Dead code: `bun scripts/dead-files.mjs "$PWD"` (0 dead, 0 test-only).
 
+## Releasing a new version (user rule, 2026-10-28)
+
+When the user says to release a new version, in this order:
+
+1. Set the new version (semver after the last `v*` tag) in **both** `package.json` `version` and `app.json`
+   `expo.version` (the version the app shows; CI also stamps it from the tag and adds the run number to
+   `android.versionCode`). Record the release in `docs/STATUS.md` (Current state, Next steps); run the gates.
+2. Commit on `master` (`Release vX.Y.Z: …`) and push `master`. Commits go straight to `master` — never a branch.
+3. Tag that commit `vX.Y.Z` and push the tag: CI builds the release APK and publishes the GitHub Release.
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>`; substitute that for bare `eas` in docs examples.
