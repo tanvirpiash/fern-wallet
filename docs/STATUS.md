@@ -10,8 +10,10 @@ private) · Kotlin functional reference: `kotlin-reference/` (untracked symlink 
 
 ## Current state (2026-10-28)
 
-- **v1.8.0** (2026-10-28) is the latest release (`package.json` and `app.json` version 1.8.0; tag `v1.8.0`; CI builds the APK and
-  publishes the GitHub Release): v1.7.2 + the fixes of the 2026-10-27 / 2026-10-28 implementation audits (12, each with
+- **v1.8.1** (2026-10-28) is the latest release (`package.json` and `app.json` version 1.8.1; tag `v1.8.1`; CI builds
+  the APK and publishes the GitHub Release): v1.8.0 with the earlier bottom navigation back (user: the earlier one was
+  good). Install it fresh; nothing of it is checked on a device yet.
+- **v1.8.0** (2026-10-28): v1.7.2 + the fixes of the 2026-10-27 / 2026-10-28 implementation audits (12, each with
   a test), Advanced features' switches, a Report filter period no longer becomes Home's, Balance's start day, the pie
   chart keeps its order when a category is highlighted, the press ripple takes the pressed thing's shape, the new
   bottom navigation (dark bar, "+" in a notch), a correct ÷ on the amount keypad, Expo SDK 58 patch updates. Install
@@ -204,7 +206,7 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Next steps
 
-1. Device check of v1.8.0 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
+1. Device check of v1.8.1 on a fresh install (the user installs the release APK): importing a backup / CSV of the original app, every "Not checked on a device yet" item under Open issues.
 2. Walk the older open device checks above.
 
 Measuring (all local, gitignored): `scripts/tmp/startup-bench/` (cold start: `modules` / `start` / `icons` /
@@ -220,8 +222,8 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 - 2026-10-28: the earlier bottom navigation is back (user, after v1.8.0: "my earlier nav implementation was good"):
   `BottomNav` (light bar, Home / Accounts with labels and the green pill, the raised "+"), tokens and contrast test as
-  before v1.8.0; the dark notched bar and its tokens / test removed. The shaped ripple and the ÷ fix stay. Not
-  released yet.
+  before v1.8.0; the dark notched bar and its tokens / test removed. The shaped ripple and the ÷ fix stay. Released
+  as v1.8.1.
 - 2026-10-28: the ÷ on the amount keypad / in the amount looked wrong (user): Manrope's ÷ is broken in every weight —
   a composite whose lower dot is placed over the bar (Bold: bar 626–815, dots 902–1149 and 418–665 units). First the
   operators were drawn in the system font; the user objected to mixing fonts, so the font itself is fixed instead:
