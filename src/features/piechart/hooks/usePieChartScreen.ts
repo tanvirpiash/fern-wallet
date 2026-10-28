@@ -16,18 +16,10 @@ import { findFirst, SETTINGS_TABLE } from '@fern/features/settings/data/settings
 import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transactions';
 import { toRange, type TimePeriod } from '@fern/core/time/period';
 import type { PieChartStatisticScreen } from '@fern/navigation/Screens';
-import { type CategoryAmount, loadPieChart } from '../logic/pieChart';
+import { loadPieChart } from '../logic/pieChart';
 
 /** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
 export const PIE_CHART_SETTINGS: readonly string[] = [];
-
-/** Highlighted category first, otherwise by amount (Kotlin `onCategoryClicked` re-sorting). */
-function ordered(amounts: readonly CategoryAmount[], selected: Category | null): readonly CategoryAmount[] {
-  const byAmount = [...amounts].sort((a, b) => b.amount - a.amount);
-  if (selected == null) return byAmount;
-  const isSelected = (it: CategoryAmount) => it.category?.id === selected.id;
-  return [...byAmount.filter(isSelected), ...byAmount.filter((it) => !isSelected(it))];
-}
 
 export function usePieChartScreen(screen: PieChartStatisticScreen) {
   const startDayOfMonth = useAppContext((s) => s.startDayOfMonth);
@@ -95,7 +87,11 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
     totalAmount: chart?.totalAmount ?? 0,
     /** currencies left out of the chart (no exchange rate) */
     missingCurrencies: chart?.missingCurrencies ?? [],
-    categoryAmounts: ordered(chart?.categoryAmounts ?? [], selected),
+    /**
+     * By amount, also while one is highlighted (NOTE: Kotlin moved the highlighted category to the top, which also moved
+     * its slice in the chart — confusing, user 2026-10-28).
+     */
+    categoryAmounts: chart?.categoryAmounts ?? [],
     selectedCategory: selected,
     accountIdFilterList,
     /** charting the report's transactions: no period navigation, no "add" */
@@ -111,7 +107,7 @@ export function usePieChartScreen(screen: PieChartStatisticScreen) {
       setSelectedPeriod(next);
       load(next);
     },
-    /** Kotlin `onCategoryClicked`: toggles the highlight (null = Unspecified clears it). */
+    /** Kotlin `onCategoryClicked`: toggles the highlight (null = Unspecified clears it); the order stays. */
     clickCategory: (category: Category | null) =>
       setSelected((current) => (category == null || category.id === current?.id ? null : category)),
   };

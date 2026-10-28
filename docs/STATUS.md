@@ -212,6 +212,9 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-28: Pie chart: a highlighted category no longer moves to the top (user: "wrong and confusing"; Kotlin's
+  `onCategoryClicked` re-sorted the list, and the chart's slices with it). The list and the chart stay by amount;
+  test `usePieChartScreen.test.tsx`. The other pie chart differences from Kotlin confirmed by the user.
 - 2026-10-28: a period chosen in the Report filter became Home's period (user report: Home showed the report's
   "last year" after an export). The shared `PeriodChooser` stored every choice as the app-wide period (Kotlin's
   `ChoosePeriodModal` did too). Now it only hands the period to its screen; Home, an account / category, Balance and
