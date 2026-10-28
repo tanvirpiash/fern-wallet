@@ -21,7 +21,6 @@ import {
   MoneyText,
   Tappable,
   TextField,
-  tileRadius,
   useFern,
   type FernIcon,
 } from '@fern/fern/ui';
@@ -71,16 +70,16 @@ export function IconNameField({
   const { colors, radius, space, touch } = useFern();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-      {/* the pencil badge sits outside the tile (not clipped by its rounded corners, which clip the ripple) */}
+      {/* the pencil badge sits outside the tile (not clipped by its rounded corners, which clip the ripple); the tile is
+          the tappable itself, so its ripple fills the tile */}
       <View>
-        <Tappable
+        <ItemIcon
+          iconName={icon ?? defaultIcon}
+          color={color}
           onPress={onPickIcon}
           accessibilityLabel={t('choose_icon')}
           hitSlop={(touch - 44) / 2}
-          style={{ borderRadius: tileRadius(44) }}
-        >
-          <ItemIcon iconName={icon ?? defaultIcon} color={color} />
-        </Tappable>
+        />
         <View
           pointerEvents="none"
           style={{

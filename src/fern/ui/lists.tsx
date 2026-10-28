@@ -56,6 +56,9 @@ export function ItemIcon({
   tint = 'text',
   background,
   style,
+  onPress,
+  accessibilityLabel,
+  hitSlop,
 }: {
   iconName: string | null;
   color: number | null;
@@ -68,6 +71,10 @@ export function ItemIcon({
   /** fill of a neutral tile (default `surfaceAlt`) */
   background?: ColorRef;
   style?: StyleProp<ViewStyle>;
+  /** a tappable tile: the tile itself is the `Tappable`, so its ripple fills the tile (a child fill covers it) */
+  onPress?: () => void;
+  accessibilityLabel?: string;
+  hitSlop?: number;
 }): ReactNode {
   const { colors } = useFern();
   const neutralBg = background != null ? resolveColor(colors, background) : colors.surfaceAlt;
@@ -75,23 +82,26 @@ export function ItemIcon({
   const fg = neutral ? resolveColor(colors, tint) : color != null ? onColor(bg) : colors.onPrimarySoft;
   const glyph = itemIconGlyph(iconName) ?? fallback;
   const tile = TILE[size];
-  return (
-    <View
-      style={[
-        {
-          width: tile,
-          height: tile,
-          borderRadius: tileRadius(tile),
-          backgroundColor: bg,
-          alignItems: 'center',
-          justifyContent: 'center',
-        },
-        style,
-      ]}
-    >
-      <Icon icon={glyph} size={GLYPH[size]} color={fg} />
-    </View>
-  );
+  const tileStyle: StyleProp<ViewStyle> = [
+    {
+      width: tile,
+      height: tile,
+      borderRadius: tileRadius(tile),
+      backgroundColor: bg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    style,
+  ];
+  const glyphIcon = <Icon icon={glyph} size={GLYPH[size]} color={fg} />;
+  if (onPress) {
+    return (
+      <Tappable onPress={onPress} accessibilityLabel={accessibilityLabel} hitSlop={hitSlop} style={tileStyle}>
+        {glyphIcon}
+      </Tappable>
+    );
+  }
+  return <View style={tileStyle}>{glyphIcon}</View>;
 }
 
 // ---------------------------------------------------------------- MoneyText

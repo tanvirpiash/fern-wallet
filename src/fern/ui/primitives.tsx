@@ -247,6 +247,11 @@ const LONG_PRESS_MS = 500;
  * `Touchable`: the ripple and the scale are drawn natively from the touch itself. (RN `Pressable` starts its ripple
  * from JavaScript, so any busy moment on the JS thread delayed the feedback of every tap.) A scroll that takes over
  * the touch cancels the press.
+ *
+ * The ripple takes the shape of the view (its `borderRadius`: rounded, pill, circle): it is drawn over the view's
+ * background and under its content, clipped to that shape. (Drawn in the foreground it was a rectangle — Android
+ * doesn't clip a view's foreground to its rounded corners.) So the shape and the fill go on this view, not on a child:
+ * a child with its own fill covers the ripple. A `borderless` ripple is a circle around the view.
  */
 export function Tappable({
   onPress,
@@ -284,7 +289,7 @@ export function Tappable({
             }
           : undefined
       }
-      androidRipple={{ color: rippleColor ?? colors.ripple, borderless: borderless ?? false, foreground: true }}
+      androidRipple={{ color: rippleColor ?? colors.ripple, borderless: borderless ?? false }}
       activeScale={scale ? motion.pressScale : 1}
       style={[{ overflow: borderless ? 'visible' : 'hidden' }, style]}
     >

@@ -212,6 +212,20 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-28: the ÷ on the amount keypad / in the amount looked wrong (user): Manrope's ÷ is broken in every weight —
+  a composite whose lower dot is placed over the bar (Bold: bar 626–815, dots 902–1149 and 418–665 units). The
+  calculator operators (+ − × ÷) are now drawn in the system font inside the Manrope text (keys, ± key, amount); test
+  `operatorGlyphs.test.tsx`. Not checked on a device yet.
+- 2026-10-28: new bottom navigation (user's design reference: a dark bar with a notched, raised bubble; user choices:
+  the bubble is the fixed center "+", Home / Accounts are icons that turn green when selected, Fern theme colors): a
+  floating dark bar (`navBar` tokens in light / dark / AMOLED), the "+" raised in a round notch, icon tabs with a dot,
+  cross-faded on switch; swipe shortcuts unchanged. Tests `bottomNav.test.tsx`, contrast of the new tokens. Not checked
+  on a device yet.
+- 2026-10-28: the press ripple takes the shape of what is pressed (user): `Tappable` drew it in the foreground, which
+  Android paints as a rectangle (no rounded clip) — rounded buttons, chips, fields, keypad keys and tappable cards got
+  square corners. Now drawn under the content, clipped to the pressable's `borderRadius`; the name field's icon button
+  is the tile itself (`ItemIcon onPress`) so the tile's fill doesn't cover it. Test `src/fern/ui/ripple.test.tsx`.
+  Not checked on a device yet.
 - 2026-10-28: Pie chart: a highlighted category no longer moves to the top (user: "wrong and confusing"; Kotlin's
   `onCategoryClicked` re-sorted the list, and the chart's slices with it). The list and the chart stay by amount;
   test `usePieChartScreen.test.tsx`. The other pie chart differences from Kotlin confirmed by the user.

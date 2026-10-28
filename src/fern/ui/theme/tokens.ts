@@ -52,6 +52,14 @@ export interface FernColors {
   readonly rippleOnPrimary: string;
   /** the thumb of a `Switch` */
   readonly knob: string;
+  /** the bottom navigation bar: a dark bar in every mode (`BottomNav`) */
+  readonly navBar: string;
+  /** a tab's icon on the bar */
+  readonly navInk: string;
+  /** the selected tab's icon and dot on the bar */
+  readonly navInkActive: string;
+  /** a tab's pressed ripple on the bar */
+  readonly navRipple: string;
   /** categorical chart palette (8 hues, tuned per mode) */
   readonly chart: readonly string[];
 }
@@ -93,6 +101,10 @@ const light: FernColors = {
   ripple: 'rgba(21, 25, 26, 0.08)',
   rippleOnPrimary: 'rgba(255, 255, 255, 0.2)',
   knob: '#FFFFFF',
+  navBar: '#15191A',
+  navInk: '#A4ADA7',
+  navInkActive: '#62C595',
+  navRipple: 'rgba(236, 239, 234, 0.14)',
   chart: ['#1E6B4A', '#D9822B', '#3B5BDB', '#C9443A', '#8E5BC9', '#2A9BA8', '#C7A82C', '#D0628E'],
 };
 
@@ -133,6 +145,10 @@ const dark: FernColors = {
   ripple: 'rgba(236, 239, 234, 0.10)',
   rippleOnPrimary: 'rgba(6, 38, 26, 0.16)',
   knob: '#FFFFFF',
+  navBar: '#222B26',
+  navInk: '#A4ADA7',
+  navInkActive: '#62C595',
+  navRipple: 'rgba(236, 239, 234, 0.12)',
   chart: ['#62C595', '#F0A35A', '#8EA3FF', '#FF7B6F', '#C49BF2', '#5CC9D4', '#E6CB5C', '#F290B8'],
 };
 
@@ -144,6 +160,7 @@ const amoled: FernColors = {
   surfaceRaised: '#111613',
   border: '#1D2521',
   borderStrong: '#2C3732',
+  navBar: '#161C19',
 };
 
 export const palettes: Readonly<Record<FernMode, FernColors>> = { light, dark, amoled };

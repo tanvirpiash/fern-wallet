@@ -97,12 +97,14 @@ the `ListRow` check; 3 for check marks inside filled controls (Checkbox, color s
 **Android rendering rules** (RN Fabric):
 - A `View` with no background/border is flattened away. If it later gets a background (a `selected` / `active` /
   checked state) the new native view comes up **without its `borderRadius`** (square highlight). Every view whose
-  background appears later gets `collapsable={false}` (BottomNav tab highlight, `ListRow` without `onPress`, `Card`,
+  background appears later gets `collapsable={false}` (`ListRow` without `onPress`, `Card`,
   `GroupedRow`, display-only Checkbox/Radio). Pressables (`Tappable`) are never flattened.
 - A rounded container whose children paint to its edges (rows, ripples, images) needs `overflow: 'hidden'`: `Card`,
-  `ListGroup`, `GroupedRow` and `Tappable` do it. The Android ripple (`android_ripple`, bounded) is a full rectangle; it
-  only follows the rounded corners because the pressable (or its parent) clips. A tap area inside a rounded field
-  must fill the field and the field must clip (`PeriodChooser` date rows).
+  `ListGroup`, `GroupedRow` and `Tappable` do it. The press ripple takes the pressable's own shape (`Tappable`: drawn
+  over its background, under its content, clipped to its `borderRadius`; a foreground ripple was a rectangle), so the
+  shape and the fill go on the pressable itself, never on a child — a child's fill covers the ripple (a tappable icon
+  tile is `ItemIcon onPress`). Full-bleed rows in a card are square; the card clips them. A tap area inside a rounded
+  field must fill the field and the field must clip (`PeriodChooser` date rows).
 - A shadow is drawn from the view's background outline: put `elevation` on the filled, rounded view itself (`Fab`).
 - Rows of one card rendered as separate FlatList items overlap by one physical pixel (`GroupedRow`), otherwise
   fractional row heights leave an anti-aliased seam between them.
@@ -157,7 +159,7 @@ props. Screens get their data and actions from one `useXxxScreen()` hook (TanSta
 | | `GroupedRow` (`position`, `dividerInset`) + `groupPosition(index, count)` + `GroupPosition` | card groups rendered row by row in a `FlatList` (one item per row) |
 | Feedback | `EmptyState` (`fill` = centered, for a full-screen list), `Banner` (info/success/warning/danger), `Skeleton`, `Spinner`, `ProgressBar` (budgets: over 100% turns `danger`; `tone`, or `color` for a user color, `height`, `animateIn={false}` to start at the value instead of growing from 0) | every share/progress bar |
 | | `SkeletonRow` (`variant` `row`/`card`, `leading` `icon`/`avatar`/`none`, `trailing` `amount`/`stacked`/`none`, `progress` share bar, `stats` card body) + `SkeletonList` (`count`, `grouped` = rows in one card with hairlines) | loading in the list's shape; one "Loading" element for screen readers |
-| Navigation | `Screen` (safe areas, bg, keyboard), `TopBar` (back, title, actions; `large`; `content` replaces the title area, e.g. a `SearchField`; `bottom` adds a row under the bar, e.g. step progress), `BottomNav` (tabs + center action; `centerAction.onSwipeUp/UpLeft/UpRight` = Kotlin FAB drag shortcuts, fired once per drag past 40/60 px; tap stays `onPress`) | |
+| Navigation | `Screen` (safe areas, bg, keyboard), `TopBar` (back, title, actions; `large`; `content` replaces the title area, e.g. a `SearchField`; `bottom` adds a row under the bar, e.g. step progress), `BottomNav` (a dark floating bar, `navBar` / `navInk` / `navInkActive` tokens in every mode; icon tabs, labels for TalkBack, the selected one green with a dot, cross-faded; the center action raised in a round notch with a 6 dp gap; `centerAction.onSwipeUp/UpLeft/UpRight` = Kotlin FAB drag shortcuts, fired once per drag past 40/60 px; tap stays `onPress`) | |
 | | `PeriodSelector` (‹ label › pill; `showArrows={false}` = label only) | month/period screens |
 | Overlays | `Sheet` (bottom sheet: drag to dismiss, back closes, keyboard aware, `title`, `footer`) | all pickers and edit forms |
 | | `Dialog` (title, message, confirm/cancel, `destructive`, `confirmDisabled`, `children`) | confirmations only |

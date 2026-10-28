@@ -5,11 +5,20 @@
  *     …content…
  *   </Screen>
  */
-import type { ReactNode } from 'react';
-import { PixelRatio, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import {
+  PixelRatio,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useKeyboardInset, useOverlayOpen } from './keyboard';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import { useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Fab, IconButton } from './actions';
@@ -240,9 +249,109 @@ function useCenterSwipe(action: BottomNavCenterAction | undefined): ReturnType<t
   });
 }
 
+/** The center action: the `Fab` (60 dp) sitting in a round notch of the bar, with this gap around it. */
+const BUBBLE = 60;
+const NOTCH_GAP = 6;
+const NOTCH_RADIUS = BUBBLE / 2 + NOTCH_GAP;
+/** the rounded shoulders where the notch meets the bar's top edge */
+const NOTCH_FILLET = 14;
 /**
- * Bottom tab bar with a raised center action (Main screen: Home · + · Accounts). The center action can also take swipe
- * shortcuts (`onSwipeUp` / `onSwipeUpLeft` / `onSwipeUpRight`, Kotlin's FAB on Home); a tap always calls `onPress`.
+ * Half the notch's width along the top edge: where a shoulder starts. Its circle (radius `NOTCH_FILLET`) touches the
+ * top edge and the notch circle (radius `NOTCH_RADIUS`, centered on the top edge).
+ */
+export const NOTCH_HALF_WIDTH = Math.sqrt((NOTCH_RADIUS + NOTCH_FILLET) ** 2 - NOTCH_FILLET ** 2);
+const BAR_HEIGHT = 64;
+
+/**
+ * The bar's outline (SVG path): a `width` × 64 rounded rectangle (corners `cornerRadius`), with a round notch around
+ * the center action when `notch`: shoulder, half circle under the bubble, shoulder.
+ */
+export function bottomNavPath(width: number, cornerRadius: number, notch: boolean): string {
+  const w = width;
+  const h = BAR_HEIGHT;
+  const r = cornerRadius;
+  const cx = w / 2;
+  let top = '';
+  if (notch) {
+    const d = NOTCH_HALF_WIDTH;
+    const f = NOTCH_FILLET;
+    const n = NOTCH_RADIUS;
+    // where a shoulder meets the notch circle: on the line between the two circles' centers
+    const px = (d * n) / (n + f);
+    const py = (f * n) / (n + f);
+    top =
+      `L ${cx - d} 0 A ${f} ${f} 0 0 1 ${cx - px} ${py} ` +
+      `A ${n} ${n} 0 0 0 ${cx + px} ${py} A ${f} ${f} 0 0 1 ${cx + d} 0 `;
+  }
+  return (
+    `M 0 ${r} A ${r} ${r} 0 0 1 ${r} 0 ${top}L ${w - r} 0 A ${r} ${r} 0 0 1 ${w} ${r} ` +
+    `L ${w} ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} L ${r} ${h} A ${r} ${r} 0 0 1 0 ${h - r} Z`
+  );
+}
+
+/**
+ * A tab of the bar: its icon (muted, or green when selected) and a dot under the selected one; switching tabs fades
+ * the icon over, lifts it a little and brings the dot in.
+ */
+function NavTab<T extends string>({
+  item,
+  active,
+  onSelect,
+}: {
+  item: BottomNavItem<T>;
+  active: boolean;
+  onSelect: (key: T) => void;
+}): ReactNode {
+  const { colors, motion, radius, space } = useFern();
+  const progress = useSharedValue(active ? 1 : 0);
+  useEffect(() => {
+    progress.set(withTiming(active ? 1 : 0, { duration: motion.base }));
+  }, [active, progress, motion.base]);
+  const activeIcon = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const icons = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.12 * progress.get() }] }));
+  const inactiveIcon = useAnimatedStyle(() => ({ opacity: 1 - progress.get() }));
+  const dot = useAnimatedStyle(() => ({ opacity: progress.get(), transform: [{ scale: progress.get() }] }));
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Tappable
+        onPress={() => onSelect(item.key)}
+        scale={false}
+        rippleColor={colors.navRipple}
+        accessibilityRole="tab"
+        accessibilityLabel={item.label}
+        accessibilityState={{ selected: active }}
+        style={{ width: 72, height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Animated.View style={icons}>
+          <Animated.View style={inactiveIcon}>
+            <Icon icon={item.icon} size={24} color="navInk" strokeWidth={2} />
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, activeIcon]}>
+            <Icon icon={item.icon} size={24} color="navInkActive" strokeWidth={2.4} />
+          </Animated.View>
+        </Animated.View>
+        <Animated.View
+          style={[
+            {
+              width: 4,
+              height: 4,
+              marginTop: space.xs,
+              borderRadius: radius.pill,
+              backgroundColor: colors.navInkActive,
+            },
+            dot,
+          ]}
+        />
+      </Tappable>
+    </View>
+  );
+}
+
+/**
+ * Bottom tab bar (Main screen: Home · + · Accounts): a dark bar floating above the bottom edge, with the center action
+ * raised in a round notch. The tabs are icons (their labels are read by TalkBack); the selected one is green with a
+ * dot. The center action can also take swipe shortcuts (`onSwipeUp` / `onSwipeUpLeft` / `onSwipeUpRight`, Kotlin's FAB
+ * on Home); a tap always calls `onPress`.
  */
 export function BottomNav<T extends string>({
   items,
@@ -258,72 +367,32 @@ export function BottomNav<T extends string>({
   const swipe = useCenterSwipe(centerAction);
   const { colors, radius, space } = useFern();
   const insets = useSafeAreaInsets();
-  const tab = (item: BottomNavItem<T>): ReactNode => {
-    const active = item.key === selected;
-    return (
-      <Tappable
-        key={item.key}
-        onPress={() => onSelect(item.key)}
-        scale={false}
-        accessibilityRole="tab"
-        accessibilityLabel={item.label}
-        accessibilityState={{ selected: active }}
-        style={{ flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: space.xs }}
-      >
-        {/* Never flattened: a View that starts transparent is optimized away, and when the tab becomes active its
-            new native view got the background without the rounded corners (square pill on Accounts). */}
-        <View
-          collapsable={false}
-          style={{
-            width: 56,
-            height: 30,
-            borderRadius: radius.pill,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: active ? colors.primarySoft : 'transparent',
-          }}
-        >
-          <Icon
-            icon={item.icon}
-            size={22}
-            color={active ? 'onPrimarySoft' : 'textMuted'}
-            strokeWidth={active ? 2.4 : 2}
-          />
-        </View>
-        <FText variant="caption" color={active ? 'text' : 'textMuted'}>
-          {item.label}
-        </FText>
-      </Tappable>
-    );
-  };
+  const barWidth = useWindowDimensions().width - 2 * space.l;
   return (
-    <View
-      accessibilityRole="tablist"
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: colors.surface,
-        borderTopWidth: 1,
-        borderTopColor: colors.border,
-        paddingBottom: insets.bottom,
-        paddingHorizontal: space.m,
-      }}
-    >
-      {tab(items[0])}
-      {centerAction && (
-        <GestureDetector gesture={swipe}>
-          <View style={{ width: 84, alignItems: 'center' }} collapsable={false}>
-            <Fab
-              icon={centerAction.icon}
-              label={centerAction.label}
-              onPress={centerAction.onPress}
-              onLongPress={centerAction.onLongPress}
-              style={{ marginTop: -28 }}
-            />
-          </View>
-        </GestureDetector>
-      )}
-      {tab(items[1])}
+    <View style={{ backgroundColor: colors.bg, paddingHorizontal: space.l, paddingBottom: insets.bottom + space.s }}>
+      <View accessibilityRole="tablist" style={{ height: BAR_HEIGHT }}>
+        <Svg width={barWidth} height={BAR_HEIGHT} style={StyleSheet.absoluteFill}>
+          <Path d={bottomNavPath(barWidth, radius.xl, centerAction != null)} fill={colors.navBar} />
+        </Svg>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+          <NavTab item={items[0]} active={items[0].key === selected} onSelect={onSelect} />
+          {centerAction && <View style={{ width: 2 * NOTCH_HALF_WIDTH }} />}
+          <NavTab item={items[1]} active={items[1].key === selected} onSelect={onSelect} />
+        </View>
+        {centerAction && (
+          <GestureDetector gesture={swipe}>
+            {/* the bubble's center on the bar's top edge, in the middle of the notch */}
+            <View collapsable={false} style={{ position: 'absolute', top: -BUBBLE / 2, left: (barWidth - BUBBLE) / 2 }}>
+              <Fab
+                icon={centerAction.icon}
+                label={centerAction.label}
+                onPress={centerAction.onPress}
+                onLongPress={centerAction.onLongPress}
+              />
+            </View>
+          </GestureDetector>
+        )}
+      </View>
     </View>
   );
 }
