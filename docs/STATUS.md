@@ -218,6 +218,10 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-28: the earlier bottom navigation is back (user, after v1.8.0: "my earlier nav implementation was good"):
+  `BottomNav` (light bar, Home / Accounts with labels and the green pill, the raised "+"), tokens and contrast test as
+  before v1.8.0; the dark notched bar and its tokens / test removed. The shaped ripple and the ÷ fix stay. Not
+  released yet.
 - 2026-10-28: the ÷ on the amount keypad / in the amount looked wrong (user): Manrope's ÷ is broken in every weight —
   a composite whose lower dot is placed over the bar (Bold: bar 626–815, dots 902–1149 and 418–665 units). First the
   operators were drawn in the system font; the user objected to mixing fonts, so the font itself is fixed instead:

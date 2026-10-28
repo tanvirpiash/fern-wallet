@@ -56,9 +56,6 @@ const PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
   ['onPrimarySoft', 'primarySoft'],
   ['onAccentSoft', 'accentSoft'],
   ['onDanger', 'danger'],
-  // the bottom navigation bar's icons
-  ['navInk', 'navBar'],
-  ['navInkActive', 'navBar'],
 ];
 
 describe('text contrast (WCAG AA 4.5:1)', () => {
