@@ -64,4 +64,18 @@ describe('React Compiler', () => {
     expect(skipped).toEqual([]);
     expect(compiled).toBeGreaterThan(250);
   });
+
+  it('a subscription uses what useSyncExternalStore returns (the compiler memoizes on it)', () => {
+    // A hook that subscribed and dropped the snapshot, then read the store through a plain function during render, was
+    // compiled into a value worked out once: Advanced features' switches didn't move until the screen opened again.
+    const dropped: string[] = [];
+    for (const file of sourceFiles(path.join(ROOT, 'src'))) {
+      fs.readFileSync(file, 'utf8')
+        .split('\n')
+        .forEach((line, i) => {
+          if (/^\s*useSyncExternalStore\(/.test(line)) dropped.push(`${path.relative(ROOT, file)}:${i + 1}`);
+        });
+    }
+    expect(dropped).toEqual([]);
+  });
 });

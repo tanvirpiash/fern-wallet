@@ -212,6 +212,21 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-28: a period chosen in the Report filter became Home's period (user report: Home showed the report's
+  "last year" after an export). The shared `PeriodChooser` stored every choice as the app-wide period (Kotlin's
+  `ChoosePeriodModal` did too). Now it only hands the period to its screen; Home, an account / category, Balance and
+  the Pie chart store theirs (`setSelectedPeriod`), the report filter keeps its own. Tests:
+  `src/fern/components/period.test.tsx`, `test/selectedPeriod.test.tsx`.
+- 2026-10-28: Advanced features' switches didn't move when tapped (user report; right after reopening the screen):
+  `useFeatureFlagsScreen` subscribed to the data store but dropped the snapshot, and React Compiler memoized the
+  sections it read through `isFeatureEnabled` — worked out once per mount. The sections now come from the snapshot
+  (`isFeatureEnabledIn`); guard in `test/reactCompiler.test.ts` (a `useSyncExternalStore` result must be used).
+  Whole-app check of the same class (every component / hook compiled like the release build; each cached call traced
+  through the call graph to reads of state outside React): one more — Balance read the start day of the month through
+  `useAppContext.getState()` during render (cached per mount); now a store selector. Locale reads are fixed per process
+  (`englishOnly`); clock / zone reads are cached on query data or the selected period, which change after a new day /
+  zone (by design); the period chooser and sheets read "today" / the window size per open. Not changed (product
+  question): a new transaction's editor shows the time it opened, Save stores the time of saving.
 - 2026-10-28: the 12 findings of the 2026-10-27 and 2026-10-28 implementation audits fixed, each with a test that
   failed before (`docs/audits/2026-10-28-implementation.md`, "Fixes"); not committed. Database: COMMIT / ROLLBACK
   waits for the transaction's statements still running and the handle is checked before every chunk (a failed

@@ -24,11 +24,6 @@ export function selectedPeriod(): TimePeriod {
   return useAppContext.getState().selectedPeriod;
 }
 
-/** The "start date of month" setting (month periods start on that day). */
-export function startDayOfMonth(): number {
-  return useAppContext.getState().startDayOfMonth;
-}
-
 /**
  * The month period `increment` months away from `period` (null when `period` isn't a month); it also becomes the
  * app-wide selected period, like Kotlin.

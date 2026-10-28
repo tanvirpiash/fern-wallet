@@ -7,7 +7,7 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useScreenQuery } from '@fern/core/screenQuery';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { stepSelectedMonth, useAppContext } from '@fern/core/appContext';
+import { setSelectedPeriod, stepSelectedMonth, useAppContext } from '@fern/core/appContext';
 import type { Category } from '@fern/features/categories/data/categories';
 import type { TimePeriod } from '@fern/core/time/period';
 import type { Account } from '@fern/features/accounts/data/accounts';
@@ -92,7 +92,10 @@ function useSelectedPeriod(): [PeriodState, (period: TimePeriod) => void] {
       );
     }, []),
   );
-  const setPeriod = useCallback((period: TimePeriod) => setState((s) => ({ ...s, period })), []);
+  const setPeriod = useCallback((period: TimePeriod) => {
+    setSelectedPeriod(period);
+    setState((s) => ({ ...s, period }));
+  }, []);
   return [state, setPeriod];
 }
 

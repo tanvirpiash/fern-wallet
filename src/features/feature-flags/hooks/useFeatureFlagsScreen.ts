@@ -4,7 +4,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { appDataStore } from '@fern/core/storage/jsonStore';
-import { ALL_FEATURE_FLAGS, isFeatureEnabled, toggleFeature, type FeatureFlag } from '../data/featureFlags';
+import { ALL_FEATURE_FLAGS, isFeatureEnabledIn, toggleFeature, type FeatureFlag } from '../data/featureFlags';
 
 export interface FeatureToggle {
   readonly key: string;
@@ -36,7 +36,12 @@ export function featureSections(
 }
 
 export function useFeatureFlagsScreen() {
-  // re-renders on every data store change; the flags are read from the store's current values
-  useSyncExternalStore(appDataStore.subscribe, appDataStore.snapshot);
-  return { sections: featureSections(ALL_FEATURE_FLAGS, isFeatureEnabled), toggle: toggleFeature };
+  // the sections come from the store's values (a new object after each change): React Compiler memoizes them on
+  // these values — read through `isFeatureEnabled` instead, they were worked out once and a toggle didn't show until
+  // the screen was opened again
+  const values = useSyncExternalStore(appDataStore.subscribe, appDataStore.snapshot);
+  return {
+    sections: featureSections(ALL_FEATURE_FLAGS, (flag) => isFeatureEnabledIn(values, flag)),
+    toggle: toggleFeature,
+  };
 }

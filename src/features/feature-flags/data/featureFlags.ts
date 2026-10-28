@@ -6,7 +6,7 @@
  *   isFeatureEnabled(FeatureFlags.compactAccountsMode)          setFeatureEnabled(FeatureFlags.hideTotalBalance, true)
  *   const compact = useFeature(FeatureFlags.compactAccountsMode)   // hooks/useFeature.ts
  */
-import { appDataStore } from '@fern/core/storage/jsonStore';
+import { appDataStore, type JsonValues } from '@fern/core/storage/jsonStore';
 
 export enum FeatureGroup {
   Category = 'Category',
@@ -110,7 +110,12 @@ export function featureStoreKey(flag: FeatureFlag): string {
 }
 
 export function isFeatureEnabled(flag: FeatureFlag): boolean {
-  return appDataStore.get<boolean>(featureStoreKey(flag)) ?? flag.defaultValue;
+  return isFeatureEnabledIn(appDataStore.snapshot(), flag);
+}
+
+/** `isFeatureEnabled` in the data store values `values` (a `useSyncExternalStore` snapshot). */
+export function isFeatureEnabledIn(values: JsonValues, flag: FeatureFlag): boolean {
+  return (values[featureStoreKey(flag)] as boolean | null | undefined) ?? flag.defaultValue;
 }
 
 export function setFeatureEnabled(flag: FeatureFlag, enabled: boolean): void {

@@ -9,7 +9,7 @@ import { useScreenQuery } from '@fern/core/screenQuery';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { setTheme, useAppContext } from '@fern/core/appContext';
+import { setSelectedPeriod, setTheme, useAppContext } from '@fern/core/appContext';
 import type { TimePeriod } from '@fern/core/time/period';
 import { Routes } from '@fern/navigation/Screens';
 import { ACCOUNTS_TABLE } from '@fern/features/accounts/data/accounts';
@@ -112,13 +112,22 @@ export function useHomeScreen() {
       setPeriodState((s) => (s.period === next.period && s.startDayOfMonth === next.startDayOfMonth ? s : next));
     }, []),
   );
-  const setPeriod = useCallback((p: TimePeriod) => setPeriodState((s) => ({ ...s, period: p })), []);
+  /** The period shown (the app-wide one is stored by whoever changes it). */
+  const showPeriod = useCallback((p: TimePeriod) => setPeriodState((s) => ({ ...s, period: p })), []);
+  /** The period chooser: Home shows the app-wide period, so the chosen one becomes it. */
+  const setPeriod = useCallback(
+    (p: TimePeriod) => {
+      setSelectedPeriod(p);
+      showPeriod(p);
+    },
+    [showPeriod],
+  );
   // the app-wide period changed while the tab is shown (a new day / device zone after a resume): follow it
   const appPeriod = useAppContext((s) => s.selectedPeriod);
   const [followedAppPeriod, setFollowedAppPeriod] = useState(appPeriod);
   if (appPeriod !== followedAppPeriod) {
     setFollowedAppPeriod(appPeriod);
-    setPeriod(appPeriod);
+    showPeriod(appPeriod);
   }
 
   const data = useScreenQuery({
@@ -148,7 +157,7 @@ export function useHomeScreen() {
 
   const changeMonth = (increment: number): void => {
     const next = shiftMonth(period, increment);
-    if (next != null) setPeriod(next);
+    if (next != null) showPeriod(next);
   };
 
   return {

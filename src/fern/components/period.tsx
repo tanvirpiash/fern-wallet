@@ -25,7 +25,6 @@ import {
 import { formatDateOnlyWithYear } from '@fern/core/time/format';
 import { capitalizeLocal } from '@fern/core/text';
 import type { LocalDate, LocalDateTime } from '@js-joda/core';
-import { setSelectedPeriod } from '@fern/core/appContext';
 import { today, toLocalDateTime } from '@fern/core/time/clock';
 import { pickDate as pickDay } from '@fern/core/time/pickers';
 import {
@@ -46,7 +45,10 @@ export interface PeriodChooserProps {
   onDismiss: () => void;
   /** the period to start from (`state.period`) */
   period: TimePeriod | null;
-  /** chosen period (already stored with `setSelectedPeriod`); the sheet closes itself */
+  /**
+   * The chosen period; the sheet closes itself. It is only handed over: a screen that shows the app-wide period (Home,
+   * Transactions, Balance, Pie chart) stores it (`setSelectedPeriod`), the report filter keeps it for the report.
+   */
   onSelect: (period: TimePeriod) => void;
 }
 
@@ -139,7 +141,6 @@ function PeriodChooserBody({ visible, onDismiss, period, onSelect }: PeriodChoos
   const valid = draft != null && isValid(draft) && (draft.lastNRange == null || draft.lastNRange.periodN > 0);
   const confirm = (): void => {
     if (draft == null) return;
-    setSelectedPeriod(draft);
     onDismiss();
     onSelect(draft);
   };
