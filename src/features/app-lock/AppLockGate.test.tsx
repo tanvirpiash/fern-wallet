@@ -2,6 +2,9 @@ import { Text } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
+import { LocalDate } from '@js-joda/core';
+import { pickDate } from '@fern/core/time/pickers';
+import { DateTimeDialogs } from '@fern/fern/ui/dateTimeDialogs';
 import { AppLockGate } from './AppLockGate';
 import { AppLockedScreen } from './AppLockedScreen';
 import { unlockApp, useAppLock } from './appLock';
@@ -75,6 +78,29 @@ describe('AppLockGate', () => {
 
     await mountGate();
     expect(useAppLock.getState().locked).toBe(true);
+  });
+
+  it('hides an open date / time dialog while locked; it comes back after unlocking (root layout: inside the gate)', async () => {
+    // the dialog host sat outside the gate: its dialog stayed usable over the lock screen
+    const dialogs = () => renderer!.root.findAll((n) => n.type === ('DatePickerDialog' as never));
+    await act(async () => {
+      renderer = create(
+        <AppLockGate>
+          <DateTimeDialogs />
+        </AppLockGate>,
+      );
+    });
+    let picked!: Promise<LocalDate | null>;
+    await act(async () => {
+      picked = pickDate({ initial: LocalDate.of(2026, 1, 1) });
+    });
+    expect(dialogs()).toHaveLength(1);
+    await act(async () => useAppLock.setState({ locked: true }));
+    expect(dialogs()).toHaveLength(0);
+    await act(async () => unlockApp());
+    expect(dialogs()).toHaveLength(1);
+    await act(async () => dialogs()[0]!.props.onDismissRequest());
+    expect(await picked).toBeNull();
   });
 
   it('stays unlocked when the lock is off', async () => {

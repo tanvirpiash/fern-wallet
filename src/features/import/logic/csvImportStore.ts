@@ -12,6 +12,7 @@ import { fileDayMonthOrder } from './csvDates';
 import { importMappedCsv } from './csvImporter';
 import { discardPickedCopy } from '@fern/core/files';
 import { readFileBytes, textLines } from './importFile';
+import { actionFailed } from '@fern/core/failures';
 
 export type CsvImportStatus =
   | { readonly _tag: 'Idle' }
@@ -116,7 +117,8 @@ export async function continueImport(): Promise<void> {
       useCsvImport.setState({ status: { _tag: 'Processing', percent: Math.round(progressPercent * 100) } }),
     );
   } catch (e) {
-    console.error('[csv] import failed', e);
+    // shown, not only logged: the empty result alone read like an empty file
+    actionFailed('CSV import')(e);
     importResult = EMPTY_IMPORT_RESULT;
   }
   useCsvImport.setState({ status: { _tag: 'Result', importResult } });

@@ -233,7 +233,6 @@ describe('report period boundaries', () => {
     const list = await filterReportTransactions({
       filter,
       baseCurrency: 'USD',
-      accounts: [account],
       unspecifiedCategoryId: 'unspecified',
       range,
     });
@@ -285,7 +284,6 @@ describe('report period boundaries', () => {
           ],
         },
         baseCurrency: 'USD',
-        accounts: [account],
         unspecifiedCategoryId: 'unspecified',
         range: march,
       },

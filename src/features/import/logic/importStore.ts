@@ -22,9 +22,15 @@ export interface NamedItem {
   readonly name: string;
 }
 
+/** An account as the importer matches it: by name, ignoring case, and by currency when the CSV has one. */
+export interface ImportAccount extends NamedItem {
+  /** as stored (null = the base currency) */
+  readonly currency: string | null;
+}
+
 /** The accounts (not deleted), by order number. */
-export async function loadAccounts(db: Db): Promise<NamedItem[]> {
-  return (await findAllAccounts(false, db)).map((it) => ({ id: it.id, name: it.name }));
+export async function loadAccounts(db: Db): Promise<ImportAccount[]> {
+  return (await findAllAccounts(false, db)).map((it) => ({ id: it.id, name: it.name, currency: it.currency }));
 }
 
 /** The valid categories (`CategoryRepository.findAll`), by order number. */
@@ -107,16 +113,18 @@ export async function createCategory(data: NewCategory, db: Db): Promise<NamedIt
 }
 
 /**
- * Saves imported transactions like the Kotlin importers (legacy transaction → entity → domain → repository): one the
- * domain rejects (e.g. a transfer to the same account) is skipped silently. `isValidAccount`: the accounts the
- * domain accepts, read once for all of them (the import created its accounts before).
+ * The row an imported transaction is stored as, like the Kotlin importers (legacy transaction → entity → domain →
+ * repository); null when the domain rejects it (e.g. a transfer to the same account, or without a destination).
+ * `isValidAccount`: the accounts the domain accepts, read once for all of them (the import created its accounts before).
  */
-export async function saveTransactions(
-  transactions: readonly ImportedTransaction[],
+export function transactionRow(
+  transaction: ImportedTransaction,
   isValidAccount: (id: string) => boolean,
-  db: Db,
-): Promise<void> {
-  const rows = transactions.flatMap((it) => toRepositoryForm(transactionOf(it), isValidAccount) ?? []);
+): Transaction | null {
+  return toRepositoryForm(transactionOf(transaction), isValidAccount);
+}
+
+export async function saveTransactions(rows: readonly Transaction[], db: Db): Promise<void> {
   if (rows.length > 0) await saveTransactionRows(rows, db);
 }
 

@@ -11,6 +11,7 @@ import { SETTINGS_TABLE } from '@fern/features/settings/data/settings';
 import { getBaseCurrency } from '@fern/features/settings/logic/currency';
 import { createAccount, startMain } from '../logic/mainActions';
 import { onMainBackPressed, selectMainTab, useMainTab, type MainTab } from './useMainTab';
+import { runAction } from '@fern/core/failures';
 
 const logFailure =
   (what: string) =>
@@ -45,6 +46,6 @@ export function useMainScreen() {
     setAddMenuVisible,
     accountSheetVisible,
     setAccountSheetVisible,
-    createAccount: (data: CreateAccountData) => void createAccount(data).catch(logFailure('create account')),
+    createAccount: (data: CreateAccountData) => runAction('main create account', createAccount(data)),
   };
 }

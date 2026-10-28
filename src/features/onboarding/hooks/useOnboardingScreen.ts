@@ -45,6 +45,7 @@ import {
 } from '../logic/onboardingFlow';
 import { type CurrencyInfo, currencyInfo, defaultCurrency } from '@fern/core/money/currency';
 import { findFirst as findSettings } from '@fern/features/settings/data/settings';
+import { actionFailed, runAction } from '@fern/core/failures';
 
 const SPLASH_MS = 1000;
 
@@ -71,7 +72,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /**
  * One step action at a time: a double tap on Skip / Finish / a currency ran the step twice (Cash + Bank or the
- * default categories created twice). Taps while one runs are ignored; failures are logged.
+ * default categories created twice). Taps while one runs are ignored; failures are logged and shown.
  */
 function useStepAction(): (what: string, action: () => Promise<void>) => void {
   const running = useRef(false);
@@ -79,7 +80,7 @@ function useStepAction(): (what: string, action: () => Promise<void>) => void {
     if (running.current) return;
     running.current = true;
     action()
-      .catch(logFailure(what))
+      .catch(actionFailed(`onboarding ${what}`))
       .finally(() => {
         running.current = false;
       });
@@ -157,7 +158,7 @@ export function useOnboardingScreen() {
       useOnboardingFlow.setState({ isLogin: false });
       void start().catch(logFailure('start'));
       setOnboardingStep(OnboardingStep.LOGIN);
-    })().catch(logFailure('logout'));
+    })().catch(actionFailed('onboarding logout'));
   };
 
   /** `true` = handled (Kotlin `nav.onBackPressed[screen]`). */
@@ -208,9 +209,9 @@ export function useOnboardingScreen() {
     startFresh: () => setFreshSetupStep(OnboardingStep.CURRENCY),
     setBaseCurrency: (baseCurrency: CurrencyInfo) => stepAction('set currency', () => setBaseCurrency(baseCurrency)),
 
-    createAccount: (data: CreateAccountData) => void createAccount(data).catch(logFailure('create account')),
+    createAccount: (data: CreateAccountData) => runAction('onboarding create account', createAccount(data)),
     editAccount: (account: Account, newBalance: number) =>
-      void editAccount(account, newBalance).catch(logFailure('edit account')),
+      runAction('onboarding edit account', editAccount(account, newBalance)),
     onAddAccountsDone: () => stepAction('accounts done', routeToCategories),
     onAddAccountsSkip: () =>
       stepAction('accounts skip', async () => {
@@ -218,8 +219,8 @@ export function useOnboardingScreen() {
         await preloadAccounts();
       }),
 
-    createCategory: (data: CreateCategoryData) => void createCategory(data).catch(logFailure('create category')),
-    editCategory: (updatedCategory: Category) => void editCategory(updatedCategory).catch(logFailure('edit category')),
+    createCategory: (data: CreateCategoryData) => runAction('onboarding create category', createCategory(data)),
+    editCategory: (updatedCategory: Category) => runAction('onboarding edit category', editCategory(updatedCategory)),
     onAddCategoriesDone: () => stepAction('categories done', () => finish(baseCurrencyCode())),
     onAddCategoriesSkip: () =>
       stepAction('categories skip', async () => {

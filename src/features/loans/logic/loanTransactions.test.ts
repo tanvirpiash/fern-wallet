@@ -247,7 +247,7 @@ describe.each([SET, NO_LOAN_CATEGORY])('loan transactions (Kotlin LoanTransactio
     expect(await record(cases)).toMatchSnapshot();
   });
 
-  it('updateAssociatedLoanData of every (edited) transaction, with the start / end callbacks', async () => {
+  it('updateAssociatedLoanData of every (edited) transaction', async () => {
     await seed(set);
     // the loan transactions and one settled / one planned other transaction (the equivalence run covered every row)
     const rows = (await findAllTransactionRows()).filter((it) =>
@@ -264,16 +264,8 @@ describe.each([SET, NO_LOAN_CATEGORY])('loan transactions (Kotlin LoanTransactio
       ];
       for (const [index, t] of variants.entries()) {
         for (const accountsChanged of [true, false]) {
-          cases[`${it.id} variant ${index} ${accountsChanged}`] = async () => {
-            const log: string[] = [];
-            await sync.updateAssociatedLoanData(
-              t,
-              () => log.push('start'),
-              () => log.push('end'),
-              accountsChanged,
-            );
-            return log.length > 0 ? log.join(',') : undefined;
-          };
+          cases[`${it.id} variant ${index} ${accountsChanged}`] = () =>
+            sync.updateAssociatedLoanData(t, accountsChanged);
         }
       }
     }

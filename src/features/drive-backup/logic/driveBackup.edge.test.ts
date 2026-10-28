@@ -112,6 +112,32 @@ describe('Drive backup edge cases', () => {
     expect(workDir().list()).toEqual([]);
   });
 
+  it('the backup list and pruning see the backups on every page of the Drive list', async () => {
+    // Drive pages its list (5 per page here): only the first page was read, so the oldest were never deleted
+    driveFiles = Array.from({ length: MAX_BACKUPS + 3 }, (_, i) => ({
+      id: `b${i}`,
+      name: `FernWalletBackup_${i}.zip`,
+      createdTime: `2024-01-${String(20 - i).padStart(2, '0')}T00:00:00Z`,
+    }));
+    override = (c) => {
+      const url = new URL(c.url);
+      if (url.pathname !== '/drive/v3/files' || c.method !== 'GET') return null;
+      const start = Number(url.searchParams.get('pageToken') ?? '0');
+      const next = start + 5 < driveFiles.length ? String(start + 5) : undefined;
+      return json({ files: driveFiles.slice(start, start + 5), nextPageToken: next });
+    };
+    const listed = await listBackups();
+    expect(listed.ok && listed.value.map((it) => it.id)).toEqual(driveFiles.map((it) => it.id));
+
+    calls = [];
+    expect((await backup()).ok).toBe(true);
+    expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.url.split('/').pop())).toEqual([
+      `b${MAX_BACKUPS}`,
+      `b${MAX_BACKUPS + 1}`,
+      `b${MAX_BACKUPS + 2}`,
+    ]);
+  });
+
   it('pruning: 0 backups deletes nothing; a failing list or delete does not fail the backup', async () => {
     expect((await backup()).ok).toBe(true);
     expect(calls.filter((c) => c.method === 'DELETE')).toEqual([]);

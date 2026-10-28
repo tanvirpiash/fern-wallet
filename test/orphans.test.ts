@@ -174,7 +174,7 @@ async function loadEveryScreen(): Promise<void> {
     period: TimePeriod({ fromToRange: range }),
     accounts,
   };
-  await buildReport({ filter, baseCurrency: 'USD', accounts, unspecifiedCategoryId: 'unspecified', range });
+  await buildReport({ filter, baseCurrency: 'USD', unspecifiedCategoryId: 'unspecified', range });
   await searchTransactions('', 'USD');
   await exportCsv();
   await generateBackupJson();
@@ -315,7 +315,7 @@ describe('balances after deleting an account with transfers', () => {
     expect(await queryAll('SELECT accountId FROM transactions WHERE loanId = :id', { id: LOAN })).toEqual([
       { accountId: USD_ACCOUNT },
     ]);
-    expect(await removeLoan((await loadLoanDetails(LOAN)).loan!)).toBe(true);
+    await removeLoan((await loadLoanDetails(LOAN)).loan!);
     expect(await queryAll('SELECT id FROM loan_records')).toEqual([]);
   });
 

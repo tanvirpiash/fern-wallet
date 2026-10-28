@@ -128,6 +128,47 @@ describe('CSV importer', () => {
     });
   });
 
+  it('a transfer the repository rules reject (same account, no destination) fails its row, not counted as imported', async () => {
+    // they were dropped on save but reported as imported ("3 imported, 0 failed", 1 stored)
+    const csv = [
+      'Date,Title,Category,Account,Amount,Type,Transfer Amount,To Account,Description,Due Date',
+      '15/01/2023 14:30,Coffee,Food,Cash,3.50,EXPENSE,,,,',
+      '16/01/2023 09:00,Move,,Cash,,TRANSFER,50.00,Cash,,',
+      '17/01/2023 09:00,Move2,,Cash,,TRANSFER,20.00,,,',
+    ].join('\n');
+    const type = ImportType.ORIGINAL_APP;
+
+    const result = await importSourceCsv(csv, sourceMapping(type, csv.split('\n')[0] ?? null), noProgress);
+
+    expect(result.transactionsImported).toBe(1);
+    expect(result.failedRows.map((it) => it.index)).toEqual([3, 4]);
+    expect(await queryAll('SELECT title FROM transactions')).toEqual([{ title: 'Coffee' }]);
+  });
+
+  it("a row's currency picks the account of that name in that currency; another currency gets its own account", async () => {
+    // the wallet's "Cash" is USD: merged by name alone, 100 EUR became 100 USD
+    const csv = [
+      'Date,Title,Category,Account,Amount,Currency,Type,Transfer Amount,Transfer Currency,To Account,Receive Amount,Receive Currency,Description,Due Date,ID',
+      '2023-01-15 14:30:00,Euros,Food,cash,100,EUR,EXPENSE,,,,,,,,',
+      '2023-01-16 14:30:00,Dollars,Food,Cash,5,USD,EXPENSE,,,,,,,,',
+      '2023-01-17 14:30:00,Euros again,Food,CASH,7,EUR,EXPENSE,,,,,,,,',
+    ].join('\n');
+    const type = ImportType.ORIGINAL_APP;
+
+    const result = await importSourceCsv(csv, sourceMapping(type, csv.split('\n')[0] ?? null), noProgress);
+
+    expect(result.accountsImported).toBe(1);
+    expect(
+      await queryAll(
+        'SELECT t.title, t.amount, a.name, a.currency FROM transactions t JOIN accounts a ON a.id = t.accountId ORDER BY t.dateTime',
+      ),
+    ).toEqual([
+      { title: 'Euros', amount: 100, name: 'cash', currency: 'EUR' },
+      { title: 'Dollars', amount: 5, name: 'Cash', currency: 'USD' },
+      { title: 'Euros again', amount: 7, name: 'cash', currency: 'EUR' },
+    ]);
+  });
+
   describe('imports a manually mapped CSV like the old CSVImporterV2', () => {
     it.each(Object.keys(MAPPED_CASES))('manual.csv mapped %s', async (name) => {
       // given
@@ -151,8 +192,9 @@ describe('CSV importer', () => {
   it('app exports list the rows that failed (Kotlin never did)', async () => {
     const csv = readCsvResource('original-app-v1.csv');
     const result = await importSourceCsv(csv, sourceMapping(ImportType.ORIGINAL_APP, csv.split('\n')[0]!), noProgress);
-    expect(result.rowsFound - result.transactionsImported).toBe(3);
-    expect(result.failedRows.map((it) => it.index)).toEqual([6, 7, 11]);
+    expect(result.rowsFound - result.transactionsImported).toBe(4);
+    // 10: a transfer to the same account (bank = Bank), which the repository rules don't store
+    expect(result.failedRows.map((it) => it.index)).toEqual([6, 7, 10, 11]);
   });
 
   it('a Fern CSV keeps its transaction ids; importing it again skips those rows as duplicates', async () => {
@@ -246,9 +288,14 @@ describe('CSV importer', () => {
       );
     });
 
-    it('a CSV that fails to parse imports nothing', async () => {
+    it('a CSV that fails to parse fails the import (the screen says so) and imports nothing', async () => {
       const uri = tempFile('broken.csv', 'Date,Type\n"unterminated,Expense\n');
-      expect(await importCsvFile(uri, ImportType.KTW_MONEY_MANAGER, noProgress)).toEqual(EMPTY_IMPORT_RESULT);
+      await expect(importCsvFile(uri, ImportType.KTW_MONEY_MANAGER, noProgress)).rejects.toThrow();
+      expect(await queryAll('SELECT id FROM transactions')).toEqual([]);
+    });
+
+    it('a file that is not a valid backup fails the import (it read as "0 imported")', async () => {
+      await expect(importFile(tempFile('notes.txt', 'hello'), ImportType.ORIGINAL_APP, noProgress)).rejects.toThrow();
     });
 
     it('any other file is a backup (zip)', async () => {

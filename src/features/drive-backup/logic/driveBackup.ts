@@ -7,7 +7,7 @@ import { DateTimeFormatter, Instant } from '@js-joda/core';
 import { Directory, File, Paths } from 'expo-file-system';
 import { nowInstant, nowLocal } from '@fern/core/time/clock';
 import { t } from '@fern/core/i18n';
-import { exportBackup, importBackupOrThrow } from '@fern/features/backup/logic/backup';
+import { exportBackup, importBackup } from '@fern/features/backup/logic/backup';
 import { BackupFormatError } from '@fern/features/backup/logic/backupFormat';
 import type { ImportResult } from '@fern/features/backup/logic/importResult';
 import { cancelDriveAutoBackup, scheduleDriveAutoBackup } from '../background/autoBackupTask';
@@ -238,7 +238,7 @@ export function restore(backupId: string): Promise<DriveResult<ImportResult>> {
       try {
         await withAccessToken((token) => driveApi.download(token, backupId, file));
         try {
-          return await importBackupOrThrow(file.uri);
+          return await importBackup(file.uri);
         } catch (e) {
           // not "restored 0 transactions": the file is damaged or isn't a backup (nothing was imported)
           if (e instanceof BackupFormatError) throw new Error(t('drive_backup_invalid_file'), { cause: e });

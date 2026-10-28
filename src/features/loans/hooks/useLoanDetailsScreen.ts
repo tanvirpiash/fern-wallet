@@ -168,11 +168,8 @@ export function useLoanDetailsScreen(loanId: string) {
     showDeleteModal: setDeleteModalVisible,
     deleteLoan: () => {
       if (loan != null) {
-        launch(
-          holdBack(removeLoan(loan)).then((deleted) => {
-            if (deleted) router.back(); // close screen
-          }),
-        );
+        // closes the screen once deleted; a failure keeps it open and says so
+        launch(holdBack(removeLoan(loan)).then(() => router.back()));
       }
       setDeleteModalVisible(false);
     },

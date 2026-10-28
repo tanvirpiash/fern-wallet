@@ -36,6 +36,7 @@ import {
 } from '../logic/report';
 import { type ReportFilter, validate } from '../logic/reportFilter';
 import type { TransactionItem } from '@fern/features/transactions/logic/transactionItem';
+import { actionFailed } from '@fern/core/failures';
 
 /** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
 export const SHOW_ACCOUNT_COLORS_SETTINGS: readonly string[] = ['feature_show_account_color'];
@@ -164,7 +165,6 @@ export function useReportScreen() {
       return buildReport({
         filter: f,
         baseCurrency: baseCurrency!,
-        accounts: f.accounts,
         unspecifiedCategoryId: unspecified.id,
         range: f.period != null ? toRange(f.period, startDayOfMonth) : null,
       });
@@ -180,7 +180,8 @@ export function useReportScreen() {
     totals != null ? reportIncomeExpenses(totals, transfersAsIncExp) : { income: 0, expenses: 0 };
   const accounts = report?.accounts ?? allAccounts ?? [];
 
-  const logFailure = (action: string) => (e: unknown) => console.error(`[report] ${action} failed`, e);
+  // a failed user action: logged and shown ("That didn't work")
+  const logFailure = (action: string) => actionFailed(`report ${action}`);
 
   return {
     baseCurrency: baseCurrency ?? '',
@@ -241,11 +242,7 @@ export function useReportScreen() {
       const file = await createFile(`FernWalletReport-${fileTimestampNow()}.csv`, 'application/csv');
       if (file == null) return;
       setExporting(true);
-      await writeReport(
-        file,
-        { filter, baseCurrency, accounts, unspecifiedCategoryId: unspecified.id },
-        startDayOfMonth,
-      );
+      await writeReport(file, { filter, baseCurrency, unspecifiedCategoryId: unspecified.id }, startDayOfMonth);
       setExporting(false);
     },
     payOrGet: (trn: TransactionItem) => void payOrSkipPlanned(trn, false).catch(logFailure('pay')),

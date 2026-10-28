@@ -1220,7 +1220,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
 }
 `;
 
-exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category > updateAssociatedLoanData of every (edited) transaction, with the start / end callbacks 1`] = `
+exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category > updateAssociatedLoanData of every (edited) transaction 1`] = `
 {
   "d1 variant 2 false": {
     "changes": {
@@ -1233,7 +1233,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "d1 variant 2 true": {
     "changes": {
@@ -1258,7 +1257,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "d1 variant 3 false": {
     "changes": {
@@ -1271,7 +1269,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "d1 variant 3 true": {
     "changes": {
@@ -1284,15 +1281,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
-  },
-  "d1 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "d1 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "lt1 variant 0 false": {
     "changes": {
@@ -1305,7 +1293,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt1 variant 0 true": {
     "changes": {
@@ -1318,7 +1305,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt1 variant 1 false": {
     "changes": {
@@ -1331,7 +1317,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt1 variant 1 true": {
     "changes": {
@@ -1352,15 +1337,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
-  },
-  "lt1 variant 2 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "lt1 variant 2 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "lt1 variant 3 false": {
     "changes": {
@@ -1373,7 +1349,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt1 variant 3 true": {
     "changes": {
@@ -1386,15 +1361,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
-  },
-  "lt1 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "lt1 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "lt2 variant 0 false": {
     "changes": {
@@ -1407,7 +1373,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 0 true": {
     "changes": {
@@ -1420,7 +1385,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 1 false": {
     "changes": {
@@ -1433,7 +1397,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 1 true": {
     "changes": {
@@ -1446,7 +1409,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 2 false": {
     "changes": {
@@ -1459,7 +1421,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 2 true": {
     "changes": {
@@ -1484,7 +1445,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 3 false": {
     "changes": {
@@ -1497,7 +1457,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 3 true": {
     "changes": {
@@ -1510,15 +1469,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
-  },
-  "lt2 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "lt2 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "lt4 variant 0 false": {
     "changes": {
@@ -1531,7 +1481,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 0 true": {
     "changes": {
@@ -1544,7 +1493,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 1 false": {
     "changes": {
@@ -1557,7 +1505,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 1 true": {
     "changes": {
@@ -1578,7 +1525,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 2 false": {
     "changes": {
@@ -1591,7 +1537,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 2 true": {
     "changes": {
@@ -1616,7 +1561,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 3 false": {
     "changes": {
@@ -1629,7 +1573,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 3 true": {
     "changes": {
@@ -1642,15 +1585,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
-  },
-  "lt4 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "lt4 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "s1 variant 2 false": {
     "changes": {
@@ -1663,7 +1597,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "s1 variant 2 true": {
     "changes": {
@@ -1676,7 +1609,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "s1 variant 3 false": {
     "changes": {
@@ -1689,7 +1621,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
   },
   "s1 variant 3 true": {
     "changes": {
@@ -1702,15 +1633,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — no loan category >
         ],
       },
     },
-    "value": "start,end",
-  },
-  "s1 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "s1 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
 }
 `;
@@ -2701,7 +2623,7 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
 }
 `;
 
-exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans > updateAssociatedLoanData of every (edited) transaction, with the start / end callbacks 1`] = `
+exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans > updateAssociatedLoanData of every (edited) transaction 1`] = `
 {
   "d1 variant 2 false": {
     "changes": {
@@ -2714,7 +2636,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "d1 variant 2 true": {
     "changes": {
@@ -2739,7 +2660,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "d1 variant 3 false": {
     "changes": {
@@ -2752,7 +2672,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "d1 variant 3 true": {
     "changes": {
@@ -2765,15 +2684,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
-  },
-  "d1 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "d1 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "lt1 variant 0 false": {
     "changes": {
@@ -2786,7 +2696,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt1 variant 0 true": {
     "changes": {
@@ -2799,7 +2708,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt1 variant 1 false": {
     "changes": {
@@ -2812,7 +2720,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt1 variant 1 true": {
     "changes": {
@@ -2833,15 +2740,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
-  },
-  "lt1 variant 2 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "lt1 variant 2 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "lt1 variant 3 false": {
     "changes": {
@@ -2854,7 +2752,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt1 variant 3 true": {
     "changes": {
@@ -2867,15 +2764,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
-  },
-  "lt1 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "lt1 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "lt2 variant 0 false": {
     "changes": {
@@ -2888,7 +2776,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 0 true": {
     "changes": {
@@ -2901,7 +2788,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 1 false": {
     "changes": {
@@ -2914,7 +2800,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 1 true": {
     "changes": {
@@ -2927,7 +2812,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 2 false": {
     "changes": {
@@ -2940,7 +2824,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 2 true": {
     "changes": {
@@ -2965,7 +2848,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 3 false": {
     "changes": {
@@ -2978,7 +2860,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt2 variant 3 true": {
     "changes": {
@@ -2991,15 +2872,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
-  },
-  "lt2 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "lt2 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "lt4 variant 0 false": {
     "changes": {
@@ -3012,7 +2884,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 0 true": {
     "changes": {
@@ -3025,7 +2896,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 1 false": {
     "changes": {
@@ -3038,7 +2908,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 1 true": {
     "changes": {
@@ -3059,7 +2928,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 2 false": {
     "changes": {
@@ -3072,7 +2940,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 2 true": {
     "changes": {
@@ -3097,7 +2964,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 3 false": {
     "changes": {
@@ -3110,7 +2976,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "lt4 variant 3 true": {
     "changes": {
@@ -3123,15 +2988,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
-  },
-  "lt4 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "lt4 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
   "s1 variant 2 false": {
     "changes": {
@@ -3144,7 +3000,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "s1 variant 2 true": {
     "changes": {
@@ -3157,7 +3012,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "s1 variant 3 false": {
     "changes": {
@@ -3170,7 +3024,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
   },
   "s1 variant 3 true": {
     "changes": {
@@ -3183,15 +3036,6 @@ exports[`loan transactions (Kotlin LoanTransactionsLogic) — planned and loans 
         ],
       },
     },
-    "value": "start,end",
-  },
-  "s1 variant 4 false": {
-    "changes": {},
-    "value": "start,end",
-  },
-  "s1 variant 4 true": {
-    "changes": {},
-    "value": "start,end",
   },
 }
 `;

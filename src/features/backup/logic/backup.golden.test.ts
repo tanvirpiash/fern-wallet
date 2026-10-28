@@ -42,10 +42,14 @@ function zipEntry(bytes: Uint8Array): Uint8Array {
   return entries[names[0]!]!;
 }
 
+/** The import's result (or that it was rejected: not a valid backup), its progress steps and every row afterwards. */
 async function importFile(name: string, bytes: Uint8Array) {
   const progress: number[] = [];
-  const result = await importBackup(tempFile(name, bytes), (p) => void progress.push(p));
-  return { result: { ...result, failedRows: [...result.failedRows] }, progress, ...(snapshot() as object) };
+  const outcome = await importBackup(tempFile(name, bytes), (p) => void progress.push(p)).then(
+    (result) => ({ result: { ...result, failedRows: [...result.failedRows] } }),
+    () => ({ rejected: true }),
+  );
+  return { ...outcome, progress, ...(snapshot() as object) };
 }
 
 describe('backup golden files', () => {

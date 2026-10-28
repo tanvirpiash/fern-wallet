@@ -145,22 +145,37 @@ export async function accountEmail(accessToken: string): Promise<string | null> 
   return optionalString(user?.emailAddress);
 }
 
+/**
+ * Every file in the app data folder, newest first: page after page while Drive returns a `nextPageToken` (a page may
+ * hold fewer files than asked for before the end; reading only the first one missed backups for restore and for the
+ * "keep the latest 10" cleanup).
+ * @see https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list
+ */
 export async function listFiles(accessToken: string): Promise<DriveFileDto[]> {
-  const body = await send(
-    {
-      method: 'GET',
-      url: withQuery(`${DRIVE_API}/files`, [
-        ['spaces', APP_DATA_FOLDER],
-        ['fields', `files(${FILE_FIELDS})`],
-        ['orderBy', 'createdTime desc'],
-        ['pageSize', MAX_PAGE_SIZE],
-      ]),
-      accessToken,
-    },
-    json,
-  );
-  const files = body.files;
-  return Array.isArray(files) ? files.map(toFileDto) : [];
+  const all: DriveFileDto[] = [];
+  let pageToken: string | null = null;
+  do {
+    const body = await send(
+      {
+        method: 'GET',
+        url: withQuery(`${DRIVE_API}/files`, [
+          ['spaces', APP_DATA_FOLDER],
+          ['fields', `nextPageToken,files(${FILE_FIELDS})`],
+          ['orderBy', 'createdTime desc'],
+          ['pageSize', MAX_PAGE_SIZE],
+          ...(pageToken != null ? ([['pageToken', pageToken]] as const) : []),
+        ]),
+        accessToken,
+      },
+      json,
+    );
+    const files = body.files;
+    if (Array.isArray(files)) all.push(...files.map(toFileDto));
+    const next = optionalString(body.nextPageToken);
+    // a token Drive repeats would loop forever
+    pageToken = next != null && next !== '' && next !== pageToken ? next : null;
+  } while (pageToken != null);
+  return all;
 }
 
 /** The multipart/related upload body: JSON metadata part, then the zip bytes. */

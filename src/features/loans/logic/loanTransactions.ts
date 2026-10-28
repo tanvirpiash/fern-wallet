@@ -18,7 +18,7 @@
  */
 import * as Crypto from 'expo-crypto';
 import type { Instant } from '@js-joda/core';
-import { appDb, type Db, transaction } from '@fern/core/db/database';
+import { appDb, type Db } from '@fern/core/db/database';
 import { decimalPlaces } from '@fern/core/money/currency';
 import { Money } from '@fern/core/money/decimal';
 import { nowInstant, toUTC } from '@fern/core/time/clock';
@@ -353,34 +353,19 @@ export async function recalculateLoanRecords(
  * Kotlin `updateAssociatedLoan`: an edited loan transaction updates its loan (amount, name = the title if set, type
  * from income / expense, account) and, when the accounts changed, the records' converted amounts.
  */
-async function updateAssociatedLoan(
-  t: Transaction,
-  onBackgroundProcessingStart: () => void,
-  onBackgroundProcessingEnd: () => void,
-  accountsChanged: boolean,
-): Promise<void> {
-  const loanId = t.loanId;
-  if (loanId != null) {
-    onBackgroundProcessingStart();
-    const loan = await loans.findById(loanId);
-    if (loan != null) {
-      const newLoanRecords = accountsChanged
-        ? await calculateLoanRecords(loan.accountId, t.accountId, loanId, appDb)
-        : null;
-      const modifiedLoan: Loan = {
-        ...loan,
-        amount: t.amount,
-        name: t.title == null || t.title === '' ? loan.name : t.title,
-        type: t.type === TransactionType.INCOME ? LoanType.BORROW : LoanType.LEND,
-        accountId: t.accountId,
-      };
-      await transaction(async (tx) => {
-        if (newLoanRecords != null) await loanRecords.saveMany(newLoanRecords, tx);
-        await loans.save(modifiedLoan, tx);
-      });
-    }
-  }
-  onBackgroundProcessingEnd();
+async function updateAssociatedLoan(t: Transaction, loanId: string, accountsChanged: boolean, db: Db): Promise<void> {
+  const loan = await loans.findById(loanId, db);
+  if (loan == null) return;
+  const newLoanRecords = accountsChanged ? await calculateLoanRecords(loan.accountId, t.accountId, loanId, db) : null;
+  const modifiedLoan: Loan = {
+    ...loan,
+    amount: t.amount,
+    name: t.title == null || t.title === '' ? loan.name : t.title,
+    type: t.type === TransactionType.INCOME ? LoanType.BORROW : LoanType.LEND,
+    accountId: t.accountId,
+  };
+  if (newLoanRecords != null) await loanRecords.saveMany(newLoanRecords, db);
+  await loans.save(modifiedLoan, db);
 }
 
 // ---------------------------------------------------------------- loan records (Kotlin LTLoanRecordMapper)
@@ -479,58 +464,52 @@ export function deleteAssociatedLoanRecordTransaction(loanRecordId: string, db: 
  * Kotlin `updateAssociatedLoanRecord`: an edited record transaction updates its record (amount, note = title, date,
  * account, converted amount).
  */
-async function updateAssociatedLoanRecord(
-  t: Transaction,
-  onBackgroundProcessingStart: () => void,
-  onBackgroundProcessingEnd: () => void,
-): Promise<void> {
-  const loanId = t.loanId;
-  const loanRecordId = t.loanRecordId;
-  if (loanId == null || loanRecordId == null) return;
-
-  onBackgroundProcessingStart();
-  const loanRecord = await loanRecords.findById(loanRecordId);
-  const loan = loanRecord != null ? await loans.findById(loanId) : null;
-  if (loanRecord != null && loan != null) {
-    const convertedAmount = await computeConvertedAmount(
-      loanRecord.accountId,
-      loanRecord.convertedAmount,
-      loanRecord.amount,
-      t.accountId,
-      t.amount,
-      loan.accountId,
-      await fetchAccounts(),
-    );
-    await loanRecords.save({
+async function updateAssociatedLoanRecord(t: Transaction, loanId: string, loanRecordId: string, db: Db): Promise<void> {
+  const loanRecord = await loanRecords.findById(loanRecordId, db);
+  const loan = loanRecord != null ? await loans.findById(loanId, db) : null;
+  if (loanRecord == null || loan == null) return;
+  const convertedAmount = await computeConvertedAmount(
+    loanRecord.accountId,
+    loanRecord.convertedAmount,
+    loanRecord.amount,
+    t.accountId,
+    t.amount,
+    loan.accountId,
+    await fetchAccounts(db),
+    false,
+    db,
+  );
+  await loanRecords.save(
+    {
       ...loanRecord,
       amount: t.amount,
       note: t.title,
       dateTime: t.dateTime ?? loanRecord.dateTime,
       accountId: t.accountId,
       convertedAmount,
-    });
-  }
-  onBackgroundProcessingEnd();
+    },
+    db,
+  );
 }
 
 // ---------------------------------------------------------------- edited transactions (Kotlin LoanTransactionsLogic)
 
 /**
- * Kotlin `updateAssociatedLoanData(transaction, onStart, onEnd, accountsChanged)`: re-syncs the transaction's loan (a
- * loan transaction) or loan record (a record transaction) with the edited transaction; `onStart` / `onEnd` bracket
- * the recalculation.
+ * Kotlin `updateAssociatedLoanData(transaction, accountsChanged)`: re-syncs the transaction's loan (a loan
+ * transaction) or loan record (a record transaction) with the edited transaction, in one database transaction (on
+ * `db`: the transaction's save joins it, `saveEditedTransaction`).
  */
 export async function updateAssociatedLoanData(
   t: Transaction | null,
-  onBackgroundProcessingStart: () => void = () => {},
-  onBackgroundProcessingEnd: () => void = () => {},
   accountsChanged: boolean = true,
+  db: Db = appDb,
 ): Promise<void> {
-  if (t == null) return;
-
-  if (t.loanId != null && t.loanRecordId == null) {
-    await updateAssociatedLoan(t, onBackgroundProcessingStart, onBackgroundProcessingEnd, accountsChanged);
-  } else if (t.loanId != null && t.loanRecordId != null) {
-    await updateAssociatedLoanRecord(t, onBackgroundProcessingStart, onBackgroundProcessingEnd);
-  }
+  const loanId = t?.loanId ?? null;
+  if (t == null || loanId == null) return;
+  const loanRecordId = t.loanRecordId;
+  await db.transaction((tx) =>
+    loanRecordId == null
+      ? updateAssociatedLoan(t, loanId, accountsChanged, tx)
+      : updateAssociatedLoanRecord(t, loanId, loanRecordId, tx),
+  );
 }

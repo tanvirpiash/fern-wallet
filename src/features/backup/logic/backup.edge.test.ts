@@ -20,7 +20,7 @@ import {
   utf16be,
   uuid,
 } from '../../../../test/backupGolden';
-import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../../test/db/inMemoryDb';
+import { closeInMemoryDatabase, openInMemoryDatabase, simulateNativeCalls } from '../../../../test/db/inMemoryDb';
 import { createBackupZip, exportBackup, generateBackupJson, importBackup } from './backup';
 import { encodeUtf16 } from './textEncoding';
 
@@ -56,14 +56,14 @@ describe('backup import edge cases', () => {
   });
   afterEach(() => closeInMemoryDatabase());
 
-  it('a truncated zip or a zip with truncated JSON imports nothing and changes nothing', async () => {
+  it('a truncated zip or a zip with truncated JSON is rejected and changes nothing', async () => {
     await seedExisting();
     const before = snapshot();
     const zip = zipSync({ 'data1.json': encodeUtf16(backupJson()) });
-    expect(await importBackup(tempFile('cut.zip', zip.subarray(0, Math.floor(zip.length / 2))))).toEqual(EMPTY);
+    await expect(importBackup(tempFile('cut.zip', zip.subarray(0, Math.floor(zip.length / 2))))).rejects.toThrow();
     const text = encodeUtf16(backupJson());
     const cutJson = zipSync({ 'data1.json': text.subarray(0, Math.floor(text.length / 2)) });
-    expect(await importBackup(tempFile('cut-json.zip', cutJson))).toEqual(EMPTY);
+    await expect(importBackup(tempFile('cut-json.zip', cutJson))).rejects.toThrow();
     expect(snapshot()).toEqual(before);
   });
 
@@ -118,13 +118,37 @@ describe('backup import edge cases', () => {
     await seedExisting();
     const before = snapshot();
     // a loan amount that isn't a number is read as NaN (lenient), which the NOT NULL column refuses
-    const result = await importText(
-      'bad-loan.json',
-      backupJson((d) => {
-        d.loans = [{ name: 'L', amount: 'abc', type: 'LEND', id: uuid('9', 1) }];
-      }),
-    );
-    expect(result).toEqual(EMPTY);
+    await expect(
+      importText(
+        'bad-loan.json',
+        backupJson((d) => {
+          d.loans = [{ name: 'L', amount: 'abc', type: 'LEND', id: uuid('9', 1) }];
+        }),
+      ),
+    ).rejects.toThrow();
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('a failure while writing leaves the data as it was, also with many rows of other tables (device timing)', async () => {
+    // the loan failed while its records were still being written in chunks: the chunks after ROLLBACK were committed
+    await seedExisting();
+    const before = snapshot();
+    simulateNativeCalls();
+    await expect(
+      importText(
+        'bad-loan-records.json',
+        backupJson((d) => {
+          d.loans = [{ name: 'L', amount: 'abc', type: 'LEND', id: uuid('9', 1) }];
+          d.loanRecords = Array.from({ length: 500 }, (_, i) => ({
+            loanId: uuid('9', 1),
+            amount: 1,
+            dateTime: 1700000000000,
+            id: uuid('8', i + 1),
+          }));
+        }),
+      ),
+    ).rejects.toThrow();
+    await new Promise((resolve) => setTimeout(resolve, 50)); // anything still running has run by now
     expect(snapshot()).toEqual(before);
   });
 
@@ -219,7 +243,7 @@ describe('backup import edge cases', () => {
     expect(result).toMatchObject({ accountsImported: 2, categoriesImported: 1 }); // color / order came from the backup
   });
 
-  it('a merged account keeps its currency; the backup amounts stay as they are', async () => {
+  it('an account of the same name in another currency is not merged: its amounts keep their currency', async () => {
     await seedExisting(); // Cash is USD
     await importText(
       'currency.json',
@@ -227,10 +251,22 @@ describe('backup import edge cases', () => {
         d.accounts = [{ name: 'CASH', color: 0, currency: 'EUR', id: uuid('d', 1) }];
       }),
     );
-    expect((await findAllAccounts()).find((it) => it.id === uuid('a', 91))?.currency).toBe('USD');
-    // NOTE: the backup's 3.50 EUR expense is now a 3.50 expense of the USD account (no conversion: the backup has no
-    // reliable rate, and converting would change the user's recorded amounts)
-    expect((await findAllTransactions()).map((it) => [it.accountId, it.amount])).toEqual([[uuid('a', 91), 3.5]]);
+    // merged by name alone, the 3.50 EUR expense became a 3.50 USD expense of the existing account
+    const accounts = await findAllAccounts();
+    expect(accounts.find((it) => it.id === uuid('a', 91))?.currency).toBe('USD');
+    expect(accounts.find((it) => it.id === uuid('d', 1))?.currency).toBe('EUR');
+    expect((await findAllTransactions()).map((it) => [it.accountId, it.amount])).toEqual([[uuid('d', 1), 3.5]]);
+  });
+
+  it('an account of the same name and currency is merged (" usd " = USD; no currency = the base currency)', async () => {
+    await seedExisting(); // Cash is USD
+    await importText(
+      'same-currency.json',
+      backupJson((d) => {
+        d.accounts = [{ name: 'cash', color: 0, currency: ' usd ', id: uuid('d', 1) }];
+      }),
+    );
+    expect((await findAllTransactions()).map((it) => it.accountId)).toEqual([uuid('a', 91)]);
   });
 
   it('two existing rows with the same name: ambiguous, nothing is merged', async () => {
@@ -350,7 +386,7 @@ describe('backup import edge cases', () => {
     const bad = new File(Paths.cache, 'DocumentPicker', 'photo.jpg');
     bad.create({ intermediates: true, overwrite: true });
     bad.write(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
-    expect(await importBackup(bad.uri)).toEqual(EMPTY);
+    await expect(importBackup(bad.uri)).rejects.toThrow();
     expect(bad.exists).toBe(false);
   });
 

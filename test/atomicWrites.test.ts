@@ -67,7 +67,7 @@ describe('atomic multi-row writes', () => {
   it('a loan that fails to save gets no main transaction', async () => {
     const transactionsBefore = await count('transactions');
     failOn('INSERT', 'loans');
-    await addLoan(await newLoan());
+    await expect(addLoan(await newLoan())).rejects.toThrow(); // reported, not swallowed
     expect(await count('transactions')).toBe(transactionsBefore);
   });
 
@@ -93,12 +93,12 @@ describe('atomic multi-row writes', () => {
     const { toLoan } = await import('@fern/features/loans/data/loans');
 
     failOn('DELETE', 'loans');
-    expect(await removeLoan(toLoan(loanRow))).toBe(false);
+    await expect(removeLoan(toLoan(loanRow))).rejects.toThrow(); // reported: the screen stays open
     expect(await queryAll('SELECT id FROM transactions WHERE loanId = :id', { id: loan!.id })).toHaveLength(1);
     expect(await count('loan_records')).toBe(1);
 
     getDb().execSync('DROP TRIGGER fail_loans');
-    expect(await removeLoan(toLoan(loanRow))).toBe(true);
+    await removeLoan(toLoan(loanRow));
     expect(await queryAll('SELECT id FROM transactions WHERE loanId = :id', { id: loan!.id })).toEqual([]);
     expect(await count('loans')).toBe(0);
     expect(await count('loan_records')).toBe(0); // no orphan records left in the backups

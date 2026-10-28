@@ -37,6 +37,7 @@ import {
   type IncomeExpenseTransferPair,
 } from '@fern/features/transactions/logic/incomeExpense';
 import { toLowerCaseLocal } from '@fern/core/text';
+import { accountCurrencies } from '@fern/features/exchange-rates/logic/exchangeRates';
 import type { ReportFilter } from './reportFilter';
 import { nowInstant } from '@fern/core/time/clock';
 import {
@@ -53,8 +54,6 @@ export type { IncomeExpenseTransferPair };
 export interface ReportQuery {
   readonly filter: ReportFilter;
   readonly baseCurrency: string;
-  /** accounts that give the transactions' currencies for the amount filter */
-  readonly accounts: readonly Account[];
   /** id of the screen's "Unspecified" pseudo category: selecting it matches transactions without a category */
   readonly unspecifiedCategoryId: string;
   /** `filter.period` as a range (`toRange` with the start day of month); null matches nothing */
@@ -114,7 +113,7 @@ interface Matching {
 }
 
 async function matchingTransactions(query: ReportQuery, missing?: MissingRates): Promise<Matching> {
-  const { filter, baseCurrency, accounts, unspecifiedCategoryId, range } = query;
+  const { filter, baseCurrency, unspecifiedCategoryId, range } = query;
 
   const accountIds = new Set(filter.accounts.map((it) => it.id));
   const categoryIds = new Set(filter.categories.map((it) => (it.id === unspecifiedCategoryId ? null : it.id)));
@@ -153,11 +152,14 @@ async function matchingTransactions(query: ReportQuery, missing?: MissingRates):
   if (filter.minAmount != null || filter.maxAmount != null) {
     byAmount = [];
     const rates = newRateCache();
+    // every account's currency: a transfer to a selected account may come from one that isn't selected (looked up
+    // among the selected accounts, its amount was taken for the base currency and the screen and the export disagreed)
+    const currencies = await accountCurrencies();
     for (const it of candidates) {
       const data = {
         baseCurrency,
         // Kotlin `trnCurrency`: the account's currency, else the base currency
-        fromCurrency: accounts.find((acc) => acc.id === it.accountId)?.currency ?? baseCurrency,
+        fromCurrency: currencies.get(it.accountId) ?? baseCurrency,
       };
       const exchanged = it.amount === 0 ? Money.ZERO : await exchange(data, Money.of(it.amount), rates);
       if (exchanged == null) {
@@ -201,7 +203,7 @@ export async function buildReport(query: ReportQuery, now: Instant = nowInstant(
   const { filter, baseCurrency } = query;
   const accounts = filter.accounts;
   const missing: MissingRates = new Set();
-  const { transactions, tagIds } = await matchingTransactions({ ...query, accounts }, missing);
+  const { transactions, tagIds } = await matchingTransactions(query, missing);
   const history = [...transactions].sort((a, b) => byTime(b, a));
 
   const historyWithDividers = await withDateDividers(history, baseCurrency, tagIds, missing);

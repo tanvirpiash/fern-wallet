@@ -1,6 +1,8 @@
 /**
  * "Import from another app" (Kotlin `ImportViewModel.uploadFile`): a `.csv` file goes through the CSV importer with
- * the app's mapping; anything else is a backup (zip / JSON) (`features/backup`).
+ * the app's mapping; anything else is a backup (zip / JSON) (`features/backup`). An import that fails (a file that
+ * isn't a valid backup or CSV, a failed write) rejects and imports nothing: the screen says so — an empty result read
+ * like an empty file (NOTE: Kotlin showed "0 imported").
  */
 import { File } from 'expo-file-system';
 import { importBackup } from '@fern/features/backup/logic/backup';
@@ -22,7 +24,10 @@ export async function importFile(
   return importBackup(uri, onProgress);
 }
 
-/** The app writes its CSV export as UTF-16; other apps' files are read as UTF-8. Errors → an empty result. */
+/**
+ * The app writes its CSV export as UTF-16; other apps' files are read as UTF-8. A blank or unreadable file imports
+ * nothing (an empty result); a failing import rejects.
+ */
 export async function importCsvFile(
   uri: string,
   importType: ImportType,
@@ -34,14 +39,9 @@ export async function importCsvFile(
 
   const normalizedCsv = normalizeCsv(rawCsv, importType);
   const mapping = sourceMapping(importType, normalizedCsv.split('\n')[0] ?? null);
-  try {
-    const result = await importSourceCsv(normalizedCsv, mapping, onProgress);
-    if (result.failedRows.length > 0) console.error(`Import failed rows: ${JSON.stringify(result.failedRows)}`);
-    return result;
-  } catch (e) {
-    console.error(e);
-    return EMPTY_IMPORT_RESULT;
-  }
+  const result = await importSourceCsv(normalizedCsv, mapping, onProgress);
+  if (result.failedRows.length > 0) console.error(`Import failed rows: ${JSON.stringify(result.failedRows)}`);
+  return result;
 }
 
 function hasCsvExtension(uri: string): boolean {

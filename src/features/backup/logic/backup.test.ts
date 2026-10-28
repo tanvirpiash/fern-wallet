@@ -103,9 +103,8 @@ describe('backup import / export', () => {
     expect(isAlreadyUpToDate(json)).toBe(true);
   });
 
-  it('returns zero counts for a missing or invalid file and throws from importBackupJson', async () => {
-    const empty = { rowsFound: 0, transactionsImported: 0, accountsImported: 0, categoriesImported: 0, failedRows: [] };
-    expect(await importBackup('file:///nowhere/backup.zip')).toEqual(empty);
+  it('a missing or invalid file is rejected (it returned zero counts); importBackupJson throws too', async () => {
+    await expect(importBackup('file:///nowhere/backup.zip')).rejects.toThrow(BackupFormatError);
     await expect(importBackupJson('{')).rejects.toThrow(BackupFormatError);
   });
 });

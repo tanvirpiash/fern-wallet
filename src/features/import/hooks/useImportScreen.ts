@@ -12,6 +12,7 @@ import { useBackHandler } from '@fern/navigation/routing';
 import { importFile } from '../logic/importFile';
 import type { ImportType } from '../logic/importType';
 import { yieldToUi } from '@fern/core/scheduling';
+import { actionFailed } from '@fern/core/failures';
 
 export enum ImportStep {
   IMPORT_FROM = 'IMPORT_FROM',
@@ -57,9 +58,9 @@ export function useImportScreen(launchedFromOnboarding: boolean) {
         setImportProgressPercent(Math.round(progressPercent * 100)),
       );
     } catch (e) {
-      // an unexpected failure ends on an empty result (like the manual CSV import) instead of a LOADING step that
-      // back can't leave
-      console.error('[import] import failed', e);
+      // the failure is shown (nothing was imported: the result says 0, which alone read like an empty file), and the
+      // screen leaves the LOADING step that back can't leave
+      actionFailed('import')(e);
       result = EMPTY_IMPORT_RESULT;
     }
     setImportResult(result);

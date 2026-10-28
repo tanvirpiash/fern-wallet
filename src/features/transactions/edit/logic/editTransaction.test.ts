@@ -433,14 +433,7 @@ describe('edit transaction logic', () => {
     it('updateAssociatedLoanData resolves (Kotlin LoanTransactionsLogic)', async () => {
       const t = transaction(INCOME, USD, 100, null, { loanId: 'loan1', dateTime: T2020 });
       await transactions.save(t);
-      await expect(
-        updateAssociatedLoanData(
-          t,
-          () => {},
-          () => {},
-          false,
-        ),
-      ).resolves.toBeUndefined();
+      await expect(updateAssociatedLoanData(t, false)).resolves.toBeUndefined();
     });
   });
 

@@ -1,6 +1,6 @@
 /** Write serialization, transactions and change notifications of the app database. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeInMemoryDatabase, openInMemoryDatabase } from '../../../test/db/inMemoryDb';
+import { closeInMemoryDatabase, openInMemoryDatabase, simulateNativeCalls } from '../../../test/db/inMemoryDb';
 import {
   appDb,
   configureTransactionChecks,
@@ -146,6 +146,44 @@ describe('database writes', () => {
     await delay(2);
     expect(await tagIds()).toEqual(['real']); // answered after the commit
     await committed;
+  });
+
+  it('a read already under way when a transaction begins finishes first (it never sees rows that get rolled back)', async () => {
+    // on the device a read is several native calls: a transaction beginning between them showed it its rows
+    simulateNativeCalls();
+    const read = tagIds();
+    const failing = transaction(async (tx) => {
+      await insertTag('phantom', tx);
+      await delay(5);
+      throw new Error('rolled back');
+    });
+    expect(await read).toEqual([]);
+    await expect(failing).rejects.toThrow('rolled back');
+    expect(await tagIds()).toEqual([]);
+  });
+
+  it('a failing transaction commits none of its writes still running (Promise.all on the handle)', async () => {
+    // a write in many chunks next to one that fails: its chunks still to come once the transaction ended ran after
+    // ROLLBACK, on their own (a failed backup restore kept 419 of 500 loan records)
+    simulateNativeCalls();
+    const rows = Array.from({ length: 500 }, (_, i) => [`t${i}`, `t${i}`, null, 0, null, 0, 0, 0, 0]);
+    await expect(
+      transaction((tx) =>
+        Promise.all([
+          tx.executeMany(
+            'tags',
+            'INSERT INTO tags (id, name, description, color, icon, orderNum, isDeleted, dateTime, lastSyncedTime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            rows,
+          ),
+          (async () => {
+            await insertTag('dup', tx);
+            await insertTag('dup', tx); // duplicate primary key
+          })(),
+        ]),
+      ),
+    ).rejects.toThrow();
+    await delay(50); // anything still running has run by now
+    expect(await tagCount()).toBe(0);
   });
 
   it('the handle reads its own uncommitted rows; nested transactions on it join it', async () => {

@@ -25,7 +25,12 @@ is the functional reference. Reference slice: `src/features/exchange-rates/` (da
   `TransactionMisuseError` (logged) instead of hanging: at once when made in `fn`'s synchronous part (any engine);
   in dev / tests (`__DEV__`, vitest) anywhere inside `fn` (V8 async stack traces); otherwise once it has waited 10 s
   on a transaction that ran no statement meanwhile (a long import that keeps writing never trips it; tests use 1.5 s,
-  `configureTransactionChecks`). A `tx` used after its transaction ended throws. The first start creates the tables (Kotlin's schema 130)
+  `configureTransactionChecks`). A `tx` used after its transaction ended throws — checked before every native call, also
+  between the chunks of an `executeMany` — and COMMIT / ROLLBACK waits for the handle's statements still running
+  (e.g. the other writes of a `Promise.all` after one failed), so none of them runs after it, outside the transaction.
+  An `appDb` read is several native calls (prepare, execute, step, finalize): a transaction begins only once the reads
+  under way are done, so none of them sees its rows. Tests: `simulateNativeCalls()` (`test/db/inMemoryDb.ts`) gives the
+  test database the device's call timing (the stub answers at once). The first start creates the tables (Kotlin's schema 130)
   and Fern's indexes; databases of older builds aren't upgraded (no backward compatibility for now).
 - **Settings:** `@fern/core/storage/prefs` (`prefs.getBoolean(PrefKey.x, false)`) and
   `@fern/core/storage/jsonStore` (`appDataStore`) — same keys/format as before (existing installs).

@@ -184,8 +184,13 @@ const MAX_PARAMS_PER_STATEMENT = 900;
  * Runs a single-row `INSERT … VALUES (?, …)` for every row as multi-row statements (`VALUES (…),(…)`): one native
  * call per chunk instead of per row (a backup restore writes thousands). Same result as row by row — a later row
  * conflicting with an earlier one of the same statement is handled in order. Other statements run row by row.
+ * `beforeStatement` runs before each native call (a transaction's handle: still open?).
  */
-async function rawExecuteMany(sql: string, rows: readonly SQLiteBindValue[][]): Promise<void> {
+async function rawExecuteMany(
+  sql: string,
+  rows: readonly SQLiteBindValue[][],
+  beforeStatement: () => void,
+): Promise<void> {
   const insert = SINGLE_ROW_INSERT_RE.exec(sql);
   const width = rows[0]?.length ?? 0;
   if (insert != null && width > 0 && rows.every((r) => r.length === width)) {
@@ -193,13 +198,18 @@ async function rawExecuteMany(sql: string, rows: readonly SQLiteBindValue[][]): 
     const perStatement = Math.max(1, Math.floor(MAX_PARAMS_PER_STATEMENT / width));
     for (let i = 0; i < rows.length; i += perStatement) {
       const chunk = rows.slice(i, i + perStatement);
+      beforeStatement();
       await getDb().runAsync(`${head}${Array(chunk.length).fill(placeholders).join(',')}${tail}`, chunk.flat());
     }
     return;
   }
+  beforeStatement();
   const stmt = await getDb().prepareAsync(sql);
   try {
-    for (const r of rows) await stmt.executeAsync(r);
+    for (const r of rows) {
+      beforeStatement();
+      await stmt.executeAsync(r);
+    }
   } finally {
     await stmt.finalizeAsync();
   }
@@ -368,6 +378,31 @@ function serialized<T>(fn: () => Promise<T>): Promise<T> {
   });
 }
 
+/**
+ * `appDb` reads under way. A read is several native calls (prepare, execute, step, finalize): a transaction that began
+ * between them would show the read its uncommitted rows, so a transaction begins once these are done.
+ */
+let readsUnderWay = 0;
+let readsDoneWaiters: (() => void)[] = [];
+
+function readsDone(): Promise<void> {
+  if (readsUnderWay === 0) return Promise.resolve();
+  return new Promise((resolve) => readsDoneWaiters.push(resolve));
+}
+
+async function countedRead<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } finally {
+    readsUnderWay--;
+    if (readsUnderWay === 0) {
+      const waiters = readsDoneWaiters;
+      readsDoneWaiters = [];
+      for (const resolve of waiters) resolve();
+    }
+  }
+}
+
 /** A read after the running transaction (its rows are only visible to its own handle until committed). */
 function afterTransactions<T>(read: () => Promise<T>): Promise<T> {
   assertOutsideTransaction();
@@ -375,24 +410,49 @@ function afterTransactions<T>(read: () => Promise<T>): Promise<T> {
     for (let tx = running; tx != null; tx = running) await tx.ended;
     if (isAbandoned()) throw new Error(ABANDONED);
     started();
-    return read();
+    // counted in the same turn as the check above: a transaction starting from now on waits for it
+    readsUnderWay++;
+    return countedRead(read);
   });
 }
 
+interface TransactionState {
+  /** false once `fn` settled: the handle's statements throw from then on */
+  open: boolean;
+  readonly tables: Set<string>;
+  /** the handle's statements still running (e.g. the other writes of a `Promise.all` after one failed) */
+  readonly underWay: Set<Promise<unknown>>;
+}
+
+/**
+ * Closes the handle, then waits for its statements still running: they belong to the transaction, so COMMIT /
+ * ROLLBACK comes after them — a statement left running after ROLLBACK would be committed on its own.
+ */
+async function closeHandle(state: TransactionState): Promise<void> {
+  state.open = false;
+  while (state.underWay.size > 0) await Promise.allSettled(state.underWay);
+}
+
 /** The `tx` of one transaction: its statements run inside it; using it after the transaction ended throws. */
-function transactionHandle(state: { open: boolean; readonly tables: Set<string> }, tx: () => RunningTransaction): Db {
+function transactionHandle(state: TransactionState, tx: () => RunningTransaction): Db {
   const assertOpen = () => {
     if (!state.open) throw new Error('The transaction of this handle has ended (a write that was not awaited?).');
   };
   /** runs a statement of the transaction (keeps the watchdog quiet while it makes progress) */
-  const step = async <T>(statement: () => Promise<T>): Promise<T> => {
+  const step = <T>(statement: () => Promise<T>): Promise<T> => {
     assertOpen();
-    tx().lastActivity = Date.now();
-    try {
-      return await statement();
-    } finally {
+    const run = (async () => {
       tx().lastActivity = Date.now();
-    }
+      try {
+        return await statement();
+      } finally {
+        tx().lastActivity = Date.now();
+      }
+    })();
+    state.underWay.add(run);
+    const done = () => state.underWay.delete(run);
+    run.then(done, done);
+    return run;
   };
   const wrote = (tables: Iterable<string>) => {
     for (const t of tables) state.tables.add(t.toLowerCase());
@@ -406,7 +466,8 @@ function transactionHandle(state: { open: boolean; readonly tables: Set<string> 
     async executeMany(table, sql, rows) {
       assertOpen();
       if (rows.length === 0) return;
-      await step(() => rawExecuteMany(sql, rows));
+      // checked before every chunk: one still to come when the transaction ended must not run outside it
+      await step(() => rawExecuteMany(sql, rows, assertOpen));
       wrote([table]);
     },
     async clearTables(tables) {
@@ -426,13 +487,14 @@ function transactionHandle(state: { open: boolean; readonly tables: Set<string> 
 }
 
 /**
- * BEGIN … COMMIT (ROLLBACK when `fn` throws) after the earlier writes. The tables it wrote are announced once it
- * ended: announced right away, the queries re-read rows that weren't committed yet — and kept showing them when the
- * transaction was rolled back — and refetched once per row (thousands of refetches during an import).
+ * BEGIN … COMMIT (ROLLBACK when `fn` throws) after the earlier writes and the `appDb` reads under way. The tables it
+ * wrote are announced once it ended: announced right away, the queries re-read rows that weren't committed yet — and
+ * kept showing them when the transaction was rolled back — and refetched once per row (thousands of refetches during
+ * an import).
  */
 function runTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
   return serialized(async () => {
-    const state = { open: true, tables: new Set<string>() };
+    const state: TransactionState = { open: true, tables: new Set<string>(), underWay: new Set() };
     let end: () => void = () => undefined;
     const ended = new Promise<void>((resolve) => {
       end = resolve;
@@ -443,8 +505,10 @@ function runTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
       inSyncPart: false,
       lastActivity: Date.now(),
     };
+    // from here on new `appDb` reads wait for this transaction; the ones under way finish before BEGIN
     running = tx;
     try {
+      await readsDone();
       await getDb().execAsync('BEGIN');
       tx.lastActivity = Date.now();
       try {
@@ -456,11 +520,11 @@ function runTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
           tx.inSyncPart = false;
         }
         const result = await work;
-        state.open = false;
+        await closeHandle(state);
         await getDb().execAsync('COMMIT');
         return result;
       } catch (e) {
-        state.open = false;
+        await closeHandle(state);
         await getDb()
           .execAsync('ROLLBACK')
           .catch(() => undefined);

@@ -2,6 +2,7 @@ import { Instant, LocalDate, LocalTime, ZoneId, ZoneOffset, ZoneRulesProvider } 
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DateTimeDialogs } from '@fern/fern/ui/dateTimeDialogs';
+import { OverlayGate } from '@fern/fern/ui/overlays';
 import { resetClock, setClock, toUTC } from './clock';
 import { setUses24HourClock } from './format';
 import { decodeDay, decodeTime, encodeDay, encodeTime, pickDate, pickDateOfInstant, pickTime } from './pickers';
@@ -207,6 +208,37 @@ describe('pickers (Expo UI dialogs, modeled)', () => {
         );
         expect(picked).toEqual(answer);
       }
+    });
+  });
+
+  describe('the app lock (an OverlayGate hides overlays)', () => {
+    it('an open dialog is hidden while locked, comes back after unlocking and still answers', async () => {
+      // the host sat outside the lock gate: the dialog stayed usable over the lock screen
+      const shown = (r: ReactTestRenderer) => r.root.findAll((n) => n.type === ('DatePickerDialog' as never));
+      const gated = (hidden: boolean) => (
+        <OverlayGate hidden={hidden}>
+          <DateTimeDialogs />
+        </OverlayGate>
+      );
+      let locked!: ReactTestRenderer;
+      await act(async () => {
+        locked = create(gated(false));
+      });
+      let picked!: Promise<LocalDate | null>;
+      await act(async () => {
+        picked = pickDate({ initial: LocalDate.of(2024, 3, 10) });
+      });
+      expect(shown(locked)).toHaveLength(1);
+
+      await act(async () => locked.update(gated(true)));
+      expect(shown(locked)).toHaveLength(0);
+
+      await act(async () => locked.update(gated(false)));
+      const [again] = shown(locked);
+      expect(nativeDialog.shownDay(again!.props.initialDate)).toEqual(LocalDate.of(2024, 3, 10));
+      await act(async () => again!.props.onDateSelected(nativeDialog.daySet(LocalDate.of(2024, 3, 11))));
+      expect(await picked).toEqual(LocalDate.of(2024, 3, 11));
+      await act(async () => locked.unmount());
     });
   });
 

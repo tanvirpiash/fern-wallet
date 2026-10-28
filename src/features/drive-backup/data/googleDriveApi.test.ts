@@ -67,3 +67,37 @@ describe('Drive request timeouts', () => {
     expect(String(state.error)).toMatch(/request_timeout=60000 ms/);
   });
 });
+
+describe('listFiles', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const page = (files: readonly string[], nextPageToken?: string) =>
+    new Response(JSON.stringify({ files: files.map((id) => ({ id, name: `${id}.zip` })), nextPageToken }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+  it('reads every page (a short page with a token is not the end) and asks for the token', async () => {
+    const fetcher = vi
+      .fn<(url: string) => Promise<Response>>()
+      .mockResolvedValueOnce(page(['a'], 'two'))
+      .mockResolvedValueOnce(page([], 'three'))
+      .mockResolvedValueOnce(page(['b', 'c']));
+    vi.stubGlobal('fetch', fetcher);
+
+    expect((await listFiles('token')).map((it) => it.id)).toEqual(['a', 'b', 'c']);
+    const urls = fetcher.mock.calls.map(([url]) => decodeURIComponent(url));
+    expect(urls).toHaveLength(3);
+    expect(urls[0]).toContain('fields=nextPageToken,files(id,name,createdTime,size)');
+    expect(urls[0]).not.toContain('pageToken=');
+    expect(urls[1]).toContain('pageToken=two');
+    expect(urls[2]).toContain('pageToken=three');
+  });
+
+  it('stops when Drive repeats a page token', async () => {
+    const fetcher = vi.fn(async () => page(['a'], 'same'));
+    vi.stubGlobal('fetch', fetcher);
+    expect((await listFiles('token')).map((it) => it.id)).toEqual(['a', 'a']);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+});

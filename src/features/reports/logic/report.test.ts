@@ -166,7 +166,6 @@ function query(patch: Partial<ReportFilter> = {}): ReportQuery {
   return {
     filter,
     baseCurrency: 'USD',
-    accounts: filter.accounts,
     unspecifiedCategoryId: UNSPECIFIED.id,
     range: FromToTimeRange({ from: Instant.parse('2024-01-01T00:00:00Z'), to: Instant.parse('2024-02-01T00:00:00Z') }),
   };
@@ -222,6 +221,28 @@ describe('filterReportTransactions', () => {
     // t1 = 20 USD, t3 = 10 EUR = 20 USD
     expect(await matching({ minAmount: 15, maxAmount: 25 })).toEqual([T(1), T(3)].sort());
     expect(await matching({ minAmount: 60 })).toEqual([T(2), T(8)].sort());
+  });
+
+  it('an amount filter converts a transfer from an account that is not selected in its own currency (screen = export)', async () => {
+    // 10 EUR from the unselected Euro account → 20 USD into Cash; 10 EUR = 20 USD (1 USD = 0.5 EUR)
+    await transactions.save(
+      trn(11, {
+        accountId: EUR_ACC,
+        type: TRANSFER,
+        amount: 10,
+        toAccountId: USD_ACC,
+        toAmount: 20,
+        dateTime: day('2024-01-12'),
+      }),
+    );
+    const usdOnly = query({ accounts: allAccounts.filter((it) => it.id === USD_ACC), minAmount: 15, maxAmount: 25 });
+    expect((await filterReportTransactions(usdOnly)).map((it) => it.id)).toContain(T(11));
+    const report = await buildReport(usdOnly, Instant.parse('2024-01-15T12:00:00Z'));
+    expect(report.transactions.map((it) => it.id)).toContain(T(11));
+    expect((await filterReportTransactionRows(usdOnly)).map((it) => it.id)).toEqual(
+      report.transactions.map((it) => it.id),
+    );
+    await transactions.deleteById(T(11));
   });
 
   it('missing exchange rate: an amount filter leaves out what cannot be converted, and reports it', async () => {

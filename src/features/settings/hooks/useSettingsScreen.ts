@@ -22,6 +22,7 @@ import {
 } from '../logic/settingsActions';
 import { readTimeZoneChoice, setTimeZone } from '../logic/timeZones';
 import { PrefKey } from '@fern/core/storage/prefs';
+import { actionFailed } from '@fern/core/failures';
 
 /** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
 export const SETTINGS_TOGGLES_SETTINGS: readonly string[] = [
@@ -36,10 +37,8 @@ export const START_DAY_SETTINGS: readonly string[] = [PrefKey.startDateOfMonth];
 /** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
 export const TIME_ZONE_SETTINGS: readonly string[] = [PrefKey.timeZone];
 
-const logFailure =
-  (what: string) =>
-  (e: unknown): void =>
-    console.error(`[settings] ${what} failed`, e);
+/** A failed user action: logged and shown ("That didn't work"), like Home's. */
+const logFailure = (what: string): ((e: unknown) => void) => actionFailed(`settings ${what}`);
 
 /** `versionName (versionCode)` */
 export function appVersionLabel(): string {

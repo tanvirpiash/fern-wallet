@@ -140,6 +140,10 @@ can't sign in (no client for that pair). `DEVELOPER_ERROR` = unregistered packag
 
 ## Open issues
 
+- Not checked on a device yet (audit fixes 2026-10-28, uncommitted): a date / time dialog open when the app locks
+  disappears under the lock screen and comes back after unlocking; failed actions show "That didn't work" (Settings,
+  Report pay / skip, onboarding, account reorder, Import / CSV import); the suggested currency in onboarding is the
+  phone region's (e.g. a region the old table missed).
 - Not checked with TalkBack yet (best-practices batch 4): rows and cards read their whole content (no title-only
   labels; amounts inside them are read as part of the row), switch rows are one switch, field labels are linked to the
   inputs, titles are headers, swatches say a color name, the exchange-rate reset is its own element.
@@ -208,6 +212,17 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 
 ## Log
 
+- 2026-10-28: the 12 findings of the 2026-10-27 and 2026-10-28 implementation audits fixed, each with a test that
+  failed before (`docs/audits/2026-10-28-implementation.md`, "Fixes"); not committed. Database: COMMIT / ROLLBACK
+  waits for the transaction's statements still running and the handle is checked before every chunk (a failed
+  restore no longer leaves rows), a transaction begins after the reads under way (`simulateNativeCalls()` in tests);
+  loan flows let failures through and an invalid edit writes nothing; the editor saves a loan transaction, its tags
+  and its loan in one transaction (`saveEditedTransaction`); backup / CSV accounts merge by name **and currency**
+  (golden files updated: the merged amounts had changed currency); CSV rows the repository rules drop are failed rows;
+  the report filter reads every account's currency; Drive lists every page; the date / time dialogs are inside the
+  lock gate; user actions show failures and a failed import rejects; the default currency is the device region's;
+  `bunx expo install --fix` (expo-doctor 20/20). Cleanup: one `importBackup`, which rejects an invalid file (the
+  never-throwing variant only tests used is gone; 28 invalid-file goldens record `"rejected": true`).
 - 2026-10-27: Expo UI components undone (user, after v1.7.1 on the device: "without Expo UI the full implementation
   looks very clean"): `src/fern/ui/**` and the screens the migration touched back to before part 1; the date / time
   pickers stay Expo UI's; a dialog's `Modal` gets its own gesture-handler root. In-app messages stay Android toasts

@@ -43,6 +43,11 @@ export function OverlayGate({ hidden, children }: { hidden: boolean; children?: 
   return <OverlaysHidden value={parent || hidden}>{children}</OverlaysHidden>;
 }
 
+/** Whether an `OverlayGate` above hides overlays (overlays of their own, e.g. the date / time dialogs). */
+export function useOverlaysHidden(): boolean {
+  return use(OverlaysHidden);
+}
+
 /**
  * `shown`: `visible` and no `OverlayGate` above hides overlays. `gated`: a gate hides it — it leaves at once, without
  * the exit animation: its screen is about to be frozen (covered), and a Modal window left in a frozen tree stayed on

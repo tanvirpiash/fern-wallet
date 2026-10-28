@@ -8,4 +8,5 @@
  */
 import { Locale } from '@fern/core/i18n/locale';
 
-Locale.setDefault(new Locale('en', Locale.getDefault().country));
+const device = Locale.getDefault();
+Locale.setDefault(new Locale('en', device.country, device.currency));

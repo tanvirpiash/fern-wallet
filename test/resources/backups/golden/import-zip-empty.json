@@ -1,11 +1,5 @@
 {
-  "result": {
-    "rowsFound": 0,
-    "transactionsImported": 0,
-    "accountsImported": 0,
-    "categoriesImported": 0,
-    "failedRows": []
-  },
+  "rejected": true,
   "progress": [
     0.05
   ],

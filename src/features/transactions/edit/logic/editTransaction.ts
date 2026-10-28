@@ -18,6 +18,7 @@ import { notBlankTrimmed } from '@fern/core/values';
 import type * as accounts from '@fern/features/accounts/data/accounts';
 import { findAllCategories, findCategory, type Category } from '@fern/features/categories/logic/categories';
 import * as loans from '@fern/features/loans/data/loans';
+import { updateAssociatedLoanData } from '@fern/features/loans/logic/loanTransactions';
 import {
   associateTag,
   removeTagAssociation,
@@ -341,15 +342,23 @@ export async function duplicateTransaction(
 // ---------------------------------------------------------------- tag associations
 
 /**
- * Saves the transaction with the tags picked in the form, in one database transaction: the form keeps its tags
- * until then, so closing it without saving leaves the stored links (none for a new one) as they were. Links to tags
- * no longer picked are removed; tags deleted meanwhile are skipped; a transaction that isn't stored (invalid) gets
- * none.
+ * The editor's Save: the transaction, the tags picked in the form and — for a loan (record) transaction — its loan or
+ * record (`updateAssociatedLoanData`), all in one database transaction: a failure anywhere leaves all of them as they
+ * were (the loan used to be committed first, on its own). The form keeps its tags until then, so closing it without
+ * saving leaves the stored links (none for a new one) as they were. Links to tags no longer picked are removed; tags
+ * deleted meanwhile are skipped; a transaction that isn't stored (invalid) changes nothing.
+ * `accountsChanged`: the account was changed in the form (the loan's records get their converted amounts again).
  */
-export async function writeTransactionWithTags(t: Transaction, tagIds: readonly string[]): Promise<void> {
+export async function saveEditedTransaction(
+  t: Transaction,
+  tagIds: readonly string[],
+  accountsChanged: boolean,
+): Promise<void> {
   await transaction(async (tx) => {
     const row = await repositoryForm(t, tx);
     if (row == null) return;
+    // the loan follows the form's values (Kotlin passed the transaction before the repository form)
+    if (t.loanId != null) await updateAssociatedLoanData(t, accountsChanged, tx);
     await transactions.save(row, tx);
     const stored = new Set(await associatedTagIds(row.id, tx));
     const wanted = (await findTagsByIds(tagIds, tx)).map((tag) => tag.id);

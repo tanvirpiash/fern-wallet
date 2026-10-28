@@ -53,8 +53,9 @@ export default function RootLayout(): ReactNode {
             <View style={{ flex: 1 }}>
               <AppLockGate>
                 <ScreenStack />
+                {/* inside the gate: hidden while locked, like the screens' sheets and dialogs */}
+                <DateTimeDialogs />
               </AppLockGate>
-              <DateTimeDialogs />
             </View>
           </ThemedRoot>
         </SafeAreaProvider>

@@ -48,7 +48,6 @@ async function totals() {
       excludedTags: [],
     },
     baseCurrency: 'USD',
-    accounts: allAccounts,
     unspecifiedCategoryId: 'unspecified',
     range: toRange(period, 1),
   });

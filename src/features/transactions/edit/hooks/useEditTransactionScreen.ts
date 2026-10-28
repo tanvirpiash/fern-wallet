@@ -27,7 +27,6 @@ import { Routes, type EditTransactionScreen } from '@fern/navigation/Screens';
 import { createAccount, type CreateAccountData } from '@fern/features/accounts/logic/accountCreator';
 import { createCategory, editCategory, type CreateCategoryData } from '@fern/features/categories/logic/categoryCreator';
 import { convertAmount } from '@fern/features/exchange-rates/logic/exchangeRates';
-import { updateAssociatedLoanData } from '@fern/features/loans/logic/loanTransactions';
 import { payOrGet } from '@fern/features/planned/logic/plannedPayments';
 import {
   associatedTagIds,
@@ -51,7 +50,7 @@ import {
   transactionToSave,
   TransactionType,
   validateTransaction,
-  writeTransactionWithTags,
+  saveEditedTransaction,
   type Account,
   type Category,
   type ExchangeRateState,
@@ -164,6 +163,16 @@ function closeScreen(): void {
     resetTo(Routes.main);
   } else {
     router.back();
+  }
+}
+
+/** `work` with the processing indicator on while it runs, also when it fails. */
+async function whileProcessing(show: (on: boolean) => void, work: () => Promise<void>): Promise<void> {
+  show(true);
+  try {
+    await work();
+  } finally {
+    show(false);
   }
 }
 
@@ -349,18 +358,13 @@ export function useEditTransactionScreen(screen: EditTransactionScreen) {
       nowInstant(),
     );
 
-    if (f.loaded.loanId != null) {
-      await updateAssociatedLoanData(
-        { ...f.loaded },
-        () => set({ backgroundProcessingStarted: true }),
-        () => set({ backgroundProcessingStarted: false }),
-        f.accountsChanged,
-      );
-      // Reset Counter
-      f.accountsChanged = false;
-    }
-
-    await writeTransactionWithTags(loadedTransaction(), s.transactionAssociatedTags);
+    // the transaction, its tags and its loan (record) in one database transaction
+    const toSave = f.loaded;
+    const write = () => saveEditedTransaction(toSave, s.transactionAssociatedTags, f.accountsChanged);
+    if (toSave.loanId != null) await whileProcessing((on) => set({ backgroundProcessingStarted: on }), write);
+    else await write();
+    // the loan's records were recalculated for the new account (a failed save keeps it for the next try)
+    f.accountsChanged = false;
     saved.current = { state: s, title };
     set({});
   };

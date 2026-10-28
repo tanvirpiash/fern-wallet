@@ -3,7 +3,8 @@
  * of known apps, `CSVImporterV2` for the manual column mapping):
  *
  * - `importRows` is the shared core: maps every row to a transaction (finding or creating its accounts and category
- *   by name, ignoring case), lets the source join rows, saves the transactions and counts what was imported.
+ *   by name, ignoring case — an account in the row's currency), lets the source join rows, saves the transactions and
+ *   counts what was imported (a row the repository rules reject fails).
  * - `importSourceCsv` maps rows with an app's `RowMapping` (`sourceMappings.ts`; Kotlin `CSVImporter`).
  * - `importMappedCsv` maps rows with the user's column mapping (`parseFields.ts`; Kotlin `CSVImporterV2`).
  *
@@ -24,7 +25,11 @@ import {
   parseMoment,
 } from './csvDates';
 import * as Crypto from 'expo-crypto';
-import { findAllIds as findAllTransactionIds, TransactionType } from '@fern/features/transactions/data/transactions';
+import {
+  findAllIds as findAllTransactionIds,
+  type Transaction,
+  TransactionType,
+} from '@fern/features/transactions/data/transactions';
 import { EMPTY_IMPORT_RESULT, type FailedRow, type ImportResult } from '@fern/features/backup/logic/importResult';
 import { ARGB_GREEN, ARGB_INDIGO_DARK, COLOR_PICKER_FREE_ARGB } from '@fern/core/colors';
 import { Money } from '@fern/core/money/decimal';
@@ -38,6 +43,7 @@ import {
   loadBaseCurrency,
   loadCategories,
   saveTransactions,
+  transactionRow,
   type NamedItem,
 } from './importStore';
 import {
@@ -54,7 +60,7 @@ import {
   parseTransactionType,
 } from './parseFields';
 import type { RowMapping } from './sourceMappings';
-import { currencyInfo } from '@fern/core/money/currency';
+import { currencyCode, currencyInfo } from '@fern/core/money/currency';
 import { yieldToUi } from '@fern/core/scheduling';
 import { validAccountsById } from '@fern/features/accounts/logic/accounts';
 
@@ -82,7 +88,10 @@ export interface JoinResult {
   readonly mergedCount: number;
 }
 
-/** Finds or creates (by name, ignoring case) the accounts and categories of one import. */
+/**
+ * Finds or creates the accounts and categories of one import: by name, ignoring case; an account also by the row's
+ * currency when it has a known one.
+ */
 export interface ImportContext {
   /** the base currency: new accounts without a (known) currency get it */
   readonly baseCurrency: string;
@@ -156,6 +165,8 @@ async function importRowsNow<Row>(
   const failedRows: FailedRow[] = [];
   const duplicateRows: FailedRow[] = [];
   const mapped: ImportedTransaction[] = [];
+  /** the CSV row of each mapped transaction (a joined one keeps its first row's id) */
+  const sourceRows = new Map<string, FailedRow>();
   // ids already in the wallet (deleted rows too) and those seen earlier in the file
   const knownIds = options.idOf != null ? new Set(await findAllTransactionIds(tx)) : new Set<string>();
   for (const [index, row] of rows.entries()) {
@@ -178,26 +189,41 @@ async function importRowsNow<Row>(
     }
 
     const transaction = await options.mapRow(row, context);
+    // + 1 because we skip the header and + 1 because rows don't start from zero
+    const source = { index: index + 2, content: options.content(row) };
     if (transaction == null) {
-      // + 1 because we skip the header and + 1 because rows don't start from zero
-      failedRows.push({ index: index + 2, content: options.content(row) });
+      failedRows.push(source);
     } else {
       mapped.push(transaction);
+      sourceRows.set(transaction.id, source);
     }
   }
   const { transactions, mergedCount } = options.join?.(mapped) ?? { transactions: mapped, mergedCount: 0 };
 
-  // the valid accounts once (the mapping created the import's own), then the rows in chunks
+  // the stored rows: a transaction the repository rules reject (a transfer to the same account, or without a
+  // destination) fails its row — it was dropped silently but counted as imported (NOTE: Kotlin dropped it too).
+  // The valid accounts are read once (the mapping created the import's own).
   const accounts = await validAccountsById(tx);
-  for (let index = 0; index < transactions.length; index += ROWS_PER_STEP) {
-    onProgress(0.5 + (rowsCount > 0 ? index / transactions.length : 0.0) / 2);
+  const stored: Transaction[] = [];
+  for (const transaction of transactions) {
+    const row = transactionRow(transaction, (id) => accounts.has(id));
+    if (row != null) stored.push(row);
+    else {
+      const source = sourceRows.get(transaction.id);
+      if (source != null) failedRows.push(source);
+    }
+  }
+  failedRows.sort((a, b) => a.index - b.index);
+
+  for (let index = 0; index < stored.length; index += ROWS_PER_STEP) {
+    onProgress(0.5 + (rowsCount > 0 ? index / stored.length : 0.0) / 2);
     if (index > 0) await yieldToUi();
-    await saveTransactions(transactions.slice(index, index + ROWS_PER_STEP), (id) => accounts.has(id), tx);
+    await saveTransactions(stored.slice(index, index + ROWS_PER_STEP), tx);
   }
 
   return {
     rowsFound: rowsCount - mergedCount - duplicateRows.length,
-    transactionsImported: transactions.length,
+    transactionsImported: stored.length,
     accountsImported: context.accountsCount() - initialAccountsCount,
     categoriesImported: context.categoriesCount() - initialCategoriesCount,
     failedRows,
@@ -235,7 +261,14 @@ async function createImportContext(
 
     async account(name, color, icon, orderNum, currency) {
       if (name == null || isBlank(name)) return null;
-      const existing = accounts.find((it) => toLowerCaseLocal(name) === toLowerCaseLocal(it.name));
+      // a row with a currency joins the account of that name in that currency, else gets a new one: merged by name
+      // alone, 100 EUR became 100 USD in a USD account of the same name (NOTE: Kotlin matched the name only)
+      const wanted = knownCurrency(currency);
+      const existing = accounts.find(
+        (it) =>
+          toLowerCaseLocal(name) === toLowerCaseLocal(it.name) &&
+          (wanted == null || (currencyCode(it.currency ?? '') ?? currencyCode(baseCurrency)) === wanted),
+      );
       if (existing != null) return existing.id;
 
       let colorArgb: number;
@@ -265,14 +298,18 @@ async function createImportContext(
   };
 }
 
-/** A known currency code, else the base currency. */
-function accountCurrency(baseCurrency: string, currencyCode: string | null): string {
+/** The code of a known currency, else null (blank or unknown). */
+function knownCurrency(code: string | null): string | null {
   try {
-    if (currencyCode != null && isNotBlank(currencyCode)) return currencyInfo(currencyCode)?.code ?? baseCurrency;
-    return baseCurrency;
+    return code != null && isNotBlank(code) ? (currencyInfo(code)?.code ?? null) : null;
   } catch {
-    return baseCurrency;
+    return null;
   }
+}
+
+/** A known currency code, else the base currency. */
+function accountCurrency(baseCurrency: string, code: string | null): string {
+  return knownCurrency(code) ?? baseCurrency;
 }
 
 function newTransactionId(): string {

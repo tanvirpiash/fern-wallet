@@ -1,9 +1,10 @@
 /**
  * Loan and loan record writes (Kotlin `LoanCreator`, `LoanRecordCreator` and the loan view models' save flows). Each
  * flow keeps the loan's / record's associated transaction in sync (`loanTransactions`, Kotlin
- * `LoanTransactionsLogic`). Like Kotlin, a failing write is logged and swallowed. Departing from Kotlin, each flow
- * runs in one database transaction (a loan never stays without its transaction, or the other way round) and removing
- * a loan also removes its records (they stayed in the database and in every backup). Deleting an account first moves
+ * `LoanTransactionsLogic`). Departing from Kotlin, each flow runs in one database transaction (a loan never stays
+ * without its transaction, or the other way round): an invalid edit writes nothing, and a failing write fails the
+ * whole flow (Kotlin logged and swallowed it, so the writes before it stayed); the screens report it (`runAction`).
+ * Removing a loan also removes its records (they stayed in the database and in every backup). Deleting an account first moves
  * its loans to another account (`moveLoansOfAccount`; Kotlin left them pointing at the deleted account).
  */
 import * as Crypto from 'expo-crypto';
@@ -54,6 +55,9 @@ export interface LoanRecordEdit {
 
 const isBlank = (s: string): boolean => s.trim() === '';
 
+/** Kotlin's checks before saving a loan: a name and a positive amount. */
+const isValidLoan = (loan: Pick<Loan, 'name' | 'amount'>): boolean => !isBlank(loan.name) && loan.amount > 0;
+
 /** Kotlin `Double?.nextOrderNum()` */
 const nextOrderNum = (max: number | null): number => (max != null ? max + 1 : 0.0);
 
@@ -61,53 +65,23 @@ const nextOrderNum = (max: number | null): number => (max != null ? max + 1 : 0.
 
 /** Saves a new loan; its id, or null when the name is blank / the amount isn't positive. */
 export async function createLoan(data: NewLoanData, db: Db = appDb): Promise<string | null> {
-  if (isBlank(data.name)) return null;
-  if (data.amount <= 0) return null;
-
-  let loanId: string | null = null;
-  try {
-    const item: Loan = {
-      name: data.name.trim(),
-      amount: data.amount,
-      type: data.type,
-      color: data.color | 0, // `Color.toArgb()`
-      icon: data.icon,
-      note: data.note,
-      orderNum: nextOrderNum(await loans.findMaxOrderNum(db)),
-      isSynced: false,
-      isDeleted: false,
-      accountId: data.account?.id ?? null,
-      dateTime: data.dateTime,
-      id: Crypto.randomUUID(),
-    };
-    await loans.save(item, db);
-    // only a saved loan gets its main transaction
-    loanId = item.id;
-  } catch (e) {
-    console.error(e);
-  }
-  return loanId;
-}
-
-export async function saveEditedLoan(updatedItem: Loan, db: Db = appDb): Promise<void> {
-  if (isBlank(updatedItem.name)) return;
-  if (updatedItem.amount <= 0.0) return;
-  try {
-    await loans.save({ ...updatedItem, isSynced: false }, db);
-  } catch (e) {
-    console.error(e);
-  }
-}
-
-/** Whether the loan was deleted. */
-export async function deleteLoan(item: Loan): Promise<boolean> {
-  try {
-    await loans.deleteById(item.id);
-    return true;
-  } catch (e) {
-    console.error(e);
-    return false;
-  }
+  if (!isValidLoan(data)) return null;
+  const item: Loan = {
+    name: data.name.trim(),
+    amount: data.amount,
+    type: data.type,
+    color: data.color | 0, // `Color.toArgb()`
+    icon: data.icon,
+    note: data.note,
+    orderNum: nextOrderNum(await loans.findMaxOrderNum(db)),
+    isSynced: false,
+    isDeleted: false,
+    accountId: data.account?.id ?? null,
+    dateTime: data.dateTime,
+    id: Crypto.randomUUID(),
+  };
+  await loans.save(item, db);
+  return item.id;
 }
 
 /** The loans in their new order (`orderNum` = index). */
@@ -117,50 +91,28 @@ export async function reorderLoans(newOrder: readonly Loan[]): Promise<void> {
 
 // ---------------------------------------------------------------- loan records (LoanRecordCreator)
 
-/** Saves a new record; its id, or null when the amount isn't positive or saving failed. */
+/** Saves a new record; its id, or null when the amount isn't positive. */
 export async function createLoanRecord(
   loanId: string,
   data: NewLoanRecordData,
   db: Db = appDb,
 ): Promise<string | null> {
   if (data.amount <= 0) return null;
-  try {
-    const item: LoanRecord = {
-      loanId,
-      note: data.note?.trim() ?? null,
-      amount: data.amount,
-      dateTime: data.dateTime,
-      isSynced: false,
-      isDeleted: false,
-      interest: data.interest,
-      accountId: data.account?.id ?? null,
-      convertedAmount: data.convertedAmount,
-      loanRecordType: data.loanRecordType,
-      id: Crypto.randomUUID(),
-    };
-    await loanRecords.save(item, db);
-    return item.id;
-  } catch (e) {
-    console.error(e);
-    return null;
-  }
-}
-
-export async function saveEditedLoanRecord(updatedItem: LoanRecord, db: Db = appDb): Promise<void> {
-  if (updatedItem.amount <= 0.0) return;
-  try {
-    await loanRecords.save({ ...updatedItem, isSynced: false }, db);
-  } catch (e) {
-    console.error(e);
-  }
-}
-
-export async function deleteLoanRecord(item: LoanRecord, db: Db = appDb): Promise<void> {
-  try {
-    await loanRecords.deleteById(item.id, db);
-  } catch (e) {
-    console.error(e);
-  }
+  const item: LoanRecord = {
+    loanId,
+    note: data.note?.trim() ?? null,
+    amount: data.amount,
+    dateTime: data.dateTime,
+    isSynced: false,
+    isDeleted: false,
+    interest: data.interest,
+    accountId: data.account?.id ?? null,
+    convertedAmount: data.convertedAmount,
+    loanRecordType: data.loanRecordType,
+    id: Crypto.randomUUID(),
+  };
+  await loanRecords.save(item, db);
+  return item.id;
 }
 
 // ---------------------------------------------------------------- flows (LoanViewModel / LoanDetailsViewModel)
@@ -173,28 +125,26 @@ export async function addLoan(data: NewLoanData): Promise<void> {
   });
 }
 
-/** Loan details: save the edited loan. `current` is the loan as loaded (its account before the edit). */
+/**
+ * Loan details: save the edited loan (nothing when it has no name or no positive amount). `current` is the loan as
+ * loaded (its account before the edit).
+ */
 export async function editLoan(current: Loan | null, loan: Loan, createLoanTransaction: boolean): Promise<void> {
+  if (!isValidLoan(loan)) return;
   await transaction(async (tx) => {
     if (current != null) await loanSync.recalculateLoanRecords(current.accountId, loan.accountId, loan.id, tx);
     await loanSync.editAssociatedLoanTransaction(loan, createLoanTransaction, tx);
-    await saveEditedLoan(loan, tx);
+    await loans.save({ ...loan, isSynced: false }, tx);
   });
 }
 
-/** Loan details: delete the loan and its transactions. Whether the loan was deleted (→ close the screen). */
-export async function removeLoan(loan: Loan): Promise<boolean> {
-  try {
-    await transaction(async (tx) => {
-      await loanSync.deleteAssociatedLoanTransactions(loan.id, tx);
-      await loanRecords.deleteAllByLoanId(loan.id, tx);
-      await loans.deleteById(loan.id, tx);
-    });
-    return true;
-  } catch (e) {
-    console.error(e);
-    return false;
-  }
+/** Loan details: delete the loan, its records and its transactions. */
+export async function removeLoan(loan: Loan): Promise<void> {
+  await transaction(async (tx) => {
+    await loanSync.deleteAssociatedLoanTransactions(loan.id, tx);
+    await loanRecords.deleteAllByLoanId(loan.id, tx);
+    await loans.deleteById(loan.id, tx);
+  });
 }
 
 /** Loan details: "Add record" (amount converted to the loan's currency, + its transaction). */
@@ -211,8 +161,9 @@ export async function addLoanRecord(loan: Loan, data: NewLoanRecordData): Promis
   });
 }
 
-/** Loan details: save an edited record. */
+/** Loan details: save an edited record (nothing when its amount isn't positive). */
 export async function editLoanRecord(loan: Loan, edit: LoanRecordEdit): Promise<void> {
+  if (edit.newLoanRecord.amount <= 0) return;
   const convertedAmount = await loanSync.convertedAmountForEditedRecord(
     loan.accountId,
     edit.newLoanRecord,
@@ -223,14 +174,14 @@ export async function editLoanRecord(loan: Loan, edit: LoanRecordEdit): Promise<
   await transaction(async (tx) => {
     // Kotlin passes the record without the new converted amount here
     await loanSync.editAssociatedLoanRecordTransaction(loan, edit.newLoanRecord, edit.createLoanRecordTransaction, tx);
-    await saveEditedLoanRecord(modifiedLoanRecord, tx);
+    await loanRecords.save({ ...modifiedLoanRecord, isSynced: false }, tx);
   });
 }
 
 /** Loan details: delete a record and its transaction. */
 export async function removeLoanRecord(loanRecord: LoanRecord): Promise<void> {
   await transaction(async (tx) => {
-    await deleteLoanRecord(loanRecord, tx);
+    await loanRecords.deleteById(loanRecord.id, tx);
     await loanSync.deleteAssociatedLoanRecordTransaction(loanRecord.id, tx);
   });
 }

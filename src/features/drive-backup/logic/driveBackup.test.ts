@@ -26,7 +26,7 @@ fakeBackup.importBackup = async (uri: string) => {
 };
 vi.mock('@fern/features/backup/logic/backup', () => ({
   exportBackup: (uri: string) => fakeBackup.exportBackup(uri),
-  importBackupOrThrow: (uri: string) => fakeBackup.importBackup(uri),
+  importBackup: (uri: string) => fakeBackup.importBackup(uri),
 }));
 
 const { backup, disconnect, listBackups, onAuthorized, restore, setAutoBackupEnabled, MAX_BACKUPS } =
@@ -121,7 +121,7 @@ describe('Drive backup logic', () => {
     expect(readDriveBackupSettings().connected).toBe(false);
   });
 
-  it('lists only zip backups, newest first, with the Drive query of earlier builds', async () => {
+  it('lists only zip backups, newest first, with its Drive query (every page)', async () => {
     driveFiles = [
       { id: 'a', name: 'FernWalletBackup_a.zip', createdTime: '2024-01-01T00:00:00Z', size: '2048' },
       { id: 'n', name: 'notes.txt', createdTime: '2024-06-01T00:00:00Z' },
@@ -135,7 +135,8 @@ describe('Drive backup logic', () => {
       ['c', null],
     ]);
     expect(calls[0]!.url).toBe(
-      'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id%2Cname%2CcreatedTime%2Csize)' +
+      'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder' +
+        '&fields=nextPageToken%2Cfiles(id%2Cname%2CcreatedTime%2Csize)' +
         '&orderBy=createdTime%20desc&pageSize=100',
     );
   });

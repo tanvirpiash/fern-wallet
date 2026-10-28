@@ -165,16 +165,24 @@ describe('loan writes', () => {
     expect(await loans.findById('l1')).toEqual({ ...edited, isSynced: false });
   });
 
-  it('editLoan without a loaded loan skips the recalculation; invalid edits are not saved', async () => {
-    await editLoan(null, loan({ name: ' ' }), false);
+  it('editLoan without a loaded loan skips the recalculation', async () => {
+    await editLoan(null, loan(), false);
     expect(loanSync.recalculateLoanRecords).not.toHaveBeenCalled();
     expect(loanSync.editAssociatedLoanTransaction).toHaveBeenCalledTimes(1);
+    expect(await loans.findById('l1')).not.toBeNull();
+  });
+
+  it('an invalid loan edit (blank name, amount not positive) writes nothing, not even its transaction', async () => {
+    await editLoan(loan(), loan({ name: ' ' }), true);
+    await editLoan(loan(), loan({ amount: 0 }), true);
+    expect(loanSync.recalculateLoanRecords).not.toHaveBeenCalled();
+    expect(loanSync.editAssociatedLoanTransaction).not.toHaveBeenCalled();
     expect(await loans.findById('l1')).toBeNull();
   });
 
   it('removeLoan deletes its transactions and the loan', async () => {
     await loans.save(loan());
-    expect(await removeLoan(loan())).toBe(true);
+    await removeLoan(loan());
     expect(loanSync.deleteAssociatedLoanTransactions).toHaveBeenCalledWith('l1', TX);
     expect(await loans.findById('l1')).toBeNull();
   });
@@ -239,6 +247,17 @@ describe('loan writes', () => {
     expect(loanSync.convertedAmountForEditedRecord).toHaveBeenCalledWith('a9', edited, original, true);
     expect(loanSync.editAssociatedLoanRecordTransaction).toHaveBeenCalledWith(l, edited, false, TX);
     expect(await loanRecords.findById('r1')).toEqual({ ...edited, convertedAmount: 7, isSynced: false });
+  });
+
+  it('an edited record with an amount that is not positive writes nothing, not even its transaction', async () => {
+    await editLoanRecord(loan(), {
+      newLoanRecord: record({ amount: 0 }),
+      originalLoanRecord: record(),
+      createLoanRecordTransaction: true,
+      reCalculateLoanAmount: false,
+    });
+    expect(loanSync.editAssociatedLoanRecordTransaction).not.toHaveBeenCalled();
+    expect(await loanRecords.findById('r1')).toBeNull();
   });
 
   it('removeLoanRecord deletes the record and its transaction', async () => {

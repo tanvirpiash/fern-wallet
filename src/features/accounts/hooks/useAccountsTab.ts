@@ -16,6 +16,7 @@ import { TRANSACTIONS_TABLE } from '@fern/features/transactions/data/transaction
 import { ACCOUNTS_TABLE } from '../data/accounts';
 import { loadAccountsTab, reorderAccounts } from '../logic/accountsTab';
 import { PrefKey } from '@fern/core/storage/prefs';
+import { runAction } from '@fern/core/failures';
 
 /** The settings this screen's query reads (`test/settingKeys.test.ts` checks the list). */
 export const ACCOUNTS_TAB_SETTINGS: readonly string[] = [PrefKey.transfersAsIncomeExpense];
@@ -46,6 +47,6 @@ export function useAccountsTab() {
     reorderVisible,
     setReorderVisible,
     reorder: (reorderedList: readonly AccountTabItem[]) =>
-      void reorderAccounts(reorderedList).catch((e: unknown) => console.error('[accounts] reorder failed', e)),
+      runAction('reorder accounts', reorderAccounts(reorderedList)),
   };
 }

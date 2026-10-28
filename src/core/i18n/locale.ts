@@ -10,6 +10,8 @@ export class Locale {
   constructor(
     readonly language: string,
     readonly country: string = '',
+    /** the region's currency (ISO 4217), as the device gives it (Android `Currency.getInstance(locale)`); null: none */
+    readonly currency: string | null = null,
   ) {}
 
   /** BCP-47 tag for the `Intl` APIs ("en-US", "de"). */
@@ -27,7 +29,7 @@ export class Locale {
     if (Locale.defaultLocale) return Locale.defaultLocale;
     try {
       const l = getLocales()[0];
-      return new Locale(l?.languageCode ?? 'en', l?.regionCode ?? '');
+      return new Locale(l?.languageCode ?? 'en', l?.regionCode ?? '', l?.currencyCode ?? null);
     } catch {
       return Locale.US;
     }

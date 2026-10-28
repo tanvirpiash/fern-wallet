@@ -13,6 +13,7 @@
 import { unzipSync, zipSync } from 'fflate';
 import { File } from 'expo-file-system';
 import { type Db, transaction } from '@fern/core/db/database';
+import { currencyCode } from '@fern/core/money/currency';
 import { discardPickedCopy } from '@fern/core/files';
 import { yieldToUi } from '@fern/core/scheduling';
 import { PrefKey, prefs } from '@fern/core/storage/prefs';
@@ -31,7 +32,7 @@ import * as tagsTable from '@fern/features/tags/data/tags';
 import * as transactionsTable from '@fern/features/transactions/data/transactions';
 import { toTransactionRow } from '@fern/features/transactions/data/transactions';
 import { type BackupData, decodeBackupJson, encodeBackupJson } from './backupFormat';
-import { EMPTY_IMPORT_RESULT, type ImportResult } from './importResult';
+import type { ImportResult } from './importResult';
 import { decodeBackupText, encodeUtf16 } from './textEncoding';
 
 /** Import progress, 0..1. */
@@ -161,23 +162,11 @@ function readBackupZip(bytes: Uint8Array, onProgress: BackupProgress): string | 
 }
 
 /**
- * Imports a backup zip, or a backup JSON file (anything that isn't a zip with one JSON file is read as JSON). Never
- * throws: a file that can't be read or isn't a valid backup imports nothing and returns zero counts.
+ * Imports a backup zip, or a backup JSON file (anything that isn't a zip with one JSON file is read as JSON). A file
+ * that can't be read or isn't a valid backup throws, and nothing is imported (NOTE: Kotlin returned zero counts, which
+ * read like an empty backup; the Import and Drive screens report the failure).
  */
 export async function importBackup(fileUri: string, onProgress: BackupProgress = noProgress): Promise<ImportResult> {
-  try {
-    return await importBackupOrThrow(fileUri, onProgress);
-  } catch (e) {
-    console.error(`Import error: ${String(e)}`);
-    return EMPTY_IMPORT_RESULT;
-  }
-}
-
-/** [importBackup], but a file that can't be read or isn't a valid backup throws (nothing is imported then). */
-export async function importBackupOrThrow(
-  fileUri: string,
-  onProgress: BackupProgress = noProgress,
-): Promise<ImportResult> {
   let json: string | null = null;
   try {
     const bytes = await new File(fileUri).bytes();
@@ -237,15 +226,24 @@ interface NamedRow {
 const nameKey = (name: string): string => name.trim().toLowerCase();
 
 /**
- * Backup id → the existing row it merges into: the one existing row whose name matches (trimmed, ignoring case).
- * Not merged: deleted backup rows (they would delete the existing row), blank names, names that two existing rows
- * share (ambiguous) and a backup row that already has the existing row's id (a re-import).
+ * Backup id → the existing row it merges into: the one existing row whose name matches (trimmed, ignoring case) and
+ * whose `kind` is the same (accounts: the currency). Not merged: deleted backup rows (they would delete the existing
+ * row), blank names, names that two existing rows of the same kind share (ambiguous) and a backup row that already
+ * has the existing row's id (a re-import).
  */
-function nameMatches<T extends NamedRow>(existing: readonly T[], backup: readonly T[]): Map<string, T> {
+function nameMatches<T extends NamedRow>(
+  existing: readonly T[],
+  backup: readonly T[],
+  kind: (row: T) => string = () => '',
+): Map<string, T> {
+  const keyOf = (row: T): string | null => {
+    const name = nameKey(row.name);
+    return name === '' ? null : `${name}\u0000${kind(row)}`;
+  };
   const byName = new Map<string, T[]>();
   for (const it of existing) {
-    const key = nameKey(it.name);
-    if (key === '') continue;
+    const key = keyOf(it);
+    if (key == null) continue;
     const group = byName.get(key);
     if (group == null) byName.set(key, [it]);
     else group.push(it);
@@ -253,7 +251,8 @@ function nameMatches<T extends NamedRow>(existing: readonly T[], backup: readonl
   const matches = new Map<string, T>();
   for (const it of backup) {
     if (it.isDeleted) continue;
-    const group = byName.get(nameKey(it.name));
+    const key = keyOf(it);
+    const group = key != null ? byName.get(key) : undefined;
     if (group?.length === 1 && group[0]!.id !== it.id) matches.set(it.id, group[0]!);
   }
   return matches;
@@ -289,10 +288,15 @@ function replaceIds<T>(value: T, ids: ReadonlyMap<string, string>): T {
 /**
  * Kotlin `accommodateExistingAccountsAndCategories`: replaces (every occurrence) the ids of backup accounts and
  * categories that match an existing one by name (`nameMatches`; Kotlin: the exact name) by the existing id, so their
- * transactions, budgets, … follow.
+ * transactions, budgets, … follow. Accounts merge only in the same currency (an account without one: the base
+ * currency): Kotlin merged by name alone, and the backup's amounts then counted in the existing account's currency
+ * (100 EUR became 100 USD); a backup account in another currency is added as an account of its own.
  */
 async function mergeExistingAccountsAndCategories(data: BackupData, tx: Db): Promise<MergedBackup> {
-  const accountMatches = nameMatches(await accountsTable.findAll(false, tx), data.accounts);
+  const baseCurrency = await getBaseCurrency(tx);
+  const currencyOf = (account: Account): string =>
+    currencyCode(account.currency ?? '') ?? currencyCode(baseCurrency) ?? '';
+  const accountMatches = nameMatches(await accountsTable.findAll(false, tx), data.accounts, currencyOf);
   const categoryMatches = nameMatches(await categoriesTable.findAll(false, tx), data.categories);
   const ids = new Map(Array.from([...accountMatches, ...categoryMatches], ([from, to]) => [from, to.id]));
   return {
@@ -305,10 +309,9 @@ async function mergeExistingAccountsAndCategories(data: BackupData, tx: Db): Pro
 /**
  * Backup accounts as Kotlin saved them (`AccountMapper.toDomain` → `AccountRepository.saveMany` → `toEntity`):
  * deleted accounts and blank names are dropped; currency trimmed + upper case (else the base currency); icon
- * normalized; `isSynced = true`, `isDeleted = false`. An account merged into an existing one keeps the existing
- * name and currency (the rest comes from the backup). NOTE: when the currencies differ, the backup's transactions
- * keep their amounts — they now count in the existing account's currency (there is no reliable rate to convert).
- * Returns the rows it writes.
+ * normalized; `isSynced = true`, `isDeleted = false`. An account merged into an existing one (same name and
+ * currency) keeps the existing name and currency as stored (the rest comes from the backup). Returns the rows it
+ * writes.
  */
 async function importedAccounts(
   backupAccounts: readonly Account[],
@@ -395,25 +398,22 @@ async function insertData(
   await transactionsTable.saveMany(data.transactions, tx);
   onProgress(0.6);
 
-  await Promise.all([
-    accountsTable.saveMany(accounts, tx),
-    budgetsTable.saveMany(data.budgets, tx),
-    categoriesTable.saveMany(categories, tx),
-  ]);
+  // one after the other: the writes share one connection, so running them side by side gains nothing
+  await accountsTable.saveMany(accounts, tx);
+  await budgetsTable.saveMany(data.budgets, tx);
+  await categoriesTable.saveMany(categories, tx);
   onProgress(0.7);
 
-  await Promise.all([loansTable.saveMany(data.loans, tx), loanRecordsTable.saveMany(data.loanRecords, tx)]);
+  await loansTable.saveMany(data.loans, tx);
+  await loanRecordsTable.saveMany(data.loanRecords, tx);
   onProgress(0.8);
 
-  await Promise.all([
-    plannedTable.saveMany(data.plannedPaymentRules, tx),
-    (async () => {
-      if (data.settings.length === 0) return;
-      await settingsTable.deleteAll(tx);
-      await settingsTable.saveMany(data.settings, tx);
-    })(),
-    tagsTable.saveMany(data.tags, tx),
-    tagsTable.saveAssociations(data.tagAssociations, tx),
-  ]);
+  await plannedTable.saveMany(data.plannedPaymentRules, tx);
+  if (data.settings.length > 0) {
+    await settingsTable.deleteAll(tx);
+    await settingsTable.saveMany(data.settings, tx);
+  }
+  await tagsTable.saveMany(data.tags, tx);
+  await tagsTable.saveAssociations(data.tagAssociations, tx);
   return counts;
 }

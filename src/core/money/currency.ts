@@ -101,7 +101,10 @@ const ISO_DECIMALS: Readonly<Record<string, number>> = {
   UYW: 4,
 };
 
-/** The currency of a device region (Android `Currency.getInstance(locale)`); regions not listed have none. */
+/**
+ * The currencies of common regions: the default currency when the device gives none, and part of the currency list
+ * (the runtime's `Intl` may not list every currency).
+ */
 const REGION_CURRENCY: Record<string, string> = {
   US: 'USD',
   GB: 'GBP',
@@ -215,7 +218,10 @@ const EXTRA_ISO_CODES = [
 
 let isoCache: Set<string> | null = null;
 
-/** Every fiat currency code: the runtime's `Intl` currencies, then the region currencies, then the extra codes. */
+/**
+ * Every fiat currency code: the runtime's `Intl` currencies, then the region currencies, the extra codes and the
+ * device region's currency (so the suggested one is always known).
+ */
 function isoCodes(): Set<string> {
   if (isoCache == null) {
     let codes: string[] = [];
@@ -225,7 +231,13 @@ function isoCodes(): Set<string> {
     } catch {
       codes = [];
     }
-    isoCache = new Set([...codes, ...Object.values(REGION_CURRENCY), ...EXTRA_ISO_CODES]);
+    const device = deviceCurrencyCode();
+    isoCache = new Set([
+      ...codes,
+      ...Object.values(REGION_CURRENCY),
+      ...EXTRA_ISO_CODES,
+      ...(device != null ? [device] : []),
+    ]);
   }
   return isoCache;
 }
@@ -274,9 +286,18 @@ export function currencyInfo(code: string): CurrencyInfo | null {
   return fiat(code);
 }
 
-/** Kotlin `getDefaultFIATCurrency()`: the currency of the device region, else USD. */
+/** The device region's currency code (expo-localization), when it is a valid ISO code. */
+function deviceCurrencyCode(): string | null {
+  const code = currencyCode(Locale.getDefault().currency ?? '');
+  return code != null && /^[A-Z]{3}$/.test(code) ? code : null;
+}
+
+/**
+ * Kotlin `getDefaultFIATCurrency()`: the currency of the device region (Android `Currency.getInstance(locale)`, through
+ * expo-localization), else the region table's, else USD. NOTE: a region missing from the table used to get USD.
+ */
 export function defaultFiatCurrencyCode(): string {
-  return REGION_CURRENCY[Locale.getDefault().country] ?? 'USD';
+  return deviceCurrencyCode() ?? REGION_CURRENCY[Locale.getDefault().country] ?? 'USD';
 }
 
 /** Kotlin `getDefault()` */

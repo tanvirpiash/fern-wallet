@@ -1,7 +1,9 @@
 /**
  * Shows the date / time dialog `pickDate` / `pickTime` asked for (`@fern/core/time/pickers`): Expo UI's Material 3
  * Compose `DatePickerDialog` / `TimePickerDialog`, tinted with the app theme (it may differ from the system's). Mount
- * it once, inside the theme (the root layout). Each dialog is its own window, above sheets and dialogs.
+ * it once, inside the theme and the app lock gate (the root layout). Each dialog is its own window, above sheets and
+ * dialogs — and above the lock screen: like them it is hidden while an `OverlayGate` hides overlays (the app is
+ * locked), and the open dialog comes back after unlocking.
  */
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
@@ -15,6 +17,7 @@ import {
 } from '@fern/core/time/pickers';
 import { composeViews } from './compose';
 import { MaterialHost } from './materialHost';
+import { useOverlaysHidden } from './overlays';
 import { useFern } from './theme/FernTheme';
 
 /** A new dialog per request (the Compose dialogs take their initial value once). */
@@ -32,7 +35,8 @@ function keyOf(request: DateTimeRequest): number {
 export function DateTimeDialogs(): ReactNode {
   const request = useDateTimeRequest((s) => s.request);
   const { colors } = useFern();
-  if (request == null) return null;
+  const hidden = useOverlaysHidden();
+  if (request == null || hidden) return null;
   const { DatePickerDialog, TimePickerDialog } = composeViews();
   const cancel = (): void => request.answer(null);
   return (
