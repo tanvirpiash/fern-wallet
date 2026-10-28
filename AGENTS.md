@@ -65,6 +65,9 @@ Run lint, typecheck and tests before declaring any task done. After a dependency
   updating it; `zoneRules.test.ts` fails while they differ). Category/account icons are Lucide glyphs (`src/fern/ui/itemIcons.ts`), not generated.
 - App icon, splash and notification icon (`assets/*.png`): drawn from the Lucide `leaf` glyph by
   `bun scripts/gen-app-icon.mjs` (colors from `src/fern/ui/theme/tokens.ts`; keep `app.json` in sync).
+- Fonts (`assets/fonts/Manrope_*.ttf`, embedded by `app.json`): the `@expo-google-fonts/manrope` files with Manrope's
+  broken ÷ fixed (its lower dot sat on the bar) — `bun scripts/gen-fonts.mjs` after updating the package
+  (`test/fonts.test.ts` fails while they differ by more than that glyph).
 - Tests: `bun run test` (in-memory database: `test/db/inMemoryDb.ts`); characterization snapshots / golden files
   (`test/readActs.test.ts`, `test/resources/**`, `src/features/*/logic/__snapshots__/`) pin the Kotlin behaviour —
   a change there needs a reason. Dead code: `bun scripts/dead-files.mjs "$PWD"` (0 dead, 0 test-only).

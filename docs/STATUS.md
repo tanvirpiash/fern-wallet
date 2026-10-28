@@ -213,9 +213,12 @@ scripts/tmp/perf-audit/loaders.bench.test.ts`.
 ## Log
 
 - 2026-10-28: the ÷ on the amount keypad / in the amount looked wrong (user): Manrope's ÷ is broken in every weight —
-  a composite whose lower dot is placed over the bar (Bold: bar 626–815, dots 902–1149 and 418–665 units). The
-  calculator operators (+ − × ÷) are now drawn in the system font inside the Manrope text (keys, ± key, amount); test
-  `operatorGlyphs.test.tsx`. Not checked on a device yet.
+  a composite whose lower dot is placed over the bar (Bold: bar 626–815, dots 902–1149 and 418–665 units). First the
+  operators were drawn in the system font; the user objected to mixing fonts, so the font itself is fixed instead:
+  `scripts/gen-fonts.mjs` writes `assets/fonts/` (the package's Manrope, the lower dot moved to the upper dot's gap
+  below the bar — Bold 292–539 — box and checksums updated), embedded by `app.json`; every operator stays Manrope.
+  Test `test/fonts.test.ts` (÷ symmetric in each weight, only that glyph differs from the package, checksums valid).
+  Needs the native build (fonts are embedded); not checked on a device yet.
 - 2026-10-28: new bottom navigation (user's design reference: a dark bar with a notched, raised bubble; user choices:
   the bubble is the fixed center "+", Home / Accounts are icons that turn green when selected, Fern theme colors): a
   floating dark bar (`navBar` tokens in light / dark / AMOLED), the "+" raised in a round notch, icon tabs with a dot,

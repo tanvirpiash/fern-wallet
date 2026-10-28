@@ -8,7 +8,7 @@
  */
 import * as Haptics from 'expo-haptics';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { decimalSeparator, groupingSeparator } from '@fern/core/money/format';
 import { Icons } from '../icons';
 import { FText, Icon, Tappable } from '../primitives';
@@ -22,29 +22,6 @@ import {
   type AmountKey,
   type CalcState,
 } from './calc';
-
-/**
- * The calculator operators (+ − × ÷) in the system font, inside a Manrope text: Manrope's ÷ is broken in every weight
- * (its lower dot overlaps the bar), and the four operators stay one family on the keys and in the amount.
- */
-const OPERATOR_FONT = { fontFamily: 'sans-serif', fontWeight: '700' } as const;
-const OPERATOR_RE = /([+−×÷])/;
-
-/** `text` with its operators in `OPERATOR_FONT` (the rest stays in the surrounding text's font). */
-function withOperatorGlyphs(text: string): ReactNode[] {
-  return text
-    .split(OPERATOR_RE)
-    .filter((part) => part !== '')
-    .map((part, i) =>
-      OPERATOR_RE.test(part) ? (
-        <Text key={i} style={OPERATOR_FONT}>
-          {part}
-        </Text>
-      ) : (
-        part
-      ),
-    );
-}
 
 export interface AmountInput {
   /** canonical expression ('.' decimal point) */
@@ -106,7 +83,7 @@ export function AmountDisplay({
           style={{ flexShrink: 1 }}
           accessibilityLabel={`${input.display || placeholder} ${currency}`}
         >
-          {empty ? placeholder : withOperatorGlyphs(input.display)}
+          {empty ? placeholder : input.display}
         </FText>
         <FText variant="h3" color="textMuted">
           {currency}
@@ -178,7 +155,7 @@ export function Keypad({
           }}
         >
           <FText variant="h3" color="onPrimarySoft" tabular>
-            {withOperatorGlyphs('+ / −')}
+            + / −
           </FText>
         </Tappable>
       )}
@@ -210,7 +187,7 @@ export function Keypad({
                     <Icon icon={Icons.Backspace} size={22} color="text" />
                   ) : (
                     <FText variant="h2" color={k.op ? 'onPrimarySoft' : 'text'} tabular>
-                      {k.key === 'dot' ? decimalSeparator() : withOperatorGlyphs(k.label ?? k.key)}
+                      {k.key === 'dot' ? decimalSeparator() : (k.label ?? k.key)}
                     </FText>
                   )}
                 </Tappable>
